@@ -23,6 +23,8 @@
 | `llms.txt` | 생성물. 사이트 안내·게시글 목록·데이터 필드 설명 |
 | `robots.txt` | 모든 크롤러·AI 봇 허용 |
 | `sitemap.xml` | 생성물 |
+| `cbcd0d5e38a94d4596768559585bca13.txt` | IndexNow 소유 확인 키 파일 (내용은 파일명과 같은 32자리 키). 루트에 두며 `build.py` 는 지우지 않는다 |
+| `guides/` | 생활 가이드 14편 + 허브. `guides/build_guides.py` 로 만들며 매일 `build.py` 는 `guides/guides.json` 을 읽기만 한다 |
 
 ## 갱신 절차
 

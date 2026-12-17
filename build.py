@@ -1837,6 +1837,8 @@ def build_sitemap():
 def main():
     ev_dir = os.path.join(BASE, "events")
     po_dir = os.path.join(BASE, "posts")
+    # events/·posts/ 두 폴더만 다시 만든다. guides/ 와 루트의 IndexNow 키 파일
+    # ({32자리 hex}.txt) 등 나머지 파일은 지우거나 덮어쓰지 않는다.
     for d in (ev_dir, po_dir):
         if os.path.isdir(d):
             shutil.rmtree(d)

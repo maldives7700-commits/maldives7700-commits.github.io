@@ -71,6 +71,12 @@
 | 6 | 건강·생활 | 12월 31일 마감! 직장인 무료 국가건강검진·연 1회 치석제거(스케일링) 건강보험 혜택 정리 | https://maldives7700-commits.github.io/guides/health-checkup-scaling-2026.html |
 | 7 | 소비·절약 | 통신비·OTT 구독료 연말 점검 및 알뜰폰/결합할인 절약 가이드 | https://maldives7700-commits.github.io/guides/telecom-ott-savings-2026.html |
 | 8 | 금융·안전 | 연말정산·연말 금융사기(스미싱·가짜 환급 문자) 예방법 및 공식 확인 경로 | https://maldives7700-commits.github.io/guides/year-end-scam-prevention-2026.html |
+| 9 | 일정·달력 | 2027년 공휴일·대체공휴일 달력 총정리 — 연차로 황금연휴 10일 만들기 | https://maldives7700-commits.github.io/guides/holidays-2027-calendar.html |
+| 10 | 겨울·축제 | 2027년 해돋이 명소·서울 제야의 종·새해 카운트다운 총정리 (12/31~1/1) | https://maldives7700-commits.github.io/guides/new-year-2027-sunrise-countdown.html |
+| 11 | 제도·변화 | 2027년 달라지는 제도 총정리 — 최저임금 10,700원·연금 10%·육아지원·세법 변경 | https://maldives7700-commits.github.io/guides/whats-new-2027-korea.html |
+| 12 | 세금·절세 | 2026~2027 근로장려금·자녀장려금 총정리 — 자격·금액·신청일·지급일 | https://maldives7700-commits.github.io/guides/earned-income-child-credit-2027.html |
+| 13 | 지원금·혜택 | 2026년 놓치면 손해인 정부 지원금·에너지바우처·청년 혜택 체크리스트 (12월 31일 마감) | https://maldives7700-commits.github.io/guides/government-benefits-2026-checklist.html |
+| 14 | 소비·절약 | 연말·크리스마스 프랜차이즈·카페·편의점·배달앱 할인 총정리 (2026년 12월 17일 기준) | https://maldives7700-commits.github.io/guides/year-end-christmas-deals-2026.html |
 
 ## 전체 목록 (마감 임박순)
 
