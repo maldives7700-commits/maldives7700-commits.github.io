@@ -40,7 +40,7 @@ CSS = """
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
-  line-height:1.72;font-size:16px}
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
 .wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
@@ -74,7 +74,7 @@ b,strong{color:var(--ink)}
 .warnbox b{color:var(--warm)}
 .toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
 .toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
-.toc ol{margin:0;padding-left:18px;font-size:14px}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
 .toc li{margin:3px 0}
 .tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
@@ -185,6 +185,11 @@ def jsonld(payload):
     return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
 
 
+def short(s, n=78):
+    t = plain(s)
+    return t if len(t) <= n else t[:n - 1] + "…"
+
+
 def plain(s):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", s or "")).strip()
 
@@ -217,7 +222,7 @@ def main():
             for x in rel:
                 rel_html.append(
                     f'<a class="gcard" href="{x["slug"]}.html"><span class="gcat">{esc(x["cat"])}</span>'
-                    f'<span class="gt">{esc(x["title"])}</span><span class="gd">{esc(x["desc"])}</span></a>')
+                    f'<span class="gt">{esc(x["title"])}</span><span class="gd">{esc(short(x["desc"]))}</span></a>')
             rel_html.append('</div>')
             frag = frag.replace("{{RELATED}}", "\n".join(rel_html))
         else:
@@ -285,7 +290,7 @@ def main():
             cards.append(f'<a class="gcard" href="{g["slug"]}.html">'
                          f'<span class="gcat">{esc(g["cat"])} · {g.get("readmin", 8)}분</span>'
                          f'<span class="gt">{esc(g["title"])}</span>'
-                         f'<span class="gd">{esc(g["desc"])}</span></a>')
+                         f'<span class="gd">{esc(short(g["desc"]))}</span></a>')
         cards.append('</div>')
     for g in guides:
         table.append(f'<tr><td class="n">{esc(g["cat"])}</td>'
