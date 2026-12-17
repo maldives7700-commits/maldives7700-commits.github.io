@@ -177,7 +177,7 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font-si
   <p class="resultline" id="resultline"></p>
 </div>
 
-<main class="list" id="list">
+<main class="list" id="list" data-generated="{TODAY}">
 {EVENT_ROWS}
 </main>
 <p class="empty" id="empty">조건에 맞는 이벤트가 없습니다. 검색어를 지우거나 필터를 바꿔 보세요.</p>
@@ -227,17 +227,29 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font-si
     if (dl < NOW) { c.dataset.expired = '1'; c.hidden = true; expiredCount++; }
     var badge = c.querySelector('.dday');
     if (badge) {
-      if (days <= 0) badge.classList.add('today');
-      else if (days <= 2) badge.classList.add('near');
+      // D-day 는 빌드 시점이 아니라 지금 시각 기준으로 다시 계산한다 (페이지가 하루 이상 지나도 표기가 맞도록)
+      if (dl < NOW) { badge.textContent = '마감'; }
+      else if (days <= 0) { badge.textContent = '오늘'; badge.classList.add('today'); }
+      else { badge.textContent = 'D-' + days; if (days <= 2) badge.classList.add('near'); }
     }
     if (days <= 0 && dl >= NOW) c.classList.add('soon');
   });
 
+  // 목록 기준일이 오늘이 아니면 오래된 페이지임을 알린다
+  var builtDate = list.dataset.generated || '';
+  var kst = new Date(NOW.getTime() + (NOW.getTimezoneOffset() * 60000) + 9 * 3600000);
+  var todayStr = kst.toISOString().slice(0, 10);
+  var msg = '';
+  if (builtDate && builtDate !== todayStr) {
+    msg += '<b>이 목록은 ' + builtDate + ' 기준입니다.</b> 그 뒤 새로 열린 이벤트는 빠져 있을 수 있습니다. ';
+  }
   if (expiredCount > 0) {
+    msg += '<b>마감이 지난 ' + expiredCount + '건은 숨겼습니다.</b> ';
+  }
+  if (msg) {
     stale = true;
     var w = document.getElementById('staleWarn');
-    w.innerHTML = '<b>기준일 이후 마감된 ' + expiredCount + '건은 목록에서 숨겼습니다.</b> ' +
-      '아래 목록은 아직 마감되지 않은 이벤트입니다. 최신 목록은 이 페이지의 기준일을 확인하세요.';
+    w.innerHTML = msg;
     w.classList.add('on');
   }
 
