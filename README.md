@@ -5,6 +5,8 @@
 
 - 공개 주소: https://maldives7700-commits.github.io/
 - 사람용 화면: `index.html` (반응형, 검색·필터·정렬)
+- 이벤트 상세: `events/{id}.html` (이벤트 1건당 1장, 정답·공식 링크·관련 이벤트)
+- 게시글: `posts/{slug}.html` (주제별 정리) · 목록 `posts/`
 - 에이전트용: `llms.txt` → `agent.md` → `events.json`
 
 ## 파일
@@ -13,10 +15,12 @@
 |---|---|
 | `events.json` | **원본 데이터.** 진행 중 이벤트 배열 + 집계값 |
 | `template.html` | `index.html` 의 원본 템플릿 (`{EVENT_ROWS}` 등 자리표시자) |
-| `build.py` | `events.json` → `index.html` · `agent.md` · `sitemap.xml` 생성 |
+| `build.py` | `events.json` → `index.html` · `events/*.html` · `posts/*.html` · `agent.md` · `llms.txt` · `sitemap.xml` 생성 |
 | `index.html` | 생성물 (직접 고치지 말고 `template.html` 을 고친 뒤 빌드) |
+| `events/` | 생성물. 이벤트 상세 페이지 69장 (빌드할 때마다 다시 만든다) |
+| `posts/` | 생성물. 게시글 38편 + `posts/index.html` (게시글 정의는 `build.py` 의 `POSTS`) |
 | `agent.md` | 생성물. 마크다운 표 전체 목록 |
-| `llms.txt` | 사이트 안내·경로·데이터 필드 설명 |
+| `llms.txt` | 생성물. 사이트 안내·게시글 목록·데이터 필드 설명 |
 | `robots.txt` | 모든 크롤러·AI 봇 허용 |
 | `sitemap.xml` | 생성물 |
 
