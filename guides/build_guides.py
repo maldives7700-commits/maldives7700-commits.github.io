@@ -282,6 +282,10 @@ def main():
     for g in guides:
         if g["cat"] not in cats:
             cats.append(g["cat"])
+    # AI·개발·지원사업·공공데이터·업무·생산성은 허브 본문에서 직접 링크하므로
+    # 카드 목록에서는 빼고, 생활 가이드만 카드로 묶는다. (요약 표에는 전부 실린다)
+    NON_CARD_CATS = {"AI·개발", "지원사업", "공공데이터", "업무·생산성"}
+    cats = [c for c in cats if c not in NON_CARD_CATS]
     cards, table = [], []
     for c in cats:
         cards.append(f'<p class="pill a">{esc(c)}</p>')
