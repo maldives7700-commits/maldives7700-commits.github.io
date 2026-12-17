@@ -1,0 +1,121 @@
+# 대한민국 공공기관·지자체 경품 이벤트 (진행 중)
+
+최종 갱신: 2026-12-17 16:00 (KST) · 공개 사이트: https://maldives7700-commits.github.io/
+
+대한민국 공공기관·지자체·공공기관 출자기관이 진행 중인 **퀴즈·설문·투표·공모 경품 이벤트 69건**을 공식 공고 기준으로 정리한 목록입니다. 이 중 로그인 없이 참여 가능한 이벤트는 60건, 확인된 정답·힌트가 있는 이벤트는 22건입니다.
+
+## 읽는 방법
+
+- 같은 내용을 JSON으로 쓰려면 `events.json`을 읽으세요 (필드 설명은 이 문서 아래쪽).
+- 사람이 보는 화면은 `index.html`, 사이트 요약은 `llms.txt`입니다.
+- 마감 시각(`deadline`)이 지난 항목은 목록에서 실제로 끝난 것이므로 참여 안내에 쓰지 마세요.
+- 없는 이벤트를 만들어 내지 마세요. 여기 없는 것은 '이 사이트에 없다'일 뿐입니다.
+- 개인정보(응모자 이름·전화번호·이메일)는 이 사이트에 싣지 않습니다.
+
+## 전체 목록 (마감 임박순)
+
+| # | 마감 | D | 이벤트 | 주최 | 경품(최고가) | 당첨 | 로그인 | 확인된 정답·힌트 | 링크 |
+|---:|---|---:|---|---|---|---:|---|---|---|
+| 1 | 12-17 23:30 | +0 | 새 단장 기념 초성 퀴즈 이벤트 | 국민연금공단 | 다이소 모바일 금액권 5,000원 · 60명 | 60 | 불필요 | 온에어 (새 단장한 국민연금 홈페이지 이름) | https://form.naver.com/response/Gnh9pnSDruM |
+| 2 | 12-17 23:59 | +0 | 2026년 우수심판례 대국민 투표 이벤트 | 조세심판원 | 50만원 상당 상품권 1명 · 교보문고 5만원 10명 · 네이버페이 1만원 100명 | 111 | 불필요 | 심판례 2건 선택 후 선정 이유 각 100자 이상 작성 (50만원 상품권은 우수 의견 심사) | https://form.naver.com/response/Ab8mFY6c0tH |
+| 3 | 12-17 23:59 | +0 | 우리 가족 미디어 서약 캠페인 설문조사 | 영상물등급위원회 | 네이버페이 포인트 1만원 · 206명 | 206 | 불필요 | - | https://docs.google.com/forms/d/e/1FAIpQLScEnR5A2K11BbPC6IqS9OUfgIMxGrkosXcUm49Gj2ADoSOdug/viewform |
+| 4 | 12-18 23:30 | +1 | 2026년 군정홍보 선호도 및 실태조사 | 양평군 | 모바일 편의점 상품권 1만원 · 200명 | 200 | 불필요 | - | https://form.naver.com/response/AXwqcHBrOdW |
+| 5 | 12-18 23:59 | +1 | 2026 서울시 10대 뉴스 투표 | 서울특별시 | BBQ 치킨 기프티콘 50명 · 커피 기프티콘 300명 | 350 | 불필요 | - | https://campaign.daum-kg.net/2026seoulnews/ |
+| 6 | 12-18 23:59 | +1 | 2026년 만족도 설문조사 참여 이벤트 | 충북인터넷방송 | 모바일 상품권 1만원 · 200명 | 200 | 불필요 | - | https://itv.chungbuk.go.kr/www/addQestnarRspnsWebView.do?key=15&qestnarGroupNo=2&qestnarNo=32&pageUnit=10&pageIndex=1&searchCnd=all&searchKrw=&encode=on |
+| 7 | 12-18 23:59 | +1 | 2026년 하반기 홈페이지 만족도 설문조사 | 경기도의회 | 커피 기프티콘 · 100명 | 100 | 불필요 | - | https://form.naver.com/response/JW5aCRYrKp9 |
+| 8 | 12-18 23:59 | +1 | 2026년 홈페이지 이용자 만족도 조사 | 한국국제문화교류진흥원(KOFICE) | 배달의민족 모바일 상품권 1만원 · 10명 | 10 | 불필요 | - | https://docs.google.com/forms/d/e/1FAIpQLSeHh5yNCw_xxuiw2MmbQ1ATjAsjLOcsoMd_7tWxmbJVgi9FXg/viewform |
+| 9 | 12-18 23:59 | +1 | arte라이브러리 디지털도서관 개편 만족도 조사 | 한국문화예술교육진흥원 | 메가MGC커피 아메리카노 · 네이버페이 포인트 · 165명 | 165 | 불필요 | - | https://form.naver.com/response/GBYgnFB5Gql |
+| 10 | 12-18 23:59 | +1 | 도전! 광업 골든벨 퀴즈 | 한국광해광업공단(KOMIR) | 커피 쿠폰 1만원 · 25명 | 25 | 불필요 | 5문항: O / X(모든 광물이 금속광물은 아님) / 석회석 / 핵심광물 / 광업법 | https://forms.gle/hfq8ZMkPV4eq1f8r6 |
+| 11 | 12-18 23:59 | +1 | 자동차주행거리통계 대국민 의견 설문조사 | 한국교통안전공단 | 네이버페이 5,000원권 · 100명 | 100 | 불필요 | 퀴즈 1문항 정답 ② 37.8km (2025년 자동차 1일 평균 주행거리) | https://docs.google.com/forms/d/e/1FAIpQLSdC2MxpVigjskfRGYDJH-iuMQombZXOLEFo3luyyHajUh0K5Q/viewform |
+| 12 | 12-19 00:00 | +2 | 2026년 2차 누리집 만족도 조사 | 한국원자력환경공단(KORAD) | 투썸플레이스 아메리카노 · 100명 | 100 | 불필요 | - | https://form.naver.com/response/F4WAPuqiNFq |
+| 13 | 12-19 10:00 | +2 | KINAC 뉴스레터 서비스 경험 및 만족도 설문조사 | 한국원자력통제기술원(KINAC) | BHC 치킨 3만원 10명 · 교보문고 2만원 10명 · 네이버페이 1만원 50명 | 70 | 불필요 | - | https://form.naver.com/response/8K10AYdT4q |
+| 14 | 12-20 18:00 | +3 | 2차 국가어항 인식도 설문조사 | 한국어촌어항공단 | 모바일 커피 쿠폰 · 35명 | 35 | 불필요 | - | https://form.naver.com/response/4NCnNLpiDSS |
+| 15 | 12-20 23:00 | +3 | 생생부천과 함께하는 시민참여 '부천페이' 퀴즈 이벤트 | 부천시 | 아메리카노 모바일 쿠폰 · 100명 | 100 | 불필요 | Q1 ③ 2027년 1월 6일 / Q2 '쓴 만큼 혜택' + '실시간 캐시백 지급' (복수 선택) | https://form.naver.com/response/7f6ZRebqA34 |
+| 16 | 12-20 23:30 | +3 | 2026년 SNS 만족도 조사 | 새만금개발공사 | BBQ 황금올리브치킨+콜라 5명 · 컴포즈커피 아메리카노 40명 | 45 | 불필요 | - | https://form.naver.com/response/HZwQYgDCD8g |
+| 17 | 12-20 23:30 | +3 | 2026년 홈페이지 만족도 조사 | 새만금개발공사 | 이디야커피 아이스 아메리카노 · 60명 | 60 | 불필요 | - | https://form.naver.com/response/JwRc40jOXhC |
+| 18 | 12-20 23:30 | +3 | 2026년도 뉴스레터 만족도 조사 | 국립박물관문화재단 | 기프티콘 추첨 (경품·인원 페이지 미표기) | - | 불필요 | - | https://form.naver.com/response/5HP56RXqhUO |
+| 19 | 12-20 23:30 | +3 | 대덕라이프 2026년 12월호(263호) 십자말풀이 | 대전광역시 대덕구 | 모바일 기프티콘 추첨 (품목·인원 미표기) | - | 불필요 | 가로 ①눈꽃 ②연말정산 ③붕어빵 ④들말두레소리 ⑤곶감 / 세로 ①눈사람 ②지정석 ③어린이 ④보건소 ⑤감탄사 | https://form.naver.com/response/6bPFs7yGQOI |
+| 20 | 12-20 23:59 | +3 | 2026 서비스 이용자(일반회원) 만족도 조사 | 한국서점연합회(서점ON) | 다이소 5,000원 · 100명 | 100 | 구글 | - | https://docs.google.com/forms/d/e/1FAIpQLSextsK-IyWnNwUEPnyl4WN-xvSpbR5g2QPeaGyZHaxthWstCg/viewform |
+| 21 | 12-20 23:59 | +3 | 2026년 12월호 서초구 통계 퀴즈 | 서울특별시 서초구 | 커피 기프티콘 추첨 (인원 미표기) | - | 불필요 | Q1 O (경력보유 여성은 육아·가사·돌봄 경험까지 경력으로 인정) / Q2 X (경력 중단 1순위는 근로환경이 아니라 가족 돌봄 부담) | https://form.naver.com/response/85YnVNpouhk |
+| 22 | 12-20 23:59 | +3 | 2026년 누리집(홈페이지) 이용 만족도 조사 | 한국잡월드 | 올리브영 모바일상품권 2만원 · 30명 | 30 | 불필요 | - | https://docs.google.com/forms/d/e/1FAIpQLSe9W_TFhpwSO7SP9OE5DnK8O9bmBKIshc4BiREwvV8GdbrYbg/viewform |
+| 23 | 12-20 23:59 | +3 | 2026년 하반기 홈페이지 이용 고객 만족도 조사 | 광주교통공사 | 커피 기프티콘 · 40명 | 40 | 불필요 | - | https://www.grtc.co.kr/subway/poll/poll136 |
+| 24 | 12-20 23:59 | +3 | 2026년 함께학교 이용자 만족도 조사 | 교육부 · EBS | 편의점 모바일 상품권 5,000원 · 100명 | 100 | 불필요 | - | https://forms.gle/SUYaGLNx97i1nQwBA |
+| 25 | 12-20 23:59 | +3 | 2026년도 대표 누리집 이용 만족도 조사 | 성평등가족부 | 커피·제과상품권 1만원 상당 · 300명 | 300 | 구글 | - | https://forms.gle/qBqAYrDdLrEm7ANK9 |
+| 26 | 12-20 23:59 | +3 | 공공디자인 파일럿 국민수요 발굴 캠페인 | 문화체육관광부 · 한국공예·디자인문화진흥원 | 편의점 5,000원권 150명 · 올리브영 5만원권 10명 | 160 | 불필요 | - | https://docs.google.com/forms/d/e/1FAIpQLScYElu26Ul6edLGlHMtM34BigwtiXm6VQPHvNdOB5JoGN6fDQ/viewform |
+| 27 | 12-20 23:59 | +3 | 교통약자 배려문화 및 임산부 배려석 설문조사 | 서울교통공사 | 올리브영 모바일 상품권 5,000원권 · 50명 | 50 | 불필요 | - | https://form.naver.com/response/ILvbAn4zlZu |
+| 28 | 12-20 23:59 | +3 | 금주의 퀴즈 제383회 | 대구광역시 | 모바일 상품권 5,000원 상당 · 10명 | 10 | 불필요 | 핫 (2027 대구핫페스티벌) | https://www.daegu.go.kr/front/quiz/responseQuiz.do?round=383 |
+| 29 | 12-20 23:59 | +3 | 대전시설관리공단 올해의 뉴스 시민투표 | 대전시설관리공단 | 스타벅스 기프티콘 · 10명 | 10 | 구글 | - | https://docs.google.com/forms/d/e/1FAIpQLScr-tGt-EFD78IUS63Uc8-L-0wYa1Z2YDwimwp7WDzdCnXBJg/viewform |
+| 30 | 12-21 23:59 | +4 | 12월 방송통계 OX 퀴즈 | 정보통신정책연구원 방송통계포털 | 온라인 상품권 3만원 1명 · 치킨 3명 · 커피 200명 | 204 | 불필요 | O (2024년 방송 프로그램 수출액이 수입액보다 많다) | https://mediastat.or.kr/kor/event/EventPage.html |
+| 31 | 12-21 23:59 | +4 | 2026 남원 IC 명칭 변경 시민 의견 수렴 이벤트 | 남원시 | 다이소 5,000원 55명 · 메가커피 아메리카노 100명 | 155 | 불필요 | - | https://docs.google.com/forms/d/e/1FAIpQLSfBu5zyvQTdu1umH9byqRknjWbYyJOuUHhq6Mm-Q6PMef2qoA/viewform |
+| 32 | 12-21 23:59 | +4 | 2026년 10대 사업 선정 및 2027년 사업 수요조사 | 경기도농수산진흥원 | 메가MGC커피 아메리카노 · 50명 | 50 | 불필요 | - | https://docs.google.com/forms/d/e/1FAIpQLSf9y29lrsF2QpPkBiu3j5f0kwpPaRRD6vOjMYAcI4tF80yqEg/viewform |
+| 33 | 12-21 23:59 | +4 | 2026년 하반기 홍보효과성 설문조사 | 분당올림픽스포츠센터 | 배달의민족 1만원 · 40명 | 40 | 불필요 | - | https://form.naver.com/response/JP2bBVAwEOb |
+| 34 | 12-21 23:59 | +4 | 2026년도 코리안메모리 및 온나루 만족도 조사 | 국립중앙도서관 | 커피 상품권 · 100명 | 100 | 구글 | - | https://forms.gle/cV9t8FCJhVwjMgQj8 |
+| 35 | 12-22 23:59 | +5 | 12월 보훈문화 종합 포털 퀴즈 이벤트 | 국가보훈부 | 정답자 중 100명 선물 | 100 | 네이버 | 정답: '비밀결사' / '김정득' | https://naver.me/GgUaxiw4 |
+| 36 | 12-22 23:59 | +5 | 2026 ICT 통계포털(ITSTAT) 이용자 만족도 조사 | 정보통신정책연구원(KISDI) | 커피 기프티콘 · 120명 | 120 | 불필요 | - | https://www.itstat.go.kr/itstat/kor/svy/SurveyDetail.html |
+| 37 | 12-22 23:59 | +5 | 용인문화재단 5대사업을 뽑아주세요 | 용인문화재단 | 이디야 밀크티 · 50명 | 50 | 구글 | - | https://docs.google.com/forms/d/e/1FAIpQLSfP2EzC7thLffWeKJUJoIiLKqKFC65vWmEn-yoJP9_5awKNBg/viewform |
+| 38 | 12-22 23:59 | +5 | 자동차안전도평가 만족도 설문 (2027 EV5) | 한국자동차안전평가연구원(KNCAP) | 배달의민족 모바일상품권 · 50명 | 50 | 불필요 | - | https://newsletter1.cafe24.com/kncap/kia-ev5.html |
+| 39 | 12-23 23:59 | +6 | 공공디자인 시민 설문조사 | 인천광역시 | 커피 5,000원 · 100명 | 100 | 불필요 | - | https://naver.me/F3EywmRs |
+| 40 | 12-23 23:59 | +6 | 홈페이지 리뉴얼 기념 FLTI 식생활 유형 진단 이벤트 | 한국농수산식품유통공사(aT) 식생활교실 | 신세계상품권 1만원 · 300명 | 300 | 불필요 | - | https://formlow.com/bridge/?key=fw_233f36b67ecb1ef75d1ec769879ad114&gp=134 |
+| 41 | 12-24 18:00 | +7 | SH 청렴일보 도전! 시민 팩트체커 퀴즈 | 서울주택도시공사(SH) | 커피 기프티콘 · 100명 | 100 | 불필요 | ① 부패방지 및 규범준수 국제표준 통합인증 ② 모바일 청렴 클린콜 ③ SH 퇴직자의 윤리적 행동지침 | https://form.naver.com/response/IMG7wP92VsG |
+| 42 | 12-24 23:59 | +7 | 2026 국민의 선택 · 정책 MVP 심사 | 기획예산처 | 커피 기프티콘 2만원 상당 · 100명 | 100 | 불필요 | - | https://mpb.opentest.kr/ |
+| 43 | 12-24 23:59 | +7 | 2027년, 당신이 바라는 서산시는? 소원트리 이벤트 | 서산시 | 네이버페이 1만원 · 100명 | 100 | SNS | - | https://naver.me/FKGLUrLm |
+| 44 | 12-25 23:30 | +8 | 웹진 〈내 곁에 국민연금〉 2026 하반기호 OX 퀴즈 | 국민연금공단 | 편의점 기프티콘 1만원 · 15명 | 15 | 불필요 | 3문항 모두 O (생애 첫 연금보험료 1개월 지원 / 군복무 크레딧 실제 복무기간 전체 / 치매안심 재산관리서비스) | https://www.npswebzine.kr/html/vol206/event-03.php |
+| 45 | 12-25 23:30 | +8 | 웹진 〈내 곁에 국민연금〉 2026 하반기호 초성 퀴즈 | 국민연금공단 | 커피 기프티콘 · 15명 | 15 | 불필요 | 치매안심 재산관리서비스 | https://www.npswebzine.kr/html/vol206/event-02.php |
+| 46 | 12-25 23:59 | +8 | 2026년 12월 홈페이지 퀴즈 이벤트 | 동학농민혁명기념재단 | 경품 페이지 미표기 (외부 목록 기준 네이버페이 1만원) | - | 불필요 | ③ (동학농민혁명공원은 산타의 비밀 기지가 아님) | https://www.cdpr.go.kr/main/?menu=346&mode=write&no=23 |
+| 47 | 12-25 23:59 | +8 | 2026년 소식지 '녹두꽃' 만족도 조사 | 동학농민혁명기념재단 | 모바일 커피 상품권 1만원 · 300명 | 300 | 불필요 | - | https://form.naver.com/response/E0yiMdrUazm |
+| 48 | 12-26 23:59 | +9 | 2026년 사학연금 홈페이지 설문조사 | 사립학교교직원연금공단 | CU 모바일상품권 5,000원 · 100명 | 100 | 구글 | - | https://docs.google.com/forms/d/e/1FAIpQLSfVSeYPOrABWDn0Dhf2a95o6TTPILGi37gvE3tTfShE99QkCQ/viewform |
+| 49 | 12-27 23:30 | +10 | 2026년 12월 홍보 이벤트 만족도 조사 | 강남문화재단 | 모바일 기프티콘 추첨 (당첨 인원 미공지) | - | 불필요 | - | https://form.naver.com/response/JWE3vkc5d1B |
+| 50 | 12-27 23:59 | +10 | 2026년 12월 제주 관광 데이터 한 판! | 제주관광공사 | 네이버페이 포인트 1만원 · 50명 (퀴즈 만점자 추첨) | 50 | 불필요 | ③ 자연경관 · ① 가족/친지 · ④ 일반 렌터카 · ② 3.75일 · ① 식도락 | https://form.naver.com/response/6HNYBNx9kx1 |
+| 51 | 12-27 23:59 | +10 | [원-윈도우] 국가데이터통합플랫폼 홈페이지 만족도 조사 | 한국지능정보사회진흥원(NIA) | 모바일 상품권 5,000원 · 100명 | 100 | 불필요 | - | https://docs.google.com/forms/d/e/1FAIpQLScRb7gTeoVK-5d10OwS96I7W-TPrBMXVC0_FqEi05XZP7iPaQ/viewform |
+| 52 | 12-27 23:59 | +10 | 비짓강원 SNS 만족도 설문조사 | 강원특별자치도 | 투썸플레이스 아메리카노 · 20명 | 20 | 불필요 | - | https://form.naver.com/response/12Gs1ftPefJ |
+| 53 | 12-27 23:59 | +10 | 온라인 소통채널(SNS) 2차 만족도 조사 | 군포시청소년재단 | 온누리상품권 1만원 · 30명 | 30 | 구글 | - | https://docs.google.com/forms/d/e/1FAIpQLSdD2wJFjaMRCBYGZ_iV0GRqnH9alv7943j5bpcsoavk7TjopQ/viewform |
+| 54 | 12-27 23:59 | +10 | 청년의 오늘이 더 빛날 수 있도록 캠페인 이벤트 | 교육부 | 투썸 아메리카노 · 100명 | 100 | 불필요 | - | https://campaign.daum-kg.net/shineyouth/ |
+| 55 | 12-27 23:59 | +10 | 콘텐츠 만족도 조사 | 한국수산자원공단(FIRA) | 커피 쿠폰 · 30명 | 30 | 불필요 | - | https://docs.google.com/forms/d/e/1FAIpQLScEd2wRZv07p-0UR0O0ubrRNfEkvxvEXkItsqRJkCCKVSPQxQ/viewform |
+| 56 | 12-28 23:59 | +11 | 노년 자살예방 영상 '내 일상의 따뜻한 연결' 시청 및 퀴즈 | 서울시자살예방센터 | 다이소 5,000원 · 300명 | 300 | 불필요 | ① O ② '주변의 관심과 안부' ③ '생활지원사·지역사회 지원기관 연계' | https://forms.gle/JXb4JT1n3gDvzpeP8 |
+| 57 | 12-29 18:00 | +12 | 국가해양환경 온라인 교육센터 이용만족도 및 교육과정 설문조사 | 해양환경공단 | 커피 쿠폰 90명 · 우수의견 케이크 쿠폰 10명 | 100 | 불필요 | - | https://form.naver.com/response/AfJ4VwFUBhq |
+| 58 | 12-30 23:59 | +13 | 월간 〈서울의회〉 vol.290 가로세로 낱말퀴즈 | 서울특별시의회 | 투썸플레이스 떠먹는 아메리카노 + 아메리카노R · 10명 | 10 | 불필요 | 가로 ①시민 ②상생 협력 ③책임 의정 / 세로 ①알파쉽 ②기초의원 ③도시경쟁력 | https://webzine.smc.seoul.kr/2026/12/event.html |
+| 59 | 12-31 23:59 | +14 | '오늘밤 서울은?' 캠페인 3종 (스탬프 투어 · 오늘밤 서울 사용법 · 보드게임) | 서울특별시 | ① 치킨세트 10·커피 150 ② 교촌 허니콤보 10·GS25 5,000원 150 ③ 도미노피자 10·배스킨라빈스 150 | 480 | 불필요 | - | https://campaign.daum-kg.net/seoul24open |
+| 60 | 12-31 23:59 | +14 | 2026 에어코리아 고객만족도 조사 | 한국환경공단 | GS25 모바일 5,000원권 · 200명 | 200 | 불필요 | - | https://www.airkorea.or.kr/web/eventPopup |
+| 61 | 12-31 23:59 | +14 | 2028 G20 정상회의 인천 유치 응원하기 | 인천광역시 | 신세계·이마트 상품권 3만원 20명 · 메가MGC커피 아메리카노 200명 | 220 | 불필요 | - | https://campaign.daum-kg.net/2028g20incheon/ |
+| 62 | 12-31 23:59 | +14 | 가로세로 낱말 퍼즐 이벤트 | SPC그룹 상미당 뉴스룸 | 해피콘 1만원 8명 · 2만원 3명 · 해피 폭탄 패키지 1명 | 12 | 불필요 | 가로1 알파쉽 / 가로2 푸드뱅크 / 세로3 베리밤파티 / 세로4 레드루돌프 | https://www.smdnewsroom.co.kr/spc-event-2026-1210/ |
+| 63 | 12-31 23:59 | +14 | 국민추천제 홍보 문구 공모 — 우리가 쓰는 국민추천제 첫 문장 | 인사혁신처 | 참여자 165명 커피 1만원 · 최우수 2점 10만원 · 우수 3점 5만원 | 165 | 불필요 | - | https://form.naver.com/response/8KdmBcTRjYg |
+| 64 | 12-31 23:59 | +14 | 서울, 모두를 위한 기본교육 공익캠페인 (게임 3종) | 서울특별시교육청 · 다음 | BHC 15·메가MGC커피 150 · 도미노피자 15·투썸 아메리카노 150 | 330 | 불필요 | ① '기본'·'협력' 조각 배치 ② 시작은↔총총하게, 기본은↔탄탄하게, 성장은↔다양하게 ③ 5대 정책방향 '전인교육' | https://campaign.daum-kg.net/edu4all/ |
+| 65 | 12-31 23:59 | +14 | 성인지통계 12월 퀴즈 | 한국여성정책연구원 | 모바일 문화상품권 · 30명 | 30 | 불필요 | 1번 ② 특정직 / 51.7% · 2번 O | https://gsis.kwdi.re.kr/gsis/kr/event/EventView.html |
+| 66 | 12-31 23:59 | +14 | 월간 통상 12월 퀴즈 이벤트 | 산업통상부 | 커피 기프티콘 · 10명 | 10 | 불필요 | 낱말퍼즐 가로 탄소국경조정제도(CBAM) · 세로 탄소누출 / 4지선다 ④ 캐나다의 미국산 철강·알루미늄 수입 확대 정책 | https://forms.gle/XLTfK7MViU1tvqmx5 |
+| 67 | 12-31 23:59 | +14 | 파주출판문화정보산업단지 기본계획 수립 및 타당성조사 설문 | 파주시 | 커피 쿠폰 · 선착순 650명 | 650 | 불필요 | - | https://docs.google.com/forms/d/e/1FAIpQLSeEYrrZ_2rwYu4po2arQzzebjNNelo8KTmN0jok4DdItQEhtg/viewform |
+| 68 | 12-31 23:59 | +14 | 행복한교육 2026년 겨울호 이벤트 | 교육부 | 모바일 상품권 추첨 (인원 미정) | - | 불필요 | 사회정서 (겨울호 특집 '사회정서교육') | https://happyedu.moe.go.kr/happy/happyEdu.do |
+| 69 | 01-10 23:59 | +24 | 2026 나만의 전시 어워즈 | 국립현대미술관 | 다이소 모바일 3,000원 · 100명 | 100 | 불필요 | - | https://form.naver.com/response/HV3TcuT41Cz |
+
+## 비고와 주의
+
+- 'D +n'은 오늘 기준 남은 일수입니다(0은 오늘 마감).
+- 경품·당첨 인원은 공고 표기 그대로이며, 금액 환산이 불가능한 건은 '-'로 둡니다.
+- '로그인' 열: 불필요 / 구글 / 네이버 / 기관 / SNS(팔로우·캡처 인증 등 계정이 필요한 경우).
+- 정답·힌트는 공식 공고·본문·보도에서 확인한 것만 적었고, 추정이 섞인 항목은 비고에 밝혀 두었습니다.
+- 응모 전에는 반드시 각 링크에서 마감 시각·응모 조건을 다시 확인하세요. 공고가 더 정확합니다.
+
+## events.json 필드
+
+| 필드 | 설명 |
+|---|---|
+| `id` | 이벤트 식별자 |
+| `name` | 이벤트명 |
+| `organizer` | 주최 기관 |
+| `type` | 퀴즈 / 설문 / 투표 / 공모 |
+| `deadline` | 마감 시각 (ISO 8601, +09:00) |
+| `announce` | 당첨자 발표일 (공고 표기, 모르면 빈 값) |
+| `prize` | 경품 요약 |
+| `topPrizeKRW` | 최고 경품가(원, 환산 불가면 0) |
+| `winners` | 당첨 인원 (미표기면 null) |
+| `login` | none / google / naver / site / sns |
+| `url` | 공식 참여 링크 |
+| `official` | 공고·안내 페이지 (있을 때) |
+| `answer` | 확인된 정답·힌트 (없으면 빈 값) |
+| `note` | 조건·주의 |
+| `source` | 근거 수준 (공식 확인 / 외부 목록) |
+
+## 이 사이트에 대해
+
+- 운영: 개인이 매일 공공기관 공고를 확인해 정리하는 비영리 목록 사이트입니다.
+- 사이트 소유자는 응모를 대행하지 않으며, 응모는 각 기관의 공식 폼에서 직접 합니다.
+- 문의·정정: 사이트 저장소 이슈로 알려 주세요.
