@@ -30,6 +30,18 @@ with open(os.path.join(BASE, "events.json"), encoding="utf-8") as f:
     data = json.load(f)
 
 events = data["events"]
+
+# ── 생활 가이드 (guides/) ──────────────────────────────────────────────────
+# guides/build_guides.py 가 만든 guides/guides.json 을 읽어 index.html·llms.txt·
+# sitemap.xml·agent.md 에 함께 싣는다. 이 스크립트는 guides/ 폴더를 지우거나
+# 다시 쓰지 않으므로, 매일 build.py 를 돌려도 가이드는 그대로 남는다.
+GUIDES, GUIDE_HUB = [], {"title": "생활 가이드", "desc": "", "path": "guides/"}
+_guides_json = os.path.join(BASE, "guides", "guides.json")
+if os.path.exists(_guides_json):
+    with open(_guides_json, encoding="utf-8") as _f:
+        _g = json.load(_f)
+    GUIDES = _g.get("guides", [])
+    GUIDE_HUB = _g.get("hub", GUIDE_HUB)
 now = datetime.fromisoformat(data["generatedAt"])
 TODAY = now.strftime("%Y-%m-%d")
 events.sort(key=lambda e: (e["deadline"], e["name"]))
@@ -232,12 +244,12 @@ def render_page(*, title, desc, keywords, path, body, jsonld, depth=1, og_type="
 </head>
 <body>
 <div class="wrap">
-<nav class="topnav"><a href="{root}">&larr; 전체 이벤트 {len(events)}건</a><a href="{root}posts/">게시글 전체</a><a href="{root}events.json">events.json</a></nav>
+<nav class="topnav"><a href="{root}">&larr; 전체 이벤트 {len(events)}건</a><a href="{root}posts/">게시글 전체</a><a href="{root}guides/">생활 가이드</a><a href="{root}events.json">events.json</a></nav>
 {body}
 <footer>
   <p>{esc(SITE_NAME)} · 기준 {now.strftime('%Y-%m-%d %H:%M')} KST · 응모는 각 기관 공식 페이지에서 직접 합니다.
   이 사이트는 응모를 대행하지 않고 응모자 개인정보를 싣지 않습니다. 정보는 각 기관 공고를 근거로 하며 정확성을 보증하지 않습니다.</p>
-  <p><a href="{root}">전체 목록</a> · <a href="{root}posts/">게시글 {len(POSTS)}편</a> · <a href="{root}agent.md">agent.md</a> · <a href="{root}sitemap.xml">sitemap.xml</a></p>
+  <p><a href="{root}">전체 목록</a> · <a href="{root}posts/">게시글 {len(POSTS)}편</a> · <a href="{root}guides/">생활 가이드 {len(GUIDES)}편</a> · <a href="{root}agent.md">agent.md</a> · <a href="{root}sitemap.xml">sitemap.xml</a></p>
 </footer>
 {CLUE_SLOT}
 {CLUE_TAG}
@@ -1573,12 +1585,27 @@ def build_index():
                      f'이벤트마다 상세 페이지도 따로 있습니다.</p>'
                      f'<div class="postgrid">{"".join(cards)}</div></section>')
 
+    guides_section = ""
+    if GUIDES:
+        gcards = []
+        for g in GUIDES:
+            gcards.append(f'<a class="postcard" href="{esc(g["path"])}">'
+                          f'<span class="pcat">{esc(g["cat"])}</span>'
+                          f'<span class="pt">{esc(g["title"])}</span>'
+                          f'<span class="pd">약 {g.get("readmin", 8)}분 · {esc(g["updated"])} 기준</span></a>')
+        guides_section = (f'<section class="posts" id="guides">'
+                          f'<div class="posts-head"><h2>🧭 생활 가이드 {len(GUIDES)}편</h2>'
+                          f'<a class="morelink" href="guides/">가이드 전체 보기 &rarr;</a></div>'
+                          f'<p class="posts-lede">연말정산·고향사랑기부·K-패스·건강검진·겨울 축제처럼 '
+                          f'연말에 마감되는 생활 정보를 공식 출처로 확인해 정리했습니다. </p>'
+                          f'<div class="postgrid">{"".join(gcards)}</div></section>')
+
     with open(os.path.join(BASE, "template.html"), encoding="utf-8") as f:
         tpl = f.read()
     html = (tpl
             .replace("{JSONLD}", json.dumps(ld, ensure_ascii=False))
             .replace("{EVENT_ROWS}", "\n".join(rows))
-            .replace("{POSTS_SECTION}", posts_section)
+            .replace("{POSTS_SECTION}", posts_section + guides_section)
             .replace("{GENERATED_AT}", now.strftime("%Y-%m-%d %H:%M"))
             .replace("{TODAY_KO}", f"{now.year}년 {now.month}월 {now.day}일 기준")
             .replace("{TODAY}", TODAY)
@@ -1587,7 +1614,8 @@ def build_index():
             .replace("{WITHANSWER}", str(data["counts"]["withAnswer"]))
             .replace("{SOON}", str(soon))
             .replace("{QUIZ}", str(quiz))
-            .replace("{POSTCOUNT}", str(len(POSTS))))
+            .replace("{POSTCOUNT}", str(len(POSTS)))
+            .replace("{GUIDECOUNT}", str(len(GUIDES))))
     with open(os.path.join(BASE, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
 
@@ -1623,6 +1651,16 @@ def build_agent_md():
     for i, p in enumerate(POSTS, 1):
         st = p["_stats"]
         ap(f'| {i} | {p["cat"]} | {md_escape(fill(p["title"], st))} | {st["n"]}건 | {SITE_URL}posts/{p["slug"]}.html |')
+    ap("")
+    ap("## 생활 가이드 (guides/)")
+    ap("")
+    ap("이벤트 목록과 별도로, 연말정산·고향사랑기부·K-패스·건강검진·겨울 축제 같은 생활 주제를 "
+       "공식 출처로 확인해 정리한 글입니다. 제도·일정·요금은 기준일(각 글 상단) 이후 바뀔 수 있습니다.")
+    ap("")
+    ap("| # | 분류 | 제목 | URL |")
+    ap("|---:|---|---|---|")
+    for i, g in enumerate(GUIDES, 1):
+        ap(f'| {i} | {g["cat"]} | {md_escape(g["title"])} | {g["url"]} |')
     ap("")
     ap("## 전체 목록 (마감 임박순)")
     ap("")
@@ -1710,6 +1748,8 @@ def build_llms():
     a("")
     a(f"- [사람용 목록 (HTML)]({SITE_URL}): 검색·필터·정렬이 되는 화면")
     a(f"- [게시글 목록]({SITE_URL}posts/): 주제별 정리 {len(POSTS)}편")
+    if GUIDES:
+        a(f"- [생활 가이드]({SITE_URL}guides/): 연말정산·고향사랑기부·K-패스·건강검진·겨울 축제 등 {len(GUIDES)}편")
     a(f"- [agent.md]({SITE_URL}agent.md): 전체 이벤트 마크다운 표 + 필드 설명")
     a(f"- [events.json]({SITE_URL}events.json): 이벤트 배열(structured data) + 집계값")
     a(f"- [sitemap.xml]({SITE_URL}sitemap.xml)")
@@ -1721,6 +1761,15 @@ def build_llms():
         a(f'- [{strip_tags(fill(p["title"], st))}]({SITE_URL}posts/{p["slug"]}.html): '
           f'{strip_tags(fill(p["desc"], st))} ({st["n"]}건)')
     a("")
+    if GUIDES:
+        a(f"## 생활 가이드 ({len(GUIDES)}편)")
+        a("")
+        a("제도·일정·요금을 공식 출처로 확인해 정리한 생활 정보 글입니다. 응모 목록과 달리 "
+          "마감일이 아니라 제도 기준일이 중요하므로, 각 글의 기준일과 출처를 함께 확인하세요.")
+        a("")
+        for g in GUIDES:
+            a(f'- [{g["title"]}]({g["url"]}): {g["desc"]} ({g["updated"]} 기준)')
+        a("")
     a("## 이벤트 상세 페이지")
     a("")
     a(f"- URL 형식: `{SITE_URL}events/{{id}}.html` — events.json의 `id`를 그대로 씁니다.")
@@ -1759,6 +1808,10 @@ def build_sitemap():
     urls = [("", "1.0", "daily"), ("posts/", "0.9", "daily"),
             ("agent.md", "0.9", "daily"), ("events.json", "0.9", "daily"),
             ("llms.txt", "0.8", "daily")]
+    if GUIDES:
+        urls.append(("guides/", "0.9", "weekly"))
+        for g in GUIDES:
+            urls.append((g["path"], "0.7", "monthly"))
     for p in POSTS:
         urls.append((f'posts/{p["slug"]}.html', "0.8", "weekly"))
     for e in events:
@@ -1807,8 +1860,8 @@ def main():
         json.dump(data, f, ensure_ascii=False, indent=2)
         f.write("\n")
 
-    pages = 1 + 1 + len(POSTS) + len(events)
-    print(f"events: {len(events)} | posts: {len(POSTS)} | event pages: {len(events)} | html pages: {pages}")
+    pages = 1 + 1 + len(POSTS) + len(events) + (len(GUIDES) + 1 if GUIDES else 0)
+    print(f"events: {len(events)} | posts: {len(POSTS)} | guides: {len(GUIDES)} | event pages: {len(events)} | html pages: {pages}")
     print(f"loginFree: {data['counts']['loginFree']} | withAnswer: {data['counts']['withAnswer']}")
     print(f"sitemap urls: {n_urls}")
     print(f"index.html bytes: {os.path.getsize(os.path.join(BASE, 'index.html'))}")

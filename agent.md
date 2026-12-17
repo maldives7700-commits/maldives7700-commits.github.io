@@ -57,6 +57,21 @@
 | 37 | 조건별 | 1만원 이상 경품 이벤트 모음 (31건) — 상품권·치킨·포인트 | 31건 | https://maldives7700-commits.github.io/posts/prize-over-10k.html |
 | 38 | 조건별 | 경품·당첨 인원이 공고에 없는 이벤트 6건 | 6건 | https://maldives7700-commits.github.io/posts/no-prize-info-events.html |
 
+## 생활 가이드 (guides/)
+
+이벤트 목록과 별도로, 연말정산·고향사랑기부·K-패스·건강검진·겨울 축제 같은 생활 주제를 공식 출처로 확인해 정리한 글입니다. 제도·일정·요금은 기준일(각 글 상단) 이후 바뀔 수 있습니다.
+
+| # | 분류 | 제목 | URL |
+|---:|---|---|---|
+| 1 | 세금·절세 | 2026 고향사랑기부제 10만원 전액 세액공제 + 3만원 답례품 실전 가이드 | https://maldives7700-commits.github.io/guides/gohyang-sarang-donation-2026.html |
+| 2 | 세금·절세 | 직장인 2026년 귀속 연말정산 미리보기·공제 항목 체크리스트 | https://maldives7700-commits.github.io/guides/year-end-tax-settlement-2026.html |
+| 3 | 교통·지원 | K-패스 대중교통비 환급 신청·적립률 총정리 (2026년 기준) | https://maldives7700-commits.github.io/guides/k-pass-transit-refund-2026.html |
+| 4 | 겨울·축제 | 2026 서울윈터페스티벌·광화문 크리스마스 마켓·서울빛초롱축제 일정·코스 가이드 | https://maldives7700-commits.github.io/guides/seoul-winter-festival-2026.html |
+| 5 | 겨울·축제 | 12월~1월 가볼 만한 전국 겨울 빛축제·눈꽃 명소 가이드 | https://maldives7700-commits.github.io/guides/winter-light-festivals-2026.html |
+| 6 | 건강·생활 | 12월 31일 마감! 직장인 무료 국가건강검진·연 1회 치석제거(스케일링) 건강보험 혜택 정리 | https://maldives7700-commits.github.io/guides/health-checkup-scaling-2026.html |
+| 7 | 소비·절약 | 통신비·OTT 구독료 연말 점검 및 알뜰폰/결합할인 절약 가이드 | https://maldives7700-commits.github.io/guides/telecom-ott-savings-2026.html |
+| 8 | 금융·안전 | 연말정산·연말 금융사기(스미싱·가짜 환급 문자) 예방법 및 공식 확인 경로 | https://maldives7700-commits.github.io/guides/year-end-scam-prevention-2026.html |
+
 ## 전체 목록 (마감 임박순)
 
 | # | 마감 | D | 이벤트 | 주최 | 경품(최고가) | 당첨 | 로그인 | 확인된 정답·힌트 | 상세 | 링크 |

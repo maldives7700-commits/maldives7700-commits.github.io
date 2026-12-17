@@ -1,0 +1,347 @@
+#!/usr/bin/env python3
+"""guides/ 아래 가이드 글을 조립한다.
+
+구조
+  guides/meta.json            글 목록·제목·설명·분류 등 메타
+  guides/_content/{slug}.html 본문 조각(제목·머리말 제외)
+  guides/_content/_index.html 허브 본문 조각
+  → guides/{slug}.html        완성 페이지 (head·JSON-LD·clue 태그 포함)
+  → guides/index.html         허브
+  → guides/guides.json        build.py 가 읽는 목록 (index/llms/sitemap 연동용)
+
+본문 조각은 손으로 쓰고, 이 스크립트는 공통 머리·꼬리만 붙인다.
+build.py 는 이 스크립트를 부르지 않고 guides.json 만 읽으므로,
+매일 build.py 를 돌려도 guides/ 는 그대로 남는다.
+"""
+import json, os, re, html
+from datetime import datetime, timezone, timedelta
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+SITE = os.path.dirname(BASE)
+SITE_URL = "https://maldives7700-commits.github.io/"
+SITE_NAME = "공공기관 경품 이벤트 모음"
+CLUE_VERIFY = "4c9d898924e1b3b7cc5a3807"
+CLUE_TAG = ('<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw"'
+            ' data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>')
+CLUE_SLOT = '<div data-clue-slot></div>'
+LASTMOD = "2026-12-17"
+
+CSS = """
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:18px;font-size:14px}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+"""
+
+SHELL = """<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<meta name="keywords" content="{{KEYWORDS}}">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="{{VERIFY}}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESC}}">
+<meta property="og:url" content="{{URL}}">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="{{SITE_NAME}}">
+<link rel="canonical" href="{{URL}}">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{{JSONLD}}</script>
+<style>{{CSS}}</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+{{BODY}}
+<footer>
+  <p>{{SITE_NAME}} · 생활 가이드 · 기준 {{LASTMOD}} KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+{{CLUE_SLOT}}
+{{CLUE_TAG}}
+</div>
+</body>
+</html>
+"""
+
+
+def esc(s):
+    return html.escape(str(s or ""), quote=True)
+
+
+def fill(tpl, **kw):
+    out = tpl
+    for k, v in kw.items():
+        out = out.replace("{{" + k + "}}", str(v))
+    return out
+
+
+def faqs_from(fragment):
+    """본문의 <details><summary>Q</summary><p>A</p></details> 를 FAQPage 로 만든다."""
+    pairs = []
+    for m in re.finditer(r"<summary>(.*?)</summary>\s*<p>(.*?)</p>", fragment, re.S):
+        q = re.sub(r"<[^>]+>", "", m.group(1)).strip()
+        a = re.sub(r"<[^>]+>", "", m.group(2)).strip()
+        if q and a:
+            pairs.append((q, a))
+    return pairs
+
+
+def crumbs(items):
+    return {"@type": "BreadcrumbList",
+            "itemListElement": [{"@type": "ListItem", "position": i, "name": n, "item": SITE_URL + p}
+                                for i, (n, p) in enumerate(items, 1)]}
+
+
+def jsonld(payload):
+    return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+
+
+def plain(s):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", s or "")).strip()
+
+
+def main():
+    with open(os.path.join(BASE, "meta.json"), encoding="utf-8") as f:
+        meta = json.load(f)
+    guides = meta["guides"]
+
+    rendered = {}
+    for g in guides:
+        frag_path = os.path.join(BASE, "_content", g["slug"] + ".html")
+        with open(frag_path, encoding="utf-8") as f:
+            frag = f.read()
+
+        # 목차: 본문 h2 의 id/title 로 자동 생성
+        heads = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', frag)
+        if heads:
+            toc = ['<nav class="toc"><p>이 글의 목차</p><ol>']
+            for hid, htxt in heads:
+                toc.append(f'<li><a href="#{hid}">{re.sub(r"<[^>]+>", "", htxt)}</a></li>')
+            toc.append('</ol></nav>')
+            frag = frag.replace("{{TOC}}", "\n".join(toc))
+        else:
+            frag = frag.replace("{{TOC}}", "")
+
+        rel = [x for x in guides if x["slug"] in g.get("related", [])]
+        if rel:
+            rel_html = ['<h2 id="related">함께 보면 좋은 가이드</h2><div class="gcards">']
+            for x in rel:
+                rel_html.append(
+                    f'<a class="gcard" href="{x["slug"]}.html"><span class="gcat">{esc(x["cat"])}</span>'
+                    f'<span class="gt">{esc(x["title"])}</span><span class="gd">{esc(x["desc"])}</span></a>')
+            rel_html.append('</div>')
+            frag = frag.replace("{{RELATED}}", "\n".join(rel_html))
+        else:
+            frag = frag.replace("{{RELATED}}", "")
+
+        # 사이트 안내 링크 상자
+        frag = frag.replace("{{SITEBOX}}", (
+            '<h2 id="more">이 사이트의 다른 자료</h2>'
+            '<ul class="links">'
+            '<li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a>'
+            '<span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li>'
+            '<li><a class="t" href="../posts/">주제별 게시글</a>'
+            '<span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li>'
+            '<li><a class="t" href="./">생활 가이드 전체</a>'
+            '<span class="d">세금·교통·건강·구독료처럼 연말에 챙길 것들</span></li>'
+            '</ul>'))
+
+        faqs = faqs_from(frag)
+        url_path = f'guides/{g["slug"]}.html'
+        ld = {"@context": "https://schema.org", "@graph": [
+            crumbs([("홈", ""), ("가이드", "guides/"), (plain(g["title"]), url_path)]),
+            {"@type": "Article", "headline": plain(g["title"]), "description": plain(g["desc"]),
+             "url": SITE_URL + url_path, "datePublished": g.get("published", LASTMOD),
+             "dateModified": g.get("updated", LASTMOD), "inLanguage": "ko",
+             "isAccessibleForFree": True, "articleSection": g["cat"],
+             "author": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL},
+             "publisher": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL},
+             "mainEntityOfPage": {"@type": "WebPage", "@id": SITE_URL + url_path}},
+        ]}
+        if faqs:
+            ld["@graph"].append({"@type": "FAQPage", "mainEntity": [
+                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+                for q, a in faqs]})
+
+        head = (f'<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> '
+                f'&rsaquo; <span>{esc(g["cat"])}</span></nav>\n'
+                f'<header class="post">\n<p class="kicker">{esc(g["kicker"])}</p>\n'
+                f'<h1>{esc(g["title"])}</h1>\n'
+                f'<p class="postmeta"><b>{esc(g.get("updated", LASTMOD))} 확인</b> · '
+                f'읽는 시간 약 {g.get("readmin", 8)}분 · 공식 출처 {g.get("nsrc", 3)}곳 대조</p>\n'
+                f'<p class="postmeta">{esc(g["cat"])} 가이드 · {esc(SITE_NAME)}</p>\n</header>')
+
+        body = head + "\n" + frag
+        page = fill(SHELL, TITLE=esc(g["title"]), DESC=esc(plain(g["desc"])),
+                    KEYWORDS=esc(g["keywords"]), VERIFY=CLUE_VERIFY, URL=SITE_URL + url_path,
+                    SITE_NAME=SITE_NAME, JSONLD=jsonld(ld), CSS=CSS, BODY=body,
+                    LASTMOD=g.get("updated", LASTMOD), CLUE_SLOT=CLUE_SLOT, CLUE_TAG=CLUE_TAG)
+        rendered[g["slug"]] = page
+        with open(os.path.join(BASE, g["slug"] + ".html"), "w", encoding="utf-8") as f:
+            f.write(page)
+
+    # ── 허브 ────────────────────────────────────────────────────────────
+    with open(os.path.join(BASE, "_content", "_index.html"), encoding="utf-8") as f:
+        hub = f.read()
+
+    cats = []
+    for g in guides:
+        if g["cat"] not in cats:
+            cats.append(g["cat"])
+    cards, table = [], []
+    for c in cats:
+        cards.append(f'<p class="pill a">{esc(c)}</p>')
+        cards.append('<div class="gcards">')
+        for g in [x for x in guides if x["cat"] == c]:
+            cards.append(f'<a class="gcard" href="{g["slug"]}.html">'
+                         f'<span class="gcat">{esc(g["cat"])} · {g.get("readmin", 8)}분</span>'
+                         f'<span class="gt">{esc(g["title"])}</span>'
+                         f'<span class="gd">{esc(g["desc"])}</span></a>')
+        cards.append('</div>')
+    for g in guides:
+        table.append(f'<tr><td class="n">{esc(g["cat"])}</td>'
+                     f'<td><a href="{g["slug"]}.html">{esc(g["title"])}</a></td>'
+                     f'<td class="num">{esc(g.get("key", ""))}</td></tr>')
+    table_html = ('<div class="tbl"><table><thead><tr><th>분류</th><th>가이드</th>'
+                  '<th>한 줄 핵심</th></tr></thead><tbody>' + "".join(table) + '</tbody></table></div>')
+
+    hub = hub.replace("{{GUIDE_CARDS}}", "\n".join(cards)).replace("{{GUIDE_TABLE}}", table_html)
+    faqs = faqs_from(hub)
+    hub_path = "guides/"
+    ld = {"@context": "https://schema.org", "@graph": [
+        crumbs([("홈", ""), ("가이드", hub_path)]),
+        {"@type": "CollectionPage", "name": meta["hub"]["title"], "description": meta["hub"]["desc"],
+         "url": SITE_URL + hub_path, "inLanguage": "ko",
+         "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": SITE_URL}},
+        {"@type": "ItemList", "numberOfItems": len(guides),
+         "itemListElement": [{"@type": "ListItem", "position": i, "name": plain(g["title"]),
+                              "url": SITE_URL + f'guides/{g["slug"]}.html',
+                              "description": plain(g["desc"])} for i, g in enumerate(guides, 1)]},
+    ]}
+    if faqs:
+        ld["@graph"].append({"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+            for q, a in faqs]})
+
+    head = (f'<nav class="crumbs"><a href="../">홈</a> &rsaquo; <span>가이드</span></nav>\n'
+            f'<header class="post">\n<p class="kicker">LIFE GUIDES · 2026년 12월</p>\n'
+            f'<h1>{esc(meta["hub"]["title"])}</h1>\n'
+            f'<p class="postmeta"><b>{LASTMOD} 확인</b> · 가이드 {len(guides)}편 · '
+            f'한 편당 6~12분</p></header>')
+    page = fill(SHELL, TITLE=esc(meta["hub"]["title"]), DESC=esc(plain(meta["hub"]["desc"])),
+                KEYWORDS=esc(meta["hub"]["keywords"]), VERIFY=CLUE_VERIFY, URL=SITE_URL + hub_path,
+                SITE_NAME=SITE_NAME, JSONLD=jsonld(ld), CSS=CSS, BODY=head + "\n" + hub,
+                LASTMOD=LASTMOD, CLUE_SLOT=CLUE_SLOT, CLUE_TAG=CLUE_TAG)
+    with open(os.path.join(BASE, "index.html"), "w", encoding="utf-8") as f:
+        f.write(page)
+
+    # ── build.py 가 읽는 목록 ────────────────────────────────────────────
+    out = {"generatedAt": datetime.now(timezone(timedelta(hours=9))).isoformat(timespec="seconds"),
+           "hub": {"title": meta["hub"]["title"], "desc": meta["hub"]["desc"], "path": "guides/",
+                   "url": SITE_URL + "guides/"},
+           "guides": [{"slug": g["slug"], "cat": g["cat"], "title": g["title"],
+                       "desc": plain(g["desc"]), "updated": g.get("updated", LASTMOD),
+                       "readmin": g.get("readmin", 8),
+                       "url": SITE_URL + f'guides/{g["slug"]}.html',
+                       "path": f'guides/{g["slug"]}.html'} for g in guides]}
+    with open(os.path.join(BASE, "guides.json"), "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+    print(f"guides: {len(guides)}편 + 허브 | html: {len(guides) + 1}장")
+    for g in guides:
+        p = os.path.join(BASE, g["slug"] + ".html")
+        print(f"  {g['slug']:<38} {os.path.getsize(p):>7,} bytes")
+
+
+if __name__ == "__main__":
+    main()
