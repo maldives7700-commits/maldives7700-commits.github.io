@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한국어 LLM·로컬 LLM 실행 가이드 — K-EXAONE 2.0·A.X K2·Solar Open 2 라이선스와 VRAM 계산</title>
+<meta name="description" content="K-EXAONE 2.0 750B와 A.X K2 688B가 Apache 2.0으로, Motif 3가 MIT로 공개됐습니다. 같은 LG 계열도 750B는 Apache, 33B는 비상업입니다. 30B 4비트 20GB, 70B 40GB 같은 VRAM 계산과, 월 403만원 GPU 대비 API가 200배 싼 이유를 정리했습니다.">
+<meta name="keywords" content="한국어 LLM, K-EXAONE 2.0, A.X K2, Solar Open 2, HyperCLOVA, Kanana, 오픈 웨이트 라이선스, 로컬 LLM VRAM, Ollama, vLLM, 자체 호스팅 비용">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta property="og:type" content="article">
+<meta property="og:title" content="한국어 LLM·로컬 LLM 실행 가이드 — K-EXAONE 2.0·A.X K2·Solar Open 2 라이선스와 VRAM 계산">
+<meta property="og:description" content="K-EXAONE 2.0 750B와 A.X K2 688B가 Apache 2.0으로, Motif 3가 MIT로 공개됐습니다. 같은 LG 계열도 750B는 Apache, 33B는 비상업입니다. 30B 4비트 20GB, 70B 40GB 같은 VRAM 계산과, 월 403만원 GPU 대비 API가 200배 싼 이유를 정리했습니다.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/korean-llm-local-ai-guide.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/korean-llm-local-ai-guide.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"한국어 LLM·로컬 LLM 실행 가이드 — K-EXAONE 2.0·A.X K2·Solar Open 2 라이선스와 VRAM 계산","item":"https://maldives7700-commits.github.io/guides/korean-llm-local-ai-guide.html"}]},{"@type":"Article","headline":"한국어 LLM·로컬 LLM 실행 가이드 — K-EXAONE 2.0·A.X K2·Solar Open 2 라이선스와 VRAM 계산","description":"K-EXAONE 2.0 750B와 A.X K2 688B가 Apache 2.0으로, Motif 3가 MIT로 공개됐습니다. 같은 LG 계열도 750B는 Apache, 33B는 비상업입니다. 30B 4비트 20GB, 70B 40GB 같은 VRAM 계산과, 월 403만원 GPU 대비 API가 200배 싼 이유를 정리했습니다.","url":"https://maldives7700-commits.github.io/guides/korean-llm-local-ai-guide.html","datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"ko","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/korean-llm-local-ai-guide.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"국산 모델이 한국어에서 더 낫나요?","acceptedAnswer":{"@type":"Answer","text":"항상 그렇지는 않습니다. K-EXAONE 2.0 카드의 KMMLU-Pro는 69.1로 DeepSeek V4 Pro(80.5)보다 낮고, A.X K2는 80.5를 보고합니다. 국산 모델의 강점은 롱컨텍스트·안전성 지표와 데이터 주권, 라이선스 단순함입니다."}},{"@type":"Question","name":"노트북에서 돌릴 수 있는 한국어 모델은?","acceptedAnswer":{"@type":"Answer","text":"Kanana-2 30B-A3B(활성 3B)가 현실적입니다. 4비트 양자화로 20GB 안팎이면 RTX 4090급에서 돌아갑니다. 16GB 노트북이라면 7~8B급을 권합니다."}},{"@type":"Question","name":"오픈소스니까 회사 서비스에 써도 되나요?","acceptedAnswer":{"@type":"Answer","text":"모델 대부분은 오픈 웨이트이고 라이선스가 조건을 붙입니다. Apache 2.0·MIT는 단순하지만, Qwen·Kimi·GLM은 API 재판매 매출 기준이 있고 Mistral Medium 3.5는 매출 기준으로 사내 사용까지 제한합니다. 모델 카드 원문을 확인하세요."}},{"@type":"Question","name":"100만 토큰 문맥이면 긴 문서를 다 읽나요?","acceptedAnswer":{"@type":"Answer","text":"상한과 실효 성능은 다릅니다. A.X K2 카드도 4K에서 97.5이던 점수가 256K에서 86.6으로 떨어진다고 밝힙니다. 긴 문서는 검색(RAG)으로 나눠 넣는 편이 안정적입니다."}},{"@type":"Question","name":"파인튜닝은 어느 규모부터 현실적인가요?","acceptedAnswer":{"@type":"Answer","text":"30B급까지는 단일 80GB GPU에서 LoRA 파인튜닝이 가능합니다. 700B급은 다중 노드가 필요해 개인·중소기업에는 현실적이지 않습니다. 대부분은 프롬프트·RAG로 해결하는 편이 쌉니다."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>AI·개발</span></nav>
+<header class="post">
+<p class="kicker">KOREAN &amp; LOCAL LLM</p>
+<h1>한국어 LLM·로컬 LLM 실행 가이드 — K-EXAONE 2.0·A.X K2·Solar Open 2 라이선스와 VRAM 계산</h1>
+<p class="postmeta"><b>2026-12-18 확인</b> · 읽는 시간 약 12분 · 공식 출처 6곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">2026년 7월 말, 국산 프런티어급 오픈 웨이트 모델 두 개가 <b>하루 차이로 Apache 2.0</b>으로 공개됐습니다. LG의 K‑EXAONE 2.0(750B)과 SK텔레콤의 A.X K2(688B)입니다. 그 앞뒤로 업스테이지 Solar Open 2, 모티프테크놀로지스 Motif 3가 나왔고, 카카오 Kanana‑2는 30B급으로 문을 열었습니다. 이 글은 <b>어떤 모델을 고르고, 어디까지 내 컴퓨터에서 돌릴 수 있으며, API와 비교해 언제 자체 호스팅이 이득인지</b>를 정리합니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 · 모델 카드·리더보드·라이선스 원문 확인</dd></div>
+  <div><dt>국산 상위 모델</dt><dd>K‑EXAONE 2.0 750B(Apache 2.0) · A.X K2 688B(Apache 2.0) · Solar Open 2 250B · Motif 3 314B(MIT)</dd></div>
+  <div><dt>로컬 실행 최소선</dt><dd>30B급 4비트 양자화 ≈ VRAM 20GB (RTX 4090 24GB)</dd></div>
+  <div><dt>자체 호스팅 판단</dt><dd>GPU를 하루 대부분 채울 수 있을 때만 API보다 쌉니다</dd></div>
+  <div><dt>주의</dt><dd>"오픈소스"가 아니라 <b>오픈 웨이트</b>입니다. 학습 데이터·코드는 대개 공개되지 않고, 라이선스가 용도를 제한합니다.</dd></div>
+</dl></div>
+
+<nav class="toc"><p>이 글의 목차</p><ol>
+<li><a href="#table">국산·한국어 오픈 웨이트 지도</a></li>
+<li><a href="#license">라이선스 함정 — 사내 사용은 대개 안전, 서비스 판매는 다릅니다</a></li>
+<li><a href="#bench">벤치마크 읽기 — 국산 모델이 항상 앞서지는 않습니다</a></li>
+<li><a href="#local">내 컴퓨터에서 돌리기 — VRAM 계산</a></li>
+<li><a href="#cost">자체 호스팅 vs API — 숫자로 보면</a></li>
+<li><a href="#step">도입 5단계</a></li>
+<li><a href="#faq">자주 묻는 질문</a></li>
+<li><a href="#src">확인한 공식 출처</a></li>
+</ol></nav>
+
+<h2 id="table">국산·한국어 오픈 웨이트 지도</h2>
+<div class="tbl"><table>
+<thead><tr><th>모델</th><th>규모(전체/활성)</th><th>문맥</th><th>라이선스</th><th>메모</th></tr></thead>
+<tbody>
+<tr><td class="n">K‑EXAONE 2.0 750B‑A37B</td><td>750B / 37B</td><td>262,144</td><td><b>Apache 2.0</b></td><td>2026‑07‑29 공개, 국산 최대</td></tr>
+<tr><td class="n">A.X K2</td><td>688B / 33B</td><td>262,144</td><td><b>Apache 2.0</b></td><td>2026‑07‑28 공개, 한국어 도메인 강조</td></tr>
+<tr><td class="n">Solar Open 2</td><td>250B / 15B</td><td><b>1,000,000</b></td><td>Upstage Solar License</td><td>파생 모델명에 'Solar' 표시 의무</td></tr>
+<tr><td class="n">Motif 3</td><td>314B / 13.2B</td><td>262,144</td><td><b>MIT</b></td><td>2026‑08‑07 공개</td></tr>
+<tr><td class="n">A.X K1</td><td>519B / 33B</td><td>131,072</td><td>Apache 2.0</td><td>2025‑12‑29 공개</td></tr>
+<tr><td class="n">K‑EXAONE 236B‑A23B</td><td>236B / 23B</td><td>262,144</td><td>K‑EXAONE 라이선스</td><td>Apache 아님 — 확인 필요</td></tr>
+<tr><td class="n">EXAONE 4.5 33B</td><td>33B(밀집) + 비전 1.2B</td><td>262,144</td><td><b>비상업</b>(1.2‑NC)</td><td>이미지‑텍스트 모델, 상업 사용 불가</td></tr>
+<tr><td class="n">Kanana‑2 30B‑A3B</td><td>30B / 3B</td><td>32,768</td><td>Kanana License</td><td>노트북급에서 돌릴 수 있는 크기</td></tr>
+</tbody></table></div>
+<p>표에서 가장 중요한 열은 규모가 아니라 <b>라이선스</b>입니다. 같은 LG 모델이라도 750B는 Apache 2.0, 236B는 전용 라이선스, 33B는 <b>비상업</b>입니다. "EXAONE을 쓴다"는 말만으로는 상업 이용 가능 여부를 알 수 없습니다.</p>
+
+<h2 id="license">라이선스 함정 — 사내 사용은 대개 안전, 서비스 판매는 다릅니다</h2>
+<p>대형 모델의 제한 조항은 <b>API 재판매(MaaS)나 AI 비서 사업</b>을 겨냥합니다. 사내 업무에 쓰는 기업은 대부분 걸리지 않습니다. 대표적인 조건은 다음과 같습니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>모델</th><th>제한 조건</th><th>사내 사용</th></tr></thead>
+<tbody>
+<tr><td class="n">Qwen3.8‑Max</td><td>MaaS·코딩·오피스 AI 사업 + 계열사 합산 연매출 5천만 달러 초과 시 별도 라이선스</td><td>예외</td></tr>
+<tr><td class="n">Kimi K3</td><td>MaaS 사업 + 연매출 2천만 달러 초과 시 별도 계약</td><td>예외</td></tr>
+<tr><td class="n">GLM‑5.3</td><td>MaaS 사업 + 연매출 100억 달러 초과 시 보안 심사</td><td>예외</td></tr>
+<tr><td class="n">Mistral Medium 3.5</td><td>전월 전 세계 매출 2천만 달러 초과 시 <b>사내 사용 포함</b> 불가</td><td><b>제한</b></td></tr>
+<tr><td class="n">Solar Open 2</td><td>파생 모델명 'Solar' + 'Built with Solar' 표시</td><td>가능</td></tr>
+<tr><td class="n">EXAONE 4.5 33B</td><td>비상업 전용</td><td>주의</td></tr>
+</tbody></table></div>
+<div class="warnbox"><b>그룹사는 '계열사' 조건을 보세요.</b> 계열사 한 곳이 API형 AI 사업을 하고 있으면, 다른 계열사가 같은 모델로 외부 고객용 서비스를 만들 때 별도 라이선스가 필요해질 수 있습니다. 리더보드의 "MIT 표시"를 믿지 말고 모델 카드 원문을 확인하세요.</div>
+
+<h2 id="bench">벤치마크 읽기 — 국산 모델이 항상 앞서지는 않습니다</h2>
+<p>K‑EXAONE 2.0 모델 카드의 비교표를 보면, 한국어 지식 항목에서 국산 모델이 압도하지 않습니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>지표</th><th>K‑EXAONE 2.0</th><th>DeepSeek V4 Pro(같은 표 기준)</th><th>해석</th></tr></thead>
+<tbody>
+<tr><td class="n">KMMLU‑Pro</td><td>69.1</td><td>80.5</td><td>한국어 지식은 뒤짐</td></tr>
+<tr><td class="n">CLIcK</td><td>84.2</td><td>91.6</td><td>문화·언어 이해도 뒤짐</td></tr>
+<tr><td class="n">OpenAI‑MRCR(롱컨텍스트)</td><td><b>94.4</b></td><td>—</td><td>비교 대상 중 최고</td></tr>
+<tr><td class="n">KGC‑Safety</td><td><b>99.8</b></td><td>—</td><td>안전성 격차 큼</td></tr>
+</tbody></table></div>
+<p>A.X K2 카드는 KMMLU‑Pro 80.5, CLIcK 91.6, KoBALT 73.0을 보고하며 수학·한국어 도메인이 강하다고 밝힙니다. 다만 <b>모델 카드끼리 서로를 비교하지 않고</b>, 평가 하니스와 디코딩 설정이 공개되지 않아 두 국산 모델을 나란히 놓기는 어렵습니다. 벤치마크는 후보를 좁히는 데 쓰고, <b>실제 업무 문서로 직접 비교</b>해야 합니다.</p>
+<p>또 하나, A.X K2 카드는 롱컨텍스트 점수가 4K에서 97.5, 256K에서 86.6으로 떨어진다고 스스로 밝힙니다. <b>문맥 상한과 실효 성능은 다릅니다.</b> 100만 토큰을 지원한다는 모델도 뒤쪽 문서는 덜 읽습니다.</p>
+
+<h2 id="local">내 컴퓨터에서 돌리기 — VRAM 계산</h2>
+<p>로컬 실행의 첫 관문은 모델 크기가 아니라 <b>메모리</b>입니다. 4비트 양자화 기준 대략적인 필요량은 다음과 같습니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>모델 규모</th><th>4비트 양자화</th><th>8비트</th><th>돌릴 수 있는 하드웨어</th></tr></thead>
+<tbody>
+<tr><td class="n">7~8B</td><td>약 5~6GB</td><td>약 9GB</td><td>RTX 4060 Ti 16GB, Apple 실리콘 16GB</td></tr>
+<tr><td class="n">30B(밀집)</td><td>약 18~20GB</td><td>약 32GB</td><td>RTX 4090 24GB</td></tr>
+<tr><td class="n">30B MoE(활성 3B)</td><td>약 18~20GB</td><td>약 32GB</td><td>RTX 4090, Kanana‑2급</td></tr>
+<tr><td class="n">70B</td><td>약 40GB</td><td>약 70GB</td><td>A100 80GB, 또는 2×24GB</td></tr>
+<tr><td class="n">250~750B MoE</td><td>130GB~500GB</td><td>불가(사실상)</td><td>다중 GPU 노드</td></tr>
+</tbody></table></div>
+<div class="note" style="background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)">MoE 모델은 <b>활성 파라미터가 작아도 전문가 가중치 전체를 메모리에 올려야</b> 합니다. 750B 모델의 활성 파라미터가 37B여도 한 장의 GPU에 들어가지 않습니다. 이 점을 놓치면 "37B니까 4090 두 장이면 되겠다"는 계산이 틀립니다.</div>
+<h3>실행 도구</h3>
+<ul>
+  <li><b>Ollama</b>: 가장 간단합니다. 모델 이름으로 받아 실행하고, 로컬 API(OpenAI 호환)로 다른 앱에서 부를 수 있습니다.</li>
+  <li><b>llama.cpp</b>: GGUF 양자화 모델을 CPU·GPU 혼합으로 돌립니다. 메모리가 빠듯할 때 유용합니다.</li>
+  <li><b>vLLM</b>: 서버·다중 사용자용. 처리량이 높지만 GPU 메모리를 넉넉히 요구합니다.</li>
+  <li><b>LM Studio</b>: GUI로 모델을 받아 테스트하기 좋습니다.</li>
+</ul>
+<p>국산 모델은 Hugging Face 저장소에서 가중치를 받아 변환하는 과정이 필요할 수 있습니다. 업스트림 병합 전 포크 브랜치에 의존하는 모델은 <b>보안 패치·버전 고정 정책</b>을 따로 세워야 합니다.</p>
+
+<h2 id="cost">자체 호스팅 vs API — 숫자로 보면</h2>
+<p>H100 한 장을 국내에서 시간당 5,520원(엘리스AI클라우드)에 빌려 한 달 내리 쓴다고 가정하면 <b>월 403만원</b>입니다. 같은 돈으로 Claude Sonnet 5.5 API(입력 $2·출력 $10)를 쓰면 입력 300만 토큰·출력 80만 토큰 기준 월 $14 수준이므로, <b>약 200배</b> 차이입니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>자체 호스팅</th><th>API</th><th>판단</th></tr></thead>
+<tbody>
+<tr><td class="n">월 1,000건 호출</td><td>403만원(24시간 기준)</td><td>1만~5만원</td><td>API</td></tr>
+<tr><td class="n">하루 2시간만 사용</td><td>월 33만원</td><td>5만~20만원</td><td>대체로 API</td></tr>
+<tr><td class="n">데이터 반출 금지</td><td>필수</td><td>불가</td><td>자체 호스팅</td></tr>
+<tr><td class="n">파인튜닝·특수 도메인</td><td>가중치 수정 가능</td><td>제한적</td><td>자체 호스팅</td></tr>
+<tr><td class="n">하루 대부분 채움 + 대량 처리</td><td>GPU당 처리량이 관건</td><td>토큰당 과금</td><td>사용량에 따라 역전</td></tr>
+</tbody></table></div>
+<p>즉 <b>비용만으로는 거의 항상 API가 이깁니다.</b> 자체 호스팅을 정당화하는 것은 비용이 아니라 <b>데이터 위치·보안 요건, 파인튜닝 필요, 오프라인 동작, 지연 시간</b>입니다. 공공·금융·의료처럼 데이터가 외부로 나가면 안 되는 환경이 대표적입니다.</p>
+
+<h2 id="step">도입 5단계</h2>
+<ol class="steps">
+  <li><b>라이선스부터</b>상업 사용 가능 여부, 파생 모델 배포 조건, 계열사 매출 조건을 확인합니다. Apache 2.0·MIT가 가장 단순합니다.</li>
+  <li><b>크기 정하기</b>VRAM 예산에서 역산합니다. 24GB 한 장이면 30B급, 80GB면 70B급입니다.</li>
+  <li><b>한국어 평가</b>벤치마크 대신 <b>우리 문서 20~30개</b>로 같은 질문을 던져 비교합니다. 요약·추출·분류 각각 따로 봅니다.</li>
+  <li><b>토큰 효율 확인</b>같은 한국어 문장이 모델·토크나이저에 따라 1.3~2배 토큰으로 계산됩니다. 문자당 비용으로 비교해야 정확합니다.</li>
+  <li><b>운영 계획</b>모델 업데이트, 보안 패치, GPU 장애 대비, 폴백(자체 호스팅 실패 시 API)을 정합니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>국산 모델이 한국어에서 더 낫나요?</summary><p>항상 그렇지는 않습니다. K-EXAONE 2.0 카드의 KMMLU-Pro는 69.1로 DeepSeek V4 Pro(80.5)보다 낮고, A.X K2는 80.5를 보고합니다. 국산 모델의 강점은 롱컨텍스트·안전성 지표와 데이터 주권, 라이선스 단순함입니다.</p></details>
+  <details><summary>노트북에서 돌릴 수 있는 한국어 모델은?</summary><p>Kanana-2 30B-A3B(활성 3B)가 현실적입니다. 4비트 양자화로 20GB 안팎이면 RTX 4090급에서 돌아갑니다. 16GB 노트북이라면 7~8B급을 권합니다.</p></details>
+  <details><summary>오픈소스니까 회사 서비스에 써도 되나요?</summary><p>모델 대부분은 오픈 웨이트이고 라이선스가 조건을 붙입니다. Apache 2.0·MIT는 단순하지만, Qwen·Kimi·GLM은 API 재판매 매출 기준이 있고 Mistral Medium 3.5는 매출 기준으로 사내 사용까지 제한합니다. 모델 카드 원문을 확인하세요.</p></details>
+  <details><summary>100만 토큰 문맥이면 긴 문서를 다 읽나요?</summary><p>상한과 실효 성능은 다릅니다. A.X K2 카드도 4K에서 97.5이던 점수가 256K에서 86.6으로 떨어진다고 밝힙니다. 긴 문서는 검색(RAG)으로 나눠 넣는 편이 안정적입니다.</p></details>
+  <details><summary>파인튜닝은 어느 규모부터 현실적인가요?</summary><p>30B급까지는 단일 80GB GPU에서 LoRA 파인튜닝이 가능합니다. 700B급은 다중 노드가 필요해 개인·중소기업에는 현실적이지 않습니다. 대부분은 프롬프트·RAG로 해결하는 편이 쌉니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://huggingface.co/LGAI-EXAONE" target="_blank" rel="noopener nofollow">LG AI Research — K‑EXAONE 모델 카드(Hugging Face)</a><span class="d">750B‑A37B Apache 2.0, 262K 문맥, 벤치마크 표 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://huggingface.co/skt" target="_blank" rel="noopener nofollow">SK텔레콤 — A.X 모델 카드</a><span class="d">A.X K2 688B/33B, Apache 2.0, KMMLU‑Pro·CLIcK·KoBALT (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://blog.dorae222.com/post/korean-open-weight-llm-model-cards" target="_blank" rel="noopener nofollow">한국어 오픈 웨이트 LLM 한눈에 보기(2차 정리)</a><span class="d">여덟 모델 규모·문맥·라이선스 비교, 롱컨텍스트 실효 성능 (2026-08-08)</span></li>
+  <li><a class="t" href="https://kwonandcompany.com/insights/llm-gpt-oss-qwen-3-deepseek-v3" target="_blank" rel="noopener nofollow">오픈소스 LLM 성능 비교 2026(2차 정리)</a><span class="d">라이선스 매출 조건, 국산 모델 지수, 순위표 해석 (2026-10-01)</span></li>
+  <li><a class="t" href="https://artificialanalysis.ai/ko/leaderboards/models" target="_blank" rel="noopener nofollow">Artificial Analysis — 모델 리더보드</a><span class="d">모델별 지능 지수·컨텍스트 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://ai-opensource.com/ko/best/best-open-source-llms/" target="_blank" rel="noopener nofollow">2026년 최고의 오픈소스 LLM(2차 정리)</a><span class="d">Qwen3.8‑Max·DeepSeek V4.1·K‑EXAONE 2.0 규모와 라이선스 (2026-11-11)</span></li>
+</ul>
+
+<h2 id="related">함께 보면 좋은 가이드</h2><div class="gcards">
+<a class="gcard" href="ai-model-api-pricing-2026.html"><span class="gcat">AI·개발</span><span class="gt">AI 모델·API 요금 비교 (2026년 12월) — Claude·GPT·Gemini·오픈 웨이트 단가와 실제 비용</span><span class="gd">2026년 12월 18일 공식 요금 페이지 기준. Claude Fable 5.2 $8/$40, GPT-6.3 Astra $8/$40, Ge…</span></a>
+<a class="gcard" href="gpu-cloud-hosting-guide-2026.html"><span class="gcat">AI·개발</span><span class="gt">GPU 클라우드·AI 서버 호스팅 가이드 — H100·B200 시간당 요금과 최소 결제 단위 비교</span><span class="gd">RunPod H100 $4.39, Lambda $4.89(8장 $4.59), CoreWeave $8.07, AWS 8장 블록 $5.97, …</span></a>
+<a class="gcard" href="mcp-ai-agent-guide.html"><span class="gcat">AI·개발</span><span class="gt">MCP(Model Context Protocol)·AI 에이전트 자동화 입문 — 2026-07-28 명세와 운영 체크리스트</span><span class="gd">현행 MCP 명세는 JSON-RPC 2.0 기반 무상태 구조로, Resources·Prompts·Tools와 Tasks·Skills ove…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발 10편(AI API 요금·GPU 클라우드·바우처·MCP)과 생활 14편</span></li></ul>
+
+<div class="disclaimer">모델 카드의 벤치마크는 평가 하니스·디코딩 설정이 공개되지 않아 서로 직접 비교하기 어렵습니다. 라이선스 조건은 모델 카드 원문이 기준이며, 파인튜닝 산출물의 재배포 조건은 모델마다 다릅니다. 상업 이용 전 법무 검토를 권합니다.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-18 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

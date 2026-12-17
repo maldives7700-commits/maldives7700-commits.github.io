@@ -24,7 +24,7 @@ CLUE_VERIFY = "4c9d898924e1b3b7cc5a3807"
 CLUE_TAG = ('<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw"'
             ' data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>')
 CLUE_SLOT = '<div data-clue-slot></div>'
-LASTMOD = "2026-12-17"
+LASTMOD = "2026-12-18"
 
 CSS = """
 :root{
@@ -236,8 +236,8 @@ def main():
             '<span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li>'
             '<li><a class="t" href="../posts/">주제별 게시글</a>'
             '<span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li>'
-            '<li><a class="t" href="./">생활 가이드 전체</a>'
-            '<span class="d">세금·교통·건강·구독료처럼 연말에 챙길 것들</span></li>'
+            '<li><a class="t" href="./">가이드 전체</a>'
+            '<span class="d">AI·개발 10편(AI API 요금·GPU 클라우드·바우처·MCP)과 생활 14편</span></li>'
             '</ul>'))
 
         faqs = faqs_from(frag)
@@ -318,7 +318,7 @@ def main():
             for q, a in faqs]})
 
     head = (f'<nav class="crumbs"><a href="../">홈</a> &rsaquo; <span>가이드</span></nav>\n'
-            f'<header class="post">\n<p class="kicker">LIFE GUIDES · 2026년 12월</p>\n'
+            f'<header class="post">\n<p class="kicker">GUIDES · AI·개발 + 생활 · 2026년 12월</p>\n'
             f'<h1>{esc(meta["hub"]["title"])}</h1>\n'
             f'<p class="postmeta"><b>{LASTMOD} 확인</b> · 가이드 {len(guides)}편 · '
             f'한 편당 6~12분</p></header>')

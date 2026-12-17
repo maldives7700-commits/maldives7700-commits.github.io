@@ -244,12 +244,12 @@ def render_page(*, title, desc, keywords, path, body, jsonld, depth=1, og_type="
 </head>
 <body>
 <div class="wrap">
-<nav class="topnav"><a href="{root}">&larr; 전체 이벤트 {len(events)}건</a><a href="{root}posts/">게시글 전체</a><a href="{root}guides/">생활 가이드</a><a href="{root}events.json">events.json</a></nav>
+<nav class="topnav"><a href="{root}">&larr; 전체 이벤트 {len(events)}건</a><a href="{root}posts/">게시글 전체</a><a href="{root}guides/">가이드</a><a href="{root}events.json">events.json</a></nav>
 {body}
 <footer>
   <p>{esc(SITE_NAME)} · 기준 {now.strftime('%Y-%m-%d %H:%M')} KST · 응모는 각 기관 공식 페이지에서 직접 합니다.
   이 사이트는 응모를 대행하지 않고 응모자 개인정보를 싣지 않습니다. 정보는 각 기관 공고를 근거로 하며 정확성을 보증하지 않습니다.</p>
-  <p><a href="{root}">전체 목록</a> · <a href="{root}posts/">게시글 {len(POSTS)}편</a> · <a href="{root}guides/">생활 가이드 {len(GUIDES)}편</a> · <a href="{root}agent.md">agent.md</a> · <a href="{root}sitemap.xml">sitemap.xml</a></p>
+  <p><a href="{root}">전체 목록</a> · <a href="{root}posts/">게시글 {len(POSTS)}편</a> · <a href="{root}guides/">가이드 {len(GUIDES)}편</a> · <a href="{root}agent.md">agent.md</a> · <a href="{root}sitemap.xml">sitemap.xml</a></p>
 </footer>
 {CLUE_SLOT}
 {CLUE_TAG}
@@ -1594,10 +1594,10 @@ def build_index():
                           f'<span class="pt">{esc(g["title"])}</span>'
                           f'<span class="pd">약 {g.get("readmin", 8)}분 · {esc(g["updated"])} 기준</span></a>')
         guides_section = (f'<section class="posts" id="guides">'
-                          f'<div class="posts-head"><h2>🧭 생활 가이드 {len(GUIDES)}편</h2>'
+                          f'<div class="posts-head"><h2>🧭 가이드 {len(GUIDES)}편 — AI·개발 + 생활</h2>'
                           f'<a class="morelink" href="guides/">가이드 전체 보기 &rarr;</a></div>'
-                          f'<p class="posts-lede">연말정산·고향사랑기부·K-패스·건강검진·겨울 축제처럼 '
-                          f'연말에 마감되는 생활 정보를 공식 출처로 확인해 정리했습니다. </p>'
+                          f'<p class="posts-lede">AI 모델·API 요금, GPU 클라우드, 정부 AI 바우처, 공공데이터 API, MCP 같은 '
+                          f'AI·개발 주제 10편과 연말정산·지원금·겨울 축제 같은 생활 정보 14편을 공식 출처로 확인해 정리했습니다. </p>'
                           f'<div class="postgrid">{"".join(gcards)}</div></section>')
 
     with open(os.path.join(BASE, "template.html"), encoding="utf-8") as f:
@@ -1652,10 +1652,11 @@ def build_agent_md():
         st = p["_stats"]
         ap(f'| {i} | {p["cat"]} | {md_escape(fill(p["title"], st))} | {st["n"]}건 | {SITE_URL}posts/{p["slug"]}.html |')
     ap("")
-    ap("## 생활 가이드 (guides/)")
+    ap("## 가이드 (guides/)")
     ap("")
-    ap("이벤트 목록과 별도로, 연말정산·고향사랑기부·K-패스·건강검진·겨울 축제 같은 생활 주제를 "
-       "공식 출처로 확인해 정리한 글입니다. 제도·일정·요금은 기준일(각 글 상단) 이후 바뀔 수 있습니다.")
+    ap("이벤트 목록과 별도로, AI 모델·API 요금, GPU 클라우드, 정부 AI 바우처, 공공데이터 API, MCP 같은 AI·개발 주제와 "
+       "연말정산·지원금·겨울 축제 같은 생활 주제를 공식 출처로 확인해 정리한 글입니다. "
+       "제도·일정·요금은 기준일(각 글 상단) 이후 바뀔 수 있습니다.")
     ap("")
     ap("| # | 분류 | 제목 | URL |")
     ap("|---:|---|---|---|")
@@ -1749,7 +1750,7 @@ def build_llms():
     a(f"- [사람용 목록 (HTML)]({SITE_URL}): 검색·필터·정렬이 되는 화면")
     a(f"- [게시글 목록]({SITE_URL}posts/): 주제별 정리 {len(POSTS)}편")
     if GUIDES:
-        a(f"- [생활 가이드]({SITE_URL}guides/): 연말정산·고향사랑기부·K-패스·건강검진·겨울 축제 등 {len(GUIDES)}편")
+        a(f"- [가이드]({SITE_URL}guides/): AI 모델·API 요금·GPU 클라우드·정부 AI 바우처·공공데이터 API·MCP 등 AI·개발 10편 + 생활 14편, 총 {len(GUIDES)}편")
     a(f"- [agent.md]({SITE_URL}agent.md): 전체 이벤트 마크다운 표 + 필드 설명")
     a(f"- [events.json]({SITE_URL}events.json): 이벤트 배열(structured data) + 집계값")
     a(f"- [sitemap.xml]({SITE_URL}sitemap.xml)")
@@ -1762,10 +1763,11 @@ def build_llms():
           f'{strip_tags(fill(p["desc"], st))} ({st["n"]}건)')
     a("")
     if GUIDES:
-        a(f"## 생활 가이드 ({len(GUIDES)}편)")
+        a(f"## 가이드 ({len(GUIDES)}편)")
         a("")
-        a("제도·일정·요금을 공식 출처로 확인해 정리한 생활 정보 글입니다. 응모 목록과 달리 "
-          "마감일이 아니라 제도 기준일이 중요하므로, 각 글의 기준일과 출처를 함께 확인하세요.")
+        a("AI·개발 주제(AI 모델·API 요금, GPU 클라우드, 정부 AI 바우처, 공공데이터 API, MCP)와 "
+          "생활 정보(제도·일정·요금)를 공식 출처로 확인해 정리한 글입니다. 요금·트래픽·예산처럼 자주 바뀌는 값은 "
+          "각 글에 확인일을 적어 두었으니, 인용할 때 그 날짜를 함께 밝혀 주세요.")
         a("")
         for g in GUIDES:
             a(f'- [{g["title"]}]({g["url"]}): {g["desc"]} ({g["updated"]} 기준)')
