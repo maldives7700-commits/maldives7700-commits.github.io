@@ -1,0 +1,130 @@
+<p class="lead">같은 오픈 웨이트 모델을 같은 GPU에서 돌려도 <b>엔진</b>을 바꾸면 처리량과 첫 토큰 지연이 크게 달라집니다. 2026년 12월 기준으로 서버용 엔진은 <b>vLLM v0.34.0</b>, <b>SGLang v1.0.0</b>, <b>TensorRT-LLM v1.3.0</b>, 개인 PC·엣지용은 <b>Ollama v0.40.19</b>와 <b>llama.cpp v1.1.0</b>이 주류입니다. 이 글은 각 프로젝트의 공식 저장소·문서에서 확인한 라이선스와 지원 하드웨어, 그리고 공개된 H100 벤치마크(2차 자료, 측정일 병기)를 함께 놓아 "내 워크로드에는 무엇을 깔아야 하는가"를 정리합니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · 각 프로젝트 GitHub·공식 문서 확인, 벤치마크는 발표일 병기</dd></div>
+  <div><dt>다룬 엔진</dt><dd>vLLM · SGLang · TensorRT-LLM · Ollama · llama.cpp (참고: LM Studio)</dd></div>
+  <div><dt>라이선스</dt><dd>vLLM·SGLang <b>Apache 2.0</b>, TensorRT-LLM <b>Apache 2.0 + NVIDIA 독점 컴포넌트</b>, Ollama·llama.cpp <b>MIT</b></dd></div>
+  <div><dt>최신 안정판</dt><dd>vLLM v0.34.0(11-16) · SGLang v1.0.0(12-04) · TensorRT-LLM v1.3.0(11-20) · Ollama v0.40.19(11-26) · llama.cpp v1.1.0(11-26)</dd></div>
+  <div><dt>핵심 결론</dt><dd>동시 요청이 많은 서버는 <b>vLLM·SGLang</b>, NVIDIA 한 종류로 한 모델을 오래 서빙하면 <b>TensorRT-LLM</b>, 노트북·혼합 하드웨어·1인 사용은 <b>Ollama·llama.cpp</b>입니다.</dd></div>
+  <div><dt>주의</dt><dd>벤치마크 수치는 모델·양자화·동시 요청 수·버전에 따라 뒤집힙니다. 아래 수치는 발표 시점의 특정 조건이며 보편 순위가 아닙니다.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한눈에 비교 — 라이선스·지원 하드웨어·주 용도</h2>
+<div class="tbl"><table>
+<thead><tr><th>엔진</th><th>라이선스</th><th>언어</th><th>최신 안정판 (2026-12)</th><th>GitHub stars</th><th>주 용도</th></tr></thead>
+<tbody>
+<tr><td class="n">vLLM</td><td>Apache 2.0</td><td>Python</td><td>v0.34.0</td><td>약 9.9만</td><td>다중 사용자 GPU 서빙, OpenAI 호환 API</td></tr>
+<tr><td class="n">SGLang</td><td>Apache 2.0</td><td>Python</td><td>v1.0.0</td><td>약 4.0만</td><td>공통 프리픽스가 많은 에이전트·RAG, 멀티 하드웨어</td></tr>
+<tr><td class="n">TensorRT-LLM</td><td>Apache 2.0 + NVIDIA 독점 컴포넌트</td><td>Python/C++</td><td>v1.3.0</td><td>약 1.5만</td><td>NVIDIA GPU 전용 최고 처리량, 컴파일형 서빙</td></tr>
+<tr><td class="n">Ollama</td><td>MIT</td><td>Go</td><td>v0.40.19</td><td>약 19.0만</td><td>개인 개발자 로컬 실행, 간단한 REST API (기본 포트 11434)</td></tr>
+<tr><td class="n">llama.cpp</td><td>MIT</td><td>C/C++</td><td>v1.1.0</td><td>약 13.9만</td><td>GGUF 양자화 모델, CPU·Metal·CUDA·Vulkan 폭넓은 지원</td></tr>
+<tr><td class="n">LM Studio (참고)</td><td>앱은 비공개, <code>lms</code> CLI는 MIT</td><td>—</td><td>0.4.29</td><td>—</td><td>GUI로 모델 받아 로컬 실행, llama.cpp·MLX 백엔드</td></tr>
+</tbody></table></div>
+<p>별 수는 2026-12-03 각 프로젝트 GitHub API 기준(2차 집계)이며, 매일 변합니다. 라이선스는 엔진 코드에만 적용되고, <b>모델 가중치·데이터셋 라이선스는 따로</b> 확인해야 합니다.</p>
+
+<h2 id="server">서버용 엔진 — vLLM·SGLang·TensorRT-LLM</h2>
+<h3>vLLM — 가장 무난한 기본값</h3>
+<ul>
+  <li><b>PagedAttention</b>으로 KV 캐시를 페이지 단위로 관리하고, continuous batching으로 요청이 들어오는 대로 배치에 합칩니다. OpenAI 호환 HTTP 서버를 내장해 기존 클라이언트 코드를 거의 그대로 씁니다.</li>
+  <li>공식 설치 문서는 NVIDIA·AMD(ROCm)·Intel GPU와 CPU 경로, TPU·Gaudi 같은 플러그인 하드웨어를 안내합니다. 한 엔진으로 여러 벤더 GPU를 섞어 쓰는 팀에 유리합니다.</li>
+  <li>V1 엔진이 기본이고 V0는 더 이상 쓰지 않는 상태(2026-12 기준)입니다. 버전을 고정할 때는 V1 기준 문서를 보세요.</li>
+</ul>
+<h3>SGLang — 공통 프리픽스를 재사용하는 워크로드에 강점</h3>
+<ul>
+  <li><b>RadixAttention</b>으로 여러 요청이 공유하는 프리픽스 KV 캐시를 트리 구조로 유지합니다. 시스템 프롬프트가 길고 에이전트·RAG가 같은 문서를 반복해서 읽는 패턴에서 효과가 큽니다.</li>
+  <li>공식 문서는 NVIDIA·AMD·Intel Xeon·Google TPU·Ascend NPU·Moore Threads MUSA를 지원 목록에 올립니다(기능 완성도는 하드웨어마다 다름).</li>
+  <li>2026-12-04 GitHub 릴리스 <b>v1.0.0</b>으로 1.x대로 올라섰습니다. 하이브리드 선형 어텐션 모델(예: Qwen3.8 계열) 지원이 강점으로 언급됩니다.</li>
+</ul>
+<h3>TensorRT-LLM — NVIDIA에서 가장 빠르지만 컴파일이 필요합니다</h3>
+<ul>
+  <li>모델을 TensorRT 엔진으로 <b>미리 컴파일</b>한 뒤 실행합니다. 이 컴파일 단계 때문에 같은 H100에서도 콜드 스타트가 수십 배 길 수 있습니다(아래 벤치마크).</li>
+  <li>코드는 Apache 2.0이지만 <b>번들된 일부 컴포넌트는 NVIDIA 독점 라이선스</b>일 수 있어, 배포 전 라이선스 파일을 직접 확인해야 합니다.</li>
+  <li>NVIDIA GPU 전용입니다. 새 모델 아키텍처가 나오면 지원이 늦을 수 있습니다. 2026년 9월 테스트(2차 자료)에서는 Qwen3.8-27B를 v1.2.1이 아예 불러오지 못했고, v1.3.0은 재검증 전이었습니다.</li>
+</ul>
+
+<h2 id="bench">공개 벤치마크 — 같은 H100에서도 결과가 갈립니다</h2>
+<p>아래 표는 모두 <b>2차 자료</b>가 공개한 특정 조건의 측정값입니다. 측정일이 다르고 엔진 버전·모델·양자화·동시 요청 수가 달라, 한 줄로 순위를 매기면 안 됩니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>출처·측정일</th><th>조건</th><th>결과 요약</th></tr></thead>
+<tbody>
+<tr><td class="n">Spheron<br>2026-03-23</td><td>H100 SXM5 80GB 1장, Llama 3.3 70B FP8, 동시 50 요청, 고유 프롬프트</td><td>처리량 <b>TensorRT-LLM 2,100 &gt; SGLang 1,920 &gt; vLLM 1,850 tok/s</b>. TTFT p50은 105·112·120ms. 콜드 스타트 vLLM 62초·SGLang 58초 vs TensorRT-LLM 약 28분.</td></tr>
+<tr><td class="n">GPUStack<br>v0.11·v0.5.5·v1.2.0rc1</td><td>H100 SXM 1장, Qwen3-32B, ShareGPT + 랜덤 데이터</td><td>총 처리량 <b>TensorRT-LLM 2,659.50 &gt; vLLM 2,352.82 &gt; SGLang 1,690.84 tok/s</b>. Qwen3-14B에서는 SGLang 8,424.86 &gt; TensorRT-LLM 8,315.15 &gt; vLLM 6,595.66 tok/s로 순서가 바뀜.</td></tr>
+<tr><td class="n">JarvisLabs<br>2026-05-18</td><td>H100 1~2장, Qwen2.5-7B·Qwen3-30B-A3B·Qwen3-32B, 채팅·16K 롱컨텍스트</td><td>채팅 처리량은 <b>vLLM이 전 구간 우세</b>. SGLang은 16K 디코드 지연이 낮지만 첫 토큰이 느림. TensorRT-LLM은 지연이 안정적이나 동시 요청이 늘면 TTFT가 병목.</td></tr>
+<tr><td class="n">Deep Systems Lab<br>2026-12-10</td><td>H100 SXM5 2장, Llama 3.1 8B FP8·Qwen2.5 72B FP8(TP=2)</td><td>8B 최대 처리량 <b>TensorRT-LLM 12,100 &gt; SGLang 11,300 &gt; vLLM 9,400 tok/s</b>. 72B TP=2에서 vLLM 1,980, SGLang 2,510, TensorRT-LLM 2,760 tok/s.</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>읽는 법</b> — "처리량만 높으면 좋다"가 아닙니다. 사용자가 느끼는 응답 속도는 <b>TTFT(첫 토큰까지)</b>와 <b>TPOT/ITL(토큰 간 지연)</b>의 합이고, 콜드 스타트가 28분이면 오토스케일링이 사실상 불가능합니다. 공통 프리픽스가 없는 고유 프롬프트 벤치마크에서는 SGLang의 RadixAttention 이점이 거의 드러나지 않습니다.</div>
+
+<h2 id="local">로컬·개인용 엔진 — Ollama와 llama.cpp</h2>
+<h3>Ollama — 설치 1분, 동시성은 포기</h3>
+<ul>
+  <li>MIT 라이선스의 Go 데몬으로, <b>기본 포트 11434</b>에서 REST API와 OpenAI 호환 엔드포인트를 제공합니다. macOS·Windows·Linux에서 GPU 드라이버 설정 없이 모델을 내려받아 실행할 수 있습니다.</li>
+  <li>2026년 6월 0.30 버전부터 내부적으로 <b>llama.cpp를 번들</b>해 GGUF 모델을 돌립니다. Apple Silicon 일부 모델은 MLX 경로도 씁니다.</li>
+  <li>한 프로세스가 한 요청 처리에 맞춰져 있어 여러 사용자가 동시에 쓰는 서버용으로는 부족합니다. 하이브리드 어텐션 모델에서 슬롯을 1개로 강제하는 사례가 2026-09 테스트에서 보고됐습니다(2차 자료).</li>
+</ul>
+<h3>llama.cpp — 가장 넓은 하드웨어, GGUF의 표준</h3>
+<ul>
+  <li>C/C++ 라이브러리로 <b>GGUF</b> 양자화 포맷을 사실상 표준으로 만들었습니다. CPU, Apple Metal, NVIDIA CUDA, AMD HIP, Vulkan, SYCL 등 백엔드를 골라 빌드합니다.</li>
+  <li><code>llama-server</code>가 OpenAI 호환 HTTP 서버(기본 포트 8080)를 제공하고, Android·iOS용 빌드도 있습니다.</li>
+  <li>개인용·임베디드·CPU 서버라면 1순위입니다. 다만 다중 GPU 배치와 대규모 동시 요청 처리량은 vLLM·SGLang 같은 서빙 엔진이 더 적합합니다.</li>
+</ul>
+
+<h2 id="vram">메모리 계산 — 모델이 GPU 한 장에 들어가는가</h2>
+<p>엔진 선택 전에 먼저 <b>가중치 + KV 캐시</b>가 VRAM에 들어가는지 계산해야 합니다. 필요 VRAM은 대략 다음과 같습니다.</p>
+<ul>
+  <li><b>가중치 용량 ≈ 파라미터 수 × 파라미터당 바이트</b> — FP16 2바이트, FP8/INT8 1바이트, 4비트 양자화 약 0.5바이트. 예를 들어 70B를 FP8로 올리면 약 70GB, 4비트면 약 35GB입니다.</li>
+  <li><b>KV 캐시 ≈ 2 × 레이어 수 × KV 헤드 수 × 헤드 차원 × 시퀀스 길이 × 배치 × 2바이트(FP16)</b>. GQA(그룹 쿼리 어텐션) 모델은 KV 헤드 수가 적어 훨씬 작습니다.</li>
+  <li>H100 80GB 1장에 Llama 3.3 70B FP8를 올리면 가중치가 약 70GB를 차지해 <b>남는 10GB 안에 KV 캐시와 CUDA 그래프·토크나이저가 들어가야</b> 합니다. 그래서 긴 문맥·큰 배치는 한 장으로 버거워집니다.</li>
+</ul>
+<p>vLLM과 SGLang은 KV 캐시를 블록 단위로 쪼개 관리하므로 단편화를 줄여 줍니다. 반면 llama.cpp는 <code>-ngl</code> 옵션으로 GPU에 올릴 레이어 수를 직접 정합니다. 양자화를 내리면 들어가지만 품질이 달라지므로, 같은 평가 세트로 비교해야 합니다.</p>
+
+<h2 id="choose">워크로드별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유·주의</th></tr></thead>
+<tbody>
+<tr><td class="n">사내 챗봇·다중 사용자 API</td><td>vLLM</td><td>OpenAI 호환 서버, NVIDIA·AMD·TPU 폭넓은 지원, 무난한 기본값</td></tr>
+<tr><td class="n">긴 시스템 프롬프트·에이전트·RAG 반복 호출</td><td>SGLang</td><td>RadixAttention 프리픽스 캐시. 하이브리드 어텐션 모델 지원 확인 필요</td></tr>
+<tr><td class="n">NVIDIA GPU만 쓰고, 모델 고정·장기 서빙</td><td>TensorRT-LLM</td><td>최고 처리량. 컴파일·콜드 스타트·모델 호환성 검증 비용 감수</td></tr>
+<tr><td class="n">개발자 노트북·오프라인 테스트</td><td>Ollama</td><td>설치·모델 관리가 가장 간단. 동시 요청 용도 아님</td></tr>
+<tr><td class="n">CPU 서버·Apple Silicon·임베디드·다양한 GPU</td><td>llama.cpp</td><td>GGUF 양자화와 하드웨어 백엔드가 가장 넓음</td></tr>
+<tr><td class="n">GUI로 모델을 빠르게 시험</td><td>LM Studio</td><td>앱은 비공개 소프트웨어, CLI·백엔드는 오픈소스 일부</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>모델 아키텍처 지원 확인</b>하이브리드 선형 어텐션·MoE 등 새 구조는 엔진마다 지원 시점이 다릅니다. 2026년에는 vLLM·SGLang이 먼저 지원하고 TensorRT-LLM이 늦는 사례가 있었습니다.</li>
+  <li><b>라이선스 두 겹으로 확인</b>엔진 라이선스(Apache 2.0·MIT)와 모델 가중치 라이선스(예: Llama 커뮤니티 라이선스, Apache 2.0, Solar License)를 따로 봅니다. TensorRT-LLM은 번들 컴포넌트 라이선스도 확인합니다.</li>
+  <li><b>내 트래픽으로 다시 측정</b>공개 벤치마크는 고유 프롬프트와 공통 프리픽스에서 결과가 다릅니다. 실제 프롬프트 로그로 TTFT·TPOT·동시 처리량을 측정하세요.</li>
+  <li><b>콜드 스타트를 비용에 포함</b>TensorRT-LLM처럼 컴파일이 필요한 엔진은 요청이 없을 때 0으로 내리는 서버리스 구조와 궁합이 나쁩니다.</li>
+  <li><b>양자화·정밀도 정책 정하기</b>FP8은 H100 계열에서 배포 부담이 적고, 4비트 GGUF는 VRAM을 크게 줄이지만 품질 저하를 평가해야 합니다.</li>
+  <li><b>버전 고정과 롤백</b>vLLM V0 폐기, SGLang 1.0, TensorRT-LLM 1.3처럼 2026년에 큰 변경이 있었습니다. 컨테이너 이미지 태그와 설정을 버전 관리하세요.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>vLLM과 SGLang 중 무엇이 더 빠른가요?</summary><p>조건에 따라 다릅니다. 공개 벤치마크에서는 고유 프롬프트 채팅 처리량이 vLLM 우세였고(2026-05 JarvisLabs), 특정 Qwen 모델에서는 SGLang이 앞섰습니다(GPUStack). 공통 프리픽스가 긴 에이전트·RAG라면 SGLang의 캐시 이점이 커지므로 실제 프롬프트로 측정해야 합니다.</p></details>
+  <details><summary>TensorRT-LLM이 항상 가장 빠른가요?</summary><p>NVIDIA GPU에서 컴파일된 모델을 오래 서빙할 때는 대체로 처리량이 높습니다. 다만 모델 컴파일이 필요해 콜드 스타트가 길고, 새 모델·아키텍처 지원이 늦거나 아예 안 될 수 있습니다. 모델을 자주 바꾸는 팀에는 부담이 큽니다.</p></details>
+  <details><summary>Ollama로 회사 서버를 운영해도 되나요?</summary><p>소수 사용자의 내부 도구라면 가능하지만, 여러 요청이 동시에 오는 서비스에는 부족합니다. Ollama는 개인용 로컬 실행에 초점이 맞춰져 있고, 동시 요청 처리와 메모리 관리가 vLLM·SGLang보다 단순합니다. 서버용은 vLLM이나 SGLang으로 옮기세요.</p></details>
+  <details><summary>llama.cpp와 Ollama는 무슨 관계인가요?</summary><p>둘 다 MIT 라이선스이고, Ollama는 2026년 0.30 버전부터 내부적으로 llama.cpp를 번들해 GGUF 모델을 실행합니다. llama.cpp는 라이브러리·CLI·서버를 직접 다루는 저수준 도구이고, Ollama는 모델 다운로드·관리를 묶은 사용하기 쉬운 래퍼입니다.</p></details>
+  <details><summary>모델을 4비트로 양자화하면 처리량도 좋아지나요?</summary><p>메모리 대역폭이 병목인 디코드 구간에서는 빨라질 수 있습니다. 다만 품질 저하가 있고, 엔진·커널 지원에 따라 이득이 다릅니다. 양자화 전후를 같은 평가 세트로 비교하고, VRAM이 충분하면 FP8을 먼저 검토하세요.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://github.com/vllm-project/vllm" target="_blank" rel="noopener nofollow">vLLM — GitHub</a><span class="d">Apache 2.0, v0.34.0(2026-11-16), Stars 약 9.9만(2026-12-03), PagedAttention·OpenAI 호환 서버</span></li>
+  <li><a class="t" href="https://github.com/sgl-project/sglang" target="_blank" rel="noopener nofollow">SGLang — GitHub</a><span class="d">Apache 2.0, v1.0.0(2026-12-04), Stars 약 4.0만, RadixAttention, NVIDIA·AMD·TPU·Ascend·MUSA 지원 문서</span></li>
+  <li><a class="t" href="https://github.com/NVIDIA/TensorRT-LLM" target="_blank" rel="noopener nofollow">TensorRT-LLM — GitHub</a><span class="d">v1.3.0(2026-11-20), 코드 Apache 2.0 + NVIDIA 독점 컴포넌트, Stars 약 1.5만</span></li>
+  <li><a class="t" href="https://github.com/ollama/ollama" target="_blank" rel="noopener nofollow">Ollama — GitHub</a><span class="d">MIT, v0.40.19(2026-11-26), Stars 약 19.0만, 기본 포트 11434, 0.30부터 llama.cpp 번들(2차 정리)</span></li>
+  <li><a class="t" href="https://github.com/ggml-org/llama.cpp" target="_blank" rel="noopener nofollow">llama.cpp — GitHub</a><span class="d">MIT, v1.1.0(2026-11-26), Stars 약 13.9만, GGUF·llama-server(기본 포트 8080)</span></li>
+  <li><a class="t" href="https://leetllm.com/blog/llm-inference-engine-comparison-2026" target="_blank" rel="noopener nofollow">LeetLLM — LLM Inference Engine Comparison 2026 (2차)</a><span class="d">2026-11-23 갱신. 엔진별 안정판·라이선스·배포 표면·하드웨어 범위 대조</span></li>
+  <li><a class="t" href="https://www.spheron.network/blog/vllm-vs-tensorrt-llm-vs-sglang-benchmarks/" target="_blank" rel="noopener nofollow">Spheron — vLLM vs TensorRT-LLM vs SGLang H100 Benchmarks (2차)</a><span class="d">2026-03-23. Llama 3.3 70B FP8, 1×H100: 처리량 1,850/1,920/2,100 tok/s, TTFT 120/112/105ms, 콜드 스타트 62초/58초/약 28분</span></li>
+  <li><a class="t" href="https://docs.gpustack.ai/2.2/performance-lab/qwen3-32b/h100/" target="_blank" rel="noopener nofollow">GPUStack — Qwen3-32B H100 성능 랩 (2차)</a><span class="d">vLLM v0.11.0·SGLang v0.5.5.post1·TensorRT-LLM v1.2.0rc1, 총 처리량 2,352.82/1,690.84/2,659.50 tok/s</span></li>
+  <li><a class="t" href="https://jarvislabs.ai/blog/vllm-sglang-trtllm-comparison" target="_blank" rel="noopener nofollow">JarvisLabs — SGLang vs vLLM: H100 Benchmarks (2차)</a><span class="d">2026-05-18. Qwen 채팅·16K 롱컨텍스트 측정, 워크로드별 선택표</span></li>
+  <li><a class="t" href="https://agentpedia.codes/blog/ollama-vs-lm-studio-vs-llama-cpp-vs-vllm-sglang-2026" target="_blank" rel="noopener nofollow">Agentpedia — Local LLM Runner 비교 2026 (2차)</a><span class="d">2026-12-03 데이터. 최신 릴리스·기본 포트·라이선스·Stars, LM Studio 0.4.29</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">엔진 버전·라이선스·하드웨어 지원은 릴리스마다 바뀝니다. 이 글의 버전과 별 수는 2026년 12월 초·중순 공개 자료 기준이며, 벤치마크는 제3자가 특정 조건에서 측정한 2차 자료입니다. 도입 전 각 프로젝트의 공식 릴리스 노트와 라이선스 파일, 모델 가중치 라이선스를 직접 확인하고 실제 트래픽으로 다시 측정하세요.</div>

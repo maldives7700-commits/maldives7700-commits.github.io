@@ -1,0 +1,116 @@
+<p class="lead">2025년 3월 31일 Microsoft App Center가 종료되면서 호스팅 <b>CodePush</b>가 사라졌고, React Native 팀은 OTA(무선 업데이트)를 어디로 옮길지 골라야 했습니다. 2026년 12월 기준 선택지는 <b>Expo EAS Update·EAS Build</b>(React Native/Expo), <b>Shorebird</b>(Flutter), <b>Bitrise CodePush</b>(CodePush 포크), 그리고 <b>Fastlane + 자체 서버</b>입니다. 이 글은 Expo·Shorebird 공식 요금 페이지와 2026년 10월 2차 비교를 기준으로 무료 한도·과금 단위·플랫폼별 적합성을 정리하고, "월 활성 사용자(MAU)"와 "패치 설치 수"라는 서로 다른 과금 단위를 실제 비용으로 바꿔 계산합니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · Expo·Shorebird 공식 요금·문서 확인, CodePush·Bitrise 항목은 2차 자료 날짜 병기</dd></div>
+  <div><dt>CodePush 종료</dt><dd>Microsoft App Center <b>2025-03-31 종료</b>와 함께 호스팅 CodePush 중단. <code>react-native-code-push</code> SDK는 npm에 남음, 서버 저장소는 2025-05 보관(2차)</dd></div>
+  <div><dt>Expo 무료</dt><dd><b>Android 15 + iOS 15 빌드/월</b>, 저우선 큐, CI/CD Workflows 60분, EAS Update <b>1,000 MAU</b>·대역폭 100GiB·저장 20GiB</dd></div>
+  <div><dt>Expo 유료</dt><dd>Starter <b>$19/월</b>+사용량(빌드 크레딧 $45, 3,000 MAU) / Production <b>$199/월</b>+사용량(빌드 크레딧 $225, 50,000 MAU, SSO)</dd></div>
+  <div><dt>Shorebird (Flutter)</dt><dd>Hobby <b>$0</b>: 패치 설치 <b>5,000회/월</b>·앱 5개 / Pro <b>$20/월</b>: 25,000회·앱 50개·협업자 5명 / Business $400/월: 500,000회</dd></div>
+  <div><dt>공통 제약</dt><dd>OTA는 <b>JS·Dart 코드와 에셋</b>만 바꿉니다. 네이티브 코드 변경은 앱스토어·플레이 스토어 심사를 다시 받아야 합니다.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한눈에 비교 — 도구별 SDK·무료 한도·과금 단위</h2>
+<div class="tbl"><table>
+<thead><tr><th>도구</th><th>대상 SDK</th><th>무료 한도</th><th>과금 단위</th><th>호스팅</th></tr></thead>
+<tbody>
+<tr><td class="n">Expo EAS Build·Update</td><td>Expo / React Native (<code>expo-updates</code>)</td><td>빌드 Android 15·iOS 15/월, Update 1,000 MAU, Workflows 60분</td><td>빌드 크레딧 + <b>MAU</b> + 대역폭 GiB</td><td>관리형</td></tr>
+<tr><td class="n">Shorebird</td><td>Flutter</td><td>패치 설치 <b>5,000회/월</b>, 앱 5개</td><td><b>패치 설치 수</b> + 앱 수</td><td>관리형</td></tr>
+<tr><td class="n">Bitrise CodePush</td><td>React Native (CodePush 포크)</td><td>MAU 100,000까지(2차, Bitrise 자사 블로그)</td><td>MAU, 대역폭 포함</td><td>관리형</td></tr>
+<tr><td class="n">Fastlane</td><td>iOS·Android 빌드·스토어 제출</td><td>오픈소스 무료</td><td>없음 (CI 러너 비용 별도)</td><td>자체 CI</td></tr>
+<tr><td class="n">CodePush 자체 호스팅 / <code>expo-updates</code> 자체 서버</td><td>React Native</td><td>소프트웨어 무료</td><td>서버·CDN·운영 인건비</td><td>자체</td></tr>
+</tbody></table></div>
+<p>CodePush는 Microsoft 호스팅이 끝났지만, npm의 클라이언트 SDK와 커뮤니티·상용 포크로 계속 쓸 수 있습니다. Bitrise CodePush는 CodePush 포크 SDK를 쓰고 관리형으로 호스팅하며, <b>MAU 100,000까지 무료</b>라고 자사 블로그에서 안내합니다(2026-10, 벤더 주장이므로 계약 전 확인 필요). Expo를 쓰지 않는 React Native 팀이라면 이 경로가 이전 부담이 가장 적습니다.</p>
+
+<h2 id="expo">Expo EAS — 빌드와 OTA를 한 구독으로</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Free</th><th>Starter</th><th>Production</th><th>Enterprise</th></tr></thead>
+<tbody>
+<tr><td class="n">월 가격</td><td>$0</td><td><b>$19</b> + 사용량</td><td><b>$199</b> + 사용량</td><td>견적</td></tr>
+<tr><td class="n">빌드</td><td>Android 15·iOS 15/월, 저우선 큐</td><td>빌드 크레딧 $45, 고우선 큐</td><td>빌드 크레딧 $225, 동시 빌드 15</td><td>크레딧 $1,000부터, 동시 20</td></tr>
+<tr><td class="n">EAS Update MAU</td><td><b>1,000</b></td><td><b>3,000</b> (초과 사용량 과금)</td><td><b>50,000</b></td><td>협의</td></tr>
+<tr><td class="n">대역폭</td><td>100GiB (초과 불가)</td><td>100GiB, 초과 $0.10/GiB</td><td>1TiB, 초과 $0.10/GiB</td><td>40TiB</td></tr>
+<tr><td class="n">저장</td><td>20GiB</td><td>20GiB, 초과 $0.05/GiB</td><td>1TiB, 초과 $0.05/GiB</td><td>10TiB</td></tr>
+<tr><td class="n">업데이트 코드 서명</td><td>—</td><td>—</td><td>포함</td><td>포함</td></tr>
+<tr><td class="n">CI/CD Workflows</td><td>60분/월</td><td>고우선 큐·대형 워커</td><td>—</td><td>인사이트</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>MAU의 정의</b>: 그 달에 업데이트를 <b>하나 이상 내려받은 사용자</b>입니다. 여러 번 내려받아도 1명, 앱을 열었지만 아무 업데이트도 받지 않으면 0명입니다. 업데이트를 배포하지 않은 달은 MAU가 거의 0입니다.</li>
+  <li>Starter·Production 초과 MAU 단가는 첫 20만 명까지 <b>명당 $0.005</b>이고, 구간이 올라가면 $0.00375→$0.0034→$0.003→$0.0024로 내려갑니다(2차 정리, 2026-11-15). 대역폭은 포함 MAU를 넘길 때마다 40MiB씩 추가되고, 그 이상은 $0.10/GiB입니다.</li>
+  <li>Free 플랜은 <b>초과 과금이 없고</b> 한도에 닿으면 다음 달까지 제한됩니다. 유료 플랜만 초과 사용량을 과금으로 이어 갑니다.</li>
+  <li>EAS Build는 <code>eas build</code>, EAS Update는 채널·브랜치 구조로 스테이징/프로덕션을 나눕니다. CodePush의 "Deployment"가 EAS Update에서는 "Channel"에 해당합니다.</li>
+</ul>
+
+<h2 id="shorebird">Shorebird — Flutter 전용 OTA, 패치 설치 수로 과금</h2>
+<ul>
+  <li>Flutter에는 Expo EAS Update에 해당하는 기본 OTA가 없습니다. Shorebird는 수정한 Flutter 엔진으로 Dart 코드 패치를 Android·iOS에 밀어 넣고, 차이(diff) 패치와 재시작 없는 패치를 지원합니다.</li>
+  <li><b>2026-12-14 요금 변경</b>: Hobby $0 패치 설치 5,000회/월·앱 5개·소유자 1명, Pro <b>$20/월</b>(연간 $200) 패치 설치 25,000회·앱 50개·협업자 5명, Business <b>$400/월</b>(연간 $4,000) 패치 설치 500,000회·앱 200개·협업자 25명, Enterprise 견적. 초과 설치 <b>$0.002/회</b>, 초과 앱 $4/앱·월.</li>
+  <li>2026-12-14 이전에 구독한 팀은 플랜을 바꾸지 않는 한 기존 한도(예: Pro 50,000회)를 유지하고 새 초과 단가만 적용됩니다. 기존에 만든 앱은 한도에 포함되지만 과금되지는 않습니다.</li>
+  <li>모든 플랜에 콘솔, 패치 롤백, 비율 롤아웃, 서명된 패치, 스테이징, 릴리스 크기 분석, MCP 서버, 서비스 계정이 포함됩니다.</li>
+</ul>
+
+<h2 id="others">Fastlane·자체 호스팅 — 무료지만 운영이 붙습니다</h2>
+<ul>
+  <li><b>Fastlane</b>은 iOS·Android 빌드·코드 서명·스토어 제출·메타데이터·스크린샷 자동화를 담당하는 오픈소스 도구입니다. OTA 업데이트 자체는 하지 않으므로, 스토어 배포 자동화에 쓰고 OTA는 별도 도구를 씁니다. CI 러너(GitHub Actions·Bitrise·Codemagic) 비용은 따로 듭니다.</li>
+  <li><b><code>expo-updates</code> 자체 서버</b>: Expo의 Updates V1 프로토콜을 따르는 서버를 직접 호스팅하면 관리형 구독 없이 OTA를 할 수 있습니다. Expo 문서도 커스텀 서버 구현 예시를 제공합니다. 대신 채널·브랜치·롤백·비율 롤아웃·서명 검증을 직접 운영해야 합니다.</li>
+  <li><b>CodePush 자체 호스팅</b>: Microsoft가 App Center 종료 전 공개한 CodePush 서버 코드가 있지만 아카이브됐고 React Native 최신 버전 유지보수는 보장되지 않습니다(2차). 기존 CDN에 묶여 있지 않다면 Bitrise CodePush나 <code>expo-updates</code>로 옮기는 편이 안전합니다.</li>
+  <li>Expo를 쓰지 않는 순수 React Native 프로젝트도 <code>expo-updates</code> 모듈과 EAS Update를 쓸 수 있습니다. Expo 문서가 "CodePush 대안"으로 가장 먼저 안내하는 경로입니다.</li>
+</ul>
+
+<h2 id="cost">비용 계산 — 월 활성 사용자 10,000명 앱</h2>
+<div class="tbl"><table>
+<thead><tr><th>시나리오</th><th>Expo EAS Update</th><th>Shorebird (Flutter)</th><th>Bitrise CodePush (2차)</th></tr></thead>
+<tbody>
+<tr><td class="n">월 10,000명이 업데이트 1회 받음</td><td>Free 한도 1,000 초과 불가 → <b>Starter $19 + (10,000−3,000)×$0.005 = $54</b></td><td>패치 설치 10,000회 → Hobby 5,000 초과 불가 → <b>Pro $20</b> (25,000회 포함)</td><td>MAU 100,000 무료 한도 안 → <b>$0</b> (벤더 안내)</td></tr>
+<tr><td class="n">월 50,000명이 업데이트 1회 받음</td><td>Starter $19 + 47,000×$0.005 = $254 vs <b>Production $199</b> → Production이 쌈</td><td>패치 설치 50,000회 → Pro 25,000 초과 → $20 + 25,000×$0.002 = <b>$70</b> (또는 Business $400)</td><td>무료 한도 안 → <b>$0</b> (조건 확인 필요)</td></tr>
+<tr><td class="n">월 5,000명이 업데이트 5회 받음</td><td>MAU는 여전히 5,000명 → <b>$29</b>($19+2,000×$0.005)</td><td>패치 설치는 25,000회 → <b>Pro $20</b> 한도 정확히 소진</td><td>MAU 5,000명 무료</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>단위가 다릅니다</b> — Expo는 <b>그 달에 업데이트를 받은 사람 수(MAU)</b>를 세고, Shorebird는 <b>패치 설치 횟수</b>를 셉니다. 자주 조금씩 배포하는 앱은 Shorebird 쪽이, 큰 사용자층에 가끔 배포하는 앱은 Expo MAU 쪽이 유리할 수 있습니다. 위 표는 대역폭·빌드 비용을 제외한 EAS Update·패치 설치만의 계산 예시입니다.</div>
+
+<h2 id="choose">상황별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">Expo 프로젝트(또는 순수 RN + expo-updates)</td><td>Expo EAS Build·Update</td><td>빌드·제출·OTA·CI를 한 구독으로. 무료 빌드 15+15회</td></tr>
+<tr><td class="n">Flutter 앱</td><td>Shorebird</td><td>Flutter OTA의 사실상 유일한 관리형 선택지. Hobby 5,000회 무료</td></tr>
+<tr><td class="n">기존 CodePush SDK를 그대로 쓰고 싶다</td><td>Bitrise CodePush</td><td>CodePush 포크 SDK, MAU 100,000 무료(벤더 안내). 이전 변경 최소</td></tr>
+<tr><td class="n">스토어 제출·코드 서명만 자동화</td><td>Fastlane + CI</td><td>오픈소스 무료. OTA는 별도 결정</td></tr>
+<tr><td class="n">예산 0·통제권 중시</td><td><code>expo-updates</code> 자체 서버</td><td>소프트웨어 무료. 채널·롤백·서명을 직접 운영</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>네이티브 변경인지 구분</b>OTA는 JS·Dart·에셋만 바꿉니다. 네이티브 모듈·권한·SDK 업그레이드는 스토어 심사가 필요하므로, 빌드 파이프라인과 OTA 채널을 따로 둡니다.</li>
+  <li><b>과금 단위를 센다</b>Expo는 MAU(업데이트를 받은 사용자), Shorebird는 패치 설치 횟수입니다. 지난 3개월 배포 빈도와 사용자 수로 시뮬레이션하세요.</li>
+  <li><b>무료 플랜의 초과 동작을 확인</b>Expo Free는 초과 과금 없이 제한되고, Starter·Production은 초과분이 과금됩니다. 예산 상한·알림을 설정합니다.</li>
+  <li><b>코드 서명·롤백 정책</b>Expo 업데이트 코드 서명은 Production부터, Shorebird 서명 패치는 모든 플랜에 포함됩니다. 롤백·비율 롤아웃·스테이징 채널을 먼저 설계합니다.</li>
+  <li><b>대역폭을 따로 본다</b>Expo EAS Update는 MAU 외에 대역폭 $0.10/GiB가 붙습니다. 큰 이미지·폰트를 업데이트에 넣으면 대역폭이 먼저 오릅니다. 정적 에셋은 자체 CDN으로 분리하세요.</li>
+  <li><b>종료·인수 이력 확인</b>CodePush는 App Center 종료로 사라졌고, Shorebird는 2026-12-14 요금·한도를 바꿨습니다. 구독 전 최신 가격 페이지를 다시 확인하고 버전·설정을 Git에 기록합니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>CodePush는 2026년에 아예 못 쓰나요?</summary><p>Microsoft 호스팅 CodePush는 App Center와 함께 2025년 3월 31일 종료됐습니다. 다만 <code>react-native-code-push</code> 클라이언트 SDK는 npm에 남아 있고, CodePush 서버 코드는 아카이브된 상태로 공개돼 있습니다. 관리형으로 쓰려면 Bitrise CodePush 같은 포크 서비스, 또는 <code>expo-updates</code>·EAS Update로 이전하는 방법이 있습니다.</p></details>
+  <details><summary>Expo EAS Update의 MAU는 어떻게 세나요?</summary><p>그 달에 업데이트를 하나 이상 내려받은 사용자를 1명으로 셉니다. 같은 사람이 여러 번 받아도 1명이고, 앱을 열기만 하고 업데이트를 받지 않으면 세지 않습니다. 배포가 없는 달은 MAU가 거의 오르지 않습니다.</p></details>
+  <details><summary>Shorebird는 React Native에도 쓸 수 있나요?</summary><p>아니요. Shorebird는 Flutter 전용입니다. Flutter 엔진을 수정해 Dart 코드 패치를 적용하는 방식입니다. React Native·Expo는 EAS Update나 CodePush 포크를 쓰세요.</p></details>
+  <details><summary>OTA로 네이티브 코드도 바꿀 수 있나요?</summary><p>아니요. Apple·Google 모두 OTA를 JS·Dart 코드와 에셋 변경으로 제한합니다. 네이티브 바이너리·권한·서드파티 SDK 변경은 스토어 빌드를 새로 제출해 심사를 받아야 합니다. 모든 OTA 도구에 공통되는 규칙입니다.</p></details>
+  <details><summary>Fastlane만으로 OTA가 되나요?</summary><p>Fastlane은 빌드·코드 서명·스토어 제출·스크린샷 자동화 도구이고 OTA 배포는 하지 않습니다. Fastlane으로 스토어 배포를 자동화하고, OTA는 EAS Update·Shorebird·CodePush 포크 같은 별도 도구로 붙이는 조합이 일반적입니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://expo.dev/pricing" target="_blank" rel="noopener nofollow">Expo — Pricing</a><span class="d">Free 빌드 Android 15·iOS 15·Workflows 60분·Update 1,000 MAU·100GiB, Starter $19·3,000 MAU·$45 크레딧, Production $199·50,000 MAU·$225 크레딧·SSO, Enterprise 크레딧 $1,000 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.expo.dev/billing/plans/" target="_blank" rel="noopener nofollow">Expo Docs — Subscriptions, plans, and add-ons</a><span class="d">Free 플랜 한도·초과 과금 불가, 유료 플랜 사용량 과금·80%/100% 알림 (2026-11-02 갱신)</span></li>
+  <li><a class="t" href="https://expo.dev/blog/what-to-do-without-codepush" target="_blank" rel="noopener nofollow">Expo — What to do without CodePush</a><span class="d">App Center 2025-03-31 종료, EAS Update·자체 호스팅 expo-updates·CodePush standalone 대안, Channel/Branch 구조 (2024-08-22)</span></li>
+  <li><a class="t" href="https://shorebird.dev/pricing/" target="_blank" rel="noopener nofollow">Shorebird — Pricing</a><span class="d">Hobby $0·5,000 설치·앱 5개, Pro $20·25,000 설치·앱 50개·협업자 5명, Business $400·500,000 설치·앱 200개, 초과 $0.002/설치·앱 $4/월 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.shorebird.dev/changelog/" target="_blank" rel="noopener nofollow">Shorebird — Changelog</a><span class="d">2026-12-14 요금·한도 변경, 기존 구독자 유지 조건, 기존 앱 과금 제외 (2026-12-14)</span></li>
+  <li><a class="t" href="https://bitrise.io/blog/post/codepush-alternatives" target="_blank" rel="noopener nofollow">Bitrise — 10 CodePush Alternatives in 2026 (2차, 벤더 자사 블로그)</a><span class="d">2026-10-06. App Center 2025-03-31 종료·저장소 2025-05 보관, Expo EAS Update 1,000 MAU·$19/$199, Shorebird 5,000 설치·$20, Bitrise CodePush 100K MAU 무료(자사 주장)</span></li>
+  <li><a class="t" href="https://codeonair.com/blog/eas-update-pricing-explained" target="_blank" rel="noopener nofollow">CodeOnAir — EAS Update Pricing Explained (2차)</a><span class="d">2026-11-15. Expo MAU 정의·초과 단가 구간($0.005~$0.00085)·대역폭 40MiB/MAU·코드 서명 Production 포함</span></li>
+  <li><a class="t" href="https://github.com/fastlane/fastlane" target="_blank" rel="noopener nofollow">Fastlane — GitHub</a><span class="d">오픈소스(MIT) iOS·Android 빌드·서명·스토어 배포 자동화 도구 (2026-12-18 확인)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">모바일 CI/CD·OTA 요금과 무료 한도는 자주 바뀌고, 앱스토어 정책(OTA 허용 범위)도 Apple·Google이 정합니다. 이 글은 2026년 12월 18일 Expo·Shorebird 공식 페이지와 2026년 10~11월 2차 자료를 대조한 것이며, Bitrise CodePush 무료 한도는 벤더 블로그 기준입니다. 비용 예시는 대역폭·빌드 크레딧·세금을 제외한 계산이므로 결제 전 각 사 페이지에서 최신 조건을 확인하세요.</div>

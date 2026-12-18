@@ -1,0 +1,110 @@
+<p class="lead">웹훅은 "POST 한 번 보내면 끝"처럼 보이지만 실제로는 <b>재시도·중복 제거·서명 검증·시크릿 회전·전송 로그·고객용 포털</b>이 필요합니다. 2026년 12월 공식 요금 페이지 기준으로 <b>Svix</b>는 무료 50,000메시지/월·초당 50건, Basic $20/월부터이고, <b>Hookdeck</b>은 수신(Event Gateway) 무료 10,000이벤트/월·Team $39/월, 발신(Outpost)은 관리형 50,000건 무료 뒤 100만 건당 $10·자체 호스팅은 Apache 2.0으로 무료입니다. 이 글은 두 서비스를 같은 단위로 놓고, 직접 구현할 때 무엇이 드는지와 <b>Standard Webhooks</b> 서명 검증 절차를 정리합니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · Svix·Hookdeck 공식 요금·문서 확인</dd></div>
+  <div><dt>Svix Free</dt><dd><b>50,000메시지/월</b> · 초당 50건 · 7일 보관 · 카드 불필요 · Dispatch·Stream·Ingest 포함</dd></div>
+  <div><dt>Svix 유료</dt><dd>Basic <b>$20/월</b>(초당 200건·30일 보관·SLA 99.9%), Professional $490/월(초당 800건·90일), 초과 $0.0001/메시지</dd></div>
+  <div><dt>Hookdeck Event Gateway</dt><dd>Developer <b>$0</b>: 10,000이벤트/월·3일 보관·1사용자. Team <b>$39/월</b>부터(10,000건 포함, 초과 10만 건당 $3.00~)</dd></div>
+  <div><dt>Hookdeck Outpost(발신)</dt><dd>관리형 Starter: <b>50,000건 무료</b> 뒤 100만 건당 <b>$10</b>. <b>자체 호스팅 Apache 2.0 무료</b></dd></div>
+  <div><dt>서명 규격</dt><dd>Standard Webhooks: 헤더 3개(<code>webhook-id</code>·<code>webhook-timestamp</code>·<code>webhook-signature</code>), <b>HMAC-SHA256</b>, 타임스탬프 허용 오차 약 5분, 원문(raw) 본문 검증</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한눈에 비교 — 무료 한도와 첫 유료 단가</h2>
+<div class="tbl"><table>
+<thead><tr><th>서비스</th><th>무료 한도</th><th>첫 유료 단가</th><th>과금·보관</th><th>셀프호스팅</th></tr></thead>
+<tbody>
+<tr><td class="n">Svix Dispatch·Ingest</td><td>50,000메시지/월 · 초당 50건 · 7일 보관</td><td>Basic <b>$20/월</b> (초당 200건·30일·SLA 99.9%)</td><td>초과 $0.0001/메시지(10만 건당 $10), 64KiB 청크=1메시지, 재시도 무료</td><td>Enterprise 옵션(on-prem)</td></tr>
+<tr><td class="n">Hookdeck Event Gateway(수신)</td><td>10,000이벤트/월 · 3일 보관 · 1사용자</td><td>Team <b>$39/월</b> (10,000건 포함)</td><td>초과 10만 건당 $3.00(500만 건까지), 5000만 건 초과 구간 $0.35. 재시도 포함</td><td>—</td></tr>
+<tr><td class="n">Hookdeck Outpost(발신)</td><td>관리형 Starter: 50,000건 무료</td><td>Starter 사용량제: 100만 건당 <b>$10</b>, 기본료 없음</td><td>Growth $499/월부터(30일 보관·SLA). 재시도 무과금</td><td><b>Apache 2.0 무료</b>·무제한</td></tr>
+<tr><td class="n">자체 구현</td><td>소프트웨어 가격 0</td><td>서버·DB·큐·모니터링 비용</td><td>재시도·DLQ·서명·회전·포털·로그를 직접 운영</td><td>전부 직접</td></tr>
+</tbody></table></div>
+<p>가장 중요한 차이는 <b>과금 단위</b>입니다. Svix는 "시도한 메시지"를 세고, Hookdeck Event Gateway는 "생성된 이벤트"를 세며, Outpost는 "전달한 이벤트"를 셉니다. Svix는 <b>64KiB를 넘는 페이로드는 청크마다 1건</b>으로 계산하고 필터로 버려진 메시지·재시도는 무료입니다. Hookdeck도 재시도를 이벤트 가격에 포함합니다.</p>
+
+<h2 id="svix">Svix — 무료 50,000건, 서명·포털이 한 세트</h2>
+<ul>
+  <li><b>무료</b>: 메시지 50,000건/월, 초당 50건, 최대 7일 페이로드 보관, 임베드 가능한 수신자용 포털 UI, 카드 불필요. SLA는 없습니다.</li>
+  <li><b>Basic $20/월</b>: 초당 200건, 30일 보관, 99.9% 업타임 SLA, 화이트라벨 헤더. 50,000건 초과분은 $0.0001/건(10만 건당 $10)입니다.</li>
+  <li><b>Professional $490/월</b>: 초당 800건, 90일 보관, 99.99% SLA, 브랜드 없는 애플리케이션 포털, 고정 소스 IP, S3·Azure Blob·GCS 엔드포인트, 고급 RBAC.</li>
+  <li><b>Enterprise</b>: 99.999% SLA, SSO(SAML·OIDC), mTLS·OAuth, HIPAA BAA, 온프레미스 옵션.</li>
+  <li>Svix는 <b>Standard Webhooks</b> 명세를 공동 작성했고, 그 헤더(<code>webhook-id</code>·<code>webhook-timestamp</code>·<code>webhook-signature</code>)를 <code>svix-*</code> 별칭으로도 보냅니다. Svix 라이브러리나 아무 Standard Webhooks 라이브러리로 검증할 수 있습니다.</li>
+</ul>
+
+<h2 id="hookdeck">Hookdeck — 수신 게이트웨이와 발신 Outpost를 따로 판매</h2>
+<ul>
+  <li><b>Event Gateway(수신)</b>: Developer 무료는 10,000이벤트/월·3일 보관·1사용자입니다. Team $39/월은 10,000건 포함 뒤 10만 건당 $3.00(500만 건까지), 이후 구간별로 $2.00→$0.75→$0.50→$0.35로 내려갑니다. Growth $499/월은 30일 보관·SLA·SSO·메트릭 내보내기·HIPAA.</li>
+  <li>각 목적지(destination)에 초당 5이벤트 처리량이 기본 포함되고, 더 필요하면 초당 이벤트 단위로 추가 과금합니다. 한도 초과 트래픽은 <b>거부되지 않고 큐에 쌓여</b> 보관 기간 안에 전달합니다.</li>
+  <li><b>Outpost(발신)</b>: 관리형 Starter는 50,000건까지 무료, 이후 <b>100만 건당 $10</b>, 기본료 없음, 재시도 무과금, 처리량 제한 없음. Growth $499/월부터는 30일 보관·EU/아시아 리전·SSO·HIPAA가 붙습니다.</li>
+  <li>Outpost는 <b>Apache 2.0 오픈소스</b>로 직접 호스팅하면 사용량 제한 없이 무료입니다. 관리형의 편의(모니터링·재시도 UI·리전)가 필요 없는 팀은 자체 호스팅으로 비용을 0에 가깝게 줄일 수 있습니다.</li>
+</ul>
+
+<h2 id="scenario">비용 계산 예시 — 월 100만 건(64KiB 이하) 발신</h2>
+<div class="tbl"><table>
+<thead><tr><th>경로</th><th>계산</th><th>월 비용</th></tr></thead>
+<tbody>
+<tr><td class="n">Svix Basic</td><td>기본 $20 (50,000건 포함) + 950,000건 × $0.0001</td><td><b>$115</b></td></tr>
+<tr><td class="n">Svix Free</td><td>50,000건 한도 초과</td><td>불가 (한도 리셋까지 차단)</td></tr>
+<tr><td class="n">Hookdeck Outpost 관리형</td><td>50,000건 무료 + 950,000건 × $10/100만</td><td><b>$9.50</b></td></tr>
+<tr><td class="n">Hookdeck Event Gateway(수신 100만 건)</td><td>Team $39 + 990,000건 × $3/10만 ($29.70)</td><td><b>$68.70</b></td></tr>
+<tr><td class="n">Hookdeck Outpost 자체 호스팅</td><td>소프트웨어 $0 + 서버·DB·큐 운영비</td><td>인프라비만 (예: 소형 VM 월 $10~$40)</td></tr>
+<tr><td class="n">자체 구현</td><td>소프트웨어 $0 + 개발·운영 인건비·장애 대응</td><td>개발 기간 + 상시 운영 부담</td></tr>
+</tbody></table></div>
+<p>발신만 필요하면 Outpost 관리형이 $9.50으로 압도적으로 저렴합니다. 반면 <b>수신</b>(외부 서비스의 웹훅을 받아 검증·필터·라우팅)이 필요하면 Hookdeck Event Gateway $68.70 또는 Svix Ingest $115입니다. 두 제품의 성격이 다르므로 "발신만"인지 "수신+발신"인지 먼저 나눠야 합니다.</p>
+
+<h2 id="verify">서명 검증 — 직접 구현할 때 반드시 지킬 6가지</h2>
+<ol class="steps">
+  <li><b>원문(raw) 본문으로 검증</b>서명은 바이트 단위로 민감합니다. JSON 파싱 후 다시 직렬화하면 검증이 깨집니다. Express는 <code>express.raw()</code>, FastAPI는 <code>await request.body()</code>, Next.js App Router는 <code>await req.text()</code>로 원문을 받습니다.</li>
+  <li><b>서명 대상 문자열 만들기</b><code>${id}.${timestamp}.${rawBody}</code> 순서로 이어 붙이고, <code>whsec_</code> 접두사를 뗀 시크릿을 Base64 디코드한 값을 키로 <b>HMAC-SHA256</b>을 계산해 Base64로 인코딩합니다.</li>
+  <li><b>헤더의 모든 서명을 비교</b><code>svix-signature</code>(또는 <code>webhook-signature</code>)는 공백으로 구분된 <code>v1,베이스64</code> 목록입니다. 버전 접두사를 떼고 <b>하나만 일치해도 통과</b>시킵니다. 비교는 <b>상수 시간(timing-safe)</b> 함수로 합니다.</li>
+  <li><b>타임스탬프는 5분 이내만</b><code>svix-timestamp</code>가 현재 시각과 5분 이상 차이 나면 거부해 재전송 공격을 막습니다. Svix 라이브러리는 이 오차를 기본으로 처리합니다.</li>
+  <li><b>시크릿 회전은 두 개를 동시에</b>엔드포인트마다 시크릿이 따로 있고, 회전 중에는 옛 시크릿과 새 시크릿으로 이중 서명해 <code>v1</code> 항목이 두 개로 옵니다. 하나라도 맞으면 통과시키면 무중단으로 회전할 수 있습니다.</li>
+  <li><b>검증 후 메시지 ID로 중복 제거</b>재시도는 성공한 것처럼 보여도 같은 메시지입니다. <code>svix-id</code>(재전송해도 같은 값)를 저장해 두고 이미 처리한 ID는 건너뜁니다. 검증만으로는 멱등성이 보장되지 않습니다.</li>
+</ol>
+<div class="notebox"><b>헤더 이름</b> — Standard Webhooks는 <code>webhook-id</code>·<code>webhook-timestamp</code>·<code>webhook-signature</code>를 쓰고, Svix는 같은 값에 <code>svix-id</code>·<code>svix-timestamp</code>·<code>svix-signature</code> 별칭을 붙입니다. Basic 이상에서는 화이트라벨로 <code>webhook-</code> 접두사를 쓸 수 있어, 수신 측이 두 접두사를 모두 받도록 만드는 것이 안전합니다.</div>
+
+<h2 id="self">자체 구현 vs 관리형 — 무엇이 드는가</h2>
+<ul>
+  <li><b>재시도 스케줄</b>: 지수 백오프, 최대 시도 횟수, 재시도 사이 대기, 실패 후 DLQ(dead letter queue) 보관 기간을 정해야 합니다. 실패 응답 코드(4xx는 재시도 안 함, 5xx·타임아웃은 재시도) 구분도 필요합니다.</li>
+  <li><b>서명과 회전</b>: 엔드포인트별 시크릿 생성·저장(암호화), 이중 서명 회전, 재생 방지 타임스탬프. 직접 만들면 대개 여기서 보안 실수가 납니다.</li>
+  <li><b>전달 로그와 재전송 UI</b>: 고객이 "왜 안 왔나"를 물을 때 보여 줄 요청·응답·시도 이력이 필요합니다. 관리형 서비스의 수신자 포털이 이 부분을 대신합니다.</li>
+  <li><b>처리량과 격리</b>: 한 고객의 느린 엔드포인트가 다른 고객의 전달을 막지 않도록 목적지별 큐·동시성 제한·서킷 브레이커가 필요합니다.</li>
+  <li><b>모니터링·알림</b>: 실패율, 지연, 큐 적체를 지표로 내보내고 알림을 겁니다. 관리형은 대시보드와 Slack·Sentry·PagerDuty 연동을 기본으로 제공합니다.</li>
+</ul>
+<p>월 수천 건 수준이라면 직접 구현해도 됩니다. 하지만 고객에게 "웹훅 API"를 제품 기능으로 제공하기 시작하면 <b>포털·재전송·서명 회전·로그 보관</b> 요구가 금방 올라옵니다. 그 시점의 월 $20~$39가 개발·장애 대응 시간보다 훨씬 싸다는 것이 관리형 서비스의 논리입니다.</p>
+
+<h2 id="choose">상황별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">고객에게 웹훅 API를 제공(발신)</td><td>Svix 또는 Hookdeck Outpost</td><td>서명·재시도·포털·로그를 바로 제공. 소량이면 Svix 무료, 대량이면 Outpost</td></tr>
+<tr><td class="n">외부 서비스 웹훅을 안정적으로 받기(수신)</td><td>Hookdeck Event Gateway</td><td>무료 10,000건, 대기 없이 큐잉·필터·라우팅, 3일 보관</td></tr>
+<tr><td class="n">발신만, 오픈소스로 직접 운영</td><td>Hookdeck Outpost 셀프호스팅</td><td>Apache 2.0, 사용량 제한 없음. 운영 부담은 감수</td></tr>
+<tr><td class="n">월 수천 건·내부 전용</td><td>자체 구현 + 서명 검증 6원칙</td><td>소프트웨어 비용 0. Standard Webhooks 규격을 따르면 나중에 이전 쉬움</td></tr>
+<tr><td class="n">규제·온프레미스 요구</td><td>Svix Enterprise·Outpost 셀프호스팅</td><td>데이터 격리, mTLS·SSO·감사</td></tr>
+</tbody></table></div>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>Svix와 Hookdeck을 같은 기준으로 비교하려면 무엇을 맞춰야 하나요?</summary><p>과금 단위가 다릅니다. Svix는 시도한 메시지(64KiB 청크 단위), Hookdeck Event Gateway는 생성된 이벤트, Outpost는 전달한 이벤트를 셉니다. "월 몇 건 발신인지, 몇 건 수신인지, 평균 페이로드가 64KiB를 넘는지"를 먼저 맞춰야 합니다.</p></details>
+  <details><summary>웹훅 서명은 왜 5분 타임스탬프를 보나요?</summary><p>서명을 한 번 가로챈 공격자가 나중에 같은 요청을 다시 보내는 재전송 공격을 막기 위해서입니다. 타임스탬프가 5분 이상 오래되면 거부하면 가로챈 요청은 곧 만료됩니다. 서버 시계가 정확해야 하므로 NTP 동기화를 확인하세요.</p></details>
+  <details><summary>재시도가 무료인 게 맞나요?</summary><p>Svix는 재시도를 청구하지 않고 "처음 시도한 메시지"만 셉니다. Hookdeck Event Gateway·Outpost도 이벤트 가격에 재시도를 포함합니다. 다만 재시도가 많으면 처리량(초당 한도)과 보관 기간 경계에 닿을 수 있습니다.</p></details>
+  <details><summary>실패한 웹훅은 언제까지 다시 보내나요?</summary><p>서비스마다 보관 기간과 재시도 정책이 다릅니다. 무료 플랜 기준 Svix는 7일 보관, Hookdeck Event Gateway는 3일 보관입니다. 보관 기간이 지나면 재전송할 원본이 사라지므로, 수신 측은 실패를 빠르게 로그로 남기고 발신자가 재전송 버튼을 누를 수 있게 해야 합니다.</p></details>
+  <details><summary>수신 측에서 4xx를 돌려주면 재시도하나요?</summary><p>일반적으로 2xx는 성공, 5xx·타임아웃은 재시도 대상, 4xx는 요청 자체가 잘못된 것이라 재시도하지 않습니다. 다만 서비스 정책에 따라 다르니 문서를 확인하세요. 검증 실패(400)를 돌려주는 것이 서명 검증을 제대로 했다는 증거입니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.svix.com/pricing/" target="_blank" rel="noopener nofollow">Svix — Pricing</a><span class="d">Free 50,000건·초당 50건·7일, Basic $20·200건/초·30일·99.9%, Professional $490·800건/초·90일, 초과 $0.0001/건, 64KiB 청크=1건, 재시도 무료 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.svix.com/receiving/verifying-payloads/how-manual" target="_blank" rel="noopener nofollow">Svix Docs — Verifying Webhooks Manually</a><span class="d">svix-id·svix-timestamp·svix-signature, 서명 문자열 id.timestamp.body, HMAC-SHA256, whsec_ 시크릿, 상수 시간 비교, 타임스탬프 허용 범위 (2026-12-04 갱신)</span></li>
+  <li><a class="t" href="https://docs.svix.com/receiving/verifying-payloads/how.md" target="_blank" rel="noopener nofollow">Svix Docs — How to Verify Webhooks with the Svix Libraries</a><span class="d">Standard Webhooks 명세와 webhook-* 별칭 동일성, 원문 본문 검증, 공식 라이브러리 예시 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://www.svix.com/resources/webhook-best-practices/authentication/" target="_blank" rel="noopener nofollow">Svix — Webhook Authentication Best Practices</a><span class="d">원문 바이트 검증·5분 오차·상수 시간 비교·엔드포인트별 시크릿·회전 시 이중 시크릿·메시지 ID 중복 제거 (2026-10-28)</span></li>
+  <li><a class="t" href="https://hookdeck.com/pricing" target="_blank" rel="noopener nofollow">Hookdeck — Event Gateway Pricing</a><span class="d">Developer 무료 10,000이벤트·3일·1사용자, Team $39·초과 10만 건당 $3.00~, Growth $499, 재시도 포함, 목적지당 초당 5이벤트 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://www.svix.com/alternatives/hookdeck/" target="_blank" rel="noopener nofollow">Svix — Hookdeck alternatives and pricing compared (2차, 경쟁사 작성)</a><span class="d">2026-10-29. Hookdeck Outpost Starter 50,000건 무료·100만 건당 $10·Apache 2.0 셀프호스팅, Svix 요금 대조</span></li>
+  <li><a class="t" href="https://devshot.co/blog/hookdeck-vs-svix" target="_blank" rel="noopener nofollow">Devshot — Hookdeck vs Svix 2026 (2차)</a><span class="d">2026-11-10 가격 확인. 무료 한도·과금 단위·보관·처리량 비교표</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">웹훅 요금·무료 한도·과금 단위는 자주 바뀝니다. 이 글은 2026년 12월 18일 Svix·Hookdeck 공식 요금 페이지와 문서를 기준으로 정리했고, 비용 예시는 "월 100만 건, 64KiB 이하, 재시도 별도" 가정의 계산입니다. 실제 견적은 사용량·페이로드 크기·보관 기간·리전에 따라 달라지므로 결제 전 각 사 페이지에서 확인하세요.</div>

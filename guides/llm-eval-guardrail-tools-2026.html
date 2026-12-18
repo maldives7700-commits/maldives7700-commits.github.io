@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM 평가·가드레일 도구 비교 (2026년 12월) — Promptfoo·DeepEval·Ragas·OpenAI Evals 종료와 런타임 가드레일</title>
+<meta name="description" content="Promptfoo는 MIT·Community 무료(레드팀 월 10,000 프로브)이고 OpenAI 인수 발표 후에도 오픈소스를 유지합니다. DeepEval은 Apache 2.0, Confident AI 호스팅은 무료 2좌석·주 5회 테스트 실행·Starter $200/월입니다. Ragas는 무료 RAG 지표 라이브러리이고, OpenAI 호스팅 Evals는 2026-10-31 읽기 전용·11-30 종료되어 Promptfoo 이전을 안내했습니다. NeMo Guardrails·Guardrails AI(Apache 2.0)와 LLM Guard 보관까지 정리했습니다.">
+<meta name="keywords" content="LLM 평가 도구, Promptfoo, DeepEval, Ragas, OpenAI Evals 종료, LLM 레드팀, LLM 가드레일, NeMo Guardrails, Guardrails AI, LLM-as-a-judge, RAG 평가">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta property="og:type" content="article">
+<meta property="og:title" content="LLM 평가·가드레일 도구 비교 (2026년 12월) — Promptfoo·DeepEval·Ragas·OpenAI Evals 종료와 런타임 가드레일">
+<meta property="og:description" content="Promptfoo는 MIT·Community 무료(레드팀 월 10,000 프로브)이고 OpenAI 인수 발표 후에도 오픈소스를 유지합니다. DeepEval은 Apache 2.0, Confident AI 호스팅은 무료 2좌석·주 5회 테스트 실행·Starter $200/월입니다. Ragas는 무료 RAG 지표 라이브러리이고, OpenAI 호스팅 Evals는 2026-10-31 읽기 전용·11-30 종료되어 Promptfoo 이전을 안내했습니다. NeMo Guardrails·Guardrails AI(Apache 2.0)와 LLM Guard 보관까지 정리했습니다.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/llm-eval-guardrail-tools-2026.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/llm-eval-guardrail-tools-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"LLM 평가·가드레일 도구 비교 (2026년 12월) — Promptfoo·DeepEval·Ragas·OpenAI Evals 종료와 런타임 가드레일","item":"https://maldives7700-commits.github.io/guides/llm-eval-guardrail-tools-2026.html"}]},{"@type":"Article","headline":"LLM 평가·가드레일 도구 비교 (2026년 12월) — Promptfoo·DeepEval·Ragas·OpenAI Evals 종료와 런타임 가드레일","description":"Promptfoo는 MIT·Community 무료(레드팀 월 10,000 프로브)이고 OpenAI 인수 발표 후에도 오픈소스를 유지합니다. DeepEval은 Apache 2.0, Confident AI 호스팅은 무료 2좌석·주 5회 테스트 실행·Starter $200/월입니다. Ragas는 무료 RAG 지표 라이브러리이고, OpenAI 호스팅 Evals는 2026-10-31 읽기 전용·11-30 종료되어 Promptfoo 이전을 안내했습니다. NeMo Guardrails·Guardrails AI(Apache 2.0)와 LLM Guard 보관까지 정리했습니다.","url":"https://maldives7700-commits.github.io/guides/llm-eval-guardrail-tools-2026.html","datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"ko","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/llm-eval-guardrail-tools-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"OpenAI Evals는 이제 못 쓰나요?","acceptedAnswer":{"@type":"Answer","text":"호스팅 Evals 플랫폼은 2026년 10월 31일 읽기 전용, 11월 30일 종료 예정이고 OpenAI는 Promptfoo 이전을 안내합니다. 오픈소스 OpenAI Evals 저장소는 여전히 공개돼 있지만 유지보수 커밋만 있는 상태로 정리됩니다. 새로 시작한다면 Promptfoo·DeepEval 중에서 고르는 것이 안전합니다."}},{"@type":"Question","name":"Promptfoo와 DeepEval 중 무엇을 써야 하나요?","acceptedAnswer":{"@type":"Answer","text":"프롬프트·모델 비교와 레드팀이 중심이면 Promptfoo(YAML, Node CLI)가 편하고, RAG·에이전트의 회귀 테스트를 PR 게이트로 걸고 싶으면 DeepEval(Python, pytest)이 맞습니다. 둘 다 무료로 로컬에서 돌릴 수 있어 함께 써도 됩니다."}},{"@type":"Question","name":"Ragas는 호스팅 서비스가 없나요?","acceptedAnswer":{"@type":"Answer","text":"네, Ragas는 Apache 2.0 Python 라이브러리이고 공개된 호스팅 플랜·가격이 없습니다. 엔터프라이즈 문의는 창업자에게 이메일로 받는 형태입니다. CI 러너도 없어 pytest 등으로 감싸서 써야 합니다."}},{"@type":"Question","name":"LLM-as-a-judge 지표는 비용이 얼마나 드나요?","acceptedAnswer":{"@type":"Answer","text":"케이스 수 × 지표 수만큼 판정 모델 호출이 발생합니다. 500케이스 × 4지표면 2,000회 이상이고, 판정 모델 단가에 따라 달라집니다. 결정적 단언으로 대체 가능한 항목은 먼저 대체하고, 판정 모델은 경량 모델이나 로컬 Ollama로 낮춰 비용을 줄이세요."}},{"@type":"Question","name":"가드레일과 평가의 차이는 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"평가는 배치·샘플링으로 품질과 회귀를 측정하고, 가드레일은 매 요청의 입력·출력·도구 호출을 실시간으로 검사해 막거나 고칩니다. 에이전트가 실제 동작을 하거나 고객 데이터를 다루면 둘 다 필요합니다."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>AI·개발</span></nav>
+<header class="post">
+<p class="kicker">LLM EVALS &amp; GUARDRAILS · 2026</p>
+<h1>LLM 평가·가드레일 도구 비교 (2026년 12월) — Promptfoo·DeepEval·Ragas·OpenAI Evals 종료와 런타임 가드레일</h1>
+<p class="postmeta"><b>2026-12-18 확인</b> · 읽는 시간 약 12분 · 공식 출처 10곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">LLM 기능의 품질을 "느낌"으로 판단하던 팀이 2026년에는 <b>평가를 코드로</b> 돌리기 시작했습니다. 이 영역은 크게 셋으로 나뉩니다 — <b>프롬프트·모델 비교와 레드팀</b>(Promptfoo), <b>pytest식 회귀 테스트</b>(DeepEval), <b>RAG 지표 라이브러리</b>(Ragas)입니다. 그리고 운영 중 매 요청을 막는 <b>런타임 가드레일</b>(NeMo Guardrails·Guardrails AI)은 평가 도구와 역할이 다릅니다. 2026년 12월에는 OpenAI의 호스팅 Evals 플랫폼이 <b>11월 30일 종료</b>되고 Promptfoo로 이전을 권고한 변화가 있었습니다. 공식 저장소·가격 페이지 기준으로 정리합니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · 각 프로젝트 GitHub·공식 가격 페이지 확인, 2차 집계는 날짜 병기</dd></div>
+  <div><dt>Promptfoo</dt><dd>MIT · v0.125.1(10-25) · Stars 약 27.0k · <b>OpenAI 인수 발표(2026-03-09)</b>, 오픈소스 유지 · Community 무료(레드팀 월 10k 프로브), Enterprise·On-Premise 견적</dd></div>
+  <div><dt>DeepEval</dt><dd>Apache 2.0 · v4.3.4(11-11) · Stars 약 19.4k · 라이브러리 무료 · Confident AI 호스팅: 무료 2좌석·주 5회 테스트 실행, Starter <b>$200/월</b>, Team $2,000/월</dd></div>
+  <div><dt>Ragas</dt><dd>Apache 2.0 · v0.4.4(11-14) · Stars 약 16.4k · <b>무료, 호스팅 플랜 없음</b> · 2026년 2월~11월 커밋 공백 뒤 복귀(2차)</dd></div>
+  <div><dt>OpenAI Evals</dt><dd>호스팅 플랫폼 <b>2026-10-31 읽기 전용 → 2026-11-30 종료</b>, 이전 안내는 Promptfoo. 오픈소스 저장소는 공개 상태로 유지되나 유지보수 커밋만(2차)</dd></div>
+  <div><dt>런타임 가드레일</dt><dd>NVIDIA NeMo Guardrails(Apache 2.0, v0.25.0) · Guardrails AI(Apache 2.0, v0.11.0, Harvey 인수) · LLM Guard는 <b>2026-07-09 보관(archived)</b></dd></div>
+</dl></div>
+
+<nav class="toc"><p>이 글의 목차</p><ol>
+<li><a href="#landscape">한눈에 비교 — 평가 프레임워크와 호스팅</a></li>
+<li><a href="#openai-evals">OpenAI Evals 종료 — 2026년 11월 30일</a></li>
+<li><a href="#promptfoo">Promptfoo — 비교·레드팀·CI를 한 YAML로</a></li>
+<li><a href="#deepeval">DeepEval — pytest처럼 실패하는 평가</a></li>
+<li><a href="#ragas">Ragas — RAG 지표의 기준, 다만 유지보수 확인</a></li>
+<li><a href="#guardrails">런타임 가드레일 — 평가와 다른 층</a></li>
+<li><a href="#judge-cost">판정 비용과 평가 설계 — 숫자로 먼저 계산</a></li>
+<li><a href="#check">CI에 평가 넣는 체크리스트</a></li>
+<li><a href="#faq">자주 묻는 질문</a></li>
+<li><a href="#src">확인한 공식 출처</a></li>
+</ol></nav>
+
+<h2 id="landscape">한눈에 비교 — 평가 프레임워크와 호스팅</h2>
+<div class="tbl"><table>
+<thead><tr><th>도구</th><th>라이선스</th><th>언어·형식</th><th>최신판 (2026-11)</th><th>Stars</th><th>무료 범위</th><th>유료·호스팅</th></tr></thead>
+<tbody>
+<tr><td class="n">Promptfoo</td><td>MIT</td><td>Node CLI, YAML</td><td>v0.125.1 (10-25)</td><td>약 27.0k</td><td>전체 평가 기능 + 레드팀 월 10k 프로브</td><td>Enterprise·On-Premise 견적 (OpenAI 산하)</td></tr>
+<tr><td class="n">DeepEval</td><td>Apache 2.0</td><td>Python, pytest 스타일</td><td>v4.3.4 (11-11)</td><td>약 19.4k</td><td>라이브러리 전체, 로컬 실행</td><td>Confident AI 무료 2좌석, Starter $200/월, Team $2,000/월</td></tr>
+<tr><td class="n">Ragas</td><td>Apache 2.0</td><td>Python 라이브러리</td><td>v0.4.4 (11-14)</td><td>약 16.4k</td><td>전체 (RAG 지표)</td><td>없음 (엔터프라이즈 문의만)</td></tr>
+<tr><td class="n">Inspect AI</td><td>MIT</td><td>Python</td><td>v0.3.289 (11-10)</td><td>약 3.2k</td><td>전체 (샌드박스 에이전트 평가)</td><td>없음</td></tr>
+<tr><td class="n">Pydantic Evals</td><td>MIT</td><td>Python</td><td>v2.66.0 (11-04)</td><td>— (pydantic-ai 저장소)</td><td>라이브러리 전체</td><td>Logfire(결과 UI)는 별도</td></tr>
+<tr><td class="n">OpenAI Evals (오픈소스)</td><td>MIT 계열 공개 저장소</td><td>Python, YAML</td><td>유지보수만</td><td>약 19.7k</td><td>저장소 공개</td><td>호스팅 플랫폼은 2026-11-30 종료</td></tr>
+</tbody></table></div>
+<p>Stars·최신판은 2026년 11월 10~14일 2차 집계(PyPI·npm·GitHub) 기준입니다. 네 도구 모두 라이브러리 자체는 무료이고, <b>호스팅 대시보드·협업·지속 모니터링</b>이 유료입니다.</p>
+
+<h2 id="openai-evals">OpenAI Evals 종료 — 2026년 11월 30일</h2>
+<ul>
+  <li>2026년 11월 17일 기준 OpenAI 플랫폼 문서의 Evals 안내는 <b>Evals 플랫폼 사용 중단</b>을 알립니다. 기존 사용자는 <b>2026년 10월 31일</b>부터 읽기 전용이 되고, 플랫폼은 <b>2026년 11월 30일</b> 종료 예정이며, 이전 대상으로 <b>Promptfoo</b>를 안내합니다(2차: Eval Engineering·AI Evals 정리, 2026-11-17).</li>
+  <li>호스팅 Evals와 별개로 오픈소스 <b>OpenAI Evals 저장소</b>는 공개 상태이고 YAML 정의 평가 템플릿을 제공합니다. 다만 2026년 11월 기준 유지보수 커밋만 있는 상태로 정리됩니다(2차, Stars 약 19.7k).</li>
+  <li>이미 OpenAI Evals로 평가를 돌리고 있었다면 YAML 케이스를 Promptfoo 설정으로 옮기고, <code>openai:chat</code> 같은 프로바이더와 <code>llm-rubric</code>·<code>factuality</code> 같은 모델 기반 단언으로 바꾸는 것이 공식 이전 경로입니다.</li>
+</ul>
+
+<h2 id="promptfoo">Promptfoo — 비교·레드팀·CI를 한 YAML로</h2>
+<ul>
+  <li>YAML 파일에 <b>프롬프트·프로바이더·테스트 케이스</b>를 적고 <code>promptfoo eval</code>을 돌리면 모든 프롬프트를 모든 모델에 교차 평가합니다. 결정적 단언(<code>contains</code>, <code>regex</code>, <code>is-json</code>, JavaScript/Python, 지연·비용·도구 호출 경로)과 모델 기반 단언(<code>llm-rubric</code>, <code>g-eval</code>, <code>factuality</code>, 임베딩 유사도)을 섞어 쓸 수 있습니다.</li>
+  <li><b>자동 레드팀</b>이 내장되어 프롬프트 인젝션·탈옥·데이터 유출·도구 오용을 시험합니다. Community 무료판은 월 <b>10,000 프로브</b>까지, Enterprise는 한도 확장·지속 모니터링·SSO·관리형 클라우드를 제공합니다.</li>
+  <li>2026년 3월 9일 <b>OpenAI 인수 발표</b> 뒤에도 README는 오픈소스 유지를 밝힙니다. 다만 로드맵이 OpenAI 플랫폼 방향을 따를 수 있다는 점은 참고해야 합니다.</li>
+  <li>기본 텔레메트리가 켜져 있어 명령·단언 유형만 수집합니다(프롬프트·출력은 미수집). <code>PROMPTFOO_DISABLE_TELEMETRY=1</code>로 끄고, 결과는 <code>promptfoo share</code>를 실행하기 전까지 로컬에 둡니다. 프로바이더 응답은 디스크에 캐시되므로 <code>--no-cache</code> 없이는 두 번째 실행이 첫 결과를 재사용합니다.</li>
+</ul>
+
+<h2 id="deepeval">DeepEval — pytest처럼 실패하는 평가</h2>
+<ul>
+  <li>테스트 케이스에 지표를 붙이고 <code>deepeval test run</code>을 실행하면 임계값에 못 미칠 때 <code>assert_test()</code>가 빌드를 실패시킵니다. PR에서 회귀를 막는 데 강합니다.</li>
+  <li>RAG 지표(answer relevancy, faithfulness, contextual recall/precision/relevancy), 에이전트·멀티턴·MCP 지표, G-Eval·DAG·JevEval 같은 사용자 정의 판정 등 <b>50개 이상 지표</b>를 제공합니다. 거의 모든 지표가 <b>LLM-as-a-judge</b>이고, 예외는 exact match·pattern match·JSON 정확성 정도입니다. 판정 모델은 OpenAI 기본이지만 다른 프로바이더·로컬 Ollama로 바꿀 수 있습니다.</li>
+  <li>라이브러리는 Apache 2.0 무료이고 로컬에서 내 판정 모델 키로 돌립니다. <b>Confident AI</b> 호스팅은 무료 2좌석·1프로젝트·주 5회 테스트 실행·트레이스 스팬 1GB-월이고, Starter <b>$200/월</b>(좌석 무제한, 프로젝트 5개, 5GB-월), Team $2,000/월(프로젝트 무제한, 75GB-월, SSO·RBAC·SOC 2)입니다.</li>
+  <li>텔레메트리는 기본으로 PostHog로 갑니다(이벤트 이름·지표 이름·익명 ID·IP). <code>DEEPEVAL_TELEMETRY_OPT_OUT=1</code>로 끕니다. 테스트 결과 업로드는 <code>deepeval login</code> 뒤에만 일어납니다.</li>
+</ul>
+
+<h2 id="ragas">Ragas — RAG 지표의 기준, 다만 유지보수 확인</h2>
+<ul>
+  <li>RAG 평가의 표준 지표인 <b>faithfulness(충실도), context precision(문맥 정밀도), context recall(문맥 재현율), answer relevancy(답변 관련성)</b>를 제공합니다. Faithfulness는 답변에서 뽑은 주장(claim) 수 대비 문맥으로 뒷받침되는 주장 수로 계산합니다.</li>
+  <li>테스트 세트 생성 기능이 있어 문서에서 지식 그래프를 만들고 단일·다중 홉 질문과 페르소나를 생성합니다. 첫 골든 세트를 만들기에 유용합니다.</li>
+  <li>호스팅 플랜·과금이 없고, CI 러너도 없어 pytest로 감싸야 합니다. API가 v0.3→v0.4로 바뀌었고, 2026년 2월 24일~11월 13일 커밋 공백 뒤 11월 14일 v0.4.4가 나왔습니다(2차). 장기 프로젝트라면 버전을 고정하고 보안 패치(CVE-2026-6587, 멀티모달 지표)를 반영했는지 확인하세요.</li>
+  <li>사용 통계가 기본 켜져 있고 <code>RAGAS_DO_NOT_TRACK=true</code>로 끕니다. 다른 도구가 Ragas 지표를 감싸 쓰는 경우가 많아(예: MLflow), 이미 다른 프레임워크에 RAG 지표가 있으면 굳이 추가 설치하지 않아도 됩니다.</li>
+</ul>
+
+<h2 id="guardrails">런타임 가드레일 — 평가와 다른 층</h2>
+<p>평가는 배치·샘플링으로 "품질이 떨어졌는가"를 보고, 가드레일은 <b>매 요청</b>의 입력·출력·도구 호출을 검사해 위험한 것을 막거나 다시 씁니다. 에이전트가 고객 데이터나 실제 동작을 다룬다면 둘 다 필요합니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>도구</th><th>라이선스·상태</th><th>방식</th><th>주의</th></tr></thead>
+<tbody>
+<tr><td class="n">NVIDIA NeMo Guardrails</td><td>Apache 2.0 · v0.25.0 (2026-11-19)</td><td>Colang으로 입력·대화·검색·실행·출력 레일 구성. Python API 또는 가드레일 서버</td><td>레일마다 모델 호출이 붙을 수 있어 지연 측정 필수. 설정 공수가 큼</td></tr>
+<tr><td class="n">Guardrails AI</td><td>Apache 2.0 · v0.11.0 (2026-08-14) · Harvey 인수(2026-09-09)</td><td>입력·출력 가드 + Guardrails Hub 검증기 체인, Pydantic 구조화 출력</td><td>검증기마다 라이선스·모델 의존성이 다름. 인수 후 공개 유지보수 약속은 공지에 없음(2차)</td></tr>
+<tr><td class="n">LLM Guard</td><td>MIT · <b>2026-07-09 보관</b></td><td>입력 15·출력 20 스캐너</td><td>더 이상 보안 수정 없음. 신규 도입 비권장</td></tr>
+</tbody></table></div>
+<ul>
+  <li>가드레일 라이브러리 자체는 무료이고 비용은 <b>사람(레일 설계·튜닝)과 추론 인프라(분류·판정 모델 호출), 추가 지연</b>에서 나옵니다.</li>
+  <li>모든 요청을 판정 모델에 보내면 비용과 지연이 그대로 곱해집니다. 정규식·길이·금칙어·스키마 검사 같은 <b>결정적 검사</b>를 먼저 두고, 모델 기반 검사는 필요한 자리에만 겁니다.</li>
+  <li>가드레일 결정을 OpenTelemetry GenAI 스팬으로 남기면 기존 트레이싱에서 확인할 수 있습니다(NeMo Guardrails 0.16.0부터). LLM 관측 가이드와 함께 보세요.</li>
+</ul>
+
+<h2 id="judge-cost">판정 비용과 평가 설계 — 숫자로 먼저 계산</h2>
+<ul>
+  <li><b>평가 1회 비용 ≈ 테스트 케이스 수 × 지표 수 × 판정 모델 호출 수</b>입니다. DeepEval의 LLM-as-a-judge 지표는 케이스·지표마다 판정 호출이 붙고, Promptfoo도 모델 기반 단언마다 호출이 생깁니다. 결정적 단언으로 대체할 수 있는 것은 먼저 대체하세요.</li>
+  <li>예를 들어 500개 케이스에 지표 4개를 돌리면 판정 호출이 2,000회 이상입니다. 판정 모델을 가장 싼 경량 모델로 두거나, 프롬프트 캐시·배치를 쓰면 비용을 크게 줄일 수 있습니다.</li>
+  <li>지표를 많이 붙인다고 좋아지지 않습니다. RAG라면 <b>faithfulness·context precision·context recall·answer relevancy</b> 네 개를 먼저 보고, 에이전트라면 <b>도구 호출 경로·작업 완료율</b>을 추가하는 식으로 4~5개부터 시작하세요.</li>
+  <li>골든 세트는 실제 사용자 질문에서 뽑되, 개인정보를 제거한 뒤 사용합니다. 판정 모델에 보내는 것도 외부 전송이므로, 데이터 처리 계약이 있는 프로바이더나 로컬 Ollama 판정을 고려하세요.</li>
+</ul>
+
+<h2 id="check">CI에 평가 넣는 체크리스트</h2>
+<ol class="steps">
+  <li><b>스모크 평가를 먼저</b>PR마다 케이스 30~50개·지표 2~3개를 돌려 2~3분 안에 끝내고, 야간에 전체 세트를 돌립니다.</li>
+  <li><b>임계값과 기준선을 저장</b>모델·프롬프트·검색 인덱스를 바꿀 때 이전 실행과 비교합니다. DeepEval은 공식 기준선 저장·보고서 공유에 Confident AI 키가 필요하고, 없으면 로컬에서만 돌아갑니다.</li>
+  <li><b>텔레메트리 정책을 정한다</b>Promptfoo·DeepEval·Ragas 모두 사용 통계가 기본 켜져 있습니다. 사내 정책에 따라 환경 변수로 끄고, 판정 모델로 나가는 데이터를 문서화합니다.</li>
+  <li><b>캐시를 끄고 변동성을 본다</b>Promptfoo는 기본 캐시 때문에 두 번째 실행이 같은 결과를 재사용합니다. <code>--no-cache</code>와 <code>--repeat</code>으로 출력 변동을 측정하세요.</li>
+  <li><b>레드팀은 정기적으로</b>Promptfoo 레드팀은 월 10k 프로브까지 무료입니다. 프롬프트·도구가 바뀔 때마다 돌리고, 고위험 도구(결제·삭제·메일 발송)에는 런타임 가드레일을 따로 둡니다.</li>
+  <li><b>버전을 고정한다</b>Ragas 0.4.4 보안 수정, Promptfoo 인수, OpenAI Evals 종료처럼 2026년에 변화가 많았습니다. CI 이미지에 버전을 고정하고 변경 시 재평가합니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>OpenAI Evals는 이제 못 쓰나요?</summary><p>호스팅 Evals 플랫폼은 2026년 10월 31일 읽기 전용, 11월 30일 종료 예정이고 OpenAI는 Promptfoo 이전을 안내합니다. 오픈소스 OpenAI Evals 저장소는 여전히 공개돼 있지만 유지보수 커밋만 있는 상태로 정리됩니다. 새로 시작한다면 Promptfoo·DeepEval 중에서 고르는 것이 안전합니다.</p></details>
+  <details><summary>Promptfoo와 DeepEval 중 무엇을 써야 하나요?</summary><p>프롬프트·모델 비교와 레드팀이 중심이면 Promptfoo(YAML, Node CLI)가 편하고, RAG·에이전트의 회귀 테스트를 PR 게이트로 걸고 싶으면 DeepEval(Python, pytest)이 맞습니다. 둘 다 무료로 로컬에서 돌릴 수 있어 함께 써도 됩니다.</p></details>
+  <details><summary>Ragas는 호스팅 서비스가 없나요?</summary><p>네, Ragas는 Apache 2.0 Python 라이브러리이고 공개된 호스팅 플랜·가격이 없습니다. 엔터프라이즈 문의는 창업자에게 이메일로 받는 형태입니다. CI 러너도 없어 pytest 등으로 감싸서 써야 합니다.</p></details>
+  <details><summary>LLM-as-a-judge 지표는 비용이 얼마나 드나요?</summary><p>케이스 수 × 지표 수만큼 판정 모델 호출이 발생합니다. 500케이스 × 4지표면 2,000회 이상이고, 판정 모델 단가에 따라 달라집니다. 결정적 단언으로 대체 가능한 항목은 먼저 대체하고, 판정 모델은 경량 모델이나 로컬 Ollama로 낮춰 비용을 줄이세요.</p></details>
+  <details><summary>가드레일과 평가의 차이는 무엇인가요?</summary><p>평가는 배치·샘플링으로 품질과 회귀를 측정하고, 가드레일은 매 요청의 입력·출력·도구 호출을 실시간으로 검사해 막거나 고칩니다. 에이전트가 실제 동작을 하거나 고객 데이터를 다루면 둘 다 필요합니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.promptfoo.dev/pricing/" target="_blank" rel="noopener nofollow">Promptfoo — Pricing</a><span class="d">Community 무료(레드팀 월 10k 프로브), Enterprise·On-Premise 견적, SSO·지속 모니터링·관리형 클라우드 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://www.evalshift.dev/blog/open-source-llm-evaluation-frameworks" target="_blank" rel="noopener nofollow">EvalShift — Best open-source LLM evaluation frameworks in 2026 (2차)</a><span class="d">2026-11-10. 라이선스·언어·최신판·Stars, Promptfoo OpenAI 인수(3/9), 텔레메트리·캐시·Ollama 판정 설명</span></li>
+  <li><a class="t" href="https://eval.sammuthu.com/frameworks/" target="_blank" rel="noopener nofollow">Eval Engineering — Frameworks (2차)</a><span class="d">2026-11-17. OpenAI Evals 2026-10-31 읽기 전용·2026-11-30 종료, Promptfoo 이전 권고</span></li>
+  <li><a class="t" href="https://ecorpit.com/rag-evaluation-tools-ragas-deepeval-braintrust-giskard-2026/" target="_blank" rel="noopener nofollow">ECorpIT — RAG evaluation tools 2026 (2차)</a><span class="d">2026-10-22. DeepEval v4.3.4·Confident AI 무료 2좌석·주 5회·Starter $200·Team $2,000, Ragas v0.4.4·커밋 공백</span></li>
+  <li><a class="t" href="https://agentopsguide.com/agentops-tools/" target="_blank" rel="noopener nofollow">AgentOps Guide — AgentOps Tools 2026 (2차)</a><span class="d">2026-10-11. Promptfoo MIT·인수 발표, NeMo Guardrails Apache 2.0 v0.24.1, Guardrails AI Harvey 인수(2026-09-09), LLM Guard 상태</span></li>
+  <li><a class="t" href="https://deployopen.com/comparisons/ai-security-tooling/compared/open-source-llm-guardrails-compared" target="_blank" rel="noopener nofollow">DeployOpen — Open-source LLM guardrails compared (2차)</a><span class="d">NeMo Guardrails v0.25.0(2026-11-19), Guardrails AI v0.11.0(2026-08-14), LLM Guard 2026-07-09 보관, Apache 2.0/MIT 조건</span></li>
+  <li><a class="t" href="https://www.aievals.co/tools" target="_blank" rel="noopener nofollow">AI Evals — 22 LLM Evaluation Tools Compared (2차)</a><span class="d">2026-11. OpenAI Evals 저장소 Stars 19.7k·유지보수 커밋만, 호스팅 Evals 종료와 Promptfoo 권고</span></li>
+  <li><a class="t" href="https://github.com/promptfoo/promptfoo" target="_blank" rel="noopener nofollow">Promptfoo — GitHub</a><span class="d">MIT, YAML 평가·결정적/모델 기반 단언·레드팀. 공식 저장소 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://github.com/confident-ai/deepeval" target="_blank" rel="noopener nofollow">DeepEval — GitHub</a><span class="d">Apache 2.0, pytest 스타일 LLM 평가, Confident AI는 별도 상용 플랫폼 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://github.com/explodinggradients/ragas" target="_blank" rel="noopener nofollow">Ragas — GitHub</a><span class="d">Apache 2.0, RAG 지표·테스트 세트 생성, 라이선스 원문 (2026-12-18 확인)</span></li>
+</ul>
+
+<h2 id="related">함께 보면 좋은 가이드</h2><div class="gcards">
+<a class="gcard" href="rag-vector-db-comparison-2026.html"><span class="gcat">AI·개발</span><span class="gt">RAG·벡터 DB 가격 비교 (2026년 12월) — Pinecone·Qdrant·Weaviate·pgvector 무료 한도와 비용 구조</span><span class="gd">Pinecone Starter는 2GB·읽기 100만 RU·쓰기 200만 WU/월, Builder $20, Standard 최소 $50입니…</span></a>
+<a class="gcard" href="ai-agent-framework-comparison-2026.html"><span class="gcat">AI·개발</span><span class="gt">AI 에이전트 프레임워크 비교 (2026년 12월) — OpenAI Agents SDK·Claude Agent SDK·LangGraph·CrewAI·Google ADK·Pydantic AI</span><span class="gd">OpenAI Agents SDK는 handoff와 기본 tracing, Claude Agent SDK는 파일·셸·웹 도구가 내장된 Clau…</span></a>
+<a class="gcard" href="llm-observability-tracing-pricing-2026.html"><span class="gcat">AI·개발</span><span class="gt">LLM 관측·트레이싱 도구 비교 — LangSmith·Langfuse·Helicone·Braintrust·LangWatch (2026년 12월)</span><span class="gd">2026년 12월 공식 요금표 기준. LangSmith Developer는 월 5,000 base trace(14일 보관)·Plus $39…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 65편(AI API 요금·GPU·게이트웨이·RAG·임베딩·생성 AI API·결제·인증·세금계산서·이메일·무료 클라우드·컨테이너·스토리지·워크플로우·엣지 SQL·검색·음성 API·브라우저 자동화·음성 에이전트·파인튜닝·AI 메모리·문서 파싱·MoR 결제·OpenTelemetry·IaC·봇 방어·앱스토어 수수료·LLM 추론 엔진·쿠버네티스·웹훅·API 문서 포털·LLM 평가·모바일 OTA·인증 SaaS·알림 인프라·기능 플래그·웹 분석)과 생활 14편</span></li></ul>
+
+<div class="disclaimer">LLM 평가·가드레일 도구는 라이선스와 소유권, 가격이 빠르게 바뀝니다. 이 글은 2026년 12월 18일 공식 가격·저장소 페이지와 2026년 10~11월 2차 집계를 대조한 것이며, Stars·최신판·인수·유지보수 상태는 그 시점의 스냅샷입니다. 도입 전 라이선스 원문과 릴리스 노트, 판정 모델 데이터 전송 정책을 직접 확인하세요.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-18 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

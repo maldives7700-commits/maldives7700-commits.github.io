@@ -132,6 +132,16 @@
 | 67 | AI·개발 | 문서 파싱·PDF OCR API 단가 비교 (2026년 12월) — LlamaParse·Mistral OCR·Unstructured·Upstage Document Parse | https://maldives7700-commits.github.io/guides/document-parsing-ocr-api-pricing-2026.html |
 | 68 | 웹 개발 | Rate Limiting·봇 방어·WAF 실전 비교 (2026년 12월) — Cloudflare WAF·Upstash Ratelimit·Arcjet·Turnstile 무료 한도 | https://maldives7700-commits.github.io/guides/rate-limiting-bot-defense-waf-comparison-2026.html |
 | 69 | 웹 개발 | 앱스토어·인앱결제·RevenueCat 수수료 비교 (2026년 12월) — Apple 15%/30%·Google Play 개편·한국 부가세·정산 | https://maldives7700-commits.github.io/guides/app-store-iap-revenuecat-korea-fees-2026.html |
+| 70 | AI·개발 | LLM 추론 엔진 비교 (2026년 12월) — vLLM·SGLang·TensorRT-LLM·Ollama·llama.cpp 처리량·메모리·라이선스 | https://maldives7700-commits.github.io/guides/llm-inference-engine-comparison-2026.html |
+| 71 | 웹 개발 | 관리형 쿠버네티스 요금 비교 (2026년 12월) — EKS·GKE·AKS·NKS·NHN NKS·DOKS·Civo 컨트롤 플레인 비용 | https://maldives7700-commits.github.io/guides/managed-kubernetes-pricing-comparison-2026.html |
+| 72 | 웹 개발 | 웹훅 전송·수신·서명 검증 인프라 비교 (2026년 12월) — Svix·Hookdeck·자체 구현 무료 한도와 재시도 | https://maldives7700-commits.github.io/guides/webhook-delivery-infra-comparison-2026.html |
+| 73 | 웹 개발 | API 문서화·개발자 포털 요금 비교 (2026년 12월) — Mintlify·ReadMe·Scalar·Redocly 무료 한도와 llms.txt·MCP | https://maldives7700-commits.github.io/guides/api-docs-portal-pricing-2026.html |
+| 74 | AI·개발 | LLM 평가·가드레일 도구 비교 (2026년 12월) — Promptfoo·DeepEval·Ragas·OpenAI Evals 종료와 런타임 가드레일 | https://maldives7700-commits.github.io/guides/llm-eval-guardrail-tools-2026.html |
+| 75 | 웹 개발 | 모바일 앱 CI/CD·OTA 업데이트 비교 (2026년 12월) — Expo EAS·Shorebird·Bitrise CodePush·Fastlane, CodePush 종료 이후 | https://maldives7700-commits.github.io/guides/mobile-ci-cd-ota-comparison-2026.html |
+| 76 | 웹 개발 | 인증·권한 SaaS 요금 비교 (2026년 12월) — Clerk·Auth0·Supabase Auth·WorkOS·SpiceDB 무료 MAU 한도와 RBAC·FGA | https://maldives7700-commits.github.io/guides/auth-saas-rbac-pricing-2026.html |
+| 77 | 웹 개발 | 알림 오케스트레이션 인프라 비교 (2026년 12월) — Knock·Novu·OneSignal·Courier·MagicBell 무료 한도와 과금 단위 | https://maldives7700-commits.github.io/guides/notification-infra-comparison-2026.html |
+| 78 | 업무·생산성 | 기능 플래그·A/B 실험 도구 비교 (2026년 12월) — LaunchDarkly·GrowthBook·Unleash·Statsig·PostHog 무료 한도와 과금 단위 | https://maldives7700-commits.github.io/guides/feature-flag-experimentation-pricing-2026.html |
+| 79 | 업무·생산성 | 웹·프로덕트 분석 도구 비교 (2026년 12월) — GA4·Plausible·Umami·Fathom·PostHog·Cloudflare 무료 한도 | https://maldives7700-commits.github.io/guides/web-analytics-tools-comparison-2026.html |
 
 ## 전체 목록 (마감 임박순)
 
