@@ -212,6 +212,16 @@
 | 147 | 웹 개발 | Python 웹·툴체인 실무 비교 (2026년 12월) — uv·Ruff·FastAPI·Litestar·Granian 벤치·패키징 | https://maldives7700-commits.github.io/guides/python-toolchain-uv-ruff-fastapi-litestar-granian-2026.html |
 | 148 | 업무·생산성 | 이메일 마케팅·CRM 플랫폼 요금 비교 (2026년 12월) — Brevo·Mailchimp·Klaviyo·ActiveCampaign | https://maldives7700-commits.github.io/guides/email-marketing-crm-pricing-comparison-2026.html |
 | 149 | 웹 개발 | 워드프레스 호스팅 요금 비교 (2026년 12월) — Kinsta·WP Engine·Hostinger·Cloudways | https://maldives7700-commits.github.io/guides/managed-wordpress-hosting-pricing-2026.html |
+| 150 | 웹 개발 | 실시간 인앱 채팅·커뮤니티 SDK 요금 비교 (2026년 12월) — Sendbird·Stream Chat·CometChat·TalkJS MAU·동시접속 단가 | https://maldives7700-commits.github.io/guides/inapp-chat-sdk-pricing-comparison-2026.html |
+| 151 | 웹 개발 | DB 백업·시점 복구(PITR)·읽기 복제본 요금 비교 (2026년 12월) — AWS RDS/Aurora·Google Cloud SQL·Supabase·Neon | https://maldives7700-commits.github.io/guides/db-backup-pitr-read-replica-pricing-2026.html |
+| 152 | 업무·생산성 | 프로젝트 관리·이슈 트래커 SaaS 요금 비교 (2026년 12월) — Linear·Jira·GitHub Projects·Plane | https://maldives7700-commits.github.io/guides/project-management-issue-tracker-pricing-2026.html |
+| 153 | 업무·생산성 | 한국 사업자 외화 수취·해외 송금 수수료 비교 (2026년 12월) — Wise·Payoneer·시중은행·인터넷은행 | https://maldives7700-commits.github.io/guides/korea-fx-receiving-remittance-fees-2026.html |
+| 154 | 지원사업 | 한국 중소기업 채용 지원금·두루누리 4대보험·스톡옵션 세제 (2026~2027) — 청년일자리도약장려금·고용촉진장려금·벤처 스톡옵션 | https://maldives7700-commits.github.io/guides/korea-hiring-subsidies-social-insurance-stock-options-2026.html |
+| 155 | 웹 개발 | 구독 결제 실패 복구(Dunning)·차지백·이탈 방어 SaaS 비교 (2026년 12월) — Stripe Smart Retries·Paddle Retain·Churnkey·ChartMogul·Chargeflow | https://maldives7700-commits.github.io/guides/subscription-dunning-chargeback-churn-saas-2026.html |
+| 156 | 웹 개발 | HTTP 캐싱(Cache-Control·ETag·SWR)·CDN 퍼지·Origin Shield 실무 가이드 (2026년 12월) — Cloudflare·CloudFront·Fastly | https://maldives7700-commits.github.io/guides/http-caching-cdn-purge-origin-shield-2026.html |
+| 157 | 웹 개발 | API 모킹·계약 테스트·회귀 테스트 도구 비교 (2026년 12월) — MSW·Prism·WireMock·VCR.py·Pact | https://maldives7700-commits.github.io/guides/api-mocking-contract-testing-tools-comparison-2026.html |
+| 158 | 웹 개발 | 모바일 앱 크래시 리포팅·성능 모니터링(APM) 비교 (2026년 12월) — Firebase Crashlytics·Sentry·Bugsnag·Datadog RUM | https://maldives7700-commits.github.io/guides/mobile-crash-reporting-apm-pricing-2026.html |
+| 159 | 웹 개발 | 스팟·선점형 인스턴스 비용 절감·인터럽트 대응·체크포인트 전략 (2026년 12월) — AWS Spot·GCP Spot VMs·Azure Spot·Modal | https://maldives7700-commits.github.io/guides/spot-preemptible-instance-cost-checkpoint-2026.html |
 
 ## 전체 목록 (마감 임박순)
 
