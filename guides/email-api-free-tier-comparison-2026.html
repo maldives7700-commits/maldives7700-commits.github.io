@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이메일 발송 API 무료 한도 비교 — Resend·AWS SES·Postmark·Brevo (2026년 12월)</title>
+<meta name="description" content="2026년 12월 공식 요금표 기준. Resend 무료 하루 100통·월 3,000통(도메인 3개), Postmark 무료 평생 월 100통, Brevo 무료 하루 300통, AWS SES는 2026년 7월 21일부터 신규 계정 무료 허용량이 사라지고 Essentials $0.16/1,000통(아 라 카르테 $0.10)이 기본입니다. 샌드박스 200통/24시간 제한과 SPF·DKIM·DMARC 설정까지 정리했습니다.">
+<meta name="keywords" content="Resend 무료, AWS SES 요금, Postmark 무료, Brevo 무료 300통, 이메일 API 비교, 트랜잭션 이메일, SPF DKIM DMARC, SES 샌드박스, 이메일 발송 무료 한도">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta property="og:type" content="article">
+<meta property="og:title" content="이메일 발송 API 무료 한도 비교 — Resend·AWS SES·Postmark·Brevo (2026년 12월)">
+<meta property="og:description" content="2026년 12월 공식 요금표 기준. Resend 무료 하루 100통·월 3,000통(도메인 3개), Postmark 무료 평생 월 100통, Brevo 무료 하루 300통, AWS SES는 2026년 7월 21일부터 신규 계정 무료 허용량이 사라지고 Essentials $0.16/1,000통(아 라 카르테 $0.10)이 기본입니다. 샌드박스 200통/24시간 제한과 SPF·DKIM·DMARC 설정까지 정리했습니다.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/email-api-free-tier-comparison-2026.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/email-api-free-tier-comparison-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"이메일 발송 API 무료 한도 비교 — Resend·AWS SES·Postmark·Brevo (2026년 12월)","item":"https://maldives7700-commits.github.io/guides/email-api-free-tier-comparison-2026.html"}]},{"@type":"Article","headline":"이메일 발송 API 무료 한도 비교 — Resend·AWS SES·Postmark·Brevo (2026년 12월)","description":"2026년 12월 공식 요금표 기준. Resend 무료 하루 100통·월 3,000통(도메인 3개), Postmark 무료 평생 월 100통, Brevo 무료 하루 300통, AWS SES는 2026년 7월 21일부터 신규 계정 무료 허용량이 사라지고 Essentials $0.16/1,000통(아 라 카르테 $0.10)이 기본입니다. 샌드박스 200통/24시간 제한과 SPF·DKIM·DMARC 설정까지 정리했습니다.","url":"https://maldives7700-commits.github.io/guides/email-api-free-tier-comparison-2026.html","datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"ko","isAccessibleForFree":true,"articleSection":"웹 개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/email-api-free-tier-comparison-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"AWS SES 무료 티어는 정말 없어졌나요?","acceptedAnswer":{"@type":"Answer","text":"신규 계정 기준으로는 2026년 7월 21일부터 월 3,000통 무료 허용량이 사라졌고, 새 SES 계정은 Essentials 플랜($0.16/1,000통)으로 시작합니다. 새 AWS 계정에 제공되는 최대 $200 Free Tier 크레딧으로 SES 사용료를 낼 수 있고, 기존에 무료 허용량을 받던 계정은 남은 12개월 기간 동안 유지됩니다."}},{"@type":"Question","name":"Resend 하루 한도는 언제 초기화되나요?","acceptedAnswer":{"@type":"Answer","text":"UTC 달력 기준 자정(00:00 UTC)에 초기화됩니다. 한국 시간으로는 오전 9시입니다. 첫 발송 시각부터 24시간이 지나야 풀리는 방식이 아닙니다."}},{"@type":"Question","name":"무료 플랜에서 받는 사람을 여러 명 넣으면 어떻게 계산되나요?","acceptedAnswer":{"@type":"Answer","text":"To·CC·BCC의 수신자 한 명 한 명이 1통으로 계산됩니다. Resend·Postmark·AWS SES 모두 같은 방식이며, 뉴스레터처럼 한 번에 많은 사람에게 보내면 무료 한도를 금방 넘깁니다."}},{"@type":"Question","name":"메일이 스팸함으로 가요. 무엇부터 확인하나요?","acceptedAnswer":{"@type":"Answer","text":"SPF·DKIM·DMARC 세 가지 DNS 레코드가 발신 도메인에 제대로 등록되어 있는지부터 봅니다. 그다음 From 주소가 인증한 도메인인지, 하드 바운스 주소를 계속 보내고 있지 않은지, 첨부·링크가 과도하지 않은지 확인하세요."}},{"@type":"Question","name":"월 3,000통이면 어느 서비스가 가장 저렴한가요?","acceptedAnswer":{"@type":"Answer","text":"월 3,000통을 무료로 주는 곳은 Resend(하루 100통 제한)와 Brevo(하루 300통)입니다. Postmark 무료는 월 100통뿐입니다. AWS SES는 무료가 아니라 Essentials 기준 월 약 $0.50(3,000 × $0.16/1,000)에 데이터 요금이 조금 붙습니다."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>웹 개발</span></nav>
+<header class="post">
+<p class="kicker">TRANSACTIONAL EMAIL API · 2026</p>
+<h1>이메일 발송 API 무료 한도 비교 — Resend·AWS SES·Postmark·Brevo (2026년 12월)</h1>
+<p class="postmeta"><b>2026-12-18 확인</b> · 읽는 시간 약 11분 · 공식 출처 8곳 대조</p>
+<p class="postmeta">웹 개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">비밀번호 재설정·주문 확인·영수증 같은 <b>트랜잭션 이메일</b>은 월 몇 천 통이면 충분한데, 무료 한도와 과금 단위가 서비스마다 꽤 다릅니다. 2026년 12월 공식 요금표 기준으로 보면 Resend는 하루 100통·월 3,000통, Postmark는 평생 월 100통, Brevo는 하루 300통을 무료로 주고, <b>AWS SES는 2026년 7월 21일부터 신규 계정의 무료 허용량(월 3,000통)이 사라지고 Essentials $0.16/1,000통이 기본</b>이 됐습니다. 발송 전에 반드시 맞춰야 하는 SPF·DKIM·DMARC와 샌드박스 제한까지 순서대로 정리합니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>Resend 무료</dt><dd><b>하루 100통 · 월 3,000통</b> · 도메인 3개 · 인박스 3개 · 카드 불필요 (UTC 자정 리셋)</dd></div>
+  <div><dt>Postmark 무료</dt><dd><b>월 100통</b> 평생, 초과 불가. 유료 Basic <b>$15/월</b>(10,000통)부터</dd></div>
+  <div><dt>Brevo 무료</dt><dd><b>하루 300통</b>(월 최대 약 9,000통) · 연락처 10만 명 · "Sent with Brevo" 표시</dd></div>
+  <div><dt>AWS SES</dt><dd>2026-07-21부터 신규 계정은 <b>Essentials $0.16/1,000통</b>(아 라 카르테 $0.10) · 샌드박스 <b>200통/24시간·초당 1통</b></dd></div>
+  <div><dt>과금 단위</dt><dd>모두 수신자 1명을 1통으로 셈(To·CC·BCC 각각 포함). 무료 플랜은 대개 이월 없음</dd></div>
+  <div><dt>확인일</dt><dd>2026년 12월 18일 (각 사 공식 요금·문서)</dd></div>
+</dl></div>
+
+<nav class="toc"><p>이 글의 목차</p><ol>
+<li><a href="#compare">한 표 비교 — 무료 한도·유료 시작가·제한</a></li>
+<li><a href="#resend">Resend — 하루 100통·월 3,000통, 429의 의미</a></li>
+<li><a href="#ses">AWS SES — 2026년 7월에 무료 티어가 바뀌었습니다</a></li>
+<li><a href="#postmark">Postmark — 평생 월 100통 무료, 테스트용</a></li>
+<li><a href="#brevo">Brevo — 하루 300통, 브랜딩 스티커</a></li>
+<li><a href="#auth">발송 가능하게 만드는 것 — 도메인 인증(SPF·DKIM·DMARC)</a></li>
+<li><a href="#case">월 10,000통 기준 비용 계산 (공식 단가 기준 저희 계산)</a></li>
+<li><a href="#choose">상황별 선택 가이드</a></li>
+<li><a href="#faq">자주 묻는 질문</a></li>
+<li><a href="#src">확인한 공식 출처</a></li>
+</ol></nav>
+
+<h2 id="compare">한 표 비교 — 무료 한도·유료 시작가·제한</h2>
+<div class="tbl"><table>
+<thead><tr><th>서비스</th><th>무료 한도</th><th>유료 시작가</th><th>초과·제한</th></tr></thead>
+<tbody>
+<tr><td class="n"><b>Resend</b></td><td>월 3,000통 · 하루 100통 · 도메인 3 · 인박스 3</td><td>Pro <b>$20/월</b>(50,000통) · $35(100,000통) · Scale $90/월(100,000통)</td><td>초과 시 429 <code>daily_quota_exceeded</code>·<code>monthly_quota_exceeded</code>, 유료는 $0.90/1,000통 추가 과금</td></tr>
+<tr><td class="n"><b>Postmark</b></td><td>월 100통(평생, 초과 불가)</td><td>Basic <b>$15/월</b>(10,000통) · Pro $16.50 · Platform $18</td><td>무료는 초과 불가. 유료 초과 $1.80/1,000통(Basic)</td></tr>
+<tr><td class="n"><b>Brevo</b></td><td>하루 300통(이월 없음) · 연락처 10만</td><td>Starter <b>$9/월</b>(5,000통)부터</td><td>무료는 브랜딩 스티커 부착, 트랜잭션은 하루 한도 후 최대 1,000통 재시도 큐</td></tr>
+<tr><td class="n"><b>AWS SES</b></td><td>신규 계정 무료 허용량 없음(2026-07-21~)</td><td>Essentials <b>$0.16/1,000통</b> · 아 라 카르테 $0.10/1,000통</td><td>첨부 데이터 $0.12/GB. 샌드박스 200통/24시간·1통/초. Pro $0.22 + $105/월</td></tr>
+</tbody></table></div>
+<p>표의 숫자는 각 사 공식 요금 페이지에서 확인한 것이고, 계산 예시에서 나오는 금액은 소수점을 반올림한 저희 계산입니다. 세금은 별도이며, 환율은 1달러 1,350원으로 환산하면 대략적인 감이 옵니다(예: $20 ≈ 27,000원).</p>
+
+<h2 id="resend">Resend — 하루 100통·월 3,000통, 429의 의미</h2>
+<ul>
+  <li><b>무료 계정 한도</b>: 트랜잭션 이메일 하루 <b>100통</b>, 월 <b>3,000통</b>입니다. 보낸 메일과 받은(inbound) 메일이 모두 한도에 포함되고, 한 메일에 To·CC·BCC를 여러 명 넣으면 받는 사람 수만큼 계산됩니다.</li>
+  <li><b>하루 한도는 UTC 자정에 리셋</b>됩니다. 첫 발송 시각부터 24시간이 아니라 <b>UTC 00:00</b> 기준이므로 한국 시간(UTC+9)으로 오전 9시에 초기화됩니다.</li>
+  <li><b>한도를 넘기면 큐에 쌓이지 않고 429 오류</b>를 돌려줍니다(<code>daily_quota_exceeded</code>, <code>monthly_quota_exceeded</code>). 재시도·대기 로직을 직접 넣어야 합니다.</li>
+  <li><b>무료 계정도 도메인 3개, 인박스 3개</b>를 쓸 수 있고, 마케팅 이메일은 최대 1,000 연락처까지 제한 없이 보낼 수 있습니다(트랜잭션 한도와 별도 계산).</li>
+</ul>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code>curl -X POST https://api.resend.com/emails \
+  -H "Authorization: Bearer $RESEND_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "from": "no-reply@example.com",
+    "to": ["user@example.com"],
+    "subject": "가입 확인 메일",
+    "html": "&lt;p&gt;아래 링크를 눌러 인증을 완료하세요.&lt;/p&gt;"
+  }'</code></pre>
+<p>무료에서 유료로 넘어가는 지점은 <b>하루 100통</b>입니다. 하루 100통이면 월 3,000통이지만, 가입이 몰리는 날에는 101번째부터 바로 막힙니다. 하루 100통을 넘길 일이 있다면 Pro $20(월 50,000통, 하루 제한 없음)가 첫 선택지입니다.</p>
+
+<h2 id="ses">AWS SES — 2026년 7월에 무료 티어가 바뀌었습니다</h2>
+<p>AWS SES는 오랫동안 "첫 12개월 동안 월 3,000통 무료"로 알려져 있었지만, <b>2026년 7월 21일</b>부터 새 SES 계정은 <b>Essentials 플랜</b>으로 시작하고 신규 고객용 월 3,000통 무료 허용량은 없어졌습니다. 대신 새 AWS 계정에 주는 최대 $200 Free Tier 크레딧으로 SES 요금을 낼 수 있습니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>플랜</th><th>0~1,000만 통/월</th><th>1,000만~1억 통/월</th><th>계정·리전당 월 요금</th></tr></thead>
+<tbody>
+<tr><td class="n">Essentials(신규 기본)</td><td><b>$0.16 / 1,000통</b></td><td>$0.14 / 1,000통</td><td>없음</td></tr>
+<tr><td class="n">Pro</td><td>$0.22 / 1,000통</td><td>$0.17 / 1,000통</td><td><b>$105</b> (전용 IP·평판 보호)</td></tr>
+<tr><td class="n">Enterprise</td><td>$0.23 / 1,000통</td><td>$0.18 / 1,000통</td><td><b>$500</b> (멀티 리전 등)</td></tr>
+<tr><td class="n">아 라 카르테(종량제)</td><td><b>$0.10 / 1,000통</b></td><td>$0.10 / 1,000통</td><td>없음</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>첨부·본문 데이터 요금이 따로 붙습니다.</b> $0.12/GB(발신 첨부 데이터) 기준이며, AWS 요금 예시는 32KB 메시지 <b>전체 크기</b>를 기준으로 계산합니다.</li>
+  <li><b>아 라 카르테로 바꿀 수 있습니다.</b> 기본 발송만 쓴다면 Essentials($0.16)보다 아 라 카르테($0.10)가 1,000통당 $0.06 쌉니다. 플랜은 언제든 전환할 수 있고, 계정·리전별로 적용됩니다.</li>
+  <li><b>샌드박스가 첫 관문입니다.</b> 새 계정은 리전별로 샌드박스에 들어가 <b>인증된 주소·도메인 또는 SES 메일박스 시뮬레이터로만</b> 보낼 수 있고, <b>24시간에 200통, 초당 1통</b>으로 제한됩니다. 프로덕션 액세스를 요청하면 AWS Support가 1차 응답을 96시간 안에 줍니다.</li>
+  <li><b>수신자 기준으로 셉니다.</b> 한 메일을 10명에게 보내면 10통입니다. AWS는 실패 시 전체 메일이 거부되지 않도록 <code>SendEmail</code>을 수신자별로 호출하라고 권합니다.</li>
+</ul>
+
+<h2 id="postmark">Postmark — 평생 월 100통 무료, 테스트용</h2>
+<ul>
+  <li><b>무료 Developer 플랜은 월 100통</b>이고 기간 제한이 없습니다. 초과 발송은 허용되지 않아 한도를 넘으면 발송이 막힙니다.</li>
+  <li><b>유료는 월 10,000통부터</b>입니다. Basic $15/월(10,000통, 초과 $1.80/1,000통), Pro $16.50/월(초과 $1.30), Platform $18/월(초과 $1.20). 100통과 10,000통 사이 요금제는 없습니다.</li>
+  <li><b>통계·웹훅</b>이 잘 갖춰져 있어 배달률·반송 추적이 중요한 서비스에 맞습니다. 다만 무료 100통은 "연동 테스트" 용도로 설계돼 있어 실제 서비스 트래픽을 감당하기에는 부족합니다.</li>
+  <li><b>새 계정이 무료 플랜에서 유료로 바뀌면</b> 요금은 즉시 청구되고, 월 중 추가 사용량은 다음 달 청구서에 합산됩니다.</li>
+</ul>
+
+<h2 id="brevo">Brevo — 하루 300통, 브랜딩 스티커</h2>
+<ul>
+  <li><b>무료 플랜은 하루 300통</b>입니다. 한도는 매일 초기화되고 남은 양은 이월되지 않습니다. 월로 환산하면 최대 약 9,000통이지만 날마다 300통을 넘길 수 없습니다.</li>
+  <li><b>트랜잭션 이메일</b>은 하루 한도에 도달하면 최대 <b>1,000통까지 재시도 큐</b>에 쌓이고, 그 이상은 발송되지 않습니다.</li>
+  <li><b>마케팅 캠페인</b>은 300명 넘는 연락처에 보내면 그날 300명만 받고, 남은 사람은 다음 날 다시 보내야(Requeue) 합니다.</li>
+  <li><b>무료 플랜 제약</b>: 이메일에 <b>"Sent with Brevo" 스티커</b>가 붙고, 사용자 1명, 자동화 진입 연락처 2,000명, 고급 통계·A/B 테스트·랜딩페이지 등은 제외됩니다. 연락처는 10만 명까지 저장할 수 있습니다.</li>
+  <li><b>유료 Starter는 월 $9부터</b>(5,000통)이고 하루 발송 제한이 없어집니다.</li>
+</ul>
+
+<h2 id="auth">발송 가능하게 만드는 것 — 도메인 인증(SPF·DKIM·DMARC)</h2>
+<p>무료 한도를 아무리 잘 골라도 <b>도메인 인증 없이 보내면 스팸함으로 갑니다.</b> 모든 서비스는 발신 도메인을 소유한 사람만 보낼 수 있도록 DNS 레코드로 확인합니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>레코드</th><th>역할</th><th>실무 팁</th></tr></thead>
+<tbody>
+<tr><td class="n">SPF</td><td>이 도메인 이름으로 메일을 보낼 수 있는 서버 목록</td><td>발신 서비스가 알려 주는 값을 DNS TXT에 추가. 여러 서비스가 공유하면 <code>include</code>가 늘어 10회 조회 한도에 주의</td></tr>
+<tr><td class="n">DKIM</td><td>메일에 서명을 붙여 위변조를 막음</td><td>서비스가 주는 공개 키 selector를 DNS TXT/CNAME에 등록</td></tr>
+<tr><td class="n">DMARC</td><td>SPF·DKIM 검증 실패 시 수신자의 처리 방침과 보고</td><td><code>_dmarc</code> TXT에 <code>v=DMARC1; p=none; rua=mailto:...</code>로 시작해 관찰 후 <code>quarantine</code>·<code>reject</code>로 강화</td></tr>
+<tr><td class="n">From·Reply-To</td><td>실제 발신자 정보</td><td>개인 Gmail 주소가 아니라 <b>인증한 도메인</b>의 주소를 From으로. 회신은 별도 주소로</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>테스트 발송과 운영 발송을 분리</b>하세요. 샌드박스·개발 환경은 검증된 주소로만 보내고, 운영 도메인은 서브도메인(<code>mail.example.com</code>)으로 분리하면 본 도메인 평판을 지킬 수 있습니다.</li>
+  <li><b>반송·불만 처리</b>: 하드 바운스 주소는 즉시 목록에서 제외하고, 스팸 신고율이 오르면 모든 발송이 막힙니다. SES·Resend·Brevo 모두 이벤트 웹훅으로 반송·불만을 받을 수 있습니다.</li>
+</ul>
+
+<h2 id="case">월 10,000통 기준 비용 계산 (공식 단가 기준 저희 계산)</h2>
+<div class="tbl"><table>
+<thead><tr><th>서비스·플랜</th><th>월 10,000통 비용</th><th>계산 근거</th></tr></thead>
+<tbody>
+<tr><td class="n">Resend Pro</td><td><b>$20</b></td><td>50,000통 포함 플랜(하루 제한 없음)</td></tr>
+<tr><td class="n">AWS SES Essentials</td><td>약 <b>$1.64</b></td><td>10,000 × $0.16/1,000 = $1.60 + 32KB×10,000 = 0.32GB × $0.12 = $0.04</td></tr>
+<tr><td class="n">AWS SES 아 라 카르테</td><td>약 <b>$1.04</b></td><td>10,000 × $0.10/1,000 = $1.00 + 데이터 $0.04</td></tr>
+<tr><td class="n">Postmark Basic</td><td><b>$15</b></td><td>10,000통 포함</td></tr>
+<tr><td class="n">Brevo Starter</td><td>5,000통 <b>$9</b>부터, 10,000통은 요금 슬라이더에서 확인</td><td>하루 제한 없음. 10,000통 구간 가격은 공개 요금 페이지의 볼륨 선택 값</td></tr>
+<tr><td class="n">Resend 무료</td><td><b>$0</b> (월 3,000통·하루 100통 한도 내)</td><td>10,000통 불가</td></tr>
+</tbody></table></div>
+<p>수치만 보면 AWS SES가 압도적으로 쌉니다. 다만 SES는 <b>샌드박스 해제·IAM 권한·반송 처리·모니터링을 직접 붙여야</b> 하고, Resend·Postmark·Brevo는 가입 직후 API 키와 대시보드로 바로 시작할 수 있습니다. "월 $18 차이를 개발 시간으로 바꿀 가치가 있느냐"가 선택 기준입니다.</p>
+
+<h2 id="choose">상황별 선택 가이드</h2>
+<ul>
+  <li><b>사이드 프로젝트·초기 MVP — Resend 무료</b>: 하루 100통·월 3,000통, SDK·API 문서가 간단하고 무료 계정도 도메인 3개를 준다.</li>
+  <li><b>대량 발송·비용 최우선 — AWS SES</b>: 월 10만 통 넘어가면 단가 차이가 수십 배다. 대신 도메인 인증·샌드박스·반송 처리에 손이 간다.</li>
+  <li><b>배달률·로깅이 중요한 서비스 — Postmark</b>: 무료는 테스트용 100통, 실서비스는 $15부터. 트랜잭션 이메일에 특화돼 있다.</li>
+  <li><b>뉴스레터·마케팅도 함께 — Brevo</b>: 하루 300통 무료, 연락처 10만 명. 무료 플랜 브랜딩 스티커가 거슬리면 Starter $9.</li>
+  <li><b>한국 사용자에게 알림 — 카카오 알림톡·SMS</b>: 이 사이트의 <a href="kakao-alimtalk-sms-api-2026.html">카카오 알림톡·문자 발송 API 비교</a>를 함께 보세요. 이메일은 읽지 않아도 알림톡은 도달률이 높습니다.</li>
+</ul>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>AWS SES 무료 티어는 정말 없어졌나요?</summary><p>신규 계정 기준으로는 2026년 7월 21일부터 월 3,000통 무료 허용량이 사라졌고, 새 SES 계정은 Essentials 플랜($0.16/1,000통)으로 시작합니다. 새 AWS 계정에 제공되는 최대 $200 Free Tier 크레딧으로 SES 사용료를 낼 수 있고, 기존에 무료 허용량을 받던 계정은 남은 12개월 기간 동안 유지됩니다.</p></details>
+  <details><summary>Resend 하루 한도는 언제 초기화되나요?</summary><p>UTC 달력 기준 자정(00:00 UTC)에 초기화됩니다. 한국 시간으로는 오전 9시입니다. 첫 발송 시각부터 24시간이 지나야 풀리는 방식이 아닙니다.</p></details>
+  <details><summary>무료 플랜에서 받는 사람을 여러 명 넣으면 어떻게 계산되나요?</summary><p>To·CC·BCC의 수신자 한 명 한 명이 1통으로 계산됩니다. Resend·Postmark·AWS SES 모두 같은 방식이며, 뉴스레터처럼 한 번에 많은 사람에게 보내면 무료 한도를 금방 넘깁니다.</p></details>
+  <details><summary>메일이 스팸함으로 가요. 무엇부터 확인하나요?</summary><p>SPF·DKIM·DMARC 세 가지 DNS 레코드가 발신 도메인에 제대로 등록되어 있는지부터 봅니다. 그다음 From 주소가 인증한 도메인인지, 하드 바운스 주소를 계속 보내고 있지 않은지, 첨부·링크가 과도하지 않은지 확인하세요.</p></details>
+  <details><summary>월 3,000통이면 어느 서비스가 가장 저렴한가요?</summary><p>월 3,000통을 무료로 주는 곳은 Resend(하루 100통 제한)와 Brevo(하루 300통)입니다. Postmark 무료는 월 100통뿐입니다. AWS SES는 무료가 아니라 Essentials 기준 월 약 $0.50(3,000 × $0.16/1,000)에 데이터 요금이 조금 붙습니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://resend.com/pricing" target="_blank" rel="noopener nofollow">Resend — Pricing</a><span class="d">Free·Pro($20/월, 50,000통)·$35(100,000통)·Scale($90/월, 100,000통), 초과 $0.90/1,000통 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://resend.com/docs/knowledge-base/account-quotas-and-limits" target="_blank" rel="noopener nofollow">Resend Docs — Account quotas and limits</a><span class="d">무료 하루 100통·월 3,000통, 도메인 3개, 인박스 3개, UTC 기준 리셋, 429 오류 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://aws.amazon.com/ses/pricing/" target="_blank" rel="noopener nofollow">Amazon SES — Pricing</a><span class="d">Essentials $0.16/1,000통, Pro $0.22 + $105/계정·리전·월, Enterprise $0.23 + $500, 아 라 카르테 $0.10/1,000통 + 데이터 $0.12/GB (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://aws.amazon.com/blogs/messaging-and-targeting/introducing-amazon-simple-email-service-ses-pricing-plans/" target="_blank" rel="noopener nofollow">AWS Messaging Blog — Introducing Amazon SES pricing plans</a><span class="d">2026-07-21부터 신규 SES 계정 Essentials 기본, 신규 고객 월 3,000통 무료 허용량 종료, $200 AWS 크레딧 사용 가능 (2026-07-21)</span></li>
+  <li><a class="t" href="https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html" target="_blank" rel="noopener nofollow">Amazon SES Docs — Production access and sending limits</a><span class="d">샌드박스는 인증된 주소·도메인만, 24시간 200통·초당 1통, 프로덕션 액세스 1차 응답 96시간 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://postmarkapp.com/pricing" target="_blank" rel="noopener nofollow">Postmark — Pricing</a><span class="d">Free 월 100통 평생·초과 불가, Basic $15/월 10,000통·초과 $1.80/1,000통, Pro $16.50, Platform $18 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://www.brevo.com/pricing/" target="_blank" rel="noopener nofollow">Brevo — Pricing plans</a><span class="d">Free 300통/일, Starter $9/월 5,000통부터, Standard $18 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://help.brevo.com/hc/en-us/articles/208580669-FAQs-What-are-the-limits-of-the-Free-plan" target="_blank" rel="noopener nofollow">Brevo Help — Free plan limits</a><span class="d">하루 300통·이월 없음, 연락처 10만, Sent with Brevo 스티커, 트랜잭션 재시도 큐 1,000통, 자동화 2,000명, 사용자 1명 (2026-12-18 확인)</span></li>
+</ul>
+
+<h2 id="related">함께 보면 좋은 가이드</h2><div class="gcards">
+<a class="gcard" href="backend-hosting-free-tier-2027.html"><span class="gcat">AI·개발</span><span class="gt">백엔드·데이터베이스 무료 호스팅 비교 (2026년 12월) — Supabase·Neon·Render·Railway·Fly.io 한도와 잠자는 조건</span><span class="gd">Supabase 무료는 DB 500MB·월 5GB 이그레스·MAU 5만까지지만 1주 비활성 시 일시정지되고, Neon은 프로젝트당 1GB·…</span></a>
+<a class="gcard" href="observability-free-tier-2026.html"><span class="gcat">웹 개발</span><span class="gt">에러 추적·로그·모니터링 무료 티어 비교 (2026년 12월) — Sentry·Grafana·Axiom·Cloudflare</span><span class="gd">Sentry 무료는 오류 5,000건·사용자 1명·업타임 모니터 1개, Grafana Cloud는 메트릭 1만 시리즈에 로그·트레이스 각 …</span></a>
+<a class="gcard" href="kakao-alimtalk-sms-api-2026.html"><span class="gcat">웹 개발</span><span class="gt">카카오 알림톡·문자 발송 API 비교 (2026년 12월) — 단가 6.4~13원, 대체 문자와 080 수신거부</span><span class="gd">알림톡은 카카오 공식 딜러사를 거쳐야 하고, 공개 단가는 건당 6.4~13원입니다. 실패 시 문자로 대체되어 LMS는 24~45원, 브랜드…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 35편(AI API 요금·GPU·RAG·결제·인증·이메일·무료 클라우드 한도·검색·음성 API)과 생활 14편</span></li></ul>
+
+<div class="disclaimer">무료 한도·요금·플랜 구성은 서비스 정책에 따라 자주 바뀝니다. 이 글은 2026년 12월 18일 각 사 공식 페이지를 기준으로 정리했으며, 비용 계산은 공개 단가를 이용한 예시로 실제 청구액과 다를 수 있습니다. 가입·결제 전에 각 사 요금 페이지에서 최신 조건을 확인하세요.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-18 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

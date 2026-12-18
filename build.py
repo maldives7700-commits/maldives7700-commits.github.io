@@ -1593,11 +1593,14 @@ def build_index():
                           f'<span class="pcat">{esc(g["cat"])}</span>'
                           f'<span class="pt">{esc(g["title"])}</span>'
                           f'<span class="pd">약 {g.get("readmin", 8)}분 · {esc(g["updated"])} 기준</span></a>')
+        _nonlife_cats = {"AI·개발", "웹 개발", "지원사업", "공공데이터", "업무·생산성"}
+        _n_nonlife = sum(1 for g in GUIDES if g.get("cat") in _nonlife_cats)
+        _n_life = len(GUIDES) - _n_nonlife
         guides_section = (f'<section class="posts" id="guides">'
-                          f'<div class="posts-head"><h2>🧭 가이드 {len(GUIDES)}편 — AI·개발 + 생활</h2>'
+                          f'<div class="posts-head"><h2>🧭 가이드 {len(GUIDES)}편 — AI·개발·웹 개발 + 생활</h2>'
                           f'<a class="morelink" href="guides/">가이드 전체 보기 &rarr;</a></div>'
-                          f'<p class="posts-lede">AI 모델·API 요금, GPU 클라우드, 정부 AI 바우처, 공공데이터 API, MCP 같은 '
-                          f'AI·개발 주제 10편과 연말정산·지원금·겨울 축제 같은 생활 정보 14편을 공식 출처로 확인해 정리했습니다. </p>'
+                          f'<p class="posts-lede">AI 모델·API 요금, GPU 클라우드, 무료 호스팅·클라우드 한도, 결제·인증·이메일 연동, AI 검색·음성 API 같은 '
+                          f'AI·개발·웹 개발 주제 {_n_nonlife}편과 연말정산·지원금·겨울 축제 같은 생활 정보 {_n_life}편을 공식 출처로 확인해 정리했습니다. </p>'
                           f'<div class="postgrid">{"".join(gcards)}</div></section>')
 
     with open(os.path.join(BASE, "template.html"), encoding="utf-8") as f:
@@ -1654,8 +1657,8 @@ def build_agent_md():
     ap("")
     ap("## 가이드 (guides/)")
     ap("")
-    ap("이벤트 목록과 별도로, AI 모델·API 요금, GPU 클라우드, 정부 AI 바우처, 공공데이터 API, MCP 같은 AI·개발 주제와 "
-       "연말정산·지원금·겨울 축제 같은 생활 주제를 공식 출처로 확인해 정리한 글입니다. "
+    ap("이벤트 목록과 별도로, AI 모델·API 요금, GPU 클라우드, 무료 클라우드 티어, 결제·인증·이메일 연동, AI 검색·음성 API 같은 "
+       "AI·개발·웹 개발 주제와 연말정산·지원금·겨울 축제 같은 생활 주제를 공식 출처로 확인해 정리한 글입니다. "
        "제도·일정·요금은 기준일(각 글 상단) 이후 바뀔 수 있습니다.")
     ap("")
     ap("| # | 분류 | 제목 | URL |")
@@ -1750,8 +1753,8 @@ def build_llms():
     a(f"- [사람용 목록 (HTML)]({SITE_URL}): 검색·필터·정렬이 되는 화면")
     a(f"- [게시글 목록]({SITE_URL}posts/): 주제별 정리 {len(POSTS)}편")
     if GUIDES:
-        _ai = sum(1 for g in GUIDES if g.get("cat") in ("AI·개발", "지원사업", "공공데이터", "업무·생산성"))
-        a(f"- [가이드]({SITE_URL}guides/): AI·개발·지원사업 {_ai}편(AI API 요금·GPU 클라우드·RAG·에이전트·창업 지원) + 생활 {len(GUIDES) - _ai}편, 총 {len(GUIDES)}편")
+        _ai = sum(1 for g in GUIDES if g.get("cat") in ("AI·개발", "웹 개발", "지원사업", "공공데이터", "업무·생산성"))
+        a(f"- [가이드]({SITE_URL}guides/): AI·개발·웹 개발·지원사업 {_ai}편(AI API 요금·GPU 클라우드·RAG·에이전트·창업 지원·무료 클라우드 한도·결제·인증·이메일·실시간·검색 API) + 생활 {len(GUIDES) - _ai}편, 총 {len(GUIDES)}편")
     a(f"- [llms-full.txt]({SITE_URL}llms-full.txt): 이벤트별 전체 필드 + 가이드 요약(에이전트용 전체판)")
     a(f"- [agent.md]({SITE_URL}agent.md): 전체 이벤트 마크다운 표 + 필드 설명")
     a(f"- [events.json]({SITE_URL}events.json): 이벤트 배열(structured data) + 집계값")
@@ -1767,8 +1770,9 @@ def build_llms():
     if GUIDES:
         a(f"## 가이드 ({len(GUIDES)}편)")
         a("")
-        a("AI·개발·지원사업 주제(AI 모델·API 요금, GPU 클라우드, 추론 API, RAG·벡터 DB, AI 에이전트 프레임워크, "
-          "정부 AI 바우처, 2027 창업·R&D 지원사업, 공공데이터 API, MCP, 무료 호스팅)와 "
+        a("AI·개발·웹 개발·지원사업 주제(AI 모델·API 요금, GPU 클라우드, 추론 API, RAG·벡터 DB, AI 에이전트 프레임워크, "
+          "정부 AI 바우처, 2027 창업·R&D 지원사업, 공공데이터 API, MCP, 무료 호스팅, 무료 클라우드 티어·요금 폭탄 방지, 결제·소셜 로그인·본인인증, "
+          "이메일·알림톡 발송, AI 검색·스크래핑, STT·TTS, 인증 설계, 실시간·푸시, LLM 관측, 사이트 검색)와 "
           "생활 정보(제도·일정·요금)를 공식 출처로 확인해 정리한 글입니다. 요금·트래픽·예산처럼 자주 바뀌는 값은 "
           "각 글에 확인일을 적어 두었으니, 인용할 때 그 날짜를 함께 밝혀 주세요.")
         a("")

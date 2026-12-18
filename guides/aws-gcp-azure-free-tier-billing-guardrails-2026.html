@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS·GCP·Azure 무료 티어·프리티어 총정리 — 요금 폭탄 방지 체크리스트 (2026년 12월)</title>
+<meta name="description" content="2026년 12월 공식 문서 기준. AWS는 $100 즉시+최대 $100 추가 크레딧(6개월)과 30개 이상 상시 무료, GCP는 $300·90일 체험과 e2-micro 1대·Cloud Run 200만 요청, Azure는 $200·30일 크레딧과 65개 이상 상시 무료·12개월 무료 VM 750시간. NAT Gateway $0.045/시간+$0.045/GB 등 요금 폭탄의 실제 원인과 3사 예산 알림 설정을 정리했습니다.">
+<meta name="keywords" content="AWS 프리티어, GCP 무료 티어, Azure 무료 계정, 클라우드 요금 폭탄, AWS Budgets, GCP 예산 알림, Azure Cost Management, NAT Gateway 요금, e2-micro 무료, Azure 750시간">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AWS·GCP·Azure 무료 티어·프리티어 총정리 — 요금 폭탄 방지 체크리스트 (2026년 12월)">
+<meta property="og:description" content="2026년 12월 공식 문서 기준. AWS는 $100 즉시+최대 $100 추가 크레딧(6개월)과 30개 이상 상시 무료, GCP는 $300·90일 체험과 e2-micro 1대·Cloud Run 200만 요청, Azure는 $200·30일 크레딧과 65개 이상 상시 무료·12개월 무료 VM 750시간. NAT Gateway $0.045/시간+$0.045/GB 등 요금 폭탄의 실제 원인과 3사 예산 알림 설정을 정리했습니다.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/aws-gcp-azure-free-tier-billing-guardrails-2026.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/aws-gcp-azure-free-tier-billing-guardrails-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"AWS·GCP·Azure 무료 티어·프리티어 총정리 — 요금 폭탄 방지 체크리스트 (2026년 12월)","item":"https://maldives7700-commits.github.io/guides/aws-gcp-azure-free-tier-billing-guardrails-2026.html"}]},{"@type":"Article","headline":"AWS·GCP·Azure 무료 티어·프리티어 총정리 — 요금 폭탄 방지 체크리스트 (2026년 12월)","description":"2026년 12월 공식 문서 기준. AWS는 $100 즉시+최대 $100 추가 크레딧(6개월)과 30개 이상 상시 무료, GCP는 $300·90일 체험과 e2-micro 1대·Cloud Run 200만 요청, Azure는 $200·30일 크레딧과 65개 이상 상시 무료·12개월 무료 VM 750시간. NAT Gateway $0.045/시간+$0.045/GB 등 요금 폭탄의 실제 원인과 3사 예산 알림 설정을 정리했습니다.","url":"https://maldives7700-commits.github.io/guides/aws-gcp-azure-free-tier-billing-guardrails-2026.html","datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"ko","isAccessibleForFree":true,"articleSection":"웹 개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/aws-gcp-azure-free-tier-billing-guardrails-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"AWS Free 플랜이 6개월 뒤 끝나면 계정이 사라지나요?","acceptedAnswer":{"@type":"Answer","text":"공식 안내로는 Free 플랜이 6개월이 지나거나 크레딧이 먼저 소진되면 종료되고, 그때까지는 Paid 플랜으로 올리지 않는 한 요금이 청구되지 않습니다. 계정을 계속 쓰려면 Paid 플랜으로 전환해야 하며, 전환 전에 리소스와 예산 알림을 정리하세요."}},{"@type":"Question","name":"GCP 무료 e2-micro는 왜 과금되나요?","acceptedAnswer":{"@type":"Answer","text":"무료 대상은 us-west1·us-central1·us-east1 3개 리전의 e2-micro 1대(월 시간 기준)이고, 디스크는 표준 영구 디스크 30GB, 이그레스는 북미 1GB까지입니다. 다른 리전이거나 VM을 두 대 이상 돌려 월 총시간을 넘기면 과금됩니다. GPU·TPU를 붙이면 무조건 과금입니다."}},{"@type":"Question","name":"Azure $200 크레딧은 한 달이 지나면 어떻게 되나요?","acceptedAnswer":{"@type":"Answer","text":"유효기간이 30일이고 쓰지 않은 크레딧은 소멸합니다. 30일 안에 PAYG로 전환하면 12개월 무료 서비스는 계속 유지됩니다. 전환하지 않으면 계정과 서비스가 비활성화됩니다."}},{"@type":"Question","name":"예산을 100달러로 걸었는데 왜 100달러가 넘고 나서야 알림이 왔나요?","acceptedAnswer":{"@type":"Answer","text":"청구 데이터가 몇 시간~하루 늦게 반영되고 예산 평가도 주기적이라서입니다. 즉시 막으려면 예산이 아니라 리소스 쿼터·상한·스케줄 종료를 걸어야 합니다."}},{"@type":"Question","name":"NAT Gateway를 없애면 인터넷이 안 되는데요?","acceptedAnswer":{"@type":"Answer","text":"프라이빗 서브넷의 인스턴스가 외부 인터넷으로 나가야 한다면 NAT가 필요합니다. 대신 S3·DynamoDB 트래픽은 무료 게이트웨이 엔드포인트로 우회하고, NAT Gateway는 필요한 가용영역에만 두며, 정적 콘텐츠·패키지는 CDN이나 엔드포인트로 빼서 처리량을 줄이는 것이 일반적입니다."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>웹 개발</span></nav>
+<header class="post">
+<p class="kicker">CLOUD FREE TIER &amp; BILLING GUARDRAILS · 2026</p>
+<h1>AWS·GCP·Azure 무료 티어·프리티어 총정리 — 요금 폭탄 방지 체크리스트 (2026년 12월)</h1>
+<p class="postmeta"><b>2026-12-18 확인</b> · 읽는 시간 약 12분 · 공식 출처 11곳 대조</p>
+<p class="postmeta">웹 개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">클라우드 요금 폭탄은 대개 GPU나 대형 서버 때문이 아니라 <b>무료라고 생각했던 작은 것</b>에서 터집니다. NAT Gateway, 인터넷 이그레스, 종료하지 않은 인스턴스, 6개월이나 90일이 지나 자동으로 유료가 되는 크레딧이 대표적입니다. 2026년 12월 기준 AWS·Google Cloud·Microsoft Azure의 공식 무료 한도와 예산 알림 설정을 한 번에 정리했고, 마지막에 배포 전 10분 점검 체크리스트를 붙였습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>AWS</dt><dd>신규 최대 <b>$200</b> 크레딧(가입 즉시 $100 + 활동 최대 $100) · Free 플랜 <b>6개월</b> · 상시 무료 서비스 30개 이상</dd></div>
+  <div><dt>Google Cloud</dt><dd>신규 <b>$300</b> 크레딧 <b>90일</b> · 상시 무료 20개 이상(e2-micro 1대·Cloud Run 200만 요청 등)</dd></div>
+  <div><dt>Azure</dt><dd>신규 <b>$200</b> 크레딧 <b>30일</b> · 12개월 무료 20개 이상 · 상시 무료 65개 이상</dd></div>
+  <div><dt>1순위 함정</dt><dd>AWS NAT Gateway <b>$0.045/시간 + $0.045/GB</b> 처리료, 인터넷 이그레스는 보통 <b>$0.09/GB</b> 별도</dd></div>
+  <div><dt>예산 알림</dt><dd>AWS Budgets(알림 예산 무료, 액션 예산 2개까지 무료 후 $0.10/일) · GCP 예산 무료 · Azure Cost Management 무료</dd></div>
+  <div><dt>확인일</dt><dd>2026년 12월 18일 (각 사 공식 문서·요금 페이지)</dd></div>
+</dl></div>
+
+<nav class="toc"><p>이 글의 목차</p><ol>
+<li><a href="#aws">AWS — $200 크레딧 6개월과 30개 이상 상시 무료</a></li>
+<li><a href="#gcp">Google Cloud — $300 크레딧 90일과 e2-micro 1대</a></li>
+<li><a href="#azure">Azure — $200 크레딧 30일, 12개월 무료, 65개 이상 상시 무료</a></li>
+<li><a href="#compare">세 곳 한 표 비교</a></li>
+<li><a href="#traps">요금 폭탄이 실제로 터지는 곳</a></li>
+<li><a href="#alerts">예산 알림·가드레일 설정 체크리스트</a></li>
+<li><a href="#checklist">배포 전 10분 점검 체크리스트</a></li>
+<li><a href="#faq">자주 묻는 질문</a></li>
+<li><a href="#src">확인한 공식 출처</a></li>
+</ol></nav>
+
+<h2 id="aws">AWS — $200 크레딧 6개월과 30개 이상 상시 무료</h2>
+<p>AWS는 2026년 현재 <b>Free 플랜</b>과 <b>Paid 플랜</b> 중 하나를 골라 가입합니다. 새 계정에는 플랜과 관계없이 <b>$100 크레딧</b>이 들어오고, 주요 서비스를 써 보는 활동을 완료하면 <b>최대 $100를 더</b> 받아 총 $200까지 쓸 수 있습니다. Free 플랜은 계정을 만든 뒤 <b>6개월</b> 또는 크레딧 소진 시 자동 종료되며, 그때까지는 Paid 플랜으로 바꾸지 않는 한 청구되지 않습니다.</p>
+<ul>
+  <li><b>Free 플랜은 서비스가 제한됩니다.</b> 크레딧을 빠르게 태우는 서비스나 하드웨어 구매가 필요한 서비스는 막혀 있고, AWS Activate 같은 프로모션 크레딧에도 가입 대상이 되지 않습니다. 제한은 Paid 플랜으로 올리면 풀립니다.</li>
+  <li><b>상시 무료(Always Free)는 두 플랜 모두</b>에서 매달 정해진 한도만큼 무료입니다. Free 플랜에서 한도를 넘기면 남은 크레딧이 자동으로 차감되고, 크레딧이 바닥나면 Paid 플랜으로 올려야 계속 쓸 수 있습니다.</li>
+  <li><b>무료 한도 예시(공식 서버리스 페이지)</b>: Lambda 월 요청 100만 건 + 컴퓨트 400,000 GB-초(3,200,000초), DynamoDB 저장 25GB + 25 WCU/25 RCU, SNS 게시 100만 건, SQS 요청 100만 건, Step Functions 상태 전이 4,000건.</li>
+</ul>
+<div class="warnbox"><b>크레딧이 있어도 과금은 따로 쌓입니다.</b> 무료 한도를 넘긴 사용량은 크레딧으로 덮이지만, 크레딧이 끝나는 순간(최대 6개월)부터는 같은 사용량이 그대로 청구서가 됩니다. Free 플랜의 종료일과 크레딧 잔액을 Billing 콘솔에서 먼저 확인하세요.</div>
+
+<h2 id="gcp">Google Cloud — $300 크레딧 90일과 e2-micro 1대</h2>
+<p>Google Cloud는 새 고객에게 <b>$300 Welcome 크레딧</b>을 주고, 유효기간은 가입일부터 <b>90일</b>입니다. 체험 계정은 90일이 지나거나 크레딧을 다 쓰면 자동으로 닫히고, <b>30일 유예기간</b> 안에 유료 계정으로 올리지 않으면 그 안의 리소스와 데이터가 삭제됩니다. 미리 유료 계정으로 전환해 두면 남은 크레딧은 원래 90일 안에서 계속 쓸 수 있습니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>상시 무료 항목</th><th>한도</th><th>주의</th></tr></thead>
+<tbody>
+<tr><td class="n">Compute Engine</td><td>e2-micro 1대(월 시간 기준) + 표준 영구 디스크 30GB·월</td><td>us-west1·us-central1·us-east1 <b>3개 리전</b>만. 시간 기준이라 여러 대를 합쳐 월 총시간을 넘으면 과금</td></tr>
+<tr><td class="n">네트워크 이그레스</td><td>북미에서 월 1GB</td><td>중국·호주 제외. 초과분은 표준 요율</td></tr>
+<tr><td class="n">Cloud Storage</td><td>월 5GB-월 + Class A 5,000회 + Class B 5만 회 + 이그레스 100GB</td><td>미국 3개 리전에서만 무료 혜택</td></tr>
+<tr><td class="n">Cloud Run</td><td>요청 기반 과금: 월 200만 요청 + 180,000 vCPU-초 + 360,000 GiB-초</td><td>인스턴스 기반 과금은 240,000 vCPU-초·450,000 GiB-초로 다름</td></tr>
+<tr><td class="n">Cloud Run functions</td><td>월 200만 번 호출 + 400,000 GB-초 + 200,000 GHz-초</td><td>1세대 기준</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>GPU와 TPU는 상시 무료에 없습니다.</b> e2-micro에 GPU를 붙이면 그 즉시 과금입니다. 문서에도 "GPU·TPU는 항상 청구된다"고 적혀 있습니다.</li>
+  <li><b>무료 한도는 이월되지 않습니다.</b> 매월 새로 시작하며, 크레딧과 달리 계정에 쌓이지 않습니다.</li>
+  <li><b>무료 등급은 종료일이 없지만</b> Google이 30일 전에 고지하고 한도를 바꾸거나 없앨 수 있습니다.</li>
+</ul>
+
+<h2 id="azure">Azure — $200 크레딧 30일, 12개월 무료, 65개 이상 상시 무료</h2>
+<p>Azure 무료 계정은 새 고객에게 <b>$200 크레딧</b>을 주는데, 유효기간이 <b>30일</b>뿐입니다. 30일이 지나거나 크레딧을 다 쓰면 PAYG(종량제)로 전환할지 물어보고, 전환하지 않으면 계정과 서비스가 비활성화됩니다. 무료 계정 상태에서 <b>30일 안에 PAYG로 올려야</b> 12개월 무료 서비스가 계속 유지됩니다.</p>
+<ul>
+  <li><b>12개월 무료(신규 고객 한정)</b>: Linux·Windows VM은 <b>B1s, B2pts v2(Arm), B2ats v2(AMD)</b> 버스트형을 각각 <b>월 750시간</b>까지. MySQL·PostgreSQL Flexible Server B1MS 750시간 + 저장 32GB, Container Registry Standard 100GB, Service Bus Standard 750시간 등도 12개월입니다.</li>
+  <li><b>상시 무료 65개 이상</b>: App Service 웹·API 앱 10개(저장 1GB, 하루 1시간), Functions 월 100만 요청, Container Apps 180,000 vCPU-초·360,000 GiB-초·200만 요청, Static Web Apps 대역폭 100GB·커스텀 도메인 2개·저장 0.5GB, Notification Hubs 푸시 100만 건, 아웃바운드 대역폭 100GB, Azure AI Search 저장 50MB·문서 1만 개·인덱스 3개.</li>
+  <li><b>무료 한도는 리소스별로 합산</b>됩니다. 예를 들어 B1s VM 5대를 150시간씩 쓰면 총 750시간으로 무료입니다. 반대로 같은 VM을 2대를 한 달 내내 켜 두면 1,500시간이 되어 750시간 초과분이 과금됩니다.</li>
+</ul>
+
+<h2 id="compare">세 곳 한 표 비교</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead>
+<tbody>
+<tr><td class="n">신규 크레딧</td><td>최대 <b>$200</b>($100 + 활동 $100)</td><td><b>$300</b></td><td><b>$200</b></td></tr>
+<tr><td class="n">크레딧 유효기간</td><td>Free 플랜 <b>6개월</b> 또는 소진 시</td><td><b>90일</b></td><td><b>30일</b></td></tr>
+<tr><td class="n">상시 무료</td><td>30개 이상 서비스</td><td>20개 이상 제품</td><td>65개 이상 서비스</td></tr>
+<tr><td class="n">대표 무료 컴퓨트</td><td>Lambda 월 100만 요청 + 400,000 GB-초</td><td>e2-micro 1대(미국 3개 리전) + Cloud Run 200만 요청</td><td>Functions 월 100만 요청 + App Service 하루 1시간</td></tr>
+<tr><td class="n">12개월 무료</td><td>없음(크레딧 6개월)</td><td>없음(크레딧 90일)</td><td>20개 이상 서비스(VM 월 750시간 등)</td></tr>
+<tr><td class="n">예산 알림</td><td>AWS Budgets</td><td>Cloud Billing 예산·알림</td><td>Microsoft Cost Management</td></tr>
+</tbody></table></div>
+<p>한 줄로 줄이면 이렇습니다. <b>짧게 실험만 할 거면 GCP($300·90일)</b>가 여유가 크고, <b>1년 내내 작은 VM 하나를 무료로 굴리고 싶으면 Azure</b>, <b>Lambda·DynamoDB 같은 서버리스 상시 무료를 쓰려면 AWS</b>가 맞습니다. 다만 세 곳 모두 "무료"라고 표시된 서비스라도 <b>리전·트래픽·디스크·로드밸런서·NAT</b>는 별도로 계산된다는 점이 같습니다.</p>
+
+<h2 id="traps">요금 폭탄이 실제로 터지는 곳</h2>
+<div class="tbl"><table>
+<thead><tr><th>원인</th><th>공식 요율·구조</th><th>줄이는 방법</th></tr></thead>
+<tbody>
+<tr><td class="n">AWS NAT Gateway</td><td><b>$0.045/시간</b> + 처리 데이터 <b>$0.045/GB</b>(양방향, 같은 리전 S3 트래픽 포함) + 인터넷 이그레스 보통 $0.09/GB</td><td>S3·DynamoDB는 <b>게이트웨이 엔드포인트(무료)</b>로 우회. 안 쓰는 NAT는 삭제</td></tr>
+<tr><td class="n">인터넷 이그레스</td><td>AWS 예시 기준 아웃바운드 $0.09/GB(리전·구간별 상이)</td><td>CDN·캐시, 같은 리전 내부 통신, 압축</td></tr>
+<tr><td class="n">방치된 VM·DB</td><td>무료/크레딧 대상이어도 계정 전환·기간 만료 후 정상 요금</td><td>태그로 프로젝트 표시, 주간 리소스 목록 점검, 스냅샷 삭제</td></tr>
+<tr><td class="n">GCP GPU·TPU</td><td>항상 청구, 상시 무료 제외</td><td>실험 후 인스턴스 종료, GPU 쿼터·예산 별도 알림</td></tr>
+<tr><td class="n">Azure 12개월 만료</td><td>12개월 무료 서비스는 만료 후 그대로 두면 PAYG 요금</td><td>가입일 기준 만료 예정일을 달력에 표시</td></tr>
+<tr><td class="n">무료 한도 소진</td><td>Cloud Run 최소 인스턴스의 유휴 시간, Cloud Storage 작업 수 등</td><td>최소 인스턴스 0으로, 수명 주기 규칙으로 오래된 객체 삭제</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>예산 알림은 실시간이 아닙니다.</b> 청구 데이터는 보통 몇 시간에서 하루 늦게 들어오고, Azure는 비용 데이터가 8~24시간 지연되고 예산을 하루 한 번 평가합니다(2차 비교 기준). <b>진짜 방어선은 리소스 쿼터·상한·즉시 종료 스크립트</b>이고, 예산 알림은 그 다음날 아침에 알려 주는 안전망으로 보세요.</div>
+
+<h2 id="alerts">예산 알림·가드레일 설정 체크리스트</h2>
+<ol class="steps">
+  <li><b>AWS — AWS Budgets</b>월 비용 예산을 만들고 50%·80%·100%와 <b>예측(forecast) 100%</b> 알림을 붙입니다. 알림만 있는 예산은 무료이고, 액션(예: IAM 정책 적용·EC2 중지)을 붙인 예산은 계정당 <b>첫 2개까지 무료</b>이며 이후 하루 $0.10입니다. 예산당 알림 5개, 이메일 구독자 10명 또는 SNS 게시가 가능합니다.</li>
+  <li><b>GCP — Cloud Billing 예산</b>빌링 계정에 월 예산을 만들고 50%·90%·100% 및 예측 기준 알림을 켭니다. 예산 알림은 <b>무료</b>이고, 결제 관리자·청구 담당자에게 이메일이 가며 최대 5개 Cloud Monitoring 채널과 <b>Pub/Sub 토픽</b>으로도 내보낼 수 있어 Slack·함수 자동화로 연결하기 좋습니다.</li>
+  <li><b>Azure — Cost Management 예산</b>구독·리소스 그룹 범위로 월 예산을 만들고 실제·예측 기준 80%·100% 알림을 설정합니다. Azure 구독의 Cost Management와 예산 기능은 무료이고, 알림은 이메일이나 <b>Action Group</b>(SMS·웹훅·함수 등)으로 보낼 수 있습니다. 다만 Action Group이 실행하는 유료 리소스 요금은 따로 붙습니다.</li>
+  <li><b>이상 탐지 켜기</b>AWS Cost Anomaly Detection, GCP 이상 비용 감지, Azure 비정상 비용 알림은 기본 제공됩니다. 기본 임계값이 내 월 요금보다 크면 울리지 않으니 금액·비율 기준을 낮춥니다.</li>
+  <li><b>리소스 상한 걸기</b>Cloud Run 최대 인스턴스 수, Lambda 동시 실행 수, Kubernetes 노드 상한, GPU 쿼터를 예산과 별개로 제한합니다. 예산은 알려 줄 뿐 막아 주지 않습니다.</li>
+  <li><b>만료일 달력 등록</b>AWS Free 플랜 6개월·GCP 체험 90일·Azure 12개월 무료 만료일을 캘린더에 넣고 2주 전에 점검합니다.</li>
+</ol>
+
+<h2 id="checklist">배포 전 10분 점검 체크리스트</h2>
+<ul>
+  <li>이번 달 사용량이 <b>Free 플랜·체험 계정·상시 무료</b> 중 어디에 속하는지 확인했나요?</li>
+  <li>공인 IP·로드밸런서·NAT Gateway·오브젝트 스토리지·스냅샷처럼 <b>켜져 있는 것만으로 과금</b>되는 리소스를 모두 목록화했나요?</li>
+  <li>리전을 무료 혜택이 있는 리전(예: GCP us-west1·us-central1·us-east1)으로 맞췄나요?</li>
+  <li>월 예산과 <b>예측 100% 알림</b>을 만들었고, 알림 받을 이메일·Slack이 실제로 도착하는지 테스트했나요?</li>
+  <li>Cloud Run·Lambda·DB의 <b>최대 인스턴스·동시 실행·저장 용량 상한</b>을 걸었나요?</li>
+  <li>오브젝트 스토리지 수명 주기(오래된 로그·스냅샷 삭제)를 설정했나요?</li>
+  <li>크레딧·12개월 무료 종료일이 지나면 어떤 리소스가 유료로 바뀌는지 알고 있나요?</li>
+</ul>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>AWS Free 플랜이 6개월 뒤 끝나면 계정이 사라지나요?</summary><p>공식 안내로는 Free 플랜이 6개월이 지나거나 크레딧이 먼저 소진되면 종료되고, 그때까지는 Paid 플랜으로 올리지 않는 한 요금이 청구되지 않습니다. 계정을 계속 쓰려면 Paid 플랜으로 전환해야 하며, 전환 전에 리소스와 예산 알림을 정리하세요.</p></details>
+  <details><summary>GCP 무료 e2-micro는 왜 과금되나요?</summary><p>무료 대상은 us-west1·us-central1·us-east1 3개 리전의 e2-micro 1대(월 시간 기준)이고, 디스크는 표준 영구 디스크 30GB, 이그레스는 북미 1GB까지입니다. 다른 리전이거나 VM을 두 대 이상 돌려 월 총시간을 넘기면 과금됩니다. GPU·TPU를 붙이면 무조건 과금입니다.</p></details>
+  <details><summary>Azure $200 크레딧은 한 달이 지나면 어떻게 되나요?</summary><p>유효기간이 30일이고 쓰지 않은 크레딧은 소멸합니다. 30일 안에 PAYG로 전환하면 12개월 무료 서비스는 계속 유지됩니다. 전환하지 않으면 계정과 서비스가 비활성화됩니다.</p></details>
+  <details><summary>예산을 100달러로 걸었는데 왜 100달러가 넘고 나서야 알림이 왔나요?</summary><p>청구 데이터가 몇 시간~하루 늦게 반영되고 예산 평가도 주기적이라서입니다. 즉시 막으려면 예산이 아니라 리소스 쿼터·상한·스케줄 종료를 걸어야 합니다.</p></details>
+  <details><summary>NAT Gateway를 없애면 인터넷이 안 되는데요?</summary><p>프라이빗 서브넷의 인스턴스가 외부 인터넷으로 나가야 한다면 NAT가 필요합니다. 대신 S3·DynamoDB 트래픽은 무료 게이트웨이 엔드포인트로 우회하고, NAT Gateway는 필요한 가용영역에만 두며, 정적 콘텐츠·패키지는 CDN이나 엔드포인트로 빼서 처리량을 줄이는 것이 일반적입니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://aws.amazon.com/free/" target="_blank" rel="noopener nofollow">AWS — Free Cloud Computing Services (Free Tier)</a><span class="d">$100 가입 크레딧 + 활동 최대 $100 = 최대 $200, Free 플랜 6개월, 30개 이상 상시 무료, Paid 플랜 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier.html" target="_blank" rel="noopener nofollow">AWS Billing — Explore AWS services with AWS Free Tier</a><span class="d">Free/Paid 플랜 차이, 크레딧 소진·6개월 종료, Always Free·단기 체험 구조 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://aws.amazon.com/free/serverless/" target="_blank" rel="noopener nofollow">AWS — Free Serverless Computing</a><span class="d">Lambda 월 100만 요청·400,000 GB-초, DynamoDB 25GB·25 WCU/RCU, SNS 100만 게시, SQS 100만 요청, Step Functions 4,000건 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://cloud.google.com/free/docs/free-cloud-features" target="_blank" rel="noopener nofollow">Google Cloud — Free Google Cloud features and trial offer</a><span class="d">$300 크레딧 90일, 30일 유예기간, e2-micro 1대(3개 리전)·30GB 디스크·1GB 이그레스, Cloud Storage 5GB, Cloud Run 200만 요청 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://cloud.google.com/run/pricing" target="_blank" rel="noopener nofollow">Google Cloud — Cloud Run pricing</a><span class="d">요청 기반 무료 200만 요청·180,000 vCPU-초·360,000 GiB-초, 인스턴스 기반 240,000 vCPU-초·450,000 GiB-초 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://azure.microsoft.com/en-us/pricing/purchase-options/azure-account" target="_blank" rel="noopener nofollow">Microsoft Azure — Azure free account</a><span class="d">$200 크레딧 30일, 12개월 무료 20개 이상, 상시 무료 65개 이상, 30일 내 PAYG 전환 조건, VM B1s·B2pts v2·B2ats v2 750시간 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://azure.microsoft.com/en-us/pricing/free-services" target="_blank" rel="noopener nofollow">Microsoft Azure — Explore free Azure services</a><span class="d">Functions 100만 요청, App Service 10개·하루 1시간, Container Apps 180,000 vCPU-초·200만 요청, Static Web Apps 100GB, AI Search 50MB·문서 1만 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://aws.amazon.com/vpc/pricing/" target="_blank" rel="noopener nofollow">Amazon VPC pricing</a><span class="d">NAT Gateway $0.045/시간·$0.045/GB 처리료, 인터넷 이그레스 $0.09/GB 예시, 같은 리전 S3 경로도 처리료 부과 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://aws.amazon.com/aws-cost-management/aws-budgets/pricing/" target="_blank" rel="noopener nofollow">AWS Budgets Pricing</a><span class="d">알림 예산 무료, 액션 예산 첫 2개 무료·이후 $0.10/일, 리포트 $0.01 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://cloud.google.com/billing/docs/how-to/budgets" target="_blank" rel="noopener nofollow">Google Cloud — Create, edit, or delete budgets and budget alerts</a><span class="d">빌링 예산·알림, Pub/Sub 내보내기, 무료</span></li>
+  <li><a class="t" href="https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets" target="_blank" rel="noopener nofollow">Microsoft Learn — Create and manage budgets in Azure Cost Management</a><span class="d">구독·리소스 그룹 예산, 실제·예측 알림, Action Group 연결</span></li>
+  <li><a class="t" href="https://badilhost.com/cloud-cost-alerts-and-budgets-for-startups-compared-on-cost/" target="_blank" rel="noopener nofollow">클라우드 비용 알림 비교(2차 자료)</a><span class="d">청구 데이터 지연(Azure 8~24시간·예산 일 1회 평가), 이상 탐지 한계 (2026-12-11)</span></li>
+</ul>
+
+<h2 id="related">함께 보면 좋은 가이드</h2><div class="gcards">
+<a class="gcard" href="backend-hosting-free-tier-2027.html"><span class="gcat">AI·개발</span><span class="gt">백엔드·데이터베이스 무료 호스팅 비교 (2026년 12월) — Supabase·Neon·Render·Railway·Fly.io 한도와 잠자는 조건</span><span class="gd">Supabase 무료는 DB 500MB·월 5GB 이그레스·MAU 5만까지지만 1주 비활성 시 일시정지되고, Neon은 프로젝트당 1GB·…</span></a>
+<a class="gcard" href="free-cloud-credits-ai-tiers-2027.html"><span class="gcat">지원사업</span><span class="gt">개발자·스타트업 무료 클라우드 크레딧 &amp; AI API 무료 티어 총정리 — AWS·Google·Microsoft 실제 문턱</span><span class="gd">셀프서비스로 받을 수 있는 문턱 금액은 AWS 1,000달러(최대 5,000), Google 2,000달러, Microsoft 5,000달…</span></a>
+<a class="gcard" href="cloudflare-workers-free-tier-2026.html"><span class="gcat">웹 개발</span><span class="gt">Cloudflare Workers 무료 한도 총정리 (2026년 12월) — 하루 10만 요청·CPU 10ms·D1·KV·R2·Queues</span><span class="gd">Workers 무료는 하루 10만 요청에 호출당 CPU 10ms, 넘으면 Error 1027입니다. KV 쓰기 하루 1,000회, D1 5…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 35편(AI API 요금·GPU·RAG·결제·인증·이메일·무료 클라우드 한도·검색·음성 API)과 생활 14편</span></li></ul>
+
+<div class="disclaimer">무료 한도·크레딧 기간·요금은 수시로 바뀌고, 계정 플랜과 리전에 따라 다릅니다. 이 글은 2026년 12월 18일 공식 문서·요금 페이지를 기준으로 정리한 것이며, 실제 청구는 각 클라우드 콘솔의 Billing·Cost Management에서 확인하세요. 이 글은 특정 클라우드를 권유하지 않습니다.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-18 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

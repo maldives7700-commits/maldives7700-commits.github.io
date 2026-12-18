@@ -1,0 +1,135 @@
+<p class="lead">"Stripe가 한국 결제를 지원한다"는 말과 "한국 사업자가 Stripe 계정을 만들 수 있다"는 말은 전혀 다릅니다. 2026년 12월 기준 Stripe의 지원 국가·지역 목록에 <b>한국은 없습니다</b>. 한국 고객이 카카오페이·네이버페이·국내 카드를 쓸 수 있는 기능은 <b>해외에 사업장이 있는 판매자</b>가 한국 고객에게 팔 때 쓰는 것이고, 한국에 사업장을 둔 사업자는 Stripe 계정을 직접 열 수 없습니다. 이 글은 Stripe의 실제 수수료 구조, 연동 시 반드시 지켜야 할 웹훅 서명 검증, 그리고 한국 사업자가 해외 결제를 받는 현실적인 경로를 공식 문서 기준으로 정리합니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>한국 사업자 가입</dt><dd><b>불가</b> — Stripe 지원 국가 51곳 목록에 한국 없음(2026-12-18 확인). 한국 고객용 결제수단 문서도 <b>해외 사업자</b> 대상</dd></div>
+  <div><dt>기본 카드 수수료</dt><dd>미국 계정 기준 국내 카드 <b>2.9% + $0.30</b> · 해외 발급 카드 <b>+1.5%</b> · 환전 필요 시 <b>+1%</b> · 수기 입력 <b>+0.5%</b></dd></div>
+  <div><dt>구독·청구서·세금</dt><dd>Billing 구독 거래액의 <b>0.7%</b> · 인보이스 유료 1건당 <b>0.4%</b> · Tax Basic <b>0.5%</b> 또는 건당 $0.50, Tax Complete 월 $90부터</dd></div>
+  <div><dt>한국 고객 결제</dt><dd>KRW 표시·최소 <b>100원</b> · 국내 모든 카드 + 카카오페이·네이버페이·삼성페이·PAYCO · 정산 T+4(미국) / T+7(그 외)</dd></div>
+  <div><dt>웹훅 검증</dt><dd><code>Stripe-Signature</code> 헤더 + <b>원문(raw) 본문</b> + <code>whsec_</code> 시크릿 · 기본 허용 오차 <b>5분</b></dd></div>
+  <div><dt>확인일</dt><dd>2026년 12월 18일 (Stripe 공개 페이지·문서)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="korea">한국 사업자는 Stripe 계정을 만들 수 없습니다</h2>
+<p>Stripe의 <b>Global availability</b> 페이지는 Stripe 계정을 열 수 있는 국가·지역 목록을 적어 두었습니다. 2026년 12월 확인 기준 아시아에서는 홍콩·일본·말레이시아·싱가포르·태국·아랍에미리트가 있고, 인도와 인도네시아는 Preview로 표시됩니다. <b>한국은 목록에 없습니다.</b></p>
+<ul>
+  <li><b>기준은 고객의 나라가 아니라</b> 결제를 받는 <b>사업자의 사업장 소재 국가</b>입니다. Stripe는 "Once Stripe is supported in your country/region, you'll be able to sell to customers anywhere in the world"라고 설명합니다.</li>
+  <li>지원 국가 밖 사업자에게는 같은 페이지가 <b>Stripe Treasury(스테이블코인)</b>만 안내하며 "Payments not supported yet"이라고 적습니다.</li>
+  <li>Stripe 약관은 <b>Stripe Account Country</b>를 계정 정보에 적힌 사업장 주소가 있는 국가(개인은 실제로 사업하는 국가)로 정의합니다. 다른 나라 주소나 계좌를 빌려 계정을 여는 것은 약관 위반으로 계정 정지·정산 중단 사유가 될 수 있습니다(2차 분석 자료 기준).</li>
+</ul>
+<div class="warnbox"><b>"Stripe 한국 결제 지원" 기사에 속지 마세요.</b> Stripe 문서 <i>South Korean payment methods</i>의 첫 문장은 "한국 법인 없이 해외 사업자가 한국 고객의 결제를 받는다"는 뜻입니다. 이 기능을 쓸 수 있는 사업자 소재지는 미국·일본·싱가포르·홍콩·영국·유럽 등 28개국이고 <b>한국은 빠져 있습니다</b>.</div>
+
+<h2 id="pricing">수수료 구조 — 2.9% + $0.30 위에 붙는 3가지</h2>
+<p>한국은 지원 국가가 아니어서 Stripe 요금 페이지에 한국 전용 요율이 없고, 기본 표시는 미국 계정 기준입니다. 결제 1건이 성공했을 때 붙는 요율은 이렇습니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>항목</th><th>요율</th><th>언제 붙나</th></tr></thead>
+<tbody>
+<tr><td class="n">국내 카드 거래</td><td><b>2.9% + $0.30</b></td><td>계정 국가에서 발급된 카드</td></tr>
+<tr><td class="n">해외 발급 카드</td><td><b>+1.5%</b></td><td>다른 국가에서 발급된 카드로 결제</td></tr>
+<tr><td class="n">통화 변환</td><td><b>+1%</b></td><td>표시 통화와 정산 통화가 달라 환전이 필요할 때</td></tr>
+<tr><td class="n">수기 입력 카드</td><td><b>+0.5%</b></td><td>카드번호를 직접 입력받아 처리</td></tr>
+<tr><td class="n">Adaptive Pricing</td><td>고객 환율에 <b>2%부터</b></td><td>고객에게 현지 통화로 보여 줄 때 포함되는 환산 수수료</td></tr>
+<tr><td class="n">즉시 환전</td><td>환전 금액의 <b>0.5%부터</b></td><td>잔액·Treasury 계좌 안에서 즉시 통화 변환</td></tr>
+<tr><td class="n">FX Quotes API</td><td>성공 거래당 <b>1%</b>, 환율 고정 <b>+0.07%부터</b></td><td>다중 통화 가격 고정(최대 24시간)</td></tr>
+</tbody></table></div>
+<p>예를 들어 한국 고객이 KRW로 결제하고 정산을 USD로 받는 구조라면, 국내 카드라도 통화 변환 1%가 붙어 실효 수수료는 <b>3.9% + $0.30</b>이 됩니다. 해외 발급 카드까지 겹치면 <b>5.4% + $0.30</b>입니다. 여기에 정산 환율과 Stripe 계정 국가의 부가세 규칙이 따로 붙습니다.</p>
+<div class="notebox"><b>소액 결제일수록 $0.30이 아픕니다.</b> 10달러 결제의 2.9% + $0.30은 실효 5.9%입니다. 1달러 결제는 32.9%가 됩니다. 소액 상품이 많다면 고정 수수료가 없는 결제수단이나 국내 PG의 정액 요금 구조와 비교해 보세요.</div>
+
+<h2 id="billing">구독·인보이스·세금을 붙이면 더해지는 요금</h2>
+<div class="tbl"><table>
+<thead><tr><th>제품</th><th>요금</th><th>비고</th></tr></thead>
+<tbody>
+<tr><td class="n">Billing — 구독</td><td>구독 거래액의 <b>0.7%</b></td><td>결제 수수료(Payments)는 별도. 월정액 플랜은 월 $620부터(연간 계약)</td></tr>
+<tr><td class="n">Invoicing — 인보이스</td><td>유료 인보이스 1건당 <b>0.4%</b></td><td>Plus는 0.5%. 결제 수수료 별도</td></tr>
+<tr><td class="n">Tax Basic</td><td>거래당 <b>0.5%</b> 또는 <b>$0.50</b></td><td>등록된 지역에서 계산·징수. 결제 API로 만든 거래는 건당 $0.50(계산 호출 10회 포함, 초과 5¢)</td></tr>
+<tr><td class="n">Tax Complete</td><td>월 <b>$90부터</b>(연간 계약)</td><td>등록 대행·신고 포함. $430·$1,000·$1,500 티어</td></tr>
+<tr><td class="n">Metronome(사용량 과금)</td><td>$0.04/1K 적재 이벤트 + 과금 금액의 <b>0.8%</b></td><td>사용량 기반 빌링</td></tr>
+</tbody></table></div>
+<p>한국 고객에게 판매한다면 Stripe도 <b>한국 세금·법률 요건을 지켜야 한다</b>고 안내하며 Stripe Tax 사용을 권합니다. 다만 Stripe Tax를 쓴다고 한국의 부가세 신고 의무가 사라지는 것은 아니므로, 한국 세무 처리와 함께 검토해야 합니다.</p>
+
+<h2 id="checkout">연동 흐름 — Checkout 생성 → 웹훅 서명 검증</h2>
+<ol class="steps">
+  <li><b>서버에서 Checkout Session 생성</b>가격·통화·성공/취소 URL을 서버에서 정하고 <code>session.url</code>로 고객을 보냅니다. 금액은 클라이언트가 아니라 서버의 가격 ID·DB에서 정합니다.</li>
+  <li><b>고객 결제</b>Stripe Checkout이 카드·지갑·한국 결제수단을 보여 주고 인증을 처리합니다.</li>
+  <li><b>웹훅 수신</b><code>checkout.session.completed</code>·<code>payment_intent.succeeded</code> 같은 이벤트를 받아 주문 상태를 바꿉니다.</li>
+  <li><b>서명 검증</b><code>Stripe-Signature</code> 헤더와 <b>원문 본문</b>, 엔드포인트 시크릿(<code>whsec_</code>)으로 검증합니다. 검증에 실패하면 400을 돌려주고 아무 처리도 하지 않습니다.</li>
+  <li><b>빠른 2xx 응답 · 멱등 처리</b>결제 완료 처리 같은 무거운 로직 전에 200을 반환하고, 같은 이벤트가 여러 번 와도 한 번만 반영되게 <code>event.id</code>로 멱등 처리합니다.</li>
+</ol>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code># FastAPI 예시 — 원문 본문 그대로 검증
+import os, stripe
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+stripe.api_key = os.environ["STRIPE_SECRET_KEY"]
+WEBHOOK_SECRET = os.environ["STRIPE_WEBHOOK_SECRET"]
+app = FastAPI()
+
+@app.post("/webhook")
+async def webhook(request: Request):
+    payload = await request.body()                    # 프레임워크가 JSON으로 파싱하지 않은 원문
+    sig = request.headers.get("Stripe-Signature", "")
+    try:
+        event = stripe.Webhook.construct_event(payload, sig, WEBHOOK_SECRET)
+    except (ValueError, stripe.error.SignatureVerificationError):
+        return JSONResponse(status_code=400, content={"ok": False})
+
+    if event["type"] == "checkout.session.completed":
+        fulfill_order(event["data"]["object"])        # event["id"]로 멱등 처리
+    return {"ok": True}</code></pre>
+<ul>
+  <li><b>원문을 건드리면 서명이 깨집니다.</b> Express에서 <code>express.json()</code>을 웹훅 라우트보다 먼저 걸면 본문이 바뀌어 검증에 실패합니다. 웹훅 라우트를 JSON 미들웨어보다 앞에 두거나 <code>express.raw({ type: "application/json" })</code>를 씁니다.</li>
+  <li><b>재전송(replay) 방지</b>Stripe는 <code>Stripe-Signature</code>에 타임스탬프를 넣고, 공식 라이브러리는 기본 <b>5분</b> 이상 오래된 서명을 거부합니다. 허용 오차를 0으로 두면 이 검사가 꺼지므로 쓰지 마세요.</li>
+  <li><b>추가 방어</b>Stripe가 보내는 IP 대역만 받도록 방화벽을 설정하고, 서명 시크릿은 주기적으로 교체(Roll secret)합니다. 헤더의 <code>secret</code>·<code>payload</code> 같은 디버그 항목은 서명되지 않으므로 검증 근거로 쓰면 안 됩니다.</li>
+</ul>
+
+<h2 id="korea-customers">해외 사업자가 한국 고객 결제를 받을 때</h2>
+<p>이미 미국·일본·싱가포르 등 지원 국가에 사업장이 있다면 Stripe로 한국 고객 결제를 받을 수 있습니다. 다만 Stripe 문서가 밝히는 조건이 꽤 구체적입니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>항목</th><th>내용</th></tr></thead>
+<tbody>
+<tr><td class="n">이용 가능한 사업자 소재지</td><td>AT·BE·CY·DE·DK·EE·ES·FI·FR·GB·GR·HK·HR·HU·IE·IT·JP·LT·LU·LV·MT·NL·PT·SE·SG·SI·SK·US — <b>한국 없음</b></td></tr>
+<tr><td class="n">표시 통화</td><td>KRW(원화)만. Checkout의 모든 라인 아이템이 <code>krw</code>여야 함</td></tr>
+<tr><td class="n">최소 금액</td><td><b>100 KRW</b></td></tr>
+<tr><td class="n">일회성 결제</td><td>국내 발급 모든 카드, 카카오페이(싱가포르 사업자 제외), 네이버페이, 삼성페이, PAYCO</td></tr>
+<tr><td class="n">정기 결제</td><td>국내 모든 카드, 카카오페이, 네이버페이. <b>삼성페이·PAYCO는 일회성만</b></td></tr>
+<tr><td class="n">정산 시점</td><td>승인 후 4일 뒤 Stripe 잔액 반영, 지급 일정 <b>T+4(미국) / T+7(미국 외)</b></td></tr>
+</tbody></table></div>
+<p>한국 고객은 Stripe Checkout 페이지에서 원화 금액을 보고, 국내 카드사·간편결제를 고른 뒤 <b>현지 처리 파트너 페이지로 리디렉션</b>되어 카드사 앱·간편결제 인증으로 결제를 마칩니다.</p>
+
+<h2 id="alternatives">한국 사업자가 해외 결제를 받는 현실적인 경로</h2>
+<ol class="steps">
+  <li><b>국내 PG의 해외결제 상품</b>국내 사업자등록으로 계약할 수 있는 가장 단순한 길입니다. 예를 들어 토스페이먼츠는 <b>해외결제(페이팔)</b>을 별도 메뉴로 두고 있으며, 기본 주정산 + 4영업일 구조와 별도 수수료를 안내합니다. 이 사이트의 <a href="tosspayments-payment-integration-2026.html">토스페이먼츠 결제 연동 가이드</a>에서 가입비·수수료를 볼 수 있습니다.</li>
+  <li><b>해외 법인 설립 후 Stripe 계정</b>미국 등 지원 국가에 법인을 세워 그 법인 명의로 Stripe 계정을 여는 방법입니다. 법인 설립·회계·세무·외국환 신고 비용이 들고, 한국 세법상 신고 의무가 따라옵니다. 세무 전문가와 상담이 필요합니다(2차 자료).</li>
+  <li><b>MoR(판매자 기록) 플랫폼 경유</b>Polar·Lemon Squeezy·Paddle 같은 해외 플랫폼이 판매자(Merchant of Record)가 되어 세금·환불·분쟁을 맡고, 판매자에게 정산하는 구조입니다. 국내 개발자들 사이에서 자주 쓰이지만, 한국 계좌 정산 가능 여부와 약관은 플랫폼마다 달라 가입 전에 직접 확인해야 합니다(2차 자료).</li>
+  <li><b>결제만 해외 PG, 나머지는 국내</b>구독은 해외 서비스(예: Stripe 결제를 쓰는 글로벌 SaaS)로, 국내 고객 결제는 국내 PG로 나누는 혼합 구조도 흔합니다. 고객의 카드 발급 국가·통화에 따라 자동으로 나누지 말고, 통화·결제수단을 명시적으로 분기하세요.</li>
+</ol>
+<div class="warnbox"><b>한국 사업자에게는 "어느 경로를 택하든" 세무·환급·정산 조건 확인이 먼저입니다.</b> 해외 결제는 단순히 수수료만 붙는 것이 아니라 환율, 부가세·원천징수, 외국환거래 신고, 정산 주기까지 얽힙니다. 계약 전에 요금표·약관·정산 통화를 모두 확인하고, 판단이 어려우면 세무사·관세사 상담을 받으세요.</div>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>한국 사업자도 Stripe 계정을 만들 수 있나요?</summary><p>2026년 12월 기준 Stripe 지원 국가 목록에 한국이 없어 직접 가입할 수 없습니다. 한국 고객이 카카오페이·네이버페이·국내 카드를 Stripe로 결제하는 문서는 해외 사업자용 기능입니다.</p></details>
+  <details><summary>Stripe 수수료는 얼마인가요?</summary><p>계정 국가와 카드 종류에 따라 다릅니다. 미국 계정 기본은 국내 카드 2.9% + $0.30이고, 해외 발급 카드 +1.5%, 통화 변환 +1%, 수기 입력 +0.5%가 별도로 붙습니다. 구독은 Billing 0.7%, 인보이스는 0.4%, Tax Basic은 0.5% 또는 건당 $0.50입니다.</p></details>
+  <details><summary>웹훅 서명 검증이 계속 실패합니다.</summary><p>세 가지를 먼저 봅니다. ① 엔드포인트 시크릿(<code>whsec_</code>)이 맞는지(대시보드 엔드포인트와 Stripe CLI의 시크릿은 다릅니다) ② 본문을 프레임워크가 JSON으로 파싱해 변형하지 않았는지 ③ 서버 시계가 맞는지(기본 5분 허용 오차). 서명 헤더의 디버그용 <code>secret</code>·<code>payload</code> 항목은 검증에 쓰면 안 됩니다.</p></details>
+  <details><summary>한국 고객에게 Stripe로 판매할 때 원화만 써야 하나요?</summary><p>Stripe 문서 기준 한국 결제수단(국내 카드·간편결제)을 쓰려면 Checkout의 모든 라인 아이템 통화가 <code>krw</code>여야 하고 최소 결제 금액은 100원입니다. 통화 변환 시에는 1% 가산 수수료가 붙습니다.</p></details>
+  <details><summary>한국에서 해외 고객 결제를 받으려면 무엇부터 해야 하나요?</summary><p>국내 사업자등록이 있다면 국내 PG의 해외결제 상품 약관·수수료부터 확인하세요. 해외 법인이나 MoR 플랫폼을 검토한다면 정산 통화·주기·세금 처리·약관을 확인하고 세무 상담을 함께 받는 편이 안전합니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://stripe.com/global" target="_blank" rel="noopener nofollow">Stripe — Global availability</a><span class="d">지원 국가·지역 목록(한국 없음), 지원 국가 기준은 사업자 소재지, 미지원 국가는 Payments 미지원 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://stripe.com/payments/pricing" target="_blank" rel="noopener nofollow">Stripe Payments — Pricing and fees</a><span class="d">국내 카드 2.9% + $0.30, 해외 카드 +1.5%, 통화 변환 +1%, 수기 입력 +0.5%, Adaptive Pricing 2%부터, 즉시 환전 0.5%부터 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://stripe.com/pricing" target="_blank" rel="noopener nofollow">Stripe — Pricing &amp; fees</a><span class="d">Billing 구독 0.7%, Invoicing 0.4%, Tax Basic 0.5%, Metronome $0.04/1K 이벤트 + 0.8% (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://stripe.com/tax/pricing" target="_blank" rel="noopener nofollow">Stripe Tax — Pricing</a><span class="d">Tax Complete 월 $90부터, Tax Basic 0.5% 또는 건당 $0.50(결제 API 거래, 계산 10회 포함, 초과 5¢) (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.stripe.com/payments/countries/korea" target="_blank" rel="noopener nofollow">Stripe Docs — South Korean payment methods</a><span class="d">KRW 표시, 국내 모든 카드·카카오페이·네이버페이·삼성페이·PAYCO, 정기결제 지원 범위, 정산 T+4/T+7 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.stripe.com/payments/kr-card/accept-a-payment" target="_blank" rel="noopener nofollow">Stripe Docs — Accept a payment using local cards in South Korea</a><span class="d">지원 사업자 소재지 28개국(한국 제외), Checkout 라인 아이템 <code>krw</code> 필수, 최소 100 KRW (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.stripe.com/webhooks" target="_blank" rel="noopener nofollow">Stripe Docs — Receive Stripe events in your webhook endpoint</a><span class="d"><code>Stripe-Signature</code>·원문 본문·<code>whsec_</code> 시크릿, 2xx 선응답, 타임스탬프 5분 허용 오차, IP 허용 목록, 시크릿 교체 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.stripe.com/events/manage-webhook-endpoints" target="_blank" rel="noopener nofollow">Stripe Docs — Manage webhook endpoints</a><span class="d">서명 검증 실패 원인(시크릿·본문 변형·헤더), 디버그 메타데이터는 서명되지 않음 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://hectofinancial.com/ko/blog/stripe-korea" target="_blank" rel="noopener nofollow">Stripe 한국 기업 이용 조건과 제약(2차 자료)</a><span class="d">한국 법인 직접 가입 불가, 미국 계정 수수료·차지백 $15, Stripe Atlas 언급 (2026-11-05)</span></li>
+  <li><a class="t" href="https://blog.cortexys.team/stripe-korea-business-eligibility-managed-payments-2026" target="_blank" rel="noopener nofollow">스트라이프 한국 사업자 가입 가능 여부 정리(2차 자료)</a><span class="d">계정 국가 기준(약관 제12조), MoR·Stripe Connect Express 경유 구조, 한국 결제수단 문서의 사업자 소재지 28개국 (2026-10-17)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">Stripe 지원 국가·수수료·결제수단·정산 일정은 Stripe 정책에 따라 바뀝니다. 이 글은 2026년 12월 18일 Stripe 공개 문서를 기준으로 정리했으며, 한국 사업자의 가입 가능 여부는 가입 직전 <a href="https://stripe.com/global" target="_blank" rel="noopener nofollow">stripe.com/global</a>에서 다시 확인하세요. 세무·외국환 신고는 세무 전문가와 상담이 필요합니다.</div>

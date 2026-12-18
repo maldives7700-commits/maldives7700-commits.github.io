@@ -1,0 +1,123 @@
+<p class="lead">RAG·AI 에이전트를 만들면 곧바로 부딪히는 비용이 <b>검색 API</b>와 <b>웹 스크래핑 API</b>입니다. 그런데 서비스마다 부르는 단위가 다릅니다. Tavily는 <b>크레딧</b>, Exa는 <b>요청 수</b>, Brave는 <b>요청 수 + 토큰</b>, Firecrawl은 <b>페이지 크레딧</b>, Jina는 <b>토큰</b>으로 셉니다. "무료 1,000회"라는 문구만 보고 고르면 실제 청구액이 몇 배 차이 납니다. 2026년 12월 공식 요금표와 청구 규칙을 한 단위로 맞춰 비교했습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>Tavily</dt><dd>무료 <b>1,000 크레딧/월</b> · PAYG <b>$0.008/크레딧</b> · Project $30/월(4,000) · 기본 검색 1크레딧, 고급 검색 2크레딧</dd></div>
+  <div><dt>Exa</dt><dd>무료 <b>$10 크레딧/월</b>(라이트 검색 최대 2,500회) + 가입 보너스 $10 · 검색 lite $4/1,000회, auto $7, deep $12~15 · 콘텐츠 $1/1,000페이지</dd></div>
+  <div><dt>Brave Search API</dt><dd>Search <b>$5/1,000회</b>, 매월 <b>$5 무료 크레딧</b>(1,000회) · Answers $4/1,000회 + 토큰 $5/1M · 50 QPS</dd></div>
+  <div><dt>Firecrawl</dt><dd>무료 <b>1,000 크레딧/월</b> · Hobby $19/월(5,000크레딧) · 스크레이프 1페이지=1크레딧, 검색 10건=2크레딧</dd></div>
+  <div><dt>Jina Reader</dt><dd>API 키 없이 <b>20 RPM</b>, 무료 키 <b>500 RPM</b> · 새 키에 무료 토큰 지급(2차 기준 1,000만) · 검색은 요청당 최소 10,000토큰</dd></div>
+  <div><dt>확인일</dt><dd>2026년 12월 18일 (각 사 공식 요금·문서 페이지)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="compare">한 표 비교 — 무료 범위와 1회당 단가</h2>
+<div class="tbl"><table>
+<thead><tr><th>서비스</th><th>무료</th><th>유료 단가(공식)</th><th>과금 단위·주의</th></tr></thead>
+<tbody>
+<tr><td class="n"><b>Tavily</b></td><td>월 1,000크레딧 · 카드 불필요</td><td>PAYG $0.008/크레딧 · Project $30/월 4,000크레딧($0.0075)</td><td>기본 검색 1·고급 2크레딧. Extract는 성공 URL 5개당 1~2크레딧. Research는 요청당 4~250크레딧</td></tr>
+<tr><td class="n"><b>Exa</b></td><td>월 $10크레딧(매월 1일 리셋·이월 없음) + 1회 $10 보너스 · 최대 2,500 라이트 검색</td><td>Search lite $4/1,000회 · auto/fast $7 · deep $12~15 · Contents $1/1,000페이지 · Answer $5/1,000회</td><td>요청당 결과 10건까지 포함, 11건째부터 $1/1,000결과. AI 요약 $1/1,000페이지. 소진 시 402</td></tr>
+<tr><td class="n"><b>Brave Search API</b></td><td>플랜마다 매월 $5 크레딧(4개 플랜 합산 최대 $20) · 카드 등록 필요</td><td>Search $5/1,000회 · Answers $4/1,000회 + $5/1M 입·출력 토큰 · Autosuggest·Spellcheck $5/10,000회</td><td>Search 50 QPS, Answers 2 QPS. 월 무료 크레딧은 이월 안 됨</td></tr>
+<tr><td class="n"><b>Firecrawl</b></td><td>월 1,000크레딧 · 카드 불필요 · 동시 2요청</td><td>Hobby $19/월(5,000) · Standard $99/월(100,000) · 연간 결제 시 $16/$83</td><td>스크레이프·크롤 1페이지=1크레딧, Map 1크레딧, Search 10건=2크레딧. 무료는 소진 시 402</td></tr>
+<tr><td class="n"><b>Jina Reader</b></td><td>키 없이 Reader 20 RPM · 무료 키로 500 RPM + 무료 토큰</td><td>토큰 충전식(대시보드에서 구매) · Readers는 출력 토큰, Search는 요청당 10,000토큰부터</td><td>요청 수가 아니라 <b>출력 크기</b>로 과금. 검색(s.jina.ai)은 키 없으면 차단</td></tr>
+</tbody></table></div>
+
+<h2 id="tavily">Tavily — 크레딧이 검색 깊이·추출량에 따라 달라집니다</h2>
+<ul>
+  <li><b>무료 Researcher 플랜</b>은 월 <b>1,000 API 크레딧</b>이고 신용카드가 필요 없습니다. 한도가 소진되면 요청이 멈추고, 다음 달 1일에 리셋됩니다. 유료로 넘어가지 않는 한 과금되지 않습니다.</li>
+  <li><b>요금제</b>: Project $30/월 4,000크레딧($0.0075/크레딧), Bootstrap $100/월 15,000크레딧, Startup $220/월 38,000크레딧, Growth $500/월 100,000크레딧. 종량제(PAYG)는 크레딧당 <b>$0.008</b>입니다.</li>
+  <li><b>크레딧 소비 규칙</b>: 기본 검색(<code>basic</code>) 1크레딧, 고급 검색(<code>advanced</code>) 2크레딧. Extract는 성공한 URL <b>5개당</b> 기본 1크레딧·고급 2크레딧(실패한 URL은 과금 안 됨). Map은 성공 10페이지당 1크레딧(지시문 포함 시 2), Crawl은 Map + Extract의 합입니다.</li>
+  <li><b>Research 기능은 비쌉니다</b>: <code>model=mini</code>는 요청당 최소 4~최대 110크레딧, <code>pro</code>는 최소 15~최대 250크레딧입니다.</li>
+</ul>
+<div class="notebox"><b>1,000크레딧으로 무엇을 할 수 있나요?</b> 기본 검색만 하면 1,000회, 고급 검색은 500회입니다. URL 10,000개를 Extract(기본)하면 2,000크레딧이 들어 무료 한도를 넘습니다. 검색 결과에 <code>raw_content</code>를 함께 받으면 별도 Extract 호출을 줄일 수 있습니다.</div>
+
+<h2 id="exa">Exa — 무료 $10/월, 라이트 검색 최대 2,500회</h2>
+<ul>
+  <li><b>Starter(무료)</b>: 가입한 팀에 <b>$10 크레딧</b>이 즉시 들어오고, 매월 1일에 <b>$10로 리셋</b>됩니다. 이월되지 않고 잔액은 최대 $10을 넘지 않습니다. 대시보드 온보딩을 마치면 <b>1회 $10 보너스</b>(만료 없음)도 받습니다. Lite 검색($4/1,000회) 기준 월 최대 2,500회입니다.</li>
+  <li><b>Developer(종량제)</b>: 선불 크레딧을 충전해 쓰는 방식이고 월 구독료·최소 약정이 없습니다. Starter는 10 QPS, Developer는 25~50 QPS입니다.</li>
+  <li><b>단가표</b>: <code>/search</code> lite $4/1,000요청, auto·fast $7, deep-lite·deep $12, deep-reasoning $15. <code>/contents</code> $1/1,000페이지(콘텐츠 유형별), <code>/answer</code> $5/1,000요청, <code>/monitors</code> $2/1,000요청.</li>
+  <li><b>결과 수와 요약은 추가 요금</b>: 요청당 결과 10건까지가 기본이고 11건째부터 $1/1,000결과, AI 페이지 요약은 $1/1,000페이지입니다.</li>
+  <li><b>크레딧을 다 쓰면</b> 요청이 <code>402 Payment Required</code>로 거절됩니다. 무료 크레딧은 환불·지급되지 않습니다.</li>
+</ul>
+
+<h2 id="brave">Brave Search API — $5/1,000회, 월 $5 크레딧</h2>
+<ul>
+  <li><b>Search 플랜은 요청 1,000회당 $5</b>이고, 매월 <b>$5 무료 크레딧</b>이 자동 적용되어 월 1,000회까지 무료입니다. 2026년 2월 이전의 "월 2,000회 무료 플랜"은 없어지고 지금의 크레딧 방식으로 바뀌었습니다.</li>
+  <li><b>네 가지 플랜(Search·Answers·Autosuggest·Spellcheck)마다</b> 매월 $5 크레딧이 붙어 합치면 최대 $20입니다. Search는 50 QPS로 다른 무료 검색 API보다 처리량이 큽니다.</li>
+  <li><b>Answers</b>는 요청 1,000회당 $4 + 입력·출력 토큰 100만 개당 $5입니다(2 QPS). Autosuggest와 Spellcheck는 10,000회당 $5(100 QPS)입니다.</li>
+  <li><b>신용카드가 필요</b>합니다. 선불 크레딧을 사서 쓰는 구조이고, 무료 크레딧과 구매 크레딧이 모두 소진되면 요청이 거절됩니다. 무료 크레딧은 이월되지 않습니다(2차 헬프 페이지 기준).</li>
+  <li><b>결과 데이터 보관 제한</b>이 있습니다. Brave 약관은 API로 받은 데이터를 장기 보관하는 용도를 제한하므로, RAG 인덱스에 영구 저장하기 전에 약관을 확인하세요(2차 약관 정리 기준).</li>
+</ul>
+
+<h2 id="firecrawl">Firecrawl — 페이지 1장 1크레딧, 검색은 10건당 2크레딧</h2>
+<ul>
+  <li><b>무료 플랜</b>은 매월 <b>1,000크레딧</b>(스크레이프 약 1,000페이지, 검색 500회)이고 카드가 필요 없습니다. 동시 요청 2개, <code>/scrape</code>·<code>/map</code>·<code>/search</code>는 분당 10요청, <code>/crawl</code>·<code>/agent</code>·<code>/interact</code>는 분당 2요청으로 제한됩니다.</li>
+  <li><b>유료</b>: Hobby $19/월(연간 $16, 5,000크레딧, 동시 5), Standard $99/월(연간 $83, 100,000크레딧, 동시 25), Growth $399/월(500,000), Scale $749/월(1,000,000).</li>
+  <li><b>크레딧 소비</b>: 스크레이프·크롤 1페이지=1크레딧, Map 1호출=1크레딧, Search 10건당 2크레딧(11건이면 4크레딧), Interact는 브라우저 분당 2~7크레딧. JSON·Question·Highlight 포맷을 쓰면 페이지당 4크레딧이 추가됩니다.</li>
+  <li><b>실패한 스크레이프</b>는 돈이 덜 나갑니다. 결과가 없거나 대상 사이트가 401·403·429로 응답하면 과금되지 않지만, 404·500 오류 페이지는 1크레딧이 청구됩니다.</li>
+  <li><b>무료 플랜은 PAYG가 없습니다.</b> 크레딧을 다 쓰면 <code>402</code>가 됩니다. 유료 플랜은 $5 단위로 크레딧을 자동 충전하며, 월 상한을 설정할 수 있습니다.</li>
+</ul>
+
+<h2 id="jina">Jina Reader — API 키 없이 20 RPM, 키 발급 시 500 RPM</h2>
+<ul>
+  <li><b>URL을 LLM용 텍스트로 바꿔 주는 Reader(<code>r.jina.ai</code>)</b>는 API 키 없이도 분당 20요청까지 무료입니다. 무료 API 키를 넣으면 분당 <b>500요청</b>으로 올라가고, 유료 키도 500 RPM, 프리미엄 키는 5,000 RPM입니다.</li>
+  <li><b>웹 검색(<code>s.jina.ai</code>)</b>은 API 키 없이는 차단되고, 무료 키로 분당 100요청까지 됩니다. 검색 요청은 건당 최소 <b>10,000토큰</b>이 들고, Reader는 응답으로 돌려준 텍스트의 토큰 수만큼 과금됩니다.</li>
+  <li><b>무료 토큰</b>: 새 API 키에는 무료 토큰이 들어 있는데, 공식 페이지는 정확한 양을 명시하지 않고 "새 사용자에게 무료 토큰 지급"이라고만 안내합니다. 2차 자료들은 <b>1,000만 토큰</b>(1회 지급)으로 정리하며, 페이지 평균 7,500토큰이면 약 1,300페이지 분량입니다.</li>
+  <li><b>토큰은 출력 크기에 비례</b>합니다. 메뉴·푸터가 긴 페이지는 같은 기사라도 토큰을 더 씁니다. 검색은 요청마다 최소 10,000토큰이 들어 무료 토큰으로는 최대 1,000회입니다.</li>
+  <li><b>유료로 올려도 막힌 사이트가 열리지는 않습니다.</b> Jina FAQ는 유료 키가 사이트 제한을 우회하게 해 주지 않고 속도·처리량만 올려 준다고 밝힙니다.</li>
+</ul>
+
+<h2 id="calc">같은 작업의 비용 — 웹 10,000페이지 수집·검색 10,000회 기준</h2>
+<p>아래는 2026년 12월 18일 공개 단가로 계산한 <b>저희 계산 예시</b>입니다. 세금·환율 변동·실패 재시도는 뺐습니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>작업</th><th>서비스</th><th>예상 비용</th><th>계산</th></tr></thead>
+<tbody>
+<tr><td class="n">URL 10,000개 → 텍스트 추출</td><td>Tavily Extract(기본)</td><td><b>$16</b></td><td>2,000크레딧 × $0.008 (무료 1,000크레딧은 첫 달 차감)</td></tr>
+<tr><td class="n">URL 10,000개 → 텍스트 추출</td><td>Exa Contents</td><td><b>$10</b></td><td>$1/1,000페이지 × 10,000</td></tr>
+<tr><td class="n">URL 10,000개 → 텍스트 추출</td><td>Firecrawl</td><td><b>$44</b></td><td>Hobby $19(5,000크레딧) + 추가 5,000크레딧 × $5/1,000 = $25</td></tr>
+<tr><td class="n">URL 10,000개 → 텍스트 추출</td><td>Jina Reader</td><td>토큰 요금</td><td>출력 토큰 기준(페이지 평균 7,500토큰이면 약 7,500만 토큰). 단가·무료 토큰은 대시보드에서 확인</td></tr>
+<tr><td class="n">검색 10,000회</td><td>Tavily 기본 검색</td><td><b>$80</b></td><td>10,000크레딧 × $0.008</td></tr>
+<tr><td class="n">검색 10,000회</td><td>Exa Lite</td><td><b>$40</b></td><td>$4/1,000회 × 10,000</td></tr>
+<tr><td class="n">검색 10,000회</td><td>Brave Search</td><td><b>$45</b></td><td>10,000 × $5/1,000 = $50 − 월 무료 크레딧 $5</td></tr>
+</tbody></table></div>
+<p>스크레이핑은 Firecrawl이 페이지 단위로 예측하기 쉽고, 대량 검색은 Exa·Brave가 단가가 낮습니다. <b>검색과 추출을 한 서비스에서 처리하면</b> 페이지 비용이 추가로 붙는지 반드시 확인해야 합니다. Firecrawl Search는 검색 결과를 스크레이프할 때 결과 페이지 크레딧이 더해지고, Tavily Extract는 검색 응답에 <code>raw_content</code>가 포함되면 별도 호출을 줄일 수 있습니다.</p>
+
+<h2 id="build">RAG 파이프라인 비용을 줄이는 순서</h2>
+<ol class="steps">
+  <li><b>캐시부터</b>같은 URL·같은 쿼리는 결과를 저장해 재사용합니다. 검색 API는 같은 요청도 매번 청구됩니다.</li>
+  <li><b>검색 결과 본문을 그대로 저장</b>검색 API가 돌려주는 스니펫·raw content로 충분한지 보고, 아니면 Extract·Contents를 부릅니다.</li>
+  <li><b>결과 수를 줄이기</b>Exa는 10건 초과부터 $1/1,000결과, Firecrawl은 10건 단위로 반올림해 과금됩니다. 상위 5건만 쓰면 비용이 줄어듭니다.</li>
+  <li><b>고급 기능은 골라 쓰기</b>Tavily advanced(2배)·Research(최대 250크레딧), Firecrawl JSON 포맷(+4크레딧)은 필요한 곳에만 씁니다.</li>
+  <li><b>무료 크레딧·월 한도 관리</b>무료 플랜은 대부분 소진 시 요청이 멈추고(429·402), 유료 전환·리셋 시각(UTC 1일 등)이 서비스마다 다릅니다.</li>
+  <li><b>약관·robots.txt 확인</b>검색 결과 데이터의 보관·재배포 제한, 사이트 이용약관과 robots.txt를 지키지 않으면 계정 정지·법적 분쟁 위험이 있습니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>무료로 가장 많이 쓸 수 있는 곳은 어디인가요?</summary><p>용도에 따라 다릅니다. 검색만 하면 Exa(월 $10크레딧, 라이트 검색 최대 2,500회)와 Brave(월 1,000회)가 넉넉하고, Tavily는 1,000크레딧(기본 검색 1,000회·고급 500회), Firecrawl은 1,000페이지입니다. Jina Reader는 요청 제한 방식이라 키 없이 분당 20요청, 무료 키로 분당 500요청까지 쓸 수 있습니다.</p></details>
+  <details><summary>Tavily 크레딧 1,000개면 검색 몇 번인가요?</summary><p>기본 검색은 1회 1크레딧이라 1,000회, 고급 검색은 1회 2크레딧이라 500회입니다. Extract는 URL 5개당 1크레딧(기본)이고 실패한 URL은 차감되지 않습니다.</p></details>
+  <details><summary>Exa 무료 크레딧은 쌓이나요?</summary><p>아니요. 매월 1일에 $10로 리셋되고 남은 금액은 이월되지 않으며, 잔액은 최대 $10을 넘지 않습니다. 가입 시 온보딩을 마치면 받는 1회 $10 보너스만 만료되지 않습니다.</p></details>
+  <details><summary>Brave Search API 무료 사용 조건이 있나요?</summary><p>매월 $5 무료 크레딧이 자동 적용되어 Search 기준 1,000회까지 무료입니다. 신용카드 등록이 필요하고, 무료 크레딧은 이월되지 않습니다. 무료 크레딧 사용 시 프로젝트에 Brave Search API 출처를 표기하라는 안내가 있으나, 약관 개정으로 조건이 달라졌다는 2차 정리가 있으니 최신 약관을 확인하세요.</p></details>
+  <details><summary>Jina Reader는 정말 무료인가요?</summary><p>API 키 없이도 분당 20요청까지는 무료로 쓸 수 있습니다. 무료 API 키를 발급받으면 분당 500요청과 1회성 무료 토큰이 주어지고, 그 토큰을 다 쓰면 토큰을 충전해야 합니다. 검색(s.jina.ai)은 키가 있어야 하고 요청당 최소 10,000토큰이 듭니다.</p></details>
+  <details><summary>스크래핑 결과를 DB에 영구 저장해도 되나요?</summary><p>사이트마다 다릅니다. robots.txt와 이용약관, 검색 API의 데이터 보관 조항(예: Brave의 보관 제한)을 확인해야 하며, 개인정보가 포함된 페이지는 별도 동의·파기 규칙이 적용됩니다. 기술적으로 수집할 수 있다는 것과 저장·재배포해도 된다는 것은 다릅니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.tavily.com/pricing" target="_blank" rel="noopener nofollow">Tavily — Pricing</a><span class="d">Researcher 무료 1,000크레딧/월, PAYG $0.008/크레딧, Project $30/월 4,000크레딧, 월 1일 리셋 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.tavily.com/documentation/api-credits" target="_blank" rel="noopener nofollow">Tavily Docs — Credits &amp; Pricing</a><span class="d">검색 basic 1·advanced 2크레딧, Extract 5 URL당 1~2크레딧, Map 10페이지당 1크레딧, Research 4~250크레딧, 플랜별 크레딧 단가 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://exa.ai/pricing" target="_blank" rel="noopener nofollow">Exa — Pricing</a><span class="d">Starter $10/월(라이트 검색 최대 2,500회)+1회 $10 보너스, Search lite $4·auto/fast $7·deep $12~15, Contents $1/1,000페이지, Answer $5/1,000회 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://exa.ai/docs/admin/billing" target="_blank" rel="noopener nofollow">Exa Docs — Billing and Rate Limits</a><span class="d">무료 크레딧 매월 1일 리셋·이월 없음, Starter 10 QPS, 소진 시 402 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://brave.com/search/api/" target="_blank" rel="noopener nofollow">Brave — Search API</a><span class="d">Search $5/1,000회·월 $5 무료 크레딧, Answers $4/1,000회 + $5/1M 토큰, Autosuggest·Spellcheck $5/10,000회, 50 QPS (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://api-dashboard.search.brave.com/documentation/pricing" target="_blank" rel="noopener nofollow">Brave Search API Dashboard — Pricing</a><span class="d">플랜별 요금·무료 크레딧·QPS (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://www.firecrawl.dev/pricing" target="_blank" rel="noopener nofollow">Firecrawl — Pricing</a><span class="d">무료 1,000크레딧/월, Hobby $19($16 연간)·Standard $99($83 연간), 페이지·검색 크레딧 규칙, 무료 402 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.firecrawl.dev/billing" target="_blank" rel="noopener nofollow">Firecrawl Docs — Billing</a><span class="d">Scrape·Crawl 1크레딧/페이지, Search 2크레딧/10건, Map 1크레딧, Interact 2~7크레딧/분, 무료 레이트리밋 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://jina.ai/reader/" target="_blank" rel="noopener nofollow">Jina AI — Reader API</a><span class="d">키 없이 20 RPM, 무료 키 500 RPM, Search 무료 키 100 RPM·요청당 최소 10,000토큰, 새 키 무료 토큰 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://jina.ai/api-dashboard/pricing/" target="_blank" rel="noopener nofollow">Jina AI — API Pricing</a><span class="d">Reader는 출력 토큰, Search는 요청당 고정 10,000토큰부터, 유료 키도 사이트 차단 우회 불가 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://fetchindex.com/pricing/jina-reader/" target="_blank" rel="noopener nofollow">Jina Reader 무료 토큰 정리(2차 자료)</a><span class="d">신규 키 1,000만 토큰 1회 지급, 10억 토큰 $50 팩 (2026-11-27)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">가격·무료 한도·과금 규칙은 각 사 정책에 따라 수시로 바뀝니다. 이 글은 2026년 12월 18일 공식 요금 페이지를 기준으로 정리했고, 비용표는 공개 단가로 계산한 예시입니다. 실제 청구액과 무료 한도는 각 서비스 대시보드·요금 페이지에서 확인하세요. 검색·스크래핑 결과의 이용은 각 사이트 약관과 robots.txt, 개인정보 보호법을 함께 확인해야 합니다.</div>

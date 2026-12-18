@@ -241,7 +241,7 @@ def main():
             '<li><a class="t" href="../posts/">주제별 게시글</a>'
             '<span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li>'
             '<li><a class="t" href="./">가이드 전체</a>'
-            f'<span class="d">AI·개발·웹 개발·지원사업 {_n_ai}편(AI API 요금·GPU·RAG·결제 연동·소셜 로그인·무료 인프라 한도·프롬프트 캐시)과 생활 {_n_life}편</span></li>'
+            f'<span class="d">AI·개발·웹 개발·지원사업 {_n_ai}편(AI API 요금·GPU·RAG·결제·인증·이메일·무료 클라우드 한도·검색·음성 API)과 생활 {_n_life}편</span></li>'
             '</ul>'))
 
         faqs = faqs_from(frag)

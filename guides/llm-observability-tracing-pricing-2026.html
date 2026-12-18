@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM 관측·트레이싱 도구 비교 — LangSmith·Langfuse·Helicone·Braintrust·LangWatch (2026년 12월)</title>
+<meta name="description" content="2026년 12월 공식 요금표 기준. LangSmith Developer는 월 5,000 base trace(14일 보관)·Plus $39/좌석(10,000 trace), Langfuse Hobby 50,000 유닛·Core $29, Helicone Hobby 10,000 요청·Pro $79, Braintrust Starter 1GB 처리 데이터·10,000 점수·Pro $249, LangWatch Developer 50,000 이벤트. &#x27;trace·observation·score·이벤트&#x27;가 각각 청구 단위라 무엇을 세는지에 따라 비용이 달라집니다.">
+<meta name="keywords" content="LangSmith 가격, Langfuse 요금, Helicone 가격, Braintrust 요금, LangWatch 가격, LLM 트레이싱 도구 비교, LLM 옵저버빌리티, AI 에이전트 모니터링">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta property="og:type" content="article">
+<meta property="og:title" content="LLM 관측·트레이싱 도구 비교 — LangSmith·Langfuse·Helicone·Braintrust·LangWatch (2026년 12월)">
+<meta property="og:description" content="2026년 12월 공식 요금표 기준. LangSmith Developer는 월 5,000 base trace(14일 보관)·Plus $39/좌석(10,000 trace), Langfuse Hobby 50,000 유닛·Core $29, Helicone Hobby 10,000 요청·Pro $79, Braintrust Starter 1GB 처리 데이터·10,000 점수·Pro $249, LangWatch Developer 50,000 이벤트. &#x27;trace·observation·score·이벤트&#x27;가 각각 청구 단위라 무엇을 세는지에 따라 비용이 달라집니다.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/llm-observability-tracing-pricing-2026.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/llm-observability-tracing-pricing-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"LLM 관측·트레이싱 도구 비교 — LangSmith·Langfuse·Helicone·Braintrust·LangWatch (2026년 12월)","item":"https://maldives7700-commits.github.io/guides/llm-observability-tracing-pricing-2026.html"}]},{"@type":"Article","headline":"LLM 관측·트레이싱 도구 비교 — LangSmith·Langfuse·Helicone·Braintrust·LangWatch (2026년 12월)","description":"2026년 12월 공식 요금표 기준. LangSmith Developer는 월 5,000 base trace(14일 보관)·Plus $39/좌석(10,000 trace), Langfuse Hobby 50,000 유닛·Core $29, Helicone Hobby 10,000 요청·Pro $79, Braintrust Starter 1GB 처리 데이터·10,000 점수·Pro $249, LangWatch Developer 50,000 이벤트. 'trace·observation·score·이벤트'가 각각 청구 단위라 무엇을 세는지에 따라 비용이 달라집니다.","url":"https://maldives7700-commits.github.io/guides/llm-observability-tracing-pricing-2026.html","datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"ko","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/llm-observability-tracing-pricing-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"무료로 가장 오래 쓸 수 있는 도구는 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"단순 LLM 호출 로깅이라면 Helicone(월 10,000 요청)이 계산하기 쉽고, 에이전트 단계별 추적이라면 LangSmith(월 5,000 trace)가 실행 1회를 1 trace로 세서 유리할 수 있습니다. Langfuse·LangWatch는 내부 단계마다 유닛/이벤트가 늘어나는 점을 감안해 계산하세요."}},{"@type":"Question","name":"Langfuse Hobby 50,000 유닛은 에이전트 몇 번 분량인가요?","acceptedAnswer":{"@type":"Answer","text":"에이전트 1회 실행이 trace 1 + observation 5 = 6유닛이라면 약 8,300회 분량입니다. 여기에 평가 score까지 붙으면 더 줄어듭니다. 유닛 정의를 기준으로 우리 에이전트의 실제 단계 수를 넣어 계산해야 합니다."}},{"@type":"Question","name":"Helicone Pro가 기사마다 가격이 다른데요?","acceptedAnswer":{"@type":"Answer","text":"공식 요금 페이지(2026-12-18 확인) 기준 Pro는 월 $79, Team은 월 $799입니다. 예전 2차 글에 남아 있는 $20 같은 가격은 과거 정보이므로 공식 페이지를 기준으로 판단하세요."}},{"@type":"Question","name":"Braintrust 무료 플랜에서 과금은 언제 시작되나요?","acceptedAnswer":{"@type":"Answer","text":"처리 데이터 1GB/월, 점수 10,000개/월, 크레딧 10개/월을 넘으면 초과 단가가 적용됩니다(데이터 $4/GB, 점수 $2.50/1,000, 크레딧 $1/개). 사용자가 많아도 좌석 요금은 없습니다."}},{"@type":"Question","name":"LLM 관측 도구와 일반 APM(Sentry 등)은 무엇이 다른가요?","acceptedAnswer":{"@type":"Answer","text":"일반 APM은 HTTP 요청의 오류·지연·서버 자원을 봅니다. LLM 관측은 그 안의 프롬프트·응답 내용, 토큰 사용량·비용, 도구 호출, 평가 점수까지 추적합니다. 함께 쓰는 경우가 많고, 이 사이트의 에러 추적·로그·모니터링 무료 티어 비교에서 일반 APM은 따로 정리했습니다."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>AI·개발</span></nav>
+<header class="post">
+<p class="kicker">LLM OBSERVABILITY &amp; TRACING · 2026</p>
+<h1>LLM 관측·트레이싱 도구 비교 — LangSmith·Langfuse·Helicone·Braintrust·LangWatch (2026년 12월)</h1>
+<p class="postmeta"><b>2026-12-18 확인</b> · 읽는 시간 약 12분 · 공식 출처 9곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">일반 APM(Sentry·Grafana·Axiom)이 오류와 지연을 본다면, <b>LLM 관측(Observability)</b>은 프롬프트·응답·도구 호출·토큰 비용·평가 점수까지 한 줄기로 추적합니다. 문제는 서비스마다 청구 단위가 <b>trace</b>, <b>observation</b>, <b>score</b>, <b>event</b>, <b>request</b>, <b>처리 데이터(GB)</b>로 제각각이라는 점입니다. 2026년 12월 공식 요금표 기준으로 LangSmith·Langfuse·Helicone·Braintrust·LangWatch의 무료 한도와 과금 구조를 비교했습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>LangSmith</dt><dd>Developer <b>$0</b> · 1좌석 · 월 <b>5,000 base traces</b>(보관 14일) · Plus $39/좌석/월(10,000 base traces)</dd></div>
+  <div><dt>Langfuse</dt><dd>Hobby 무료 · 월 <b>50,000 유닛</b> · 30일 보관 · 2명 · Core $29/월(100,000 유닛·90일) · 오픈소스 자체 호스팅 무료</dd></div>
+  <div><dt>Helicone</dt><dd>Hobby 무료 · 월 <b>10,000 요청</b> · 저장 1GB · 7일 보관 · Pro $79/월(좌석 무제한)</dd></div>
+  <div><dt>Braintrust</dt><dd>Starter $0 · <b>1GB 처리 데이터</b> · <b>10,000 점수</b> · 14일 보관 · Pro $249/월(5GB·50,000점수·30일)</dd></div>
+  <div><dt>LangWatch</dt><dd>Developer 무료 · 월 <b>50,000 이벤트</b> · 2명 · Growth €29/코어좌석/월(200,000 이벤트·90일)</dd></div>
+  <div><dt>확인일</dt><dd>2026년 12월 18일 (각 사 공식 요금·문서 페이지)</dd></div>
+</dl></div>
+
+<nav class="toc"><p>이 글의 목차</p><ol>
+<li><a href="#compare">한 표 비교 — 무료 범위·유료 시작가·과금 단위</a></li>
+<li><a href="#units">청구 단위가 다릅니다 — trace·observation·score·event·request</a></li>
+<li><a href="#langsmith">LangSmith — 5,000 base trace, 14일 보관</a></li>
+<li><a href="#langfuse">Langfuse — Hobby 50,000 유닛, 오픈소스 자체 호스팅</a></li>
+<li><a href="#helicone">Helicone — 프록시 방식, Hobby 10,000 요청</a></li>
+<li><a href="#braintrust">Braintrust — Starter 1GB 처리 데이터·10,000 점수</a></li>
+<li><a href="#langwatch">LangWatch — Developer 50,000 이벤트</a></li>
+<li><a href="#build">도입 전 체크리스트</a></li>
+<li><a href="#faq">자주 묻는 질문</a></li>
+<li><a href="#src">확인한 공식 출처</a></li>
+</ol></nav>
+
+<h2 id="compare">한 표 비교 — 무료 범위·유료 시작가·과금 단위</h2>
+<div class="tbl"><table>
+<thead><tr><th>도구</th><th>무료 플랜</th><th>유료 시작가</th><th>과금 단위·특징</th></tr></thead>
+<tbody>
+<tr><td class="n"><b>LangSmith</b></td><td>월 5,000 base trace · 1좌석 · 14일 보관</td><td>Plus <b>$39/좌석/월</b>(10,000 base trace)</td><td>trace 1건 = 앱·에이전트·평가 실행 1회. extended trace는 180일 보관·추가 요금. LSU $1</td></tr>
+<tr><td class="n"><b>Langfuse</b></td><td>월 50,000 유닛 · 30일 · 2명</td><td>Core <b>$29/월</b>(100,000 유닛, 초과 $8/100,000) · Pro $199</td><td>trace·observation·score·facet 결과 각각 1유닛. 오픈소스(MIT 등) 자체 호스팅 무료</td></tr>
+<tr><td class="n"><b>Helicone</b></td><td>월 10,000 요청 · 1GB · 7일 · 1좌석</td><td>Pro <b>$79/월</b>(좌석 무제한) · Team $799</td><td>프록시 게이트웨이 방식. 요청 수 기준, 10K 무료 후 사용량 과금, 수집 10로그/분(무료)</td></tr>
+<tr><td class="n"><b>Braintrust</b></td><td>1GB 처리 데이터 · 10,000 점수 · 14일 · 무제한 사용자</td><td>Pro <b>$249/월</b>(5GB·50,000점수·30일)</td><td>처리 데이터(GB)·평가 점수·Braintrust 크레딧(월 10개) </td></tr>
+<tr><td class="n"><b>LangWatch</b></td><td>월 50,000 이벤트 · 2명 · 시나리오 3개</td><td>Growth <b>€29/코어좌석/월</b>(200,000 이벤트, 초과 €5/100,000)</td><td>span·log·metric·평가 결과·실험 단계·시뮬레이션 단계가 각 1이벤트</td></tr>
+</tbody></table></div>
+
+<h2 id="units">청구 단위가 다릅니다 — trace·observation·score·event·request</h2>
+<div class="tbl"><table>
+<thead><tr><th>도구</th><th>1단위가 세는 것</th><th>에이전트 1회 실행이 몇 단위?</th></tr></thead>
+<tbody>
+<tr><td class="n">LangSmith</td><td>trace = 애플리케이션·에이전트·평가·플레이그라운드 실행 1회</td><td>실행 1회 = <b>1 base trace</b>. 안의 LLM 호출·도구 호출은 trace 안의 단계(events)로 포함</td></tr>
+<tr><td class="n">Langfuse</td><td>trace, observation(span·event·generation), score, facet 결과 각각 1유닛</td><td>LLM 호출 3번 + 도구 2번이면 trace 1 + observation 5 = <b>6유닛 이상</b></td></tr>
+<tr><td class="n">Helicone</td><td>프록시를 통과한 LLM API 요청 1회</td><td>LLM 호출 3번이면 <b>3요청</b>. 에이전트 내부 단계는 HTTP 계층에서 보이지 않음</td></tr>
+<tr><td class="n">Braintrust</td><td>처리 데이터(GB), 평가 점수(score), 크레딧</td><td>로그 데이터 용량 + 실행한 평가 점수 + 내장 모델 사용 크레딧을 따로 셈</td></tr>
+<tr><td class="n">LangWatch</td><td>span·log·metric·평가 결과·실험 단계·시뮬레이션 단계</td><td>LLM 호출 3번 + 도구 2번이면 <b>5이벤트</b>. 실험 100행 × 평가자 2명 ≈ 300이벤트</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>"무료 50,000"이 같은 50,000이 아닙니다.</b> Langfuse와 LangWatch는 내부 단계마다 유닛/이벤트가 늘고, LangSmith는 실행 1회를 1 trace로 셉니다. 같은 에이전트 1회 실행이 LangSmith에서는 1, Langfuse에서는 6~10유닛으로 잡힐 수 있습니다. 도입 전에 <b>"우리 에이전트 1회 실행이 각 도구에서 몇 단위인지"</b>를 먼저 계산하세요.</div>
+
+<h2 id="langsmith">LangSmith — 5,000 base trace, 14일 보관</h2>
+<ul>
+  <li><b>Developer 플랜</b>은 $0, 좌석 1개, 월 <b>5,000 base trace</b>가 포함되고 초과분은 종량제입니다. 결제 수단을 등록하지 않은 개인 조직은 월 5,000 trace에서 429로 제한됩니다.</li>
+  <li><b>Plus 플랜</b>은 좌석당 월 $39, base trace 10,000개 포함, 좌석 무제한 추가, Agent Server·Engine 등 배포 기능이 붙습니다.</li>
+  <li><b>base trace vs extended trace</b>: base trace는 보관 기간이 <b>14일</b>로 짧고 디버깅·임시 분석용입니다. extended trace는 <b>180일</b> 보관이고 추가 요금이 붙습니다.</li>
+  <li><b>LSU</b>: LangChain Standard Unit은 LangSmith 제품 전반의 사용량 단위로 1 LSU = $1입니다. 평가·플레이그라운드 등 기능 사용량을 이 단위로 환산합니다.</li>
+  <li><b>한도 관리</b>: 워크스페이스에 trace 사용 한도를 걸 수 있고, 한도에 도달하면 새 trace 수집이 거부됩니다.</li>
+</ul>
+
+<h2 id="langfuse">Langfuse — Hobby 50,000 유닛, 오픈소스 자체 호스팅</h2>
+<ul>
+  <li><b>Hobby(무료)</b>: 월 <b>50,000 유닛</b>, 데이터 접근 30일, 사용자 2명, 커뮤니티 지원. 신용카드가 필요 없습니다.</li>
+  <li><b>Core $29/월</b>: 월 100,000 유닛 포함, 초과분은 100,000유닛당 $8(1M~10M 구간 $7, 10M~50M $6.5, 50M+ $6), 데이터 접근 90일, 사용자 무제한. <b>Pro $199/월</b>은 3년 보관·고속 한도·SOC2/ISO 보고서입니다.</li>
+  <li><b>유닛 정의</b>: trace, observation(span·event·generation), score, facet 결과 각각이 1유닛입니다. 에이전트가 여러 단계를 거칠수록 유닛이 금방 늘어납니다.</li>
+  <li><b>자체 호스팅 무료</b>: Langfuse는 오픈소스이고 무료로 직접 호스팅할 수 있습니다. 데이터가 외부로 나가지 않아야 하는 팀에 적합하지만, 운영·업그레이드·백업은 직접 해야 합니다.</li>
+  <li><b>다양한 연동</b>: OpenAI·LangChain·LlamaIndex 등 주요 프레임워크와 OpenTelemetry 연동을 지원합니다.</li>
+</ul>
+
+<h2 id="helicone">Helicone — 프록시 방식, Hobby 10,000 요청</h2>
+<ul>
+  <li><b>프록시 게이트웨이</b>로 LLM 요청을 한 번 거쳐 가게 해서 비용·지연·에러를 기록하는 방식입니다. SDK를 깊게 넣지 않고 API 주소만 바꿔 붙일 수 있는 것이 장점이고, 그만큼 에이전트 내부의 도구 호출·추론 단계까지는 잘 보이지 않습니다(2차 비교 기준).</li>
+  <li><b>Hobby(무료)</b>: 월 <b>10,000 요청</b>, 저장 1GB, 좌석 1명, 보관 7일, 수집 10로그/분, API 10회/분입니다.</li>
+  <li><b>Pro $79/월</b>: 좌석 무제한, 보관 1개월, 10K 무료 + 사용량 과금, 알림·리포트·HQL(쿼리 언어)·캐싱·프롬프트·데이터셋·평가 등. <b>Team $799/월</b>은 조직 5개·SOC2/HIPAA·전용 Slack.</li>
+  <li><b>비용 추적·캐싱</b>: 요청별 비용·세션·사용자별 지출을 보고, 시맨틱 캐싱·레이트리밋·폴백 같은 게이트웨이 기능을 붙일 수 있습니다.</li>
+</ul>
+
+<h2 id="braintrust">Braintrust — Starter 1GB 처리 데이터·10,000 점수</h2>
+<ul>
+  <li><b>Starter(무료)</b>: 매달 <b>Braintrust 크레딧 10개</b>, 처리 데이터 <b>1GB</b>(초과 $4/GB), 점수 <b>10,000개</b>(초과 $2.50/1,000), 보관 14일. 사용자·프로젝트·데이터셋·플레이그라운드·실험은 무제한입니다.</li>
+  <li><b>Pro $249/월</b>: 크레딧 100개, 처리 데이터 5GB(초과 $3/GB), 점수 50,000개(초과 $1.50/1,000), 보관 30일(초과 보관 $0.50/GB/월, 최대 180일), 고급 차트·RBAC·우선 지원.</li>
+  <li><b>Braintrust 크레딧</b>: 1크레딧 = $1 상당이며 Loop·Patterns·Topics·플레이그라운드 등 내장 모델을 쓰는 기능에서 차감됩니다. 직접 제공자 키를 쓰는 기능도 Loop·Patterns는 크레딧을 씁니다.</li>
+  <li><b>평가 중심</b>: LLM-as-a-judge·자동 평가(scores)와 실험 비교가 핵심이며, 점수 1개가 과금 단위가 됩니다. 평가를 많이 돌리는 팀은 점수 한도를 먼저 봐야 합니다.</li>
+  <li><b>스타트업 프로그램</b>: Series A 이전·투자 $100K 이상 초기 스타트업은 최대 6~12개월 무료 Pro를 신청할 수 있습니다.</li>
+</ul>
+
+<h2 id="langwatch">LangWatch — Developer 50,000 이벤트</h2>
+<ul>
+  <li><b>Developer(무료)</b>: 월 <b>50,000 이벤트</b>, 사용자 2명, 시나리오·시뮬레이션·커스텀 평가 각 3개, 데이터 접근 14일(가격 페이지 기준)입니다. 카드가 필요 없습니다.</li>
+  <li><b>Growth €29/코어좌석/월</b>: 월 200,000 이벤트 포함, 초과 시 €5/100,000 이벤트, 90일 보관(초과 보관 €3/GB), 라이트 사용자 무제한.</li>
+  <li><b>이벤트 정의</b>: span·log·metric, 평가 결과, 실험 단계(시작·행·점수), 시나리오 시뮬레이션 단계가 각각 이벤트입니다. 실험 100행에 평가자 2개면 약 300이벤트가 됩니다.</li>
+  <li><b>별도 과금</b>: Instant Evals는 심사 모델 입력 토큰 100만 개당 $0.0546(무료 조직은 총 $1 예산), PII 삭제 모델은 100만 자당 $0.50입니다.</li>
+  <li><b>에이전트 시뮬레이션·평가</b>가 강점이며, 셀프 호스팅도 지원합니다.</li>
+</ul>
+
+<h2 id="build">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>추적할 단위 정하기</b>에이전트 1회 실행당 LLM 호출·도구 호출이 몇 개인지 세고, 각 도구의 단위로 환산해 무료 한도에서 며칠 쓸 수 있는지 계산합니다.</li>
+  <li><b>개인정보 마스킹</b>프롬프트·응답에 이름·전화번호·주민번호가 들어가면 수집 전에 마스킹하거나, LangWatch PII 삭제·Langfuse 마스킹 같은 기능을 켭니다. 보관 기간(14/30/90일)과 데이터 처리 계약도 확인합니다.</li>
+  <li><b>샘플링</b>모든 요청을 추적하면 비용이 금방 오릅니다. 운영 트래픽은 5~20%만 샘플링하고, 오류·고비용 요청은 100% 보관하는 규칙이 일반적입니다.</li>
+  <li><b>오류·비용 알림</b>토큰 사용량 급증, 특정 모델 지연, 평가 점수 하락에 알림을 붙입니다. 관측 도구의 목적은 대시보드가 아니라 문제를 빨리 찾는 것입니다.</li>
+  <li><b>표준 계측</b>OpenTelemetry(OTel) GenAI 규약이나 LangSmith·Langfuse·Helicone SDK를 쓰고, 공급자 잠금을 줄이려면 OTLP 내보내기를 지원하는지 확인합니다.</li>
+  <li><b>자체 호스팅 검토</b>데이터가 외부로 나가면 안 되는 서비스는 Langfuse·LangWatch 셀프 호스팅을 검토합니다. 서버 비용과 운영 인력이 들지만 데이터 통제가 확실합니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>무료로 가장 오래 쓸 수 있는 도구는 무엇인가요?</summary><p>단순 LLM 호출 로깅이라면 Helicone(월 10,000 요청)이 계산하기 쉽고, 에이전트 단계별 추적이라면 LangSmith(월 5,000 trace)가 실행 1회를 1 trace로 세서 유리할 수 있습니다. Langfuse·LangWatch는 내부 단계마다 유닛/이벤트가 늘어나는 점을 감안해 계산하세요.</p></details>
+  <details><summary>Langfuse Hobby 50,000 유닛은 에이전트 몇 번 분량인가요?</summary><p>에이전트 1회 실행이 trace 1 + observation 5 = 6유닛이라면 약 8,300회 분량입니다. 여기에 평가 score까지 붙으면 더 줄어듭니다. 유닛 정의를 기준으로 우리 에이전트의 실제 단계 수를 넣어 계산해야 합니다.</p></details>
+  <details><summary>Helicone Pro가 기사마다 가격이 다른데요?</summary><p>공식 요금 페이지(2026-12-18 확인) 기준 Pro는 월 $79, Team은 월 $799입니다. 예전 2차 글에 남아 있는 $20 같은 가격은 과거 정보이므로 공식 페이지를 기준으로 판단하세요.</p></details>
+  <details><summary>Braintrust 무료 플랜에서 과금은 언제 시작되나요?</summary><p>처리 데이터 1GB/월, 점수 10,000개/월, 크레딧 10개/월을 넘으면 초과 단가가 적용됩니다(데이터 $4/GB, 점수 $2.50/1,000, 크레딧 $1/개). 사용자가 많아도 좌석 요금은 없습니다.</p></details>
+  <details><summary>LLM 관측 도구와 일반 APM(Sentry 등)은 무엇이 다른가요?</summary><p>일반 APM은 HTTP 요청의 오류·지연·서버 자원을 봅니다. LLM 관측은 그 안의 프롬프트·응답 내용, 토큰 사용량·비용, 도구 호출, 평가 점수까지 추적합니다. 함께 쓰는 경우가 많고, 이 사이트의 <a href="observability-free-tier-2026.html">에러 추적·로그·모니터링 무료 티어 비교</a>에서 일반 APM은 따로 정리했습니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.langchain.com/pricing" target="_blank" rel="noopener nofollow">LangChain — LangSmith Plans and Pricing</a><span class="d">Developer $0·1좌석·5k base traces/월, Plus $39/좌석·10k base traces, base 14일·extended 180일, LSU $1 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.langchain.com/langsmith/billing" target="_blank" rel="noopener nofollow">LangSmith Docs — Manage billing</a><span class="d">개인 조직 5,000 무료 trace/월(카드 등록 전), 팀 조직 초기 10,000 무료 trace (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.langchain.com/langsmith/usage-and-billing" target="_blank" rel="noopener nofollow">LangSmith Docs — Usage and billing</a><span class="d">결제 수단 없는 Developer 월 5,000 trace 한도 시 429 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://langfuse.com/pricing" target="_blank" rel="noopener nofollow">Langfuse — Pricing</a><span class="d">Hobby 무료 50k 유닛·30일·2명, Core $29·100k 유닛·초과 $8/100k·90일, Pro $199·3년, 오픈소스 자체 호스팅 무료 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://www.helicone.ai/pricing" target="_blank" rel="noopener nofollow">Helicone — Pricing</a><span class="d">Hobby 무료 10,000 요청·1GB·7일·10로그/분, Pro $79/월, Team $799/월 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://www.braintrust.dev/pricing" target="_blank" rel="noopener nofollow">Braintrust — Pricing</a><span class="d">Starter $0·크레딧 10·1GB 처리 데이터·10k 점수·14일, Pro $249·100크레딧·5GB·50k 점수·30일 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.braintrust.dev/plans-and-limits" target="_blank" rel="noopener nofollow">Braintrust Docs — Plans and limits</a><span class="d">과금 한도·초과 단가·초기 스타트업 무료 Pro 프로그램·span당 20MB (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://langwatch.ai/pricing" target="_blank" rel="noopener nofollow">LangWatch — Pricing</a><span class="d">Developer 무료 50k 이벤트·2명·14일, Growth €29/코어좌석·200k 이벤트·초과 €5/100k·90일 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://langwatch.ai/docs/pricing" target="_blank" rel="noopener nofollow">LangWatch Docs — Pricing</a><span class="d">이벤트 정의(span·log·metric·평가·실험·시뮬레이션), Instant Evals $0.0546/100만 입력 토큰, PII 삭제 $0.50/100만 자 (2026-12-16 갱신)</span></li>
+  <li><a class="t" href="https://baeseokjae.github.io/posts/llm-observability-tools-comparison-2026/" target="_blank" rel="noopener nofollow">LLM 관측 도구 비교(2차 자료)</a><span class="d">Helicone 프록시 방식의 장단점·에이전트 내부 단계 가시성 한계 (2026-05-08)</span></li>
+</ul>
+
+<h2 id="related">함께 보면 좋은 가이드</h2><div class="gcards">
+<a class="gcard" href="ai-agent-framework-comparison-2026.html"><span class="gcat">AI·개발</span><span class="gt">AI 에이전트 프레임워크 비교 (2026년 12월) — OpenAI Agents SDK·Claude Agent SDK·LangGraph·CrewAI·Google ADK·Pydantic AI</span><span class="gd">OpenAI Agents SDK는 handoff와 기본 tracing, Claude Agent SDK는 파일·셸·웹 도구가 내장된 Clau…</span></a>
+<a class="gcard" href="llm-caching-batch-cost-guide-2026.html"><span class="gcat">AI·개발</span><span class="gt">LLM 비용 절감 실전 — 프롬프트 캐시·배치 API (2026년 12월) — 쓰기 1.25배, 읽기 0.1배, 배치 50%</span><span class="gd">캐시 쓰기는 5분 TTL 1.25배·1시간 2배, 읽기는 모델에 따라 0.1·0.05·0.025배입니다. 프롬프트 접두사가 한 토큰만 달라…</span></a>
+<a class="gcard" href="observability-free-tier-2026.html"><span class="gcat">웹 개발</span><span class="gt">에러 추적·로그·모니터링 무료 티어 비교 (2026년 12월) — Sentry·Grafana·Axiom·Cloudflare</span><span class="gd">Sentry 무료는 오류 5,000건·사용자 1명·업타임 모니터 1개, Grafana Cloud는 메트릭 1만 시리즈에 로그·트레이스 각 …</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 35편(AI API 요금·GPU·RAG·결제·인증·이메일·무료 클라우드 한도·검색·음성 API)과 생활 14편</span></li></ul>
+
+<div class="disclaimer">요금·무료 한도·과금 단위는 서비스 정책에 따라 자주 바뀝니다. 이 글은 2026년 12월 18일 각 사 공식 요금·문서 페이지를 기준으로 정리했으며, 실제 청구는 각 서비스 대시보드에서 확인하세요. 프롬프트·응답에는 개인정보가 섞일 수 있으므로 수집 전 마스킹·보관 기간·처리 계약을 반드시 검토해야 합니다.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-18 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

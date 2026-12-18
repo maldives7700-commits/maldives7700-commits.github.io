@@ -1,0 +1,118 @@
+<p class="lead">실시간 기능을 붙일 때 비용을 가르는 것은 <b>연결 수</b>와 <b>메시지 수</b>입니다. 그런데 메시지는 생각보다 빨리 불어납니다. Pusher 문서의 예처럼 <b>1개 메시지를 50명에게 보내면 51개</b>로 계산되고, Supabase Realtime의 Broadcast도 보낸 1개 + 구독자 1명당 1개로 셉니다. 2026년 12월 공식 요금표 기준으로 FCM·Ably·Pusher·Supabase Realtime·Cloudflare Durable Objects의 무료 한도와 과금 구조를 비교했습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>Firebase FCM(푸시)</dt><dd><b>무료 제품</b> · 메시지 요금 없음 · Spark 플랜(카드 불필요)에서도 사용 가능</dd></div>
+  <div><dt>Ably Free</dt><dd><b>500 MAU</b> · 월 <b>600만 메시지</b> · 동시 연결 <b>500</b> · 동시 채널 500 · 초당 500메시지(2026-11-05 MAU 과금 전환)</dd></div>
+  <div><dt>Pusher Channels</dt><dd>Sandbox 무료 <b>하루 20만 메시지</b> · 동시 연결 <b>100</b> · Startup $49/월(하루 100만·연결 500)</dd></div>
+  <div><dt>Supabase Realtime Free</dt><dd>동시 피크 연결 <b>200</b> · 월 <b>200만 메시지</b> · 메시지 최대 256KB · Pro $25/월(500연결·500만 메시지)</dd></div>
+  <div><dt>Cloudflare Durable Objects</dt><dd>Workers 무료 플랜에서도 <b>하루 10만 요청</b> · <b>13,000 GB-초</b> · SQLite 저장 5GB · 20:1 웹소켓 비율</dd></div>
+  <div><dt>확인일</dt><dd>2026년 12월 18일 (각 사 공식 요금·문서 페이지)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="compare">한 표 비교 — 무료 한도와 과금 방식</h2>
+<div class="tbl"><table>
+<thead><tr><th>서비스</th><th>무료 한도</th><th>유료 시작가</th><th>과금 단위·특징</th></tr></thead>
+<tbody>
+<tr><td class="n"><b>Firebase FCM</b></td><td>메시지 요금 없음(무료)</td><td>—</td><td>모바일·웹 푸시 전용. 비용은 Firestore·Functions 등 다른 Firebase 제품에서 발생</td></tr>
+<tr><td class="n"><b>Ably</b></td><td>500 MAU · 월 600만 메시지 · 동시 연결 500 · 채널 500</td><td>Pro <b>$29/월</b>(1,000 MAU) · Business $349</td><td>MAU 과금. 초과 MAU $0.05/명. 메시지 초과 시 월말까지 시간당 1,600개로 제한</td></tr>
+<tr><td class="n"><b>Pusher Channels</b></td><td>하루 200,000 메시지 · 동시 연결 100</td><td>Startup <b>$49/월</b>(하루 100만·연결 500) · Pro $99</td><td>일일 메시지 한도. 보낸 메시지 + 구독자별 전달 메시지 모두 계산</td></tr>
+<tr><td class="n"><b>Supabase Realtime</b></td><td>동시 피크 연결 200 · 월 200만 메시지 · 256KB</td><td>Pro <b>$25/월</b>(동시 500·월 500만)</td><td>초과 $2.50/100만 메시지, $10/1,000 동시 연결. 무료 프로젝트는 1주 비활성 시 일시정지</td></tr>
+<tr><td class="n"><b>Cloudflare Durable Objects</b></td><td>하루 100,000 요청 · 13,000 GB-초 · SQLite 저장 5GB</td><td>Workers Paid $5/월부터(유료 한도 별도)</td><td>요청·지속시간·저장. 무료는 SQLite 백엔드만. 유휴 하이버네이션은 지속시간 미과금</td></tr>
+</tbody></table></div>
+
+<h2 id="fcm">Firebase Cloud Messaging — 푸시는 무료, 비용은 다른 곳에서</h2>
+<ul>
+  <li><b>FCM은 Firebase의 "비용 없는(no-cost) 제품"</b>입니다. 공식 제품 페이지는 "Cloud Messaging 사용에는 비용이 없다"고 적고, 요금 페이지도 Spark(무료) 플랜과 Blaze(종량제) 플랜 모두에서 FCM을 무료로 표시합니다.</li>
+  <li><b>Firebase 문서는</b> A/B Testing, App Check, Analytics, Cloud Messaging(FCM), Crashlytics, In-App Messaging, Performance Monitoring 등을 <b>비용 없는 제품</b>으로 분류하며 "프로덕션 앱에서 사용자가 수백만 명이어도 무료"라고 안내합니다.</li>
+  <li><b>비용은 다른 제품에서 생깁니다.</b> Firestore·Storage·Cloud Functions·Realtime Database·전화 인증 등은 무료 할당량이 있고, Blaze 플랜에서는 초과분이 과금됩니다. Spark 플랜은 유료 제품의 월 무료 할당량을 넘기면 그 제품이 <b>월말까지 꺼집니다</b>.</li>
+  <li><b>iOS 푸시</b>는 APNs 설정(인증 키·인증서)이 따로 필요하고, 웹 푸시는 서비스 워커·VAPID 키가 필요합니다. FCM 자체는 무료지만 대상 플랫폼 설정이 빠지면 메시지가 도착하지 않습니다.</li>
+</ul>
+<div class="notebox"><b>푸시와 실시간 통신은 다른 문제입니다.</b> FCM은 서버 → 기기 알림에 강하지만, 앱이 열려 있을 때의 실시간 채팅·협업 커서·게임 상태를 양방향으로 주고받는 용도로는 WebSocket 서비스나 Durable Objects가 필요합니다. "FCM으로 다 되겠지" 하고 설계하면 실시간 기능에서 막힙니다.</div>
+
+<h2 id="ably">Ably — 2026년 11월부터 MAU 과금으로 바뀜</h2>
+<ul>
+  <li><b>Free 패키지</b>: 월 <b>500 MAU</b>, 월 <b>600만 메시지</b>, 동시 연결 <b>500</b>, 동시 채널 500, 초당 500메시지, 시간당 250,000메시지, 초당 2,500KiB 대역폭입니다. 카드 없이 시간 제한 없이 쓸 수 있습니다.</li>
+  <li><b>2026년 11월 5일부터</b> 월간 활성 사용자(MAU) 기준 요금제로 바뀌었습니다. MAU는 <code>clientId</code>로 식별되는 사용자가 한 달에 한 번 세며, 서버·에이전트는 세지 않습니다. <code>clientId</code> 없이 연결하면 거부됩니다.</li>
+  <li><b>한도를 넘으면 잘라내지 않고 제한</b>합니다. 월 600만 메시지를 넘으면 다음 달까지 <b>시간당 1,600메시지</b>로 제한되고, 동시 연결·채널 500을 넘으면 새 연결이 거부됩니다. MAU 500을 크게 넘으면 연결·채널·메시지 속도 한도가 함께 줄어듭니다.</li>
+  <li><b>유료</b>: Pro $29/월(1,000 MAU, 연간 결제 기준), Business $349/월(1,000 MAU). MAU 초과분은 명당 $0.05입니다.</li>
+  <li><b>세부 한도</b>: <code>clientId</code>당 동시 연결 10개, 연결당 채널 200개, 새 연결 초당 50개, 인바운드·아웃바운드 메시지 초당 50개입니다.</li>
+</ul>
+
+<h2 id="pusher">Pusher Channels — 하루 20만 메시지·동시 100</h2>
+<ul>
+  <li><b>Sandbox(무료)</b>: 하루 <b>200,000메시지</b>, 동시 연결 <b>100</b>, 표준 지원입니다. 카드가 필요 없습니다.</li>
+  <li><b>메시지 계산</b>: Pusher는 API로 받은 메시지와 연결된 사용자에게 전달한 메시지를 모두 셉니다. "1개 메시지를 50명에게 보내면 51개"로 계산됩니다. 그래서 구독자가 많으면 하루 20만 메시지는 금방 찹니다.</li>
+  <li><b>유료</b>: Startup $49/월(하루 100만 메시지·동시 500), Pro $99/월(하루 400만·동시 2,000), Business $299/월(하루 1,000만·동시 5,000).</li>
+  <li><b>연결 정의</b>: 동시 연결은 Channels 애플리케이션 전체에서 열려 있는 동시 연결 수이고, 한 연결이 여러 채널을 구독해도 연결 수는 1로 셉니다.</li>
+  <li><b>한도 초과</b>: 미리 이메일로 알려 주고 약간의 여유를 두지만, 지속적으로 넘기면 상위 플랜으로 옮겨야 합니다.</li>
+</ul>
+
+<h2 id="supabase">Supabase Realtime — 200 동시 연결·월 200만 메시지</h2>
+<ul>
+  <li><b>Free</b>: 동시 피크 연결 <b>200</b>, 월 <b>200만 메시지</b>, 메시지 최대 256KB, Postgres Changes 포함입니다. 무료 프로젝트는 1주 비활성 시 일시정지됩니다.</li>
+  <li><b>Pro $25/월</b>: 동시 연결 500, 월 500만 메시지, 메시지 최대 3MB. 초과 시 <b>$2.50/100만 메시지</b>, <b>$10/1,000 동시 피크 연결</b>입니다.</li>
+  <li><b>메시지 계산이 까다롭습니다</b>. 데이터베이스 변경은 그 이벤트를 구독하는 클라이언트 수만큼 메시지로 셉니다(클라이언트 5명이면 5개). Broadcast는 <b>보낸 1개 + 구독 클라이언트 수</b>입니다(4명이 받으면 총 5개).</li>
+  <li><b>서버 사이드 구독도 과금</b>: Edge Function 등 서버리스 런타임이 채널을 구독하면 워커마다 연결을 열어 피크 연결 수가 사용자 수보다 훨씬 커질 수 있습니다. 서버에서 보내기만 할 때는 <b>Broadcast REST API</b>를 쓰라고 문서가 권합니다.</li>
+  <li><b>무료 한도 초과</b>: Spend Cap이 켜져 있거나 무료 플랜이면 한도를 넘을 때 청구 이메일 알림과 유예기간이 주어집니다.</li>
+</ul>
+
+<h2 id="do">Cloudflare Durable Objects — Workers 무료 플랜에서도 하루 10만 요청</h2>
+<ul>
+  <li><b>무료 플랜 한도</b>: 하루 <b>100,000 요청</b>, <b>13,000 GB-초</b> 지속시간. 저장은 <b>SQLite 백엔드만</b> 가능하고 계정 전체 5GB, 객체당 1GB입니다. 한도는 매일 00:00 UTC에 리셋됩니다.</li>
+  <li><b>요청에 포함되는 것</b>: HTTP 요청, RPC 세션, WebSocket 메시지, 알람 호출입니다. 다만 <b>나가는 WebSocket 메시지</b>와 들어오는 프로토콜 핑은 요청으로 청구되지 않고, 들어오는 WebSocket 메시지는 <b>20:1 비율</b>로 요청 수에 환산됩니다(100개 수신 = 5요청).</li>
+  <li><b>지속시간</b>: 객체가 실행 중이거나 메모리에 있으면서 하이버네이션할 수 없을 때만 벽시계 시간으로 계산합니다. WebSocket Hibernation API를 쓰면 이벤트 처리가 끝난 뒤 연결이 유지돼도 지속시간이 과금되지 않습니다.</li>
+  <li><b>무료 한도를 넘기면</b> 추가 작업이 오류로 실패할 수 있습니다. 유료 Workers Paid 플랜은 월 100만 요청 포함, 초과 $0.15/100만 요청, 지속시간 40만 GB-초 포함·초과 $12.50/100만 GB-초입니다.</li>
+  <li><b>한도·제약</b>: 무료 플랜은 Durable Object 클래스 100개, WebSocket 메시지 최대 32MiB, 객체당 소프트 한도 초당 1,000요청입니다. 무료 플랜에서는 KV 백엔드 객체를 만들 수 없습니다.</li>
+</ul>
+
+<h2 id="calc">메시지 수 계산 — "브로드캐스트 1번이 51개 메시지"</h2>
+<p>사용자 500명이 하루에 20개씩 실시간 메시지를 받는다고 가정하면 하루 10,000개, 한 달(30일) <b>30만 메시지</b>입니다. 이 정도는 모든 무료 플랜 범위 안에 들어옵니다. 문제는 사용자가 늘거나 브로드캐스트가 잦아질 때입니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>시나리오</th><th>월 메시지 수</th><th>Ably Free(600만)</th><th>Pusher Free(하루 20만=월 600만)</th><th>Supabase Free(200만)</th></tr></thead>
+<tbody>
+<tr><td class="n">500명 × 하루 20개</td><td><b>30만</b></td><td>여유</td><td>여유</td><td>여유</td></tr>
+<tr><td class="n">2,000명 × 하루 50개</td><td><b>300만</b></td><td>여유(연결 500 초과 주의)</td><td>여유(하루 10만/20만)</td><td><b>초과</b>(월 200만)</td></tr>
+<tr><td class="n">5,000명 × 하루 100개</td><td><b>1,500만</b></td><td><b>초과</b>(월 600만)</td><td><b>초과</b>(하루 50만/20만)</td><td><b>초과</b></td></tr>
+<tr><td class="n">1,000명에게 하루 10번 브로드캐스트</td><td>1,000+1명 × 10 × 30 = <b>30만 300</b></td><td>여유</td><td>여유(동시 연결 100 초과 주의)</td><td>여유</td></tr>
+</tbody></table></div>
+<p>표에서 보듯 <b>메시지 수보다 먼저 걸리는 것은 동시 연결 수</b>인 경우가 많습니다. Pusher Sandbox는 동시 연결 100, Supabase Free는 200, Ably Free는 500이므로, 동시 접속자가 그보다 많으면 메시지가 적어도 무료 플랜으로는 부족합니다.</p>
+
+<h2 id="pick">상황별 선택</h2>
+<ul>
+  <li><b>모바일·웹 푸시 알림 — Firebase FCM</b>: 요금이 없고 Android·iOS·웹을 모두 지원합니다. 다만 실시간 양방향 통신은 별도 서비스가 필요합니다.</li>
+  <li><b>채팅·협업·프레즌스 — Ably 또는 Supabase Realtime</b>: Ably는 매니지드 Pub/Sub로 안정성·프로토콜이 다양하고, Supabase는 이미 Postgres를 쓰고 있으면 데이터 변경 구독과 함께 쓰기 편합니다.</li>
+  <li><b>작은 실시간 기능·프로토타입 — Pusher Sandbox</b>: 연동이 간단하지만 동시 연결 100이 금방 찹니다.</li>
+  <li><b>직접 WebSocket 서버 — Cloudflare Durable Objects</b>: Workers 무료 플랜에서 하루 10만 요청·13,000 GB-초를 주고, 하이버네이션 API로 유휴 비용을 줄일 수 있습니다. 다만 KV 백엔드·유료 기능은 막혀 있습니다.</li>
+  <li><b>완전 자체 호스팅</b>: WebSocket 서버 + Redis Pub/Sub를 직접 EC2·VPS에 올리면 서비스 요금은 없어지지만, 연결 관리·스케일아웃·장애 대응을 직접 해야 합니다.</li>
+</ul>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>FCM은 정말 무료인가요?</summary><p>네. Firebase 요금 페이지와 FCM 제품 페이지 모두 Cloud Messaging을 비용 없는 제품으로 분류합니다. Spark 플랜에서도 쓸 수 있고 메시지 수 요금이 없습니다. 다만 Firestore·Cloud Functions·전화 인증 등 다른 Firebase 제품은 무료 할당량을 넘으면 과금됩니다.</p></details>
+  <details><summary>Ably 무료 플랜의 500 MAU는 무슨 뜻인가요?</summary><p>한 달 동안 한 번이라도 앱에 접속한 서로 다른 사용자(<code>clientId</code> 기준) 수입니다. 같은 사용자가 여러 번 접속해도 한 명으로 셉니다. 서버·에이전트는 MAU에 포함되지 않습니다.</p></details>
+  <details><summary>Pusher 무료 플랜은 왜 메시지가 빨리 줄어드나요?</summary><p>Pusher는 API로 받은 메시지와 구독자에게 전달한 메시지를 모두 셉니다. 1개를 50명에게 보내면 51개가 됩니다. 구독자가 많은 방송 기능이 있다면 하루 20만 메시지는 금방 찹니다.</p></details>
+  <details><summary>Supabase Realtime 무료에서 무엇을 조심해야 하나요?</summary><p>동시 피크 연결 200, 월 메시지 200만, 메시지 최대 256KB입니다. Edge Function이 채널을 구독하면 워커마다 연결이 열려 피크 연결이 급증하므로, 서버에서 보낼 때는 Broadcast REST API를 쓰세요. 무료 프로젝트는 1주 비활성이면 일시정지됩니다.</p></details>
+  <details><summary>Cloudflare Durable Objects 무료 플랜으로 채팅방을 만들 수 있나요?</summary><p>작은 규모라면 가능합니다. 무료 플랜에서 하루 100,000 요청과 13,000 GB-초를 주고, 채팅방마다 Durable Object 하나를 두는 구조가 일반적입니다. 다만 무료 플랜은 SQLite 백엔드만 지원하고 한도를 넘으면 작업이 실패할 수 있으니, 트래픽이 늘면 유료 Workers 플랜($5/월부터)을 전제로 설계하세요.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://firebase.google.com/pricing" target="_blank" rel="noopener nofollow">Firebase — Pricing</a><span class="d">Cloud Messaging(FCM) 비용 없는 제품, Spark·Blaze 플랜 구성 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://firebase.google.com/docs/projects/billing/firebase-pricing-plans" target="_blank" rel="noopener nofollow">Firebase Docs — Firebase pricing plans</a><span class="d">비용 없는 제품(FCM 등)과 유료 제품 구분, Spark 한도 초과 시 월말까지 제품 중지 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://firebase.google.com/products/cloud-messaging" target="_blank" rel="noopener nofollow">Firebase Cloud Messaging</a><span class="d">"There's no cost to using Cloud Messaging", Android·iOS·웹 지원 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://ably.com/docs/platform/pricing/free" target="_blank" rel="noopener nofollow">Ably — Free package</a><span class="d">월 600만 메시지, 동시 연결 500, 동시 채널 500, MAU 500, 초과 시 시간당 1,600메시지·연결 거부 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://ably.com/docs/platform/pricing/limits" target="_blank" rel="noopener nofollow">Ably — Limits</a><span class="d">초당 500메시지, 시간당 250,000, 초당 2,500KiB, clientId당 연결 10, 연결당 채널 200, 새 연결 초당 50 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://ably.com/pricing" target="_blank" rel="noopener nofollow">Ably — Pricing</a><span class="d">Free 500 MAU, Pro $29/월·Business $349/월(1,000 MAU), 초과 MAU $0.05 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://pusher.com/channels/pricing/" target="_blank" rel="noopener nofollow">Pusher Channels — Pricing</a><span class="d">Sandbox 무료 하루 200k 메시지·동시 연결 100, Startup $49/월 100만·500, Pro $99/월 400만·2,000, 메시지 계산 예시 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://supabase.com/pricing" target="_blank" rel="noopener nofollow">Supabase — Pricing</a><span class="d">Realtime Free 동시 연결 200·월 200만·256KB, Pro $25/월 500연결·500만 메시지·초과 $2.50/100만·$10/1,000연결, 무료 1주 비활성 일시정지 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://supabase.com/docs/guides/realtime/pricing" target="_blank" rel="noopener nofollow">Supabase Docs — Realtime Pricing</a><span class="d">메시지·피크 연결 과금 기준, Broadcast 1+N 계산 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/durable-objects/platform/pricing/" target="_blank" rel="noopener nofollow">Cloudflare Durable Objects — Pricing</a><span class="d">Workers Free: 하루 100,000 요청·13,000 GB-초·SQLite만, WebSocket 20:1 비율, 유료 요청 $0.15/100만·지속시간 $12.50/100만 GB-초 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/durable-objects/platform/limits/" target="_blank" rel="noopener nofollow">Cloudflare Durable Objects — Limits</a><span class="d">무료 클래스 100개, 무료 저장 5GB·객체당 1GB, WebSocket 메시지 32MiB, 객체당 초당 1,000요청 소프트 한도 (2026-12-18 확인)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">무료 한도·요금·과금 규칙은 서비스 정책에 따라 바뀝니다. 이 글은 2026년 12월 18일 각 사 공식 요금·문서 페이지를 기준으로 정리했고, 메시지 수 계산은 이해를 돕기 위한 예시입니다. 실제 청구는 각 서비스 대시보드에서 확인하세요.</div>

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JWT·OAuth2·세션·패스키 인증 설계 체크리스트 (2026년 12월) — 토큰 수명·저장 위치·PKCE·WebAuthn</title>
+<meta name="description" content="2026년 12월 RFC·OWASP·W3C 기준. 세션 ID는 최소 64비트 엔트로피(권장 128비트)에 __Host-·Secure·HttpOnly·SameSite=Strict, OAuth2는 공개 클라이언트 PKCE(S256) 필수·암시적 그랜트 금지·리프레시 토큰 회전, JWT는 alg none·키 혼동 차단과 exp·iss·aud 검증, 패스키는 rpId·origin 일치와 challenge 1회 소비·signCount 확인. 쿠키/localStorage 선택과 폐기 전략까지 정리했습니다.">
+<meta name="keywords" content="JWT 보안, OAuth2 PKCE, RFC 9700, 세션 쿠키 HttpOnly SameSite, 패스키 WebAuthn, Passkey 보안, refresh token rotation, OWASP 인증 체크리스트, 인증 설계">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta property="og:type" content="article">
+<meta property="og:title" content="JWT·OAuth2·세션·패스키 인증 설계 체크리스트 (2026년 12월) — 토큰 수명·저장 위치·PKCE·WebAuthn">
+<meta property="og:description" content="2026년 12월 RFC·OWASP·W3C 기준. 세션 ID는 최소 64비트 엔트로피(권장 128비트)에 __Host-·Secure·HttpOnly·SameSite=Strict, OAuth2는 공개 클라이언트 PKCE(S256) 필수·암시적 그랜트 금지·리프레시 토큰 회전, JWT는 alg none·키 혼동 차단과 exp·iss·aud 검증, 패스키는 rpId·origin 일치와 challenge 1회 소비·signCount 확인. 쿠키/localStorage 선택과 폐기 전략까지 정리했습니다.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/auth-architecture-jwt-oauth2-passkey-2026.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/auth-architecture-jwt-oauth2-passkey-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"JWT·OAuth2·세션·패스키 인증 설계 체크리스트 (2026년 12월) — 토큰 수명·저장 위치·PKCE·WebAuthn","item":"https://maldives7700-commits.github.io/guides/auth-architecture-jwt-oauth2-passkey-2026.html"}]},{"@type":"Article","headline":"JWT·OAuth2·세션·패스키 인증 설계 체크리스트 (2026년 12월) — 토큰 수명·저장 위치·PKCE·WebAuthn","description":"2026년 12월 RFC·OWASP·W3C 기준. 세션 ID는 최소 64비트 엔트로피(권장 128비트)에 __Host-·Secure·HttpOnly·SameSite=Strict, OAuth2는 공개 클라이언트 PKCE(S256) 필수·암시적 그랜트 금지·리프레시 토큰 회전, JWT는 alg none·키 혼동 차단과 exp·iss·aud 검증, 패스키는 rpId·origin 일치와 challenge 1회 소비·signCount 확인. 쿠키/localStorage 선택과 폐기 전략까지 정리했습니다.","url":"https://maldives7700-commits.github.io/guides/auth-architecture-jwt-oauth2-passkey-2026.html","datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"ko","isAccessibleForFree":true,"articleSection":"웹 개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/auth-architecture-jwt-oauth2-passkey-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"JWT와 세션 쿠키 중 무엇을 써야 하나요?","acceptedAnswer":{"@type":"Answer","text":"브라우저 서비스라면 세션 쿠키가 기본값으로 안전합니다. 즉시 폐기·로그아웃 처리가 쉽고, HttpOnly로 XSS 탈취를 막을 수 있습니다. JWT는 API·마이크로서비스 사이의 짧은 액세스 토큰 용도로 쓰고, 리프레시 토큰은 HttpOnly 쿠키에 회전 정책과 함께 두는 조합이 일반적입니다."}},{"@type":"Question","name":"PKCE는 서버(기밀 클라이언트)에도 필요한가요?","acceptedAnswer":{"@type":"Answer","text":"RFC 9700은 공개 클라이언트에 PKCE를 필수(MUST)로, 기밀 클라이언트에는 권장(RECOMMENDED)으로 규정합니다. 서버 클라이언트도 PKCE를 쓰면 코드 주입 공격과 일부 CSRF를 막을 수 있어 기본으로 켜는 편이 좋습니다. 챌린지 방식은 S256만 쓰세요."}},{"@type":"Question","name":"리프레시 토큰 회전이 뭐고 왜 필요한가요?","acceptedAnswer":{"@type":"Answer","text":"리프레시 토큰을 쓸 때마다 새 토큰을 발급하고 이전 토큰을 무효화하는 방식입니다. 공격자가 토큰을 탈취해 써도 원래 사용자와 겹치면 이미 무효화된 토큰이 제출되어 서버가 침해를 감지하고 활성 토큰을 모두 폐기할 수 있습니다. RFC 9700은 공개 클라이언트에 발신자 제약(DPoP·mTLS) 또는 회전을 요구합니다."}},{"@type":"Question","name":"패스키만 있으면 비밀번호는 필요 없나요?","acceptedAnswer":{"@type":"Answer","text":"패스키만으로 로그인하는 설계가 가능하고 피싱에 강합니다. 다만 기기를 잃었을 때 복구 수단(다른 기기 패스키, 백업 코드, 이메일 재설정)과 계정 복구 흐름을 반드시 설계해야 합니다. 복구 경로가 약하면 공격자는 패스키 대신 복구를 노립니다."}},{"@type":"Question","name":"패스키 인증에서 가장 많이 빠뜨리는 검증은 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"challenge의 1회 소비와 origin 정확 일치, 그리고 RP ID 해시 확인입니다. challenge를 재사용하거나 origin을 요청 헤더에서 만들면 재전송·피싱에 뚫릴 수 있습니다. 서버 검증 라이브러리를 쓰더라도 origin 허용 목록과 RP ID를 직접 설정하고 테스트하세요."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>웹 개발</span></nav>
+<header class="post">
+<p class="kicker">AUTH ARCHITECTURE CHECKLIST · 2026</p>
+<h1>JWT·OAuth2·세션·패스키 인증 설계 체크리스트 (2026년 12월) — 토큰 수명·저장 위치·PKCE·WebAuthn</h1>
+<p class="postmeta"><b>2026-12-18 확인</b> · 읽는 시간 약 13분 · 공식 출처 8곳 대조</p>
+<p class="postmeta">웹 개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">인증은 "로그인 붙이기"가 아니라 <b>무엇을 자격 증명으로 삼고, 얼마나 오래 살리고, 어떻게 폐기할지</b>를 정하는 설계 문제입니다. 2026년 12월 기준으로 봐야 할 기준은 네 가지입니다. 세션 쿠키는 <b>엔트로피 64비트 이상 + <code>__Host-</code>·<code>Secure</code>·<code>HttpOnly</code>·<code>SameSite</code></b>, OAuth2는 <b>공개 클라이언트 PKCE(S256) 필수·암시적 그랜트 사용 금지·리프레시 토큰 회전</b>, JWT는 <b><code>alg</code> 고정·<code>none</code> 거부·<code>exp</code>·<code>iss</code>·<code>aud</code> 검증</b>, 패스키는 <b><code>rpId</code>·origin 일치·1회용 challenge·<code>signCount</code></b>입니다. RFC·OWASP·W3C 문서를 기준으로 체크리스트로 정리했습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>세션 ID</dt><dd>최소 <b>64비트 엔트로피</b>(자체 생성 시 128비트 권장) · 16진수 16자 이상 · 의미 없는 값</dd></div>
+  <div><dt>세션 쿠키</dt><dd><code>__Host-</code> 접두사 · <code>Secure</code> · <code>HttpOnly</code> · <code>SameSite=Strict</code>(선호) 또는 <code>Lax</code> · CSRF 토큰은 별도</dd></div>
+  <div><dt>OAuth2</dt><dd>공개 클라이언트 <b>PKCE 필수</b>·<code>S256</code>만 · 암시적 그랜트 사용 금지 · 공개 클라이언트 리프레시 토큰은 <b>회전 또는 발신자 제약</b></dd></div>
+  <div><dt>JWT</dt><dd>서명 검증(<code>verify</code>) · <code>alg:none</code> 거부 · 허용 알고리즘 고정 · <code>exp</code>·<code>nbf</code>·<code>iss</code>·<code>aud</code>·<code>sub</code> 확인 · 수명 짧게</dd></div>
+  <div><dt>패스키</dt><dd>WebAuthn · <code>rpId</code>와 origin 정확히 일치 · 매번 새 challenge 1회 소비 · <code>webauthn.get</code>·UP/UV 플래그·<code>signCount</code> 확인</dd></div>
+  <div><dt>확인일</dt><dd>2026년 12월 18일 (RFC 9700·OWASP·W3C WebAuthn 문서)</dd></div>
+</dl></div>
+
+<nav class="toc"><p>이 글의 목차</p><ol>
+<li><a href="#choose">먼저 고르기 — 세션 vs JWT vs 패스키</a></li>
+<li><a href="#session">세션 쿠키 — 엔트로피·속성·이름 접두사</a></li>
+<li><a href="#oauth">OAuth2·OIDC — PKCE S256, 그랜트 선택, 리프레시 토큰 회전</a></li>
+<li><a href="#jwt">JWT — 검증 체크리스트와 흔한 실수</a></li>
+<li><a href="#passkey">패스키(WebAuthn) — 등록·인증 검증 항목</a></li>
+<li><a href="#storage">토큰 저장 위치 — 쿠키 vs 메모리 vs localStorage</a></li>
+<li><a href="#lifecycle">수명·폐기·회전 설계 한 표</a></li>
+<li><a href="#checklist">출시 전 인증 체크리스트</a></li>
+<li><a href="#faq">자주 묻는 질문</a></li>
+<li><a href="#src">확인한 공식 출처</a></li>
+</ol></nav>
+
+<h2 id="choose">먼저 고르기 — 세션 vs JWT vs 패스키</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>서버 세션(쿠키)</th><th>JWT(자체 발급)</th><th>패스키(WebAuthn)</th></tr></thead>
+<tbody>
+<tr><td class="n">무엇을 증명하나</td><td>서버에 저장된 세션 ID</td><td>서명된 클레임 묶음</td><td>기기·플랫폼에 저장된 <b>공개키</b>로 서명한 인증</td></tr>
+<tr><td class="n">즉시 폐기</td><td>쉬움(세션 삭제)</td><td>어려움 — <code>jti</code> 차단목록 또는 짧은 <code>exp</code> 필요</td><td>자격 증명 삭제·세션 폐기로 처리</td></tr>
+<tr><td class="n">확장성</td><td>공유 세션 저장소 필요</td><td>서버 상태 없이 검증 가능</td><td>공개키 저장소만 있으면 됨</td></tr>
+<tr><td class="n">브라우저 보안</td><td><code>HttpOnly</code> 쿠키로 XSS 탈취 차단</td><td>저장 위치에 따라 XSS에 취약(<code>localStorage</code> 금지 권장)</td><td>비밀번호를 아예 보내지 않음</td></tr>
+<tr><td class="n">적합한 곳</td><td>일반 웹 서비스·관리자 페이지</td><td>API·마이크로서비스 간 인증, 짧은 수명 액세스 토큰</td><td>비밀번호 없는 로그인·2차 인증·고보안 계정</td></tr>
+</tbody></table></div>
+<p>실무에서 가장 안전한 기본값은 <b>브라우저 세션은 <code>HttpOnly</code> 쿠키</b>, API 호출은 <b>수명 5~15분의 액세스 토큰</b>, 재발급은 <b>회전하는 리프레시 토큰</b>, 로그인 수단으로 <b>패스키를 추가</b>하는 조합입니다. "모든 인증을 JWT 하나로" 하려는 설계는 폐기·재사용 문제가 금방 생깁니다.</p>
+
+<h2 id="session">세션 쿠키 — 엔트로피·속성·이름 접두사</h2>
+<ul>
+  <li><b>엔트로피</b>: OWASP Session Management Cheat Sheet는 세션 ID에 <b>최소 64비트 엔트로피</b>를 요구하고, 직접 만들 때는 CSPRNG로 <b>128비트 이상</b>을 권장합니다. 16진수로 64비트면 16자, 128비트면 32자입니다.</li>
+  <li><b>내용</b>: 세션 ID는 클라이언트에게는 <b>의미 없는 값</b>이어야 합니다. 사용자 ID·권한·이메일 같은 정보를 ID 안에 넣지 말고 서버 세션 저장소에 둡니다. 데이터베이스에 세션 정보를 저장하면 민감 정보는 암호화합니다.</li>
+  <li><b>전송</b>: <code>Secure</code> 속성은 HTTPS에서만 쿠키를 보내게 합니다. HSTS를 함께 켜고, 사이트 전체를 HTTPS로만 제공하세요.</li>
+  <li><b>스크립트 접근 차단</b>: <code>HttpOnly</code>는 JavaScript가 <code>document.cookie</code>로 세션 ID를 읽지 못하게 합니다. XSS가 나면 요청 자체는 보낼 수 있으므로 XSS 예방이 우선이고, HttpOnly는 피해 범위를 줄이는 장치입니다.</li>
+  <li><b>SameSite</b>: 세션 쿠키에는 <code>SameSite=Strict</code>(권장) 또는 <code>Lax</code>를 명시합니다. <code>SameSite=None</code>은 <code>Secure</code> 없이는 쓸 수 없고, 브라우저 기본값에 의존하지 않습니다. SameSite는 <b>방어 심층화</b>이지 CSRF 토큰의 대체가 아닙니다.</li>
+  <li><b>이름 접두사</b>: <code>__Host-</code>는 <code>Secure</code>·<code>Domain</code> 속성 없음·<code>Path=/</code>를 강제해 서브도메인에서의 쿠키 덮어쓰기와 HTTPS 다운그레이드를 막습니다. 서브도메인 공유가 꼭 필요할 때만 <code>__Secure-</code>를 씁니다.</li>
+  <li><b>회전</b>: 로그인·권한 상승·패스키 인증 직후에는 <b>세션 ID를 새로 발급(회전)</b>해 세션 고정(session fixation) 공격을 막습니다. 로그아웃 시 서버 저장소에서도 삭제합니다.</li>
+</ul>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code>Set-Cookie: __Host-SessionID=&lt;32바이트 CSPRNG의 16진수 64자&gt;;
+  Secure; HttpOnly; SameSite=Strict; Path=/</code></pre>
+
+<h2 id="oauth">OAuth2·OIDC — PKCE S256, 그랜트 선택, 리프레시 토큰 회전</h2>
+<p>2025년 1월 공개된 <b>RFC 9700(OAuth 2.0 Security Best Current Practice)</b>가 현재 기준입니다. 핵심은 "토큰을 URL에 노출하지 말고, 코드 가로채기를 PKCE로 막고, 리프레시 토큰은 회전하라"입니다.</p>
+<ul>
+  <li><b>PKCE는 공개 클라이언트에 필수</b>: 모바일·SPA처럼 클라이언트 시크릿을 지킬 수 없는 공개 클라이언트는 <b>MUST</b> PKCE를 씁니다. 기밀 클라이언트(서버)도 쓰기를 권장(RECOMMENDED)합니다.</li>
+  <li><b>코드 챌린지는 <code>S256</code>만</b>: RFC 9700은 verifier가 드러나지 않는 <code>S256</code>이 현재 유일한 안전한 방식이라고 적습니다. <code>plain</code>은 쓰지 않습니다.</li>
+  <li><b>암시적 그랜트(response_type=token) 사용 금지(SHOULD NOT)</b>: 액세스 토큰이 URL·프래그먼트에 노출됩니다. <b>권한 코드 그랜트</b>(또는 <code>code id_token</code>)로 코드만 받고 토큰은 토큰 엔드포인트에서 받습니다. 비밀번호 그랜트도 쓰지 않습니다.</li>
+  <li><b>리다이렉트 URI는 정확히 일치</b>: 와일드카드·열린 리다이렉트를 허용하지 않고 사전 등록한 URI와 완전히 일치할 때만 코드를 보냅니다. <code>state</code>는 트랜잭션별로 만들고 검증합니다(OpenID Connect는 <code>nonce</code>도).</li>
+  <li><b>리프레시 토큰 보호</b>: 공개 클라이언트의 리프레시 토큰은 <b>발신자 제약(mTLS·DPoP)</b> 또는 <b>리프레시 토큰 회전</b>을 반드시 씁니다. 회전은 새 액세스 토큰을 발급할 때마다 새 리프레시 토큰을 주고 <b>이전 토큰을 무효화</b>하는 방식이며, 이미 무효화된 토큰이 다시 오면 공격으로 보고 활성 토큰을 모두 폐기합니다.</li>
+  <li><b>범위·대상 고정</b>: 리프레시 토큰은 동의한 범위(scope)와 리소스 서버에 묶고, 액세스 토큰은 수명을 짧게 합니다. 가능하면 액세스 토큰도 DPoP·mTLS로 발신자에 묶습니다.</li>
+</ul>
+<div class="notebox"><b>Kakao·Naver 소셜 로그인도 같은 규칙이 적용됩니다.</b> 이 사이트의 <a href="kakao-naver-social-login-oauth2-2026.html">카카오·네이버 소셜 로그인 OAuth2 연동 가이드</a>에서 인가 코드 → 토큰 → 프로필 흐름과 <code>state</code>·PKCE를 확인하세요. 소셜 로그인은 "로그인 수단"이고 우리 서비스의 세션·토큰 설계는 별도로 필요합니다.</div>
+
+<h2 id="jwt">JWT — 검증 체크리스트와 흔한 실수</h2>
+<ul>
+  <li><b>서명부터 검증</b>: <code>jwt.decode()</code>처럼 페이로드만 꺼내는 함수를 쓰면 서명을 확인하지 않습니다. 반드시 <code>jwt.verify()</code> 계열로 서명을 검증합니다.</li>
+  <li><b><code>alg</code>는 고정</b>: <code>"alg":"none"</code>을 받으면 누구나 토큰을 위조할 수 있습니다. 최신 라이브러리는 기본으로 거부하지만 명시적으로 차단하고, <b>허용 알고리즘 목록</b>을 고정합니다. 대소문자를 바꾼 <code>NoNe</code> 같은 변형도 거부합니다.</li>
+  <li><b>키 혼동(알고리즘 혼동) 차단</b>: 공개키를 HMAC 시크릿처럼 쓰게 만드는 취약점이 있습니다. 라이브러리가 키 타입을 강제하는지, 서명 알고리즘과 검증 키가 일치하는지 확인하세요.</li>
+  <li><b>클레임 검증</b>: <code>exp</code>(만료)·<code>nbf</code>(유효 시작)를 확인하고, <code>iss</code>(발급자)는 기대한 발급자 목록에서 찾고, <code>aud</code>(대상)는 내 서비스인지 확인하고, <code>sub</code>는 실제 존재하는 계정인지 확인합니다. 시계 오차는 30~60초 정도만 허용합니다.</li>
+  <li><b>수명은 짧게</b>: 액세스 토큰은 5~15분이 일반적입니다. JWT는 <code>exp</code> 전까지 유효해서 폐기가 어렵기 때문에, 즉시 폐기가 필요한 고보안 상황은 <b>불투명(opaque) 세션 토큰</b>이나 <code>jti</code> 차단목록을 씁니다.</li>
+  <li><b>민감정보 금지</b>: JWT 페이로드는 서명될 뿐 암호화되지 않아 누구나 디코딩해 읽습니다. 비밀번호·주민번호·결제정보를 넣지 않습니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead><tr><th>흔한 실수</th><th>증상</th><th>고치기</th></tr></thead>
+<tbody>
+<tr><td class="n"><code>localStorage</code>에 JWT 저장</td><td>XSS 한 번으로 토큰 탈취</td><td>리프레시 토큰은 <code>HttpOnly</code> 쿠키, 액세스 토큰은 메모리</td></tr>
+<tr><td class="n"><code>exp</code> 없음·수명 너무 김</td><td>탈취한 토큰을 오래 사용</td><td>액세스 5~15분, 리프레시 회전</td></tr>
+<tr><td class="n"><code>iss</code>·<code>aud</code> 미검증</td><td>다른 서비스용 토큰이 통과</td><td>발급자·대상 화이트리스트 검증</td></tr>
+<tr><td class="n"><code>alg:none</code> 허용</td><td>임의 사용자 위조</td><td>알고리즘 고정, <code>none</code> 거부</td></tr>
+<tr><td class="n">즉시 폐기가 필요한데 JWT 사용</td><td>로그아웃 후에도 토큰 유효</td><td>짧은 <code>exp</code> + 리프레시 폐기, 또는 <code>jti</code> 차단목록·세션 토큰</td></tr>
+</tbody></table></div>
+
+<h2 id="passkey">패스키(WebAuthn) — 등록·인증 검증 항목</h2>
+<p>패스키는 서버가 비밀을 저장하지 않고, 기기·플랫폼(보안 칩·OS 키체인)이 <b>개인키로 서명</b>하면 서버가 등록 때 받은 <b>공개키로 검증</b>하는 구조입니다. 비밀번호·OTP처럼 가로챌 비밀이 없어 피싱에 강하지만, 서버 검증을 빼먹으면 그 장점이 사라집니다.</p>
+<ul>
+  <li><b>RP ID는 가장 좁고 안정적인 도메인</b>: OWASP Passkey 치트시트는 <code>rpId</code>를 애플리케이션을 덮는 가장 좁고 안정된 도메인으로 정하고, 관련 없는 서브도메인과 자격 증명을 공유하려고 상위 도메인을 쓰지 말라고 권합니다. 등록과 인증에서 <b>같은 RP ID</b>를 사용해야 합니다.</li>
+  <li><b>origin 화이트리스트</b>: 요청 헤더에서 origin을 만들지 말고, 스킴·호스트·포트를 포함한 <b>명시적 허용 목록</b>과 정확히 일치하는지 확인합니다. 네이티브 앱은 Android의 <code>/.well-known/assetlinks.json</code>, Apple의 <code>/.well-known/apple-app-site-association</code> 연결 파일도 공격면이므로 관리합니다.</li>
+  <li><b>challenge는 매번 새로</b>: 예측 불가능한 challenge를 인증·등록마다 새로 만들고, 타입·RP ID·origin 정책·UV 요구·세션·만료에 묶어 <b>1회만</b> 소비합니다.</li>
+  <li><b>응답 검증 항목</b>: <code>clientDataJSON</code> 타입이 <code>webauthn.get</code>(인증)인지, challenge가 일치하는지, origin이 허용 목록에 있는지, RP ID 해시가 기대값과 같은지, 자격 증명 ID가 계정에 속하는지, 저장된 공개키로 서명이 맞는지, <b>UP 플래그</b>가 서 있고 UV가 필요하면 <b>UV 플래그</b>도 서 있는지 확인합니다.</li>
+  <li><b>사용자 핸들</b>: 사용자 이름 없는(username-less) 인증은 <code>allowCredentials</code>를 비우고 <b>discoverable credential</b>을 씁니다. 반환된 <code>userHandle</code>과 자격 증명 ID가 <b>같은 계정</b>을 가리키는지 확인하고, 표시 이름 같은 클라이언트 주장을 신뢰하지 않습니다.</li>
+  <li><b>signCount</b>: 인증기 응답의 <code>signCount</code>가 0이 아니고 저장된 값 이하이면 복제된 인증기 가능성을 알리는 신호입니다. WebAuthn 명세는 이를 위험 점수에 반영하라고 안내합니다.</li>
+  <li><b>HTTPS 필수</b>: WebAuthn은 보안 컨텍스트에서만 동작합니다. 등록·인증·자격 증명 관리 페이지를 HTTPS로 제공하고 스크립트 삽입을 막습니다.</li>
+  <li><b>인증 후 세션 회전</b>: 모든 검증이 끝난 뒤에만 애플리케이션 세션을 만들고, 로그인 시 세션 ID를 회전합니다.</li>
+</ul>
+
+<h2 id="storage">토큰 저장 위치 — 쿠키 vs 메모리 vs localStorage</h2>
+<div class="tbl"><table>
+<thead><tr><th>저장 위치</th><th>XSS 탈취</th><th>CSRF</th><th>새로고침 유지</th><th>권장 용도</th></tr></thead>
+<tbody>
+<tr><td class="n"><code>HttpOnly</code>+<code>Secure</code>+<code>SameSite</code> 쿠키</td><td>스크립트가 읽지 못함</td><td>CSRF 토큰·SameSite로 방어</td><td>유지</td><td>브라우저 세션·리프레시 토큰의 기본값</td></tr>
+<tr><td class="n">메모리(JS 변수)</td><td>페이지 안 스크립트에는 노출</td><td>쿠키를 안 쓰므로 낮음</td><td>사라짐</td><td>SPA의 짧은 액세스 토큰</td></tr>
+<tr><td class="n"><code>localStorage</code>·<code>sessionStorage</code></td><td><b>어떤 스크립트든 읽음</b></td><td>없음</td><td>유지</td><td>인증 토큰 저장에는 권장하지 않음</td></tr>
+<tr><td class="n">iOS Keychain / Android Keystore</td><td>OS 보호 저장소</td><td>—</td><td>유지</td><td>네이티브 앱 토큰</td></tr>
+</tbody></table></div>
+
+<h2 id="lifecycle">수명·폐기·회전 설계 한 표</h2>
+<div class="tbl"><table>
+<thead><tr><th>자격 증명</th><th>권장 수명</th><th>저장</th><th>폐기·회전</th></tr></thead>
+<tbody>
+<tr><td class="n">세션 ID</td><td>유휴 30분~수일(서비스별)</td><td>서버 세션 저장소</td><td>로그인·권한 상승 시 회전, 로그아웃 시 삭제</td></tr>
+<tr><td class="n">액세스 토큰(JWT)</td><td>5~15분</td><td>메모리(브라우저) 또는 클라이언트 보안 저장소</td><td>짧은 <code>exp</code>, 필요 시 <code>jti</code> 차단목록</td></tr>
+<tr><td class="n">리프레시 토큰</td><td>시간~주(위험도에 따라)</td><td><code>HttpOnly</code> 쿠키 또는 서버 저장소</td><td>사용할 때마다 회전·이전 토큰 무효화, 재사용 시 전체 폐기</td></tr>
+<tr><td class="n">패스키 자격 증명</td><td>사용자가 삭제할 때까지</td><td>공개키·credential ID·signCount를 서버 DB에</td><td>기기 분실 시 다른 기기에서 폐기, 로그인 후 세션 회전</td></tr>
+<tr><td class="n">비밀번호</td><td>—</td><td>Argon2id·bcrypt 등 느린 해시</td><td>유출 의심 시 강제 재설정, 세션 전체 폐기</td></tr>
+</tbody></table></div>
+
+<h2 id="checklist">출시 전 인증 체크리스트</h2>
+<ol class="steps">
+  <li><b>브라우저 세션</b>은 <code>HttpOnly</code>·<code>Secure</code>·<code>SameSite</code> 쿠키에 두고, 로그인·권한 상승 때 세션 ID를 회전했나요?</li>
+  <li><b>OAuth2</b>는 권한 코드 + PKCE(<code>S256</code>)만 쓰고, 리다이렉트 URI를 정확히 일치시키고, <code>state</code>를 검증하나요?</li>
+  <li><b>리프레시 토큰</b>은 회전·재사용 탐지·폐기 정책이 있나요?</li>
+  <li><b>JWT</b>는 허용 알고리즘을 고정하고 <code>exp</code>·<code>iss</code>·<code>aud</code>·<code>sub</code>를 검증하고, <code>localStorage</code>에 두지 않았나요?</li>
+  <li><b>패스키</b>는 RP ID·origin 허용 목록·1회용 challenge·UP/UV 플래그·<code>signCount</code>·userHandle 일치를 모두 검증하나요?</li>
+  <li><b>로그아웃·비밀번호 변경·기기 분실</b> 시 세션과 리프레시 토큰을 즉시 폐기할 수 있나요?</li>
+  <li><b>CSRF·XSS·클릭재킹</b> 방어(CSRF 토큰, CSP, <code>X-Frame-Options</code>/frame-ancestors)가 인증 경로에 적용되어 있나요?</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>JWT와 세션 쿠키 중 무엇을 써야 하나요?</summary><p>브라우저 서비스라면 세션 쿠키가 기본값으로 안전합니다. 즉시 폐기·로그아웃 처리가 쉽고, <code>HttpOnly</code>로 XSS 탈취를 막을 수 있습니다. JWT는 API·마이크로서비스 사이의 짧은 액세스 토큰 용도로 쓰고, 리프레시 토큰은 <code>HttpOnly</code> 쿠키에 회전 정책과 함께 두는 조합이 일반적입니다.</p></details>
+  <details><summary>PKCE는 서버(기밀 클라이언트)에도 필요한가요?</summary><p>RFC 9700은 공개 클라이언트에 PKCE를 <b>필수(MUST)</b>로, 기밀 클라이언트에는 <b>권장(RECOMMENDED)</b>으로 규정합니다. 서버 클라이언트도 PKCE를 쓰면 코드 주입 공격과 일부 CSRF를 막을 수 있어 기본으로 켜는 편이 좋습니다. 챌린지 방식은 <code>S256</code>만 쓰세요.</p></details>
+  <details><summary>리프레시 토큰 회전이 뭐고 왜 필요한가요?</summary><p>리프레시 토큰을 쓸 때마다 새 토큰을 발급하고 이전 토큰을 무효화하는 방식입니다. 공격자가 토큰을 탈취해 써도 원래 사용자와 겹치면 이미 무효화된 토큰이 제출되어 서버가 침해를 감지하고 활성 토큰을 모두 폐기할 수 있습니다. RFC 9700은 공개 클라이언트에 발신자 제약(DPoP·mTLS) 또는 회전을 요구합니다.</p></details>
+  <details><summary>패스키만 있으면 비밀번호는 필요 없나요?</summary><p>패스키만으로 로그인하는 설계가 가능하고 피싱에 강합니다. 다만 기기를 잃었을 때 복구 수단(다른 기기 패스키, 백업 코드, 이메일 재설정)과 계정 복구 흐름을 반드시 설계해야 합니다. 복구 경로가 약하면 공격자는 패스키 대신 복구를 노립니다.</p></details>
+  <details><summary>패스키 인증에서 가장 많이 빠뜨리는 검증은 무엇인가요?</summary><p>challenge의 1회 소비와 origin 정확 일치, 그리고 RP ID 해시 확인입니다. challenge를 재사용하거나 origin을 요청 헤더에서 만들면 재전송·피싱에 뚫릴 수 있습니다. 서버 검증 라이브러리를 쓰더라도 origin 허용 목록과 RP ID를 직접 설정하고 테스트하세요.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html" target="_blank" rel="noopener nofollow">OWASP — Session Management Cheat Sheet</a><span class="d">세션 ID 최소 64비트 엔트로피(자체 생성 시 128비트), CSPRNG, <code>Secure</code>·<code>HttpOnly</code>·<code>SameSite=Strict/Lax</code>, <code>__Host-</code> 접두사, SameSite는 CSRF 토큰 대체 아님, HSTS (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html" target="_blank" rel="noopener nofollow">OWASP — JSON Web Token Cheat Sheet</a><span class="d"><code>alg:none</code>·키 혼동 차단, <code>exp</code>·<code>nbf</code>·<code>iss</code>·<code>aud</code>·<code>sub</code>·<code>jti</code> 클레임, <code>jku</code>·<code>x5u</code> 등 헤더 위험 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://cheatsheetseries.owasp.org/cheatsheets/Passkey_Security_Cheat_Sheet.html" target="_blank" rel="noopener nofollow">OWASP — Passkey Security Cheat Sheet</a><span class="d">좁고 안정된 RP ID, origin 허용 목록, assetlinks.json·apple-app-site-association, 1회용 challenge, <code>webauthn.get</code>·UP/UV·userHandle 검증, 인증 후 세션 회전 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://cheatsheetseries.owasp.org/cheatsheets/OAuth2_Cheat_Sheet.html" target="_blank" rel="noopener nofollow">OWASP — OAuth2 Cheat Sheet</a><span class="d">PKCE로 코드 주입 차단, 발신자 제약 토큰으로 액세스·리프레시 보호 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://www.rfc-editor.org/info/rfc9700/" target="_blank" rel="noopener nofollow">RFC 9700 — OAuth 2.0 Security Best Current Practice</a><span class="d">공개 클라이언트 PKCE MUST·<code>S256</code>만, 기밀 클라이언트 PKCE 권장, 암시적 그랜트 금지 권고, 공개 클라이언트 리프레시 토큰 발신자 제약 또는 회전, 재사용 시 전체 폐기 (2025-01-30)</span></li>
+  <li><a class="t" href="https://www.w3.org/TR/webauthn-3/" target="_blank" rel="noopener nofollow">W3C — Web Authentication Level 3</a><span class="d">rpId·origin 일치, discoverable credential, <code>signCount</code>와 복제 감지 (2026-08-25)</span></li>
+  <li><a class="t" href="https://www.w3.org/TR/webauthn-4/" target="_blank" rel="noopener nofollow">W3C — Web Authentication Level 4</a><span class="d">discoverable credential·userHandle, <code>allowCredentials</code> 비움, authenticatorGetAssertion 검증 절차 (2026-09-15)</span></li>
+  <li><a class="t" href="https://developers.google.com/identity/passkeys/developer-guides/server-authentication" target="_blank" rel="noopener nofollow">Google for Developers — Server-side passkey authentication</a><span class="d">인증 시 등록 때와 같은 RP ID 사용, publicKeyCredentialCreationOptions와 일치 확인 (2026-10-27)</span></li>
+  <li><a class="t" href="https://workos.com/blog/jwt-best-practices" target="_blank" rel="noopener nofollow">JWT best practices 정리(2차 자료)</a><span class="d">액세스 토큰 5~15분, 리프레시 토큰 불투명·회전, <code>localStorage</code> 위험, 시계 오차 30~60초 (2026-05-07)</span></li>
+</ul>
+
+<h2 id="related">함께 보면 좋은 가이드</h2><div class="gcards">
+<a class="gcard" href="kakao-naver-social-login-oauth2-2026.html"><span class="gcat">웹 개발</span><span class="gt">카카오·네이버 소셜 로그인 OAuth2 연동 가이드 (2026년 12월) — 인가 코드·토큰·회원 식별·검수</span><span class="gd">카카오는 kauth.kakao.com/oauth/authorize → 토큰 → /v2/user/me, 네이버는 nid.naver.com/o…</span></a>
+<a class="gcard" href="cloudflare-workers-free-tier-2026.html"><span class="gcat">웹 개발</span><span class="gt">Cloudflare Workers 무료 한도 총정리 (2026년 12월) — 하루 10만 요청·CPU 10ms·D1·KV·R2·Queues</span><span class="gd">Workers 무료는 하루 10만 요청에 호출당 CPU 10ms, 넘으면 Error 1027입니다. KV 쓰기 하루 1,000회, D1 5…</span></a>
+<a class="gcard" href="korea-identity-verification-api-2026.html"><span class="gcat">웹 개발</span><span class="gt">한국 본인인증·간편인증 연동 가이드 — PASS·카카오·토스·NICE 구조와 비용 (2026년 12월)</span><span class="gd">2026년 12월 공식 문서·요금표 기준. 휴대폰 본인확인(다날·KCP·NICE)과 통합인증(KG이니시스, 건당 40원·가입비 면제)의 구…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 35편(AI API 요금·GPU·RAG·결제·인증·이메일·무료 클라우드 한도·검색·음성 API)과 생활 14편</span></li></ul>
+
+<div class="disclaimer">이 글은 RFC·OWASP·W3C 문서를 기준으로 정리한 설계 체크리스트이며, 특정 인증 라이브러리나 서비스를 보증하지 않습니다. 라이브러리 버전·프레임워크 환경에 따라 기본값과 권장 설정이 다를 수 있으니 실제 구현 전에 사용 중인 라이브러리의 최신 문서와 보안 공지를 확인하세요.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-18 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

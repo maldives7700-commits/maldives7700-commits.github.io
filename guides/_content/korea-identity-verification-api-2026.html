@@ -1,0 +1,146 @@
+<p class="lead">한국 서비스에서 본인인증은 "휴대폰 번호로 문자 받기"가 아니라 <b>본인확인기관이 발급한 CI·DI를 받는 절차</b>입니다. 2026년 12월 현재 실무에서는 ① 다날·KCP·NICE 같은 <b>휴대폰 본인확인</b>, ② KG이니시스·바로서트 등이 중개하는 <b>통합인증(간편인증)</b>, ③ 토스인증처럼 직접 계약하는 방식으로 나뉩니다. 이 글은 세 방식의 구조, 건당 30~40원과 월 정액 요금, CI·DI가 어디서 빠지는지, 도입 심사 기간과 업종 제한까지 공식 문서·공개 요금표 기준으로 정리합니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>통합인증(간편인증)</dt><dd>KG이니시스(포트원 경유) 성공 건당 <b>40원</b>(VAT 별도) · 단독 이용 시 가입비·연관리비 면제 · PASS·카카오·토스·네이버·금융인증서 등</dd></div>
+  <div><dt>간편인증 직접</dt><dd>바로서트 공개 요금: 카카오·네이버·토스 인증 <b>30원/건</b> · 전자서명 단건 35원 · 월 기본료 별도</dd></div>
+  <div><dt>휴대폰 본인확인</dt><dd>다날 월 정액 <b>5만원/1,200건</b>~30만원/7,200건(직계약 가입비 10만원) · KCP SMS 월 9,900원/200건~ · NICE 월납 5만원/900건(리셀러 공개)</dd></div>
+  <div><dt>CI vs DI</dt><dd>CI는 서비스 간 동일한 <b>연계정보</b>, DI는 <b>서비스 안에서만</b> 고유한 중복가입확인정보. KG이니시스 통합인증은 DI 미제공</dd></div>
+  <div><dt>토스인증</dt><dd><b>본인확인</b>=CI·DI 신규 발급 · <b>간편인증</b>=이미 CI를 가진 고객 재확인 · 상태조회가 아니라 <b>결과조회</b>로 완료 판정</dd></div>
+  <div><dt>확인일</dt><dd>2026년 12월 18일 (공식 문서·요금표, 일부 2차 자료 구분 표기)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="structure">세 가지 방식 — 휴대폰 본인확인, 통합인증, 본인확인기관 직계약</h2>
+<div class="tbl"><table>
+<thead><tr><th>방식</th><th>무엇을 받나</th><th>대표 사업자</th><th>요금 구조</th></tr></thead>
+<tbody>
+<tr><td class="n">휴대폰 본인확인</td><td>이동통신사 가입 정보로 <b>CI·DI</b> 발급</td><td>다날, NHN KCP, NICE아이디, KCB</td><td>월 정액 + 초과 건당, 또는 건당</td></tr>
+<tr><td class="n">통합인증(간편인증)</td><td>민간 인증서로 본인 확인, <b>CI</b>(일부 DI 없음)</td><td>KG이니시스, 바로서트(카카오·네이버·토스 인증)</td><td>성공 건당 30~40원</td></tr>
+<tr><td class="n">토스인증 직접</td><td>본인확인(CI·DI 신규) / 간편인증(CI 재확인) / 전자서명</td><td>토스(비바리퍼블리카)</td><td>계약 문의(공개 가격 없음)</td></tr>
+<tr><td class="n">본인확인기관 직계약</td><td>NICE아이디·KCB ok-name 등과 직접 계약</td><td>NICE평가정보, KCB</td><td>견적·월정액, 공개 요금표 없음</td></tr>
+</tbody></table></div>
+<p>은행·공공기관처럼 <b>본인확인기관 지정</b>을 받은 사업자가 발급한 CI를 받아야 하는 경우와, 이미 CI를 가진 고객의 <b>재인증(로그인·본인 확인)</b>만 필요한 경우는 선택하는 방식이 다릅니다. 처음 방문한 고객에게 CI를 새로 발급하려면 휴대폰 본인확인이나 토스 본인확인이 필요하고, 이미 CI를 가진 고객을 확인하는 간편인증은 CI를 재발급하지 않습니다.</p>
+
+<h2 id="flow">연동 흐름 — SDK 요청 → 서버 조회 (포트원 예시)</h2>
+<ol class="steps">
+  <li><b>서버에서 거래 ID 생성</b><code>identityVerificationId</code>를 임의로 만들고 저장합니다. 이 ID는 본인인증 건을 구분하며, <b>같은 ID로는 성공이 한 번만</b> 가능합니다.</li>
+  <li><b>브라우저에서 SDK 호출</b><code>PortOne.requestIdentityVerification({ storeId, identityVerificationId, channelKey, redirectUrl })</code>를 호출해 인증창을 엽니다. 모바일은 대부분 <code>redirectUrl</code>로 리디렉션됩니다.</li>
+  <li><b>결과 코드 확인</b>브라우저에는 <code>code</code>와 <code>identityVerificationId</code>만 옵니다. 이름·CI 같은 개인정보는 브라우저로 받지 않습니다.</li>
+  <li><b>서버에서 단건 조회</b><code>GET https://api.portone.io/identity-verifications/{identityVerificationId}</code>를 <code>Authorization: PortOne {API_SECRET}</code> 헤더로 호출합니다.</li>
+  <li><b>검증 후 저장</b><code>status === "VERIFIED"</code>인지 확인하고 <code>verifiedCustomer</code>의 <code>ci</code>·<code>di</code>·<code>name</code>을 필요한 최소 항목만 저장합니다. 금액·권한이 걸린 일은 이 서버 조회 결과로만 처리합니다.</li>
+</ol>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code>// 브라우저
+const response = await PortOne.requestIdentityVerification({
+  storeId: "store-...",
+  identityVerificationId: `identity-${crypto.randomUUID()}`,
+  channelKey: "channel-key-...",
+});
+
+// 서버 (Express 예시)
+app.post("/identity-verifications", async (req, res) =&gt; {
+  const { identityVerificationId } = req.body;
+  const r = await fetch(
+    `https://api.portone.io/identity-verifications/${encodeURIComponent(identityVerificationId)}`,
+    { headers: { Authorization: `PortOne ${process.env.PORTONE_API_SECRET}` } }
+  );
+  const v = await r.json();
+  if (v.status !== "VERIFIED") return res.status(400).json({ ok: false });
+  // v.verifiedCustomer: ci, di, name, ... — 필요한 항목만 저장
+  return res.json({ ok: true });
+});</code></pre>
+<div class="warnbox"><b>브라우저로 돌아온 값만 믿으면 안 됩니다.</b> <code>redirectUrl</code>의 쿼리에는 성공 여부와 <code>identityVerificationId</code>만 붙습니다. 개인정보와 인증 상태는 반드시 서버에서 API로 다시 조회해 <code>VERIFIED</code>인지 확인하세요. 같은 <code>identityVerificationId</code>를 재사용하거나 성공 후 다시 조회하면 실패합니다.</div>
+
+<h2 id="toss">토스인증 — 본인확인과 간편인증은 다릅니다</h2>
+<p>토스인증 문서는 두 서비스의 차이를 명확히 나눕니다. <b>본인확인</b>은 처음 방문한 고객의 CI·DI를 새로 발급받는 절차(회원가입·계정 조회)이고, <b>간편인증</b>은 이미 CI를 알고 있는 고객을 빠르게 재확인하는 절차(로그인·가입 조회)입니다. 용도에 맞게 골라야 비용과 흐름이 낭비되지 않습니다.</p>
+<ol class="steps">
+  <li><b>Access Token 발급</b><code>POST https://oauth2.cert.toss.im/token</code>에 <code>grant_type=client_credentials</code>, <code>scope=ca</code>, <code>client_id</code>·<code>client_secret</code>을 보내 받습니다. 유효시간은 기본 3,600초이며, 만료 전에는 재발급하지 말고 재사용합니다.</li>
+  <li><b>인증 요청</b><code>POST /api/v2/sign/user/auth/request</code>로 거래 ID(<code>txId</code>)를 받습니다. <code>requestType</code>은 토스 표준창을 쓰는 <code>USER_NONE</code> 또는 고객 정보를 암호화해 보내는 <code>USER_PERSONAL</code>입니다. <code>USER_PERSONAL</code>은 앱 푸시(<code>PUSH</code>)·앱스킴(<code>APP_SCHEME</code>) 중 <code>triggerType</code>을 지정합니다.</li>
+  <li><b>상태 조회</b><code>POST /api/v2/sign/user/auth/status</code>로 진행 상태(<code>REQUESTED</code>·<code>IN_PROGRESS</code>·<code>COMPLETED</code>·<code>EXPIRED</code>)를 봅니다. 다만 문서는 <b>상태조회 결과로 완료를 판별하지 말고 결과조회를 기준으로 하라고</b> 경고합니다.</li>
+  <li><b>결과 조회</b><code>POST /api/v2/sign/user/auth/result</code>에 <code>txId</code>와 <b>매번 새로 만든</b> <code>sessionKey</code>를 보내 CI·이름·전화번호·생년월일 등을 받습니다. 성공 기준 <b>최대 2회</b>, 인증 완료 후 <b>60분 이내</b>에 조회해야 합니다.</li>
+</ol>
+<ul>
+  <li><b>유효시간</b>: <code>expireSeconds</code>는 최대 1,800초(30분)까지 지정할 수 있습니다.</li>
+  <li><b>암호화</b>: <code>USER_PERSONAL</code>의 이름·전화번호·생년월일은 평문이 아니라 암호화된 값으로 보내야 하고, <code>sessionKey</code>는 요청마다 새로 생성합니다.</li>
+  <li><b>결과 비교</b>: 간편인증 결과조회 시 고객이 입력한 정보와 토스가 돌려준 정보를 비교·검증하라고 문서가 권고합니다.</li>
+</ul>
+
+<h2 id="ci-di">CI와 DI — 무엇이 오고, 어디서 빠지는가</h2>
+<div class="tbl"><table>
+<thead><tr><th>구분</th><th>의미</th><th>쓰임</th><th>제공 조건(포트원 문서 기준)</th></tr></thead>
+<tbody>
+<tr><td class="n">CI (연계정보)</td><td>한 사람을 여러 서비스에서 동일하게 식별하는 고유 코드</td><td>서비스 간 본인 동일성 확인, 기존 계정 연결</td><td>다날은 계약 시 신청해야 제공, KCP는 가맹점 설정에 따라, KG이니시스는 카카오를 제외한 인증 업체에서 항상 제공(카카오는 별도 서류)</td></tr>
+<tr><td class="n">DI (중복가입확인정보)</td><td><b>해당 서비스 안에서만</b> 사람마다 고유한 값</td><td>같은 서비스의 중복 가입 차단</td><td>다날·KCP는 항상 제공, <b>KG이니시스 통합인증은 제공하지 않음</b></td></tr>
+<tr><td class="n">이름·생년월일·전화번호</td><td>인증 결과 기본 항목</td><td>회원 정보, 본인 확인</td><td>KG이니시스 통합인증은 내국인/외국인·통신사·성별 정보를 기본 응답하지 않음</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>DI가 필요하면 통합인증만으로는 안 됩니다.</b> 같은 서비스에서 중복 가입을 막으려면 DI가 필요한데 KG이니시스 통합인증은 DI를 주지 않습니다. 이 경우 휴대폰 본인확인(다날·KCP)을 쓰거나, CI를 서비스 내부에서 안전하게 변환(해시·암호화 저장)해 중복 확인에 쓰는 설계를 검토해야 합니다. CI를 그대로 저장·노출하는 것은 개인정보 유출 시 피해가 크므로 암호화·접근 통제가 필수입니다.</div>
+
+<h2 id="cost">비용 비교 — 건당 30~40원과 월 정액</h2>
+<div class="tbl"><table>
+<thead><tr><th>제공사·경로</th><th>요금</th><th>가입비·기본료</th><th>출처 성격</th></tr></thead>
+<tbody>
+<tr><td class="n">KG이니시스 통합인증(포트원 경유)</td><td><b>성공 건당 40원</b>(VAT 별도)</td><td>가입비 면제, 연관리비 평생 면제(통합인증 단독 이용 시)</td><td>공식 FAQ(2026-12-18)</td></tr>
+<tr><td class="n">바로서트 — 카카오·네이버·토스 인증</td><td>본인인증 <b>30원/건</b>, 전자서명 단건 35원, 토스 본인확인 40원</td><td>월 기본료 별도, 무료 테스트 포인트, 결합 할인 최대 35%</td><td>공식 요금 페이지</td></tr>
+<tr><td class="n">다날 휴대폰 본인인증(포트원 경유)</td><td>월 정액 5만원/1,200건, 10만원/2,400건, 20만원/4,800건, 30만원/7,200건</td><td>포트원 경유 가입 무료, 직계약 가입비 10만원</td><td>포트원 공식 블로그(2024-12-22)</td></tr>
+<tr><td class="n">NHN KCP SMS 인증</td><td>월 9,900원/200건 ~ 24만원/5,000건, 초과 45~50원/건</td><td>월정액 5구간</td><td>2차 비교 사이트(2026-08-04)</td></tr>
+<tr><td class="n">NICE아이디(리셀러 공개)</td><td>휴대폰 월납 5만원/900건·초과 60원, 선납 50만원/10,000건·초과 50원 / 아이핀 월납 5만원/2,000건·초과 20원</td><td>리셀러 제휴 요금 예시, 인증기관 직계약은 견적</td><td>2차 리셀러 안내(2026-10-22)</td></tr>
+<tr><td class="n">KCB ok-name</td><td>공개 요금표 없음(견적 문의)</td><td>—</td><td>2차 정리</td></tr>
+<tr><td class="n">포트원 플랫폼 이용료</td><td>월 순거래액 <b>5,000만원 미만 무료</b>(본인인증 연동 무제한)</td><td>Growth 1 월 100,000원(5천만~1억), Growth 2 300,000원, Growth 3 500,000원(VAT 별도)</td><td>공식 요금 페이지</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>소량이면 통합인증이 유리</b>합니다. 월 1,000건이면 40원 × 1,000 = 40,000원이고 가입비가 없습니다. 다날 월 정액 5만원/1,200건과 비슷합니다.</li>
+  <li><b>대량이면 월 정액·직계약</b>이 쌉니다. 월 7,200건이면 다날 30만원(건당 약 42원)이고, 인증기관과 직접 계약하면 더 낮아질 수 있지만 공개 견적이 아닙니다.</li>
+  <li><b>월 기본료·부가세</b>를 빼먹지 마세요. 바로서트 등은 월 기본료가 별도이고, 표의 모든 금액은 VAT 별도 기준입니다.</li>
+  <li><b>요금은 바뀝니다.</b> 다날·KCP·NICE 금액은 공개 자료 시점(2024~2026년)의 값이므로 계약 전에 담당자 견적을 받아야 합니다.</li>
+</ul>
+
+<h2 id="contract">도입 절차·심사 기간·업종 제한</h2>
+<ol class="steps">
+  <li><b>서류·계약</b>사업자등록증, 이용신청서(대표자 인감 날인) 등을 제출하고 요금·과금 시작일을 정합니다. NICE아이디는 도입 문의 후 맞춤 견적 → 서류 제출 → 이용료 결제 → 연동 개발 순서입니다.</li>
+  <li><b>승인 심사</b>NICE아이디 안내 기준 휴대폰 본인확인의 통신사 3사 승인 심사에 영업일 3~5일이 걸리고, 리셀러 안내 기준 개통 심사는 5~10일입니다. 서비스 유형에 따라 최소 하루에서 최대 5일 안에 이용 가능하다고 안내합니다.</li>
+  <li><b>과금 시작일</b>신청서에 적은 과금 시작일부터 인증 건수가 차감됩니다. 무료 테스트 인증 건수는 따로 제공되지 않는다고 NICE가 밝히고 있으니, 개발 일정을 감안해 과금 시작일을 잡으세요.</li>
+  <li><b>연동 개발</b>제공된 개발 가이드·모듈로 직접 연동합니다. 포트원을 쓰면 테스트 모드에서 먼저 붙여 볼 수 있습니다.</li>
+</ol>
+<div class="warnbox"><b>업종 제한이 있습니다.</b> KG이니시스 통합인증 FAQ 기준으로 네이버·토스·페이코·카카오·신한·KB모바일·삼성패스는 <b>성인몰에서 전면 제한</b>되고, PASS는 도박·주류·성인 사이트와 미팅/채팅 일부에서 제한됩니다. 카카오 인증의 CI를 받으려면 이니시스와 별도 서류 작성이 필요합니다. 서비스 업종에 따라 애초에 선택할 수 없는 수단이 있으니 계약 전에 확인하세요.</div>
+
+<h2 id="checklist">설계 체크리스트</h2>
+<ul>
+  <li><b>무엇이 필요한가</b>: 신규 가입에 CI·DI가 필요한지, 기존 회원 재확인만 필요한지 먼저 정합니다(재확인이면 간편인증 30~40원으로 충분).</li>
+  <li><b>서버 조회 필수</b>: 브라우저 리디렉션 값이 아니라 서버 API 조회 결과 <code>VERIFIED</code>로만 인증을 확정합니다.</li>
+  <li><b>1회용 ID</b>: <code>identityVerificationId</code>·<code>txId</code>는 추측 불가능하게 만들고, 성공 후 재사용을 막습니다.</li>
+  <li><b>개인정보 최소 수집</b>: 이름·전화번호·CI·DI 중 실제로 쓰는 항목만 받고, CI·DI는 암호화해 별도 저장·접근 통제합니다.</li>
+  <li><b>중복 가입 처리</b>: DI가 없으면 CI 기반으로 중복 확인 로직을 직접 설계합니다. KG이니시스 통합인증은 DI 미제공임을 기억하세요.</li>
+  <li><b>실패·만료 처리</b>: 인증 취소·시간 만료·재시도 횟수를 제한하고, 결과 조회 유효시간(토스 60분 등)을 넘기지 않게 합니다.</li>
+  <li><b>재인증</b>: 비밀번호 변경·결제·권한 변경 같은 민감 작업에는 다시 인증을 요구합니다.</li>
+  <li><b>약관·동의</b>: 본인인증 약관, 개인정보 수집·이용 동의, 통신사 이용 약관을 화면에 게시하고 동의 이력을 남깁니다.</li>
+</ul>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>CI와 DI는 무엇이 다른가요?</summary><p>CI는 서비스가 달라도 같은 사람이면 같은 값이 나오는 연계정보이고, DI는 해당 서비스 안에서만 고유한 중복가입확인정보입니다. 서비스 간 계정 연결에는 CI, 같은 서비스의 중복 가입 차단에는 DI를 씁니다. KG이니시스 통합인증은 DI를 제공하지 않습니다.</p></details>
+  <details><summary>가장 싼 본인인증은 무엇인가요?</summary><p>건당으로는 바로서트의 카카오·네이버·토스 인증 30원/건, KG이니시스 통합인증 40원/건이 낮습니다. 다만 월 기본료가 별도일 수 있고, 대량이면 다날·KCP 월 정액이 더 쌀 수 있습니다. 업종 제한과 받을 수 있는 항목(CI·DI)을 함께 비교하세요.</p></details>
+  <details><summary>간편인증만으로 회원가입을 받아도 되나요?</summary><p>간편인증은 이미 CI를 가진 고객을 재확인하는 용도라 신규 가입에서 CI·DI를 새로 발급받는 것과 다릅니다. 토스인증 문서도 본인확인(CI·DI 신규 발급)과 간편인증(CI 보유 고객 재확인)을 구분합니다. 신규 가입에는 본인확인을 쓰세요.</p></details>
+  <details><summary>토스인증에서 상태조회가 COMPLETED면 완료된 건가요?</summary><p>아닙니다. 토스 문서는 상태조회 결과로 완료를 판별하지 말고 결과조회 API를 기준으로 하라고 안내합니다. 결과조회는 성공 기준 최대 2회, 인증 완료 후 60분 이내에 호출해야 합니다.</p></details>
+  <details><summary>NICE·KCB와 직접 계약하면 얼마인가요?</summary><p>두 곳 모두 공개 요금표 없이 견적 문의 방식입니다. NICE아이디는 이용 목적·예상 사용량을 바탕으로 맞춤 견적을 안내하고, KCB ok-name도 월정액+초과 건당 구조로 알려져 있지만 정확한 금액은 계약 상담이 필요합니다.</p></details>
+  <details><summary>성인·도박·주류 사이트도 본인인증을 붙일 수 있나요?</summary><p>인증 수단별로 제한이 다릅니다. KG이니시스 통합인증 FAQ 기준으로 네이버·토스·페이코·카카오·신한·KB모바일·삼성패스는 성인몰 전면 제한, PASS는 도박·주류·성인 사이트 제한과 미팅/채팅 일부 가능으로 안내되어 있습니다. 업종에 맞는 수단을 계약 전에 확인해야 합니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://faq.portone.io/6a1cba84-a99b-4ee1-a5a8-fffea0092399" target="_blank" rel="noopener nofollow">포트원 FAQ — 통합 본인인증</a><span class="d">KG이니시스 통합인증 성공 건당 40원(VAT 별도), 가입비·연관리비 면제, 이용 수단, 카카오 CI 별도 서류, 내국인/외국인·통신사·성별 미응답, 업종 제한 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://developers.portone.io/opi/ko/extra/identity-verification/readme-v2" target="_blank" rel="noopener nofollow">포트원 개발자센터 — 본인인증 연동하기</a><span class="d">requestIdentityVerification, identityVerificationId 1회 성공, 서버 단건 조회·VERIFIED, CI·DI 제공 조건(다날·KCP·KG이니시스) (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://www.portone.io/pricing" target="_blank" rel="noopener nofollow">포트원 — 요금제</a><span class="d">월 순거래액 5,000만원 미만 무료(본인인증 연동 무제한), Growth 1 100,000원/월·Growth 2 300,000원/월·Growth 3 500,000원/월, VAT 별도 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://auth-docs.toss.im/auth/overview.html" target="_blank" rel="noopener nofollow">토스인증 — 시작하기</a><span class="d">본인확인(CI·DI 신규) vs 간편인증(CI 재확인), 4단계 흐름, Access Token 3,600초 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://auth-docs.toss.im/auth/integration_easy.html" target="_blank" rel="noopener nofollow">토스인증 — 간편인증 연동</a><span class="d">txId 발급, USER_NONE·USER_PERSONAL·PUSH·APP_SCHEME, expireSeconds 최대 1,800초, 상태조회로 완료 판별 금지, 결과조회 최대 2회·60분 이내, sessionKey 매번 새로 생성 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://www.barocert.com/price" target="_blank" rel="noopener nofollow">바로서트 — 요금제도</a><span class="d">카카오·네이버·토스 인증 본인인증 30원/건, 전자서명 단건 35원, 토스 본인확인 40원, 월 기본료 별도, 무료 테스트 포인트, 결합 할인 최대 35% (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://niceid.co.kr/inquiry/steps" target="_blank" rel="noopener nofollow">NICE아이디 — 도입문의 절차</a><span class="d">통신사 3사 승인심사 영업일 3~5일, 최소 하루~최대 5일 이용 가능, 무료 테스트 건수 없음, 견적 문의 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://www.niceinfo.co.kr/business/NICEAPI.nice" target="_blank" rel="noopener nofollow">NICE평가정보 — NICE API</a><span class="d">API 상품 조회·APP 등록·승인·개발 연동 절차, 도입 문의 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://blog.portone.io/authorization-payment-2/" target="_blank" rel="noopener nofollow">포트원 블로그 — 본인인증 서비스 종류와 도입 방법</a><span class="d">다날 월 정액 5만원/1,200건~30만원/7,200건, 직계약 가입비 10만원, KG이니시스 40원/건 (2024-12-22, 요금 변동 가능)</span></li>
+  <li><a class="t" href="https://malgn.gitbook.io/cloud/external-integration-setup/identity-verification" target="_blank" rel="noopener nofollow">NICE아이디 제휴 요금 안내(2차 리셀러 자료)</a><span class="d">휴대폰 본인확인 월납 5만원/900건·초과 60원, 선납 50만원/10,000건·초과 50원, 아이핀 월납 5만원/2,000건·초과 20원, 개통 심사 5~10일 (2026-10-22)</span></li>
+  <li><a class="t" href="https://sugume.kr/apis/identity-verification" target="_blank" rel="noopener nofollow">본인인증 API 가격 비교(2차 자료)</a><span class="d">KCP SMS인증 월 9,900원/200건~24만원/5,000건·초과 45~50원, 다날·NICE·KCB 요약 (2026-08-04)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">본인인증 요금·제공 항목·업종 제한은 계약 조건과 인증기관 정책에 따라 달라집니다. 이 글은 2026년 12월 18일 공식 문서와 공개 요금표, 일부 2차 자료를 기준으로 정리했으며, 계약 전 각 사 담당자에게 최신 견적과 이용 약관을 확인하세요. CI·DI 등 개인정보의 수집·이용·파기는 개인정보 보호법과 자체 개인정보 처리방침에 따라야 합니다.</div>
