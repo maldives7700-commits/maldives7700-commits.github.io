@@ -1,0 +1,154 @@
+<p class="lead">RAG(검색 증강 생성)를 붙이려고 처음 벡터 데이터베이스를 고르면 요금표가 서로 다른 단위로 적혀 있어 비교가 되지 않습니다. Pinecone은 읽기·쓰기 <b>단위(RU·WU)</b>로, Weaviate는 <b>벡터 차원</b>으로, Zilliz는 <b>CU시간</b>으로, pgvector는 <b>기존 Postgres 요금</b>에 묶여 과금됩니다. 이 글은 2026년 12월 각 사 공식 요금 페이지에서 확인한 무료 한도와 첫 유료 단가를 한자리에 놓고, 10만 청크짜리 소규모 RAG가 실제로 어디서 멈추는지 계산해 봅니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · 각 사 공식 요금 페이지 확인</dd></div>
+  <div><dt>단가 단위</dt><dd>미국 달러 / 월(세금 별도). 원화 환산은 1달러 = 1,350원</dd></div>
+  <div><dt>다룬 서비스</dt><dd>Pinecone · Qdrant Cloud · Weaviate Cloud · Milvus/Zilliz Cloud · pgvector(Supabase·Neon)</dd></div>
+  <div><dt>핵심 결론</dt><dd>무료 한도는 <b>0.5~2GB</b>, 첫 유료 단가는 월 <b>$20~(Pinecone Builder)</b>부터다. 과금 단위가 서로 달라 "GB당 가격"으로 비교하면 안 되고, <b>읽기·쓰기 횟수와 벡터 차원</b>을 함께 넣어야 한다.</dd></div>
+  <div><dt>주의</dt><dd>무료 티어와 단가는 자주 바뀝니다. 결제 전에는 각 글 끝의 공식 링크에서 최신 값을 확인하세요.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한 장 요약 — 무료 한도와 첫 유료 단가</h2>
+<div class="tbl"><table>
+<thead><tr><th>서비스</th><th>무료 한도</th><th>첫 유료 단계</th><th>과금 단위</th></tr></thead>
+<tbody>
+<tr><td class="n">Pinecone</td><td>Starter: 저장 2GB, 읽기 100만 RU·쓰기 200만 WU/월, 인덱스 5개, AWS us-east-1만</td><td>Builder <b>$20/월 정액</b><br>Standard 최소 $50/월</td><td>저장 GB·읽기 RU·쓰기 WU·이그레스</td></tr>
+<tr><td class="n">pgvector<br>(Supabase)</td><td>DB 500MB, 활성 프로젝트 2개, 1주 비활성 시 일시정지</td><td>Pro $25/월<br>(프로젝트당 디스크 8GB)</td><td>기존 Postgres 요금에 포함</td></tr>
+<tr><td class="n">pgvector<br>(Neon)</td><td>프로젝트당 1GB, 100 CU시간/월, 프로젝트 100개, 카드 불필요</td><td>Launch: $0.106/CU시간<br>+ $0.35/GB·월</td><td>컴퓨트 CU시간·저장</td></tr>
+<tr><td class="n">Weaviate Cloud</td><td>객체 10만, 메모리 1GB, 디스크 10GB, 컬렉션 1개(테넌트 3개), 임베딩 2,000회/일</td><td>Flex 최소 <b>$45/월</b></td><td>벡터 차원·저장·백업</td></tr>
+<tr><td class="n">Qdrant Cloud</td><td>단일 노드 0.5 vCPU·1GB RAM·4GB 디스크 (기간 제한 없음)</td><td>사용량 기반<br>(공개 최저가 없음)</td><td>클러스터 사양·사용량</td></tr>
+<tr><td class="n">Milvus / Zilliz Cloud</td><td>저장 5GB, 250만 vCU/월, 컬렉션 5개</td><td>Standard Dedicated <b>$126/월</b>부터<br>($0.273/CU시간)</td><td>CU시간·저장 $0.025/GB·월·전송</td></tr>
+</tbody></table></div>
+<p>같은 "무료 벡터 DB"라도 성격이 셋으로 갈립니다. <b>상시 무료 관리형</b>(Pinecone Starter·Weaviate·Neon·Qdrant), <b>기간 제한</b>(Render 무료 Postgres 30일 만료), <b>트라이얼 크레딧</b>(Standard $50/월의 3주 $300 체험)입니다. 작은 프로젝트라면 상시 무료 중에서 고르고, 운영으로 넘어가면 첫 유료 단가가 가장 낮은 곳부터 비교하세요.</p>
+
+<h2 id="pinecone">Pinecone — 무료 2GB, Builder $20, 읽기 단위 함정</h2>
+<p>Pinecone은 2026년에 요금제를 세 번 바꿨습니다. 지금은 Starter(무료) → Builder($20 정액) → Standard(최소 $50) → Enterprise(최소 $500) 네 단계입니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>요금제</th><th>가격</th><th>포함량</th><th>초과 시</th></tr></thead>
+<tbody>
+<tr><td class="n">Starter</td><td>$0</td><td>저장 2GB, WU 200만·RU 100만/월, 인덱스 5개, us-east-1</td><td>월 한도까지 차단(과금 안 됨)</td></tr>
+<tr><td class="n">Builder</td><td>$20/월 정액</td><td>저장 10GB, WU 500만·RU 200만/월, 이그레스 10GB, 인덱스 10개, 전 리전</td><td>한도까지 차단</td></tr>
+<tr><td class="n">Standard</td><td>최소 $50/월 + 종량</td><td>저장 $0.33/GB, WU $4~4.50/100만, RU $16~18/100만, 이그레스 100GB</td><td>종량 과금</td></tr>
+<tr><td class="n">Enterprise</td><td>최소 $500/월 + 종량</td><td>WU $6~6.75/100만, RU $24~27/100만, 99.95% SLA</td><td>종량 과금</td></tr>
+</tbody></table></div>
+<p>Standard로 넘어갔다면 <b>읽기 단위(RU)가 네임스페이스 크기에 비례</b>한다는 점을 꼭 봐야 합니다. 쿼리 1회는 답이 몇 조각이든 <b>네임스페이스 1GB당 1 RU</b>(최소 0.25 RU)를 씁니다. 문서 기준으로 1GB → 1 RU, 10GB → 10 RU, 100GB → 100 RU입니다. 같은 질문을 100번 하면 1GB에서는 100 RU지만 100GB에서는 10,000 RU가 됩니다.</p>
+<ul>
+  <li><b>차원이 아니라 저장 용량으로 과금</b>합니다. 1,536차원 float32 벡터 하나가 약 6KB이니, 10만 벡터가 600MB 남짓입니다. Starter 2GB에 메타데이터·인덱스 오버헤드까지 넣으면 대략 <b>20만~30만 벡터</b>가 현실적인 상한입니다(우리 계산).</li>
+  <li><b>벌크 가져오기(import)는 $0.25/GB</b>입니다. 예전에 있던 $250 벌크 가져오기 크레딧은 2026년 11월 1일 만료됐습니다.</li>
+  <li>2026년 12월 31일까지는 무료·Builder 요금제의 포함 임베딩 토큰이 2배로 제공되는 프로모션이 있습니다.</li>
+</ul>
+
+<h2 id="pgvector">pgvector (Supabase·Neon) — 새 서비스 없이 Postgres에 얹기</h2>
+<p>"벡터 DB를 따로 둘 만큼 데이터가 크지 않다"면 Postgres 확장 <code>pgvector</code>가 가장 단순한 답입니다. 벡터 검색과 관계형 데이터 조인·트랜잭션을 한 DB에서 처리하고, 추가 요금이 없습니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>호스팅</th><th>무료 한도</th><th>잠자기 규칙</th><th>첫 유료 단가</th></tr></thead>
+<tbody>
+<tr><td class="n">Supabase</td><td>DB 500MB, 공유 CPU·RAM 500MB, API 요청 무제한, MAU 5만, 이그레스 5GB(+캐시 5GB), 파일 1GB, 활성 프로젝트 2개</td><td><b>1주 비활성 시 일시정지</b>, 자동 백업 없음</td><td>Pro $25/월(프로젝트당 디스크 8GB, 일일 백업 7일)</td></tr>
+<tr><td class="n">Neon</td><td>프로젝트 100개, 프로젝트당 저장 1GB·이그레스 5GB·100 CU시간/월, 최대 2 CU(8GB RAM), 브랜치 10개, 카드 불필요</td><td>5분 비활성 시 컴퓨트 정지 후 다음 쿼리에 재기동. <b>기간 만료 없음</b></td><td>Launch: $0.106/CU시간 + $0.35/GB·월 (사이드 프로젝트 예상 월 $16)</td></tr>
+</tbody></table></div>
+<p>주의할 점은 무료 한도가 <b>벡터가 아니라 DB 전체 용량</b>이라는 것입니다. 게시글 본문·메타데이터까지 같은 500MB(또는 1GB)를 나눠 씁니다. 1,536차원 벡터 10만 개(원본 약 614MB)를 넣으려면 Supabase 무료는 벡터만으로도 넘치고, Neon 1GB도 인덱스·텍스트를 넣으면 금방 찹니다. 768차원으로 바꾸면 벡터 용량이 절반으로 줄어 무료 한도 안에 들어올 여지가 생깁니다.</p>
+<ul>
+  <li><b>Supabase</b>는 인증·스토리지·Edge Functions까지 한 곳에서 해결됩니다. 서울 리전이 있어 국내 서비스에 유리합니다.</li>
+  <li><b>Neon</b>은 카드 없이 영구 무료이고 비활성 일시정지가 없어 데모에 유리합니다. 대신 리전이 8개 AWS 리전(싱가포르 포함)이고 국내 리전은 없습니다.</li>
+  <li>한도 초과 시 Supabase는 쓰기 제한, Neon은 다음 결제 기간까지 컴퓨트 정지입니다. 둘 다 데이터를 지우지는 않지만, 백업을 따로 챙겨야 합니다.</li>
+</ul>
+
+<h2 id="weaviate">Weaviate Cloud — 10만 객체 무료, 차원 단가</h2>
+<p>Weaviate는 2026년 봄의 14일 샌드박스를 없애고 기간 제한 없는 무료 티어로 바꿨습니다.</p>
+<ul>
+  <li><b>Free</b>: 객체 10만, 메모리 1GB, 디스크 10GB, 컬렉션 1개(테넌트 3개까지), 임베딩 요청 2,000회/일, Query-Agent 요청 1,000회/월. 카드 불필요, 클러스터 1개.</li>
+  <li><b>Flex</b>: 최소 $45/월부터 사용량 과금. 무제한 객체, 백업 7일 보관, 99.5% 가용성.</li>
+  <li><b>Premium</b>: 계약제(3년·서버 사양 등 별도), 99.95% 가용성.</li>
+</ul>
+<p>Weaviate의 과금 단위는 <b>벡터 차원</b>입니다. 요금 페이지에 100만 차원당 $0.00465 기준이 적혀 있어, 같은 문서라도 1,536차원 임베딩이 768차원보다 약 2배 비쌉니다. 임베딩 모델을 고를 때 "품질이 조금 더 좋은 1,536차원"과 "절반 값인 768차원"을 비용까지 놓고 비교하게 되는 이유입니다. 청크가 10만 개를 넘으면 Free에서는 객체 한도에 바로 걸립니다.</p>
+
+<h2 id="qdrant">Qdrant Cloud — 0.5 vCPU 무료와 셀프호스팅</h2>
+<p>Qdrant는 오픈 소스 엔진(Apache-2.0, 2026년 10월 22일 v1.20.0)과 관리형 클라우드를 함께 제공합니다.</p>
+<ul>
+  <li><b>무료 티어</b>: 단일 노드 0.5 vCPU, 1GB RAM, 4GB 디스크. 기간 제한 없음("free forever"), 고가용성 없음.</li>
+  <li><b>Standard</b>: 사용량 기반, 시간 단위 청구. 공개 가격표 없이 계산기·마켓플레이스 견적으로만 안내합니다.</li>
+  <li><b>셀프호스팅</b>: 메모리가 8GB 이상이면 무료 티어보다 오히려 유리할 수 있습니다. 대신 백업·모니터링·업그레이드는 직접 해야 합니다.</li>
+</ul>
+<p>Qdrant는 필터가 많이 붙는 검색(예: "지역=서울 AND 날짜≥12월" 같은 조건과 벡터 검색 결합)에 강점을 보이는 엔진으로 알려져 있습니다. 무료 노드는 RAM이 1GB라 1,536차원 벡터 10만 개에는 빠듯하고, 대략 수만 개 규모 프로토타입에 맞습니다.</p>
+
+<h2 id="zilliz">Milvus / Zilliz Cloud — 5GB 무료, 첫 유료 $126</h2>
+<p>Milvus는 Apache-2.0 오픈 소스 엔진(2026년 10월 30일 v3.0.5)이고, 관리형 서비스가 Zilliz Cloud입니다.</p>
+<ul>
+  <li><b>무료</b>: 저장 5GB, 250만 vCU/월, 컬렉션 5개. 이 글에서 비교한 무료 티어 중 저장 공간이 가장 큽니다.</li>
+  <li><b>Standard Dedicated</b>: 월 $126부터, 리스트 단가 $0.273/CU시간, 저장 $0.025/GB·월, 데이터 전송 별도.</li>
+</ul>
+<p>무료 한도가 넉넉한 대신 첫 유료 단가가 Pinecone·Weaviate보다 높습니다. 수백만 벡터 이상, 대규모 배치와 GPU 인덱스(CAGRA)를 쓸 계획이라면 후보로 두고, 작은 RAG라면 무료 한도만 쓰다가 필요할 때 넘어가는 방식이 낫습니다.</p>
+
+<h2 id="cost">10만 청크 RAG 비용 계산</h2>
+<p>가장 흔한 출발점인 <b>문서 10만 청크</b>를 기준으로 계산해 봤습니다. 1,536차원 float32 벡터 하나는 6,144바이트(6KB)로, 10만 개면 원본만 약 <b>614MB</b>입니다. 여기에 HNSW 같은 인덱스 오버헤드(보통 원본의 1~1.5배), 원문 텍스트, 메타데이터가 더해집니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>서비스</th><th>무료 한도에서 가능한가</th><th>이유 / 첫 유료 전환</th></tr></thead>
+<tbody>
+<tr><td class="n">Pinecone Starter</td><td>가능(빠듯)</td><td>2GB 저장. 오버헤드 감안 대략 20만~30만 벡터. 인덱스 5개, us-east-1만</td></tr>
+<tr><td class="n">Weaviate Free</td><td>딱 한도</td><td>객체 10만 = 정확히 상한. 한 개라도 더 넣으면 Flex $45/월</td></tr>
+<tr><td class="n">Neon Free</td><td>어려움</td><td>1GB 저장에 벡터·텍스트·인덱스가 함께 들어감. 768차원이면 여유</td></tr>
+<tr><td class="n">Supabase Free</td><td>어려움</td><td>500MB DB. 벡터 원본만 614MB로 초과. 768차원·5만 청크 수준이 한도</td></tr>
+<tr><td class="n">Qdrant Cloud Free</td><td>RAM에 따라</td><td>1GB RAM·4GB 디스크. 벡터만 올리면 대략 수만 개 선</td></tr>
+<tr><td class="n">Zilliz Free</td><td>여유</td><td>5GB 저장. 10만 청크는 무료로 충분</td></tr>
+</tbody></table></div>
+<p>계산은 벡터 차원을 바꾸면 절반이 됩니다. 같은 10만 청크라도 768차원이면 원본이 307MB로 줄어 Neon·Supabase 무료 한도 안에 들어갑니다. <b>무료 한도에 맞추는 가장 쉬운 방법은 차원을 줄이는 것</b>입니다(우리 계산, 메타데이터·인덱스 제외).</p>
+
+<h2 id="units">과금 단위가 다르다는 점 — 비교하는 법</h2>
+<ul>
+  <li><b>Pinecone</b>: 저장 GB + 읽기 RU(네임스페이스 크기에 비례) + 쓰기 WU + 이그레스. 읽기가 잦으면 RU가 지배적입니다.</li>
+  <li><b>Weaviate</b>: 벡터 차원 + 저장 + 백업. 차원이 클수록 선형으로 늘어납니다.</li>
+  <li><b>Zilliz</b>: CU시간 + 저장 + 전송. 쿼리 양보다 클러스터를 켜 둔 시간이 기준입니다.</li>
+  <li><b>Qdrant Cloud</b>: 클러스터 사양 기반. RAM을 얼마나 잡느냐가 가격입니다.</li>
+  <li><b>pgvector</b>: Postgres 인스턴스 요금 그대로. 벡터 탓에 추가되는 요금이 없습니다.</li>
+</ul>
+<p>그래서 제안서를 비교할 때는 "월 얼마"보다 <b>① 벡터 수 × 차원 ② 월 읽기(검색) 횟수 ③ 월 쓰기(갱신) 횟수 ④ 저장 기간</b> 네 가지를 같은 값으로 맞춰 각 사 계산기에 넣어야 합니다.</p>
+
+<h2 id="pick">용도별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">개인 프로젝트·MVP, 5만 청크 이하</td><td>pgvector(Supabase/Neon) 또는 Pinecone Starter</td><td>추가 서비스 없음, 무료</td></tr>
+<tr><td class="n">인증·파일 저장까지 한 번에</td><td>Supabase(pgvector)</td><td>Auth·Storage·Functions 포함, 서울 리전</td></tr>
+<tr><td class="n">10만~100만 벡터, 필터 많은 검색</td><td>Qdrant Cloud 또는 자체호스팅 Qdrant</td><td>필터 결합 검색, 오픈 소스</td></tr>
+<tr><td class="n">관리형이 필요하고 팀 규모</td><td>Pinecone Standard</td><td>RBAC·백업·SLA, 다중 클라우드</td></tr>
+<tr><td class="n">수백만 벡터 이상 · GPU 인덱스</td><td>Zilliz Cloud · Milvus</td><td>대규모 배치, 무료 5GB로 시작</td></tr>
+<tr><td class="n">임베딩까지 한 제품에서</td><td>Weaviate Cloud</td><td>내장 벡터라이저·하이브리드 검색</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>청크 수와 차원을 먼저 센다</b>벡터 수 × 차원 × 4바이트가 원본 용량입니다. 여기에 1.5배를 더해 인덱스 오버헤드를 잡으세요.</li>
+  <li><b>무료 티어가 잠자는지 본다</b>Supabase는 1주 비활성 시 일시정지, Neon은 5분 비활성 시 컴퓨트 정지(데이터는 유지)입니다.</li>
+  <li><b>이그레스를 확인한다</b>Neon·Supabase 무료는 각 5GB/월입니다. 검색 결과를 많이 내려받는 앱은 금방 찹니다.</li>
+  <li><b>리전을 본다</b>국내 서비스라면 Supabase 서울 리전이 유리하고, Pinecone 무료는 us-east-1만 됩니다.</li>
+  <li><b>백업이 포함인지 본다</b>Supabase 무료·Zilliz 무료·Qdrant 무료(고가용성 없음)는 백업이 별도입니다.</li>
+  <li><b>이전 비용을 감안한다</b>임베딩을 다시 계산하면 모델 API 요금이 또 듭니다. 차원·모델을 바꾸는 결정은 처음에 하세요.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>무료로 가장 많은 벡터를 넣을 수 있는 곳은 어디인가요?</summary><p>저장 공간 기준으로는 Zilliz Cloud 무료(5GB)가 가장 큽니다. 다만 첫 유료 단가가 월 $126부터라 규모가 커지면 비쌉니다. 10만 청크 수준이면 Pinecone Starter(2GB)나 pgvector(Neon 1GB)도 차원에 따라 충분합니다.</p></details>
+  <details><summary>Pinecone Starter에서 읽기 한도를 넘으면 어떻게 되나요?</summary><p>2026년 12월 기준 과금되지 않고 한도가 리셋될 때까지 읽기가 차단됩니다. 갑자기 검색이 안 되면 이 경우일 수 있습니다.</p></details>
+  <details><summary>pgvector와 전용 벡터 DB의 차이는 무엇인가요?</summary><p>수십만 벡터까지는 pgvector로 충분하고, 관계형 데이터와 조인·트랜잭션을 한 곳에서 처리할 수 있습니다. 수백만 벡터 이상에서 필터가 많거나 검색 지연이 중요해지면 Qdrant·Milvus 같은 전용 엔진이 유리합니다.</p></details>
+  <details><summary>차원을 줄이면 정말 절반 값이 되나요?</summary><p>벡터 저장 용량과 Weaviate의 차원 과금은 차원에 비례하므로 1,536차원을 768차원으로 줄이면 대략 절반이 됩니다. 다만 검색 품질이 달라지므로 같은 질문 세트로 먼저 평가해 보세요.</p></details>
+  <details><summary>RAG에 꼭 별도 벡터 DB가 있어야 하나요?</summary><p>아니요. 문서가 수천 개 이하라면 Postgres의 pgvector나 심지어 파일 기반 인덱스로도 시작할 수 있습니다. 검색 품질 문제가 생겼을 때 전용 DB를 검토해도 늦지 않습니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.pinecone.io/pricing/" target="_blank" rel="noopener nofollow">Pinecone — Pricing</a><span class="d">Starter·Builder $20·Standard $50·Enterprise $500, 포함량과 프로모션 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.pinecone.io/guides/cost/understand-cost" target="_blank" rel="noopener nofollow">Pinecone Docs — Understand cost</a><span class="d">읽기 단위가 네임스페이스 크기에 비례하는 기준, 저장·읽기·쓰기 단가 (2026-11~12 집계 대조)</span></li>
+  <li><a class="t" href="https://supabase.com/pricing" target="_blank" rel="noopener nofollow">Supabase — Pricing</a><span class="d">Free 500MB·1주 비활성 일시정지·2 프로젝트, Pro $25, 컴퓨트 단가 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://neon.com/pricing" target="_blank" rel="noopener nofollow">Neon — Pricing</a><span class="d">Free 100 프로젝트·프로젝트당 1GB·100 CU시간, Launch $0.106/CU시간 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://weaviate.io/pricing" target="_blank" rel="noopener nofollow">Weaviate — Pricing</a><span class="d">Free 10만 객체·Flex $45부터·차원 단가 (2026-11~12 집계 대조)</span></li>
+  <li><a class="t" href="https://qdrant.tech/pricing/" target="_blank" rel="noopener nofollow">Qdrant — Pricing</a><span class="d">무료 0.5 vCPU·1GB RAM·4GB 디스크, 사용량 기반 Standard (2026-11~12 집계 대조)</span></li>
+  <li><a class="t" href="https://platform-monkey.com/guides/vector-databases-compared" target="_blank" rel="noopener nofollow">Platform Monkey — Vector Databases in 2026 (2차 비교)</a><span class="d">Pinecone·Milvus/Zilliz·Qdrant·Weaviate·pgvector 요금과 무료 한도 대조 (2026-11-08 기준)</span></li>
+  <li><a class="t" href="https://klymentiev.com/blog/free-vector-database-credits" target="_blank" rel="noopener nofollow">Free Vector Database 2026 (2차 집계)</a><span class="d">무료 티어·잠자기 규칙·임베딩 토큰 프로모션 (2026-11-28 갱신)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">벡터 DB 요금과 무료 한도는 몇 달 단위로 바뀌고, 표에 없는 리전·약정·프로모션에 따라 순위가 뒤집힙니다. 이 글의 값은 2026년 11~12월 각 사 공개 요금 페이지와 2차 집계를 대조한 것이며, 실제 견적과 다를 수 있습니다. 결제 전 각 사 콘솔에서 최종 금액을 확인하세요.</div>

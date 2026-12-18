@@ -1,0 +1,131 @@
+<p class="lead">2026년 12월 기준 AI 에이전트를 만들 때 가장 많이 비교되는 여섯 프레임워크는 성격이 꽤 다릅니다. <b>OpenAI Agents SDK</b>는 handoff와 기본 tracing으로 가장 적은 코드를, <b>Claude Agent SDK</b>는 파일·셸·웹 도구가 내장된 Claude Code 에이전트 루프를 그대로 꺼내 씁니다. <b>LangGraph</b>는 그래프 기반 상태 머신, <b>CrewAI</b>는 역할·목표 기반 멀티에이전트, <b>Google ADK</b>는 Gemini·Google Cloud에 최적화된 코드 우선 프레임워크, <b>Pydantic AI</b>는 타입 안전성을 내세웁니다. 이 글은 각 프레임워크 공식 문서와 GitHub 저장소(2026년 12월 6~9일 확인)를 기준으로 언어·라이선스·MCP/A2A 지원·잘 맞는 작업을 한 표로 정리합니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · 각 프레임워크 공식 문서·GitHub 기준(11~12월 공개 비교 대조)</dd></div>
+  <div><dt>다룬 프레임워크</dt><dd>OpenAI Agents SDK · Claude Agent SDK · LangGraph · CrewAI · Google ADK · Pydantic AI (외 LlamaIndex, Microsoft Agent Framework)</dd></div>
+  <div><dt>공통점</dt><dd>여섯 모두 <b>Python</b> 지원, <b>MCP 서버</b>를 도구로 연결 가능. MIT 또는 Apache-2.0(Claude Agent SDK는 Anthropic 상용 약관)</dd></div>
+  <div><dt>핵심 결론</dt><dd>정해진 순서·분기는 <b>LangGraph·ADK</b>, 파일·셸을 다루는 코딩·운영 에이전트는 <b>Claude Agent SDK</b>, 최소 코드 멀티에이전트는 <b>OpenAI Agents SDK</b>, 역할극 팀 구성은 <b>CrewAI</b>가 맞습니다.</dd></div>
+  <div><dt>주의</dt><dd>프레임워크 버전과 API는 빠르게 바뀝니다. 시작 전 각 사 공식 문서의 최신 릴리스 노트를 확인하세요.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한 장 요약 — 언어·라이선스·MCP·A2A</h2>
+<div class="tbl"><table>
+<thead><tr><th>프레임워크</th><th>언어</th><th>라이선스</th><th>MCP</th><th>A2A</th><th>잘 맞는 작업</th></tr></thead>
+<tbody>
+<tr><td class="n">OpenAI Agents SDK</td><td>Python, TypeScript</td><td>MIT</td><td>지원(호스티드·HTTP·stdio)</td><td>문서 없음</td><td>handoff가 중심인 다중 에이전트, 샌드박스 장기 작업</td></tr>
+<tr><td class="n">Claude Agent SDK</td><td>Python, TypeScript</td><td>Anthropic 상용 약관</td><td>지원(로컬·HTTP·in-process)</td><td>문서 없음</td><td>파일·셸·웹을 읽고 쓰는 코딩·리서치·운영 에이전트</td></tr>
+<tr><td class="n">LangGraph</td><td>Python, JS/TS</td><td>MIT</td><td>지원(LangChain MCP 어댑터)</td><td>지원(Agent Server)</td><td>상태를 가진 복잡한 그래프·워크플로</td></tr>
+<tr><td class="n">CrewAI</td><td>Python</td><td>MIT</td><td>지원(에이전트 <code>mcps</code> 필드)</td><td>지원(원격 A2A 위임)</td><td>역할·목표 기반 팀형 멀티에이전트 프로토타입</td></tr>
+<tr><td class="n">Google ADK</td><td>Python, TS, Go, Java, Kotlin</td><td>Apache-2.0</td><td>지원(<code>McpToolset</code>, 서버로도 노출)</td><td>지원(실험적)</td><td>Gemini·Google Cloud, 음성·실시간 에이전트</td></tr>
+<tr><td class="n">Pydantic AI</td><td>Python</td><td>MIT</td><td>지원(Streamable HTTP·SSE·stdio)</td><td>FastA2A 별도 라이브러리</td><td>타입 안전한 출력·검증이 중요한 에이전트</td></tr>
+</tbody></table></div>
+<p>표시한 라이선스와 언어는 2026년 12월 6일 각 프로젝트 GitHub 저장소 기준입니다. LlamaIndex(MIT, Python)와 Microsoft Agent Framework(MIT, Python·.NET)도 같은 날 MCP를 지원하고 A2A를 문서화한 것으로 확인됐습니다. A2A란 에이전트끼리 서로 작업을 위임하는 개방형 프로토콜로, 프레임워크가 아니라 <b>어디로 배포할지</b>에 따라 지원 여부가 갈립니다.</p>
+
+<h2 id="openai">OpenAI Agents SDK — 가장 적은 코드, handoff와 tracing</h2>
+<p>2025년 초 공개된 이후 <code>Agent</code>·<code>Runner</code>·tools·handoffs·guardrails·sessions라는 작은 기본 요소만 제공합니다. 2026년 11월 기준 v0.24.0, GitHub 스타 약 3만 600개, PyPI 월 다운로드 약 1,900만 회입니다.</p>
+<ul>
+  <li><b>동작 방식</b>: <code>Runner</code>의 명령형 루프. <code>handoffs=[agent_b, agent_c]</code>처럼 선언하면 LLM이 대화를 넘길 상대를 스스로 고릅니다. <code>Agent.as_tool()</code>로 다른 에이전트를 도구처럼 부를 수도 있습니다.</li>
+  <li><b>tracing</b>: 기본으로 켜져 있고 OpenAI 대시보드에서 바로 보입니다. LangSmith 설정 같은 것이 필요 없어 디버깅 시작이 빠릅니다. 다만 Zero Data Retention(ZDR) 조직에서는 tracing을 쓸 수 없습니다.</li>
+  <li><b>2026년 4월 추가된 샌드박스 에이전트</b>: 파일시스템·셸·apply-patch 도구, 스킬, 스냅샷·복원을 내장한 장기 작업용 하네스입니다. 샌드박스 제공자로 Cloudflare·Daytona·E2B·Modal·Vercel을 지원합니다.</li>
+  <li><b>한계</b>: 그래프 기반 오케스트레이션이 없고, 선언적 병렬 노드도 없어 <code>asyncio.gather</code> 등 코드로 조율해야 합니다. <code>WebSearchTool</code>·<code>FileSearchTool</code>·Code Interpreter 같은 호스팅 도구는 OpenAI 모델에서만 동작합니다.</li>
+</ul>
+
+<h2 id="claude">Claude Agent SDK — Claude Code의 에이전트 루프를 그대로</h2>
+<p>예전 이름은 Claude Code SDK입니다. Claude Code를 돌리는 도구·에이전트 루프·컨텍스트 관리를 Python·TypeScript에서 그대로 씁니다.</p>
+<ul>
+  <li><b>내장 도구</b>: 파일 읽기·편집, 셸 명령, 웹 검색. 도구 연결 코드 없이 코딩·리서치·운영 에이전트를 만들 수 있습니다.</li>
+  <li><b>서브에이전트</b>: <code>agents</code> 옵션으로 정의하면 각자 독립 컨텍스트에서 병렬 실행하고, 쓸 도구를 제한할 수 있습니다. 중첩 깊이·동시성·질의당 총 지출 상한도 걸 수 있습니다.</li>
+  <li><b>권한 제어</b>: 권한 모드, 허용·거부 규칙, 훅, <code>canUseTool</code> 콜백으로 각 도구 호출을 실행·차단·승인 요청 중 하나로 처리합니다. MCP 서버와 in-process MCP 도구도 연결됩니다.</li>
+  <li><b>한계</b>: Claude 외 모델(GPT·Gemini·오픈 웨이트)로 바꿀 수 없습니다. 그래프·워크플로 기본 요소가 없어 정해진 다단계 파이프라인에는 LangGraph·ADK·Microsoft Agent Framework가 더 낫습니다. 라이선스는 Anthropic 상용 약관을 따릅니다.</li>
+</ul>
+
+<h2 id="langgraph">LangGraph — 상태를 가진 그래프 오케스트레이션</h2>
+<p>노드와 엣지로 에이전트 흐름을 그래프로 정의하고, 상태를 체크포인트로 저장해 중단·재개·사람 개입(human-in-the-loop)을 구현합니다. LangChain 생태계와 연결되고, LangSmith로 추적합니다.</p>
+<ul>
+  <li><b>MCP</b>: LangChain의 <code>MCPAdapter</code>(<code>langchain[mcp]</code>)로 연결하고, Agent Server에 배포한 에이전트는 <code>/mcp</code> 엔드포인트로 MCP 도구로 노출됩니다.</li>
+  <li><b>A2A</b>: Agent Server의 <code>/a2a/{assistant_id}</code> 엔드포인트로 지원합니다.</li>
+  <li><b>적합</b>: 조건 분기·재시도·루프가 많은 프로덕션 워크플로, 여러 에이전트가 상태를 공유하는 시스템. 그래프를 직접 그려야 하므로 단순 챗봇에는 과합니다.</li>
+</ul>
+
+<h2 id="crewai">CrewAI — 역할·목표·배경으로 팀을 구성</h2>
+<p>에이전트마다 <b>역할(role)·목표(goal)·배경(backstory)</b>을 주고, 태스크를 순차 또는 계층적으로 묶어 "크루"로 실행합니다. 몇 줄로 멀티에이전트 프로토타입을 만들기 가장 빠릅니다.</p>
+<ul>
+  <li><b>Flows</b>: <code>@start</code>·<code>@listen</code>·<code>@router</code>로 이벤트 기반 실행 순서를 명시할 수 있습니다. 위임(<code>allow_delegation</code>)은 기본 꺼짐입니다.</li>
+  <li><b>생태계</b>: 20개 넘는 LLM 제공자(OpenAI·Anthropic·Gemini·Azure·Bedrock 네이티브, 나머지는 LiteLLM), 40개 넘는 내장 도구, <code>mcps</code> 필드로 MCP 서버 연결, 원격 A2A 에이전트 위임을 지원합니다.</li>
+  <li><b>한계</b>: 추상화가 블랙박스라 디버깅이 어렵고, 복잡한 조건 분기는 LangGraph보다 불리합니다. 토큰 예산 내장 기능이 없어 반복·시간·속도 제한만 있고, 멀티에이전트 실행은 비용이 빠르게 늘어납니다.</li>
+</ul>
+
+<h2 id="adk">Google ADK — Gemini·Google Cloud에 최적화</h2>
+<p>2026년 5월 2.0에 도달했고, 12월 기준 Python 최신 버전은 v2.14.1입니다. GitHub 스타 약 2만 2,200개, PyPI 월 다운로드 약 1,070만 회, Python·TypeScript·Java·Go·Kotlin을 지원합니다.</p>
+<ul>
+  <li><b>구성</b>: LLM 기반 에이전트와 결정적 그래프 <b>Workflow Runtime</b>(라우팅·팬아웃/팬인·루프·재시도·상태·human-in-the-loop)을 섞어 씁니다. <code>SequentialAgent</code>·<code>ParallelAgent</code>·<code>LoopAgent</code>로 간단한 파이프라인을 만들고, <code>AgentTool</code>로 다른 에이전트를 도구처럼 부릅니다.</li>
+  <li><b>도구</b>: 사전 도구, 사용자 함수, OpenAPI 명세, MCP(<code>McpToolset</code>)을 지원하고 도구 실행 전 사람 확인 흐름이 내장돼 있습니다. ADK 서버 자체가 MCP 서버가 될 수도 있습니다.</li>
+  <li><b>음성·실시간</b>: Gemini Live API 기반 양방향 스트리밍을 지원합니다. 평가 도구와 Developer UI, YAML 기반 Agent Config도 있습니다.</li>
+  <li><b>한계</b>: 개념이 많고(에이전트·워크플로·도구·콜백·세션·상태·메모리·아티팩트·이벤트·러너), 관리형 메모리·원클릭 배포는 Google Cloud에 묶입니다. Google Cloud 밖에서는 저장소·컨테이너를 직접 붙여야 합니다.</li>
+</ul>
+
+<h2 id="pydantic">Pydantic AI — 타입 안전한 에이전트</h2>
+<p>Pydantic을 만든 팀이 만든 Python 프레임워크로, 에이전트 입출력을 Pydantic 모델로 정의해 검증합니다. 구조화된 출력이 중요한 업무(분류·추출·라우팅)에 잘 맞습니다.</p>
+<ul>
+  <li>Python 단일 언어, MIT 라이선스. MCP 클라이언트(Streamable HTTP·SSE·stdio)를 지원하고, 에이전트를 MCP 서버 안에 넣을 수도 있습니다.</li>
+  <li>A2A는 별도 라이브러리 FastA2A(<code>fasta2a[pydantic-ai]</code>, V2부터)로 붙입니다.</li>
+  <li>모델에 종속되지 않아 OpenAI·Anthropic·Gemini·오픈 웨이트 모델을 바꿔 가며 쓸 수 있습니다.</li>
+</ul>
+
+<h2 id="pick">무엇으로 시작할까</h2>
+<div class="tbl"><table>
+<thead><tr><th>하려는 일</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">처음 만드는 챗봇·도구 호출 에이전트</td><td>OpenAI Agents SDK 또는 Pydantic AI</td><td>학습 곡선이 낮고 tracing·타입 검증이 기본</td></tr>
+<tr><td class="n">파일을 읽고 고치고 명령을 실행하는 에이전트</td><td>Claude Agent SDK</td><td>파일·셸·웹 도구와 권한 제어가 내장</td></tr>
+<tr><td class="n">분기·재시도·상태가 있는 업무 자동화</td><td>LangGraph</td><td>그래프와 체크포인트, human-in-the-loop</td></tr>
+<tr><td class="n">역할이 나뉜 팀 형태 멀티에이전트</td><td>CrewAI</td><td>역할·목표·태스크 선언만으로 구성</td></tr>
+<tr><td class="n">Gemini·Google Cloud, 음성 에이전트</td><td>Google ADK</td><td>Gemini Live·Vertex 배포 최적화</td></tr>
+<tr><td class="n">구조화된 JSON 출력이 핵심</td><td>Pydantic AI</td><td>Pydantic 검증이 기본값</td></tr>
+</tbody></table></div>
+
+<h2 id="cost">비용 — 멀티에이전트는 토큰을 곱한다</h2>
+<p>프레임워크 선택보다 청구서에 더 큰 영향을 주는 것은 <b>에이전트가 몇 번 모델을 부르는가</b>입니다. 에이전트는 도구 호출 하나마다 대화 전체(시스템 프롬프트 + 도구 설명 + 지금까지의 기록)를 다시 보냅니다. 서브에이전트·평가·재시도를 붙이면 호출 수가 몇 배로 늡니다.</p>
+<ul>
+  <li>프롬프트 캐시가 되는 접두사를 앞에 고정하고(시스템 프롬프트·도구 목록), 매 요청마다 바뀌는 값은 뒤에 두세요.</li>
+  <li>CrewAI처럼 예산 제한이 없는 프레임워크는 반복·시간·속도 제한을 직접 걸어야 합니다. Claude Agent SDK는 질의당 지출 상한 옵션이 있습니다.</li>
+  <li>모델 단가와 캐시 할인은 <a href="ai-model-api-pricing-2026.html">AI 모델·API 요금 비교</a>에서 확인하세요. 오픈 웨이트 모델을 섞어 쓰는 비용은 <a href="llm-inference-api-comparison-2026.html">오픈 웨이트 LLM 추론 API 비교</a>에 정리했습니다.</li>
+</ul>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>모델을 바꿀 가능성이 있는가</b>Claude Agent SDK는 Claude 전용입니다. 모델 중립이 필요하면 LangGraph·ADK·Pydantic AI·OpenAI Agents SDK(비OpenAI 모델도 일부 지원)를 보세요.</li>
+  <li><b>정해진 순서가 있는가</b>업무가 "항상 이 순서"라면 그래프·워크플로(LangGraph·ADK)가 디버깅과 평가에 유리합니다.</li>
+  <li><b>권한과 승인이 필요한가</b>파일·셸을 만지는 에이전트는 도구 실행 전 승인·거부 규칙을 먼저 설계하세요. MCP 보안 원칙은 <a href="mcp-ai-agent-guide.html">MCP 가이드</a>에 정리했습니다.</li>
+  <li><b>관측(tracing)을 켠다</b>OpenAI 대시보드·LangSmith·OpenTelemetry 중 무엇이든 실패한 호출을 볼 수 있어야 디버깅이 됩니다.</li>
+  <li><b>토큰 예산을 건다</b>반복 횟수·지출 상한·타임아웃을 정해 두지 않으면 루프가 돈을 태웁니다.</li>
+  <li><b>배포 환경을 본다</b>Google Cloud면 ADK, 자체 서버면 Docker·컨테이너가 나오는 LangGraph·CrewAI·Claude Agent SDK가 단순합니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>MCP를 지원하는 프레임워크는 어느 것인가요?</summary><p>이 글에서 다룬 여섯 모두 MCP 서버를 도구로 연결할 수 있습니다(2026-12-06 각 프로젝트 문서·저장소 확인). LlamaIndex와 Microsoft Agent Framework도 같은 날 MCP를 지원했습니다.</p></details>
+  <details><summary>에이전트끼리 통신하는 A2A는 무엇이 지원하나요?</summary><p>2026-12-06 기준으로 CrewAI, Google ADK, LangGraph(Agent Server), Microsoft Agent Framework, Pydantic AI(FastA2A 별도 라이브러리)가 문서화했습니다. OpenAI Agents SDK와 Claude Agent SDK는 해당 문서에서 A2A 지원을 찾지 못했습니다(없다고 단정할 수는 없음).</p></details>
+  <details><summary>Claude Agent SDK는 왜 다른 프레임워크와 라이선스가 다른가요?</summary><p>Python 저장소에는 MIT 라이선스 파일이 있지만, TypeScript 저장소는 "All rights reserved"로 적혀 있고 사용은 Anthropic 상용 약관을 따릅니다. 상업 서비스에 쓰기 전 약관을 확인하세요.</p></details>
+  <details><summary>CrewAI로 프로토타입을 만든 뒤 운영으로 가려면?</summary><p>조건 분기가 많아지면 Flows로 명시적 흐름을 만들거나, 상태·재시도·평가가 필요해지면 LangGraph나 ADK로 옮기는 팀이 많습니다. 처음부터 운영까지 갈 계획이면 그래프 기반 프레임워크를 먼저 검토하세요.</p></details>
+  <details><summary>OpenAI 모델이 아니면 OpenAI Agents SDK를 못 쓰나요?</summary><p>쓸 수는 있지만 호스팅 도구(WebSearchTool·FileSearchTool·Code Interpreter)와 기본 tracing은 OpenAI 모델·플랫폼에 묶입니다. 다른 모델을 쓰려면 해당 기능을 직접 구현해야 합니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://agentsfordevs.com/guides/ai-agent-frameworks" target="_blank" rel="noopener nofollow">Agents for Devs — AI agent frameworks compared (languages, licences, MCP and A2A)</a><span class="d">여덟 프레임워크 언어·라이선스·MCP·A2A 대조 (2026-12-06 기준)</span></li>
+  <li><a class="t" href="https://www.speakeasy.com/blog/ai-agent-framework-comparison" target="_blank" rel="noopener nofollow">Speakeasy — Choosing an agent framework in 2026</a><span class="d">OpenAI Agents SDK v0.24.0·샌드박스, Claude Agent SDK, ADK 2.0(버전·스타·다운로드) (2026-11-09)</span></li>
+  <li><a class="t" href="https://developers.openai.com/" target="_blank" rel="noopener nofollow">OpenAI Developers — Agents SDK 문서</a><span class="d">Agent·Runner·handoffs·guardrails·sessions·tracing (2026-12 확인)</span></li>
+  <li><a class="t" href="https://code.claude.com/docs" target="_blank" rel="noopener nofollow">Claude — Agent SDK 문서</a><span class="d">내장 도구, 서브에이전트, 권한 모드, MCP 연결 (2026-12 확인)</span></li>
+  <li><a class="t" href="https://docs.langchain.com/" target="_blank" rel="noopener nofollow">LangChain — LangGraph·Agent Server 문서</a><span class="d">그래프·체크포인트, <code>/mcp</code>·<code>/a2a</code> 배포 엔드포인트 (2026-12 확인)</span></li>
+  <li><a class="t" href="https://docs.crewai.com/" target="_blank" rel="noopener nofollow">CrewAI — Docs</a><span class="d">역할·목표·Flows, <code>mcps</code> 필드, A2A 위임, 제공자·도구 수 (2026-12 확인)</span></li>
+  <li><a class="t" href="https://adk.dev/" target="_blank" rel="noopener nofollow">Google ADK — Docs</a><span class="d">Workflow Runtime, AgentTool, McpToolset, Gemini Live API (2026-12 확인)</span></li>
+  <li><a class="t" href="https://ai.pydantic.dev/" target="_blank" rel="noopener nofollow">Pydantic AI — Docs</a><span class="d">타입 안전 출력, MCP 클라이언트, FastA2A (2026-12 확인)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">프레임워크 버전·기능·라이선스는 릴리스마다 바뀝니다. 이 글은 2026년 11~12월 공개 문서와 GitHub 저장소를 기준으로 정리했으며, 없는 기능을 단정하지 않기 위해 "문서에서 찾지 못함"을 구분해 적었습니다. 시작 전 각 사 공식 문서에서 최신 버전과 약관을 확인하세요.</div>

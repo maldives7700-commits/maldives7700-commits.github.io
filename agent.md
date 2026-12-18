@@ -69,24 +69,29 @@
 | 4 | AI·개발 | MCP(Model Context Protocol)·AI 에이전트 자동화 입문 — 2026-07-28 명세와 운영 체크리스트 | https://maldives7700-commits.github.io/guides/mcp-ai-agent-guide.html |
 | 5 | AI·개발 | 정적 사이트 무료 호스팅 비교 — GitHub Pages·Cloudflare Pages·Vercel 한도와 금지 조항 | https://maldives7700-commits.github.io/guides/static-site-free-hosting-2027.html |
 | 6 | AI·개발 | 한국어 LLM·로컬 LLM 실행 가이드 — K-EXAONE 2.0·A.X K2·Solar Open 2 라이선스와 VRAM 계산 | https://maldives7700-commits.github.io/guides/korean-llm-local-ai-guide.html |
-| 7 | 지원사업 | 2027 정부 AI 바우처·데이터바우처·클라우드 지원사업 총정리 — 예산 897.8억, 과제별 단가 | https://maldives7700-commits.github.io/guides/ai-voucher-2027-korea.html |
-| 8 | 지원사업 | 개발자·스타트업 무료 클라우드 크레딧 & AI API 무료 티어 총정리 — AWS·Google·Microsoft 실제 문턱 | https://maldives7700-commits.github.io/guides/free-cloud-credits-ai-tiers-2027.html |
-| 9 | 공공데이터 | 공공데이터포털(data.go.kr) 오픈API 실무 가이드 — 인증키·트래픽·기상청·실거래가 호출 예시 | https://maldives7700-commits.github.io/guides/data-go-kr-api-guide.html |
-| 10 | 업무·생산성 | 2027 직장인·프리랜서 생산성·자동화 SaaS 비교 — Notion·Slack·Workspace·Zapier·Make·n8n | https://maldives7700-commits.github.io/guides/productivity-automation-saas-2027.html |
-| 11 | 세금·절세 | 2026 고향사랑기부제 10만원 전액 세액공제 + 3만원 답례품 실전 가이드 | https://maldives7700-commits.github.io/guides/gohyang-sarang-donation-2026.html |
-| 12 | 세금·절세 | 직장인 2026년 귀속 연말정산 미리보기·공제 항목 체크리스트 | https://maldives7700-commits.github.io/guides/year-end-tax-settlement-2026.html |
-| 13 | 교통·지원 | K-패스 대중교통비 환급 신청·적립률 총정리 (2026년 기준) | https://maldives7700-commits.github.io/guides/k-pass-transit-refund-2026.html |
-| 14 | 겨울·축제 | 2026 서울윈터페스티벌·광화문 크리스마스 마켓·서울빛초롱축제 일정·코스 가이드 | https://maldives7700-commits.github.io/guides/seoul-winter-festival-2026.html |
-| 15 | 겨울·축제 | 12월~1월 가볼 만한 전국 겨울 빛축제·눈꽃 명소 가이드 | https://maldives7700-commits.github.io/guides/winter-light-festivals-2026.html |
-| 16 | 건강·생활 | 12월 31일 마감! 직장인 무료 국가건강검진·연 1회 치석제거(스케일링) 건강보험 혜택 정리 | https://maldives7700-commits.github.io/guides/health-checkup-scaling-2026.html |
-| 17 | 소비·절약 | 통신비·OTT 구독료 연말 점검 및 알뜰폰/결합할인 절약 가이드 | https://maldives7700-commits.github.io/guides/telecom-ott-savings-2026.html |
-| 18 | 금융·안전 | 연말정산·연말 금융사기(스미싱·가짜 환급 문자) 예방법 및 공식 확인 경로 | https://maldives7700-commits.github.io/guides/year-end-scam-prevention-2026.html |
-| 19 | 일정·달력 | 2027년 공휴일·대체공휴일 달력 총정리 — 연차로 황금연휴 10일 만들기 | https://maldives7700-commits.github.io/guides/holidays-2027-calendar.html |
-| 20 | 겨울·축제 | 2027년 해돋이 명소·서울 제야의 종·새해 카운트다운 총정리 (12/31~1/1) | https://maldives7700-commits.github.io/guides/new-year-2027-sunrise-countdown.html |
-| 21 | 제도·변화 | 2027년 달라지는 제도 총정리 — 최저임금 10,700원·연금 10%·육아지원·세법 변경 | https://maldives7700-commits.github.io/guides/whats-new-2027-korea.html |
-| 22 | 세금·절세 | 2026~2027 근로장려금·자녀장려금 총정리 — 자격·금액·신청일·지급일 | https://maldives7700-commits.github.io/guides/earned-income-child-credit-2027.html |
-| 23 | 지원금·혜택 | 2026년 놓치면 손해인 정부 지원금·에너지바우처·청년 혜택 체크리스트 (12월 31일 마감) | https://maldives7700-commits.github.io/guides/government-benefits-2026-checklist.html |
-| 24 | 소비·절약 | 연말·크리스마스 프랜차이즈·카페·편의점·배달앱 할인 총정리 (2026년 12월 17일 기준) | https://maldives7700-commits.github.io/guides/year-end-christmas-deals-2026.html |
+| 7 | AI·개발 | RAG·벡터 DB 가격 비교 (2026년 12월) — Pinecone·Qdrant·Weaviate·pgvector 무료 한도와 비용 구조 | https://maldives7700-commits.github.io/guides/rag-vector-db-comparison-2026.html |
+| 8 | AI·개발 | AI 에이전트 프레임워크 비교 (2026년 12월) — OpenAI Agents SDK·Claude Agent SDK·LangGraph·CrewAI·Google ADK·Pydantic AI | https://maldives7700-commits.github.io/guides/ai-agent-framework-comparison-2026.html |
+| 9 | AI·개발 | 오픈 웨이트 LLM 추론 API 비교 (2026년 12월) — OpenRouter·Together·Fireworks·Groq·Cerebras·DeepInfra 요금과 캐시 | https://maldives7700-commits.github.io/guides/llm-inference-api-comparison-2026.html |
+| 10 | AI·개발 | 백엔드·데이터베이스 무료 호스팅 비교 (2026년 12월) — Supabase·Neon·Render·Railway·Fly.io 한도와 잠자는 조건 | https://maldives7700-commits.github.io/guides/backend-hosting-free-tier-2027.html |
+| 11 | 지원사업 | 2027 정부 AI 바우처·데이터바우처·클라우드 지원사업 총정리 — 예산 897.8억, 과제별 단가 | https://maldives7700-commits.github.io/guides/ai-voucher-2027-korea.html |
+| 12 | 지원사업 | 개발자·스타트업 무료 클라우드 크레딧 & AI API 무료 티어 총정리 — AWS·Google·Microsoft 실제 문턱 | https://maldives7700-commits.github.io/guides/free-cloud-credits-ai-tiers-2027.html |
+| 13 | 공공데이터 | 공공데이터포털(data.go.kr) 오픈API 실무 가이드 — 인증키·트래픽·기상청·실거래가 호출 예시 | https://maldives7700-commits.github.io/guides/data-go-kr-api-guide.html |
+| 14 | 업무·생산성 | 2027 직장인·프리랜서 생산성·자동화 SaaS 비교 — Notion·Slack·Workspace·Zapier·Make·n8n | https://maldives7700-commits.github.io/guides/productivity-automation-saas-2027.html |
+| 15 | 세금·절세 | 2026 고향사랑기부제 10만원 전액 세액공제 + 3만원 답례품 실전 가이드 | https://maldives7700-commits.github.io/guides/gohyang-sarang-donation-2026.html |
+| 16 | 세금·절세 | 직장인 2026년 귀속 연말정산 미리보기·공제 항목 체크리스트 | https://maldives7700-commits.github.io/guides/year-end-tax-settlement-2026.html |
+| 17 | 교통·지원 | K-패스 대중교통비 환급 신청·적립률 총정리 (2026년 기준) | https://maldives7700-commits.github.io/guides/k-pass-transit-refund-2026.html |
+| 18 | 겨울·축제 | 2026 서울윈터페스티벌·광화문 크리스마스 마켓·서울빛초롱축제 일정·코스 가이드 | https://maldives7700-commits.github.io/guides/seoul-winter-festival-2026.html |
+| 19 | 겨울·축제 | 12월~1월 가볼 만한 전국 겨울 빛축제·눈꽃 명소 가이드 | https://maldives7700-commits.github.io/guides/winter-light-festivals-2026.html |
+| 20 | 건강·생활 | 12월 31일 마감! 직장인 무료 국가건강검진·연 1회 치석제거(스케일링) 건강보험 혜택 정리 | https://maldives7700-commits.github.io/guides/health-checkup-scaling-2026.html |
+| 21 | 소비·절약 | 통신비·OTT 구독료 연말 점검 및 알뜰폰/결합할인 절약 가이드 | https://maldives7700-commits.github.io/guides/telecom-ott-savings-2026.html |
+| 22 | 금융·안전 | 연말정산·연말 금융사기(스미싱·가짜 환급 문자) 예방법 및 공식 확인 경로 | https://maldives7700-commits.github.io/guides/year-end-scam-prevention-2026.html |
+| 23 | 일정·달력 | 2027년 공휴일·대체공휴일 달력 총정리 — 연차로 황금연휴 10일 만들기 | https://maldives7700-commits.github.io/guides/holidays-2027-calendar.html |
+| 24 | 겨울·축제 | 2027년 해돋이 명소·서울 제야의 종·새해 카운트다운 총정리 (12/31~1/1) | https://maldives7700-commits.github.io/guides/new-year-2027-sunrise-countdown.html |
+| 25 | 제도·변화 | 2027년 달라지는 제도 총정리 — 최저임금 10,700원·연금 10%·육아지원·세법 변경 | https://maldives7700-commits.github.io/guides/whats-new-2027-korea.html |
+| 26 | 세금·절세 | 2026~2027 근로장려금·자녀장려금 총정리 — 자격·금액·신청일·지급일 | https://maldives7700-commits.github.io/guides/earned-income-child-credit-2027.html |
+| 27 | 지원금·혜택 | 2026년 놓치면 손해인 정부 지원금·에너지바우처·청년 혜택 체크리스트 (12월 31일 마감) | https://maldives7700-commits.github.io/guides/government-benefits-2026-checklist.html |
+| 28 | 소비·절약 | 연말·크리스마스 프랜차이즈·카페·편의점·배달앱 할인 총정리 (2026년 12월 17일 기준) | https://maldives7700-commits.github.io/guides/year-end-christmas-deals-2026.html |
+| 29 | 지원사업 | 2027 정부 창업·R&D 지원사업 총정리 — 모두의창업 4,411억·초기창업패키지 520개사·TIPS 최대 8억·창업성장기술개발 | https://maldives7700-commits.github.io/guides/startup-rd-grants-2027-korea.html |
 
 ## 전체 목록 (마감 임박순)
 

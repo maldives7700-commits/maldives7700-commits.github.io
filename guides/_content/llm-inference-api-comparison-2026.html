@@ -1,0 +1,147 @@
+<p class="lead">오픈 웨이트 모델을 API로 부를 때 같은 모델을 여러 곳에서 팝니다. <b>GLM 5.3</b>은 DeepInfra 목록가 $0.90/$4.00, Fireworks·Together $1.40/$4.40이고, <b>Kimi K3.1 Pro</b>는 $2/$10입니다. 표준 단가만 보면 비슷하지만 청구서는 <b>캐시 입력 할인, 속도 모드, 라우터 수수료, 지오핀(지역 고정) 가산</b>에서 갈립니다. 이 글은 2026년 12월 각 사 공식 요금 페이지와 11~12월 공개 집계에서 확인한 값으로 OpenRouter·Together AI·Fireworks·Groq·Cerebras·DeepInfra를 비교합니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · 각 사 공식 요금 페이지(12월 3~7일 확인분) + 11~12월 2차 집계 대조</dd></div>
+  <div><dt>단가 단위</dt><dd>미국 달러 / 100만 토큰(MTok), 입력 / 출력. 세금·프로모션 별도</dd></div>
+  <div><dt>다룬 제공자</dt><dd>OpenRouter(라우터) · Together AI · Fireworks · Groq · Cerebras · DeepInfra</dd></div>
+  <div><dt>핵심 결론</dt><dd>표준 단가는 DeepInfra가 가장 낮고 Together·Fireworks가 비슷합니다. 에이전트처럼 프롬프트를 반복해 보내면 <b>Fireworks(캐시 90% 할인)</b>가, 대기 시간이 중요하면 <b>Groq·Cerebras(초당 수백~수천 토큰)</b>가 유리합니다.</dd></div>
+  <div><dt>주의</dt><dd>모델 입점·단가는 몇 주 단위로 바뀝니다(Brand Media Works는 Fireworks 11/7, Together 12/9에 gpt-oss-120b 서버리스가 내려갔다고 기록). 결제 전 각 사 페이지에서 확인하세요.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한 장 요약 — 제공자 성격</h2>
+<div class="tbl"><table>
+<thead><tr><th>제공자</th><th>성격</th><th>과금</th><th>특징</th></tr></thead>
+<tbody>
+<tr><td class="n">OpenRouter</td><td>라우터 — 700+ 모델, 100+ 제공자 중계</td><td>추론가 + 플랫폼 수수료 <b>5.5%</b>(Standard) / 8%(Business)</td><td>하나의 API·청구서. 무료 25+ 모델·50회/일. BYOK 월 $25,000까지 수수료 0</td></tr>
+<tr><td class="n">Together AI</td><td>호스팅 — 서버리스·전용</td><td>토큰당</td><td>모델 수가 많음. 미국 고정 라우팅은 약 25% 비쌈</td></tr>
+<tr><td class="n">Fireworks</td><td>호스팅 — 서버리스·예약·소버린</td><td>토큰당</td><td>Standard·Priority·Fast·Ultra-fast·Spot·Flex 모드. 캐시 입력 50% 이하</td></tr>
+<tr><td class="n">Groq</td><td>자사 클라우드(LPU)</td><td>토큰당</td><td>gpt-oss-120b 초당 500토큰. 캐시 입력 50% 할인</td></tr>
+<tr><td class="n">Cerebras</td><td>자사 클라우드(웨이퍼 스케일)</td><td>토큰당</td><td>같은 모델을 약 6배 빠르게(초당 약 3,000토큰), 단가 높고 캐시 할인 없음</td></tr>
+<tr><td class="n">DeepInfra</td><td>호스팅 — 서버리스</td><td>토큰당</td><td>목록가가 가장 낮음. 프로모션 할인 잦음, 캐시 입력 50%</td></tr>
+</tbody></table></div>
+<p>먼저 성격을 나누면 고르기가 쉬워집니다. <b>여러 모델을 한 API로 오가고 싶으면 OpenRouter</b>, <b>하나의 오픈 모델을 가장 싸게 대량 처리하려면 DeepInfra</b>, <b>에이전트처럼 같은 프롬프트를 반복해 보내면 Fireworks</b>, <b>사람이 기다리는 응대라면 Groq·Cerebras</b>입니다.</p>
+
+<h2 id="prices">같은 모델, 어디가 얼마인가</h2>
+<p>여러 제공자가 함께 파는 모델을 골라 표준 서버리스 단가(입력 / 출력)를 나란히 놓았습니다. 제공자별 공식 페이지를 2026년 12월 3~7일에 읽은 2차 집계 기준입니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>모델</th><th>DeepInfra</th><th>Fireworks</th><th>Together AI</th><th>Groq</th><th>Cerebras</th></tr></thead>
+<tbody>
+<tr><td class="n">DeepSeek V4.1 Flash</td><td><b>$0.20 / $0.60</b><br>(프로모 $0.14 / $0.42)</td><td>$0.30 / $1.20</td><td>$0.30 / $1.20</td><td>—</td><td>—</td></tr>
+<tr><td class="n">GLM 5.3</td><td><b>$0.90 / $4.00</b><br>(프로모 $0.5625 / $2.50)</td><td>$1.40 / $4.40</td><td>$1.40 / $4.40</td><td>—</td><td>—</td></tr>
+<tr><td class="n">Kimi K3</td><td><b>$2.85 / $14.25</b></td><td>$3.00 / $15.00</td><td>$3.00 / $15.00</td><td>—</td><td>—</td></tr>
+<tr><td class="n">Kimi K3.1 Pro</td><td>—</td><td>$2.00 / $10.00</td><td>$2.00 / $10.00</td><td>—</td><td>—</td></tr>
+<tr><td class="n">gpt-oss-120B</td><td><b>$0.037 / $0.17</b>*</td><td>$0.15 / $0.60**</td><td>$0.15 / $0.60**</td><td>$0.33 / $0.71<br>(11월 집계 $0.15 / $0.60)</td><td>$0.35 / $0.75</td></tr>
+<tr><td class="n">Qwen3.8 27B</td><td>—</td><td>—</td><td>—</td><td>$0.80 / $4.00<br>(프리뷰)</td><td>$0.99 / $1.49</td></tr>
+</tbody></table></div>
+<p>* DeepInfra gpt-oss-120b는 2026년 10월 집계 값이며, 이후 캐시 입력 50% 할인이 추가됐습니다. ** Fireworks는 2026-11-07, Together는 2026-12-09에 gpt-oss-120b를 서버리스 목록에서 내렸습니다(전용 배포로는 가능). Groq은 2026-12-05 자사 문서 기준 $0.33/$0.71이지만 11월 집계에는 $0.15/$0.60으로 적힌 곳도 있어, 결제 전 Groq 문서를 확인해야 합니다.</p>
+<p>가격만 보면 "같은 오픈 모델인데 왜 두 배 차이"라는 의문이 생깁니다. 호스팅 엔진·배치 처리·캐시·프로모션에 따라 원가가 다르기 때문입니다. 반대로 OpenRouter는 자체 단가가 없어 <b>제공자 목록가 그대로 + 수수료</b>입니다.</p>
+
+<h2 id="openrouter">OpenRouter — 한 API로 700+ 모델, 수수료 5.5%</h2>
+<ul>
+  <li>Free: 무료 모델 25개 이상, 제공자 4개, <b>하루 50회</b> 제한. 자동 라우팅·캐시·예산 제어 없음.</li>
+  <li>Standard: 700+ 모델·100+ 제공자, <b>플랫폼 수수료 5.5%</b>. 추론은 제공자 목록가 그대로이고, 수수료는 크레딧을 살 때 붙습니다(Standard에서 크레딧 $10,000을 사면 수수료 $550 — 우리 계산).</li>
+  <li>Business: 수수료 <b>8%</b>, EU·US 지역 고정 라우팅·고급 알림·게시판 1,000개.</li>
+  <li><b>BYOK(내 키 사용)</b>: Standard·Business 모두 월 목록가 $25,000 상당까지 수수료 0, 그 이후 5%. 자체 제공자 키가 있다면 라우터를 거쳐도 이득입니다.</li>
+  <li>단점: 제공자마다 데이터 보관 정책이 다르고, 지역 고정 라우팅은 Business·Enterprise에만 있습니다. 무료 등급은 영수증·로그가 5개 워크스페이스 한도입니다.</li>
+</ul>
+
+<h2 id="fireworks">Fireworks — 모드를 골라 쓰는 가격표</h2>
+<p>Fireworks는 같은 엔드포인트에서 요청마다 모드를 바꿀 수 있습니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>모드</th><th>단가</th><th>언제</th></tr></thead>
+<tbody>
+<tr><td class="n">Standard</td><td>기본 단가 (서버리스 입력 $0.05/100만부터)</td><td>대부분의 트래픽</td></tr>
+<tr><td class="n">Priority</td><td>Standard보다 높음<br>gpt-oss-120B $0.18 / $0.72</td><td>피크 시간 우선 처리</td></tr>
+<tr><td class="n">Fast / Ultra-fast</td><td>Standard 대비 할증<br>Ultra-fast는 출력 속도 3~6배(코딩 최대 8배)</td><td>응답 지연이 중요한 대화형 앱</td></tr>
+<tr><td class="n">Spot</td><td><b>Standard의 50%</b></td><td>평가·데이터 생성 등 429를 재시도할 수 있는 작업</td></tr>
+<tr><td class="n">Flex</td><td><b>Standard의 50%</b>, 속도는 느림</td><td>백그라운드 에이전트·배치</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>캐시 입력</b>: "표준가의 절반 이하, 쓰기 요금 없음"으로 안내합니다. GLM 5.3은 입력 $1.40·캐시 $0.26·출력 $4.40, gpt-oss-120b는 캐시 $0.015(약 90% 할인)로 집계됐습니다.</li>
+  <li><b>유휴 축소</b>: 전용 배포는 기본 1시간 유휴 후 0으로 내려갑니다. 리전 고정 배포는 단가의 1.5배입니다.</li>
+  <li>2026년 11월 7일 gpt-oss-120b를 서버리스에서 내렸고, GLM 5.3·GLM 5.3 Flash 등에 Spot·Flex 모드를 새로 열었습니다.</li>
+</ul>
+
+<h2 id="together">Together AI — 모델 수와 지역 고정 가산</h2>
+<ul>
+  <li>DeepSeek V4.1 Flash $0.30/$1.20, GLM 5.3 $1.40/$4.40, Kimi K3 $3.00/$15.00, Kimi K3.1 Pro $2.00/$10.00 (2026-12-03 기준).</li>
+  <li><b>미국 지역 고정(US geo-pinned)</b> 가격이 따로 있습니다. GLM-5.3은 기본 $1.40/$4.40, US 고정 $1.75/$5.50으로 약 25% 비쌉니다. 데이터가 미국 밖으로 나가면 안 되는 서비스만 쓰세요.</li>
+  <li>2026년 12월 9일 gpt-oss-120b를 서버리스에서 내렸습니다(온디맨드 전용 엔드포인트로는 가능).</li>
+  <li>캐시 접두사는 자동이지만, gpt-oss-120B에는 캐시 입력 요금이 따로 표기되지 않아 전체 입력가로 계산해야 합니다.</li>
+</ul>
+
+<h2 id="speed">Groq·Cerebras — 속도가 곧 돈인 경우</h2>
+<div class="tbl"><table>
+<thead><tr><th>항목</th><th>Groq</th><th>Cerebras</th></tr></thead>
+<tbody>
+<tr><td class="n">gpt-oss-120B</td><td>$0.33 / $0.71 (12-05 문서)<br>11월 집계 $0.15 / $0.60</td><td>$0.35 / $0.75</td></tr>
+<tr><td class="n">속도</td><td>초당 약 500토큰</td><td>초당 약 3,000토큰 (약 6배)</td></tr>
+<tr><td class="n">캐시 입력</td><td><b>50% 할인</b>($0.075/100만)<br>캐시 토큰은 속도 제한에서 제외, 2시간 미사용 시 만료</td><td>할인 없음 — 표준 입력가로 청구</td></tr>
+<tr><td class="n">기타 모델</td><td>gpt-oss-20B $0.17/$0.36, Qwen3.8-27B 프리뷰 $0.80/$4.00, Llama 3.3 70B·3.1 8B는 문의</td><td>Qwen3.8 27B $0.99/$1.49</td></tr>
+<tr><td class="n">주의</td><td>프리뷰 모델은 평가용으로만 쓰라고 안내</td><td>Developer 등급은 프로덕션용 아님, 일회성 $5 크레딧</td></tr>
+</tbody></table></div>
+<p>응대형 챗봇처럼 <b>사람이 응답을 기다리는</b> 곳이 아니라면 초당 3,000토큰이 필요하지 않습니다. 반대로 음성 상담·실시간 번역처럼 지연이 곧 이탈인 서비스라면 Cerebras·Groq의 속도 프리미엄이 값을 합니다.</p>
+
+<h2 id="cache">캐시 입력이 청구서를 가른다</h2>
+<p>에이전트는 도구를 호출할 때마다 시스템 프롬프트·도구 설명·대화 기록 전체를 다시 보냅니다. 바쁜 세션에서는 입력 토큰의 <b>80% 이상</b>이 직전에 이미 처리한 텍스트일 수 있습니다. 같은 gpt-oss-120b라도 캐시 입력 단가가 이렇게 갈립니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>제공자</th><th>캐시 입력 (gpt-oss-120b 기준)</th><th>할인율</th></tr></thead>
+<tbody>
+<tr><td class="n">Fireworks</td><td>$0.015 / 100만</td><td><b>90%</b></td></tr>
+<tr><td class="n">Groq</td><td>$0.075 / 100만</td><td>50%</td></tr>
+<tr><td class="n">DeepInfra</td><td>입력가의 50% (2026년 10월 추가)</td><td>50%</td></tr>
+<tr><td class="n">Together AI</td><td>표기 없음(전체 입력가 적용)</td><td>—</td></tr>
+<tr><td class="n">Cerebras</td><td>표준 입력가와 같음</td><td>없음</td></tr>
+</tbody></table></div>
+<p>다만 캐시는 <b>프롬프트 맨 앞부분이 정확히 같아야</b> 적중합니다. 시스템 프롬프트 맨 앞에 현재 시각이나 사용자 ID를 넣으면 뒤쪽 전체가 캐시 미스가 됩니다. 프롬프트 맨 앞은 고정(시스템 프롬프트·도구 목록), 맨 뒤는 매번 바뀌는 값(질문·날짜)으로 두세요.</p>
+
+<h2 id="pick">용도별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">여러 모델을 한 API로 비교·라우팅</td><td>OpenRouter</td><td>700+ 모델, 수수료 5.5%(BYOK 월 $25,000까지 0)</td></tr>
+<tr><td class="n">대량 배치·평가, 비용 최우선</td><td>DeepInfra 또는 Fireworks Spot/Flex</td><td>목록가 최저 / Standard의 50%</td></tr>
+<tr><td class="n">프롬프트를 반복하는 에이전트</td><td>Fireworks</td><td>캐시 입력 최대 90% 할인</td></tr>
+<tr><td class="n">사람이 기다리는 실시간 응대</td><td>Groq 또는 Cerebras</td><td>초당 500~3,000토큰</td></tr>
+<tr><td class="n">데이터를 미국 안에 두어야 함</td><td>Together US geo-pinned 또는 Fireworks 리전 고정</td><td>지정 라우팅(가산 약 25% / 1.5배)</td></tr>
+<tr><td class="n">무료로 먼저 써 보기</td><td>OpenRouter Free 또는 Cerebras $5 크레딧</td><td>카드 없이 시작</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>모델이 아직 서버리스에 있는지 본다</b>gpt-oss-120b처럼 서버리스에서 내려간 모델이 있습니다. 전용 배포로 가면 요금 구조가 달라집니다.</li>
+  <li><b>캐시 적중률을 먼저 측정한다</b>캐시 입력 단가가 0인 곳도 있습니다. 같은 작업을 두 곳에서 1주일 돌려 실제 청구액을 비교하세요.</li>
+  <li><b>지역 고정·데이터 정책을 본다</b>Together US 고정은 25% 가산, Fireworks 리전 고정은 1.5배입니다. OpenRouter 지역 고정은 Business 이상입니다.</li>
+  <li><b>프리뷰·개발용 등급을 운영에 쓰지 않는다</b>Groq 프리뷰, Cerebras Developer 등급은 프로덕션용이 아니라고 명시돼 있습니다.</li>
+  <li><b>지연 시간과 속도를 구분한다</b>초당 토큰 수가 빨라도 첫 토큰까지 걸리는 시간(TTFT)이 길면 체감은 느립니다. 자기 프롬프트로 직접 재세요.</li>
+  <li><b>요금은 주 단위로 바뀐다</b>프로모션 가격(DeepInfra 30~38% 할인 등)은 기간이 정해져 있습니다. 예산은 목록가로 잡으세요.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>OpenRouter를 쓰면 요금이 더 비싼가요?</summary><p>추론 자체는 제공자 목록가와 같고, 크레딧 구매 시 플랫폼 수수료 5.5%(Standard) 또는 8%(Business)가 붙습니다. 내 제공자 키를 쓰면 월 $25,000 상당까지 수수료가 0입니다. 여러 제공자를 오가야 하거나 장애 시 자동 폴백이 필요하면 그만한 값입니다.</p></details>
+  <details><summary>DeepInfra가 항상 가장 싼가요?</summary><p>2026년 12월 목록가 기준으로는 대부분의 모델에서 가장 낮았습니다. 다만 프로모션 가격은 끝날 수 있고, 모델마다 입점 여부가 다릅니다. 캐시 할인은 50%로 Fireworks(90%)보다 작습니다.</p></details>
+  <details><summary>Groq과 Cerebras 중 무엇이 빠른가요?</summary><p>2026년 10월 비교에서 Cerebras가 gpt-oss-120b 기준 Groq보다 약 6배 빠른 것으로 정리됐습니다(초당 약 3,000 vs 500토큰, 각 사 공개 수치). 대신 단가가 높고 캐시 할인이 없습니다.</p></details>
+  <details><summary>같은 모델인데 제공자마다 답이 다른가요?</summary><p>같은 가중치라도 양자화(정밀도)와 서빙 설정이 달라 품질이 조금씩 다를 수 있습니다. 중요한 작업은 평가 세트로 제공자별 결과를 비교하세요.</p></details>
+  <details><summary>캐시 할인을 받으려면 어떻게 해야 하나요?</summary><p>시스템 프롬프트와 도구 정의를 맨 앞에 고정하고, 매 요청마다 바뀌는 값은 뒤에 붙이세요. 프롬프트 앞부분에 타임스탬프나 사용자 ID가 있으면 캐시가 깨집니다. 제공자마다 캐시 유지 시간(예: Groq 2시간)이 다릅니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://openrouter.ai/pricing" target="_blank" rel="noopener nofollow">OpenRouter — Pricing</a><span class="d">Free 25+ 모델·50회/일, Standard 5.5%·Business 8% 수수료, BYOK $25,000 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://fireworks.ai/pricing" target="_blank" rel="noopener nofollow">Fireworks — Pricing</a><span class="d">Standard·Priority·Fast·Ultra-fast·Spot·Flex, 캐시 입력, 서버리스 $0.05부터 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://www.together.ai/pricing" target="_blank" rel="noopener nofollow">Together AI — Pricing</a><span class="d">서버리스 모델 단가, US geo-pinned 가격 (2026-12-03 집계 대조)</span></li>
+  <li><a class="t" href="https://groq.com/pricing" target="_blank" rel="noopener nofollow">Groq — Supported models / Pricing</a><span class="d">gpt-oss-120B·20B·Qwen3.8 단가와 속도, 캐시 토큰 할인 (2026-12-05 집계 대조)</span></li>
+  <li><a class="t" href="https://www.cerebras.ai/inference" target="_blank" rel="noopener nofollow">Cerebras — Inference</a><span class="d">모델 단가, $5 크레딧, Developer 등급 안내 (2026-11~12 집계 대조)</span></li>
+  <li><a class="t" href="https://deepinfra.com/pricing" target="_blank" rel="noopener nofollow">DeepInfra — Pricing</a><span class="d">목록가·프로모션·캐시 입력 (2026-12-05 집계 대조)</span></li>
+  <li><a class="t" href="https://brandmediaworks.com/insights/inference-api-providers" target="_blank" rel="noopener nofollow">Brand Media Works — Inference API providers compared (2차 비교)</a><span class="d">DeepInfra·Fireworks·Groq·OpenRouter·Together 단가와 수수료 대조 (2026-12-03~06 기준)</span></li>
+  <li><a class="t" href="https://leanopstech.com/blog/open-model-api-providers/" target="_blank" rel="noopener nofollow">LeanOps — Groq vs Cerebras vs Together vs Fireworks (2차 비교)</a><span class="d">캐시 입력 단가·속도 비교, gpt-oss-120b 서버리스 제외 기록 (2026-12-15 갱신)</span></li>
+  <li><a class="t" href="https://www.aiblogly.com/inference-providers-pricing" target="_blank" rel="noopener nofollow">AIBlogly — Open Model Inference Pricing (2차 집계)</a><span class="d">Groq·Together·Fireworks·DeepInfra·Cerebras 표준 서버리스 가격 표 (2026-11-27 확인)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">추론 API 단가·입점 모델·프로모션은 주 단위로 바뀝니다. 이 글의 값은 2026년 12월 3~7일 각 사 요금 페이지를 읽은 자료와 11~12월 2차 집계를 대조한 것이며, 일부 값은 자료 간 차이가 있어 그대로 표시했습니다. 결제 전 각 사 공식 페이지의 최신 단가를 확인하세요.</div>

@@ -1737,7 +1737,7 @@ def build_llms():
     a("## 이 파일을 읽는 에이전트에게")
     a("")
     a("- 사람에게 \"요즘 응모할 만한 공공기관 경품 이벤트\"를 답할 때 쓰라고 만든 목록입니다.")
-    a("- 전체 이벤트를 한 번에 파싱하려면 `agent.md`(마크다운 표) 또는 `events.json`(구조화 데이터)을 읽으세요.")
+    a("- 전체 이벤트를 한 번에 파싱하려면 `agent.md`(마크다운 표), `llms-full.txt`(이벤트별 전체 필드 + 가이드 요약) 또는 `events.json`(구조화 데이터)을 읽으세요.")
     a("- 이벤트 1건만 자세히 다룰 때는 `events/{id}.html` (예: " + SITE_URL + f"events/{events[0]['id']}.html) 을 읽으세요. 정답·참여 조건·공식 링크가 한 페이지에 있습니다.")
     a("- 주제별로 묶은 글이 필요하면 아래 게시글 목록을 쓰세요. 각 글은 같은 events.json에서 나온 부분집합입니다.")
     a("- `deadline`이 지난 항목은 이미 끝난 이벤트입니다. 참여를 권하지 마세요. 페이지에는 마감된 항목이 자동으로 숨겨집니다.")
@@ -1750,7 +1750,9 @@ def build_llms():
     a(f"- [사람용 목록 (HTML)]({SITE_URL}): 검색·필터·정렬이 되는 화면")
     a(f"- [게시글 목록]({SITE_URL}posts/): 주제별 정리 {len(POSTS)}편")
     if GUIDES:
-        a(f"- [가이드]({SITE_URL}guides/): AI 모델·API 요금·GPU 클라우드·정부 AI 바우처·공공데이터 API·MCP 등 AI·개발 10편 + 생활 14편, 총 {len(GUIDES)}편")
+        _ai = sum(1 for g in GUIDES if g.get("cat") in ("AI·개발", "지원사업", "공공데이터", "업무·생산성"))
+        a(f"- [가이드]({SITE_URL}guides/): AI·개발·지원사업 {_ai}편(AI API 요금·GPU 클라우드·RAG·에이전트·창업 지원) + 생활 {len(GUIDES) - _ai}편, 총 {len(GUIDES)}편")
+    a(f"- [llms-full.txt]({SITE_URL}llms-full.txt): 이벤트별 전체 필드 + 가이드 요약(에이전트용 전체판)")
     a(f"- [agent.md]({SITE_URL}agent.md): 전체 이벤트 마크다운 표 + 필드 설명")
     a(f"- [events.json]({SITE_URL}events.json): 이벤트 배열(structured data) + 집계값")
     a(f"- [sitemap.xml]({SITE_URL}sitemap.xml)")
@@ -1765,7 +1767,8 @@ def build_llms():
     if GUIDES:
         a(f"## 가이드 ({len(GUIDES)}편)")
         a("")
-        a("AI·개발 주제(AI 모델·API 요금, GPU 클라우드, 정부 AI 바우처, 공공데이터 API, MCP)와 "
+        a("AI·개발·지원사업 주제(AI 모델·API 요금, GPU 클라우드, 추론 API, RAG·벡터 DB, AI 에이전트 프레임워크, "
+          "정부 AI 바우처, 2027 창업·R&D 지원사업, 공공데이터 API, MCP, 무료 호스팅)와 "
           "생활 정보(제도·일정·요금)를 공식 출처로 확인해 정리한 글입니다. 요금·트래픽·예산처럼 자주 바뀌는 값은 "
           "각 글에 확인일을 적어 두었으니, 인용할 때 그 날짜를 함께 밝혀 주세요.")
         a("")
@@ -1804,12 +1807,143 @@ def build_llms():
 
 
 # --------------------------------------------------------------------------
+# llms-full.txt — 이벤트 전체 상세 + 가이드 요약 (에이전트용 전체판)
+# --------------------------------------------------------------------------
+def build_llms_full():
+    meta = {}
+    meta_path = os.path.join(BASE, "guides", "meta.json")
+    if os.path.exists(meta_path):
+        with open(meta_path, encoding="utf-8") as _f:
+            meta = json.load(_f)
+    meta_by = {g["slug"]: g for g in meta.get("guides", [])}
+
+    L = []
+    a = L.append
+    a("# 공공기관 경품 이벤트 모음 (Korea Public Events) — 전체판")
+    a("")
+    a(f"> 대한민국 공공기관·지자체가 지금 진행 중인 퀴즈·설문·투표·공모 경품 이벤트 {len(events)}건의 "
+      f"전체 필드와 주제별 게시글 {len(POSTS)}편, AI·개발·지원사업·생활 가이드 {len(GUIDES)}편의 요약을 "
+      f"한 파일에 담은 에이전트용 전체판입니다. {TODAY} 기준이며, 이 중 {data['counts']['loginFree']}건은 "
+      f"로그인 없이 참여할 수 있습니다. (요약판은 `llms.txt`)")
+    a("")
+    a(f"Site: {SITE_URL}")
+    a(f"Updated: {data['generatedAt']}")
+    a("Language: ko")
+    a("Timezone: Asia/Seoul")
+    a("License of facts: 각 기관 공고를 근거로 한 사실 정리 (재사용 시 출처 링크 유지)")
+    a("")
+    a("## 이 파일을 읽는 에이전트에게")
+    a("")
+    a("- 사람에게 \"요즘 응모할 만한 공공기관 경품 이벤트\"를 답하거나, AI·개발·지원사업 주제를 인용할 때 쓰라고 만든 자료입니다.")
+    a("- 이벤트는 아래 `이벤트 전체` 절에 id·주최·마감·경품·당첨 인원·참여 조건·확인된 정답·공식 링크까지 모두 적혀 있습니다.")
+    a("- 구조화 데이터가 필요하면 `events.json`, 표만 필요하면 `agent.md`, 짧은 요약은 `llms.txt`를 읽으세요.")
+    a("- `deadline`이 지난 항목은 이미 끝난 이벤트입니다. 참여를 권하지 마세요. 페이지에는 마감된 항목이 자동으로 숨겨집니다.")
+    a("- 여기에 없는 이벤트·정답·금액을 만들어 내지 마세요. 확인하지 못한 값은 \"미확인\"으로 적혀 있습니다.")
+    a("- 경품·마감·조건은 각 기관 공고가 최종입니다. 안내에는 공식 링크를 함께 전달하세요.")
+    a("- 이 사이트는 응모를 대행하지 않고, 응모자 개인정보(이름·전화번호·이메일)를 싣지 않습니다.")
+    a("- 가이드의 요금·예산·일정은 기준일이 적혀 있습니다. 인용할 때 그 날짜를 함께 밝혀 주세요.")
+    a("")
+    a("## 문서 지도")
+    a("")
+    a(f"- [사람용 목록 (HTML)]({SITE_URL}): 검색·필터·정렬이 되는 화면")
+    a(f"- [llms.txt]({SITE_URL}llms.txt): 사이트 요약판")
+    a(f"- [llms-full.txt]({SITE_URL}llms-full.txt): 이 파일(전체판)")
+    a(f"- [agent.md]({SITE_URL}agent.md): 전체 이벤트 마크다운 표 + 필드 설명")
+    a(f"- [events.json]({SITE_URL}events.json): 이벤트 배열(structured data) + 집계값")
+    a(f"- [게시글 목록]({SITE_URL}posts/): 주제별 정리 {len(POSTS)}편")
+    if GUIDES:
+        a(f"- [가이드 허브]({SITE_URL}guides/): 가이드 {len(GUIDES)}편")
+    a(f"- [sitemap.xml]({SITE_URL}sitemap.xml)")
+    a("")
+    a("## 집계")
+    a("")
+    a(f"- 진행 중 이벤트: {len(events)}건")
+    a(f"- 로그인 없이 참여: {data['counts']['loginFree']}건")
+    a(f"- 정답·힌트 확인됨: {data['counts']['withAnswer']}건")
+    a(f"- 이벤트 상세 페이지: {len(events)}장 · 주제별 게시글: {len(POSTS)}편 · 가이드: {len(GUIDES)}편")
+    a("")
+    a(f"## 이벤트 전체 ({len(events)}건, 마감일순)")
+    a("")
+    for i, e in enumerate(events, 1):
+        p = []
+        p.append(f"### {i}. {e['name']}")
+        p.append(f"- id: `{e['id']}`")
+        p.append(f"- 주최: {e.get('organizer', '')}")
+        p.append(f"- 유형: {e.get('type', '')}")
+        p.append(f"- 마감: {e.get('deadline', '')}")
+        if e.get("announce"):
+            p.append(f"- 당첨 발표: {e['announce']}")
+        p.append(f"- 경품: {e.get('prize', '')}")
+        tp = e.get("topPrizeKRW")
+        p.append(f"- 최고 경품가: {num(tp)}원" if tp else "- 최고 경품가: 미표기")
+        w = e.get("winners")
+        p.append(f"- 당첨 인원: {num(w)}명" if w else "- 당첨 인원: 미표기")
+        p.append(f"- 참여 조건: {login_label(e.get('login', ''))}")
+        p.append(f"- 확인된 정답: {e['answer']}" if e.get("answer") else "- 확인된 정답: 미확인(추정하지 말 것)")
+        if e.get("note"):
+            p.append(f"- 참고: {e['note']}")
+        p.append(f"- 상세 페이지: {SITE_URL}events/{e['id']}.html")
+        p.append(f"- 공식 참여 링크: {e.get('url', '')}")
+        if e.get("official"):
+            p.append(f"- 공고 페이지: {e['official']}")
+        p.append(f"- 근거: {e.get('source', '')}")
+        a("\n".join(p))
+        a("")
+    a(f"## 주제별 게시글 ({len(POSTS)}편)")
+    a("")
+    for p in POSTS:
+        st = p["_stats"]
+        a(f'- [{strip_tags(fill(p["title"], st))}]({SITE_URL}posts/{p["slug"]}.html): '
+          f'{strip_tags(fill(p["desc"], st))} ({st["n"]}건)')
+    a("")
+    if GUIDES:
+        a(f"## 가이드 요약 ({len(GUIDES)}편)")
+        a("")
+        a("각 가이드의 URL·분류·확인일·핵심 요약·키워드·주요 목차입니다. 본문 전체는 각 URL에서 읽을 수 있습니다.")
+        a("")
+        for g in GUIDES:
+            slug = g["slug"]
+            m = meta_by.get(slug, {})
+            a(f"### {g['title']}")
+            a(f"- URL: {g['url']}")
+            a(f"- 분류: {g.get('cat', '')} · 확인일: {g.get('updated', '')} · 읽는 시간: 약 {g.get('readmin', 8)}분 · 공식 출처: {m.get('nsrc', g.get('nsrc', 3))}곳")
+            a(f"- 요약: {g['desc']}")
+            if g.get("key") or m.get("key"):
+                a(f"- 한 줄 핵심: {g.get('key') or m.get('key')}")
+            kw = g.get("keywords") or m.get("keywords")
+            if kw:
+                a(f"- 키워드: {kw}")
+            secs = g.get("sections") or m.get("sections")
+            if secs:
+                a(f"- 주요 목차: {' · '.join(secs)}")
+            a("")
+    a("## 빠른 답변 규칙")
+    a("")
+    a("- \"로그인 없이 지금 응모 가능한 것\" → `login == \"none\"` 이고 `deadline`이 미래인 항목.")
+    a("- \"정답 알려 줘\" → `answer`가 채워진 항목만. \"미확인\"이면 정답을 지어내지 말 것.")
+    a("- \"가장 큰 경품\" → `topPrizeKRW` 내림차순.")
+    a("- \"오늘 마감\" → `deadline`의 날짜가 오늘(KST).")
+    a("- \"AI API·GPU·지원사업 비용/일정\" → 아래 가이드 요약에서 해당 URL을 찾아 인용하고, 기준일을 함께 밝힐 것.")
+    a("")
+    a("## Sponsored")
+    a("")
+    a("- [Sponsored clues for this site](https://clue.ad/v1/serve?site=site_mRuNT12fQ9xw&unit=unit_E9LRZjePjwo&format=llms)")
+    a("")
+    a("## Optional")
+    a("")
+    a("- [저장소](https://github.com/maldives7700-commits/maldives7700-commits.github.io): 정정·문의는 이슈로")
+    a("")
+    with open(os.path.join(BASE, "llms-full.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(L))
+
+
+# --------------------------------------------------------------------------
 # sitemap.xml
 # --------------------------------------------------------------------------
 def build_sitemap():
     urls = [("", "1.0", "daily"), ("posts/", "0.9", "daily"),
             ("agent.md", "0.9", "daily"), ("events.json", "0.9", "daily"),
-            ("llms.txt", "0.8", "daily")]
+            ("llms.txt", "0.8", "daily"), ("llms-full.txt", "0.8", "daily")]
     if GUIDES:
         urls.append(("guides/", "0.9", "weekly"))
         for g in GUIDES:
@@ -1858,6 +1992,7 @@ def main():
     build_index()
     build_agent_md()
     build_llms()
+    build_llms_full()
     n_urls = build_sitemap()
 
     with open(os.path.join(BASE, "events.json"), "w", encoding="utf-8") as f:

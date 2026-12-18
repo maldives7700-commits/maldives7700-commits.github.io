@@ -228,7 +228,11 @@ def main():
         else:
             frag = frag.replace("{{RELATED}}", "")
 
-        # 사이트 안내 링크 상자
+        # 사이트 안내 링크 상자 (편수는 meta.json 기준으로 자동 계산)
+        _guides_all = meta["guides"]
+        _ai_cats = {"AI·개발", "지원사업", "공공데이터", "업무·생산성"}
+        _n_ai = sum(1 for x in _guides_all if x["cat"] in _ai_cats)
+        _n_life = len(_guides_all) - _n_ai
         frag = frag.replace("{{SITEBOX}}", (
             '<h2 id="more">이 사이트의 다른 자료</h2>'
             '<ul class="links">'
@@ -237,7 +241,7 @@ def main():
             '<li><a class="t" href="../posts/">주제별 게시글</a>'
             '<span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li>'
             '<li><a class="t" href="./">가이드 전체</a>'
-            '<span class="d">AI·개발 10편(AI API 요금·GPU 클라우드·바우처·MCP)과 생활 14편</span></li>'
+            f'<span class="d">AI·개발·지원사업 {_n_ai}편(AI API 요금·GPU 클라우드·RAG·에이전트·창업 지원)과 생활 {_n_life}편</span></li>'
             '</ul>'))
 
         faqs = faqs_from(frag)
@@ -340,6 +344,10 @@ def main():
            "guides": [{"slug": g["slug"], "cat": g["cat"], "title": g["title"],
                        "desc": plain(g["desc"]), "updated": g.get("updated", LASTMOD),
                        "readmin": g.get("readmin", 8),
+                       "key": g.get("key", ""), "keywords": g.get("keywords", ""),
+                       "nsrc": g.get("nsrc", 3),
+                       "sections": [plain(ht) for _, ht in re.findall(r'<h2 id="([^"]+)">(.*?)</h2>',
+                                          open(os.path.join(BASE, "_content", g["slug"] + ".html"), encoding="utf-8").read())],
                        "url": SITE_URL + f'guides/{g["slug"]}.html',
                        "path": f'guides/{g["slug"]}.html'} for g in guides]}
     with open(os.path.join(BASE, "guides.json"), "w", encoding="utf-8") as f:
