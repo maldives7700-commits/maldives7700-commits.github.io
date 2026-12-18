@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gRPC·Protobuf·OpenAPI 코드 생성·스키마 관리 비교 (2026년 12월) — Buf·OpenAPI Generator·orval·Swagger</title>
+<meta name="description" content="Buf CLI는 Apache 2.0 무료, Buf Schema Registry는 Community 무료(비공개 1개·100타입)·Teams $0.50/타입/월. OpenAPI Generator·Swagger Codegen은 Apache 2.0, orval은 MIT 무료이며 생성 코드는 사용자 소유. SwaggerHub는 무료 1명·Team 1명 $740/년. 100타입·명세 1개 기준 비교.">
+<meta name="keywords" content="gRPC 코드 생성, Protocol Buffers 관리, Buf Schema Registry 가격, OpenAPI Generator 사용법, orval MIT, Swagger Codegen, SwaggerHub 가격, API 스키마 관리, buf breaking">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta property="og:type" content="article">
+<meta property="og:title" content="gRPC·Protobuf·OpenAPI 코드 생성·스키마 관리 비교 (2026년 12월) — Buf·OpenAPI Generator·orval·Swagger">
+<meta property="og:description" content="Buf CLI는 Apache 2.0 무료, Buf Schema Registry는 Community 무료(비공개 1개·100타입)·Teams $0.50/타입/월. OpenAPI Generator·Swagger Codegen은 Apache 2.0, orval은 MIT 무료이며 생성 코드는 사용자 소유. SwaggerHub는 무료 1명·Team 1명 $740/년. 100타입·명세 1개 기준 비교.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/grpc-protobuf-openapi-codegen-schema-comparison-2026.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/grpc-protobuf-openapi-codegen-schema-comparison-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"gRPC·Protobuf·OpenAPI 코드 생성·스키마 관리 비교 (2026년 12월) — Buf·OpenAPI Generator·orval·Swagger","item":"https://maldives7700-commits.github.io/guides/grpc-protobuf-openapi-codegen-schema-comparison-2026.html"}]},{"@type":"Article","headline":"gRPC·Protobuf·OpenAPI 코드 생성·스키마 관리 비교 (2026년 12월) — Buf·OpenAPI Generator·orval·Swagger","description":"Buf CLI는 Apache 2.0 무료, Buf Schema Registry는 Community 무료(비공개 1개·100타입)·Teams $0.50/타입/월. OpenAPI Generator·Swagger Codegen은 Apache 2.0, orval은 MIT 무료이며 생성 코드는 사용자 소유. SwaggerHub는 무료 1명·Team 1명 $740/년. 100타입·명세 1개 기준 비교.","url":"https://maldives7700-commits.github.io/guides/grpc-protobuf-openapi-codegen-schema-comparison-2026.html","datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"ko","isAccessibleForFree":true,"articleSection":"웹 개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/grpc-protobuf-openapi-codegen-schema-comparison-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Buf CLI는 무료인가요?","acceptedAnswer":{"@type":"Answer","text":"네. Apache 2.0 무료이고 린트·포맷·호환성 검사·코드 생성·BSR 클라이언트를 모두 씁니다. 유료는 Buf Schema Registry의 Teams($0.50/타입/월)부터입니다."}},{"@type":"Question","name":"Buf Schema Registry Community의 한도는 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"공개 저장소 무제한, 비공개 저장소 1개(최대 100타입)입니다. 비공개 저장소가 2개 이상이거나 타입이 100개를 넘으면 Teams로 올려야 합니다. Community/Teams에서는 공개 저장소 타입이 과금되지 않습니다."}},{"@type":"Question","name":"OpenAPI Generator로 만든 코드의 라이선스는 누구 것인가요?","acceptedAnswer":{"@type":"Answer","text":"프로젝트 자체는 Apache 2.0이지만, 공식 문서는 생성된 코드가 상위 프로젝트 라이선스에 적용되지 않으며 사용자 소유라고 명시합니다. 생성 코드에 어떤 라이선스를 붙일지는 사용자가 정합니다."}},{"@type":"Question","name":"orval과 OpenAPI Generator는 무엇이 다른가요?","acceptedAnswer":{"@type":"Answer","text":"orval은 TypeScript 프론트엔드(React Query·Vue 등) 클라이언트 생성에 특화된 MIT 도구이고, OpenAPI Generator는 수십 개 언어의 클라이언트·서버 스텁·문서를 생성하는 Apache 2.0 도구입니다. 둘 다 무료이며 함께 써도 됩니다."}},{"@type":"Question","name":"SwaggerHub 무료 플랜으로 팀 협업이 되나요?","acceptedAnswer":{"@type":"Answer","text":"무료는 1명·공개 API 3개 기본 설계·문서화까지입니다. 팀원이 2명 이상이거나 비공개 API·도메인·포털이 필요하면 Team(1명 $740/년, 3명 $2,220/년)이 필요합니다."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>웹 개발</span></nav>
+<header class="post">
+<p class="kicker">gRPC, PROTOBUF &amp; OPENAPI CODEGEN · 2026</p>
+<h1>gRPC·Protobuf·OpenAPI 코드 생성·스키마 관리 비교 (2026년 12월) — Buf·OpenAPI Generator·orval·Swagger</h1>
+<p class="postmeta"><b>2026-12-18 확인</b> · 읽는 시간 약 11분 · 공식 출처 11곳 대조</p>
+<p class="postmeta">웹 개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">API 스키마 관리와 코드 생성 도구는 대부분 <b>오픈소스 무료</b>이고, 돈이 드는 곳은 <b>관리형 스키마 레지스트리</b>입니다. <b>Buf CLI</b>는 Apache 2.0 무료이고 <b>Buf Schema Registry(BSR)</b>는 Community 무료(비공개 저장소 1개·타입 100개), Teams <b>$0.50/타입/월</b>입니다. <b>OpenAPI Generator</b>·<b>Swagger Codegen</b>은 Apache 2.0, <b>orval</b>은 MIT로 모두 무료이며, 생성된 코드는 사용자 소유입니다. <b>SwaggerHub</b>는 무료 플랜(1명) 이후 Team 1명 <b>$740/년</b>부터입니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · Buf 가격·문서·FAQ, OpenAPI Generator·Swagger Codegen·orval·buf 공식 저장소·라이선스, Swagger 라이선스, AWS Marketplace SwaggerHub 가격 확인</dd></div>
+  <div><dt>Buf</dt><dd>CLI <b>Apache 2.0 무료</b>(컴파일·린트·포맷·호환성 검사·코드 생성·BSR 클라이언트) · BSR Community <b>$0</b>: 비공개 저장소 1개(최대 100타입), 공개 저장소 무제한 · Teams <b>$0.50/타입/월</b>: 비공개 저장소 무제한 · Pro <b>$5/타입/월</b>(최소 $3,000/월): 전용 BSR 인스턴스 · Enterprise 맞춤 · 타입=메시지·열거형·RPC, 월 평균 타입 수로 과금</dd></div>
+  <div><dt>OpenAPI Generator·Swagger</dt><dd><b>Apache 2.0 무료</b> · OpenAPI v2/v3에서 클라이언트·서버 스텁·문서 생성 · 생성된 코드는 프로젝트 라이선스 대상이 아니고 사용자 소유 · Swagger Codegen은 2.x/3.x 별도 · Swagger 명세·swagger-api 공개 도구도 Apache 2.0</dd></div>
+  <div><dt>orval</dt><dd><b>MIT 무료</b> · OpenAPI v3·Swagger v2(YAML/JSON)에서 TypeScript 클라이언트 생성 · React Query·Angular·Vue·Svelte·Effect·Valibot·fetch 등 지원 · 2026-12-17 v8.54.0</dd></div>
+  <div><dt>SwaggerHub</dt><dd>Free: 1명, 기본 API 설계·문서, 공개 API 3개 · Team: 1명 <b>$740/년</b>, 2명 $1,480, 3명 $2,220, 4명 $2,960(12개월, API 무제한·도메인 50·계약 50·포털 5) · 14일 체험</dd></div>
+</dl></div>
+
+<nav class="toc"><p>이 글의 목차</p><ol>
+<li><a href="#summary">한눈에 비교 — 라이선스와 가격</a></li>
+<li><a href="#buf">Buf — CLI는 무료, BSR은 타입당 $0.50</a></li>
+<li><a href="#openapi-gen">OpenAPI Generator·Swagger Codegen — Apache 2.0, 생성 코드는 내 것</a></li>
+<li><a href="#orval">orval — OpenAPI에서 TypeScript 클라이언트로, MIT 무료</a></li>
+<li><a href="#swaggerhub">SwaggerHub — 설계·협업 UI, 무료 1명·Team $740/년</a></li>
+<li><a href="#calc">같은 조건으로 계산 — Protobuf 100타입·OpenAPI 1개 명세</a></li>
+<li><a href="#choose">상황별 선택</a></li>
+<li><a href="#check">도입 전 체크리스트</a></li>
+<li><a href="#faq">자주 묻는 질문</a></li>
+<li><a href="#src">확인한 공식 출처</a></li>
+</ol></nav>
+
+<h2 id="summary">한눈에 비교 — 라이선스와 가격</h2>
+<div class="tbl"><table>
+<thead><tr><th>도구</th><th>대상 스키마</th><th>라이선스·무료</th><th>유료</th><th>역할</th></tr></thead>
+<tbody>
+<tr><td class="n">Buf CLI</td><td>Protocol Buffers</td><td>Apache 2.0 무료</td><td>없음</td><td>린트·호환성 검사·포맷·코드 생성</td></tr>
+<tr><td class="n">Buf Schema Registry</td><td>Protobuf 모듈</td><td>Community $0(비공개 1개·100타입)</td><td>Teams $0.50/타입/월</td><td>관리형 스키마 레지스트리·의존성</td></tr>
+<tr><td class="n">OpenAPI Generator</td><td>OpenAPI 2·3</td><td>Apache 2.0 무료</td><td>없음</td><td>다국어 클라이언트·서버 스텁·문서</td></tr>
+<tr><td class="n">Swagger Codegen</td><td>OpenAPI 2·3</td><td>Apache 2.0 무료</td><td>없음</td><td>템플릿 기반 코드 생성(2.x/3.x)</td></tr>
+<tr><td class="n">orval</td><td>OpenAPI 3·Swagger 2</td><td>MIT 무료</td><td>없음</td><td>TypeScript·React Query 클라이언트 생성</td></tr>
+<tr><td class="n">SwaggerHub</td><td>OpenAPI</td><td>Free 1명</td><td>Team $740/년(1명)</td><td>설계·문서·협업·호스팅</td></tr>
+</tbody></table></div>
+<p>핵심은 <b>“스키마를 어디에 두고 어떤 계약으로 배포하나”</b>입니다. Protobuf 진영은 <code>.proto</code> 파일을 모듈로 묶어 Buf CLI로 호환성을 깨지 않고(code breaking check) 배포하고, OpenAPI 진영은 <code>openapi.yaml</code>을 소스 오브 트루스로 두고 OpenAPI Generator·orval로 클라이언트를 만듭니다.</p>
+
+<h2 id="buf">Buf — CLI는 무료, BSR은 타입당 $0.50</h2>
+<ul>
+  <li><b>Buf CLI</b>: <b>Apache 2.0</b> 무료 단일 바이너리. <code>buf lint</code>, <code>buf breaking</code>(이전 버전과 호환성 검사), <code>buf format</code>, <code>buf generate</code>(코드 생성), 의존성 관리, BSR 클라이언트를 제공합니다. 기존 <code>protoc</code> 명령·스크립트를 대체합니다.</li>
+  <li><b>BSR Community $0</b>: 공개 저장소 <b>무제한</b>, 비공개 저장소 <b>1개</b>(최대 <b>100타입</b>). 비공개 저장소가 1개를 넘거나 100타입을 넘으면 Teams가 필요합니다. Community/Teams에서는 공개 저장소의 타입이 과금에 포함되지 않습니다.</li>
+  <li><b>BSR Teams $0.50/타입/월</b>: 비공개 저장소 무제한, 이메일 지원(영업일 48시간 이내). 예를 들어 비공개 저장소에 메시지·열거형·RPC가 <b>100개</b>면 <b>월 $50</b>(연 $600), 500개면 월 $250입니다.</li>
+  <li><b>BSR Pro $5/타입/월</b>: 최소 지출 <b>$3,000/월</b>. 전용 BSR 인스턴스, 조직 무제한, 호스팅 커스텀 플러그인, SAML/OIDC SSO, 전사 감사 로그, SCIM. Pro는 인스턴스 내 모든 타입(공개 저장소 포함)이 과금되고, googleapis처럼 Buf가 대신 푸시한 관리형 모듈은 제외됩니다.</li>
+  <li><b>과금 계산</b>: 해당 결제 주기의 타입 수 <b>시간 가중 평균</b>입니다. 월 중간에 50타입을 추가하면 남은 일수만큼 비례 계산합니다. <code>buf beta price</code>로 예상 비용을 확인할 수 있고, 사용량 알림을 설정할 수 있습니다.</li>
+  <li><b>결제·계정</b>: 월 결제만(Enterprise만 연 결제), 개인 유료 플랜은 없고 조직(Organization) 단위로 구독합니다.</li>
+</ul>
+<div class="notebox"><b>언제 BSR을 쓰나</b> — 팀이 여러 저장소에서 <code>.proto</code>를 공유하고, 의존성 버전 고정·호환성 검사·코드 생성 플러그인을 중앙에서 관리하고 싶을 때입니다. 혼자 또는 비공개 타입 100개 이하라면 Community $0로 충분하고, Git 저장소에 <code>.proto</code>를 두고 CLI만 써도 린트·호환성 검사는 무료로 할 수 있습니다.</div>
+
+<h2 id="openapi-gen">OpenAPI Generator·Swagger Codegen — Apache 2.0, 생성 코드는 내 것</h2>
+<ul>
+  <li><b>OpenAPI Generator</b>: <b>Apache 2.0</b> 무료. OpenAPI 2.0·3.x 명세에서 수십 개 언어의 클라이언트 라이브러리, 서버 스텁, API 문서를 생성합니다. 2018년 Swagger Codegen 3.0.0 베타 갈등 이후 40여 핵심 기여자가 포크해 커뮤니티 중심으로 유지합니다.</li>
+  <li><b>Swagger Codegen</b>: <b>Apache 2.0</b> 무료. 템플릿 기반 엔진으로 문서·클라이언트·서버 스텁을 생성합니다. 2.x(<code>io.swagger</code>)와 3.x(<code>io.swagger.codegen.v3</code>)가 별도로 유지되고, OpenAPI 3.0.x는 3.x만 지원합니다.</li>
+  <li><b>생성 코드 라이선스</b>: 두 프로젝트 모두 “생성된 코드는 상위 프로젝트 라이선스에 적용되지 않는다”고 명시합니다. 생성 코드는 사용자 소유이며, 어떤 라이선스로 배포할지는 사용자가 정합니다.</li>
+  <li><b>Swagger 명세·공개 도구</b>: Swagger 명세와 <code>swagger-api</code> GitHub 조직의 공개 도구는 <b>Apache 2.0</b>입니다. Swagger UI·Editor 같은 공개 도구는 무료로 쓸 수 있습니다.</li>
+  <li><b>선택</b>: 언어·프레임워크 지원 범위가 넓고 커뮤니티가 활발한 쪽은 OpenAPI Generator입니다. 기존 Swagger 2.0 템플릿·파이프라인이 있으면 Swagger Codegen을 그대로 쓰거나 OpenAPI Generator로 옮깁니다.</li>
+</ul>
+
+<h2 id="orval">orval — OpenAPI에서 TypeScript 클라이언트로, MIT 무료</h2>
+<ul>
+  <li><b>역할</b>: OpenAPI v3 또는 Swagger v2(YAML·JSON) 명세에서 <b>타입이 붙은 TypeScript 클라이언트</b>를 생성합니다. React Query, Vue Query, Angular, Svelte Query, Effect, Valibot, 네이티브 fetch 등 대상 클라이언트를 고릅니다.</li>
+  <li><b>라이선스</b>: <b>MIT</b> 무료. 2026년 12월 17일 기준 v8.54.0이고 npm 주간 다운로드가 수백만 건입니다.</li>
+  <li><b>강점</b>: 프론트엔드(React·Vue 등)에서 OpenAPI 스키마와 <b>타입 안전한 API 호출·React Query 훅</b>을 자동 생성하는 데 특화돼 있습니다. 8.0.0 이후 마이그레이션 가이드가 있으니 기존 프로젝트는 버전을 확인해야 합니다.</li>
+  <li><b>비용</b>: 도구·라이선스 $0. CI에서 <code>orval</code>을 돌리는 러너 시간과 명세 품질(태그·스키마 이름·operationId)을 정리하는 시간이 실제 비용입니다.</li>
+</ul>
+
+<h2 id="swaggerhub">SwaggerHub — 설계·협업 UI, 무료 1명·Team $740/년</h2>
+<ul>
+  <li><b>Free</b>: 1명, 기본 API 설계·문서화, 공개 API 3개, 웹훅·GitHub 동기화, 커뮤니티 지원.</li>
+  <li><b>Team</b>: 12개월 계약, 1명 <b>$740/년</b>(월 약 $61.7), 2명 $1,480, 3명 $2,220, 4명 $2,960. API 무제한, 도메인 50, 계약 50, 제품 포털 5개, 공개·비공개 API, API 소비자 최대 20명. 14일 Team 체험은 Enterprise 기능을 포함합니다.</li>
+  <li><b>역할</b>: Swagger Editor·UI를 웹에서 팀이 함께 편집하고, 명세를 호스팅·공유·문서화합니다. 코드 생성은 OpenAPI Generator·Swagger Codegen이 무료로 하므로, SwaggerHub의 가치는 <b>협업 편집·거버넌스·호스팅 UI</b>에 있습니다.</li>
+</ul>
+
+<h2 id="calc">같은 조건으로 계산 — Protobuf 100타입·OpenAPI 1개 명세</h2>
+<div class="tbl"><table>
+<thead><tr><th>구성</th><th>도구</th><th>연 비용</th></tr></thead>
+<tbody>
+<tr><td class="n">Protobuf 100타입, 비공개 1저장소</td><td>Buf CLI 무료 + BSR Community</td><td><b>$0</b></td></tr>
+<tr><td class="n">Protobuf 100타입, 비공개 여러 저장소</td><td>BSR Teams $0.50×100×12</td><td><b>$600</b></td></tr>
+<tr><td class="n">Protobuf 500타입, 비공개</td><td>BSR Teams $0.50×500×12</td><td><b>$3,000</b></td></tr>
+<tr><td class="n">전용 BSR 인스턴스 최소</td><td>BSR Pro 최소 $3,000/월</td><td><b>$36,000</b></td></tr>
+<tr><td class="n">OpenAPI 명세 → TS 클라이언트</td><td>orval(MIT) + CI 러너</td><td><b>$0</b>(러너 시간 별도)</td></tr>
+<tr><td class="n">OpenAPI 명세 → 다국어 SDK</td><td>OpenAPI Generator(Apache 2.0)</td><td><b>$0</b></td></tr>
+<tr><td class="n">웹에서 팀 전체 편집·문서화</td><td>SwaggerHub Team 3명</td><td><b>$2,220</b></td></tr>
+</tbody></table></div>
+<p>팀이 3명이고 API 명세를 웹에서 함께 편집해야 하면 SwaggerHub Team $2,220/년이 후보이고, 그렇지 않으면 <b>Git + Buf CLI + OpenAPI Generator/orval</b> 조합이 라이선스 $0으로 대부분을 해결합니다. BSR은 비공개 타입이 100개를 넘고 여러 저장소에서 의존성·버전을 관리할 때만 유료로 올리면 됩니다.</p>
+
+<h2 id="choose">상황별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">gRPC·Protobuf 내부 API, 호환성 검사</td><td>Buf CLI</td><td>Apache 2.0 무료, <code>buf breaking</code>으로 호환성 깨짐 차단</td></tr>
+<tr><td class="n">여러 저장소의 <code>.proto</code> 의존성·버전 관리</td><td>Buf Schema Registry</td><td>Community $0(100타입), Teams $0.50/타입</td></tr>
+<tr><td class="n">OpenAPI에서 다국어 SDK·서버 스텁 생성</td><td>OpenAPI Generator</td><td>Apache 2.0, 생성 코드 사용자 소유, 폭넓은 언어 지원</td></tr>
+<tr><td class="n">React·Vue 프론트엔드 API 클라이언트</td><td>orval</td><td>MIT, 타입 안전·React Query 훅 생성</td></tr>
+<tr><td class="n">웹에서 팀이 명세를 함께 설계·문서화</td><td>SwaggerHub Team</td><td>편집·협업·호스팅 UI, 1명 $740/년부터</td></tr>
+<tr><td class="n">REST와 gRPC를 한 스키마에서</td><td>Buf + grpc-gateway·Connect</td><td>Protobuf에서 gRPC·Connect·HTTP/JSON 생성</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>스키마의 소스 오브 트루스를 하나로 정한다</b>Protobuf(<code>.proto</code>)인지 OpenAPI(<code>openapi.yaml</code>)인지 정하고, 코드·문서·모의 객체를 모두 여기서 생성합니다.</li>
+  <li><b>호환성 검사를 CI에 넣는다</b><code>buf breaking --against '.git#branch=main'</code>이나 OpenAPI 차이 검사를 PR마다 돌려 깨지는 변경을 막습니다.</li>
+  <li><b>버전·태그를 발행한다</b>생성 클라이언트에 스키마 버전·커밋 SHA를 기록하고, 하위 호환 규칙(필드 번호 재사용 금지, <code>required</code> 추가 금지)을 정합니다.</li>
+  <li><b>생성 코드를 커밋할지 정한다</b>매 CI에서 생성할지, 저장소에 커밋할지 정하고, 생성 코드에 “자동 생성·직접 수정 금지” 주석과 라이선스를 붙입니다.</li>
+  <li><b>타입 수를 센다</b>BSR Teams는 비공개 타입 수 과금이라 메시지·열거형·RPC를 합쳐 셉니다. <code>buf beta price</code>로 미리 계산합니다.</li>
+  <li><b>문서·예제를 스키마에서 만든다</b>Swagger UI·Redoc·Scalar 등은 명세에서 문서를 생성하므로 별도 문서가 코드와 어긋나지 않게 합니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>Buf CLI는 무료인가요?</summary><p>네. Apache 2.0 무료이고 린트·포맷·호환성 검사·코드 생성·BSR 클라이언트를 모두 씁니다. 유료는 Buf Schema Registry의 Teams($0.50/타입/월)부터입니다.</p></details>
+  <details><summary>Buf Schema Registry Community의 한도는 무엇인가요?</summary><p>공개 저장소 무제한, 비공개 저장소 1개(최대 100타입)입니다. 비공개 저장소가 2개 이상이거나 타입이 100개를 넘으면 Teams로 올려야 합니다. Community/Teams에서는 공개 저장소 타입이 과금되지 않습니다.</p></details>
+  <details><summary>OpenAPI Generator로 만든 코드의 라이선스는 누구 것인가요?</summary><p>프로젝트 자체는 Apache 2.0이지만, 공식 문서는 생성된 코드가 상위 프로젝트 라이선스에 적용되지 않으며 사용자 소유라고 명시합니다. 생성 코드에 어떤 라이선스를 붙일지는 사용자가 정합니다.</p></details>
+  <details><summary>orval과 OpenAPI Generator는 무엇이 다른가요?</summary><p>orval은 TypeScript 프론트엔드(React Query·Vue 등) 클라이언트 생성에 특화된 MIT 도구이고, OpenAPI Generator는 수십 개 언어의 클라이언트·서버 스텁·문서를 생성하는 Apache 2.0 도구입니다. 둘 다 무료이며 함께 써도 됩니다.</p></details>
+  <details><summary>SwaggerHub 무료 플랜으로 팀 협업이 되나요?</summary><p>무료는 1명·공개 API 3개 기본 설계·문서화까지입니다. 팀원이 2명 이상이거나 비공개 API·도메인·포털이 필요하면 Team(1명 $740/년, 3명 $2,220/년)이 필요합니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://buf.build/pricing" target="_blank" rel="noopener nofollow">Buf — Pricing</a><span class="d">2026-12-18 확인. Community 무료(비공개 1·100타입·공개 무제한), Teams $0.50/타입/월, Pro $5/타입/월(최소 $3,000/월), Enterprise 맞춤, 타입=메시지·열거형·RPC, 평균 타입 과금, 월 결제</span></li>
+  <li><a class="t" href="https://buf.build/docs/subscription/faq/" target="_blank" rel="noopener nofollow">Buf Docs — Billing and subscription FAQ</a><span class="d">2026-12-18 확인. Community 비공개 1저장소·100타입, 공개 저장소 미과금, Pro는 인스턴스 내 전부 과금, 개인 유료 플랜 없음, 시간 가중 평균</span></li>
+  <li><a class="t" href="https://github.com/bufbuild/buf" target="_blank" rel="noopener nofollow">GitHub — bufbuild/buf</a><span class="d">2026-12-18 확인. Apache 2.0, 린트·호환성 검사·포맷·코드 생성·BSR 클라이언트</span></li>
+  <li><a class="t" href="https://buf.build/docs/ecosystem/" target="_blank" rel="noopener nofollow">Buf Docs — Ecosystem</a><span class="d">2026-12-18 확인. Buf CLI 단일 바이너리·buf.yaml, Apache 2.0</span></li>
+  <li><a class="t" href="https://github.com/OpenAPITools/openapi-generator" target="_blank" rel="noopener nofollow">GitHub — OpenAPITools/openapi-generator</a><span class="d">2026-12-18 확인. Apache 2.0, OpenAPI v2/v3 클라이언트·서버 스텁·문서 생성, 생성 코드는 상위 라이선스 미적용·사용자 소유, Swagger Codegen 포크</span></li>
+  <li><a class="t" href="https://github.com/swagger-api/swagger-codegen" target="_blank" rel="noopener nofollow">GitHub — swagger-api/swagger-codegen</a><span class="d">2026-12-18 확인. Apache 2.0, 2.x/3.x 별도 유지, OpenAPI 3.0.x는 3.x만, 생성 코드 사용자 소유</span></li>
+  <li><a class="t" href="https://swagger.io/license/" target="_blank" rel="noopener nofollow">Swagger — Open Source License</a><span class="d">2026-12-18 확인. Swagger 명세와 swagger-api 공개 도구 Apache 2.0</span></li>
+  <li><a class="t" href="https://github.com/orval-labs/orval" target="_blank" rel="noopener nofollow">GitHub — orval-labs/orval</a><span class="d">2026-12-18 확인. MIT, OpenAPI v3·Swagger v2에서 TypeScript 클라이언트, React Query·Angular·Vue·Svelte·Effect·Valibot·fetch</span></li>
+  <li><a class="t" href="https://www.npmjs.com/package/orval" target="_blank" rel="noopener nofollow">npm — orval</a><span class="d">2026-12-18 확인. v8.54.0(2026-12-17), MIT</span></li>
+  <li><a class="t" href="https://aws.amazon.com/marketplace/pp/prodview-nyeanqnagwqow" target="_blank" rel="noopener nofollow">AWS Marketplace — SwaggerHub for AWS</a><span class="d">2026-12-18 확인. Free 플랜 기본 API 설계·문서, Team 1명 $740/년·2명 $1,480·3명 $2,220·4명 $2,960, API 무제한·도메인 50·계약 50·포털 5, 14일 체험</span></li>
+  <li><a class="t" href="https://freedom251.com/apps/swaggerhub/" target="_blank" rel="noopener nofollow">Freedom251 — SwaggerHub pricing 2026 (2차, 2026-09-29)</a><span class="d">2026-12-18 확인. swagger.io 게시 기준 Free·Team 1~4명 연 가격 정리</span></li>
+</ul>
+
+<h2 id="related">함께 보면 좋은 가이드</h2><div class="gcards">
+<a class="gcard" href="open-source-license-commercial-guide-2026.html"><span class="gcat">AI·개발</span><span class="gt">오픈소스 라이선스 상용화·SaaS 주의점 (2026년 12월) — MIT·Apache 2.0·GPLv3·AGPLv3·SSPL·BSL</span><span class="gd">MIT는 고지문만 유지하면 되고, Apache 2.0은 특허 라이선스와 NOTICE 고지가 추가됩니다. GPLv3는 배포할 때 소스 제공 …</span></a>
+<a class="gcard" href="api-docs-portal-pricing-2026.html"><span class="gcat">웹 개발</span><span class="gt">API 문서화·개발자 포털 요금 비교 (2026년 12월) — Mintlify·ReadMe·Scalar·Redocly 무료 한도와 llms.txt·MCP</span><span class="gd">Mintlify Free는 편집자 5명·커스텀 도메인·MCP 서버, Starter $150/월(연간), Pro $450/월(연간)입니다. …</span></a>
+<a class="gcard" href="api-gateway-graphql-trpc-comparison-2026.html"><span class="gcat">웹 개발</span><span class="gt">API 게이트웨이·GraphQL/tRPC 비교 (2026년 12월) — Kong Konnect·Apache APISIX·Hasura·Apollo GraphOS와 tRPC 선택 기준</span><span class="gd">Kong Konnect Plus는 월 $25부터 + 요청 100만 건 포함·추가 100만 건당 $200(최대 1,000만 건), API7 …</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 115편(AI API 요금·GPU·게이트웨이·RAG·임베딩·생성 AI API·결제·인증·세금계산서·이메일·무료 클라우드·컨테이너·스토리지·워크플로우·엣지 SQL·검색·음성 API·브라우저 자동화·음성 에이전트·파인튜닝·AI 메모리·문서 파싱·MoR 결제·OpenTelemetry·IaC·봇 방어·앱스토어 수수료·LLM 추론 엔진·쿠버네티스·웹훅·API 문서 포털·LLM 평가·모바일 OTA·인증 SaaS·알림 인프라·기능 플래그·웹 분석·헤드리스 CMS·BaaS·업타임 모니터링·HTML→PDF·이메일 인증·생성형 AI 약관·런칭 법무·원격 MCP 인증·Core Web Vitals·폼·대기열·AI 코드 리뷰·SAST·번역 API·지도 API·동영상·이미지 CDN·셀프 호스팅 PaaS·실시간 협업·세션 리플레이·고객지원 챗봇·1인 사업자 세무·정책자금·에이전트 샌드박스·주거지 프록시·ETL/ELT·BI 대시보드·API 게이트웨이·GraphQL/tRPC·CI 가속·E2E 테스트·이커머스 수수료·오픈뱅킹·정기결제·ISMS-P·CSAP·PIA·온디바이스 AI·로그·메트릭 비용·데이터 웨어하우스·SQL 요금·컴퓨터 제어·GUI 자동화·사용량 빌링·미터링·도메인·DNS·이메일 포워딩·한국 전자서명 API·GEO·llms.txt·IndexNow·공급망 보안·시크릿 스캐닝·패키지 레지스트리·TLS·SSL 인증서·뉴스레터 플랫폼·LLM 가드레일·PII 마스킹 API·대용량·리서머블 업로드·OTP/SMS/2FA API·메시지 브로커·블록 에디터 SDK·데스크톱 프레임워크·코드 사이닝·내부 툴 빌더·고객 피드백·로드맵·체인지로그·한국 벤처기업확인·이노비즈·기업부설연구소·gRPC/Protobuf/OpenAPI 코드젠)과 생활 14편</span></li></ul>
+
+<div class="disclaimer">라이선스·요금·플랜은 각 프로젝트·사업자 정책으로 바뀔 수 있습니다. 이 글은 2026년 12월 18일 Buf·OpenAPI Generator·Swagger·orval 공식 페이지와 AWS Marketplace SwaggerHub 가격을 확인해 작성했고, 비용 예시는 비공개 Protobuf 타입 100개·500개, SwaggerHub Team 3명 가정에 따른 산술 계산입니다. 도입 전 각 프로젝트의 LICENSE 원문과 최신 가격 페이지를 확인하세요.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-18 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

@@ -182,6 +182,16 @@
 | 117 | 웹 개발 | 프라이빗 패키지 레지스트리·아티팩트 저장소 비교 (2026년 12월) — GitHub Packages·Artifact Registry·CodeArtifact·Cloudsmith | https://maldives7700-commits.github.io/guides/private-package-registry-artifact-repository-pricing-2026.html |
 | 118 | 웹 개발 | TLS·SSL 인증서 가격·자동 갱신 비교 (2026년 12월) — Let's Encrypt·Cloudflare·AWS ACM·DigiCert·Sectigo·국내 요금 | https://maldives7700-commits.github.io/guides/tls-ssl-certificate-pricing-automation-2026.html |
 | 119 | 업무·생산성 | 뉴스레터·블로그·문서 퍼블리싱 플랫폼 비교 (2026년 12월) — Ghost Pro·Substack·beehiiv·Hashnode 요금과 수수료 | https://maldives7700-commits.github.io/guides/newsletter-blog-publishing-platform-pricing-2026.html |
+| 120 | AI·개발 | LLM 가드레일·프롬프트 인젝션·PII 마스킹 API 비교 (2026년 12월) — AWS Bedrock Guardrails·Lakera Guard·Azure AI Content Safety·Presidio | https://maldives7700-commits.github.io/guides/llm-guardrails-pii-masking-api-pricing-2026.html |
+| 121 | 웹 개발 | 대용량·리서머블 파일 업로드 인프라 비교 (2026년 12월) — S3 Presigned URL·tus/tusd·UploadThing·Transloadit | https://maldives7700-commits.github.io/guides/large-file-resumable-upload-infra-comparison-2026.html |
+| 122 | 웹 개발 | 글로벌 OTP·SMS·2FA 인증 API 단가 비교 (2026년 12월) — Twilio Verify·AWS End User Messaging·Vonage·Clerk·Supabase | https://maldives7700-commits.github.io/guides/otp-sms-2fa-api-pricing-comparison-2026.html |
+| 123 | 웹 개발 | 분산 메시지 브로커·이벤트 스트리밍 비교 (2026년 12월) — Confluent Cloud·Redpanda Serverless·CloudAMQP·NATS Synadia | https://maldives7700-commits.github.io/guides/message-broker-event-streaming-pricing-2026.html |
+| 124 | 웹 개발 | 리치 텍스트·노션형 블록 에디터 SDK 비교 (2026년 12월) — TipTap·BlockNote·Lexical·Editor.js 라이선스와 요금 | https://maldives7700-commits.github.io/guides/rich-text-block-editor-sdk-comparison-2026.html |
+| 125 | 웹 개발 | 데스크톱 앱 프레임워크·코드 사이닝·공증 비용 비교 (2026년 12월) — Tauri 2·Electron·Apple Developer·Azure Artifact Signing | https://maldives7700-commits.github.io/guides/desktop-app-framework-code-signing-cost-2026.html |
+| 126 | 업무·생산성 | SaaS 어드민·내부 툴 빌더 비교 (2026년 12월) — Retool·Appsmith·ToolJet·Budibase 무료 한도·셀프호스팅 | https://maldives7700-commits.github.io/guides/internal-tools-admin-builder-pricing-2026.html |
+| 127 | 업무·생산성 | 고객 피드백·로드맵·체인지로그 SaaS 비교 (2026년 12월) — Canny·Featurebase·Linear Asks·Plain | https://maldives7700-commits.github.io/guides/customer-feedback-roadmap-changelog-pricing-2026.html |
+| 128 | 지원사업 | 한국 벤처기업확인·이노비즈·기업부설연구소·연구전담부서 세제 혜택과 신청 가이드 (2026년 12월) | https://maldives7700-commits.github.io/guides/korea-venture-innobiz-rd-center-tax-benefits-2026.html |
+| 129 | 웹 개발 | gRPC·Protobuf·OpenAPI 코드 생성·스키마 관리 비교 (2026년 12월) — Buf·OpenAPI Generator·orval·Swagger | https://maldives7700-commits.github.io/guides/grpc-protobuf-openapi-codegen-schema-comparison-2026.html |
 
 ## 전체 목록 (마감 임박순)
 

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대용량·리서머블 파일 업로드 인프라 비교 (2026년 12월) — S3 Presigned URL·tus/tusd·UploadThing·Transloadit</title>
+<meta name="description" content="S3 Presigned URL·멀티파트는 저장 $0.023/GB-월(첫 50TB)·PUT $0.005/1,000건으로 요청비가 미미하고, tusd는 MIT 무료 리서머블 업로드 서버. UploadThing은 저장 2GB 무료·100GB $10/월, Transloadit은 월 5GB 처리 무료·Lite $29/월(초과 $2/GB). 100GB 저장·200GB 업로드 비용 비교.">
+<meta name="keywords" content="대용량 파일 업로드, 리서머블 업로드, S3 Presigned URL, S3 멀티파트 업로드, tus tusd, UploadThing 요금, Transloadit 가격, Uppy, 파일 업로드 인프라 비교">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta property="og:type" content="article">
+<meta property="og:title" content="대용량·리서머블 파일 업로드 인프라 비교 (2026년 12월) — S3 Presigned URL·tus/tusd·UploadThing·Transloadit">
+<meta property="og:description" content="S3 Presigned URL·멀티파트는 저장 $0.023/GB-월(첫 50TB)·PUT $0.005/1,000건으로 요청비가 미미하고, tusd는 MIT 무료 리서머블 업로드 서버. UploadThing은 저장 2GB 무료·100GB $10/월, Transloadit은 월 5GB 처리 무료·Lite $29/월(초과 $2/GB). 100GB 저장·200GB 업로드 비용 비교.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/large-file-resumable-upload-infra-comparison-2026.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/large-file-resumable-upload-infra-comparison-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"대용량·리서머블 파일 업로드 인프라 비교 (2026년 12월) — S3 Presigned URL·tus/tusd·UploadThing·Transloadit","item":"https://maldives7700-commits.github.io/guides/large-file-resumable-upload-infra-comparison-2026.html"}]},{"@type":"Article","headline":"대용량·리서머블 파일 업로드 인프라 비교 (2026년 12월) — S3 Presigned URL·tus/tusd·UploadThing·Transloadit","description":"S3 Presigned URL·멀티파트는 저장 $0.023/GB-월(첫 50TB)·PUT $0.005/1,000건으로 요청비가 미미하고, tusd는 MIT 무료 리서머블 업로드 서버. UploadThing은 저장 2GB 무료·100GB $10/월, Transloadit은 월 5GB 처리 무료·Lite $29/월(초과 $2/GB). 100GB 저장·200GB 업로드 비용 비교.","url":"https://maldives7700-commits.github.io/guides/large-file-resumable-upload-infra-comparison-2026.html","datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"ko","isAccessibleForFree":true,"articleSection":"웹 개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/large-file-resumable-upload-infra-comparison-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"S3 Presigned URL만으로 대용량 파일을 안정적으로 올릴 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"수 GB 파일은 단일 PUT보다 멀티파트 업로드가 안전합니다. 파트별로 실패한 부분만 재전송할 수 있고, 10,000파트까지 나눌 수 있습니다. 다만 업로드 시작·파트·완료 요청이 각각 과금되고, 완료·중단하지 않으면 파트 저장비가 계속되므로 수명주기 규칙이 필요합니다."}},{"@type":"Question","name":"tusd는 무료인가요?","acceptedAnswer":{"@type":"Answer","text":"tusd와 tus 프로토콜 구현은 MIT 라이선스로 무료입니다. 서버·저장소·대역폭·운영 비용은 본인이 부담합니다. Transloadit의 상용 지원이 필요하면 Bronze $1,379/월부터 별도로 계약합니다."}},{"@type":"Question","name":"UploadThing 무료 2GB는 어디까지 쓸 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"계정의 모든 앱이 2GB를 공유하고, 업로드·다운로드 횟수는 제한이 없으며 감사 로그는 7일 보관입니다. 비공개 파일·리전 선택은 $10/월 100GB 플랜부터입니다. 2GB 초과 시 동작은 가격 페이지에 명시돼 있지 않아 사전 확인이 필요합니다."}},{"@type":"Question","name":"Transloadit Community 5GB는 저장 용량인가요?","acceptedAnswer":{"@type":"Answer","text":"아니요, 월 처리량입니다. 입력+출력 크기에 변환 로봇 요율을 곱해 계산하고, 5GB를 넘으면 그달 처리가 중단됩니다. 무료 플랜도 Transloadit 저장소는 포함하지만, 내 S3 등으로 내보내기·주문형 서빙은 유료 플랜이 필요합니다."}},{"@type":"Question","name":"업로드한 파일을 다시 보여 줄 때 비용은요?","acceptedAnswer":{"@type":"Answer","text":"S3는 인터넷으로 나가는 데이터 전송(이그레스)이 GB당 별도 과금됩니다. UploadThing은 업로드·다운로드 무제한이라고 안내하지만 별도 대역폭 요율은 가격 페이지에 없습니다. 사용자 다운로드가 많다면 이그레스·CDN 비용을 포함해 계산해야 합니다."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>웹 개발</span></nav>
+<header class="post">
+<p class="kicker">LARGE FILE &amp; RESUMABLE UPLOAD INFRA · 2026</p>
+<h1>대용량·리서머블 파일 업로드 인프라 비교 (2026년 12월) — S3 Presigned URL·tus/tusd·UploadThing·Transloadit</h1>
+<p class="postmeta"><b>2026-12-18 확인</b> · 읽는 시간 약 11분 · 공식 출처 10곳 대조</p>
+<p class="postmeta">웹 개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">대용량 파일 업로드는 <b>“누가 업로드 서버를 운영하는가”</b>에서 비용이 갈립니다. <b>Amazon S3 Presigned URL + 멀티파트 업로드</b>는 저장 GB당 <b>$0.023</b>(첫 50TB, 미국 동부)에 PUT 요청 1,000건당 <b>$0.005</b>로 사실상 요청비가 거의 없고, <b>tus/tusd</b>는 MIT 라이선스 무료 리서머블 업로드 서버입니다. <b>UploadThing</b>은 저장소 <b>2GB</b>까지 무료(모든 앱 합산), 100GB <b>$10/월</b>, 사용량제 250GB <b>$25/월</b>부터이고, <b>Transloadit</b>은 처리량 <b>5GB/월</b>까지 무료(파일 1개 0.5GB 제한)이며 Lite <b>$29/월</b>(15GB, 초과 $2/GB)부터입니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · AWS S3 가격·멀티파트 문서, tusd 공식 저장소, UploadThing·Transloadit 가격 페이지·FAQ 확인</dd></div>
+  <div><dt>S3 Presigned URL</dt><dd>업로드 자체는 S3가 받고 브라우저가 <b>PUT/POST</b>로 직접 전송 · S3 Standard 저장 <b>$0.023/GB-월</b>(첫 50TB, us-east-1) · PUT·COPY·POST·LIST <b>$0.005/1,000건</b>(S3 Standard) · 멀티파트는 파트마다 PUT 과금</dd></div>
+  <div><dt>S3 멀티파트</dt><dd><b>100MB 이상</b> 객체에 권장 · 파트 번호 최대 <b>10,000개</b> · 업로드 시작·파트·완료가 각각 요청 · <b>완료 또는 중단</b>해야 파트 저장 과금이 멈춤 · 수명주기 규칙 <code>AbortIncompleteMultipartUpload</code> 권장</dd></div>
+  <div><dt>tus/tusd</dt><dd>MIT 무료 · tus 프로토콜 1.0.0 · tusd v2 · 단일 Go 바이너리 · 로컬 디스크·S3·Azure Blob·GCS 저장 · 인증·검증·후처리 훅 · 공식 상용 지원 Bronze $1,379/월~</dd></div>
+  <div><dt>UploadThing</dt><dd>Free <b>$0</b>: 저장소 2GB(모든 앱 합산), 업로드·다운로드 무제한, 감사 로그 7일 · 100GB <b>$10/월</b> · 사용량제 <b>$25/월</b>부터 250GB 포함, 초과 $0.08/GB</dd></div>
+  <div><dt>Transloadit</dt><dd>Community <b>$0</b>: 월 5GB 처리, 파일당 0.5GB, 협업자 2명, 5GB에서 처리 중단, 보관·내 저장소 내보내기는 유료 · Lite <b>$29/월</b>: 15GB, 파일당 1GB, 초과 $2/GB · Pro <b>$54/월</b>(연 결제, 월 $69): 40GB, 파일당 5GB, 초과 $1.80/GB</dd></div>
+</dl></div>
+
+<nav class="toc"><p>이 글의 목차</p><ol>
+<li><a href="#summary">한눈에 비교 — 업로드 처리·저장·비용</a></li>
+<li><a href="#s3">S3 Presigned URL·멀티파트 — 서버를 거치지 않고 브라우저에서 S3로</a></li>
+<li><a href="#tus">tus/tusd — MIT 무료 리서머블 업로드의 표준</a></li>
+<li><a href="#uploadthing">UploadThing — 저장 2GB 무료, $10에 100GB</a></li>
+<li><a href="#transloadit">Transloadit — 업로드+변환, 월 5GB 무료</a></li>
+<li><a href="#calc">상황별 비용 비교 — 100GB 저장 + 월 200GB 업로드</a></li>
+<li><a href="#check">도입 전 체크리스트</a></li>
+<li><a href="#faq">자주 묻는 질문</a></li>
+<li><a href="#src">확인한 공식 출처</a></li>
+</ol></nav>
+
+<h2 id="summary">한눈에 비교 — 업로드 처리·저장·비용</h2>
+<div class="tbl"><table>
+<thead><tr><th>방식</th><th>리서머블</th><th>무료 범위</th><th>유료 시작</th><th>과금 축</th><th>적합한 경우</th></tr></thead>
+<tbody>
+<tr><td class="n">S3 Presigned URL<br>(단일 PUT)</td><td>파일 단위 재시도(멀티파트는 파트 단위)</td><td>저장 GB·요청 과금(무료 티어 외)</td><td>저장 $0.023/GB-월, PUT $0.005/1,000</td><td>저장·요청·이그레스</td><td>이미 작은 파일 위주, 직접 제어</td></tr>
+<tr><td class="n">S3 멀티파트</td><td>파트 단위 재전송</td><td>동일</td><td>동일(파트 수만큼 PUT)</td><td>저장·요청·이그레스</td><td>100MB~수 GB 파일, 서버리스·CDN 조합</td></tr>
+<tr><td class="n">tusd 셀프 호스팅</td><td><b>예</b>(일시정지·재개)</td><td>MIT 무료</td><td>서버·저장·대역폭 비용</td><td>인프라비</td><td>대용량·불안정 네트워크, 데이터 통제</td></tr>
+<tr><td class="n">UploadThing</td><td>클라이언트 라이브러리 제공</td><td>저장 2GB, 업로드 무제한</td><td>$10/월(100GB)</td><td>저장 용량</td><td>Next.js·소규모 앱, 빠른 연동</td></tr>
+<tr><td class="n">Transloadit</td><td>Uppy/tus 기반</td><td>월 5GB 처리, 파일 0.5GB</td><td>$29/월(15GB)</td><td>처리 GB</td><td>업로드+변환(영상·이미지) 파이프라인</td></tr>
+</tbody></table></div>
+<p>주의: <b>UploadThing과 Transloadit은 과금 축이 다릅니다.</b> UploadThing은 <b>저장 용량</b>, Transloadit은 <b>월 처리량(로봇이 처리한 입력+출력 크기)</b>으로 셉니다. 영상 인코딩처럼 변환이 많으면 Transloadit, 그냥 저장만 하면 UploadThing이나 S3가 유리합니다.</p>
+
+<h2 id="s3">S3 Presigned URL·멀티파트 — 서버를 거치지 않고 브라우저에서 S3로</h2>
+<ul>
+  <li><b>동작 방식</b>: 서버가 제한된 시간 동안 유효한 <b>Presigned URL</b>을 발급하면 브라우저·앱이 S3에 직접 PUT합니다. 파일 바이트가 내 서버를 통과하지 않아 대역폭·메모리 부담이 줄고, 버킷 소유자 계정으로 요청 과금이 됩니다(DELETE·CANCEL은 무료).</li>
+  <li><b>단일 PUT vs 멀티파트</b>: AWS는 <b>100MB 이상</b> 객체에 멀티파트 업로드를 권장합니다. 멀티파트는 업로드 시작(<code>CreateMultipartUpload</code>) → 파트별 <code>UploadPart</code>(최대 10,000개) → 완료(<code>CompleteMultipartUpload</code>) 3단계이고, 실패한 파트만 다시 보내면 됩니다.</li>
+  <li><b>요청 비용</b>: 파트마다 PUT 요청으로 과금됩니다. 100GB 파일을 128MB 파트 800개로 올리면 시작·완료 포함 <b>802요청</b>으로 $0.00401입니다(100MB 파트 1,000개면 1,002요청). 요청비 자체는 작지만, <b>중단된 멀티파트 파트가 그대로 남아 저장 과금</b>이 계속되므로 수명주기 규칙으로 미완료 업로드를 자동 삭제해야 합니다.</li>
+  <li><b>저장 비용</b>: S3 Standard는 첫 50TB까지 <b>$0.023/GB-월</b>입니다. 100GB를 한 달 보관하면 $2.30, 1TB면 $23.55입니다. 여기에 다운로드 이그레스와 요청비가 더해집니다.</li>
+  <li><b>보안</b>: Presigned URL은 만료 시간·허용 메서드·객체 키·콘텐츠 타입·크기 조건을 서버에서 제한해야 합니다. URL을 받은 사람은 만료 전 누구나 해당 객체에 올릴 수 있으므로 짧은 만료(예: 5~15분)와 업로드 후 검증(바이러스 스캔·확장자·MIME 확인)이 필요합니다.</li>
+</ul>
+<p>비용 예시: 사용자 1,000명이 평균 20MB 파일을 올려 총 20GB가 쌓이면 S3 저장비는 월 <b>$0.46</b> 수준입니다. 같은 20GB를 UploadThing 무료(2GB)로는 감당할 수 없어 $10/월(100GB)을 내야 하고, tusd 셀프 호스팅은 서버·디스크·백업 비용이 별도로 듭니다.</p>
+
+<h2 id="tus">tus/tusd — MIT 무료 리서머블 업로드의 표준</h2>
+<ul>
+  <li><b>무엇인가</b>: <b>tus</b>는 HTTP 기반 리서머블 업로드 프로토콜(버전 1.0.0)이고, <b>tusd</b>는 공식 Go 레퍼런스 서버(v2)입니다. 브라우저·모바일·데스크톱에서 업로드를 중단했다가 <b>중단 지점부터</b> 재개할 수 있습니다.</li>
+  <li><b>저장소 선택</b>: 로컬 디스크, AWS S3, Azure Blob Storage, Google Cloud Storage에 저장할 수 있습니다. 단일 바이너리로 배포하고, 훅(스크립트·HTTP·gRPC)으로 인증·업로드 검증·후처리를 붙입니다.</li>
+  <li><b>라이선스·비용</b>: tusd는 <b>MIT 라이선스 무료</b>입니다. Uppy(브라우저 업로더)와 Companion(외부 서비스 가져오기)도 MIT 무료이며, 셀프 호스팅은 서버·저장·대역폭·운영 비용만 듭니다.</li>
+  <li><b>상용 지원</b>: Transloadit이 tusd·Uppy·Companion의 셀프 호스팅 상용 지원 플랜을 제공합니다. Bronze <b>$1,379/월</b>(P1 8시간, 월 10시간 지원), Silver $2,499/월(P1 4시간, 20시간), Gold $4,999/월(P1 15분, 50시간). 오픈소스는 GitHub 이슈로 무료 지원받습니다.</li>
+  <li><b>언제 쓰나</b>: 모바일 데이터·불안정한 네트워크에서 수백 MB~수 GB 파일을 올리거나, 일시정지·재개가 필요하거나, 파일이 내 인프라 밖으로 나가면 안 될 때입니다. 반대로 수 KB짜리 작은 파일이 많고 네트워크가 느리면 요청 오버헤드가 커서 단순 PUT이 낫습니다(공식 FAQ).</li>
+</ul>
+<p>호스팅 부담을 줄이려면 tusd를 Cloud Run·Fly.io·소형 VM에 띄우고 저장은 S3·GCS로 넘기는 구성이 흔합니다. 이 경우 애플리케이션 서버는 인증 토큰과 메타데이터만 다루고, 실제 바이트는 저장소로 흐릅니다.</p>
+
+<h2 id="uploadthing">UploadThing — 저장 2GB 무료, $10에 100GB</h2>
+<ul>
+  <li><b>무료(2GB App)</b>: 저장소 <b>2GB</b>가 계정의 모든 앱에 공유됩니다. 업로드·다운로드 무제한, 감사 로그 7일 보관. 개인정보성 기능인 <b>비공개 파일·리전 선택</b>은 유료 플랜에만 있습니다.</li>
+  <li><b>100GB App $10/월</b>: 저장소 100GB, 감사 로그 30일, 리전·비공개 파일. 별도 대역폭·이그레스 요금은 가격 페이지에 명시돼 있지 않습니다.</li>
+  <li><b>사용량제 $25/월부터</b>: 250GB 포함, 250GB 초과분 <b>$0.08/GB</b>. 30일 감사 로그, 리전·비공개 파일 포함.</li>
+  <li><b>확인할 점</b>: 2GB를 넘었을 때 동작(차단인지 초과 과금인지)은 가격 페이지에 적혀 있지 않습니다. 프로덕션 전에 문의하거나 100GB 플랜으로 올려야 합니다. 업로드 단위는 저장 용량만 과금하고 업로드·다운로드 횟수는 제한하지 않는다고 안내합니다.</li>
+</ul>
+<p>무료 2GB는 아바타·첨부파일 정도의 작은 앱에는 충분하지만, 동영상·문서 보관함에는 금방 부족합니다. 100GB에서 UploadThing $10/월과 S3 Standard $2.30(저장비만)의 차이는 <b>서버·서명·CDN·관리 UI를 직접 만들지 않아도 되는 편의 비용</b>으로 보면 됩니다.</p>
+
+<h2 id="transloadit">Transloadit — 업로드+변환, 월 5GB 무료</h2>
+<ul>
+  <li><b>Community 무료</b>: 월 <b>5GB 처리</b>, 리전당 200 우선 슬롯, 협업자 2명, 파일 크기 <b>0.5GB</b> 제한, Transloadit 저장소 포함. 5GB를 쓰면 그달 처리가 <b>중단</b>되고 다음 달에 초기화됩니다(초과 과금 없음). 내 저장소(S3 등)로 내보내기·주문형 서빙은 유료 플랜이 필요합니다.</li>
+  <li><b>Lite $29/월</b>: 15GB 처리, 파일 1GB, 협업자 2명, 초과 <b>$2/GB</b>. <b>Pro $54/월</b>(연 결제, 월 결제 시 $69): 40GB, 파일 5GB, 협업자 3명, 초과 <b>$1.80/GB</b>. Enterprise는 맞춤.</li>
+  <li><b>GB 계산법</b>: 1GB = 1,073,741,824바이트. 변환은 <b>입력+출력 크기</b>에 로봇 요율을 곱해 셉니다. 800MB 영상을 200MB로 인코딩하면 1GB를 씁니다. 이미지 리사이즈·최적화는 입력+출력의 20%를 차감합니다. S3 가져오기·내보내기는 할인된 일부만 계산합니다.</li>
+  <li><b>구성</b>: Uppy(브라우저 업로더)+Companion+tusd 호스팅이 모든 플랜(무료 포함)에 포함되고, 50여 개 파일 변환 로봇과 연결됩니다. 영상 트랜스코딩·썸네일·이미지 변환·S3 내보내기를 한 작업 흐름으로 묶을 때 유리합니다.</li>
+</ul>
+<p>예: 800MB 영상 10개(입력 8GB, 출력 2GB)를 한 달에 인코딩하면 약 10GB 사용으로 Community(5GB)로는 부족하고 Lite(15GB, $29)로 충분합니다. 같은 파일을 단순 저장만 한다면 S3 저장비(10GB $0.23)와 요청비가 훨씬 싸므로, <b>변환이 필요 없는 파일은 S3·UploadThing</b>, <b>변환이 핵심이면 Transloadit</b>입니다.</p>
+
+<h2 id="calc">상황별 비용 비교 — 100GB 저장 + 월 200GB 업로드</h2>
+<p>가정: 한 달에 새로 올리는 파일 200GB(평균 50MB, 4,000개), 보관 총량 100GB. S3는 128MB 파트 멀티파트(멀티파트가 아닌 50MB 파일은 단일 PUT 1회), 이그레스 없음. UploadThing은 100GB 플랜, Transloadit은 처리량만 계산(저장은 별도).</p>
+<div class="tbl"><table>
+<thead><tr><th>방식</th><th>월 비용(예시)</th><th>비고</th></tr></thead>
+<tbody>
+<tr><td class="n">S3 Presigned URL·멀티파트</td><td><b>약 $3.1</b></td><td>저장 100GB × $0.023=$2.30 + PUT 4,000회 × $0.005/1,000=$0.02 + 이그레스 별도</td></tr>
+<tr><td class="n">UploadThing 100GB App</td><td><b>$10</b></td><td>저장 100GB, 리전·비공개 파일, 업로드·다운로드 무제한</td></tr>
+<tr><td class="n">Transloadit Lite</td><td><b>$29 + 초과분</b></td><td>월 15GB 포함, 200GB면 초과 185GB × $2 = $370 (변환 없이 저장만이면 과함)</td></tr>
+<tr><td class="n">tusd 셀프 호스팅</td><td><b>서버비 + 저장비</b></td><td>소형 VM 월 $5~$20 + 오브젝트 스토리지·트래픽. 운영·백업 인건비 별도</td></tr>
+</tbody></table></div>
+<p>결론: <b>저장만</b>이면 S3가 압도적으로 싸고, <b>업로드 UI·리전·비공개 파일까지 맡기고 싶으면</b> UploadThing $10/월, <b>리서머블·대용량·데이터 통제</b>가 필요하면 tusd 셀프 호스팅, <b>변환 파이프라인</b>이 필요하면 Transloadit입니다.</p>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>파일 크기 분포를 본다</b>100MB 이상이 많으면 멀티파트·tus, 작은 파일이 대부분이면 Presigned URL 단일 PUT이 단순합니다.</li>
+  <li><b>리서머블이 정말 필요한가</b>모바일·대용량·불안정 네트워크에서는 tus가 필수에 가깝고, 데스크톱 유선 환경은 파트 재시도만으로 충분할 수 있습니다.</li>
+  <li><b>미완료 멀티파트를 정리한다</b>S3 수명주기 규칙으로 7일 등 일정 기간 뒤 미완료 업로드를 중단(Abort)해 저장 과금을 막습니다.</li>
+  <li><b>업로드 검증을 건다</b>Presigned URL은 만료 시간·크기·콘텐츠 타입을 제한하고, 업로드 후 바이러스 스캔·이미지 재인코딩·EXIF 제거를 수행합니다.</li>
+  <li><b>과금 축을 비교한다</b>저장 GB(UploadThing·S3)인지 처리 GB(Transloadit)인지, 이그레스가 별도인지 확인합니다.</li>
+  <li><b>다운로드 비용까지 계산한다</b>업로드보다 사용자 다운로드가 많으면 이그레스 요금과 CDN(Cloudflare R2 등)을 함께 봅니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>S3 Presigned URL만으로 대용량 파일을 안정적으로 올릴 수 있나요?</summary><p>수 GB 파일은 단일 PUT보다 멀티파트 업로드가 안전합니다. 파트별로 실패한 부분만 재전송할 수 있고, 10,000파트까지 나눌 수 있습니다. 다만 업로드 시작·파트·완료 요청이 각각 과금되고, 완료·중단하지 않으면 파트 저장비가 계속되므로 수명주기 규칙이 필요합니다.</p></details>
+  <details><summary>tusd는 무료인가요?</summary><p>tusd와 tus 프로토콜 구현은 MIT 라이선스로 무료입니다. 서버·저장소·대역폭·운영 비용은 본인이 부담합니다. Transloadit의 상용 지원이 필요하면 Bronze $1,379/월부터 별도로 계약합니다.</p></details>
+  <details><summary>UploadThing 무료 2GB는 어디까지 쓸 수 있나요?</summary><p>계정의 모든 앱이 2GB를 공유하고, 업로드·다운로드 횟수는 제한이 없으며 감사 로그는 7일 보관입니다. 비공개 파일·리전 선택은 $10/월 100GB 플랜부터입니다. 2GB 초과 시 동작은 가격 페이지에 명시돼 있지 않아 사전 확인이 필요합니다.</p></details>
+  <details><summary>Transloadit Community 5GB는 저장 용량인가요?</summary><p>아니요, 월 <b>처리량</b>입니다. 입력+출력 크기에 변환 로봇 요율을 곱해 계산하고, 5GB를 넘으면 그달 처리가 중단됩니다. 무료 플랜도 Transloadit 저장소는 포함하지만, 내 S3 등으로 내보내기·주문형 서빙은 유료 플랜이 필요합니다.</p></details>
+  <details><summary>업로드한 파일을 다시 보여 줄 때 비용은요?</summary><p>S3는 인터넷으로 나가는 데이터 전송(이그레스)이 GB당 별도 과금됩니다. UploadThing은 업로드·다운로드 무제한이라고 안내하지만 별도 대역폭 요율은 가격 페이지에 없습니다. 사용자 다운로드가 많다면 이그레스·CDN 비용을 포함해 계산해야 합니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html" target="_blank" rel="noopener nofollow">AWS Docs — Multipart upload overview</a><span class="d">2026-12-18 확인. 100MB 이상 권장, 최대 10,000파트, 100GB·100MB 파트 1,002요청 예시, 완료·중단 전까지 파트 저장 과금, AbortIncompleteMultipartUpload 권장</span></li>
+  <li><a class="t" href="https://aws.amazon.com/s3/pricing/" target="_blank" rel="noopener nofollow">Amazon S3 — Pricing</a><span class="d">2026-12-18 확인. S3 Standard 첫 50TB $0.023/GB-월, PUT·COPY·POST·LIST $0.005/1,000건(us-east-1), DELETE·CANCEL 무료, 요청 과금은 버킷 소유자</span></li>
+  <li><a class="t" href="https://aws.amazon.com/s3/faqs/" target="_blank" rel="noopener nofollow">Amazon S3 — FAQs (Replication pricing 예시)</a><span class="d">2026-12-18 확인. 100GB·128MB 800파트=802요청=$0.00401, 리전 간 전송 $0.020/GB</span></li>
+  <li><a class="t" href="https://github.com/tus/tusd" target="_blank" rel="noopener nofollow">GitHub — tus/tusd</a><span class="d">2026-12-18 확인. MIT 라이선스, tus 1.0.0, tusd v2, 로컬·S3·GCS·Azure 저장, 리서머블 업로드</span></li>
+  <li><a class="t" href="https://tus.io/faq" target="_blank" rel="noopener nofollow">tus.io — FAQ</a><span class="d">2026-12-18 확인. 불안정 네트워크·대용량·일시정지에 적합, 작은 파일 다수에는 오버헤드 주의</span></li>
+  <li><a class="t" href="https://transloadit.com/pricing/" target="_blank" rel="noopener nofollow">Transloadit — Pricing</a><span class="d">2026-12-18 확인. Community 무료 월 5GB·파일 0.5GB·2명·5GB에서 중단, Lite $29·15GB·$2/GB·파일 1GB, Pro $54(연)·40GB·$1.80/GB·파일 5GB, GB=1,073,741,824바이트, 변환 입력+출력 합산, 이미지 20%</span></li>
+  <li><a class="t" href="https://transloadit.com/docs/faq/free-plan/" target="_blank" rel="noopener nofollow">Transloadit — Free plan FAQ</a><span class="d">2026-12-18 확인. Community 매월 갱신·영구 무료, 초과 시 처리 중단</span></li>
+  <li><a class="t" href="https://transloadit.com/open-source/support/" target="_blank" rel="noopener nofollow">Transloadit — Open Source Support</a><span class="d">2026-12-18 확인. tusd·Uppy·Companion MIT 무료 셀프 호스팅, 상용 지원 Bronze $1,379/월·Silver $2,499·Gold $4,999</span></li>
+  <li><a class="t" href="https://uploadthing.com/" target="_blank" rel="noopener nofollow">UploadThing — Pricing</a><span class="d">2026-12-18 확인. Free 2GB(모든 앱 공유)·업로드·다운로드 무제한·감사 로그 7일, 100GB App $10/월, 사용량제 $25/월·250GB·초과 $0.08/GB</span></li>
+  <li><a class="t" href="https://useupup.com/docs/comparisons/uploadthing-pricing/" target="_blank" rel="noopener nofollow">upup — UploadThing pricing (2차, 2026-10)</a><span class="d">2026-12-18 확인. 무료 2GB 초과 동작·대역폭 요율 미표기, 100GB 플랜 초과 요율 미공개 지적</span></li>
+</ul>
+
+<h2 id="related">함께 보면 좋은 가이드</h2><div class="gcards">
+<a class="gcard" href="backend-hosting-free-tier-2027.html"><span class="gcat">AI·개발</span><span class="gt">백엔드·데이터베이스 무료 호스팅 비교 (2026년 12월) — Supabase·Neon·Render·Railway·Fly.io 한도와 잠자는 조건</span><span class="gd">Supabase 무료는 DB 500MB·월 5GB 이그레스·MAU 5만까지지만 1주 비활성 시 일시정지되고, Neon은 프로젝트당 1GB·…</span></a>
+<a class="gcard" href="object-storage-egress-pricing-2026.html"><span class="gcat">웹 개발</span><span class="gt">오브젝트 스토리지·이그레스 요금 비교 (2026년 12월) — S3·R2·Backblaze B2·Bunny Storage·Cloudflare Images</span><span class="gd">S3 Standard는 $0.023/GB·월에 이그레스 $0.09/GB(월 100GB 무료), R2는 무료 10GB·이그레스 0원이지만 2…</span></a>
+<a class="gcard" href="video-image-cdn-streaming-pricing-2026.html"><span class="gcat">웹 개발</span><span class="gt">동영상·이미지 변환 CDN 요금 비교 (2026년 12월) — Mux·Cloudflare Stream·Cloudinary·ImageKit 무료 한도와 단가</span><span class="gd">Mux는 무료 월 전송 10만 분·영상 10개 저장, PAYG 월 $20 크레딧에 저장 $0.0024/분·전송 $0.0008/분(720p)…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 115편(AI API 요금·GPU·게이트웨이·RAG·임베딩·생성 AI API·결제·인증·세금계산서·이메일·무료 클라우드·컨테이너·스토리지·워크플로우·엣지 SQL·검색·음성 API·브라우저 자동화·음성 에이전트·파인튜닝·AI 메모리·문서 파싱·MoR 결제·OpenTelemetry·IaC·봇 방어·앱스토어 수수료·LLM 추론 엔진·쿠버네티스·웹훅·API 문서 포털·LLM 평가·모바일 OTA·인증 SaaS·알림 인프라·기능 플래그·웹 분석·헤드리스 CMS·BaaS·업타임 모니터링·HTML→PDF·이메일 인증·생성형 AI 약관·런칭 법무·원격 MCP 인증·Core Web Vitals·폼·대기열·AI 코드 리뷰·SAST·번역 API·지도 API·동영상·이미지 CDN·셀프 호스팅 PaaS·실시간 협업·세션 리플레이·고객지원 챗봇·1인 사업자 세무·정책자금·에이전트 샌드박스·주거지 프록시·ETL/ELT·BI 대시보드·API 게이트웨이·GraphQL/tRPC·CI 가속·E2E 테스트·이커머스 수수료·오픈뱅킹·정기결제·ISMS-P·CSAP·PIA·온디바이스 AI·로그·메트릭 비용·데이터 웨어하우스·SQL 요금·컴퓨터 제어·GUI 자동화·사용량 빌링·미터링·도메인·DNS·이메일 포워딩·한국 전자서명 API·GEO·llms.txt·IndexNow·공급망 보안·시크릿 스캐닝·패키지 레지스트리·TLS·SSL 인증서·뉴스레터 플랫폼·LLM 가드레일·PII 마스킹 API·대용량·리서머블 업로드·OTP/SMS/2FA API·메시지 브로커·블록 에디터 SDK·데스크톱 프레임워크·코드 사이닝·내부 툴 빌더·고객 피드백·로드맵·체인지로그·한국 벤처기업확인·이노비즈·기업부설연구소·gRPC/Protobuf/OpenAPI 코드젠)과 생활 14편</span></li></ul>
+
+<div class="disclaimer">요금·무료 한도·과금 단위는 각 사업자 정책으로 바뀔 수 있습니다. 이 글은 2026년 12월 18일 AWS 공식 문서·가격표, tusd·UploadThing·Transloadit 공식 페이지를 확인해 작성했고, 비용 예시는 명시한 가정(월 200GB 업로드, 100GB 보관, 이그레스 없음)에 따른 산술 계산입니다. 실제 청구액은 리전·통화·세금·이그레스에 따라 달라집니다.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-18 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

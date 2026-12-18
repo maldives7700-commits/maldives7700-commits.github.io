@@ -1,0 +1,135 @@
+<p class="lead">LLM 서비스에 <b>가드레일</b>을 붙일 때 비용은 “요청 한 건당 얼마”가 아니라 <b>검사 항목 × 텍스트 단위(1,000자)</b>로 쌓입니다. <b>AWS Bedrock Guardrails</b>는 텍스트 1,000단위당 콘텐츠 필터 <b>$0.15</b>, 거부 주제 $0.15, 민감정보 필터 $0.10이고, 정규식·금칙어 필터는 무료입니다. <b>Lakera Guard</b>는 월 <b>10,000회</b>까지 무료(프롬프트 8k 토큰)이고 엔터프라이즈는 별도 견적입니다. <b>Azure AI Content Safety</b>는 월 <b>5,000텍스트 레코드·5,000이미지</b>가 무료이고 표준은 1,000레코드당 <b>$0.375</b>(이미지 $0.75)입니다. <b>Microsoft Presidio</b>(2026년 10월 Data Privacy Stack으로 이관)는 <b>MIT 라이선스 무료</b> 셀프 호스팅 PII 탐지·마스킹 SDK이고, <b>OpenAI Moderation</b>은 API 사용자에게 무료입니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · AWS Bedrock 가격 페이지, Lakera Guard 가격·문서, Azure Content Safety 가격·FAQ, Presidio 공식 저장소, OpenAI Moderation 문서 확인</dd></div>
+  <div><dt>과금 단위</dt><dd>AWS·Azure 모두 <b>1,000자(문자·코드포인트)</b>를 1단위로 보고, 1,000자를 넘으면 2단위, 5,600자는 6단위로 계산합니다. 짧은 입력도 최소 1단위입니다.</dd></div>
+  <div><dt>AWS Bedrock Guardrails</dt><dd>콘텐츠 필터 $0.15/1,000단위 · 거부 주제 $0.15 · 민감정보 $0.10 · 정규식·금칙어 무료 · 문맥 접지 $0.10 · 자동 추론 $0.17(정책당) · 이미지 $0.00075/장 · InvokeGuardrailChecks API: 콘텐츠 $0.07·프롬프트 공격 $0.08·민감정보 $0.10</dd></div>
+  <div><dt>Lakera Guard</dt><dd>Community <b>$0</b>: 월 10,000회, 최대 8k 토큰, SaaS, EU 데이터 거주 · Enterprise: 요청 수·컨텍스트 유연, SaaS/셀프 호스팅, SSO·RBAC·SIEM, EU/US 데이터 거주</dd></div>
+  <div><dt>Azure AI Content Safety</dt><dd>F0 무료: 월 5,000텍스트 레코드 + 5,000이미지(한도 도달 시 중단) · 표준: 1,000텍스트 레코드당 <b>$0.375</b>, 1,000이미지당 <b>$0.75</b>(미국 동부, 2차 확인) · 텍스트 레코드=1,000유니코드 문자 · Prompt Shields·보호 자료·근거성 검사가 텍스트에 포함</dd></div>
+  <div><dt>Presidio · OpenAI</dt><dd>Presidio MIT 무료(커뮤니티 거버넌스, SLA 없음, 운영 비용은 본인 부담) · OpenAI <code>omni-moderation-latest</code> 무료(텍스트·이미지, 이미지 최대 20MB, 월 사용 한도에 미포함)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한눈에 비교 — 무료 범위와 단가</h2>
+<div class="tbl"><table>
+<thead><tr><th>도구</th><th>무료 한도</th><th>유료 단가</th><th>주요 기능</th><th>한국어·국내 사용</th></tr></thead>
+<tbody>
+<tr><td class="n">AWS Bedrock Guardrails</td><td>별도 무료 티어 없음(신규 AWS 계정 크레딧 최대 $200)</td><td>콘텐츠·주제 $0.15/1,000단위, PII $0.10, 이미지 $0.00075/장</td><td>콘텐츠 필터, 거부 주제, PII 마스킹, 문맥 접지, 자동 추론</td><td>Bedrock 지원 리전·한국어 입력 가능(다국어 필터)</td></tr>
+<tr><td class="n">Lakera Guard</td><td>월 10,000회, 8k 토큰</td><td>Enterprise 견적</td><td>프롬프트 인젝션·탈옥 탐지, 콘텐츠 안전, PII</td><td>SaaS(EU 거주) 또는 셀프 호스팅</td></tr>
+<tr><td class="n">Azure AI Content Safety</td><td>월 5,000텍스트 + 5,000이미지</td><td>$0.375/1,000텍스트, $0.75/1,000이미지</td><td>유해 콘텐츠, Prompt Shields(인젝션), 보호 자료, 근거성</td><td>Azure 리전 배포, F0은 한도 도달 시 정지</td></tr>
+<tr><td class="n">Microsoft Presidio</td><td>MIT 무료(셀프 호스팅)</td><td>$0 소프트웨어 + 서버·운영비</td><td>텍스트·이미지·구조화 데이터 PII 탐지·익명화</td><td>한국어는 커스텀 인식기·정규식 보강 필요</td></tr>
+<tr><td class="n">OpenAI Moderation</td><td>무료</td><td>$0</td><td>유해 콘텐츠 분류(텍스트·이미지)</td><td>무료 등급 RPM 250·RPD 5,000·TPM 10,000</td></tr>
+</tbody></table></div>
+<p>핵심은 <b>“무엇을 검사하느냐”</b>입니다. PII 마스킹은 정규식으로 잡을 수 있는 주민번호·카드번호·이메일이 대부분이라 <b>Presidio나 정규식 필터(무료)</b>로 먼저 거르고, 모델 기반 판단이 필요한 프롬프트 인젝션·거부 주제·문맥 접지에 유료 API를 쓰는 조합이 비용이 가장 낮습니다.</p>
+
+<h2 id="bedrock">AWS Bedrock Guardrails — 검사 항목별 단가, 1,000자 단위</h2>
+<ul>
+  <li><b>과금 구조</b>: 가드레일에 설정한 정책마다 따로 과금합니다. 콘텐츠 필터와 거부 주제를 둘 다 켜면 두 단가가 합산됩니다. 텍스트 1단위는 <b>최대 1,000자</b>이고, 1,000자를 넘으면 1,000자씩 나눠 셉니다(5,600자 → 6단위).</li>
+  <li><b>ApplyGuardrail(모델 호출 없이 검사)</b>: 콘텐츠 필터(텍스트) $0.15/1,000단위, 거부 주제 $0.15, 민감정보(PII) $0.10, 정규식 기반 민감정보·금칙어 무료, 문맥 접지 검사 $0.10, 자동 추론 검사 $0.17(자동 추론 정책당). 이미지 콘텐츠 필터는 장당 $0.00075입니다.</li>
+  <li><b>InvokeGuardrailChecks API</b>: 콘텐츠 필터(텍스트) $0.07, 프롬프트 공격(텍스트) $0.08, 민감정보 $0.10/1,000단위. 프롬프트 공격 필터를 콘텐츠 필터와 분리해 따로 부를 수 있는 API입니다.</li>
+  <li><b>과금 시점</b>: 입력이 차단되면 가드레일 평가 비용만 나가고 모델 추론 비용은 없습니다. 출력이 차단되면 입력·출력 평가비와 이미 생성된 모델 추론비가 함께 나갑니다. 통과해도 입력·출력 평가비는 나갑니다.</li>
+  <li><b>공식 예시</b>: 고객지원 챗봇이 시간당 1,000건, 입력 200자(1단위)·응답 1,500자(2단위)이면 시간당 3,000단위. 콘텐츠 필터+거부 주제를 켜면 3,000 × ($0.15+$0.15)/1,000 = <b>시간당 $0.90</b>입니다.</li>
+</ul>
+<p>예를 들어 3,000자짜리 도구 응답 하나를 콘텐츠 필터·거부 주제·PII 필터로 검사하면 3단위 × ($0.15+$0.15+$0.10)/1,000 = <b>$0.0012</b>입니다. 1,000건을 검사해도 $1.20 수준이지만, 월 1,000만 건이면 $12,000이 되므로 <b>짧은 입력은 1단위로 계산되는 점</b>과 <b>정규식으로 대체할 수 있는 PII는 무료 필터로 빼는 점</b>이 비용을 가릅니다.</p>
+<div class="notebox"><b>팁</b> — 민감정보 필터 안에 정규식(regex)으로 정의한 패턴과 금칙어(word filters)는 $0입니다. 주민등록번호·사업자번호·전화번호·이메일처럼 형식이 정해진 값은 정규식으로, 이름·주소·의료정보처럼 문맥이 필요한 값만 유료 PII 필터로 넘기면 단가를 크게 낮출 수 있습니다.</div>
+
+<h2 id="lakera">Lakera Guard — 월 1만 회 무료, 프롬프트 인젝션 특화</h2>
+<ul>
+  <li><b>Community(기본 플랜)</b>: $0/월, <b>월 10,000회</b> 스크리닝 요청, 요청당 최대 <b>8,000토큰</b>, SaaS 호스팅, EU 데이터 거주, API·대시보드·리포트·전송·저장 암호화, SOC2·GDPR. 별도 신청 없이 가입하면 기본 플랜입니다.</li>
+  <li><b>Enterprise</b>: 월 요청 수 유연, 요청당 최대 1MB 컨텍스트, SaaS 또는 셀프 호스팅, SSO·역할 기반 접근제어(RBAC)·SIEM 연동, 버전 고정, EU/US 데이터 거주, Enterprise 지원. 가격은 견적입니다.</li>
+  <li><b>강점</b>: 프롬프트 인젝션·탈옥(jailbreak) 탐지와 콘텐츠 안전, PII 검사를 한 API로 묶은 <b>런타임 가드레일</b>입니다. Check Point의 AI 보안 제품군 아래 운영됩니다.</li>
+  <li><b>비용 감각</b>: 월 10,000회는 하루 약 333회입니다. 사용자 1,000명 서비스에서 사용자당 하루 1회만 입력을 검사해도 월 3만 회가 넘어 Community 한도를 넘습니다. 그때부터는 Enterprise 견적을 받아야 합니다.</li>
+</ul>
+<p>무료 한도 안에서는 대시보드·리포트까지 쓸 수 있어 <b>프로토타입·사내 도구·월 요청 1만 건 이하 서비스</b>에 맞습니다. 다만 초과 시 자동 과금이 아니라 Enterprise 전환·견적이라, 한도가 차면 요청이 막히지 않도록 사전에 협의하거나 다른 가드레일과 병행하는 편이 안전합니다.</p>
+
+<h2 id="azure">Azure AI Content Safety — 5,000텍스트 레코드 무료, 레코드당 1,000자</h2>
+<ul>
+  <li><b>무료(F0)</b>: 월 <b>5,000텍스트 레코드</b>와 5,000이미지. 한도에 도달하면 과금이 누적되지 않고 <b>사용이 중단</b>됩니다. 무료 등급은 초당 5요청 제한(2차 정리)입니다.</li>
+  <li><b>표준(S0)</b>: 1,000텍스트 레코드당 <b>$0.375</b>, 1,000이미지당 <b>$0.75</b>(미국 동부 기준, 가격 페이지가 스크립트로 숫자를 렌더링해 Azure Retail Prices API로 확인한 2차 값). 텍스트 레코드는 1,000유니코드 코드포인트이고, 7,500자 입력은 8레코드입니다.</li>
+  <li><b>포함 기능</b>: 텍스트 가격에 유해 콘텐츠 심각도 분류, <b>Prompt Shields</b>(프롬프트 인젝션·탈옥), 보호 자료(저작물) 감지, 근거성(groundedness) 감지가 함께 표시됩니다. 프롬프트와 응답을 둘 다 검사하면 한 턴에 최소 2레코드입니다.</li>
+  <li><b>약정 티어(컨테이너·대량)</b>: 텍스트 100만 레코드 월 <b>$338</b>(초과 1,000레코드당 $0.338), 이미지 25만 장 월 $169(초과 $0.675/1,000장) — 2차 Retail Prices API 기준.</li>
+  <li><b>주의</b>: 가격 페이지에는 숫자 대신 “$-”가 보이는 시점이 있어, 결제 전 Azure 가격 계산기나 Retail Prices API로 해당 리전·통화 값을 확인해야 합니다. Free 등급은 기능이 아니라 한도만 다르지만, 근거성 감지처럼 무료 등급에서 제한되는 기능도 문서에 있습니다.</li>
+</ul>
+<p>표준 가격으로 10만 텍스트 레코드를 검사하면 $37.50, 100만 레코드는 $375입니다. Bedrock Guardrails의 콘텐츠 필터($0.15/1,000단위)보다 레코드 단가가 높지만, Prompt Shields·보호 자료·근거성 검사가 한 단가에 묶여 있고 <b>월 5,000레코드 무료</b>가 있어 소규모 서비스는 무료로 시작할 수 있습니다.</p>
+
+<h2 id="presidio">Microsoft Presidio — 무료 MIT, 셀프 호스팅 PII 마스킹</h2>
+<ul>
+  <li><b>라이선스</b>: MIT 라이선스 무료 오픈소스. 원래 Microsoft가 만들었고 2026년 10월 <b>Data Privacy Stack</b> 커뮤니티 거버넌스 조직으로 이관됐습니다(공식 저장소 <code>github.com/data-privacy-stack/presidio</code>, Docker 이미지 <code>ghcr.io/data-privacy-stack/presidio-*</code>).</li>
+  <li><b>구성</b>: Analyzer(PII 탐지), Anonymizer(삭제·마스킹·해시·암호화), Image Redactor(OCR 기반 이미지 마스킹), Presidio Structured(표·구조화 데이터). Python·PySpark·Docker·Kubernetes에서 실행합니다.</li>
+  <li><b>비용</b>: 소프트웨어는 $0이지만 <b>SLA·호스팅·모델·서버 비용은 본인이 부담</b>합니다. SaaS가 아니므로 본인 서버 안에서 데이터가 처리된다는 점이 금융·의료·공공 프로젝트에서 강점입니다.</li>
+  <li><b>한계</b>: 탐지 규칙·모델에 따라 누락(위음성)과 오탐(위양성)이 있습니다. 공식 FAQ도 “모든 민감정보를 찾는다고 보장하지 않는다”고 밝히며, 타 SaaS PII 탐지와 병행하거나 임계값·인식기를 조정하라고 안내합니다.</li>
+</ul>
+<p>한국어 문서에서는 기본 인식기만으로 이름·주소·조직을 잡기 어렵기 때문에 <b>주민등록번호·휴대폰·사업자번호·계좌번호·이메일은 정규식 인식기</b>로 만들고, 나머지 문맥형 PII는 사전·형태소 분석·사내 라벨 데이터로 보강하는 방식이 현실적입니다. “무료로 시작하되 운영·정확도 비용은 내가 진다”는 전제입니다.</p>
+
+<h2 id="openai">OpenAI Moderation — 무료, 최소한의 유해 콘텐츠 필터</h2>
+<ul>
+  <li><b>가격</b>: OpenAI API 사용자에게 <b>무료</b>이고 월 사용 한도에도 포함되지 않습니다. 모델은 <code>omni-moderation-latest</code>로 텍스트와 이미지(최대 20MB)를 분류합니다.</li>
+  <li><b>한도</b>: 무료 등급 기준 RPM 250, RPD 5,000, TPM 10,000. 사용 등급이 올라가면 한도도 올라갑니다.</li>
+  <li><b>역할</b>: 유해 콘텐츠 차단(혐오·폭력·성적·자해 등)에는 충분하지만, <b>프롬프트 인젝션 탐지·거부 주제·문맥 접지·PII 마스킹</b>은 직접 제공하지 않습니다. 인젝션·PII는 Bedrock·Lakera·Azure 또는 Presidio를 조합해야 합니다.</li>
+</ul>
+
+<h2 id="calc">같은 조건으로 계산 — 월 10만 요청을 검사하면</h2>
+<p>가정: 요청 1건당 평균 입력 500자, 응답 1,500자(총 2,000자 = 2텍스트 단위/레코드), 월 10만 건. 콘텐츠 필터 + 거부 주제 + PII(또는 프롬프트 인젝션) 검사를 1회씩 수행한다고 봤습니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>구성</th><th>계산</th><th>월 비용</th></tr></thead>
+<tbody>
+<tr><td class="n">AWS Bedrock Guardrails<br>콘텐츠+거부 주제+PII</td><td>100,000건 × 2단위 × ($0.15+$0.15+$0.10)/1,000</td><td><b>$80</b></td></tr>
+<tr><td class="n">AWS Bedrock Guardrails<br>InvokeGuardrailChecks(콘텐츠+프롬프트 공격+PII)</td><td>100,000 × 2 × ($0.07+$0.08+$0.10)/1,000</td><td><b>$50</b></td></tr>
+<tr><td class="n">Azure AI Content Safety(표준)</td><td>200,000레코드 × $0.375/1,000</td><td><b>$75</b>(월 5,000레코드 무료 시 약 $73)</td></tr>
+<tr><td class="n">Lakera Guard Community</td><td>월 10,000회 초과 → Enterprise 견적</td><td>한도 초과</td></tr>
+<tr><td class="n">OpenAI Moderation</td><td>100,000건</td><td><b>$0</b>(RPD 한도 확인)</td></tr>
+<tr><td class="n">Presidio 셀프 호스팅</td><td>소프트웨어 $0 + 서버·운영·인건비</td><td>$0 + 인프라비</td></tr>
+</tbody></table></div>
+<p>같은 10만 건이라도 Bedrock의 <b>InvokeGuardrailChecks</b>는 콘텐츠 필터 단가가 $0.15→$0.07로 낮고 프롬프트 공격이 $0.08로 분리돼 있어 ApplyGuardrail 조합($80)보다 $50로 저렴합니다. 다만 이 API는 텍스트 전용이고 거부 주제·문맥 접지·자동 추론을 제공하지 않으므로, 필요한 검사 항목을 먼저 정한 뒤 API를 고르는 게 좋습니다.</p>
+
+<h2 id="choose">상황별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">월 1만 건 이하, 프롬프트 인젝션 차단</td><td>Lakera Guard Community</td><td>$0, 8k 토큰, 대시보드·리포트 포함</td></tr>
+<tr><td class="n">AWS 위에서 모델을 호출, PII 마스킹까지</td><td>Bedrock Guardrails</td><td>모델 호출과 같은 계정·리전, 정규식 필터 무료</td></tr>
+<tr><td class="n">Azure·Microsoft Foundry 사용, 인젝션·근거성</td><td>Azure AI Content Safety</td><td>월 5,000레코드 무료, Prompt Shields·근거성 포함</td></tr>
+<tr><td class="n">데이터가 밖으로 못 나감(금융·의료·공공)</td><td>Presidio + 정규식</td><td>MIT 무료, 완전 셀프 호스팅</td></tr>
+<tr><td class="n">유해 콘텐츠만 빠르게 차단</td><td>OpenAI Moderation</td><td>무료, 이미지 포함, 별도 계약 불필요</td></tr>
+<tr><td class="n">한국어 이름·주소 등 문맥형 PII 정확도</td><td>Presidio + 유료 PII API 병행</td><td>한국어 인식기는 직접 보강, 검증은 상용 API로 교차 확인</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>검사 항목을 먼저 정한다</b>유해 콘텐츠·인젝션·거부 주제·PII·문맥 접지 중 무엇이 꼭 필요한지 정하면 단가가 달라집니다.</li>
+  <li><b>1,000자 단위를 계산한다</b>AWS·Azure 모두 1,000자당 과금입니다. 긴 문서·RAG 컨텍스트는 요약하거나 PII 정규식으로 먼저 줄입니다.</li>
+  <li><b>무료 한도 도달 시 동작을 확인한다</b>Azure F0은 중단, Lakera Community는 한도 후 유료 전환·견적, OpenAI는 등급별 RPM/RPD 한도가 있습니다.</li>
+  <li><b>로그에 원문 PII를 남기지 않는다</b>가드레일 호출 로그·트레이스에 마스킹 전 텍스트가 저장되지 않도록 보관 기간·암호화를 정합니다.</li>
+  <li><b>정확도와 비용을 함께 측정한다</b>표본 100~500건으로 오탐·누락을 보고, 정규식으로 대체 가능한 항목을 유료 필터에서 뺍니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>AWS Bedrock Guardrails에 무료 티어가 있나요?</summary><p>가드레일 전용 무료 티어는 없습니다. 신규 AWS 계정에 제공되는 무료 크레딧(최대 $200)을 쓸 수는 있지만, 가드레일 자체는 정책별 사용량 과금입니다. 정규식·금칙어 필터는 무료입니다.</p></details>
+  <details><summary>Lakera Guard는 무료로 얼마나 쓸 수 있나요?</summary><p>Community 플랜이 $0이고 월 10,000회 스크리닝, 요청당 최대 8,000토큰, SaaS(EU 데이터 거주)입니다. 월 10,000회를 넘거나 셀프 호스팅·SSO·SIEM이 필요하면 Enterprise 견적을 받습니다.</p></details>
+  <details><summary>Azure AI Content Safety의 텍스트 레코드는 무엇인가요?</summary><p>최대 1,000유니코드 문자를 1레코드로 봅니다. 500자는 1레코드, 7,500자는 8레코드입니다. 무료 등급은 월 5,000텍스트 레코드·5,000이미지이고 도달하면 사용이 중단됩니다.</p></details>
+  <details><summary>Presidio는 정말 무료인가요?</summary><p>소프트웨어는 MIT 라이선스로 무료이고 유료 에디션이나 호스팅 서비스는 없습니다. 대신 서버·모델·운영·인건비는 직접 부담하며, 2026년 10월부터 Data Privacy Stack 커뮤니티가 유지·관리합니다.</p></details>
+  <details><summary>PII 마스킹만이면 무엇이 가장 싼가요?</summary><p>형식이 정해진 값(주민번호·카드번호·전화번호·이메일)은 Presidio의 정규식 인식기나 Bedrock의 정규식 필터(무료)로 거의 해결됩니다. 이름·주소처럼 문맥이 필요한 항목은 유료 PII 필터나 자체 NER을 추가합니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://aws.amazon.com/bedrock/pricing/" target="_blank" rel="noopener nofollow">Amazon Bedrock — Pricing (Guardrails)</a><span class="d">2026-12-18 확인. 콘텐츠 필터 $0.15/1,000텍스트 단위, 거부 주제 $0.15, 민감정보 $0.10, 정규식·금칙어 무료, 문맥 접지 $0.10, 자동 추론 $0.17/정책, 이미지 $0.00075/장, InvokeGuardrailChecks 콘텐츠 $0.07·프롬프트 공격 $0.08·민감정보 $0.10, 1단위=최대 1,000자</span></li>
+  <li><a class="t" href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-use-independent-api.html" target="_blank" rel="noopener nofollow">AWS Docs — Use the ApplyGuardrail API</a><span class="d">2026-12-18 확인. 모델 호출 없이 입력·출력을 가드레일로 평가하는 방법</span></li>
+  <li><a class="t" href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-how.md" target="_blank" rel="noopener nofollow">AWS Docs — How Amazon Bedrock Guardrails works</a><span class="d">2026-12-18 확인. 입력/출력 차단 시 과금 범위</span></li>
+  <li><a class="t" href="https://platform.lakera.ai/pricing" target="_blank" rel="noopener nofollow">Lakera Guard — Pricing</a><span class="d">2026-12-18 확인. Community $0·월 10,000회·8k 토큰·EU 거주, Enterprise 견적·SSO·RBAC·SIEM·EU/US</span></li>
+  <li><a class="t" href="https://docs.lakera.ai/docs/platform" target="_blank" rel="noopener nofollow">Lakera Docs — AI Guardrails Dashboard</a><span class="d">2026-12-18 확인. Community 월 10,000회 제한, Enterprise 요청 유연·1MB 컨텍스트</span></li>
+  <li><a class="t" href="https://azure.microsoft.com/en-us/pricing/details/content-safety/" target="_blank" rel="noopener nofollow">Microsoft Azure — Content Safety pricing</a><span class="d">2026-12-18 확인. Free 월 5,000텍스트 레코드·5,000이미지, 한도 도달 시 중단, 텍스트 레코드=1,000유니코드 문자, Prompt Shields·보호 자료·근거성 포함</span></li>
+  <li><a class="t" href="https://supervisor.gg/blog/azure-content-safety-pricing" target="_blank" rel="noopener nofollow">Supervisor — Azure AI Content Safety pricing (2차, 2026-10-26)</a><span class="d">2026-12-18 확인. Azure Retail Prices API로 읽은 미국 동부 값: 텍스트 $0.375/1,000레코드, 이미지 $0.75/1,000장, 약정 100만 레코드 $338/월, 무료 초당 5요청</span></li>
+  <li><a class="t" href="https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview" target="_blank" rel="noopener nofollow">Microsoft Learn — What is Azure AI Content Safety?</a><span class="d">2026-12-18 확인. F0/S0 가격 등급, Foundry 내 무료 검열(첫 1,000자) 안내</span></li>
+  <li><a class="t" href="https://presidio.dataprivacystack.org/project_transition/" target="_blank" rel="noopener nofollow">Presidio — Project transition update</a><span class="d">2026-12-18 확인. Microsoft→Data Privacy Stack 커뮤니티 이관(2026년 10월), MIT 유지, 공식 저장소·Docker 이미지 변경</span></li>
+  <li><a class="t" href="https://github.com/data-privacy-stack/presidio" target="_blank" rel="noopener nofollow">GitHub — data-privacy-stack/presidio</a><span class="d">2026-12-18 확인. MIT 라이선스, Analyzer·Anonymizer·Image Redactor·Structured 구성, 자동 탐지 한계 고지</span></li>
+  <li><a class="t" href="https://developers.openai.com/api/docs/guides/moderation" target="_blank" rel="noopener nofollow">OpenAI — Moderation guide</a><span class="d">2026-12-18 확인. omni-moderation-latest 텍스트·이미지(20MB), 엔드포인트 무료</span></li>
+  <li><a class="t" href="https://help.openai.com/en/articles/4936833-is-the-moderation-endpoint-free-to-use" target="_blank" rel="noopener nofollow">OpenAI Help — Is the Moderation endpoint free?</a><span class="d">2026-12-18 확인. API 사용자에게 무료, 월 사용 한도에 미포함</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">요금·무료 한도는 각 사업자의 정책으로 바뀔 수 있습니다. 이 글은 2026년 12월 18일 공식 가격·문서 페이지와 2차 정리(Azure Retail Prices API 기반)를 대조해 작성했고, 비용 계산은 명시한 가정(요청당 2,000자, 월 10만 건)에 따른 산술 예시입니다. 실제 요금은 리전·약정·환율·통화에 따라 달라질 수 있으니 결제 전 공식 가격 계산기로 확인하세요.</div>

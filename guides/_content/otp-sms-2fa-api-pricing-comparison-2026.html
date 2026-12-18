@@ -1,0 +1,119 @@
+<p class="lead">OTP·2단계 인증 비용은 “문자 한 통 값”이 아니라 <b>인증 성공 수수료 + 문자 발송비(시도마다) + 번호·10DLC 등록비</b>의 합입니다. <b>Twilio Verify</b>는 성공한 인증당 <b>$0.05</b>에 미국 SMS <b>$0.0083</b>/통(시도마다 과금)이고, <b>AWS End User Messaging</b>은 OTP 기능 성공 확인당 <b>$0.045</b>에 미국 SMS 기본 <b>$0.00774</b>+통신사 수수료 $0.00421입니다. <b>Vonage Verify</b>는 성공 인증당 <b>€0.052/$0.06084</b>에 문자·음성 요금이 별도이고, <b>Clerk</b>는 미국·캐나다 SMS <b>$0.01</b>/통, <b>Supabase</b>는 문자 요금을 직접 제공자(Twilio 등)에 내고 2단계 인증용 Phone MFA는 첫 프로젝트 <b>$75/월</b>입니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · Twilio Verify 가격(2026년 12월 기준 표기), AWS End User Messaging 가격 페이지, Vonage Verify 가격, Clerk·Supabase 가격·문서 확인</dd></div>
+  <div><dt>Twilio Verify</dt><dd>성공한 인증당 <b>$0.05</b> + 채널 요금 · SMS: <b>$0.0083/통</b>(미국, 발송 시도마다 과금) · 음성·이메일 $0.05 · TOTP·푸시는 $0.05에 포함 · 실패·만료·미완료 인증은 $0.05 미과금(문자 발송비는 과금) · 직접 만든 코드는 생성 시도마다 $0.05</dd></div>
+  <div><dt>AWS End User Messaging</dt><dd>OTP 기능: 성공한 OTP 확인당 <b>$0.045</b> + 표준 SMS 요금 · 미국 SMS 기본 <b>$0.00774</b>/구간 + 통신사 수수료 $0.00421 · 10DLC: 회사 등록 $4.50·인증 $12.50·캠페인 월 $10(저용량 $2)·번호 월 $1 · 무료 번호 월 $2 · SMS Protect $0.01/통</dd></div>
+  <div><dt>Vonage Verify</dt><dd>Verify Conversion: 성공 인증당 <b>€0.052/$0.06084</b> + 메시징·음성 요금(시도·성공 모두) · 가상번호 없이 사전 승인 단축번호 사용 · Fraud Defender Advanced 포함 · Verify Success(성공만 과금)는 엔터프라이즈 견적</dd></div>
+  <div><dt>Clerk</dt><dd>Hobby $0(50,000 MRU, SMS·MFA 미포함) · Pro <b>$25/월</b>(연 $20), 50,000 MRU 포함 · SMS 코드 <b>$0.01/통</b>(미국·캐나다), 국제는 시장가 · MFA는 Pro부터</dd></div>
+  <div><dt>Supabase</dt><dd>전화 로그인은 Twilio·Vonage·MessageBird·TextLocal 등 직접 연결하고 문자비는 제공자에 지불(기본 시간당 30통 제한) · Phone MFA 애드온: 첫 프로젝트 <b>$75/월</b>($0.1027/시간), 추가 프로젝트 $10/월($0.0137/시간), Spend Cap 미적용</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한눈에 비교 — 성공 인증 1건당 비용</h2>
+<div class="tbl"><table>
+<thead><tr><th>서비스</th><th>인증 수수료</th><th>미국 SMS</th><th>성공 1건(1통 시도)</th><th>특징</th></tr></thead>
+<tbody>
+<tr><td class="n">Twilio Verify</td><td>$0.05/성공</td><td>$0.0083/통</td><td><b>약 $0.0583</b></td><td>채널 다수, 실패 시 $0.05 미과금, 문자 시도는 과금</td></tr>
+<tr><td class="n">AWS End User Messaging OTP</td><td>$0.045/성공</td><td>$0.00774 + $0.00421 = $0.01195</td><td><b>약 $0.0570</b></td><td>AWS 빌링 통합, 10DLC 등록 별도</td></tr>
+<tr><td class="n">Vonage Verify</td><td>$0.06084/성공</td><td>약 $0.008 + 통신사 수수료</td><td><b>약 $0.073</b></td><td>사전 승인 단축번호, 가상번호 불필요</td></tr>
+<tr><td class="n">Clerk(SMS 코드)</td><td>플랜에 포함</td><td>$0.01/통</td><td><b>$0.01 + 플랜료</b></td><td>Pro $25/월부터, 50,000 MRU 포함</td></tr>
+<tr><td class="n">Supabase(전화 로그인)</td><td>없음</td><td>제공자 요금</td><td><b>제공자 요금 그대로</b></td><td>2FA Phone MFA는 $75/월 애드온</td></tr>
+</tbody></table></div>
+<p>표의 “성공 1건”은 <b>문자 1통이 성공으로 이어졌을 때</b> 기준입니다. 실제로는 오타·재발송·미완료가 생겨 시도가 2~3통이 되면 Twilio·AWS·Vonage의 문자비가 그만큼 늘어납니다. Twilio는 실패·만료·미완료 인증에 $0.05를 받지 않지만 문자 발송비는 시도마다 붙습니다.</p>
+
+<h2 id="twilio">Twilio Verify — 성공 $0.05 + 채널 요금, TOTP·푸시는 포함</h2>
+<ul>
+  <li><b>기본 요금</b>: 성공한 인증마다 <b>$0.05</b>. 여기에 채널 요금이 붙습니다. SMS는 미국 기준 <b>$0.0083/통</b>이고, 발송 시도마다 과금되며 전달 여부와 무관합니다.</li>
+  <li><b>채널별</b>: 음성·이메일은 성공 인증당 $0.05(음성 통화료 별도), 푸시·TOTP는 채널 요금이 $0.05에 포함돼 승인·거절 시 과금됩니다. Silent Network Auth는 성공 $0.05 + 국가별 채널 요금입니다.</li>
+  <li><b>과금 시점</b>: OTP 채널은 사용자가 올바른 코드를 입력해 Verify API가 승인한 때 성공으로 봅니다. 실패·만료·틀림·미완료에는 $0.05를 받지 않습니다. 단, 사용자가 직접 만든(passcode를 직접 생성·검증) 인증은 생성 시도마다 $0.05가 붙습니다.</li>
+  <li><b>할인</b>: 월 10만 건 이상 인증 또는 메시징 지출이 엔터프라이즈 기준에 닿으면 볼륨 할인·약정 계약을 협의합니다.</li>
+</ul>
+<p>예: 월 10,000건 성공, 문자 시도가 성공당 1.3통이면 $0.05×10,000 = $500 + $0.0083×13,000 = $107.90 → <b>월 $607.90</b>입니다. TOTP(인증 앱)로 바꾸면 문자비가 없어 $500이고, 사용자 부담은 인증 앱 설치입니다.</p>
+
+<h2 id="aws">AWS End User Messaging — OTP 성공 $0.045 + 미국 SMS $0.01195</h2>
+<ul>
+  <li><b>OTP 기능</b>: 6~8자리 코드를 생성·문자 발송·확인하는 관리 기능을 제공하고, <b>성공한 OTP 확인당 $0.045</b>가 표준 문자 요금에 더해집니다.</li>
+  <li><b>미국 SMS</b>: 공식 국가별 가격 CSV 기준 기본 <b>$0.00774</b>/구간 + 통신사 수수료 <b>$0.00421</b>(10DLC·무료번호, 단축번호 $0.00417) = 구간당 약 $0.01195입니다. 긴 문자는 160자(ASCII·GSM) 또는 70자(유니코드·한글) 단위로 구간이 나뉩니다.</li>
+  <li><b>10DLC 비용</b>: 회사 등록 $4.50 일회, 회사 인증+확인 이메일 $12.50 일회, 회사 검증(vetting) $41.50 일회, 캠페인 등록 $50 일회(T-Mobile, 잠정 연기), 일반 캠페인 월 $10(저용량 $2), 10DLC 번호 월 $1. 무료 번호는 월 $2, 단축번호는 별도.</li>
+  <li><b>부가 기능</b>: SMS Protect는 모니터·필터 설정 시 <b>$0.01/통</b> 추가, 허용·차단은 무료. 시뮬레이터 번호는 월 $1입니다.</li>
+</ul>
+<p>예: 월 10,000건 성공, 시도 13,000통이면 OTP $450 + 문자 $0.01195×13,000 = $155.35 → <b>월 $605.35</b>입니다. Twilio와 거의 비슷하지만, AWS는 10DLC 등록·캠페인·번호 월정액이 별도로 붙는다는 점을 함께 계산해야 합니다.</p>
+
+<h2 id="vonage">Vonage Verify — 성공 $0.06084, 가상번호 없이 단축번호</h2>
+<ul>
+  <li><b>Verify Conversion(기본)</b>: 성공 인증당 <b>€0.052/$0.06084</b>에 메시징·음성 요금이 별도로 붙습니다. 문자·음성은 시도와 성공 모두 과금됩니다. PIN 관리·자동 페일오버·채널 전환(음성/문자/WhatsApp/이메일)을 자동화합니다.</li>
+  <li><b>Verify Success</b>: 성공한 인증만 과금(모든 비용 포함)하는 모델이지만, 대량 2FA 트래픽을 쓰는 엔터프라이즈 고객 전용이며 위험 국가 트래픽은 지원하지 않습니다. 가격은 영업 견적입니다.</li>
+  <li><b>번호 비용 없음</b>: Vonage가 사전 승인한 단축번호로 발송해 가상번호를 살 필요가 없다고 안내합니다. 10DLC 등록 없이 시작할 수 있다는 점이 미국 시장에서의 차이입니다.</li>
+  <li><b>포함</b>: Fraud Defender Advanced가 Verify에 추가 비용 없이 포함됩니다. 일반 SMS API는 미국 LVN 기준 <b>€0.00735/$0.00860</b>부터입니다.</li>
+</ul>
+<p>예: 월 10,000건 성공, 문자 13,000통이면 $0.06084×10,000 = $608.40 + SMS 약 $0.008×13,000 = $104(통신사 수수료 별도) → <b>월 $712+</b> 수준입니다. 성공 단가가 가장 높지만, 단축번호·페일오버·사기 방어가 묶여 있습니다.</p>
+
+<h2 id="clerk-supabase">Clerk·Supabase — 인증 플랫폼에 붙은 전화 인증</h2>
+<ul>
+  <li><b>Clerk</b>: Hobby는 $0에 50,000 MRU(월 재방문 사용자)까지지만 <b>SMS 코드·MFA가 포함되지 않습니다</b>. Pro는 $25/월(연 결제 $20)에 50,000 MRU·MFA가 포함되고, SMS 코드는 미국·캐나다 <b>$0.01/통</b>, 국제는 시장가입니다. 사용자 인증 전체(소셜 로그인·세션·조직)를 Clerk로 쓰는 경우 전화 OTP는 <b>추가 채널 비용</b>에 가깝습니다.</li>
+  <li><b>Supabase</b>: 전화 로그인은 외부 메시징 제공자(Twilio·Vonage·MessageBird·TextLocal, WhatsApp은 Twilio 계열)를 직접 연결하고 문자 요금을 그 제공자에 냅니다. Supabase 자체의 통당 요금은 없고, 기본 <b>시간당 30통</b> 제한이 있어 필요하면 올려야 합니다.</li>
+  <li><b>Supabase Phone MFA</b>: 전화를 2차 인증 요소로 쓰는 기능은 별도 애드온입니다. 첫 프로젝트 <b>$75/월</b>($0.1027/시간), 추가 프로젝트 $10/월($0.0137/시간)이고 <b>Spend Cap(지출 상한)에 포함되지 않아</b> 켜 둔 시간만큼 과금됩니다. 문자비는 여전히 외부 제공자 청구서에 붙습니다.</li>
+</ul>
+<p>즉 “이메일/소셜 로그인만 쓰면 무료, 전화 OTP를 붙이면 통당 요금 + (2FA라면) 월정액” 구조입니다. 사용자 수가 적고 이미 Clerk·Supabase를 쓰고 있다면 별도 CPaaS를 붙이는 것보다 단순합니다.</p>
+
+<h2 id="calc">같은 조건으로 계산 — 월 10,000건 성공, 시도 13,000통</h2>
+<div class="tbl"><table>
+<thead><tr><th>서비스</th><th>인증 수수료</th><th>문자·부가 비용</th><th>월 합계</th></tr></thead>
+<tbody>
+<tr><td class="n">Twilio Verify(SMS)</td><td>$0.05×10,000 = $500</td><td>$0.0083×13,000 = $107.90</td><td><b>$607.90</b></td></tr>
+<tr><td class="n">AWS OTP(미국 SMS)</td><td>$0.045×10,000 = $450</td><td>$0.01195×13,000 = $155.35 (+번호·캠페인 월정액)</td><td><b>$605.35+</b></td></tr>
+<tr><td class="n">Vonage Verify Conversion</td><td>$0.06084×10,000 = $608.40</td><td>SMS 약 $0.008×13,000 = $104 + 통신사 수수료</td><td><b>$712+</b></td></tr>
+<tr><td class="n">Clerk Pro + SMS</td><td>플랜 $25(연 $20)</td><td>$0.01×13,000 = $130</td><td><b>$155</b>(50,000 MRU 포함)</td></tr>
+<tr><td class="n">Supabase + Twilio 직접</td><td>$0(전화 로그인)</td><td>Twilio 문자·검증 요금 별도, 2FA면 +$75</td><td>제공자 청구서 + $75(2FA)</td></tr>
+</tbody></table></div>
+<p>Clerk의 $155는 <b>Clerk를 전체 인증 플랫폼으로 쓸 때</b>의 숫자이고, CPaaS의 $600대는 <b>인증 기능만 별도로 붙일 때</b>의 숫자입니다. 두 구조를 같은 줄에 놓고 비교하려면 Clerk의 사용자 관리·세션·UI가 주는 시간을 함께 봐야 합니다.</p>
+
+<h2 id="choose">상황별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">여러 채널(문자·음성·WhatsApp·TOTP) 자동 전환</td><td>Twilio Verify·Vonage Verify</td><td>실패 시 채널 페일오버, 성공 기준 과금</td></tr>
+<tr><td class="n">이미 AWS 사용, 빌링·IAM 통합</td><td>AWS End User Messaging OTP</td><td>성공 $0.045, AWS 청구서에 합산</td></tr>
+<tr><td class="n">미국에서 번호·10DLC 등록 없이 시작</td><td>Vonage Verify</td><td>사전 승인 단축번호, 가상번호 불필요</td></tr>
+<tr><td class="n">이미 Clerk로 로그인·세션 관리</td><td>Clerk Pro + SMS</td><td>MFA·세션 포함, 미국·캐나다 $0.01/통</td></tr>
+<tr><td class="n">이미 Supabase Auth 사용</td><td>Supabase + Twilio/Vonage</td><td>통당 Supabase 수수료 없음, Phone MFA는 $75/월</td></tr>
+<tr><td class="n">비용 최소화, 보안 강화</td><td>TOTP(인증 앱)·패스키 우선</td><td>Twilio TOTP는 $0.05에 포함, 문자 시도비 0</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>“성공당”과 “시도당”을 구분한다</b>Twilio·Vonage Conversion은 실패 시 인증 수수료가 없지만 문자 시도비는 붙습니다. 예산은 성공률과 재발송률로 계산합니다.</li>
+  <li><b>국가별 요금을 확인한다</b>미국 외 국가·한국 번호는 국가별 단가와 통신사 수수료가 다릅니다. 국제 SMS는 시장가·별도 표에서 확인합니다.</li>
+  <li><b>번호·등록 월정액을 더한다</b>AWS 10DLC는 캠페인·번호 월정액과 등록비가 있고, Twilio·Vonage는 발신 번호/단축번호 정책이 다릅니다.</li>
+  <li><b>재발송·남용 제한을 건다</b>같은 번호에 연속 발송 제한, IP·기기별 속도 제한, 봇 차단을 걸지 않으면 문자 시도비가 예상보다 커집니다.</li>
+  <li><b>TOTP·패스키를 먼저 검토한다</b>문자 OTP는 SIM 스와핑·재전송 공격에 취약하고 비용도 통당 발생합니다. TOTP·패스키는 추가 요금이 없거나 훨씬 쌉니다.</li>
+  <li><b>부가세·환율을 붙인다</b>달러·유로 표시 요금에 부가세와 환율(글 기준 1달러 1,350원)을 반영해 국내 견적과 비교합니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>Twilio Verify는 실패한 인증에도 요금을 받나요?</summary><p>성공한 인증에만 $0.05를 받습니다. 실패·만료·틀림·미완료에는 $0.05가 없습니다. 다만 SMS 발송 시도는 전달 여부와 무관하게 통당 과금되고, 직접 만든 코드는 생성 시도마다 $0.05가 붙습니다.</p></details>
+  <details><summary>AWS End User Messaging의 OTP 요금은 얼마인가요?</summary><p>성공한 OTP 확인당 $0.045에 표준 SMS 요금이 더해집니다. 미국은 SMS 기본 $0.00774 + 통신사 수수료 $0.00421(구간당)이라 성공 1건(1통)이 약 $0.057입니다. 10DLC 등록·캠페인·번호 월정액은 별도입니다.</p></details>
+  <details><summary>Vonage Verify는 가상번호를 사야 하나요?</summary><p>아니요. Vonage가 사전 승인한 단축번호로 발송해 가상번호 구매가 필요 없다고 안내합니다. Verify Conversion은 성공 인증당 €0.052/$0.06084에 메시징·음성 요금이 별도입니다.</p></details>
+  <details><summary>Supabase 전화 인증은 무료인가요?</summary><p>전화 로그인 자체는 Supabase 추가 요금이 없고 외부 SMS 제공자(Twilio 등) 요금만 냅니다. 전화를 2차 인증 요소로 쓰는 Phone MFA는 첫 프로젝트 $75/월(추가 프로젝트 $10/월) 애드온이고 Spend Cap에 포함되지 않습니다.</p></details>
+  <details><summary>한국 번호로 발송할 때도 같은 가격인가요?</summary><p>아니요. 위 표는 미국 기준입니다. 국가별 SMS 단가·통신사 수수료·발신번호 정책이 다르므로 각 사업자의 국가별 가격표에서 한국(또는 대상 국가) 요금을 확인해야 합니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.twilio.com/en-us/verify/pricing" target="_blank" rel="noopener nofollow">Twilio — Verify Pricing</a><span class="d">2026-12-18 확인. Pricing current as of December 2026, 성공 인증당 $0.05, SMS $0.0083/통(미국, 시도마다 과금), 음성·이메일 $0.05, TOTP·푸시 포함, 실패 시 $0.05 미과금, 직접 만든 코드는 생성 시도마다 과금, 10만 건 이상 볼륨 할인</span></li>
+  <li><a class="t" href="https://www.twilio.com/en-us/pricing" target="_blank" rel="noopener nofollow">Twilio — Pricing</a><span class="d">2026-12-18 확인. SMS $0.0083부터, Verify $0.05/인증부터</span></li>
+  <li><a class="t" href="https://aws.amazon.com/end-user-messaging/pricing/" target="_blank" rel="noopener nofollow">AWS — End User Messaging Pricing</a><span class="d">2026-12-18 확인. OTP 성공 확인당 $0.045 + 표준 SMS 요금, 미국 SMS 기본 $0.00774 + 통신사 수수료 $0.00421(국가별 CSV), 10DLC 회사 등록 $4.50·인증 $12.50·vetting $41.50·캠페인 월 $10(저용량 $2)·번호 월 $1, 무료번호 $2, SMS Protect $0.01/통</span></li>
+  <li><a class="t" href="https://www.vonage.com/communications-apis/verify/pricing/" target="_blank" rel="noopener nofollow">Vonage — Verify API pricing</a><span class="d">2026-12-18 확인. Verify Conversion €0.052/$0.06084 성공 인증당 + 메시징·음성 요금, Verify Success 견적, 사전 승인 단축번호, Fraud Defender Advanced 포함</span></li>
+  <li><a class="t" href="https://www.vonage.com/communications-apis/pricing/" target="_blank" rel="noopener nofollow">Vonage — API Pricing</a><span class="d">2026-12-18 확인. SMS 미국 LVN €0.00735/$0.00860부터, Verify €0.052/$0.06084</span></li>
+  <li><a class="t" href="https://clerk.com/pricing" target="_blank" rel="noopener nofollow">Clerk — Pricing</a><span class="d">2026-12-18 확인. Hobby $0·50,000 MRU·SMS/MFA 미포함, Pro $25/월(연 $20)·MFA 포함, SMS 코드 미국·캐나다 $0.01/통·국제 시장가</span></li>
+  <li><a class="t" href="https://supabase.com/docs/guides/platform/manage-your-usage/advanced-mfa-phone" target="_blank" rel="noopener nofollow">Supabase Docs — Manage Advanced MFA Phone usage</a><span class="d">2026-12-18 확인. Phone MFA $0.1027/시간($75/월) 첫 프로젝트, $0.0137/시간($10/월) 추가 프로젝트, Spend Cap 미적용, 문자는 외부 제공자(Twilio·MessageBird 등) 청구</span></li>
+  <li><a class="t" href="https://getcostiq.com/pricing/supabase-auth/" target="_blank" rel="noopener nofollow">Costiq — Supabase Auth pricing 2026 (2차, 2026-11-05)</a><span class="d">2026-12-18 확인. 전화 로그인은 Supabase 통당 요금 없음, 제공자 Twilio·Vonage·MessageBird·TextLocal, 기본 시간당 30통(월 21,600통), Phone MFA $75/월</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">요금·무료 한도·국가별 단가는 각 사업자 정책으로 바뀔 수 있습니다. 이 글은 2026년 12월 18일 공식 가격·문서 페이지를 확인해 작성했고, 미국 SMS 기준 월 10,000건 성공·시도 13,000통 가정의 산술 예시입니다. 한국 번호·국제 발송 요금과 부가세·환율은 별도로 확인하세요.</div>
