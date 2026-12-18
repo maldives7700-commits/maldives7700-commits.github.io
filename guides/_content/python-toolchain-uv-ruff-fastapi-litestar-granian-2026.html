@@ -1,0 +1,139 @@
+<p class="lead">2026년 파이썬 백엔드의 실무 기본값은 <b>uv(패키지·프로젝트·파이썬 버전 관리)</b> + <b>Ruff(린트·포맷)</b> + <b>FastAPI 또는 Litestar(ASGI 프레임워크)</b> + <b>Granian/Uvicorn(서버)</b>으로 정리됐습니다. uv는 Apache-2.0/MIT 이중 라이선스의 Rust 도구로 pip·pip-tools·pipx·poetry·pyenv·twine·virtualenv를 한 명령으로 대체한다고 공식 문서에 적고 있고(<b>pip보다 10~100배 빠르다</b>는 것은 공식 표현), Ruff도 무료 오픈소스입니다. 프레임워크는 <b>FastAPI(MIT, Starlette+Pydantic v2, 0.14x)</b>와 <b>Litestar(MIT, PyPI 2.25.0·3.0 베타, msgspec 기본 직렬화)</b>가 양강이고, <b>Granian 3.0.0</b>의 2026-12-16 공식 벤치마크에서는 ASGI 10KB GET(c128)이 <b>151,666 RPS</b>로 Uvicorn Httptools(48,345)·Gunicorn ASGI(34,253)보다 높게 나왔습니다(벤더 자체 측정).</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · uv docs·GitHub(Astral), PyPI Litestar 2.25.0·GitHub pyproject, Granian benchmarks(2026-12-16, v3.0.0), LiteShip·2차 프레임워크 비교 확인</dd></div>
+  <div><dt>uv</dt><dd><b>Apache-2.0 / MIT 이중 라이선스 무료</b>, Rust 작성. pip·pip-tools·pipx·poetry·pyenv·twine·virtualenv 대체, <code>uv.lock</code> 범용 잠금파일, <code>uv run</code> 인라인 의존성 스크립트, 파이썬 버전 설치, 워크스페이스, 전역 캐시. 공식 “pip보다 10~100배 빠름”. OpenAI 인수(2026-03) 후에도 라이선스 유지·유료 티어 계획 없음(메인테이너 확인)</dd></div>
+  <div><dt>Ruff</dt><dd>Astral 제작 <b>오픈소스 린터·포매터</b>(MIT), uv와 같은 회사 도구. <code>ruff check</code>·<code>ruff format</code>, <code>uvx ruff</code>·<code>uv tool install ruff</code>로 실행</dd></div>
+  <div><dt>FastAPI / Litestar</dt><dd>둘 다 <b>MIT</b>. FastAPI: Starlette+Pydantic v2, <code>fastapi dev</code> CLI, OpenAPI 문서, 생태계 최대(2차 기준 GitHub 스타 약 9.8만). Litestar: 2.25.0(2026-10-18)·3.0.0b0 개발, 기본 직렬화 <b>msgspec</b>, 클래스 컨트롤러·DTO·채널·내장 JWT/세션 인증·미들웨어·플러그인, Pydantic은 선택 플러그인</dd></div>
+  <div><dt>Granian 3.0.0</dt><dd>Rust ASGI/WSGI/RSGI 서버. 2026-12-16 공식 벤치(Ryzen 7 5700X, Python 3.14, oha, 10초): ASGI 10KB GET c128 <b>151,666 RPS</b>(p99 1.216ms) vs Uvicorn Httptools 48,345·Uvicorn H11 11,558·Gunicorn ASGI 34,253·Hypercorn 7,798. WSGI 10KB GET c64 <b>237,032 RPS</b> vs Gunicorn Gthread 8,639</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한눈에 비교 — 2026 파이썬 백엔드 도구 선택표</h2>
+<div class="tbl"><table>
+<thead><tr><th>역할</th><th>기본 선택</th><th>대안</th><th>라이선스·비용</th><th>핵심 차이</th></tr></thead>
+<tbody>
+<tr><td class="n">패키지·프로젝트</td><td><b>uv</b></td><td>pip·Poetry·PDM·pipx·pyenv</td><td>Apache-2.0/MIT 무료</td><td>단일 바이너리, uv.lock, 파이썬 버전·툴·스크립트 통합</td></tr>
+<tr><td class="n">린트·포맷</td><td><b>Ruff</b></td><td>Flake8+Black+isort</td><td>MIT 무료</td><td>Rust 기반, <code>ruff check --fix</code>·<code>ruff format</code></td></tr>
+<tr><td class="n">API 프레임워크</td><td><b>FastAPI</b>(생태계·자료 많음)</td><td><b>Litestar</b>(내장 기능·msgspec)</td><td>둘 다 MIT 무료</td><td>Pydantic v2 vs msgspec, 플러그인 vs 배터리 포함</td></tr>
+<tr><td class="n">ASGI 서버</td><td><b>Uvicorn</b>(안정·기본)</td><td><b>Granian</b>(Rust·고처리량)·Hypercorn</td><td>오픈소스 무료</td><td>Uvicorn은 사실상 표준, Granian은 벤치 수치 높지만 비교적 새로움</td></tr>
+<tr><td class="n">패키징·배포</td><td><b>uv build + uv publish</b></td><td>build·twine·hatch</td><td>무료</td><td>wheel·sdist 생성, OIDC 신뢰 게시</td></tr>
+</tbody></table></div>
+
+<h2 id="uv">uv — pip·poetry·pyenv를 하나로, uv.lock</h2>
+<ul>
+  <li><b>라이선스</b>: Apache License 2.0 또는 MIT 중 선택(이중 라이선스). Astral은 OpenAI에 인수됐지만(2026-03 GitHub 이슈에서 언급), 메인테이너는 <b>MIT/Apache 2.0 라이선스 유지·유료 티어 계획 없음</b>을 재확인했습니다.</li>
+  <li><b>무엇을 대체하나</b>: 공식 문서 기준 <code>pip</code>, <code>pip-tools</code>, <code>pipx</code>, <code>poetry</code>, <code>pyenv</code>, <code>twine</code>, <code>virtualenv</code> 이상을 한 도구로 대체합니다. Rust로 작성돼 “pip보다 10~100배 빠르다”고 공식 문서에 적고 있습니다.</li>
+  <li><b>프로젝트 명령</b>:
+    <div class="tbl"><table>
+    <thead><tr><th>명령</th><th>하는 일</th></tr></thead>
+    <tbody>
+    <tr><td class="n"><code>uv init example</code></td><td>프로젝트·<code>pyproject.toml</code>·<code>.python-version</code> 생성</td></tr>
+    <tr><td class="n"><code>uv add ruff</code></td><td>의존성 추가·가상환경 생성·잠금파일 갱신</td></tr>
+    <tr><td class="n"><code>uv lock</code> / <code>uv sync</code></td><td>범용 잠금파일 생성 / 잠금파일대로 환경 동기화</td></tr>
+    <tr><td class="n"><code>uv run ruff check</code></td><td>프로젝트 환경에서 명령 실행</td></tr>
+    <tr><td class="n"><code>uv tool install ruff</code> / <code>uvx ruff</code></td><td>CLI 도구 전역 설치 / 일회성 실행(pipx 대체)</td></tr>
+    <tr><td class="n"><code>uv python install 3.13</code></td><td>파이썬 버전 설치·관리(pyenv 대체)</td></tr>
+    <tr><td class="n"><code>uv build</code> / <code>uv publish</code></td><td>wheel·sdist 빌드 / 패키지 게시</td></tr>
+    </tbody></table></div>
+  </li>
+  <li><b>실무 설정</b>: <code>pyproject.toml</code>에 <code>[dependency-groups] dev = ["ruff", "pytest"]</code>처럼 개발 의존성을 분리하고, CI는 <code>uv sync --frozen</code>(잠금파일 변경 금지)·<code>uv run pytest</code>로 고정합니다. uv는 전역 캐시로 디스크를 절약하고 Cargo 스타일 워크스페이스를 지원합니다.</li>
+  <li><b>Docker</b>: 공식 문서의 <code>uv</code> 바이너리를 복사해 의존성 설치·빌드하는 멀티스테이지 이미지를 권장합니다. 런타임 이미지는 <code>.venv</code>와 앱만 담아 얇게 만듭니다.</li>
+</ul>
+
+<h2 id="ruff">Ruff — 린트와 포맷을 한 도구로</h2>
+<ul>
+  <li>Astral이 만든 Rust 기반 린터·포매터이고 MIT 라이선스로 무료입니다. 수백 개 규칙(Flake8·pycodestyle·isort·pyupgrade·McCabe·pylint 일부 등)을 한 번에 돌리고, <code>ruff check --fix</code>로 자동 수정, <code>ruff format</code>으로 Black 호환 포맷을 적용합니다.</li>
+  <li><code>pyproject.toml</code>의 <code>[tool.ruff]</code>에서 <code>line-length</code>, <code>target-version</code>, <code>[tool.ruff.lint] select = ["E","F","I","B","UP","SIM"]</code>처럼 규칙을 고릅니다. uv 프로젝트라면 <code>uv add --dev ruff</code> 후 <code>uv run ruff check .</code>.</li>
+  <li>타입 체커는 별도입니다. Astral의 <b>ty</b>가 개발 중이고 mypy·pyright가 널리 쓰입니다. CI에서 <code>ruff check</code>·<code>ruff format --check</code>·타입 체크를 순서대로 실패 게이트로 두세요.</li>
+</ul>
+
+<h2 id="frameworks">FastAPI vs Litestar — 2026년 차이는 직렬화와 내장 기능</h2>
+<div class="tbl"><table>
+<thead><tr><th>항목</th><th>FastAPI</th><th>Litestar</th></tr></thead>
+<tbody>
+<tr><td class="n">라이선스·버전</td><td>MIT · 0.x(2026년 말 0.14x대)</td><td>MIT · PyPI <b>2.25.0</b>(2026-10-18), 3.0.0b0 개발 중</td></tr>
+<tr><td class="n">기반</td><td>Starlette + Pydantic v2</td><td>자체 ASGI(Starlette 의존 없음) + <b>msgspec</b> 기본</td></tr>
+<tr><td class="n">검증·직렬화</td><td>Pydantic v2 필수</td><td>msgspec 기본, Pydantic·attrs·dataclasses·TypedDict 선택 플러그인</td></tr>
+<tr><td class="n">라우팅</td><td>데코레이터 + <code>APIRouter</code></td><td>데코레이터 + 클래스 <code>Controller</code>·중첩 <code>Router</code>·레이어별 설정 상속</td></tr>
+<tr><td class="n">의존성 주입</td><td><code>Depends()</code></td><td>이름 있는 provider, 레이어별 오버라이드</td></tr>
+<tr><td class="n">내장 미들웨어</td><td>CORS 중심(나머지 직접)</td><td>레이트리밋·CORS·CSRF·압축(brotli/zstd/gzip)·로깅·세션</td></tr>
+<tr><td class="n">인증</td><td>OAuth2·JWT·SIWS 등 <code>Security()</code>, 확장 생태계</td><td>JWT·세션 인증 내장(별도 <code>litestar.security</code>), 가드</td></tr>
+<tr><td class="n">ORM</td><td>SQLAlchemy 직접 연결</td><td><code>sqlalchemy</code> extra(advanced-alchemy·repository), Piccolo 등</td></tr>
+<tr><td class="n">문서</td><td>Swagger·ReDoc</td><td>Swagger·ReDoc·Scalar·RapiDoc·Stoplight Elements</td></tr>
+<tr><td class="n">생태계·자료</td><td><b>최대</b>(튜토리얼·채용·라이브러리)</td><td>작지만 빠르게 성장, 커뮤니티 멀티 메인테이너</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>FastAPI를 고를 때</b>: 팀이 이미 Pydantic·SQLAlchemy에 익숙하고, 채용·외주·문서 자료가 많아야 하며, 써드파티 인증·관리자 생태계를 그대로 쓰고 싶을 때.</li>
+  <li><b>Litestar를 고를 때</b>: 직렬화 처리량(msgspec)과 내장 보안 미들웨어·DTO·채널을 기본으로 쓰고 싶고, Pydantic 릴리스 일정과 분리하고 싶을 때. 3.0 베타가 있으므로 신규 도입은 안정판 2.25.x를 권합니다.</li>
+  <li>2차 비교에 따르면 Litestar는 Pydantic을 선택적으로 유지해 두고 msgspec을 기본 경로로 씁니다. 반대로 FastAPI는 Pydantic v2 없이 쓰기 어렵습니다.</li>
+</ul>
+
+<h2 id="granian">Granian vs Uvicorn — 공식 벤치마크 읽는 법</h2>
+<p>Granian 저장소의 <b>2026-12-16</b> 벤치마크(AMD Ryzen 7 5700X, 16 CPU, Gentoo Linux, Python 3.14, Granian 3.0.0, <code>oha</code> 10초, concurrency 표기) 주요 수치입니다. 서버 구현을 비교하려고 단순 정적 응답을 보낸 수치이므로, 실제 앱 성능은 DB·직렬화·I/O가 좌우합니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>구분</th><th>서버</th><th>RPS</th><th>평균 지연</th><th>p99</th></tr></thead>
+<tbody>
+<tr><td class="n">ASGI GET 10KB(c128)</td><td><b>Granian Asgi</b></td><td><b>151,666</b></td><td>0.843ms</td><td>1.216ms</td></tr>
+<tr><td class="n">ASGI GET 10KB(c128)</td><td>Uvicorn Httptools</td><td>48,345</td><td>2.646ms</td><td>3.288ms</td></tr>
+<tr><td class="n">ASGI GET 10KB(c128)</td><td>Uvicorn H11</td><td>11,558</td><td>11.078ms</td><td>11.26ms</td></tr>
+<tr><td class="n">ASGI GET 10KB(c128)</td><td>Gunicorn Asgi</td><td>34,253</td><td>3.735ms</td><td>5.526ms</td></tr>
+<tr><td class="n">WSGI GET 10KB(c64)</td><td><b>Granian Wsgi</b></td><td><b>237,032</b></td><td>0.269ms</td><td>0.474ms</td></tr>
+<tr><td class="n">WSGI GET 10KB(c64)</td><td>Gunicorn Gthread</td><td>8,639</td><td>7.407ms</td><td>8.849ms</td></tr>
+<tr><td class="n">HTTP/2 ASGI GET(c128)</td><td><b>Granian</b> / Uvicorn Zttp / Gunicorn</td><td>144,717 / 28,951 / 6,816</td><td>3.535 / 17.69 / 74.54ms</td><td>5.052 / 22.7 / 83.0ms</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Uvicorn</b>: 사실상 ASGI 표준 서버로 문서·배포 사례가 많습니다. 기본 H11 구현보다 <code>httptools</code>·<code>uvloop</code>를 쓰는 것이 훨씬 빠르다는 점이 위 표에서도 보입니다.</li>
+  <li><b>Granian</b>: Rust 코어로 ASGI·RSGI·WSGI를 모두 지원합니다. 다만 벤치마크는 <b>Granian 측이 작성·실행</b>한 것이고, 실제 서비스에서는 미들웨어·로깅·DB 대기가 대부분이라 직접 부하 테스트로 확인해야 합니다. Granian 3.0.0은 2026-12 릴리스 계열입니다.</li>
+  <li><b>선택</b>: 안정성·자료가 우선이면 <code>uvicorn[standard]</code> + <code>--workers</code>, 처리량이 병목이고 팀이 검증할 여력이 있으면 Granian을 후보로 벤치마크하세요.</li>
+</ul>
+
+<h2 id="packaging">패키징·배포 실무 흐름</h2>
+<ol class="steps">
+  <li><b>프로젝트 초기화</b><code>uv init myapi</code>로 <code>pyproject.toml</code>·<code>.python-version</code>을 만들고 <code>uv add fastapi "uvicorn[standard]"</code>(또는 litestar·granian)로 의존성을 추가합니다.</li>
+  <li><b>개발 도구 분리</b><code>uv add --dev ruff pytest</code>. <code>pyproject.toml</code>의 <code>[dependency-groups]</code>에 dev가 기록됩니다.</li>
+  <li><b>잠금파일 커밋</b><code>uv.lock</code>을 Git에 커밋하고 CI는 <code>uv sync --frozen</code>으로 설치합니다. 로컬은 <code>uv sync</code>.</li>
+  <li><b>린트·포맷·테스트 게이트</b><code>uv run ruff check .</code>·<code>uv run ruff format --check .</code>·<code>uv run pytest</code>를 PR마다 실행합니다.</li>
+  <li><b>패키지 빌드·게시</b>라이브러리라면 <code>uv build</code>로 wheel·sdist를 만들고 <code>uv publish</code>로 PyPI·사내 레지스트리에 올립니다. 앱이라면 Docker 멀티스테이지로 <code>.venv</code>만 런타임 이미지에 복사합니다.</li>
+  <li><b>실행</b>앱은 <code>uv run uvicorn app.main:app --host 0.0.0.0 --port 8000</code> 또는 <code>uv run granian --interface asgi app.main:app</code>로 띄우고, 컨테이너에서는 <code>--workers</code>와 CPU·메모리 한도를 함께 정합니다.</li>
+</ol>
+
+<h2 id="choose">상황별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">처음 시작·채용·외주 협업</td><td><b>uv + Ruff + FastAPI + Uvicorn</b></td><td>자료·생태계 최대, 무료, 사실상 표준</td></tr>
+<tr><td class="n">직렬화 처리량·내장 보안 기능</td><td><b>Litestar(2.25.x) + msgspec</b></td><td>DTO·채널·JWT/세션·압축 미들웨어 기본 내장</td></tr>
+<tr><td class="n">REST·WebSocket 혼합, 단일 프레임워크</td><td><b>Litestar</b> 또는 FastAPI + 별도 패키지</td><td>Litestar는 채널 패키지로 pub/sub 지원</td></tr>
+<tr><td class="n">최고 처리량이 목표, 벤치마크 여력 있음</td><td><b>Granian</b></td><td>ASGI GET 15만 RPS(벤더 벤치), 교체 비용 낮음</td></tr>
+<tr><td class="n">사내 패키지·도구 일괄 관리</td><td><b>uv</b>(workspaces·uv tool)</td><td>잠금파일·파이썬 버전·CLI 도구를 한 바이너리로</td></tr>
+</tbody></table></div>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>uv는 회사에서 써도 무료인가요?</summary><p>네. uv는 Apache-2.0 또는 MIT 이중 라이선스의 오픈소스이고, Astral은 OpenAI 인수 후에도 라이선스 변경·유료 티어 계획이 없다고 메인테이너가 확인했습니다(2026-03).</p></details>
+  <details><summary>uv.lock과 requirements.txt 중 무엇을 써야 하나요?</summary><p>uv 프로젝트라면 <code>uv.lock</code>을 Git에 커밋하고 CI에서 <code>uv sync --frozen</code>으로 쓰는 것이 재현성이 좋습니다. 기존 pip 환경과 병행해야 하면 <code>uv export</code>로 requirements 형식을 뽑을 수 있습니다.</p></details>
+  <details><summary>FastAPI와 Litestar 중 무엇을 고르나요?</summary><p>Pydantic v2·SQLAlchemy 생태계와 자료가 중요하면 FastAPI, msgspec 기본 직렬화와 내장 미들웨어·DTO·채널·인증이 중요하면 Litestar입니다. 둘 다 MIT 무료이고, Litestar 신규 도입은 안정판 2.25.x를 권합니다.</p></details>
+  <details><summary>Granian이 Uvicorn보다 정말 3배 빠른가요?</summary><p>Granian 공식 벤치마크(2026-12-16, 정적 10KB GET, c128)에서는 151,666 RPS로 Uvicorn Httptools 48,345보다 높았습니다. 단, 벤더 자체 측정이고 실제 앱은 DB·미들웨어·로깅이 병목이므로 본인 워크로드로 부하 테스트해 결정하세요.</p></details>
+  <details><summary>Ruff 하나로 Black과 Flake8을 대체할 수 있나요?</summary><p>대부분 그렇습니다. Ruff는 <code>ruff check</code>(린트)와 <code>ruff format</code>(포맷)을 제공하고 MIT 라이선스로 무료입니다. 다만 타입 검사는 별도 도구(mypy·pyright·개발 중인 ty)가 필요합니다.</p></details>
+  <details><summary>파이썬 패키지는 어떻게 빌드·배포하나요?</summary><p>uv 프로젝트에서는 <code>uv build</code>로 wheel과 sdist를 만들고 <code>uv publish</code>로 PyPI나 사내 레지스트리에 게시합니다. 애플리케이션이면 Docker 멀티스테이지에서 <code>uv sync --frozen</code>으로 만든 <code>.venv</code>만 런타임 이미지에 복사합니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://docs.astral.sh/uv/" target="_blank" rel="noopener nofollow">uv — 공식 문서</a><span class="d">2026-12-18 확인. pip·pip-tools·pipx·poetry·pyenv·twine·virtualenv 대체, pip보다 10~100배 빠름, uv.lock·uv init/add/lock/sync/run/tool/build/publish, 워크스페이스·전역 캐시</span></li>
+  <li><a class="t" href="https://github.com/Astral-sh/uv" target="_blank" rel="noopener nofollow">GitHub — astral-sh/uv</a><span class="d">2026-12-18 확인. Apache-2.0/MIT 이중 라이선스, Rust, 10~100x 빠름, 기능 목록</span></li>
+  <li><a class="t" href="https://github.com/astral-sh/uv/issues/13256" target="_blank" rel="noopener nofollow">GitHub Issue — uv 라이선스·유료화 질문 (2026-03-19 갱신)</a><span class="d">2026-12-18 확인. MIT/Apache 2.0 유지·유료 티어 계획 없음, OpenAI 인수 언급</span></li>
+  <li><a class="t" href="https://pypi.org/project/litestar/" target="_blank" rel="noopener nofollow">PyPI — litestar 2.25.0</a><span class="d">2026-12-18 확인. MIT, 2.25.0 업로드 2026-10-18, msgspec 기본·Pydantic 선택, OpenAPI 3.1·DTO·채널·인증·미들웨어 기능</span></li>
+  <li><a class="t" href="https://github.com/litestar-org/litestar/blob/main/pyproject.toml" target="_blank" rel="noopener nofollow">GitHub — Litestar pyproject.toml</a><span class="d">2026-12-18 확인. MIT 라이선스, 버전 3.0.0b0, msgspec 의존, Python 요구 버전</span></li>
+  <li><a class="t" href="https://github.com/emmett-framework/granian/blob/master/benchmarks/vs.md" target="_blank" rel="noopener nofollow">Granian — VS 3rd party comparison (2026-12-16, v3.0.0)</a><span class="d">2026-12-18 확인. ASGI·WSGI·HTTP/2·WebSocket 벤치 수치(RPS·평균·p99), 환경(Python 3.14, Ryzen 7 5700X, oha 10초)</span></li>
+  <li><a class="t" href="https://docs.litestar.dev/main/benchmarks.html" target="_blank" rel="noopener nofollow">Litestar — Benchmarks 문서</a><span class="d">2026-12-18 확인. uvicorn 1워커·uvloop, msgspec vs Pydantic 비교 방법론, 벤치 해석 주의</span></li>
+  <li><a class="t" href="https://github.com/huynguyengl99/python-api-frameworks-benchmark/" target="_blank" rel="noopener nofollow">Python API Frameworks Benchmark (2차, 2026)</a><span class="d">2026-12-18 확인. FastAPI 0.141.1·Pydantic 2.13.4, Litestar 2.24.0·msgspec 0.21.1, SQLAlchemy 2.0.51, 비교 방법론</span></li>
+  <li><a class="t" href="https://alexsikand.com/blog/fastapi-vs-litestar" target="_blank" rel="noopener nofollow">FastAPI vs Litestar in 2026 (2차, 2026-05-13)</a><span class="d">2026-12-18 확인. FastAPI 0.x·98k 스타·MIT, Litestar 2.x·3.0베타·MIT, msgspec vs Pydantic, 기능 비교</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">버전·벤치마크·라이선스는 2026년 12월 18일 공식 저장소·문서 기준입니다. Granian 수치는 Granian 저장소가 직접 실행한 정적 응답 벤치마크로 실제 애플리케이션 성능과 다를 수 있습니다. 프레임워크·서버는 릴리스가 잦으므로 프로젝트의 Python 버전과 의존성 호환성을 확인하고, CI에서 잠금파일 기준으로 빌드·테스트하세요.</div>

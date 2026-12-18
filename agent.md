@@ -202,6 +202,16 @@
 | 137 | 웹 개발 | SOC 2·ISO 27001 보안 인증 자동화 플랫폼 비교 (2026년 12월) — Vanta·Drata·Secureframe·Sprinto 비용·감사 기간 | https://maldives7700-commits.github.io/guides/soc2-iso27001-compliance-automation-pricing-2026.html |
 | 138 | 업무·생산성 | 한국 상표권·저작권·특허 직접 출원 비용 비교 (2026~2027) — 특허로 관납료 vs 변리사 수수료 | https://maldives7700-commits.github.io/guides/korea-trademark-patent-copyright-filing-fees-2026.html |
 | 139 | AI·개발 | LLM 툴콜(Function Calling)·Structured Outputs 스펙 비교 (2026년 12월) — OpenAI·Anthropic·Gemini·MCP | https://maldives7700-commits.github.io/guides/llm-tool-calling-structured-outputs-spec-comparison-2026.html |
+| 140 | 웹 개발 | 제로트러스트 터널·개발자 VPN 요금 비교 (2026년 12월) — Tailscale·Cloudflare Tunnel·ngrok·Twingate | https://maldives7700-commits.github.io/guides/zero-trust-tunnel-dev-vpn-pricing-2026.html |
+| 141 | AI·개발 | MLOps 실험 추적·모델 레지스트리 비교 (2026년 12월) — Weights & Biases·MLflow·Comet·Neptune 종료 | https://maldives7700-commits.github.io/guides/mlops-experiment-tracking-model-registry-pricing-2026.html |
+| 142 | 웹 개발 | 로컬-퍼스트 동기화·Postgres CDC 비교 (2026년 12월) — PowerSync·ElectricSQL·LiveStore·Debezium | https://maldives7700-commits.github.io/guides/local-first-sync-postgres-cdc-pricing-2026.html |
+| 143 | AI·개발 | 롱컨텍스트 LLM vs RAG vs 프롬프트 캐시 비용·손익분기 (2026년 12월) — OpenAI·Anthropic·Gemini 단가 | https://maldives7700-commits.github.io/guides/long-context-vs-rag-vs-cache-cost-breakeven-2026.html |
+| 144 | 업무·생산성 | 프리랜서 3.3% 원천징수 vs 개인사업자·간이과세자 비교 (2026~2027) — 1억 400만 원 기준·종합소득세 | https://maldives7700-commits.github.io/guides/freelancer-3-3-withholding-vs-simplified-vat-2026.html |
+| 145 | 웹 개발 | 웹 접근성 WCAG 2.2·한국 웹접근성 품질인증(WA) 비용·기간·도구 비교 (2026년 12월) | https://maldives7700-commits.github.io/guides/web-accessibility-wcag22-korea-wa-certification-2026.html |
+| 146 | 웹 개발 | DB 브랜칭·스테이징·테스트 DB 비교 (2026년 12월) — Neon Branching·Supabase Branching·Testcontainers·Dolt | https://maldives7700-commits.github.io/guides/db-branching-testcontainers-staging-comparison-2026.html |
+| 147 | 웹 개발 | Python 웹·툴체인 실무 비교 (2026년 12월) — uv·Ruff·FastAPI·Litestar·Granian 벤치·패키징 | https://maldives7700-commits.github.io/guides/python-toolchain-uv-ruff-fastapi-litestar-granian-2026.html |
+| 148 | 업무·생산성 | 이메일 마케팅·CRM 플랫폼 요금 비교 (2026년 12월) — Brevo·Mailchimp·Klaviyo·ActiveCampaign | https://maldives7700-commits.github.io/guides/email-marketing-crm-pricing-comparison-2026.html |
+| 149 | 웹 개발 | 워드프레스 호스팅 요금 비교 (2026년 12월) — Kinsta·WP Engine·Hostinger·Cloudways | https://maldives7700-commits.github.io/guides/managed-wordpress-hosting-pricing-2026.html |
 
 ## 전체 목록 (마감 임박순)
 

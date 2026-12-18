@@ -1,0 +1,121 @@
+<p class="lead">모델 학습 로그·하이퍼파라미터·아티팩트·모델 레지스트리를 관리하는 MLOps 도구는 2026년에 판도가 크게 바뀌었습니다. <b>Neptune.ai는 OpenAI 인수 후 2026년 3월 호스팅 서비스를 종료</b>했고, <b>Weights &amp; Biases는 CoreWeave Forge 아래에서 Free(모델 좌석 5개·저장 5GB·Weave 적재 1GB/월)와 Pro 월 $60부터(모델 좌석 10개·저장 100GB·Weave 1.5GB/월, 직원 50명 미만 팀)로 정리됐습니다.</b> <b>MLflow</b>는 Apache 2.0으로 완전 무료(셀프 호스팅, Databricks Managed MLflow는 별도 라인 없이 DBU 과금)이고, <b>Comet</b>은 MLOps Free(1사용자·100GB)와 Pro <b>$19/사용자/월</b>, Opik Cloud는 25k 스팬 무료·Pro <b>$19/월</b>(100k 스팬)입니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · W&amp;B pricing(CoreWeave Forge), Databricks Managed MLflow, Comet/Opik pricing, Neptune 종료 안내·2차 보도 확인</dd></div>
+  <div><dt>Weights &amp; Biases</dt><dd>Free <b>$0</b>(모델 좌석 5·저장 5GB/월·Weave 적재 1GB/월) · Pro <b>$60/월부터</b>(모델 좌석 10·저장 100GB/월·Weave 1.5GB/월·30일 체험, 직원 50명 미만) · 저장 초과 $0.03/GB·Weave 적재 초과 $0.10/MB · Enterprise 별도(Weave 초과 $0.20/MB, 2차 추적)</dd></div>
+  <div><dt>MLflow</dt><dd><b>Apache 2.0 무료</b>(실험 추적·모델 레지스트리·평가·트레이싱) · 셀프 호스팅은 서버·Postgres·S3 비용만 · Databricks Managed MLflow는 플랫폼 DBU 소비에 포함(별도 가격 없음) · SageMaker/Azure ML도 플랫폼 요금에 포함</dd></div>
+  <div><dt>Comet</dt><dd>MLOps Free: 1사용자·100GB·공정 사용 학습 시간(90일 미접속 시 삭제) · MLOps Pro <b>$19/사용자/월</b>(최대 10명·학습 1,500시간·500GB, 초과 $1/시간·$3/100GB/월) · Opik Open Source 무료 · Opik Free Cloud 25k 스팬/월·60일 · Opik Pro Cloud <b>$19/월</b>(100k 스팬·추가 $5/100k 스팬)</dd></div>
+  <div><dt>Neptune.ai</dt><dd><b>2026년 3월 5일(PT)·6일 12:00 UTC 호스팅 서비스 종료</b>·데이터 삭제·신규 가입 불가. 이전 유료 요금(2차 기준 Startup $150/사용자/월·Lab $250)은 더 이상 선택지가 아님</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한눈에 비교 — 4개 도구 요금과 무료 한도</h2>
+<div class="tbl"><table>
+<thead><tr><th>항목</th><th>Weights &amp; Biases</th><th>MLflow</th><th>Comet (MLOps + Opik)</th><th>Neptune.ai</th></tr></thead>
+<tbody>
+<tr><td class="n">현재 상태</td><td>운영(CoreWeave Forge)</td><td>운영(오픈소스 + 관리형)</td><td>운영</td><td><b>종료(2026-03)</b></td></tr>
+<tr><td class="n">무료</td><td>모델 좌석 5·저장 5GB·Weave 1GB/월</td><td><b>무제한(Apache 2.0)</b>, 인프라 비용</td><td>MLOps 1사용자·100GB / Opik Cloud 25k 스팬·60일</td><td>없음(종료)</td></tr>
+<tr><td class="n">첫 유료</td><td><b>$60/월</b>~(Pro, 30일 체험)</td><td>Databricks DBU / 셀프 인프라</td><td>MLOps <b>$19</b>/사용자/월 · Opik Pro <b>$19</b>/월</td><td>—</td></tr>
+<tr><td class="n">과금 단위</td><td>좌석 + 저장 + Weave 적재량</td><td>직접 운영(서버·DB·S3) 또는 DBU</td><td>좌석·학습시간·저장 / Opik은 스팬</td><td>—</td></tr>
+<tr><td class="n">모델 레지스트리</td><td>포함(Free부터)</td><td>포함(오픈소스)</td><td>포함(MLOps)</td><td>종료</td></tr>
+<tr><td class="n">LLM 트레이싱·평가</td><td>Weave(Free부터)</td><td>MLflow Tracing·Evaluation</td><td>Opik(별도 제품군)</td><td>—</td></tr>
+<tr><td class="n">특징</td><td>실험 추적 + GenAI 평가·트레이싱 통합</td><td>벤더 중립·자체 호스팅·Databricks 통합</td><td>Opik 오픈소스(자체 호스팅)·저렴한 진입</td><td>마이그레이션 필요</td></tr>
+</tbody></table></div>
+<p>핵심은 <b>“관리형을 얼마나 쓰겠는가”</b>입니다. 파이썬 한 줄로 바로 쓰고 싶으면 W&amp;B Free/Pro 또는 Comet, 데이터 거버넌스·사내망·비용 통제가 최우선이면 MLflow 셀프 호스팅, LLM 앱 트레이싱까지 같이 보려면 W&amp;B Weave 또는 Comet Opik입니다.</p>
+
+<h2 id="wandb">Weights &amp; Biases — Free 5좌석, Pro $60부터(50명 미만 팀)</h2>
+<ul>
+  <li><b>Free $0</b>: 실험 추적, 모델 레지스트리·리니지, AI 애플리케이션 평가·트레이싱·스코어러, 모델 좌석 <b>5개</b>, 저장 <b>5GB/월</b>, Weave 데이터 적재 <b>1GB/월</b>, 커뮤니티 지원.</li>
+  <li><b>Pro $60/월부터</b>(월 또는 연 선결제, 30일 무료 체험): 팀 협업 무제한, 팀 기반 접근 제어, 서비스 계정, 우선 이메일·채팅 지원, CI/CD 자동화, Slack·이메일 알림. 모델 좌석 <b>10개</b>, 저장 <b>100GB/월</b>(초과 $0.03/GB), Weave 적재 <b>1.5GB/월</b>(초과 $0.10/MB). <b>직원 50명 미만</b> 조직 대상이며 초과 시 Enterprise로 이전해야 합니다.</li>
+  <li><b>Enterprise</b>: 별도 견적. 싱글테넌트·리전 선택, HIPAA 옵션, 고객 관리 암호화 키, SSO, SCIM, 커스텀 역할, 감사 로그, 연간 선청구. Weave 적재 추가 단가는 $0.20/MB로 공개됐습니다(2차 추적).</li>
+  <li><b>Private(셀프 호스팅)</b>: Personal 무료(1좌석·개인 프로젝트 전용, 기업 사용 불가), Advanced Enterprise는 자체 인프라 배포·Enterprise 체험 라이선스.</li>
+  <li><b>주의</b>: Pro 플랜은 2026년 4월부터 추적 시간이 사실상 무제한으로 바뀌었고(2차 추적), Weave 적재는 바이트를 받아 저장하는 시점에 1회 계상됩니다. LLM 트레이스를 대량으로 넣으면 적재 초과가 저장 비용보다 크게 늘 수 있습니다.</li>
+</ul>
+
+<h2 id="mlflow">MLflow — Apache 2.0 무료, 관리형은 Databricks에 포함</h2>
+<ul>
+  <li><b>오픈소스</b>: Apache 2.0, 라이선스 비용·사용자·실험 수 제한 없음. 실험 추적(Tracking), 모델 레지스트리, 평가(Evaluation), LLM/에이전트 트레이싱·모니터링, 프롬프트 관리를 제공합니다. <code>uvx mlflow server</code> 한 줄로 로컬 실행 가능(2차).</li>
+  <li><b>관리형</b>: Databricks Managed MLflow는 오픈소스와 같은 API를 쓰면서 트래킹 서버를 완전 관리형으로 바꾸고, 프로덕션 모니터링·커스터마이즈 대시보드·고가용성·Unity Catalog 거버넌스·역할 기반 승인 워크플로를 추가합니다. <b>별도 MLflow 가격표는 없고</b> Databricks 플랫폼의 DBU 소비에 포함됩니다(2026년 Databricks Free Edition에서 체험 가능).</li>
+  <li><b>AWS·Azure</b>: SageMaker MLflow·Azure ML의 <code>azureml-mlflow</code> 플러그인도 별도 MLflow 요금 없이 워크스페이스·컴퓨트 요금으로 청구됩니다(2차 정리).</li>
+  <li><b>셀프 호스팅 실비용</b>: 소규모 팀의 표준 구성(트래킹 서버 + Postgres + S3) 기준 월 <b>$60~$120</b> 수준의 인프라와 초기 구축 4~8시간, 프로덕션 하드닝 40시간 이상의 운영 시간이 든다는 2차 추정이 있습니다(2026-09, Panoply). 숫자는 견적이 아니라 참고치이며, 업그레이드·백업·모니터링 인력이 계속 듭니다.</li>
+  <li><b>누구에게</b>: 사내망·데이터 주권·벤더 중립성이 중요하거나 Databricks를 이미 쓰는 조직. 반대로 운영 인력이 없으면 W&amp;B/Comet 관리형이 빠릅니다.</li>
+</ul>
+
+<h2 id="comet">Comet — MLOps Pro $19/사용자, Opik Cloud 25k 스팬 무료</h2>
+<ul>
+  <li><b>MLOps Free</b>: 플랫폼 사용자 1명, 데이터 100GB, 공정 사용 정책 학습 시간, 실험 추적·데이터셋 버전 관리·모델 레지스트리·하이퍼파라미터 탐색·LLM 평가. <b>90일 동안 UI를 열지 않은 워크스페이스는 안내 후 삭제</b>됩니다(SDK·API 로깅은 접속으로 치지 않음).</li>
+  <li><b>MLOps Pro $19/사용자/월</b>: 최대 10사용자, <b>학습 1,500시간</b>, <b>500GB</b> 저장 포함. 초과 시 학습시간 <b>$1/시간</b>, 저장 <b>$3/100GB/월</b>. 이메일 지원·비활성 삭제 없음.</li>
+  <li><b>Opik(LLM 관측·평가)</b>: 오픈소스 Apache 2.0 자체 호스팅은 무제한·무료. Opik Free Cloud는 <b>월 25,000 스팬</b>, 60일 보존, 최대 10팀원. Opik Pro Cloud <b>$19/월</b>(100k 스팬·60일 보존·최대 50팀원), 추가 스팬 <b>$5/100k</b>, 보존 400일 확장은 $29/100k 스팬.</li>
+  <li><b>주의</b>: 스팬은 LLM 호출·툴 호출·추적 함수 1건 같은 단위이고, 팀원 상한은 플랜 카드에 10명/50명으로 적혀 있지만 FAQ는 전 플랜 무제한이라고 적어 문서가 상충합니다(2차). Ollie AI 어시스턴트는 2026년 10월부터 토큰 과금으로 바뀌어 플랜 밖 비용이 붙습니다.</li>
+</ul>
+
+<h2 id="neptune">Neptune.ai — 종료 안내와 대안</h2>
+<ul>
+  <li><b>종료</b>: Neptune.ai는 2025년 12월 OpenAI 인수 계약 발표 후 외부 서비스를 순차 종료했고, 호스팅 서비스는 <b>2026년 3월 5일 10시(PST)·3월 6일 12:00 UTC</b>에 완전히 꺼졌습니다. 이후 로그인·실행·API·SDK 접근이 불가능하고 서버 측 데이터는 삭제되어 복구·내보내기할 수 없습니다(보관해 둔 로컬 사본 제외). 신규 가입·체험도 중단됐습니다.</li>
+  <li><b>이전 요금은 무의미</b>: 과거 Startup $150/사용자/월(10억 데이터 포인트·1TB), Lab $250/사용자/월(100억·10TB), 초과 $2/GB/월로 알려졌지만 더 이상 선택지가 아닙니다(2차 기준).</li>
+  <li><b>마이그레이션</b>: Neptune은 Weights &amp; Biases, MLflow, Comet, ZenML 등으로의 이전 가이드를 제공했습니다. 아직 Neptune을 전제로 한 파이프라인이 남아 있다면 ① 로컬 캐시·CSV·노트북 출력으로 남은 메트릭 확보, ② 새 도구로 run·메트릭·아티팩트 재기록, ③ 모델 레지스트리·리니지 참조 재연결을 순서대로 하세요.</li>
+</ul>
+<div class="warnbox"><b>종료된 서비스에 새 프로젝트를 올리지 마세요.</b> 2026년 12월 현재 Neptune.ai는 SaaS로 존재하지 않습니다. 검색 상위의 “Neptune 무료 플랜” 비교글은 대부분 인수 이전 자료입니다.</div>
+
+<h2 id="cost">팀 규모·용도별 월 비용 시나리오 (세금 제외)</h2>
+<div class="tbl"><table>
+<thead><tr><th>시나리오</th><th>W&amp;B</th><th>MLflow 셀프 호스팅</th><th>Comet</th></tr></thead>
+<tbody>
+<tr><td class="n">1인 개발·사이드 프로젝트</td><td>$0(Free, 좌석 5·저장 5GB)</td><td>$0 라이선스 + 로컬 실행</td><td>$0(MLOps Free 1사용자·100GB, Opik Cloud 25k 스팬)</td></tr>
+<tr><td class="n">2~3명 팀, 실험 로그 소량</td><td>$0(Free로 시작)</td><td>인프라 월 $60~$120(2차 추정) + 운영</td><td>$0~$38(MLOps Free 1명 + Pro $19/명)</td></tr>
+<tr><td class="n">5명 팀, LLM 트레이스 포함</td><td>Pro $60/월부터 + 적재 초과</td><td>인프라 + 운영 인력</td><td>MLOps Pro 5×$19=<b>$95</b> + Opik Pro $19 = <b>$114</b>/월(별도 제품)</td></tr>
+<tr><td class="n">10명 팀, 학습 2,000시간·저장 800GB</td><td>Pro $60~ + 저장 700GB 초과분 $21 + Weave 초과</td><td>인프라 + 운영</td><td>MLOps Pro $190 + 학습 500h×$1=$500 + 저장 300GB×($3/100GB)=$9 → <b>$699</b>/월</td></tr>
+<tr><td class="n">규제 산업·사내망 고정</td><td>Enterprise 견적</td><td>고정 인프라 비용 + 인건비</td><td>Enterprise 견적</td></tr>
+</tbody></table></div>
+<p><b>계산 포인트</b>: Comet MLOps Pro의 포함량은 사용자당 1,500 학습시간·500GB가 아니라 플랜 전체 기준으로 안내됩니다. 2차 정리 기준 Pro 상한이 10사용자이므로 5명 팀은 $95/월, 10명 팀은 $190/월부터입니다. W&amp;B는 좌석 수 추가 요금이 공시가에 명확히 나뉘어 있지 않고 “$60/월부터”로 표기되므로, 실제 청구는 영업·체크아웃 견적으로 확인해야 합니다.</p>
+
+<h2 id="choose">상황별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">빠르게 시작, 실험 추적 + LLM 평가·트레이싱 통합</td><td><b>W&amp;B Free → Pro</b></td><td>Free에 Weave·레지스트리 포함, Pro $60/월부터·30일 체험</td></tr>
+<tr><td class="n">비용 최소화, 자체 호스팅·데이터 주권</td><td><b>MLflow</b></td><td>Apache 2.0 무료, Postgres+S3만 있으면 됨</td></tr>
+<tr><td class="n">Databricks·Spark 사용 중</td><td><b>Databricks Managed MLflow</b></td><td>별도 라인 없이 DBU에 포함, Unity Catalog 거버넌스</td></tr>
+<tr><td class="n">LLM 트레이싱 위주, 스팬 과금이 예측 가능</td><td><b>Comet Opik</b></td><td>25k 스팬 무료·100k까지 $19/월·오픈소스 자체 호스팅</td></tr>
+<tr><td class="n">작은 팀, 사용자당 과금이 단순</td><td><b>Comet MLOps Pro</b></td><td>$19/사용자/월, 1,500시간·500GB 포함</td></tr>
+<tr><td class="n">Neptune에서 이전</td><td><b>MLflow 또는 W&amp;B</b></td><td>Neptune 공식 마이그레이션 가이드에 포함</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>데이터 적재량을 먼저 잰다</b>W&amp;B Weave $0.10/MB(Enterprise $0.20/MB)·Comet Opik $5/100k 스팬처럼 “트레이스 양”이 청구서를 키웁니다. 샘플링·로그 레벨·보존 기간을 정하세요.</li>
+  <li><b>비활성 삭제 정책을 확인한다</b>Comet MLOps Free는 90일 미접속 시 삭제, Opik Free Cloud도 90일 미접속 시 데이터가 삭제됩니다. 중장기 사이드 프로젝트는 UI 접속이나 내보내기를 예약하세요.</li>
+  <li><b>식별자·모델 레지스트리를 표준화한다</b>run 이름·태그·데이터셋 버전·모델 스테이지 규칙을 팀 공통으로 정해 두면 도구 교체 때도 이전이 쉽습니다.</li>
+  <li><b>자체 호스팅의 숨은 비용을 셈한다</b>MLflow 라이선스는 0원이지만 서버·Postgres·S3·백업·업그레이드와 운영 인력이 붙습니다. 월 $60~$120는 인프라만의 추정치입니다.</li>
+  <li><b>종료·인수 이력을 점검한다</b>Neptune처럼 인수 후 서비스가 닫힌 사례가 있습니다. 핵심 메트릭·아티팩트는 정기적으로 자체 스토리지로 백업하세요.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>Neptune.ai를 새로 시작할 수 있나요?</summary><p>아니요. Neptune.ai는 OpenAI 인수 후 2026년 3월 6일 12:00 UTC에 호스팅 서비스를 종료했고 서버 데이터가 삭제됐습니다. 신규 가입과 체험도 닫혔습니다. MLflow·Weights &amp; Biases·Comet·ZenML 등 대안을 쓰세요.</p></details>
+  <details><summary>Weights &amp; Biases Pro는 얼마인가요?</summary><p>공식 표기는 “월 $60부터, 월 청구”이고 30일 무료 체험이 있습니다. 모델 좌석 10개·저장 100GB/월·Weave 적재 1.5GB/월이 포함되며, 저장 초과 $0.03/GB·Weave 적재 초과 $0.10/MB입니다. 직원 50명 미만 팀이 대상입니다.</p></details>
+  <details><summary>MLflow는 정말 무료인가요?</summary><p>네, 소프트웨어는 Apache 2.0으로 무료이고 사용자·실험 수 제한이 없습니다. 다만 직접 운영하면 서버·Postgres·S3·백업 비용과 인력이 들고, Databricks Managed MLflow를 쓰면 별도 MLflow 요금 없이 Databricks DBU에 포함됩니다.</p></details>
+  <details><summary>Comet Opik과 Comet MLOps는 같은 요금제인가요?</summary><p>아니요. 별도 제품군으로 각각 무료·유료 플랜이 있습니다. Opik은 LLM 관측·평가(스팬 단위), MLOps는 실험 추적·모델 레지스트리(사용자·학습시간·저장 단위)입니다. Pro 가격은 Opik Cloud $19/월, MLOps $19/사용자/월입니다.</p></details>
+  <details><summary>LLM 트레이스만 필요하면 무엇이 싼가요?</summary><p>Comet Opik Free Cloud(월 25k 스팬·60일 보존)가 무료이고, 넘으면 Pro $19/월(100k 스팬)입니다. W&amp;B는 Free에 Weave 1GB/월이 포함되지만 트래픽이 커지면 적재 초과가 $0.10/MB로 붙습니다. 두 서비스 모두 데이터 특성상 실제 적재 바이트를 먼저 측정하세요.</p></details>
+  <details><summary>MLOps Free·Opik Free의 데이터 보존 기간은?</summary><p>Opik Free Cloud는 60일 보존이고, Comet MLOps Free는 90일 동안 UI에 접속하지 않은 워크스페이스가 안내 메일 후 삭제됩니다. 중요한 실험은 정기적으로 아티팩트를 외부 스토리지로 내보내세요.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://wandb.ai/site/pricing/" target="_blank" rel="noopener nofollow">Weights &amp; Biases — Pricing</a><span class="d">2026-12-18 확인. Free(모델 좌석 5·저장 5GB·Weave 1GB/월), Pro $60/월부터(좌석 10·저장 100GB·Weave 1.5GB·초과 $0.03/GB·$0.10/MB·직원 50명 미만), Enterprise 견적·SSO·HIPAA, Personal 무료(1좌석·비기업)</span></li>
+  <li><a class="t" href="https://www.databricks.com/product/managed-mlflow" target="_blank" rel="noopener nofollow">Databricks — Managed MLflow</a><span class="d">2026-12-18 확인. 오픈소스 MLflow와 관리형 차이(프로덕션 모니터링·HA·Unity Catalog), 별도 가격 없음·Databricks 체험 안내</span></li>
+  <li><a class="t" href="https://docs.databricks.com/aws/en/mlflow/" target="_blank" rel="noopener nofollow">Databricks Docs — MLflow on Databricks</a><span class="d">2026-12-18 확인. 오픈소스 vs Databricks-managed 기능 비교, Free Edition 체험</span></li>
+  <li><a class="t" href="https://www.comet.com/site/pricing/" target="_blank" rel="noopener nofollow">Comet — Pricing</a><span class="d">2026-12-18 확인. Opik Open Source·Free Cloud 25k 스팬·Pro Cloud $19/월·추가 $5/100k 스팬, MLOps Free 1사용자·100GB·Pro $19/사용자/월·1,500시간·500GB·초과 요금</span></li>
+  <li><a class="t" href="https://www.modern-datatools.com/tools/comet-ml/pricing" target="_blank" rel="noopener nofollow">Modern DataTools — Comet ML Pricing (2차, 2026-11-24)</a><span class="d">2026-12-18 확인. Opik·MLOps 플랜별 상한·추가 단가, Free 90일 비활성 삭제, 팀원 상한 상충</span></li>
+  <li><a class="t" href="https://pricingsaas.com/companies/comet" target="_blank" rel="noopener nofollow">PricingSaaS — Comet pricing history (2차, 2026-12-14)</a><span class="d">2026-12-18 확인. 2026년 플랜 변동(Opik Pro $19, MLOps Pro $19/사용자, 추가 스팬·보존·학습시간·저장 단가)</span></li>
+  <li><a class="t" href="https://www.cloudspress.com/openais-neptune-ai-acquisition-why-the-hosted-service-shut-down/" target="_blank" rel="noopener nofollow">CloudsPress — Neptune.ai 종료 (2차, 2026-09-24)</a><span class="d">2026-12-18 확인. 2026-03-06 12:00 UTC 호스팅 종료, 데이터 삭제, OpenAI 인수 배경</span></li>
+  <li><a class="t" href="https://www.modern-datatools.com/compare/mlflow-vs-neptune-ai" target="_blank" rel="noopener nofollow">Modern DataTools — MLflow vs Neptune.ai (2차, 2026-12-14)</a><span class="d">2026-12-18 확인. Neptune 서비스 종료 상태·마이그레이션, MLflow 무료·<code>uvx mlflow server</code></span></li>
+  <li><a class="t" href="https://panoply.io/tools/mlflow/" target="_blank" rel="noopener nofollow">Panoply — MLflow review: pricing (2차, 2026-09-30)</a><span class="d">2026-12-18 확인. Apache 2.0 무료, 셀프 호스팅 월 $60~$120 인프라 추정, 구축 4~8시간·하드닝 40시간+</span></li>
+  <li><a class="t" href="https://pricingsaas.com/companies/wandb" target="_blank" rel="noopener nofollow">PricingSaaS — Weights &amp; Biases pricing (2차, 2026-12-18)</a><span class="d">2026-12-18 확인. Pro $60/월, 2026-04 추적시간 무제한 전환, Enterprise Weave 초과 $0.20/MB</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">요금·무료 한도는 2026년 12월 18일 각 사 공식 가격 페이지와 2차 요금 추적 자료를 대조한 값(미국 달러, 세금 제외)입니다. W&amp;B는 CoreWeave Forge 전환 이후 플랜 구성과 좌석 과금이 자주 바뀌었고, Comet은 Opik·MLOps가 별도 요금제이며 무료 워크스페이스 비활성 삭제가 있습니다. 도입·결제 전 각 사 요금 페이지와 약관의 최신 내용을 확인하세요.</div>

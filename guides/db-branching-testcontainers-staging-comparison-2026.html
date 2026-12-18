@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DB 브랜칭·스테이징·테스트 DB 비교 (2026년 12월) — Neon Branching·Supabase Branching·Testcontainers·Dolt</title>
+<meta name="description" content="Neon은 프로젝트당 브랜치 10개(Free·Launch)·25개(Scale), Launch 컴퓨트 $0.106/CU-hour·추가 브랜치 $1.50/브랜치·월, Storage 공유 delta. Supabase Branching은 Free 없음·Pro $25 이상에서 브랜치당 $0.01344/시간(Compute Credits·Spend Cap 미적용). Testcontainers Cloud는 오픈소스 무료·Docker Pro 100/Team 500/Business 1,500분 포함·초과 $3~$4/100분. Dolt는 Apache 2.0 무료·DoltHub Pro $5/월·Hosted $50/월부터.">
+<meta name="keywords" content="Neon Branching 요금, Supabase Branching 가격, Testcontainers Cloud 무료 분, Dolt 가격, DoltHub Pro $5, DB 브랜치 비교, PR 프리뷰 데이터베이스, Postgres 브랜칭, 테스트 DB 컨테이너, 스테이징 데이터">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta property="og:type" content="article">
+<meta property="og:title" content="DB 브랜칭·스테이징·테스트 DB 비교 (2026년 12월) — Neon Branching·Supabase Branching·Testcontainers·Dolt">
+<meta property="og:description" content="Neon은 프로젝트당 브랜치 10개(Free·Launch)·25개(Scale), Launch 컴퓨트 $0.106/CU-hour·추가 브랜치 $1.50/브랜치·월, Storage 공유 delta. Supabase Branching은 Free 없음·Pro $25 이상에서 브랜치당 $0.01344/시간(Compute Credits·Spend Cap 미적용). Testcontainers Cloud는 오픈소스 무료·Docker Pro 100/Team 500/Business 1,500분 포함·초과 $3~$4/100분. Dolt는 Apache 2.0 무료·DoltHub Pro $5/월·Hosted $50/월부터.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/db-branching-testcontainers-staging-comparison-2026.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/db-branching-testcontainers-staging-comparison-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"DB 브랜칭·스테이징·테스트 DB 비교 (2026년 12월) — Neon Branching·Supabase Branching·Testcontainers·Dolt","item":"https://maldives7700-commits.github.io/guides/db-branching-testcontainers-staging-comparison-2026.html"}]},{"@type":"Article","headline":"DB 브랜칭·스테이징·테스트 DB 비교 (2026년 12월) — Neon Branching·Supabase Branching·Testcontainers·Dolt","description":"Neon은 프로젝트당 브랜치 10개(Free·Launch)·25개(Scale), Launch 컴퓨트 $0.106/CU-hour·추가 브랜치 $1.50/브랜치·월, Storage 공유 delta. Supabase Branching은 Free 없음·Pro $25 이상에서 브랜치당 $0.01344/시간(Compute Credits·Spend Cap 미적용). Testcontainers Cloud는 오픈소스 무료·Docker Pro 100/Team 500/Business 1,500분 포함·초과 $3~$4/100분. Dolt는 Apache 2.0 무료·DoltHub Pro $5/월·Hosted $50/월부터.","url":"https://maldives7700-commits.github.io/guides/db-branching-testcontainers-staging-comparison-2026.html","datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"ko","isAccessibleForFree":true,"articleSection":"웹 개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/db-branching-testcontainers-staging-comparison-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Neon 무료 플랜으로 브랜치 몇 개까지 되나요?","acceptedAnswer":{"@type":"Answer","text":"프로젝트당 10브랜치(루트 포함)입니다. Free는 추가 브랜치를 살 수 없고, Launch·Scale은 남는 브랜치를 $1.50/브랜치·월(시간 비례)로 추가할 수 있습니다. Free는 프로젝트 100개·월 100 CU-hour·저장 1GB/프로젝트(계정 20GB)입니다."}},{"@type":"Question","name":"Supabase Branching은 얼마인가요?","acceptedAnswer":{"@type":"Answer","text":"Free에는 없고 Pro($25/월) 이상에서 Preview 브랜치 고정비 없이 기본 Micro 컴퓨트 시간당 $0.01344가 과금됩니다. 브랜치 사용량은 구독 쿼터에 합산되지만 Compute Credits와 Spend Cap은 적용되지 않습니다."}},{"@type":"Question","name":"Testcontainers Cloud는 따로 결제하나요?","acceptedAnswer":{"@type":"Answer","text":"지금은 Docker Pro/Team/Business 구독에 포함됩니다. 각각 월 100·500·1,500 런타임 분이 들어가고, 초과분은 선구매 $3/100분 또는 온디맨드 $4/100분입니다. Docker Personal은 7일 체험만 가능합니다."}},{"@type":"Question","name":"Dolt는 운영 Postgres를 대체할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"일반적으로는 아닙니다. Dolt는 데이터 자체를 Git처럼 버전·브랜치·머지하는 데이터베이스로, 분석·감사·정책 데이터·협업 저장소에 적합합니다. 운영 트래픽의 복제 브랜치는 Neon·Supabase Branching이 맞습니다."}},{"@type":"Question","name":"브랜치를 오래 켜 두면 어떻게 되나요?","acceptedAnswer":{"@type":"Answer","text":"Neon은 컴퓨트 시간(CU-hour)과 저장 delta, Supabase는 시간당 $0.01344가 계속 붙습니다. 예를 들어 30개 브랜치를 한 달 내내 띄우면 Supabase는 약 $294입니다. 장기 스테이징은 고정 Compute 인스턴스를 검토하고, 임시 브랜치는 TTL로 자동 삭제하세요."}},{"@type":"Question","name":"프리뷰 브랜치에 운영 데이터를 넣어도 되나요?","acceptedAnswer":{"@type":"Answer","text":"Supabase Branching은 기본이 데이터 없는 상태이고, 시드 파일 또는 Include data로만 데이터를 넣습니다. 개인정보가 있는 운영 데이터는 마스킹·샘플링 없이 넣지 말고, 테스트 계정을 분리하세요."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>웹 개발</span></nav>
+<header class="post">
+<p class="kicker">DB BRANCHING &amp; TESTCONTAINERS PRICING · 2026</p>
+<h1>DB 브랜칭·스테이징·테스트 DB 비교 (2026년 12월) — Neon Branching·Supabase Branching·Testcontainers·Dolt</h1>
+<p class="postmeta"><b>2026-12-18 확인</b> · 읽는 시간 약 12분 · 공식 출처 11곳 대조</p>
+<p class="postmeta">웹 개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">PR마다 운영과 똑같은 DB를 만들어 테스트하려면 <b>DB 브랜칭</b>과 <b>컨테이너 기반 테스트 DB</b> 중에서 고릅니다. <b>Neon</b>은 프로젝트당 브랜치 10개(Free·Launch)·25개(Scale)에 추가 브랜치 <b>$1.50/브랜치·월</b>(시간 할인)·Launch 컴퓨트 <b>$0.106/CU-hour</b>, <b>Supabase</b>는 Pro($25/월) 이상에서 브랜치당 <b>$0.01344/시간</b>(기본 Micro)이고 Free에는 브랜칭이 없습니다. <b>Testcontainers Cloud</b>는 오픈소스 라이브러리가 무료이고 Docker Pro/Team/Business에 런타임 분 <b>100/500/1,500분</b>이 포함되며 추가는 선구매 <b>$3/100분</b>·온디맨드 <b>$4/100분</b>입니다. Git처럼 데이터를 브랜치·머지하는 <b>Dolt</b>는 오픈소스 무료·DoltHub Pro <b>$5/월</b>(5GB까지)·Hosted Dolt <b>$50/월부터</b>입니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · Neon plans 문서·pricing, Supabase Branching 문서·가격표, Testcontainers Cloud/Docker 구독 문서, DoltHub pricing 확인</dd></div>
+  <div><dt>Neon</dt><dd>Free: 프로젝트 100·브랜치 <b>10/프로젝트</b>(루트 포함)·컴퓨트 100 CU-hour·저장 1GB/프로젝트(계정 20GB)·6시간 복원. Launch: 브랜치 10(branch 1개 포함)·추가 <b>$1.50/브랜치·월</b>(≈$0.002/시간)·컴퓨트 <b>$0.106/CU-hour</b>·저장 $0.35/GB·월·이그레스 500GB 후 $0.09/GB·PITR 7일($0.20/GB·월). Scale: 브랜치 25·$0.222/CU-hour·PITR 30일. 유료 브랜치 최대 5,000개/프로젝트</dd></div>
+  <div><dt>Supabase Branching</dt><dd><b>Free 미포함</b>, Pro <b>$25/월</b> 이상. Preview 브랜치는 DB·Auth·Storage 등 별도 환경이고 사용량이 구독 쿼터에 합산. 고정비 없음, 기본 Micro 컴퓨트 <b>$0.01344/브랜치·시간</b>부터. Compute Credits·Spend Cap 적용 안 됨. 기본은 데이터 없음(시드 파일 또는 Include data). PR 머지·닫힘 시 Preview 자동 삭제, Persistent는 유지</dd></div>
+  <div><dt>Testcontainers</dt><dd>라이브러리 오픈소스 무료. Testcontainers Cloud는 Docker Pro/Team/Business 좌석 라이선스 면제. 런타임 분: Docker Pro <b>100분/월</b>·Team <b>500분</b>·Business <b>1,500분</b>. 추가 <b>선구매 $3/100분</b>(판매 계약, 기간 만료)·<b>온디맨드 $4/100분</b>. Docker Personal은 7일 체험</dd></div>
+  <div><dt>Dolt</dt><dd>Dolt·Dolt for Postgres·Dolt for SQLite <b>무료</b>. Hosted Dolt(AWS for Dolt) <b>$50/월부터</b>. DoltHub 공개 DB 무료(용량 무제한), Pro 비공개 DB 첫 100MB 무료·5GB까지 <b>$5/월</b>·추가 $1/GB·월. DoltLab Basic 무료·Enterprise $5,000/월. Workbench 무료</dd></div>
+</dl></div>
+
+<nav class="toc"><p>이 글의 목차</p><ol>
+<li><a href="#summary">한눈에 비교 — 무엇을 만들고 얼마를 내나</a></li>
+<li><a href="#neon">Neon Branching — 브랜치 10개 무료, 컴퓨트는 사용한 만큼</a></li>
+<li><a href="#supabase">Supabase Branching — Pro $25의 종량제, 시간당 $0.01344</a></li>
+<li><a href="#testcontainers">Testcontainers Cloud — Docker 플랜에 포함된 런타임 분</a></li>
+<li><a href="#dolt">Dolt — 데이터 자체를 Git처럼 브랜치·diff·merge</a></li>
+<li><a href="#cost">프리뷰/테스트 DB 월 비용 시나리오 (세금 제외)</a></li>
+<li><a href="#choose">상황별 선택</a></li>
+<li><a href="#check">도입 전 체크리스트</a></li>
+<li><a href="#faq">자주 묻는 질문</a></li>
+<li><a href="#src">확인한 공식 출처</a></li>
+</ol></nav>
+
+<h2 id="summary">한눈에 비교 — 무엇을 만들고 얼마를 내나</h2>
+<div class="tbl"><table>
+<thead><tr><th>항목</th><th>Neon Branching</th><th>Supabase Branching</th><th>Testcontainers Cloud</th><th>Dolt / DoltHub</th></tr></thead>
+<tbody>
+<tr><td class="n">방식</td><td>Postgres copy-on-write 브랜치(스토리지 공유)</td><td>프로젝트 클론(DB·Auth·Storage 별도 환경)</td><td>Docker 컨테이너를 클라우드 워커에서 실행</td><td>Git처럼 데이터·스키마 브랜치·diff·merge</td></tr>
+<tr><td class="n">무료</td><td>10브랜치/프로젝트·100 CU-hour</td><td><b>없음</b>(Pro 이상)</td><td>라이브러리 무료, Pro 포함 100분/월</td><td>오픈소스 무료, DoltHub 공개 무료, Private 100MB</td></tr>
+<tr><td class="n">첫 유료</td><td>$0.106/CU-hour + 추가 브랜치 $1.50/월</td><td>Pro $25/월 + <b>$0.01344/시간</b></td><td>온디맨드 <b>$4/100분</b>(선구매 $3)</td><td>DoltHub Pro <b>$5/월</b>·Hosted <b>$50/월~</b></td></tr>
+<tr><td class="n">운영 부담</td><td>낮음(서버리스 Postgres)</td><td>낮음(Supabase 생태계 통합)</td><td>중간(이미지·CI 설정, 라이브러리 자체)</td><td>높음(별도 DB 엔진·운영)</td></tr>
+<tr><td class="n">운영과 동일성</td><td>운영 DB에서 브랜치 생성</td><td>운영 프로젝트 클론(스키마·설정, 데이터는 시드)</td><td>이미지·버전 지정(운영과 다를 수 있음)</td><td>Dolt MySQL/Postgres 호환</td></tr>
+<tr><td class="n">잘 맞는 데</td><td>PR·CI 프리뷰 Postgres, 분기별 PITR</td><td>Supabase 풀스택 프리뷰(인증·스토리지 포함)</td><td>언어·프레임워크 무관 통합 테스트, 로컬/CI 동일 환경</td><td>데이터 자체를 버전 관리·감사·머지</td></tr>
+</tbody></table></div>
+
+<h2 id="neon">Neon Branching — 브랜치 10개 무료, 컴퓨트는 사용한 만큼</h2>
+<ul>
+  <li><b>브랜치 구조</b>: 프로젝트를 만들면 루트 브랜치가 생기고, 테스트·프리뷰·개발용 child 브랜치를 만듭니다. 브랜치는 스토리지를 공유해 새 child 브랜치는 처음 공간을 차지하지 않고, <b>브랜치 생성 이후 변경분(delta)만 저장</b>하되 실제 데이터 크기(logical size)를 넘지 않습니다.</li>
+  <li><b>플랜별 한도</b>: Free·Launch는 프로젝트당 <b>10브랜치</b>(루트 포함), Scale은 <b>25브랜치</b>. 루트 브랜치는 Free 3·Launch 5·Scale 25개까지입니다. Launch·Scale은 브랜치를 추가로 만들 수 있고 남는 브랜치는 <b>$1.50/브랜치·월</b>(시간 비례 ≈$0.002/브랜치·시간), 프로젝트당 최대 5,000개까지 요청 가능합니다.</li>
+  <li><b>컴퓨트·저장</b>: Launch <b>$0.106/CU-hour</b>, Scale <b>$0.222/CU-hour</b>(1 CU≈4GB RAM). Free는 프로젝트당 월 100 CU-hour로 0.25 CU를 약 400시간 돌릴 수 있습니다. 저장은 유료 $0.35/GB·월, Free 프로젝트당 1GB·계정 합계 20GB. idle이면 scale-to-zero(Free 5분 후, Launch는 비활성화 가능).</li>
+  <li><b>복원·백업</b>: Instant restore(PITR)는 Free 6시간·1GB 변경 이력, Launch 7일·Scale 30일이며 유료 $0.20/GB·월. 수동 스냅샷은 Free 1개, 유료 100개(스냅샷 저장 $0.09/GB·월).</li>
+  <li><b>비용 관리</b>: child 브랜치의 저장은 “변경분 또는 원본 크기 중 작은 값”이므로 장기 방치하지 말고 <b>브랜치 만료(TTL)</b>를 설정하거나 API·CLI로 PR 종료 시 삭제하세요. Protected branches는 유료 플랜(Launch 이상)에서 지원됩니다.</li>
+  <li><b>예시</b>: PR 100건이 한 번에 4개씩 열려 평균 0.25 CU·4시간이면 100×4×0.25=<b>100 CU-hour</b>×$0.106=월 <b>$10.60</b>. 동시 브랜치가 10개를 넘으면 초과 브랜치에만 $1.50/브랜치·월이 붙습니다.</li>
+</ul>
+
+<h2 id="supabase">Supabase Branching — Pro $25의 종량제, 시간당 $0.01344</h2>
+<ul>
+  <li><b>제공 플랜</b>: Branching은 <b>Free 미포함</b>, Pro($25/월) 이상에서 쓸 수 있습니다. Free에는 개발·운영용 프로젝트 2개가 포함됩니다.</li>
+  <li><b>과금</b>: Preview 브랜치는 고정비가 없고, 그 환경에서 쓰는 Compute·Disk·Egress·Storage가 과금됩니다. 기본 Micro 컴퓨트는 <b>시간당 $0.01344</b>부터(년 약 $118 상당), 브랜치 사용량은 구독 플랜 쿼터에 합산됩니다. 단, <b>Spend Cap(지출 상한)은 적용되지 않고</b>, Pro에 포함된 <b>Compute Credits($10/월)는 Branching Compute에 쓰지 못합니다</b>.</li>
+  <li><b>환경 구성</b>: 브랜치는 DB만이 아니라 Auth·Storage·Edge Functions 설정까지 가진 별도 프로젝트입니다. 기본은 <b>데이터 없음(data-less)</b>이며 GitHub 통합의 시드 파일이나 대시보드의 Include data로 데이터를 넣습니다. Preview는 PR 머지·닫힘 시 자동 삭제, Persistent는 남습니다.</li>
+  <li><b>비용 예시</b>: Pro $25 기준에 400 브랜치·시간(예: 100개 PR×4시간)=<b>$5.38</b> 추가. 10개가 동시에 24시간 내내 떠 있으면 월 7,200시간×$0.01344=<b>$96.77</b>이므로, 오래 켜 둘수록 고정 Compute를 사는 게 나을 수 있습니다.</li>
+  <li><b>주의</b>: Split Spend Cap 밖 항목이라 조직이 지출 상한을 믿고 있으면 예상 밖 청구가 납니다. PR 자동 브랜치가 필요 없으면 GitHub 통합 설정을 끄고, 브랜치 사용량 화면에서 활성 브랜치를 정기적으로 정리하세요.</li>
+</ul>
+
+<h2 id="testcontainers">Testcontainers Cloud — Docker 플랜에 포함된 런타임 분</h2>
+<ul>
+  <li><b>라이브러리</b>: Testcontainers는 오픈소스(무료)이고 Java·Go·.NET·Python·Node.js 등에서 Docker 컨테이너로 DB·메시지 브로커를 테스트 시 띄웁니다. CI 머신의 CPU·메모리 부담과 플랫폼 차이를 줄이려면 클라우드 워커를 씁니다.</li>
+  <li><b>가격 구조 변경</b>: Testcontainers Cloud는 이제 Docker 요금제에 포함됩니다. Docker Pro·Team·Business 구독자의 <b>좌석 라이선스는 면제</b>되고, 월 포함 런타임 분은 Docker Pro <b>100분</b>·Team <b>500분</b>·Business <b>1,500분</b>입니다. 이 분은 Desktop과 CI 어디서든 쓸 수 있고 월별 초기화·이월 없음.</li>
+  <li><b>초과 과금</b>: 추가 분은 ① 판매 계약으로 사전 구매 <b>$3/100분</b>(과금 기간 말에 만료), ② 사전 구매가 없으면 온디맨드 <b>$4/100분</b>(월말 청구). Docker Personal은 Testcontainers Cloud <b>7일 체험</b>만 가능합니다.</li>
+  <li><b>비용 예시</b>: PR 100건×20분=2,000분이면 사전구매 <b>$60</b>, 온디맨드 <b>$80</b>입니다. Docker Team 구독에 포함된 500분을 빼면 1,500분이 초과됩니다. 자체 GitHub Actions 러너에서 Docker를 직접 쓰면 분당 러너 과금만 들지만, 러너 스펙과 캐시 전략을 직접 다뤄야 합니다.</li>
+</ul>
+
+<h2 id="dolt">Dolt — 데이터 자체를 Git처럼 브랜치·diff·merge</h2>
+<ul>
+  <li><b>제품군</b>: Dolt(Git for data, CLI), Dolt for Postgres, Dolt for SQLite 모두 무료입니다. SQL로 조회하고 <code>dolt commit</code>·branch·merge·diff로 데이터 변경을 이력 관리합니다.</li>
+  <li><b>호스팅·협업</b>: Hosted Dolt(AWS for Dolt)는 <b>$50/월부터</b>(인스턴스·디스크 크기에 따라 변동, 엔터프라이즈 지원 포함). DoltHub는 공개 DB 무제한 무료, Pro는 비공개 DB로 첫 100MB 무료·<b>5GB까지 $5/월</b>·5GB 초과 <b>$1/GB·월</b>(2026-04-24 개편). DoltLab은 자체 설치형이고 Basic 무료·Enterprise $5,000/월입니다.</li>
+  <li><b>주의</b>: Dolt는 데이터를 통째로 버전 관리하는 별도 DB 엔진입니다. 기존 Postgres·MySQL 운영 DB의 복제본을 브랜치로 띄우는 Neon·Supabase와 목적이 다르고, 운영 트래픽용이라기보다 데이터 파이프라인·분석·감사·협업 저장소에 적합합니다.</li>
+  <li><b>언제 쓰나</b>: 데이터 변경 이력·승인·머지(예: 카탈로그·정책 데이터·ML 데이터셋)가 필요하거나, 분석가가 SQL로 데이터 브랜치를 실험해야 할 때.</li>
+</ul>
+
+<h2 id="cost">프리뷰/테스트 DB 월 비용 시나리오 (세금 제외)</h2>
+<div class="tbl"><table>
+<thead><tr><th>시나리오</th><th>Neon Launch</th><th>Supabase Pro</th><th>Testcontainers Cloud</th></tr></thead>
+<tbody>
+<tr><td class="n">PR 20건/월·각 4시간·0.25 CU(동시 5개)</td><td>브랜치 10개 내 포함, 컴퓨트 20×4×0.25=20 CU-h×$0.106=<b>$2.12</b></td><td>$25+$0.01344×80h=<b>$26.08</b></td><td>400분 → Team 포함 500분 내 <b>$0</b>(구독료 별도)</td></tr>
+<tr><td class="n">PR 100건/월·각 4시간·0.25 CU</td><td>컴퓨트 100 CU-h=<b>$10.60</b>(동시 10개 넘으면 추가 브랜치비)</td><td>$25+400h×$0.01344=<b>$30.38</b></td><td>2,000분 → 선구매 <b>$60</b>·온디맨드 <b>$80</b></td></tr>
+<tr><td class="n">브랜치 30개 상시 1개월</td><td>초과 20×$1.50=<b>$30</b>+컴퓨트(사용 시)</td><td>30×730h×$0.01344=<b>$294.34</b></td><td>해당 없음(테스트 실행 시만 과금)</td></tr>
+<tr><td class="n">데이터 브랜치·감사(10GB)</td><td>—</td><td>—</td><td>DoltHub Pro <b>$10</b>($5+5GB×$1)</td></tr>
+</tbody></table></div>
+<p><b>해석</b>: 운영 DB에 붙는 가벼운 Postgres 프리뷰는 Neon이 무료 10브랜치+시간당 컴퓨트로 가장 싸게 시작합니다. Auth·Storage까지 운영과 같은 Supabase 풀스택 프리뷰가 필요하면 Pro $25에 시간당 $0.01344를 감수합니다. 언어·DB 종류를 가리지 않고 CI에서 컨테이너를 띄워야 하면 Testcontainers Cloud가 적합하지만, 100분(Pro)·500분(Team) 포함량은 금세 소진됩니다.</p>
+
+<h2 id="choose">상황별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">Next.js/Vercel 등 PR 프리뷰 + Postgres</td><td><b>Neon Branching</b></td><td>무료 10브랜치, copy-on-write, 컴퓨트 시간 과금</td></tr>
+<tr><td class="n">Supabase Auth·Storage까지 포함한 프리뷰</td><td><b>Supabase Branching</b></td><td>프로젝트 클론, PR 자동 생성·삭제(Pro $25~)</td></tr>
+<tr><td class="n">Java/Go/Python 등 CI 통합 테스트, DB 무관</td><td><b>Testcontainers Cloud</b></td><td>오픈소스 라이브러리, 런타임 분 과금</td></tr>
+<tr><td class="n">데이터 이력·diff·merge·감사</td><td><b>Dolt / DoltHub</b></td><td>Git 모델, DoltHub Pro $5/월</td></tr>
+<tr><td class="n">비용 0원 우선, 로컬·CI Docker 가능</td><td><b>Testcontainers 오픈소스 + Neon Free</b></td><td>라이브러리 무료·Free 10브랜치</td></tr>
+<tr><td class="n">브랜치를 오래 켜 두는 스테이징</td><td><b>고정 컴퓨트 인스턴스 검토</b></td><td>Neon·Supabase는 시간당 과금이 누적</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>브랜치 수명을 정한다</b>PR 머지·닫힘 때 삭제(TTL·자동 삭제)를 설정하지 않으면 컴퓨트·브랜치 비용이 계속 쌓입니다.</li>
+  <li><b>시드 데이터 정책을 정한다</b>운영 데이터에는 개인정보가 있다고 가정하고, Supabase는 시드 파일, Neon은 마스킹·샘플 데이터로 프리뷰를 채우세요.</li>
+  <li><b>Compute Credits·Spend Cap 적용 여부를 확인한다</b>Supabase Branching compute는 $10 Compute Credits와 Spend Cap 대상이 아니므로 별도 예산 알림을 두세요.</li>
+  <li><b>CI 러너 분당 요금과 합산한다</b>Testcontainers Cloud는 클라우드 워커 분만 과금하고, GitHub Actions 등 러너는 따로 과금됩니다.</li>
+  <li><b>운영 DB 버전·확장을 맞춘다</b>컨테이너 이미지 버전·확장(pgvector 등)이 운영과 다르면 테스트가 통과해도 배포에서 깨집니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>Neon 무료 플랜으로 브랜치 몇 개까지 되나요?</summary><p>프로젝트당 10브랜치(루트 포함)입니다. Free는 추가 브랜치를 살 수 없고, Launch·Scale은 남는 브랜치를 $1.50/브랜치·월(시간 비례)로 추가할 수 있습니다. Free는 프로젝트 100개·월 100 CU-hour·저장 1GB/프로젝트(계정 20GB)입니다.</p></details>
+  <details><summary>Supabase Branching은 얼마인가요?</summary><p>Free에는 없고 Pro($25/월) 이상에서 Preview 브랜치 고정비 없이 기본 Micro 컴퓨트 시간당 $0.01344가 과금됩니다. 브랜치 사용량은 구독 쿼터에 합산되지만 Compute Credits와 Spend Cap은 적용되지 않습니다.</p></details>
+  <details><summary>Testcontainers Cloud는 따로 결제하나요?</summary><p>지금은 Docker Pro/Team/Business 구독에 포함됩니다. 각각 월 100·500·1,500 런타임 분이 들어가고, 초과분은 선구매 $3/100분 또는 온디맨드 $4/100분입니다. Docker Personal은 7일 체험만 가능합니다.</p></details>
+  <details><summary>Dolt는 운영 Postgres를 대체할 수 있나요?</summary><p>일반적으로는 아닙니다. Dolt는 데이터 자체를 Git처럼 버전·브랜치·머지하는 데이터베이스로, 분석·감사·정책 데이터·협업 저장소에 적합합니다. 운영 트래픽의 복제 브랜치는 Neon·Supabase Branching이 맞습니다.</p></details>
+  <details><summary>브랜치를 오래 켜 두면 어떻게 되나요?</summary><p>Neon은 컴퓨트 시간(CU-hour)과 저장 delta, Supabase는 시간당 $0.01344가 계속 붙습니다. 예를 들어 30개 브랜치를 한 달 내내 띄우면 Supabase는 약 $294입니다. 장기 스테이징은 고정 Compute 인스턴스를 검토하고, 임시 브랜치는 TTL로 자동 삭제하세요.</p></details>
+  <details><summary>프리뷰 브랜치에 운영 데이터를 넣어도 되나요?</summary><p>Supabase Branching은 기본이 데이터 없는 상태이고, 시드 파일 또는 Include data로만 데이터를 넣습니다. 개인정보가 있는 운영 데이터는 마스킹·샘플링 없이 넣지 말고, 테스트 계정을 분리하세요.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://neon.com/docs/introduction/plans" target="_blank" rel="noopener nofollow">Neon Docs — Neon plans</a><span class="d">2026-12-18 확인. Free·Launch·Scale 브랜치 10/10/25, 추가 $1.50/브랜치·월, 컴퓨트 $0.106/$0.222 CU-hour, 저장 $0.35/GB·월, PITR 7/30일, 브랜치 최대 5,000개</span></li>
+  <li><a class="t" href="https://neon.com/pricing" target="_blank" rel="noopener nofollow">Neon — Pricing</a><span class="d">2026-12-18 확인. 추가 브랜치 $1.50/브랜치·월(≈$0.002/시간) 예시, 브랜치 만료·자동 삭제 권고</span></li>
+  <li><a class="t" href="https://neon.com/use-cases/branching-workflows" target="_blank" rel="noopener nofollow">Neon — Branching workflows</a><span class="d">2026-12-18 확인. copy-on-write 저장(변경분만, 원본 크기 상한), idle 시 컴퓨트 중지, 브랜치 계산</span></li>
+  <li><a class="t" href="https://supabase.com/docs/guides/platform/manage-your-usage/branching" target="_blank" rel="noopener nofollow">Supabase Docs — Manage Branching usage</a><span class="d">2026-12-18 확인. Preview 브랜치 고정비 없음·Micro $0.01344/시간, Compute Credits·Spend Cap 미적용, 브랜치 사용량 합산</span></li>
+  <li><a class="t" href="https://supabase.com/pricing" target="_blank" rel="noopener nofollow">Supabase — Pricing</a><span class="d">2026-12-18 확인. Free $0(Branching 미포함), Pro $25·브랜치 $0.01344/시간·$10 Compute Credits·8GB 디스크·250GB 이그레스 후 $0.09/GB</span></li>
+  <li><a class="t" href="https://supabase.com/docs/guides/deployment/branching" target="_blank" rel="noopener nofollow">Supabase Docs — Branching</a><span class="d">2026-12-18 확인. 프로젝트 클론(DB·Auth·Storage·Edge Functions), data-less 기본·시드·Include data, Preview 자동 삭제·Persistent 유지</span></li>
+  <li><a class="t" href="https://testcontainers.com/cloud/pricing/" target="_blank" rel="noopener nofollow">Testcontainers Cloud — Pricing</a><span class="d">2026-12-18 확인. Docker Pro/Team/Business에 좌석 라이선스 면제, 포함 런타임 분 100/500/1,500분, 오픈소스 라이브러리 무료</span></li>
+  <li><a class="t" href="https://docs.docker.com/subscription-billing/plans/docker/" target="_blank" rel="noopener nofollow">Docker Docs — Docker plans (Testcontainers Cloud minutes)</a><span class="d">2026-12-18 확인. 선구매 $3/100분(기간 만료), 온디맨드 $4/100분, 월 초기화·이월 없음</span></li>
+  <li><a class="t" href="https://www.dolthub.com/pricing" target="_blank" rel="noopener nofollow">DoltHub — Pricing</a><span class="d">2026-12-18 확인. Dolt·Dolt for Postgres·SQLite 무료, Hosted Dolt $50/월~, DoltHub 공개 무료·Pro 100MB 무료·5GB $5/월·추가 $1/GB, DoltLab Basic 무료·Enterprise $5,000/월</span></li>
+  <li><a class="t" href="https://www.dolthub.com/blog/2026-04-24-announcing-dolthub-pro-for-5-dollars-per-month/" target="_blank" rel="noopener nofollow">DoltHub Blog — DoltHub Pro $5/Month (2026-04-24)</a><span class="d">2026-12-18 확인. 이전 $50/월+$1/GB에서 5GB까지 $5/월로 인하, 100MB 무료</span></li>
+  <li><a class="t" href="https://supabase.com/docs/guides/platform/manage-your-usage/branching" target="_blank" rel="noopener nofollow">Supabase Knowledge Base — Branching Pricing and Compute Hours (2026-12-08)</a><span class="d">2026-12-18 확인. 브랜치 컴퓨트는 Spend Cap 미적용, 불필요 브랜치 삭제·GitHub 자동 생성 해제 안내</span></li>
+</ul>
+
+<h2 id="related">함께 보면 좋은 가이드</h2><div class="gcards">
+<a class="gcard" href="backend-hosting-free-tier-2027.html"><span class="gcat">AI·개발</span><span class="gt">백엔드·데이터베이스 무료 호스팅 비교 (2026년 12월) — Supabase·Neon·Render·Railway·Fly.io 한도와 잠자는 조건</span><span class="gd">Supabase 무료는 DB 500MB·월 5GB 이그레스·MAU 5만까지지만 1주 비활성 시 일시정지되고, Neon은 프로젝트당 1GB·…</span></a>
+<a class="gcard" href="postgres-redis-free-tier-2026.html"><span class="gcat">웹 개발</span><span class="gt">PostgreSQL·Redis 무료 티어 비교 (2026년 12월) — Neon·Supabase·Aiven·Upstash·Redis Cloud</span><span class="gd">Neon은 프로젝트당 1GB·100 CU시간에 5분 비활성 시 정지, Supabase는 500MB에 1주 미사용 시 일시정지, Aiven은…</span></a>
+<a class="gcard" href="ci-build-acceleration-e2e-test-cloud-2026.html"><span class="gcat">웹 개발</span><span class="gt">CI/CD 빌드 가속·E2E 테스트 클라우드 비교 (2026년 12월) — Depot·Blacksmith·Namespace·BuildJet 종료·Cypress Cloud·Currents·Argos</span><span class="gd">Depot은 Developer $20/월(2,000분·초과 $0.006/분), Blacksmith는 월 3,000분 무료·x64 $0.00…</span></a>
+<a class="gcard" href="orm-schema-migration-tools-comparison-2026.html"><span class="gcat">웹 개발</span><span class="gt">ORM·DB 마이그레이션·스키마 관리 도구 비교 (2026년 12월) — Prisma·Drizzle·Atlas·Kysely 라이선스와 요금</span><span class="gd">Prisma ORM·Drizzle ORM·Kysely는 모두 무료 오픈소스(Apache 2.0/Apache 2.0/MIT)이고 비용은 DB…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 135편(AI API 요금·GPU·게이트웨이·RAG·임베딩·생성 AI API·결제·인증·세금계산서·이메일·무료 클라우드·컨테이너·스토리지·워크플로우·엣지 SQL·검색·음성 API·브라우저 자동화·음성 에이전트·파인튜닝·AI 메모리·문서 파싱·MoR 결제·OpenTelemetry·IaC·봇 방어·앱스토어 수수료·LLM 추론 엔진·쿠버네티스·웹훅·API 문서 포털·LLM 평가·모바일 OTA·인증 SaaS·알림 인프라·기능 플래그·웹 분석·헤드리스 CMS·BaaS·업타임 모니터링·HTML→PDF·이메일 인증·생성형 AI 약관·런칭 법무·원격 MCP 인증·Core Web Vitals·폼·대기열·AI 코드 리뷰·SAST·번역 API·지도 API·동영상·이미지 CDN·셀프 호스팅 PaaS·실시간 협업·세션 리플레이·고객지원 챗봇·1인 사업자 세무·정책자금·에이전트 샌드박스·주거지 프록시·ETL/ELT·BI 대시보드·API 게이트웨이·GraphQL/tRPC·CI 가속·E2E 테스트·이커머스 수수료·오픈뱅킹·정기결제·ISMS-P·CSAP·PIA·온디바이스 AI·로그·메트릭 비용·데이터 웨어하우스·SQL 요금·컴퓨터 제어·GUI 자동화·사용량 빌링·미터링·도메인·DNS·이메일 포워딩·한국 전자서명 API·GEO·llms.txt·IndexNow·공급망 보안·시크릿 스캐닝·패키지 레지스트리·TLS·SSL 인증서·뉴스레터 플랫폼·LLM 가드레일·PII 마스킹 API·대용량·리서머블 업로드·OTP/SMS/2FA API·메시지 브로커·블록 에디터 SDK·데스크톱 프레임워크·코드 사이닝·내부 툴 빌더·고객 피드백·로드맵·체인지로그·한국 벤처기업확인·이노비즈·기업부설연구소·gRPC/Protobuf/OpenAPI 코드젠·API 클라이언트·팀 협업 도구·ORM/DB 스키마 마이그레이션·서버리스 크론 스케줄러·React UI 컴포넌트·라이선스·개인사업자 vs 1인 법인 세금·4대보험·WebRTC SFU 영상통화 SDK·딥링크·모바일 어트리뷰션·SOC 2·ISO 27001 자동화·한국 상표·특허·저작권 출원 비용·LLM 툴콜·Structured Outputs 스펙·제로트러스트 터널·MLOps 실험 추적·로컬퍼스트 동기화·롱컨텍스트 vs RAG·프리랜서 원천징수·웹 접근성·DB 브랜칭·Python 툴체인·이메일 마케팅·워드프레스 호스팅)과 생활 14편</span></li></ul>
+
+<div class="disclaimer">요금·한도는 2026년 12월 18일 각 사 공식 문서·가격표 기준(미국 달러, 세금 제외)입니다. Neon·Supabase는 사용량 기반이라 실제 청구는 컴퓨트 시간·저장·이그레스에 따라 달라지고, Supabase Branching은 Spend Cap 예외 항목입니다. Testcontainers Cloud의 포함 분은 Docker 요금제에 따라 바뀔 수 있습니다. 도입 전 각 사 가격 페이지를 확인하세요.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-18 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

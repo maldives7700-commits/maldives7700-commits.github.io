@@ -1,0 +1,120 @@
+<p class="lead">PR마다 운영과 똑같은 DB를 만들어 테스트하려면 <b>DB 브랜칭</b>과 <b>컨테이너 기반 테스트 DB</b> 중에서 고릅니다. <b>Neon</b>은 프로젝트당 브랜치 10개(Free·Launch)·25개(Scale)에 추가 브랜치 <b>$1.50/브랜치·월</b>(시간 할인)·Launch 컴퓨트 <b>$0.106/CU-hour</b>, <b>Supabase</b>는 Pro($25/월) 이상에서 브랜치당 <b>$0.01344/시간</b>(기본 Micro)이고 Free에는 브랜칭이 없습니다. <b>Testcontainers Cloud</b>는 오픈소스 라이브러리가 무료이고 Docker Pro/Team/Business에 런타임 분 <b>100/500/1,500분</b>이 포함되며 추가는 선구매 <b>$3/100분</b>·온디맨드 <b>$4/100분</b>입니다. Git처럼 데이터를 브랜치·머지하는 <b>Dolt</b>는 오픈소스 무료·DoltHub Pro <b>$5/월</b>(5GB까지)·Hosted Dolt <b>$50/월부터</b>입니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · Neon plans 문서·pricing, Supabase Branching 문서·가격표, Testcontainers Cloud/Docker 구독 문서, DoltHub pricing 확인</dd></div>
+  <div><dt>Neon</dt><dd>Free: 프로젝트 100·브랜치 <b>10/프로젝트</b>(루트 포함)·컴퓨트 100 CU-hour·저장 1GB/프로젝트(계정 20GB)·6시간 복원. Launch: 브랜치 10(branch 1개 포함)·추가 <b>$1.50/브랜치·월</b>(≈$0.002/시간)·컴퓨트 <b>$0.106/CU-hour</b>·저장 $0.35/GB·월·이그레스 500GB 후 $0.09/GB·PITR 7일($0.20/GB·월). Scale: 브랜치 25·$0.222/CU-hour·PITR 30일. 유료 브랜치 최대 5,000개/프로젝트</dd></div>
+  <div><dt>Supabase Branching</dt><dd><b>Free 미포함</b>, Pro <b>$25/월</b> 이상. Preview 브랜치는 DB·Auth·Storage 등 별도 환경이고 사용량이 구독 쿼터에 합산. 고정비 없음, 기본 Micro 컴퓨트 <b>$0.01344/브랜치·시간</b>부터. Compute Credits·Spend Cap 적용 안 됨. 기본은 데이터 없음(시드 파일 또는 Include data). PR 머지·닫힘 시 Preview 자동 삭제, Persistent는 유지</dd></div>
+  <div><dt>Testcontainers</dt><dd>라이브러리 오픈소스 무료. Testcontainers Cloud는 Docker Pro/Team/Business 좌석 라이선스 면제. 런타임 분: Docker Pro <b>100분/월</b>·Team <b>500분</b>·Business <b>1,500분</b>. 추가 <b>선구매 $3/100분</b>(판매 계약, 기간 만료)·<b>온디맨드 $4/100분</b>. Docker Personal은 7일 체험</dd></div>
+  <div><dt>Dolt</dt><dd>Dolt·Dolt for Postgres·Dolt for SQLite <b>무료</b>. Hosted Dolt(AWS for Dolt) <b>$50/월부터</b>. DoltHub 공개 DB 무료(용량 무제한), Pro 비공개 DB 첫 100MB 무료·5GB까지 <b>$5/월</b>·추가 $1/GB·월. DoltLab Basic 무료·Enterprise $5,000/월. Workbench 무료</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한눈에 비교 — 무엇을 만들고 얼마를 내나</h2>
+<div class="tbl"><table>
+<thead><tr><th>항목</th><th>Neon Branching</th><th>Supabase Branching</th><th>Testcontainers Cloud</th><th>Dolt / DoltHub</th></tr></thead>
+<tbody>
+<tr><td class="n">방식</td><td>Postgres copy-on-write 브랜치(스토리지 공유)</td><td>프로젝트 클론(DB·Auth·Storage 별도 환경)</td><td>Docker 컨테이너를 클라우드 워커에서 실행</td><td>Git처럼 데이터·스키마 브랜치·diff·merge</td></tr>
+<tr><td class="n">무료</td><td>10브랜치/프로젝트·100 CU-hour</td><td><b>없음</b>(Pro 이상)</td><td>라이브러리 무료, Pro 포함 100분/월</td><td>오픈소스 무료, DoltHub 공개 무료, Private 100MB</td></tr>
+<tr><td class="n">첫 유료</td><td>$0.106/CU-hour + 추가 브랜치 $1.50/월</td><td>Pro $25/월 + <b>$0.01344/시간</b></td><td>온디맨드 <b>$4/100분</b>(선구매 $3)</td><td>DoltHub Pro <b>$5/월</b>·Hosted <b>$50/월~</b></td></tr>
+<tr><td class="n">운영 부담</td><td>낮음(서버리스 Postgres)</td><td>낮음(Supabase 생태계 통합)</td><td>중간(이미지·CI 설정, 라이브러리 자체)</td><td>높음(별도 DB 엔진·운영)</td></tr>
+<tr><td class="n">운영과 동일성</td><td>운영 DB에서 브랜치 생성</td><td>운영 프로젝트 클론(스키마·설정, 데이터는 시드)</td><td>이미지·버전 지정(운영과 다를 수 있음)</td><td>Dolt MySQL/Postgres 호환</td></tr>
+<tr><td class="n">잘 맞는 데</td><td>PR·CI 프리뷰 Postgres, 분기별 PITR</td><td>Supabase 풀스택 프리뷰(인증·스토리지 포함)</td><td>언어·프레임워크 무관 통합 테스트, 로컬/CI 동일 환경</td><td>데이터 자체를 버전 관리·감사·머지</td></tr>
+</tbody></table></div>
+
+<h2 id="neon">Neon Branching — 브랜치 10개 무료, 컴퓨트는 사용한 만큼</h2>
+<ul>
+  <li><b>브랜치 구조</b>: 프로젝트를 만들면 루트 브랜치가 생기고, 테스트·프리뷰·개발용 child 브랜치를 만듭니다. 브랜치는 스토리지를 공유해 새 child 브랜치는 처음 공간을 차지하지 않고, <b>브랜치 생성 이후 변경분(delta)만 저장</b>하되 실제 데이터 크기(logical size)를 넘지 않습니다.</li>
+  <li><b>플랜별 한도</b>: Free·Launch는 프로젝트당 <b>10브랜치</b>(루트 포함), Scale은 <b>25브랜치</b>. 루트 브랜치는 Free 3·Launch 5·Scale 25개까지입니다. Launch·Scale은 브랜치를 추가로 만들 수 있고 남는 브랜치는 <b>$1.50/브랜치·월</b>(시간 비례 ≈$0.002/브랜치·시간), 프로젝트당 최대 5,000개까지 요청 가능합니다.</li>
+  <li><b>컴퓨트·저장</b>: Launch <b>$0.106/CU-hour</b>, Scale <b>$0.222/CU-hour</b>(1 CU≈4GB RAM). Free는 프로젝트당 월 100 CU-hour로 0.25 CU를 약 400시간 돌릴 수 있습니다. 저장은 유료 $0.35/GB·월, Free 프로젝트당 1GB·계정 합계 20GB. idle이면 scale-to-zero(Free 5분 후, Launch는 비활성화 가능).</li>
+  <li><b>복원·백업</b>: Instant restore(PITR)는 Free 6시간·1GB 변경 이력, Launch 7일·Scale 30일이며 유료 $0.20/GB·월. 수동 스냅샷은 Free 1개, 유료 100개(스냅샷 저장 $0.09/GB·월).</li>
+  <li><b>비용 관리</b>: child 브랜치의 저장은 “변경분 또는 원본 크기 중 작은 값”이므로 장기 방치하지 말고 <b>브랜치 만료(TTL)</b>를 설정하거나 API·CLI로 PR 종료 시 삭제하세요. Protected branches는 유료 플랜(Launch 이상)에서 지원됩니다.</li>
+  <li><b>예시</b>: PR 100건이 한 번에 4개씩 열려 평균 0.25 CU·4시간이면 100×4×0.25=<b>100 CU-hour</b>×$0.106=월 <b>$10.60</b>. 동시 브랜치가 10개를 넘으면 초과 브랜치에만 $1.50/브랜치·월이 붙습니다.</li>
+</ul>
+
+<h2 id="supabase">Supabase Branching — Pro $25의 종량제, 시간당 $0.01344</h2>
+<ul>
+  <li><b>제공 플랜</b>: Branching은 <b>Free 미포함</b>, Pro($25/월) 이상에서 쓸 수 있습니다. Free에는 개발·운영용 프로젝트 2개가 포함됩니다.</li>
+  <li><b>과금</b>: Preview 브랜치는 고정비가 없고, 그 환경에서 쓰는 Compute·Disk·Egress·Storage가 과금됩니다. 기본 Micro 컴퓨트는 <b>시간당 $0.01344</b>부터(년 약 $118 상당), 브랜치 사용량은 구독 플랜 쿼터에 합산됩니다. 단, <b>Spend Cap(지출 상한)은 적용되지 않고</b>, Pro에 포함된 <b>Compute Credits($10/월)는 Branching Compute에 쓰지 못합니다</b>.</li>
+  <li><b>환경 구성</b>: 브랜치는 DB만이 아니라 Auth·Storage·Edge Functions 설정까지 가진 별도 프로젝트입니다. 기본은 <b>데이터 없음(data-less)</b>이며 GitHub 통합의 시드 파일이나 대시보드의 Include data로 데이터를 넣습니다. Preview는 PR 머지·닫힘 시 자동 삭제, Persistent는 남습니다.</li>
+  <li><b>비용 예시</b>: Pro $25 기준에 400 브랜치·시간(예: 100개 PR×4시간)=<b>$5.38</b> 추가. 10개가 동시에 24시간 내내 떠 있으면 월 7,200시간×$0.01344=<b>$96.77</b>이므로, 오래 켜 둘수록 고정 Compute를 사는 게 나을 수 있습니다.</li>
+  <li><b>주의</b>: Split Spend Cap 밖 항목이라 조직이 지출 상한을 믿고 있으면 예상 밖 청구가 납니다. PR 자동 브랜치가 필요 없으면 GitHub 통합 설정을 끄고, 브랜치 사용량 화면에서 활성 브랜치를 정기적으로 정리하세요.</li>
+</ul>
+
+<h2 id="testcontainers">Testcontainers Cloud — Docker 플랜에 포함된 런타임 분</h2>
+<ul>
+  <li><b>라이브러리</b>: Testcontainers는 오픈소스(무료)이고 Java·Go·.NET·Python·Node.js 등에서 Docker 컨테이너로 DB·메시지 브로커를 테스트 시 띄웁니다. CI 머신의 CPU·메모리 부담과 플랫폼 차이를 줄이려면 클라우드 워커를 씁니다.</li>
+  <li><b>가격 구조 변경</b>: Testcontainers Cloud는 이제 Docker 요금제에 포함됩니다. Docker Pro·Team·Business 구독자의 <b>좌석 라이선스는 면제</b>되고, 월 포함 런타임 분은 Docker Pro <b>100분</b>·Team <b>500분</b>·Business <b>1,500분</b>입니다. 이 분은 Desktop과 CI 어디서든 쓸 수 있고 월별 초기화·이월 없음.</li>
+  <li><b>초과 과금</b>: 추가 분은 ① 판매 계약으로 사전 구매 <b>$3/100분</b>(과금 기간 말에 만료), ② 사전 구매가 없으면 온디맨드 <b>$4/100분</b>(월말 청구). Docker Personal은 Testcontainers Cloud <b>7일 체험</b>만 가능합니다.</li>
+  <li><b>비용 예시</b>: PR 100건×20분=2,000분이면 사전구매 <b>$60</b>, 온디맨드 <b>$80</b>입니다. Docker Team 구독에 포함된 500분을 빼면 1,500분이 초과됩니다. 자체 GitHub Actions 러너에서 Docker를 직접 쓰면 분당 러너 과금만 들지만, 러너 스펙과 캐시 전략을 직접 다뤄야 합니다.</li>
+</ul>
+
+<h2 id="dolt">Dolt — 데이터 자체를 Git처럼 브랜치·diff·merge</h2>
+<ul>
+  <li><b>제품군</b>: Dolt(Git for data, CLI), Dolt for Postgres, Dolt for SQLite 모두 무료입니다. SQL로 조회하고 <code>dolt commit</code>·branch·merge·diff로 데이터 변경을 이력 관리합니다.</li>
+  <li><b>호스팅·협업</b>: Hosted Dolt(AWS for Dolt)는 <b>$50/월부터</b>(인스턴스·디스크 크기에 따라 변동, 엔터프라이즈 지원 포함). DoltHub는 공개 DB 무제한 무료, Pro는 비공개 DB로 첫 100MB 무료·<b>5GB까지 $5/월</b>·5GB 초과 <b>$1/GB·월</b>(2026-04-24 개편). DoltLab은 자체 설치형이고 Basic 무료·Enterprise $5,000/월입니다.</li>
+  <li><b>주의</b>: Dolt는 데이터를 통째로 버전 관리하는 별도 DB 엔진입니다. 기존 Postgres·MySQL 운영 DB의 복제본을 브랜치로 띄우는 Neon·Supabase와 목적이 다르고, 운영 트래픽용이라기보다 데이터 파이프라인·분석·감사·협업 저장소에 적합합니다.</li>
+  <li><b>언제 쓰나</b>: 데이터 변경 이력·승인·머지(예: 카탈로그·정책 데이터·ML 데이터셋)가 필요하거나, 분석가가 SQL로 데이터 브랜치를 실험해야 할 때.</li>
+</ul>
+
+<h2 id="cost">프리뷰/테스트 DB 월 비용 시나리오 (세금 제외)</h2>
+<div class="tbl"><table>
+<thead><tr><th>시나리오</th><th>Neon Launch</th><th>Supabase Pro</th><th>Testcontainers Cloud</th></tr></thead>
+<tbody>
+<tr><td class="n">PR 20건/월·각 4시간·0.25 CU(동시 5개)</td><td>브랜치 10개 내 포함, 컴퓨트 20×4×0.25=20 CU-h×$0.106=<b>$2.12</b></td><td>$25+$0.01344×80h=<b>$26.08</b></td><td>400분 → Team 포함 500분 내 <b>$0</b>(구독료 별도)</td></tr>
+<tr><td class="n">PR 100건/월·각 4시간·0.25 CU</td><td>컴퓨트 100 CU-h=<b>$10.60</b>(동시 10개 넘으면 추가 브랜치비)</td><td>$25+400h×$0.01344=<b>$30.38</b></td><td>2,000분 → 선구매 <b>$60</b>·온디맨드 <b>$80</b></td></tr>
+<tr><td class="n">브랜치 30개 상시 1개월</td><td>초과 20×$1.50=<b>$30</b>+컴퓨트(사용 시)</td><td>30×730h×$0.01344=<b>$294.34</b></td><td>해당 없음(테스트 실행 시만 과금)</td></tr>
+<tr><td class="n">데이터 브랜치·감사(10GB)</td><td>—</td><td>—</td><td>DoltHub Pro <b>$10</b>($5+5GB×$1)</td></tr>
+</tbody></table></div>
+<p><b>해석</b>: 운영 DB에 붙는 가벼운 Postgres 프리뷰는 Neon이 무료 10브랜치+시간당 컴퓨트로 가장 싸게 시작합니다. Auth·Storage까지 운영과 같은 Supabase 풀스택 프리뷰가 필요하면 Pro $25에 시간당 $0.01344를 감수합니다. 언어·DB 종류를 가리지 않고 CI에서 컨테이너를 띄워야 하면 Testcontainers Cloud가 적합하지만, 100분(Pro)·500분(Team) 포함량은 금세 소진됩니다.</p>
+
+<h2 id="choose">상황별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">Next.js/Vercel 등 PR 프리뷰 + Postgres</td><td><b>Neon Branching</b></td><td>무료 10브랜치, copy-on-write, 컴퓨트 시간 과금</td></tr>
+<tr><td class="n">Supabase Auth·Storage까지 포함한 프리뷰</td><td><b>Supabase Branching</b></td><td>프로젝트 클론, PR 자동 생성·삭제(Pro $25~)</td></tr>
+<tr><td class="n">Java/Go/Python 등 CI 통합 테스트, DB 무관</td><td><b>Testcontainers Cloud</b></td><td>오픈소스 라이브러리, 런타임 분 과금</td></tr>
+<tr><td class="n">데이터 이력·diff·merge·감사</td><td><b>Dolt / DoltHub</b></td><td>Git 모델, DoltHub Pro $5/월</td></tr>
+<tr><td class="n">비용 0원 우선, 로컬·CI Docker 가능</td><td><b>Testcontainers 오픈소스 + Neon Free</b></td><td>라이브러리 무료·Free 10브랜치</td></tr>
+<tr><td class="n">브랜치를 오래 켜 두는 스테이징</td><td><b>고정 컴퓨트 인스턴스 검토</b></td><td>Neon·Supabase는 시간당 과금이 누적</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>브랜치 수명을 정한다</b>PR 머지·닫힘 때 삭제(TTL·자동 삭제)를 설정하지 않으면 컴퓨트·브랜치 비용이 계속 쌓입니다.</li>
+  <li><b>시드 데이터 정책을 정한다</b>운영 데이터에는 개인정보가 있다고 가정하고, Supabase는 시드 파일, Neon은 마스킹·샘플 데이터로 프리뷰를 채우세요.</li>
+  <li><b>Compute Credits·Spend Cap 적용 여부를 확인한다</b>Supabase Branching compute는 $10 Compute Credits와 Spend Cap 대상이 아니므로 별도 예산 알림을 두세요.</li>
+  <li><b>CI 러너 분당 요금과 합산한다</b>Testcontainers Cloud는 클라우드 워커 분만 과금하고, GitHub Actions 등 러너는 따로 과금됩니다.</li>
+  <li><b>운영 DB 버전·확장을 맞춘다</b>컨테이너 이미지 버전·확장(pgvector 등)이 운영과 다르면 테스트가 통과해도 배포에서 깨집니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>Neon 무료 플랜으로 브랜치 몇 개까지 되나요?</summary><p>프로젝트당 10브랜치(루트 포함)입니다. Free는 추가 브랜치를 살 수 없고, Launch·Scale은 남는 브랜치를 $1.50/브랜치·월(시간 비례)로 추가할 수 있습니다. Free는 프로젝트 100개·월 100 CU-hour·저장 1GB/프로젝트(계정 20GB)입니다.</p></details>
+  <details><summary>Supabase Branching은 얼마인가요?</summary><p>Free에는 없고 Pro($25/월) 이상에서 Preview 브랜치 고정비 없이 기본 Micro 컴퓨트 시간당 $0.01344가 과금됩니다. 브랜치 사용량은 구독 쿼터에 합산되지만 Compute Credits와 Spend Cap은 적용되지 않습니다.</p></details>
+  <details><summary>Testcontainers Cloud는 따로 결제하나요?</summary><p>지금은 Docker Pro/Team/Business 구독에 포함됩니다. 각각 월 100·500·1,500 런타임 분이 들어가고, 초과분은 선구매 $3/100분 또는 온디맨드 $4/100분입니다. Docker Personal은 7일 체험만 가능합니다.</p></details>
+  <details><summary>Dolt는 운영 Postgres를 대체할 수 있나요?</summary><p>일반적으로는 아닙니다. Dolt는 데이터 자체를 Git처럼 버전·브랜치·머지하는 데이터베이스로, 분석·감사·정책 데이터·협업 저장소에 적합합니다. 운영 트래픽의 복제 브랜치는 Neon·Supabase Branching이 맞습니다.</p></details>
+  <details><summary>브랜치를 오래 켜 두면 어떻게 되나요?</summary><p>Neon은 컴퓨트 시간(CU-hour)과 저장 delta, Supabase는 시간당 $0.01344가 계속 붙습니다. 예를 들어 30개 브랜치를 한 달 내내 띄우면 Supabase는 약 $294입니다. 장기 스테이징은 고정 Compute 인스턴스를 검토하고, 임시 브랜치는 TTL로 자동 삭제하세요.</p></details>
+  <details><summary>프리뷰 브랜치에 운영 데이터를 넣어도 되나요?</summary><p>Supabase Branching은 기본이 데이터 없는 상태이고, 시드 파일 또는 Include data로만 데이터를 넣습니다. 개인정보가 있는 운영 데이터는 마스킹·샘플링 없이 넣지 말고, 테스트 계정을 분리하세요.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://neon.com/docs/introduction/plans" target="_blank" rel="noopener nofollow">Neon Docs — Neon plans</a><span class="d">2026-12-18 확인. Free·Launch·Scale 브랜치 10/10/25, 추가 $1.50/브랜치·월, 컴퓨트 $0.106/$0.222 CU-hour, 저장 $0.35/GB·월, PITR 7/30일, 브랜치 최대 5,000개</span></li>
+  <li><a class="t" href="https://neon.com/pricing" target="_blank" rel="noopener nofollow">Neon — Pricing</a><span class="d">2026-12-18 확인. 추가 브랜치 $1.50/브랜치·월(≈$0.002/시간) 예시, 브랜치 만료·자동 삭제 권고</span></li>
+  <li><a class="t" href="https://neon.com/use-cases/branching-workflows" target="_blank" rel="noopener nofollow">Neon — Branching workflows</a><span class="d">2026-12-18 확인. copy-on-write 저장(변경분만, 원본 크기 상한), idle 시 컴퓨트 중지, 브랜치 계산</span></li>
+  <li><a class="t" href="https://supabase.com/docs/guides/platform/manage-your-usage/branching" target="_blank" rel="noopener nofollow">Supabase Docs — Manage Branching usage</a><span class="d">2026-12-18 확인. Preview 브랜치 고정비 없음·Micro $0.01344/시간, Compute Credits·Spend Cap 미적용, 브랜치 사용량 합산</span></li>
+  <li><a class="t" href="https://supabase.com/pricing" target="_blank" rel="noopener nofollow">Supabase — Pricing</a><span class="d">2026-12-18 확인. Free $0(Branching 미포함), Pro $25·브랜치 $0.01344/시간·$10 Compute Credits·8GB 디스크·250GB 이그레스 후 $0.09/GB</span></li>
+  <li><a class="t" href="https://supabase.com/docs/guides/deployment/branching" target="_blank" rel="noopener nofollow">Supabase Docs — Branching</a><span class="d">2026-12-18 확인. 프로젝트 클론(DB·Auth·Storage·Edge Functions), data-less 기본·시드·Include data, Preview 자동 삭제·Persistent 유지</span></li>
+  <li><a class="t" href="https://testcontainers.com/cloud/pricing/" target="_blank" rel="noopener nofollow">Testcontainers Cloud — Pricing</a><span class="d">2026-12-18 확인. Docker Pro/Team/Business에 좌석 라이선스 면제, 포함 런타임 분 100/500/1,500분, 오픈소스 라이브러리 무료</span></li>
+  <li><a class="t" href="https://docs.docker.com/subscription-billing/plans/docker/" target="_blank" rel="noopener nofollow">Docker Docs — Docker plans (Testcontainers Cloud minutes)</a><span class="d">2026-12-18 확인. 선구매 $3/100분(기간 만료), 온디맨드 $4/100분, 월 초기화·이월 없음</span></li>
+  <li><a class="t" href="https://www.dolthub.com/pricing" target="_blank" rel="noopener nofollow">DoltHub — Pricing</a><span class="d">2026-12-18 확인. Dolt·Dolt for Postgres·SQLite 무료, Hosted Dolt $50/월~, DoltHub 공개 무료·Pro 100MB 무료·5GB $5/월·추가 $1/GB, DoltLab Basic 무료·Enterprise $5,000/월</span></li>
+  <li><a class="t" href="https://www.dolthub.com/blog/2026-04-24-announcing-dolthub-pro-for-5-dollars-per-month/" target="_blank" rel="noopener nofollow">DoltHub Blog — DoltHub Pro $5/Month (2026-04-24)</a><span class="d">2026-12-18 확인. 이전 $50/월+$1/GB에서 5GB까지 $5/월로 인하, 100MB 무료</span></li>
+  <li><a class="t" href="https://supabase.com/docs/guides/platform/manage-your-usage/branching" target="_blank" rel="noopener nofollow">Supabase Knowledge Base — Branching Pricing and Compute Hours (2026-12-08)</a><span class="d">2026-12-18 확인. 브랜치 컴퓨트는 Spend Cap 미적용, 불필요 브랜치 삭제·GitHub 자동 생성 해제 안내</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">요금·한도는 2026년 12월 18일 각 사 공식 문서·가격표 기준(미국 달러, 세금 제외)입니다. Neon·Supabase는 사용량 기반이라 실제 청구는 컴퓨트 시간·저장·이그레스에 따라 달라지고, Supabase Branching은 Spend Cap 예외 항목입니다. Testcontainers Cloud의 포함 분은 Docker 요금제에 따라 바뀔 수 있습니다. 도입 전 각 사 가격 페이지를 확인하세요.</div>
