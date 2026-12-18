@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM 툴콜(Function Calling)·Structured Outputs 스펙 비교 (2026년 12월) — OpenAI·Anthropic·Gemini·MCP</title>
+<meta name="description" content="OpenAI Responses API는 평면 {type:&#x27;function&#x27;, name, parameters, strict}, strict는 additionalProperties:false·모든 필드를 required로 요구합니다. Anthropic Messages API는 input_schema·strict:true, 요청당 strict 도구 20개·선택 파라미터 24개·유니온 16개 제한입니다. Gemini는 OpenAPI 호환 parameters·함수 호출 VALIDATED 모드·responseSchema/responseJsonSchema를 씁니다. MCP 2026-07-28은 tools/list·inputSchema(JSON Schema 2020-12)·outputSchema·structuredContent. 결과 ID·래퍼·이름 규칙 차이와 변환 손실 지점까지 정리.">
+<meta name="keywords" content="OpenAI function calling strict 2026, Anthropic strict tool use input_schema, Gemini function calling VALIDATED, structured outputs JSON schema 비교, MCP tools inputSchema, tool use 비교, function calling 스펙, responseJsonSchema, tool_choice, 스키마 제한">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta property="og:type" content="article">
+<meta property="og:title" content="LLM 툴콜(Function Calling)·Structured Outputs 스펙 비교 (2026년 12월) — OpenAI·Anthropic·Gemini·MCP">
+<meta property="og:description" content="OpenAI Responses API는 평면 {type:&#x27;function&#x27;, name, parameters, strict}, strict는 additionalProperties:false·모든 필드를 required로 요구합니다. Anthropic Messages API는 input_schema·strict:true, 요청당 strict 도구 20개·선택 파라미터 24개·유니온 16개 제한입니다. Gemini는 OpenAPI 호환 parameters·함수 호출 VALIDATED 모드·responseSchema/responseJsonSchema를 씁니다. MCP 2026-07-28은 tools/list·inputSchema(JSON Schema 2020-12)·outputSchema·structuredContent. 결과 ID·래퍼·이름 규칙 차이와 변환 손실 지점까지 정리.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/llm-tool-calling-structured-outputs-spec-comparison-2026.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/llm-tool-calling-structured-outputs-spec-comparison-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"LLM 툴콜(Function Calling)·Structured Outputs 스펙 비교 (2026년 12월) — OpenAI·Anthropic·Gemini·MCP","item":"https://maldives7700-commits.github.io/guides/llm-tool-calling-structured-outputs-spec-comparison-2026.html"}]},{"@type":"Article","headline":"LLM 툴콜(Function Calling)·Structured Outputs 스펙 비교 (2026년 12월) — OpenAI·Anthropic·Gemini·MCP","description":"OpenAI Responses API는 평면 {type:'function', name, parameters, strict}, strict는 additionalProperties:false·모든 필드를 required로 요구합니다. Anthropic Messages API는 input_schema·strict:true, 요청당 strict 도구 20개·선택 파라미터 24개·유니온 16개 제한입니다. Gemini는 OpenAPI 호환 parameters·함수 호출 VALIDATED 모드·responseSchema/responseJsonSchema를 씁니다. MCP 2026-07-28은 tools/list·inputSchema(JSON Schema 2020-12)·outputSchema·structuredContent. 결과 ID·래퍼·이름 규칙 차이와 변환 손실 지점까지 정리.","url":"https://maldives7700-commits.github.io/guides/llm-tool-calling-structured-outputs-spec-comparison-2026.html","datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"ko","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/llm-tool-calling-structured-outputs-spec-comparison-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"OpenAI strict에서 선택 필드는 어떻게 만드나요?","acceptedAnswer":{"@type":"Answer","text":"모든 필드를 required에 넣고, 선택 값은 \"type\":[\"string\",\"null\"]로 두며 enum을 쓸 때도 null을 포함합니다. 모든 객체에 additionalProperties:false를 넣어야 합니다."}},{"@type":"Question","name":"Anthropic strict 도구는 몇 개까지 넣을 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"요청당 strict:true 도구는 20개까지이고, 모든 strict 스키마 합산으로 선택 파라미터 24개, 유니온 타입(anyOf·type 배열) 파라미터 16개 제한이 있습니다. 초과하면 400 오류가 납니다."}},{"@type":"Question","name":"Gemini의 responseSchema와 responseJsonSchema는 뭐가 다른가요?","acceptedAnswer":{"@type":"Answer","text":"responseSchema는 Gemini 고유 스키마(대문자 타입, propertyOrdering)를, responseJsonSchema는 표준 JSON Schema 부분 집합(소문자 타입)을 받습니다. 둘 중 하나만 쓰고, 둘 다 responseMimeType:\"application/json\"과 함께 보내야 유효 JSON이 보장됩니다."}},{"@type":"Question","name":"MCP를 쓰면 OpenAI·Anthropic·Gemini에서 같은 도구를 그대로 쓸 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"거의 그렇지만 무손실은 아닙니다. 호스트가 inputSchema를 각 사 형식으로 바꾸며 이름을 바꾸거나 지원하지 않는 키워드를 빼고 additionalProperties:false를 추가합니다. 공통 지원 범위로 스키마를 단순하게 유지하는 것이 좋습니다."}},{"@type":"Question","name":"Structured Outputs와 JSON mode는 뭐가 다른가요?","acceptedAnswer":{"@type":"Answer","text":"JSON mode(json_object, 또는 Gemini에서 스키마 없이 responseMimeType만 지정)는 유효한 JSON만 보장하고 스키마 준수는 보장하지 않습니다. Structured Outputs는 스키마 준수까지 보장하므로 가능하면 이쪽을 씁니다."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>AI·개발</span></nav>
+<header class="post">
+<p class="kicker">LLM TOOL CALLING &amp; STRUCTURED OUTPUTS SPECS · 2026</p>
+<h1>LLM 툴콜(Function Calling)·Structured Outputs 스펙 비교 (2026년 12월) — OpenAI·Anthropic·Gemini·MCP</h1>
+<p class="postmeta"><b>2026-12-18 확인</b> · 읽는 시간 약 13분 · 공식 출처 13곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">툴콜(함수 호출)과 구조화 출력은 세 LLM API에서 비슷해 보이지만 <b>필드 이름·래퍼·strict 규칙·결과 바인딩 방식</b>이 조금씩 다릅니다. <b>OpenAI</b>는 <code>type:"function"</code> 평면 객체에 <code>name</code>·<code>parameters</code>·<code>strict</code>를 두고, strict에서는 <b>모든 객체에 <code>additionalProperties:false</code>, 모든 속성을 <code>required</code></b>로 요구합니다(선택 값은 <code>type:["string","null"]</code>). <b>Anthropic</b>은 <code>input_schema</code>+<code>strict:true</code>이고, 요청당 strict 도구 <b>20개</b>·선택 파라미터 24개·유니온 타입 파라미터 16개 제한이 있습니다. <b>Gemini</b>는 OpenAPI 호환 <code>parameters</code>와 <code>VALIDATED</code> 함수 호출 모드, 구조화 출력은 <code>responseSchema</code> 또는 <code>responseJsonSchema</code>를 씁니다. <b>MCP(2026-07-28)</b>는 <code>tools/list</code>·<code>inputSchema</code>·<code>outputSchema</code>·<code>structuredContent</code>로 도구 쪽을 표준화하지만, 모델의 툴콜을 대신하지는 않습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · OpenAI Function calling·Structured outputs 문서, Anthropic Strict tool use·Structured outputs 문서, Google Cloud Gemini function calling·Structured output 문서, MCP 2026-07-28 명세(2차 정리 포함) 확인</dd></div>
+  <div><dt>OpenAI</dt><dd>Responses API 평면 도구 <code>{type:"function", name, description, parameters, strict}</code> · strict: <code>additionalProperties:false</code>+모든 필드 <code>required</code> · 구조화 출력 <code>text.format</code>(Responses)·<code>response_format</code>(Chat) + <code>json_schema</code> · 거절(refusal)·미완료 응답 별도 처리</dd></div>
+  <div><dt>Anthropic</dt><dd>Messages API 도구 <code>{name, description, input_schema, strict}</code> · 호출은 <code>tool_use</code> 블록·결과는 사용자 턴의 <code>tool_result</code>(<code>tool_use_id</code>) · strict 제한: 도구 20·선택 파라미터 24·유니온 16 · 구조화 출력 <code>output_config.format</code></dd></div>
+  <div><dt>Gemini</dt><dd>OpenAPI 호환 <code>functionDeclarations</code>·<code>parameters</code>(<code>parametersJsonSchema</code> 가능) · 함수 호출 모드 AUTO·ANY·NONE·<b>VALIDATED</b> · 구조화 출력은 <code>responseMimeType:"application/json"</code>+<code>responseSchema</code> 또는 <code>responseJsonSchema</code></dd></div>
+  <div><dt>MCP 2026-07-28</dt><dd><code>tools/list</code> 도구 정의 <code>name·title·description·icons·inputSchema·outputSchema·annotations</code> · <code>inputSchema</code>는 루트 <code>type:"object"</code>, 기본 JSON Schema 2020-12 · 결과는 <code>content</code>+<code>structuredContent</code></dd></div>
+</dl></div>
+
+<nav class="toc"><p>이 글의 목차</p><ol>
+<li><a href="#summary">한눈에 비교 — 같은 JSON Schema, 다른 계약</a></li>
+<li><a href="#openai">OpenAI — parameters와 strict, Responses API가 기본</a></li>
+<li><a href="#anthropic">Anthropic — input_schema와 strict 제한 20·24·16</a></li>
+<li><a href="#gemini">Gemini — OpenAPI 스키마, VALIDATED 모드와 responseSchema</a></li>
+<li><a href="#mcp">MCP 2026-07-28 — tools/list와 inputSchema, 그리고 변환 손실</a></li>
+<li><a href="#schema">공통으로 조심할 JSON Schema 함정</a></li>
+<li><a href="#choose">상황별 선택</a></li>
+<li><a href="#check">구현 체크리스트</a></li>
+<li><a href="#faq">자주 묻는 질문</a></li>
+<li><a href="#src">확인한 공식 출처</a></li>
+</ol></nav>
+
+<h2 id="summary">한눈에 비교 — 같은 JSON Schema, 다른 계약</h2>
+<div class="tbl"><table>
+<thead><tr><th>항목</th><th>OpenAI</th><th>Anthropic</th><th>Gemini</th><th>MCP 2026-07-28</th></tr></thead>
+<tbody>
+<tr><td class="n">용어</td><td>Function calling / Tools</td><td>Tool use</td><td>Function calling</td><td>Tools</td></tr>
+<tr><td class="n">스키마 필드</td><td><code>parameters</code></td><td><code>input_schema</code></td><td><code>parameters</code>(또는 <code>parametersJsonSchema</code>)</td><td><code>inputSchema</code></td></tr>
+<tr><td class="n">도구 래퍼</td><td>Responses 평면 / Chat은 <code>function</code> 아래</td><td>최상위 객체</td><td><code>tools[].functionDeclarations[]</code></td><td><code>tools/list</code> 결과의 도구 객체</td></tr>
+<tr><td class="n">이름 규칙</td><td>영문·숫자·<code>_</code>·<code>-</code>, 최대 64자</td><td><code>^[a-zA-Z0-9_-]{1,128}$</code></td><td>영문·숫자·<code>_</code>·<code>:</code>·<code>.</code>·<code>-</code>, 최대 128자</td><td>1~128자, 영문·숫자·<code>_</code>·<code>-</code>·<code>.</code>, 서버 안에서만 유일</td></tr>
+<tr><td class="n">strict 옵션</td><td><code>strict:true</code>(Responses는 생략 시 정규화 시도)</td><td><code>strict:true</code>(도구)·<code>output_config.format</code>(JSON)</td><td>도구별 strict 플래그 없음, <code>VALIDATED</code> 모드</td><td>없음(호스트·클라이언트가 강제)</td></tr>
+<tr><td class="n">호출 신호</td><td><code>function_call</code> 아이템 / <code>tool_calls</code></td><td><code>stop_reason:"tool_use"</code>+<code>tool_use</code> 블록</td><td><code>functionCall</code> / <code>function_call</code> 스텝</td><td>JSON-RPC <code>tools/call</code></td></tr>
+<tr><td class="n">인자 형태</td><td>JSON 문자열 → 직접 파싱</td><td><code>input</code> 객체(이미 파싱됨)</td><td><code>arguments</code> 객체(API 표면에 따라 다름)</td><td><code>arguments</code> 객체</td></tr>
+<tr><td class="n">결과 연결</td><td><code>call_id</code> / <code>tool_call_id</code></td><td><code>tool_use_id</code> + <code>tool_result</code> 블록(사용자 턴)</td><td><code>call_id</code> + <code>function_result</code></td><td><code>tools/call</code> 응답(<code>content</code>·<code>structuredContent</code>)</td></tr>
+<tr><td class="n">오류 표시</td><td>결과 문자열로 전달</td><td><code>tool_result</code>의 <code>is_error:true</code></td><td>결과 스텝으로 전달</td><td><code>isError:true</code></td></tr>
+<tr><td class="n">스키마 표준</td><td>JSON Schema 부분 집합(Structured Outputs)</td><td>JSON Schema 부분 집합(제한 다수)</td><td>OpenAPI 3.0 부분 집합 또는 JSON Schema(<code>responseJsonSchema</code>)</td><td>JSON Schema 2020-12 기본</td></tr>
+</tbody></table></div>
+<p>가장 큰 실무 차이는 <b>인자 형태</b>와 <b>strict 규칙</b>입니다. OpenAI는 인자가 JSON 문자열이라 파싱이 필요하고, Anthropic은 <code>input</code>이 이미 객체입니다. strict를 켜려면 OpenAI·Anthropic 모두 <code>additionalProperties:false</code>와 <code>required</code> 정리가 필요하고, Gemini는 <code>VALIDATED</code> 모드나 <code>responseJsonSchema</code>로 스키마 준수를 강제합니다.</p>
+
+<h2 id="openai">OpenAI — <code>parameters</code>와 <code>strict</code>, Responses API가 기본</h2>
+<ul>
+  <li><b>도구 정의(Responses API)</b>: <code>{ "type": "function", "name": "get_weather", "description": "...", "parameters": { …JSON Schema… }, "strict": true }</code>. Chat Completions는 <code>{"type":"function","function":{…}}</code>로 한 겹 감쌉니다.</li>
+  <li><b>strict 요구 조건</b>: 모든 객체에 <code>additionalProperties: false</code>, <code>properties</code>의 모든 필드를 <code>required</code>에 포함. 선택 필드는 <code>"type": ["string","null"]</code>로 두고 <code>enum</code>에도 <code>null</code>을 넣습니다. 조건을 어기면 400 오류로 거절됩니다.</li>
+  <li><b>strict 생략 시</b>: Responses API는 스키마를 strict로 정규화하려고 시도하고, 불가능하면 best-effort 비-strict로 떨어지며 응답에 <code>strict:false</code>가 표시됩니다. Chat Completions는 기본 비-strict입니다.</li>
+  <li><b>Structured Outputs</b>: Responses는 <code>text.format</code>, Chat은 <code>response_format</code>에 <code>{type:"json_schema", strict:true, schema}</code>를 줍니다. 지원 타입은 string·number·boolean·integer·object·array·enum·anyOf이고 일부 문자열 형식(email·ipv4 등)을 지원합니다.</li>
+  <li><b>JSON mode와 차이</b>: <code>json_object</code>(JSON mode)는 유효한 JSON만 보장하고 스키마 준수는 보장하지 않습니다. 가능하면 Structured Outputs를 쓰라는 것이 공식 권고입니다.</li>
+  <li><b>처리할 것</b>: 안전상 거절(refusal), 미완료(incomplete) 응답, API 오류는 스키마 밖이므로 애플리케이션이 따로 처리해야 합니다. 스키마가 표현하지 못하는 비즈니스 규칙도 직접 검증합니다.</li>
+</ul>
+
+<h2 id="anthropic">Anthropic — <code>input_schema</code>와 strict 제한 20·24·16</h2>
+<ul>
+  <li><b>도구 정의</b>: <code>{ "name": "get_weather", "description": "...", "input_schema": { …JSON Schema… }, "strict": true }</code>. 선택 필드로 <code>input_examples</code>(예시 입력), <code>cache_control</code>, <code>defer_loading</code>, <code>allowed_callers</code>가 있습니다.</li>
+  <li><b>호출·결과 형태</b>: 응답의 <code>stop_reason</code>이 <code>"tool_use"</code>이고, <code>content</code>에 <code>{"type":"tool_use","id":"toolu_…","name":"…","input":{…}}</code> 블록이 옵니다. 결과는 다음 <b>user</b> 메시지의 <code>{"type":"tool_result","tool_use_id":"toolu_…","content":"…"}</code>로 돌려줍니다. 실패는 <code>is_error:true</code>로 표시합니다.</li>
+  <li><b>strict:true</b>: 도구 <code>input</code>이 <code>input_schema</code>를 완전히 따르도록 보장하고, 도구 이름도 유효한 것만 나옵니다. strict 스키마는 구조화 출력과 같은 문법 컴파일 파이프라인을 쓰며, <b>최대 24시간 캐시</b>됩니다.</li>
+  <li><b>명시적 제한</b>: 요청당 <b>strict 도구 20개</b>, 모든 strict 스키마 합산 <b>선택 파라미터 24개</b>, <b>유니온 타입 파라미터 16개</b>. 도구를 많이 정의할수록 금방 걸리므로 도구 세트를 나누거나 설명을 줄여야 합니다.</li>
+  <li><b>스키마 제한</b>: 재귀 스키마, <code>oneOf</code>(대신 <code>anyOf</code>), <code>not</code>, 숫자 제약(<code>minimum</code>·<code>maximum</code>·<code>multipleOf</code>), 문자열 제약(<code>minLength</code>·<code>maxLength</code>), 배열 제약(<code>minItems</code> 0·1 외), 외부 <code>$ref</code>, <code>additionalProperties</code>를 false 외 값으로 두는 것을 지원하지 않습니다. 지원하지 않는 기능을 쓰면 400 오류가 납니다.</li>
+  <li><b>구조화 출력과 결합</b>: JSON 출력은 <code>output_config.format</code>에 <code>{type:"json_schema", schema}</code>로 지정합니다. <code>strict:true</code> 도구와 함께 쓰면 도구 인자는 스키마에 맞고 최종 응답은 지정 JSON으로 나옵니다. <code>tool_choice:{"type":"any"}</code> + strict면 "도구 중 하나를 반드시 호출 + 인자까지 보장"입니다.</li>
+</ul>
+
+<h2 id="gemini">Gemini — OpenAPI 스키마, <code>VALIDATED</code> 모드와 <code>responseSchema</code></h2>
+<ul>
+  <li><b>함수 선언</b>: <code>tools[].functionDeclarations[]</code>에 <code>name</code>·<code>description</code>·<code>parameters</code>를 넣습니다. 지원 속성은 <code>type·nullable·required·format·description·properties·items·enum·anyOf·$ref·$defs</code>이고, 나머지는 무시됩니다. 표준 JSON Schema를 쓰려면 <code>parametersJsonSchema</code>를 씁니다(2차).</li>
+  <li><b>함수 호출 모드</b>: <code>AUTO</code>(기본, 모델이 판단), <code>ANY</code>(함수 호출만 허용), <code>NONE</code>(비활성), <b><code>VALIDATED</code></b>(함수 호출 또는 자연어 중 하나를 예측하도록 제한하고 스키마 준수를 보장). <code>allowed_function_names</code>로 허용 도구를 좁힙니다.</li>
+  <li><b>구조화 출력</b>: <code>responseMimeType:"application/json"</code>과 <code>responseSchema</code>를 함께 보내야 100% 유효한 JSON을 보장합니다. <code>responseSchema</code>는 Gemini 스키마(대문자 타입 <code>STRING</code>·<code>OBJECT</code>, <code>propertyOrdering</code> 지원)를 받고, <b><code>responseJsonSchema</code></b>는 표준 JSON Schema 부분 집합(소문자 타입)을 받습니다. 둘 중 하나만 씁니다.</li>
+  <li><b>지원 필드</b>: <code>anyOf·enum(빈 문자열 불가)·format(date·date-time·duration·time)·items·maximum·maxItems·minimum·minItems·nullable·properties·description·propertyOrdering·required</code>. 지원하지 않는 필드는 오류가 아니라 무시됩니다.</li>
+  <li><b>JSON mode 주의</b>: <code>responseMimeType</code>만 JSON으로 두고 스키마를 안 주면 "강한 힌트"일 뿐 100% 보장이 아닙니다. 스키마를 못 정하면 클라이언트에서 JSON 검증·재시도를 구현합니다.</li>
+  <li><b>토큰</b>: 응답 스키마 크기가 입력 토큰 한도에 포함됩니다. 스키마를 프롬프트에 중복 기재하면 품질이 떨어질 수 있으니 스키마 객체에만 적습니다.</li>
+</ul>
+<div class="notebox"><b>2차 정리</b> — Gemini의 Interactions API는 OpenAI Responses와 같은 평면 <code>{type:"function", name, description, parameters}</code> 객체를 받습니다. 또 Gemini 3 모델은 도구와 <code>responseJsonSchema</code>를 같은 요청에 함께 쓸 수 있지만 Gemini 2는 그 조합이 400으로 거절된다는 개발자 사례가 있습니다. 계정의 실제 API 표면·모델 버전에서 확인하세요.</div>
+
+<h2 id="mcp">MCP 2026-07-28 — <code>tools/list</code>와 <code>inputSchema</code>, 그리고 변환 손실</h2>
+<ul>
+  <li><b>도구 정의</b>: 서버가 <code>tools/list</code>로 <code>name·title·description·icons·inputSchema·outputSchema·annotations</code>를 돌려줍니다. <code>inputSchema</code>는 루트가 <code>type:"object"</code>인 JSON Schema이고, <code>$schema</code>가 없으면 기본 방언은 <b>2020-12</b>입니다.</li>
+  <li><b>호출·결과</b>: 클라이언트가 <code>tools/call</code>에 <code>name</code>·<code>arguments</code>를 보냅니다. 결과는 텍스트·이미지·오디오·리소스 링크·임베드 리소스의 <code>content</code> 배열과, 도구가 <code>outputSchema</code>를 선언했을 때 <b><code>structuredContent</code></b>로 돌아옵니다. <code>outputSchema</code>가 있으면 서버는 스키마에 맞는 구조화 결과를 <b>반드시(MUST)</b> 제공하고, 호환성을 위해 같은 JSON을 <code>TextContent</code>에도 넣는 것이 권장(SHOULD)됩니다.</li>
+  <li><b>이름</b>: 1~128자, 영문·숫자·<code>_</code>·<code>-</code>·<code>.</code>을 권장하고 유일성은 <b>서버 안에서만</b> 보장됩니다. 여러 서버를 합치는 호스트는 서버 식별자를 접두어로 붙여야 합니다. 프롬프트 캐시를 위해 도구 순서를 결정적으로(같은 순서로) 돌려주는 것이 권장됩니다.</li>
+  <li><b>모델 툴콜과의 관계</b>: MCP는 "도구를 어떻게 설명하고 호출할지"의 서버 쪽 표준이고, 모델은 여전히 OpenAI·Anthropic·Gemini 형식으로 호출합니다. 호스트(클라이언트)가 MCP <code>inputSchema</code>를 각 사의 <code>parameters</code>·<code>input_schema</code>로 변환하고, 이름이 규칙에 안 맞으면 바꾸고, 지원하지 않는 키워드를 빼고, <code>additionalProperties:false</code>를 추가하고, 결과 <code>isError</code>를 <code>is_error</code>·텍스트로 매핑합니다.</li>
+  <li><b>손실 가능</b>: 이런 변환은 무손실이 아닙니다. 주석·아이콘·메타데이터가 사라지거나 <code>anyOf</code>/nullable이 바뀔 수 있어, "JSON Schema를 쓴다"는 사실만으로 이식성이 보장되지는 않습니다.</li>
+  <li><b>호스트 지원</b>: OpenAI는 Responses·Agents SDK에서 원격 MCP를, Anthropic은 Messages API의 MCP 커넥터를, Google은 Gemini의 원격 MCP 지원을 문서화하고 있습니다(2차 정리). 사내 도구를 한 번만 MCP 서버로 만들면 여러 모델에서 붙일 수 있다는 장점이 있습니다.</li>
+</ul>
+
+<h2 id="schema">공통으로 조심할 JSON Schema 함정</h2>
+<div class="tbl"><table>
+<thead><tr><th>기능</th><th>OpenAI strict</th><th>Anthropic strict/JSON</th><th>Gemini</th><th>대안</th></tr></thead>
+<tbody>
+<tr><td class="n">선택 필드</td><td><code>required</code>에 넣고 <code>type:["string","null"]</code></td><td><code>required</code>에 넣지 않음(선택 파라미터로 카운트)</td><td>기본 선택, <code>required</code>로 필수 지정</td><td>필요한 필드만 넣고 null 허용</td></tr>
+<tr><td class="n"><code>oneOf</code></td><td>미지원(<code>anyOf</code> 사용)</td><td>미지원(<code>anyOf</code> 사용)</td><td><code>anyOf</code> 지원</td><td><code>anyOf</code>+판별 필드</td></tr>
+<tr><td class="n">숫자·문자열 제약</td><td>일부만 지원</td><td><code>minimum</code>·<code>minLength</code> 등 미지원</td><td><code>minimum</code>·<code>maximum</code> 지원</td><td>애플리케이션에서 검증</td></tr>
+<tr><td class="n">재귀 스키마</td><td>지원(제약 있음)</td><td>미지원</td><td>제약 있음</td><td>깊이 제한·평탄화</td></tr>
+<tr><td class="n">추가 속성</td><td><code>additionalProperties:false</code> 필수</td><td><code>false</code>만 허용</td><td>지원 필드 아님(무시)</td><td>자유 키가 필요하면 문자열 맵으로 분리</td></tr>
+<tr><td class="n">도구 수</td><td>모델·컨텍스트 한도</td><td>strict 도구 20개</td><td>모델·제품별</td><td>도구 검색·지연 로딩 활용</td></tr>
+</tbody></table></div>
+<p>그래서 실무에서는 <b>Zod·Pydantic 같은 한 개의 원본 스키마</b>를 두고 각 사 형식으로 컴파일하며, 공통 지원 범위(객체·배열·문자열·숫자·불리언·enum·anyOf·required)로 제한하는 것이 유지보수에 유리합니다. 도구 설명·파라미터 설명은 모델이 읽는 문서이므로 한국어·영어 상관없이 짧고 분명하게 씁니다.</p>
+
+<h2 id="choose">상황별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">OpenAI 모델, 도구 인자까지 100% 보장</td><td>Responses API + <code>strict:true</code></td><td>strict 정규화 시도, 실패 시 <code>strict:false</code> 표시</td></tr>
+<tr><td class="n">Anthropic 모델, 도구 인자·최종 JSON 둘 다</td><td>strict 도구 + <code>output_config.format</code></td><td>도구 입력과 응답 형식 모두 스키마 보장</td></tr>
+<tr><td class="n">도구가 20개가 넘거나 파라미터가 복잡</td><td>도구 세트 분리·지연 로딩</td><td>Anthropic strict 20·선택 24·유니온 16 제한</td></tr>
+<tr><td class="n">Gemini로 스키마 준수 함수 호출</td><td><code>VALIDATED</code> 모드 + <code>responseJsonSchema</code></td><td>함수 호출·JSON 출력 모두 스키마 강제</td></tr>
+<tr><td class="n">도구를 여러 LLM에서 재사용</td><td>MCP 서버 + 호스트 변환</td><td>한 번 작성해 OpenAI·Anthropic·Gemini에 연결</td></tr>
+<tr><td class="n">스키마가 복잡해 거절·지연이 잦음</td><td>스키마 단순화·평탄화</td><td>재귀·oneOf·제약 최소화, 비즈니스 검증은 코드에서</td></tr>
+</tbody></table></div>
+
+<h2 id="check">구현 체크리스트</h2>
+<ol class="steps">
+  <li><b>원본 스키마를 하나만 둔다</b>Zod/Pydantic 등에서 정의하고 각 사 SDK로 변환해 드리프트를 막습니다.</li>
+  <li><b>strict를 켠다</b>OpenAI·Anthropic 모두 strict로 스키마 위반을 400·실패가 아니라 사전 거절/보장으로 바꿉니다.</li>
+  <li><b>거절·미완료·오류를 처리한다</b>OpenAI refusal·incomplete, Anthropic <code>is_error</code>, MCP <code>isError</code>를 별도 분기로 받습니다.</li>
+  <li><b>도구 호출 ID를 로그에 남긴다</b><code>call_id</code>·<code>tool_use_id</code>로 요청·결과·재시도를 연결해 감사·디버깅합니다.</li>
+  <li><b>도구 설명을 신뢰하지 않는다</b>MCP 도구 주석·설명은 신뢰할 수 없는 입력으로 보고, 고위험 도구는 사용자 승인·허용 목록을 둡니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>OpenAI strict에서 선택 필드는 어떻게 만드나요?</summary><p>모든 필드를 <code>required</code>에 넣고, 선택 값은 <code>"type":["string","null"]</code>로 두며 <code>enum</code>을 쓸 때도 <code>null</code>을 포함합니다. 모든 객체에 <code>additionalProperties:false</code>를 넣어야 합니다.</p></details>
+  <details><summary>Anthropic strict 도구는 몇 개까지 넣을 수 있나요?</summary><p>요청당 strict:true 도구는 20개까지이고, 모든 strict 스키마 합산으로 선택 파라미터 24개, 유니온 타입(anyOf·type 배열) 파라미터 16개 제한이 있습니다. 초과하면 400 오류가 납니다.</p></details>
+  <details><summary>Gemini의 responseSchema와 responseJsonSchema는 뭐가 다른가요?</summary><p><code>responseSchema</code>는 Gemini 고유 스키마(대문자 타입, <code>propertyOrdering</code>)를, <code>responseJsonSchema</code>는 표준 JSON Schema 부분 집합(소문자 타입)을 받습니다. 둘 중 하나만 쓰고, 둘 다 <code>responseMimeType:"application/json"</code>과 함께 보내야 유효 JSON이 보장됩니다.</p></details>
+  <details><summary>MCP를 쓰면 OpenAI·Anthropic·Gemini에서 같은 도구를 그대로 쓸 수 있나요?</summary><p>거의 그렇지만 무손실은 아닙니다. 호스트가 <code>inputSchema</code>를 각 사 형식으로 바꾸며 이름을 바꾸거나 지원하지 않는 키워드를 빼고 <code>additionalProperties:false</code>를 추가합니다. 공통 지원 범위로 스키마를 단순하게 유지하는 것이 좋습니다.</p></details>
+  <details><summary>Structured Outputs와 JSON mode는 뭐가 다른가요?</summary><p>JSON mode(<code>json_object</code>, 또는 Gemini에서 스키마 없이 <code>responseMimeType</code>만 지정)는 유효한 JSON만 보장하고 스키마 준수는 보장하지 않습니다. Structured Outputs는 스키마 준수까지 보장하므로 가능하면 이쪽을 씁니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://developers.openai.com/api/docs/guides/function-calling" target="_blank" rel="noopener nofollow">OpenAI — Function calling</a><span class="d">2026-12-18 확인. 도구 정의(type·name·description·parameters·strict), strict 요구 조건(additionalProperties:false·전부 required), Responses는 생략 시 정규화 시도·실패 시 strict:false</span></li>
+  <li><a class="t" href="https://developers.openai.com/api/docs/guides/structured-outputs" target="_blank" rel="noopener nofollow">OpenAI — Structured model outputs</a><span class="d">2026-12-18 확인. <code>text.format</code>·<code>response_format</code>의 json_schema, JSON mode와 차이, 지원 타입, 거절·미완료 처리, gpt-6.3-astra 권장</span></li>
+  <li><a class="t" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use" target="_blank" rel="noopener nofollow">Anthropic — Strict tool use</a><span class="d">2026-12-18 확인. <code>strict:true</code>, <code>input_schema</code>, 컴퓨터·브라우저 도구셋은 strict 거절, 스키마 24시간 캐시, HIPAA·PHI 주의</span></li>
+  <li><a class="t" href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs" target="_blank" rel="noopener nofollow">Anthropic — Structured outputs</a><span class="d">2026-12-18 확인. <code>output_config.format</code>, strict 도구 20개·선택 파라미터 24개·유니온 16개, 지원/미지원 JSON Schema 목록</span></li>
+  <li><a class="t" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools" target="_blank" rel="noopener nofollow">Anthropic — Define tools</a><span class="d">2026-12-18 확인. name·description·input_schema·input_examples, 이름 정규식, 도구 속성(cache_control·strict·defer_loading·allowed_callers)</span></li>
+  <li><a class="t" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-reference" target="_blank" rel="noopener nofollow">Anthropic — Tool reference</a><span class="d">2026-12-18 확인. strict를 지원하지 않는 도구셋 안내</span></li>
+  <li><a class="t" href="https://docs.cloud.google.com/gemini/platform/models/tools/function-calling" target="_blank" rel="noopener nofollow">Google Cloud — Introduction to function calling (Gemini)</a><span class="d">2026-12-17 확인. OpenAPI 호환 선언, 지원 속성, AUTO·ANY·NONE·VALIDATED 모드, allowed_function_names, 구조화 출력과 결합</span></li>
+  <li><a class="t" href="https://docs.cloud.google.com/gemini/platform/models/capabilities/control-generated-output" target="_blank" rel="noopener nofollow">Google Cloud — Structured output (Gemini)</a><span class="d">2026-12-17 확인. responseSchema·responseJsonSchema, responseMimeType, 지원 필드·propertyOrdering, JSON mode는 힌트일 뿐, 스키마 크기가 입력 토큰에 포함</span></li>
+  <li><a class="t" href="https://firebase.google.com/docs/reference/js/ai.generationconfig" target="_blank" rel="noopener nofollow">Firebase — GenerationConfig responseJsonSchema</a><span class="d">2026-11-03 확인. responseSchema 대신 표준 JSON Schema 받는 대안, responseMimeType 필요</span></li>
+  <li><a class="t" href="https://codelint.dev/ai-tools/tool-schema-converter" target="_blank" rel="noopener nofollow">CodeLint — LLM Tool Schema Converter (2차)</a><span class="d">2026-12-18 확인. OpenAI·Anthropic·Gemini·MCP 다섯 형식의 래퍼·스키마 필드·이름 규칙·strict 유무 비교표</span></li>
+  <li><a class="t" href="https://mcpblog.org/mcp-vs-function-calling/" target="_blank" rel="noopener nofollow">MCP Blog — MCP vs Function Calling (2차, 2026-08-25)</a><span class="d">2026-12-18 확인. MCP 2026-07-28 도구 정의·outputSchema·structuredContent·이름 규칙, 호스트별 원격 MCP 지원, 변환 손실</span></li>
+  <li><a class="t" href="https://webmcp.salnikov.no/03-mcp-in-practice.html" target="_blank" rel="noopener nofollow">Tools, Not Clicks — MCP in Practice (2차)</a><span class="d">2026-12-18 확인. tools/list·tools/call, inputSchema 루트 object·2020-12 기본 방언, structuredContent·MUST/SHOULD 규칙</span></li>
+  <li><a class="t" href="https://aifordevs.org/articles/tool-calling" target="_blank" rel="noopener nofollow">AI for Devs — Tool calling explained (2차, 2026-11-24)</a><span class="d">2026-12-18 확인. OpenAI function_call_output·Anthropic tool_result·Gemini function_result, 인자 형태·ID 필드 비교, MCP 변환</span></li>
+</ul>
+
+<h2 id="related">함께 보면 좋은 가이드</h2><div class="gcards">
+<a class="gcard" href="ai-coding-agent-comparison-2026.html"><span class="gcat">AI·개발</span><span class="gt">AI 코딩 도구 비교 (2026년 12월) — Claude Code·Codex·Copilot·Grok Build·Antigravity 요금과 한도</span><span class="gd">입문 요금은 Copilot $10, Grok Build(옛 Cursor) $8, Claude Code $20, Codex $20입니다. 같…</span></a>
+<a class="gcard" href="mcp-ai-agent-guide.html"><span class="gcat">AI·개발</span><span class="gt">MCP(Model Context Protocol)·AI 에이전트 자동화 입문 — 2026-07-28 명세와 운영 체크리스트</span><span class="gd">현행 MCP 명세는 JSON-RPC 2.0 기반 무상태 구조로, Resources·Prompts·Tools와 Tasks·Skills ove…</span></a>
+<a class="gcard" href="remote-mcp-server-oauth-deploy-guide-2026.html"><span class="gcat">AI·개발</span><span class="gt">원격 MCP 서버 인증(OAuth 2.1)·툴 설계·배포 실무 가이드 — 2026-07-28 명세 기준</span><span class="gd">2026-07-28 MCP 명세는 HTTP 서버를 OAuth 2.1 자원 서버로 규정하고 RFC 9728 Protected Resource…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 125편(AI API 요금·GPU·게이트웨이·RAG·임베딩·생성 AI API·결제·인증·세금계산서·이메일·무료 클라우드·컨테이너·스토리지·워크플로우·엣지 SQL·검색·음성 API·브라우저 자동화·음성 에이전트·파인튜닝·AI 메모리·문서 파싱·MoR 결제·OpenTelemetry·IaC·봇 방어·앱스토어 수수료·LLM 추론 엔진·쿠버네티스·웹훅·API 문서 포털·LLM 평가·모바일 OTA·인증 SaaS·알림 인프라·기능 플래그·웹 분석·헤드리스 CMS·BaaS·업타임 모니터링·HTML→PDF·이메일 인증·생성형 AI 약관·런칭 법무·원격 MCP 인증·Core Web Vitals·폼·대기열·AI 코드 리뷰·SAST·번역 API·지도 API·동영상·이미지 CDN·셀프 호스팅 PaaS·실시간 협업·세션 리플레이·고객지원 챗봇·1인 사업자 세무·정책자금·에이전트 샌드박스·주거지 프록시·ETL/ELT·BI 대시보드·API 게이트웨이·GraphQL/tRPC·CI 가속·E2E 테스트·이커머스 수수료·오픈뱅킹·정기결제·ISMS-P·CSAP·PIA·온디바이스 AI·로그·메트릭 비용·데이터 웨어하우스·SQL 요금·컴퓨터 제어·GUI 자동화·사용량 빌링·미터링·도메인·DNS·이메일 포워딩·한국 전자서명 API·GEO·llms.txt·IndexNow·공급망 보안·시크릿 스캐닝·패키지 레지스트리·TLS·SSL 인증서·뉴스레터 플랫폼·LLM 가드레일·PII 마스킹 API·대용량·리서머블 업로드·OTP/SMS/2FA API·메시지 브로커·블록 에디터 SDK·데스크톱 프레임워크·코드 사이닝·내부 툴 빌더·고객 피드백·로드맵·체인지로그·한국 벤처기업확인·이노비즈·기업부설연구소·gRPC/Protobuf/OpenAPI 코드젠·API 클라이언트·팀 협업 도구·ORM/DB 스키마 마이그레이션·서버리스 크론 스케줄러·React UI 컴포넌트·라이선스·개인사업자 vs 1인 법인 세금·4대보험·WebRTC SFU 영상통화 SDK·딥링크·모바일 어트리뷰션·SOC 2·ISO 27001 자동화·한국 상표·특허·저작권 출원 비용·LLM 툴콜·Structured Outputs 스펙)과 생활 14편</span></li></ul>
+
+<div class="disclaimer">LLM API의 툴콜·구조화 출력 스펙은 모델 버전과 API 표면(Responses·Chat Completions·Interactions 등)에 따라 세부가 다르고 자주 바뀝니다. 이 글은 2026년 12월 18일 각 사 공식 문서와 2차 정리(다섯 형식 비교·Interactions API·Gemini 3 조합 사례)를 대조해 작성했습니다. 실제 구현 전 연결하는 모델·SDK의 최신 문서와 제한을 확인하세요.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-18 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

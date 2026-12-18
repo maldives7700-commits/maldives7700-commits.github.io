@@ -192,6 +192,16 @@
 | 127 | 업무·생산성 | 고객 피드백·로드맵·체인지로그 SaaS 비교 (2026년 12월) — Canny·Featurebase·Linear Asks·Plain | https://maldives7700-commits.github.io/guides/customer-feedback-roadmap-changelog-pricing-2026.html |
 | 128 | 지원사업 | 한국 벤처기업확인·이노비즈·기업부설연구소·연구전담부서 세제 혜택과 신청 가이드 (2026년 12월) | https://maldives7700-commits.github.io/guides/korea-venture-innobiz-rd-center-tax-benefits-2026.html |
 | 129 | 웹 개발 | gRPC·Protobuf·OpenAPI 코드 생성·스키마 관리 비교 (2026년 12월) — Buf·OpenAPI Generator·orval·Swagger | https://maldives7700-commits.github.io/guides/grpc-protobuf-openapi-codegen-schema-comparison-2026.html |
+| 130 | 웹 개발 | API 클라이언트·팀 협업 도구 비교 (2026년 12월) — Postman·Hoppscotch·Bruno·Insomnia 무료 한도와 Git 저장 | https://maldives7700-commits.github.io/guides/api-client-collaboration-tools-pricing-2026.html |
+| 131 | 웹 개발 | ORM·DB 마이그레이션·스키마 관리 도구 비교 (2026년 12월) — Prisma·Drizzle·Atlas·Kysely 라이선스와 요금 | https://maldives7700-commits.github.io/guides/orm-schema-migration-tools-comparison-2026.html |
+| 132 | 웹 개발 | 서버리스 크론·스케줄러 무료 한도 비교 (2026년 12월) — AWS EventBridge Scheduler·Cloudflare Cron Triggers·Vercel Cron·GitHub Actions | https://maldives7700-commits.github.io/guides/serverless-cron-scheduler-free-tier-2026.html |
+| 133 | 웹 개발 | React·Next.js UI 컴포넌트 라이브러리·라이선스 비교 (2026년 12월) — shadcn/ui·Radix·MUI X·Ant Design·Tailwind Plus | https://maldives7700-commits.github.io/guides/react-ui-component-library-license-comparison-2026.html |
+| 134 | 업무·생산성 | 개인사업자 vs 1인 법인 전환 세금·4대보험 손익분기 비교 (2026~2027) — 종합소득세 vs 법인세·배당·급여 | https://maldives7700-commits.github.io/guides/sole-proprietor-vs-one-person-corporation-tax-insurance-2026.html |
+| 135 | 웹 개발 | 화상회의·WebRTC SFU 영상통화 SDK 단가 비교 (2026년 12월) — Agora·LiveKit Cloud·100ms·Zoom Video SDK | https://maldives7700-commits.github.io/guides/webrtc-video-sdk-sfu-pricing-comparison-2026.html |
+| 136 | 웹 개발 | Firebase Dynamic Links 종료 이후 딥링크·모바일 어트리뷰션 비교 (2026년 12월) — Branch·AppsFlyer·Adjust·자체 Universal Links/App Links | https://maldives7700-commits.github.io/guides/firebase-dynamic-links-shutdown-deep-link-attribution-2026.html |
+| 137 | 웹 개발 | SOC 2·ISO 27001 보안 인증 자동화 플랫폼 비교 (2026년 12월) — Vanta·Drata·Secureframe·Sprinto 비용·감사 기간 | https://maldives7700-commits.github.io/guides/soc2-iso27001-compliance-automation-pricing-2026.html |
+| 138 | 업무·생산성 | 한국 상표권·저작권·특허 직접 출원 비용 비교 (2026~2027) — 특허로 관납료 vs 변리사 수수료 | https://maldives7700-commits.github.io/guides/korea-trademark-patent-copyright-filing-fees-2026.html |
+| 139 | AI·개발 | LLM 툴콜(Function Calling)·Structured Outputs 스펙 비교 (2026년 12월) — OpenAI·Anthropic·Gemini·MCP | https://maldives7700-commits.github.io/guides/llm-tool-calling-structured-outputs-spec-comparison-2026.html |
 
 ## 전체 목록 (마감 임박순)
 

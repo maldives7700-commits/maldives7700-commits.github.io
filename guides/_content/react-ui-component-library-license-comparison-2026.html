@@ -1,0 +1,130 @@
+<p class="lead">React·Next.js UI 라이브러리는 <b>MIT 무료</b>가 대세지만, 유료 축은 "무료 라이브러리 + 고급 데이터 그리드·차트" 구조입니다. <b>shadcn/ui</b>(CLI 4.23.0, 컴포넌트 66종)와 <b>Radix UI</b>, <b>Ant Design</b>은 모두 MIT 무료이고 유료 플랜이 없습니다. shadcn/ui는 2026년 7월부터 <b>기본 기반 라이브러리가 Radix에서 Base UI로 바뀌었고</b>, 필요하면 Radix·React Aria를 선택할 수 있습니다. <b>MUI X</b>는 Community가 MIT 무료, Pro <b>$299/개발자/년</b>·Premium $599·Enterprise $1,399(15좌석부터)입니다. <b>Tailwind Plus</b>는 개인 $299·팀 $979 일회 결제였지만 <b>2026년 9월 9일 신규 판매가 닫혔습니다</b>(기존 구매자만 사용).</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · shadcn/ui 저장소·문서, Radix 저장소, MUI 가격·블로그, Ant Design 저장소, Tailwind 공식 블로그 확인</dd></div>
+  <div><dt>shadcn/ui</dt><dd><b>MIT 무료</b>, 유료 플랜 없음. CLI가 컴포넌트 소스를 프로젝트에 복사하는 방식. CLI 4.23.0(v4), 공식 컴포넌트 66종, 기반은 2026년 7월부터 <b>Base UI 기본</b>·Radix·React Aria 선택</dd></div>
+  <div><dt>Radix UI</dt><dd><b>MIT 무료</b>(WorkOS). 헤드리스 접근성 기본 요소. shadcn/ui의 세 기반 중 하나이며 "지원 중단·마이그레이션 불필요"로 유지</dd></div>
+  <div><dt>MUI</dt><dd>Community(Material UI·MUI X MIT 컴포넌트) 무료. <b>MUI X Pro $299/개발자/년</b> · Premium $599 · Enterprise $1,399(15좌석부터) · 영구 라이선스 Pro $657·Premium $1,318. 2026-04-08부터 애플리케이션 단위 라이선스</dd></div>
+  <div><dt>Ant Design</dt><dd><b>MIT 무료</b>, 유료 플랜 없음. v6는 React 18 이상, Pro Components·Charts·Mobile·Ant Design X까지 생태계 전부 무료</dd></div>
+  <div><dt>Tailwind Plus</dt><dd>Personal <b>$299</b>·Teams <b>$979</b>(최대 25명) <b>일회 결제</b>(구독 아님). 2026-09-09 Tailwind Labs가 Shopify에 합류하며 <b>신규 가입 종료</b>, 기존 구매자는 계속 사용</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한눈에 비교 — 라이선스와 비용</h2>
+<div class="tbl"><table>
+<thead><tr><th>라이브러리</th><th>라이선스</th><th>무료 범위</th><th>유료 가격</th><th>성격</th></tr></thead>
+<tbody>
+<tr><td class="n">shadcn/ui</td><td>MIT</td><td>전체(컴포넌트 66종·CLI·블록 복사)</td><td>없음(유료 키트는 서드파티)</td><td>소스 복사·코드 소유</td></tr>
+<tr><td class="n">Radix UI</td><td>MIT</td><td>전체 프리미티브</td><td>없음</td><td>헤드리스(스타일 없음)</td></tr>
+<tr><td class="n">MUI / MUI X</td><td>MIT + 상용</td><td>Material UI·MUI X MIT 컴포넌트(<code>@mui/x-data-grid</code> 등)</td><td>Pro $299·Premium $599·Enterprise $1,399/개발자/년</td><td>완성형 컴포넌트 + 고급 데이터 그리드</td></tr>
+<tr><td class="n">Ant Design</td><td>MIT</td><td>전체(antd·Pro Components·Charts·Mobile·X)</td><td>없음</td><td>엔터프라이즈 관리 화면</td></tr>
+<tr><td class="n">Tailwind Plus</td><td>상용(일회 결제)</td><td>Tailwind CSS 프레임워크는 MIT 무료</td><td>개인 $299·팀 $979(신규 판매 종료)</td><td>마케팅·앱 UI 블록 + 템플릿 + Catalyst</td></tr>
+</tbody></table></div>
+<p>비용을 내는 순간은 <b>MUI X의 Pro/Premium 기능</b>(대용량 데이터 그리드의 행 그룹핑·피벗·집계, 고급 차트, 고급 날짜 선택 등)을 쓸 때뿐입니다. 무료 MIT 컴포넌트만으로 충분하면 네 라이브러리 모두 0원입니다.</p>
+
+<h2 id="shadcn">shadcn/ui — MIT, 패키지가 아니라 복사해 오는 컴포넌트 소스</h2>
+<ul>
+  <li><b>라이선스</b>: MIT. 상업 제품·클라이언트 작업·판매 제품에 자유롭게 쓰고 수정할 수 있으며, 조건은 저작권·허가 고지문을 코드 사본에 유지하는 것입니다. 화면에 출처 표기는 요구하지 않습니다.</li>
+  <li><b>동작 방식</b>: npm 패키지를 <code>import</code>하는 라이브러리가 아니라, CLI(<code>npx shadcn@latest add ...</code>)가 <code>components/ui/*.tsx</code> 파일을 프로젝트에 씁니다. 그다음부터는 내 코드입니다. 공식 인덱스 컴포넌트는 66종, 현재 CLI 4.23.0입니다(2차 정리).</li>
+  <li><b>기반 변경</b>: 2026년 7월부터 새 프로젝트의 기본 기반이 <b>Base UI</b>입니다. Radix를 쓰려면 <code>init -b radix</code>, React Aria를 쓰려면 <code>init -b aria</code>를 지정합니다. 기존 Radix 프로젝트는 마이그레이션할 필요가 없습니다.</li>
+  <li><b>스타일</b>: Tailwind CSS v4, CSS 변수(OKLCH). Next.js·Vite·TanStack Start·Laravel·React Router·Astro·수동 설치 가이드를 공식 제공합니다.</li>
+  <li><b>유료로 보이는 것들</b>: shadcn/ui 자체에는 유료 플랜이 없습니다. Shadcnblocks(일회 $149~), Shadcn UI Kit(일회 $129~) 같은 <b>서드파티 유료 키트·블록</b>은 별도 라이선스이며, 보통 상업·클라이언트 사용은 허용하되 컴포넌트 재판매·공개 저장소 배포는 금지합니다.</li>
+</ul>
+
+<h2 id="radix">Radix UI — MIT 헤드리스 프리미티브</h2>
+<ul>
+  <li><b>라이선스</b>: MIT(저작권 WorkOS). 스타일 없이 키보드·포커스·ARIA 동작을 담당하는 프리미티브 묶음입니다.</li>
+  <li><b>역할</b>: shadcn/ui·MUI·Ant Design과 달리 "디자인"이 없어서, 디자인 시스템을 직접 만들 때 씁니다. shadcn/ui의 세 기반 중 하나로 남아 있고 Radix 기반 블록·튜토리얼 생태계도 그대로 동작합니다.</li>
+  <li><b>비용</b>: $0. Headless UI·React Aria(Adobe, Apache 2.0)도 같은 자리의 무료 대안입니다.</li>
+</ul>
+
+<h2 id="mui">MUI / MUI X — Community 무료, Pro $299·Premium $599</h2>
+<ul>
+  <li><b>Community 무료</b>: Material UI·MUI System·MUI X의 MIT 컴포넌트(<code>@mui/x-data-grid</code> 등)는 무료이고 상업적 사용 가능합니다.</li>
+  <li><b>MUI X Pro $299/개발자/년</b>(월 환산 $24.92): Data Grid Pro, 날짜·시간 선택기 Pro, 차트 Pro, Tree View Pro 등. <b>Premium $599</b>(월 $49.92): Pro 기능에 피벗·행 그룹핑·집계(서버사이드 포함), 고급 차트(범례·어노테이션·확대), 프리미엄 날짜 선택기, 지원. <b>Enterprise $1,399</b>(월 $116.58): 우선 지원·고객 성공 매니저, 15좌석부터.</li>
+  <li><b>라이선스 수</b>: "동시에 프런트엔드 코드를 수정하는 최대 개발자 수"에 맞춰 사야 합니다. 백엔드 개발자는 세지 않지만, 래퍼 라이브러리로 간접 사용하는 개발자도 포함됩니다. 2026년 4월 8일부터 Pro·Premium은 <b>단일 앱/멀티 앱</b> 라이선스로 나뉘었습니다.</li>
+  <li><b>영구 라이선스</b>: Pro $657·Premium $1,318. 12개월 업데이트·지원이 포함되고 이후 개발을 계속하려면 갱신합니다(기간 전 50%·만료 후 60일 내 35%·이후 15% 할인). 갱신 시 연 최대 7% 인상 가능.</li>
+  <li><b>주의</b>: 라이선스 키가 없으면 상용 기능에 워터마크가 표시됩니다. 무료인 <code>@mui/x-data-grid</code>(MIT)와 유료인 <code>@mui/x-data-grid-pro</code>는 npm 패키지부터 다릅니다.</li>
+</ul>
+
+<h2 id="antd">Ant Design — MIT, 유료 플랜 없는 관리 화면 강자</h2>
+<ul>
+  <li><b>라이선스</b>: MIT. <code>antd</code> 본체와 Pro Components(ProTable·ProForm 등), Ant Design Charts, Ant Design Mobile, AI 인터페이스용 <b>Ant Design X</b>(@ant-design/x)까지 모두 MIT 무료입니다.</li>
+  <li><b>버전</b>: v6가 2025년 11월 22일 출시, React 18 이상을 요구합니다. 주간 패치·월간 마이너 릴리스 일정을 표방합니다(2차).</li>
+  <li><b>강점</b>: Table·Form·Tree·Transfer·Cascader·Upload처럼 데이터 입력·표시가 복잡한 관리자·백오피스 화면에 강하고, 수십 개 언어 로캘·테마 토큰을 기본 제공합니다.</li>
+  <li><b>비용</b>: $0. Pro Components·Charts·Mobile·X도 유료화된 적이 없습니다.</li>
+</ul>
+
+<h2 id="tailwind">Tailwind Plus — $299/$979였지만 신규 판매 종료(2026-09-09)</h2>
+<ul>
+  <li><b>가격</b>: Personal <b>$299 일회</b>(1인, 평생 접근), Teams <b>$979 일회</b>(최대 25명), 개별 팩 $149. 구독이 아니었고 30일 환불을 안내했습니다(2차). 컴포넌트 500종 이상, Next.js 템플릿, Catalyst UI 키트를 포함했습니다.</li>
+  <li><b>현재 상태</b>: Tailwind Labs는 2026년 9월 9일 Shopify 합류를 발표하며 "상업 사업을 더 키우지 않고, <b>Tailwind Plus와 ui.sh의 신규 고객 가입을 닫는다</b>"고 밝혔습니다. 기존 구매자는 계속 접근할 수 있지만, <b>신규 프로젝트는 구매할 수 없습니다.</b></li>
+  <li><b>프레임워크는 그대로</b>: Tailwind CSS와 다른 오픈소스 프로젝트는 앞으로도 MIT 라이선스로 유지·개발됩니다.</li>
+  <li><b>대안</b>: 신규 팀은 shadcn/ui(MIT), Ant Design(MIT), MUI Community(MIT), Flowbite·daisyUI 같은 무료 오픈소스와 서드파티 블록 키트로 가는 것이 현실적입니다.</li>
+</ul>
+
+<h2 id="calc">5명 프런트엔드 팀 비용 계산</h2>
+<div class="tbl"><table>
+<thead><tr><th>구성</th><th>계산</th><th>1년 비용</th></tr></thead>
+<tbody>
+<tr><td class="n">shadcn/ui + Radix/Tailwind CSS</td><td>MIT × 5명</td><td><b>$0</b></td></tr>
+<tr><td class="n">Ant Design + Pro Components</td><td>MIT × 5명</td><td><b>$0</b></td></tr>
+<tr><td class="n">MUI Community + MUI X MIT Data Grid</td><td>MIT × 5명</td><td><b>$0</b></td></tr>
+<tr><td class="n">MUI X Pro(연 라이선스)</td><td>$299 × 5명</td><td><b>$1,495</b></td></tr>
+<tr><td class="n">MUI X Premium(연 라이선스)</td><td>$599 × 5명</td><td><b>$2,995</b></td></tr>
+<tr><td class="n">MUI X Pro 영구 라이선스</td><td>$657 × 5명(1회)</td><td><b>$3,285</b>(첫해, 이후 갱신 선택)</td></tr>
+<tr><td class="n">Tailwind Plus Teams(과거)</td><td>$979 일회(최대 25명)</td><td>신규 구매 불가</td></tr>
+</tbody></table></div>
+<p>5명 팀이 MUI X Pro를 쓰면 연 $1,495, Premium이면 $2,995입니다. MUI X Enterprise는 15좌석부터라 5명 팀은 대상이 아닙니다(15좌석이면 연 $20,985). 무료 MIT 컴포넌트로 충분하면 전부 $0이므로, "Pro 기능이 정말 필요한지"를 먼저 정하는 게 비용을 가릅니다.</p>
+
+<h2 id="choose">상황별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">디자인 시스템을 내 저장소에서 직접 소유</td><td>shadcn/ui</td><td>MIT, 소스 복사, Base UI·Radix·React Aria 선택</td></tr>
+<tr><td class="n">완성형 디자인으로 빠르게 출시</td><td>MUI Community 또는 Ant Design</td><td>MIT, 컴포넌트 풍부, 테마·로캘 기본 제공</td></tr>
+<tr><td class="n">대용량 표·행 그룹핑·피벗·집계</td><td>MUI X Pro/Premium</td><td>유료지만 개발 비용을 크게 줄임($299/$599)</td></tr>
+<tr><td class="n">관리자·백오피스(표·폼·업로드) 중심</td><td>Ant Design + Pro Components</td><td>무료, 복합 입력 컴포넌트가 강함</td></tr>
+<tr><td class="n">접근성 헤드리스 프리미티브만</td><td>Radix UI·Base UI·React Aria</td><td>모두 무료, 스타일은 직접</td></tr>
+<tr><td class="n">마케팅 사이트 블록이 필요</td><td>shadcn/ui 무료 블록·Flowbite·daisyUI</td><td>Tailwind Plus는 신규 구매 불가</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>라이선스 고지문을 보관한다</b>MIT·Apache 2.0은 코드 사본에 저작권·허가 고지문을 포함해야 합니다. THIRD_PARTY_NOTICES 파일을 둡니다.</li>
+  <li><b>유료 컴포넌트의 세는 단위를 확인한다</b>MUI X는 동시에 프런트엔드 코드를 수정하는 개발자 수 기준입니다.</li>
+  <li><b>서드파티 키트 라이선스를 따로 읽는다</b>shadcn/ui용 유료 블록은 재판매·공개 저장소 배포를 금지하는 경우가 많습니다.</li>
+  <li><b>Next.js RSC 호환을 확인한다</b>컴포넌트가 <code>"use client"</code>를 필요로 하는지, 서버 컴포넌트에서 쓸 수 있는지 봅니다.</li>
+  <li><b>Tailwind Plus는 신규 구매 불가</b>를 전제로 계획합니다. 기존 라이선스를 가지고 있으면 계속 쓸 수 있습니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>shadcn/ui는 상업적으로 쓸 수 있나요?</summary><p>네. MIT 라이선스로 상업 제품·클라이언트 작업·판매 제품에 무료로 쓸 수 있습니다. 코드 사본에 저작권·허가 고지문을 유지하면 되고, 화면에 출처를 표기할 필요는 없습니다.</p></details>
+  <details><summary>shadcn/ui는 이제 Radix가 아닌가요?</summary><p>2026년 7월부터 새 프로젝트의 기본 기반은 Base UI입니다. <code>init -b radix</code> 또는 <code>-b aria</code>로 Radix·React Aria를 고를 수 있고, 기존 Radix 프로젝트는 그대로 쓸 수 있습니다.</p></details>
+  <details><summary>MUI X Pro는 개발자당 얼마인가요?</summary><p>연 라이선스 $299/개발자/년(월 환산 $24.92), Premium $599, Enterprise $1,399(15좌석부터)입니다. 영구 라이선스는 Pro $657·Premium $1,318이며 12개월 업데이트·지원이 포함됩니다.</p></details>
+  <details><summary>Tailwind Plus는 지금도 살 수 있나요?</summary><p>신규 고객 가입이 2026년 9월 9일 종료됐습니다. 기존 구매자는 계속 사용할 수 있고, Tailwind CSS 프레임워크 자체는 MIT로 무료 유지됩니다.</p></details>
+  <details><summary>Ant Design에 유료 플랜이 있나요?</summary><p>없습니다. antd, Pro Components, Charts, Mobile, Ant Design X 모두 MIT 무료입니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://github.com/shadcn-ui/ui/blob/main/LICENSE.md" target="_blank" rel="noopener nofollow">GitHub — shadcn-ui/ui LICENSE.md</a><span class="d">2026-12-18 확인. MIT 라이선스</span></li>
+  <li><a class="t" href="https://github.com/shadcn-ui/ui" target="_blank" rel="noopener nofollow">GitHub — shadcn-ui/ui</a><span class="d">2026-12-18 확인. MIT, "컴포넌트 라이브러리가 아니라 나만의 라이브러리를 만드는 방법"</span></li>
+  <li><a class="t" href="https://github.com/radix-ui/primitives/blob/main/LICENSE" target="_blank" rel="noopener nofollow">GitHub — radix-ui/primitives LICENSE</a><span class="d">2026-12-18 확인. MIT(WorkOS)</span></li>
+  <li><a class="t" href="https://mui.com/pricing/" target="_blank" rel="noopener nofollow">MUI — Pricing</a><span class="d">2026-12-18 확인. Community 무료, Pro $299·Premium $599·Enterprise $1,399/개발자/년, 영구 $657/$1,318, 라이선스 수·갱신 할인·최대 7% 인상</span></li>
+  <li><a class="t" href="https://mui.com/blog/2026-mui-x-price-changes/" target="_blank" rel="noopener nofollow">MUI Blog — Upcoming Changes to MUI X Pricing and Licensing in 2026</a><span class="d">2026-03-01. 2026-04-08 애플리케이션 기반 라이선스, Enterprise 15좌석 최소, 우선 지원 Enterprise 전용</span></li>
+  <li><a class="t" href="https://github.com/ant-design/ant-design?tab=License-1-ov-file" target="_blank" rel="noopener nofollow">GitHub — ant-design/ant-design License</a><span class="d">2026-12-18 확인. MIT</span></li>
+  <li><a class="t" href="https://github.com/ant-design/x" target="_blank" rel="noopener nofollow">GitHub — ant-design/x</a><span class="d">2026-12-18 확인. Ant Design X MIT, AI 인터페이스 컴포넌트</span></li>
+  <li><a class="t" href="https://tailwindcss.com/blog/tailwind-is-joining-shopify" target="_blank" rel="noopener nofollow">Tailwind CSS — Tailwind Labs is joining Shopify</a><span class="d">2026-09-09. Tailwind CSS·오픈소스는 MIT 유지, Tailwind Plus·ui.sh 신규 가입 종료, 기존 고객 유지</span></li>
+  <li><a class="t" href="https://www.themes.dev/blog/shadcn-ui/" target="_blank" rel="noopener nofollow">themes.dev — shadcn/ui in 2026 (2차, 2026-11-22)</a><span class="d">2026-12-18 확인. CLI 4.23.0, 컴포넌트 66종, Base UI 기본(2026-07), Radix·React Aria 옵션, 무료 블록·유료 키트 구분</span></li>
+  <li><a class="t" href="https://whichdevtool.com/tools/tailwind-plus/" target="_blank" rel="noopener nofollow">whichdevtool — Tailwind Plus pricing (2차, 2026)</a><span class="d">2026-12-18 확인. Personal $299·Teams $979 일회 결제, 신규 가입 종료</span></li>
+  <li><a class="t" href="https://whichdevtool.com/tools/ant-design/" target="_blank" rel="noopener nofollow">whichdevtool — Ant Design pricing (2차, 2026)</a><span class="d">2026-12-18 확인. MIT 무료·유료 플랜 없음, v6 2025-11-22 출시·React 18+</span></li>
+  <li><a class="t" href="https://www.mebius.design/guides/is-shadcn-free-commercial-use" target="_blank" rel="noopener nofollow">mebius — Is shadcn/ui free for commercial use? (2차, 2026-11-17)</a><span class="d">2026-12-18 확인. MIT 상업 이용·고지문 요건, 유료 키트(Shadcnblocks $149~·Shadcn UI Kit $129~) 라이선스 주의</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">라이선스·가격은 각 사업자의 정책으로 바뀔 수 있습니다. 이 글은 2026년 12월 18일 공식 가격·저장소·블로그와 2차 정리(버전·컴포넌트 수·과거 가격)를 대조해 작성했고, 비용 계산은 5명 프런트엔드 개발자·연 라이선스 기준 산술 예시입니다. 도입 전 각 사의 최신 라이선스 문서와 견적을 확인하세요.</div>
