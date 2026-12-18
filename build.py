@@ -1599,7 +1599,7 @@ def build_index():
         guides_section = (f'<section class="posts" id="guides">'
                           f'<div class="posts-head"><h2>🧭 가이드 {len(GUIDES)}편 — AI·개발·웹 개발 + 생활</h2>'
                           f'<a class="morelink" href="guides/">가이드 전체 보기 &rarr;</a></div>'
-                          f'<p class="posts-lede">AI 모델·API 요금, GPU·서버리스 GPU, LLM 게이트웨이, 임베딩·리랭커·이미지·비디오 생성 API, 클라우드 브라우저·음성 에이전트·파인튜닝·AI 메모리·문서 파싱, 무료 호스팅·컨테이너 호스팅·오브젝트 스토리지, 백그라운드 잡·엣지 SQL, MoR 결제·OTel·IaC·봇 방어·앱스토어 수수료·LLM 추론 엔진·쿠버네티스·웹훅·API 문서 포털·LLM 평가·모바일 OTA·인증 SaaS·알림 인프라·기능 플래그·웹 분석 같은 '
+                          f'<p class="posts-lede">AI 모델·API 요금, GPU·서버리스 GPU, LLM 게이트웨이, 임베딩·리랭커·이미지·비디오 생성 API, 클라우드 브라우저·음성 에이전트·파인튜닝·AI 메모리·문서 파싱, 무료 호스팅·컨테이너 호스팅·오브젝트 스토리지, 백그라운드 잡·엣지 SQL, MoR 결제·OTel·IaC·봇 방어·앱스토어 수수료·LLM 추론 엔진·쿠버네티스·웹훅·API 문서 포털·LLM 평가·모바일 OTA·인증 SaaS·알림 인프라·기능 플래그·웹 분석·AI 코드 리뷰·SAST·번역 API·지도 API·동영상·이미지 CDN·셀프 호스팅 PaaS·실시간 협업·세션 리플레이·고객지원 챗봇·1인 사업자 세무·정책자금·에이전트 샌드박스 같은 '
                           f'AI·개발·웹 개발 주제 {_n_nonlife}편과 연말정산·지원금·겨울 축제 같은 생활 정보 {_n_life}편을 공식 출처로 확인해 정리했습니다. </p>'
                           f'<div class="postgrid">{"".join(gcards)}</div></section>')
 
@@ -1754,7 +1754,7 @@ def build_llms():
     a(f"- [게시글 목록]({SITE_URL}posts/): 주제별 정리 {len(POSTS)}편")
     if GUIDES:
         _ai = sum(1 for g in GUIDES if g.get("cat") in ("AI·개발", "웹 개발", "지원사업", "공공데이터", "업무·생산성"))
-        a(f"- [가이드]({SITE_URL}guides/): AI·개발·웹 개발·지원사업 {_ai}편(AI API 요금·GPU·서버리스 GPU·LLM 게이트웨이·RAG·임베딩·생성 AI API·에이전트·창업 지원·무료 클라우드·컨테이너·오브젝트 스토리지·워크플로우 큐·엣지 SQL·결제·인증·세금계산서·이메일·실시간·검색 API·브라우저 자동화·음성 에이전트·파인튜닝·AI 메모리·문서 파싱·MoR 결제·OpenTelemetry·IaC·봇 방어·앱스토어 수수료·LLM 추론 엔진·쿠버네티스·웹훅·API 문서 포털·LLM 평가·모바일 OTA·인증 SaaS·알림 인프라·기능 플래그·웹 분석·헤드리스 CMS·BaaS·업타임 모니터링·HTML→PDF·이메일 인증·생성형 AI 약관·런칭 법무·원격 MCP 인증·Core Web Vitals·폼·대기열) + 생활 {len(GUIDES) - _ai}편, 총 {len(GUIDES)}편")
+        a(f"- [가이드]({SITE_URL}guides/): AI·개발·웹 개발·지원사업 {_ai}편(AI API 요금·GPU·서버리스 GPU·LLM 게이트웨이·RAG·임베딩·생성 AI API·에이전트·창업 지원·무료 클라우드·컨테이너·오브젝트 스토리지·워크플로우 큐·엣지 SQL·결제·인증·세금계산서·이메일·실시간·검색 API·브라우저 자동화·음성 에이전트·파인튜닝·AI 메모리·문서 파싱·MoR 결제·OpenTelemetry·IaC·봇 방어·앱스토어 수수료·LLM 추론 엔진·쿠버네티스·웹훅·API 문서 포털·LLM 평가·모바일 OTA·인증 SaaS·알림 인프라·기능 플래그·웹 분석·헤드리스 CMS·BaaS·업타임 모니터링·HTML→PDF·이메일 인증·생성형 AI 약관·런칭 법무·원격 MCP 인증·Core Web Vitals·폼·대기열·AI 코드 리뷰·SAST·번역 API·지도 API·동영상·이미지 CDN·셀프 호스팅 PaaS·실시간 협업·세션 리플레이·고객지원 챗봇·1인 사업자 세무·정책자금·에이전트 샌드박스) + 생활 {len(GUIDES) - _ai}편, 총 {len(GUIDES)}편")
     a(f"- [llms-full.txt]({SITE_URL}llms-full.txt): 이벤트별 전체 필드 + 가이드 요약(에이전트용 전체판)")
     a(f"- [agent.md]({SITE_URL}agent.md): 전체 이벤트 마크다운 표 + 필드 설명")
     a(f"- [events.json]({SITE_URL}events.json): 이벤트 배열(structured data) + 집계값")
@@ -1777,7 +1777,7 @@ def build_llms():
           "OpenTelemetry·트레이싱, IaC·시크릿 관리, AI 에이전트 메모리, 문서 파싱·OCR, 레이트리밋·봇 방어·WAF, 앱스토어·인앱결제·RevenueCat, "
           "LLM 추론 엔진(vLLM·SGLang·TensorRT-LLM·Ollama·llama.cpp), 관리형 쿠버네티스(EKS·GKE·AKS·NKS·DOKS·Civo), 웹훅 인프라(Svix·Hookdeck), API 문서·개발자 포털(Mintlify·ReadMe·Scalar·Redocly·llms.txt), "
           "LLM 평가·가드레일(Promptfoo·DeepEval·Ragas·NeMo Guardrails), 모바일 CI/CD·OTA(Expo EAS·Shorebird·Fastlane), 인증·권한 SaaS(Clerk·Auth0·Supabase·WorkOS·SpiceDB), "
-          "알림 오케스트레이션(Knock·Novu·OneSignal·Courier·MagicBell), 기능 플래그·실험(LaunchDarkly·GrowthBook·Unleash·Statsig·PostHog), 웹 분석(GA4·Plausible·Umami·Fathom·PostHog), 헤드리스 CMS(Sanity·Contentful·Strapi Cloud·Payload), BaaS·실시간 백엔드(Convex·Appwrite·PocketBase·Firebase), 업타임 모니터링(Better Stack·UptimeRobot·Checkly·Oh Dear), HTML→PDF(Gotenberg·Playwright·DocRaptor·WeasyPrint), 이메일 인증(SPF·DKIM·DMARC), 생성형 AI 상업 이용·저작권·면책 약관, 한국 쇼핑몰 런칭 법무 체크리스트, 원격 MCP 서버 인증(OAuth 2.1)·배포, Core Web Vitals·AVIF/WebP·한글 웹폰트 서브셋, 폼·설문·대기열(Tally·Typeform·Formspree·Loops))와 "
+          "알림 오케스트레이션(Knock·Novu·OneSignal·Courier·MagicBell), 기능 플래그·실험(LaunchDarkly·GrowthBook·Unleash·Statsig·PostHog), 웹 분석(GA4·Plausible·Umami·Fathom·PostHog), 헤드리스 CMS(Sanity·Contentful·Strapi Cloud·Payload), BaaS·실시간 백엔드(Convex·Appwrite·PocketBase·Firebase), 업타임 모니터링(Better Stack·UptimeRobot·Checkly·Oh Dear), HTML→PDF(Gotenberg·Playwright·DocRaptor·WeasyPrint), 이메일 인증(SPF·DKIM·DMARC), 생성형 AI 상업 이용·저작권·면책 약관, 한국 쇼핑몰 런칭 법무 체크리스트, 원격 MCP 서버 인증(OAuth 2.1)·배포, Core Web Vitals·AVIF/WebP·한글 웹폰트 서브셋, 폼·설문·대기열(Tally·Typeform·Formspree·Loops), AI 코드 리뷰·보안(CodeRabbit·Greptile·Semgrep·Snyk), 번역 API(DeepL·Google Cloud Translation·Papago·LLM 번역), 한국 지도 API(카카오맵·네이버클라우드 Maps·TMAP·Google Maps), 동영상·이미지 CDN(Mux·Cloudflare Stream·Cloudinary·ImageKit), 셀프 호스팅 PaaS(Coolify·Dokploy·Kamal·CapRover), 실시간 협업·세션 리플레이(Liveblocks·Yjs·Microsoft Clarity·LogRocket·PostHog), 고객지원 AI 챗봇(채널톡·Crisp·Intercom Fin·Zendesk), 1인 사업자 세무·간편장부(홈택스·SSEM·삼쩜삼·자비스), 정책자금·기술보증(소진공·중진공·신보·기보·지역신보), AI 에이전트 샌드박스(E2B·Modal Sandbox·Daytona·Docker Sandboxes·OWASP LLM01))와 "
           "생활 정보(제도·일정·요금)를 공식 출처로 확인해 정리한 글입니다. 요금·트래픽·예산처럼 자주 바뀌는 값은 "
           "각 글에 확인일을 적어 두었으니, 인용할 때 그 날짜를 함께 밝혀 주세요.")
         a("")

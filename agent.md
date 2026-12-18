@@ -152,6 +152,16 @@
 | 87 | AI·개발 | 원격 MCP 서버 인증(OAuth 2.1)·툴 설계·배포 실무 가이드 — 2026-07-28 명세 기준 | https://maldives7700-commits.github.io/guides/remote-mcp-server-oauth-deploy-guide-2026.html |
 | 88 | 웹 개발 | 웹 성능·Core Web Vitals·AVIF/WebP·한글 웹폰트 서브셋 최적화 (2026년 12월) | https://maldives7700-commits.github.io/guides/core-web-vitals-korean-webfont-image-optimization-2026.html |
 | 89 | 웹 개발 | 폼·설문·대기열 API 무료 한도 비교 (2026년 12월) — Tally·Typeform·Formspree·Loops | https://maldives7700-commits.github.io/guides/forms-surveys-waitlist-free-tier-2026.html |
+| 90 | AI·개발 | AI 코드 리뷰·보안(SAST) 도구 비교 (2026년 12월) — CodeRabbit·Greptile·Semgrep·Snyk 무료 한도와 과금 단위 | https://maldives7700-commits.github.io/guides/ai-code-review-sast-tools-comparison-2026.html |
+| 91 | AI·개발 | 번역·다국어(i18n) API 단가 비교 (2026년 12월) — DeepL API·Google Cloud Translation·네이버 Papago·LLM 번역 비용 | https://maldives7700-commits.github.io/guides/translation-api-pricing-comparison-2026.html |
+| 92 | 웹 개발 | 한국 지도·지오코딩·길찾기 API 무료 한도·요금 비교 (2026년 12월) — 카카오맵·네이버클라우드 Maps·티맵 API·Google Maps Platform | https://maldives7700-commits.github.io/guides/korea-map-geocoding-api-pricing-2026.html |
+| 93 | 웹 개발 | 동영상·이미지 변환 CDN 요금 비교 (2026년 12월) — Mux·Cloudflare Stream·Cloudinary·ImageKit 무료 한도와 단가 | https://maldives7700-commits.github.io/guides/video-image-cdn-streaming-pricing-2026.html |
+| 94 | 웹 개발 | 셀프 호스팅 PaaS 비교 (2026년 12월) — Coolify·Dokploy·Kamal·CapRover 서버 스펙·SSL·무중단 배포·라이선스 | https://maldives7700-commits.github.io/guides/self-hosted-paas-coolify-dokploy-kamal-caprover-2026.html |
+| 95 | 웹 개발 | 실시간 협업·세션 리플레이 도구 비교 (2026년 12월) — Liveblocks·Yjs·Microsoft Clarity·LogRocket·PostHog | https://maldives7700-commits.github.io/guides/realtime-collaboration-session-replay-pricing-2026.html |
+| 96 | 업무·생산성 | 고객지원·AI 챗봇 위젯 요금 비교 (2026년 12월) — 채널톡·Crisp·Intercom Fin·Zendesk AI | https://maldives7700-commits.github.io/guides/customer-support-ai-chatbot-pricing-korea-2026.html |
+| 97 | 업무·생산성 | 1인 개발자·소상공인 세무·간편장부·원천세 실무 비교 (2026년 12월) — 홈택스 직접 vs SSEM·삼쩜삼·자비스 요금 | https://maldives7700-commits.github.io/guides/solo-developer-small-business-tax-bookkeeping-2026.html |
+| 98 | 지원사업 | 한국 정책자금·기술보증·소상공인 지원대출 비교 (2026~2027) — 소진공·중진공·신보·기보·지역신보 조건·금리·한도 | https://maldives7700-commits.github.io/guides/korea-policy-funds-guarantee-loans-2026-2027.html |
+| 99 | AI·개발 | AI 에이전트 샌드박스·격리 비교 (2026년 12월) — E2B·Modal Sandbox·Daytona·Docker Sandboxes 무료 한도와 프롬프트 인젝션 방어 | https://maldives7700-commits.github.io/guides/ai-agent-sandbox-isolation-security-comparison-2026.html |
 
 ## 전체 목록 (마감 임박순)
 

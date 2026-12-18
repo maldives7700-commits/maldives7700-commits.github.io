@@ -1,0 +1,128 @@
+<p class="lead">번역 API는 <b>무료가 "매달 갱신되는지"</b>와 <b>문자 수를 어느 언어 기준으로 세는지</b>에서 갈립니다. <b>Google Cloud Translation</b>은 NMT 텍스트 번역 첫 <b>50만 자/월 무료</b>(매월 $10 크레딧)에 초과분 100만 자당 <b>$20</b>, <b>DeepL API</b>는 Developer 플랜이 <b>일회성 100만 자</b>이고 계속 쓰려면 Growth(<b>연 결제 월 $26</b>부터, 초과 100만 자당 $27.50)로 올라가야 합니다. <b>네이버 클라우드 Papago</b>는 공개 요금표 기준 텍스트 100만 자당 <b>20,000원</b>, 문서(Doc) 30,000원이고, <b>LLM 번역</b>은 토큰 단가제라 같은 100만 자도 모델에 따라 $24~$48 안팎입니다. 2026년 12월 18일 각 사 공식 페이지와 요금 문서를 기준으로 정리합니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · Google Cloud·DeepL 공식 요금 페이지·도움말 확인, 네이버 클라우드 Papago·LLM 단가는 각각 2차 정리·기존 AI API 가이드 값 사용(본문 표기)</dd></div>
+  <div><dt>Google NMT</dt><dd>매월 첫 <b>500,000자 무료</b>($10 크레딧, Basic·Advanced 공유, 이월 없음) · 초과 <b>$20/100만 자</b>(1년 약정 $18, 3년 $16) · Translation LLM 입력 $10 + 출력 $10/100만 자 · 문서 $0.08/페이지 · 대상 언어마다 글자 수를 따로 셈</dd></div>
+  <div><dt>DeepL API</dt><dd>Developer: <b>총 1,000,000자 일회성</b>(리셋 안 됨) · Growth: 연 결제 월 <b>$26</b>(월 100만 자 포함, 연 1,200만 자), 월별 사용 한도 5,000만 자 · 초과 <b>$27.50/100만 자</b> · 문서 번역은 파일당 최소 50,000자로 계산 · 기존 API Free(월 50만 자)·API Pro는 판매 종료(2차)</dd></div>
+  <div><dt>Papago(NCP)</dt><dd>텍스트 <b>20,000원/100만 자</b> · Doc API <b>30,000원/100만 자</b> · 1회 호출 최대 <b>5,000자</b> · 요금표에 무료 구간 표시 없음(2차, 2026-11-17 확인)</dd></div>
+  <div><dt>LLM 번역(계산 예시)</dt><dd>AI API 가격 가이드 기준 Claude Fable 5.2·GPT-6.3 Astra 각 $8/$40(입력/출력 100만 토큰), Gemini 4 Carbon $4/$20. <b>가정</b>: 100만 자 ≈ 입력 100만 토큰 + 출력 100만 토큰이면 Gemini $24, Claude·GPT $48</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한눈에 비교 — 무료의 성격과 100만 자 단가</h2>
+<div class="tbl"><table>
+<thead><tr><th>서비스</th><th>무료 구간</th><th>100만 자 단가</th><th>과금 기준</th><th>특징</th></tr></thead>
+<tbody>
+<tr><td class="n">Google Cloud Translation (NMT)</td><td><b>매월 50만 자</b>($10 크레딧)</td><td><b>$20</b> (1년 약정 $18)</td><td>보낸 글자 수 × 대상 언어 수</td><td>매월 리셋, 언어 감지 무료, 문서 번역 $0.08/페이지</td></tr>
+<tr><td class="n">Google Translation LLM</td><td>위 $10 크레딧 공유</td><td>입력 $10 + 출력 $10</td><td>입력·출력 글자를 각각</td><td>NMT와 비용 등가라고 Google이 안내</td></tr>
+<tr><td class="n">DeepL API Developer</td><td>일회성 <b>100만 자</b></td><td>— (소진 시 Growth)</td><td>원문 글자 수</td><td>리셋 안 됨. 품질 평가용</td></tr>
+<tr><td class="n">DeepL API Growth</td><td>없음(체험 유료)</td><td>포함 100만 자, 초과 <b>$27.50</b></td><td>원문 글자 수(HTML/XML 태그 제외)</td><td>연 결제 월 $26, 월 결제 월 $32.50(2차)</td></tr>
+<tr><td class="n">Papago(NCP)</td><td>요금표에 없음</td><td><b>20,000원</b> (Doc 30,000원)</td><td>요청 글자 수</td><td>1회 5,000자 제한, 한국어 특화</td></tr>
+<tr><td class="n">LLM 번역(예: Gemini 4·Claude·GPT)</td><td>모델 무료 티어에 따름</td><td>약 $24~$48 (가정 계산)</td><td>입력·출력 토큰</td><td>용어집·문체·맥락 지시 가능, 품질 검수 필요</td></tr>
+</tbody></table></div>
+<p>핵심은 <b>"무료 50만 자"의 성격</b>입니다. Google은 매달 초기화되고, DeepL Developer는 한 번 쓰면 끝납니다. Papago는 요금표에 무료 구간이 표시되지 않으므로 월 50만 자면 약 10,000원(계산)이 듭니다. 월 50만 자 이하의 소량 번역이면 Google이 사실상 무료, 월 200만 자 이상이면 Google $30·Papago 40,000원·DeepL Growth $60(월 결제) 순으로 벌어집니다.</p>
+
+<h2 id="google">Google Cloud Translation — 매월 50만 자 무료가 가장 큰 장점</h2>
+<ul>
+  <li><b>NMT(기본 모델)</b>: 텍스트 번역·언어 감지·배치 텍스트 번역·XLSX 문서·로마자 변환을 합쳐 매월 첫 50만 자가 무료입니다($10 크레딧으로 적용, Basic·Advanced 합산, 이월 없음). 50만~10억 자 구간은 <b>100만 자당 $20.00</b>이고, 1년 약정 $18.00·3년 약정 $16.00입니다. 형식 있는 문서 변환(DOCX·PPT·PDF)은 <b>페이지당 $0.08</b>(약정 $0.072·$0.064)로 따로 셉니다.</li>
+  <li><b>대상 언어마다 따로 과금</b>: 5,000자를 한국어·일본어·영어 3개 언어로 번역하면 처리량은 15,000자입니다. 다언어(i18n) 프로젝트에서 비용이 언어 수만큼 곱해지는 구조입니다.</li>
+  <li><b>글자 수 기준</b>: API로 보낸 글자를 셉니다(공백 포함). 원문 언어를 지정하지 않으면 감지 비용은 따로 없고 보낸 글자만 냅니다. 용어집(Glossary) 생성은 무료입니다.</li>
+  <li><b>Translation LLM</b>: 입력 $10 + 출력 $10/100만 자로 NMT와 비용이 등가라고 Google이 안내합니다. Adaptive Translation·LLM 번역은 글자 수를 입력·출력 각각 독립적으로 계량합니다.</li>
+  <li><b>무료 티어 체험</b>: Google Cloud 신규 계정에 별도 체험 크레딧이 있으나, Translation 무료 구간과는 별개입니다.</li>
+</ul>
+
+<h2 id="deepl">DeepL API — 품질 좋지만 무료는 "일회성 100만 자"</h2>
+<ul>
+  <li><b>Developer</b>: 1,000,000자 총 한도로 무료입니다. <b>리셋되지 않으므로</b> 다 쓰면 Growth로 올려야 합니다. 음성(STT) 번역은 Developer에 없습니다.</li>
+  <li><b>Growth</b>: 고정 월·연 요금에 글자 수가 포함되고 초과분은 사용량으로 청구됩니다. 공식 도움말 기준 월 결제는 <b>100만 자 + STT 10시간</b>, 연 결제는 <b>1,200만 자 + STT 120시간</b>이 포함되며, 월 사용 한도는 <b>5,000만 자·STT 300시간</b>입니다. 가격 페이지에서 확인된 금액은 연 결제 월 <b>$26</b>, 초과 <b>$27.50/100만 자</b>이고, 월 결제는 월 $32.50로 알려져 있습니다(2차 정리). Enterprise API는 맞춤 요금입니다.</li>
+  <li><b>글자 수 계산</b>: 원문(source) 글자 수를 셉니다. 유니코드 코드 포인트 1개가 1자이고(공백·줄바꿈 포함), <code>tag_handling</code>을 xml/html로 두면 태그와 속성은 청구되지 않습니다.</li>
+  <li><b>문서 번역의 함정</b>: Word·PowerPoint·Excel·PDF 파일은 실제 글자 수와 무관하게 <b>파일당 최소 50,000자</b>가 계산됩니다. 짧은 계약서 PDF를 여러 개 돌리면 글자 수보다 청구가 커집니다.</li>
+  <li><b>지원 언어·용어집</b>: 100개 이상 언어, 용어집(Glossary)·스타일 규칙·문체 지정을 지원합니다. 한국어는 <code>KO</code> 코드입니다.</li>
+  <li><b>요금 변동</b>: 기존 DeepL API Free(월 50만 자)·API Pro는 더 이상 구매할 수 없다고 안내됩니다(2차). 지금 신규 가입은 Developer(무료 100만 자) 또는 Growth입니다.</li>
+</ul>
+
+<h2 id="papago">네이버 클라우드 Papago — 한국어 특화, 100만 자 20,000원</h2>
+<ul>
+  <li><b>단가</b>: 요금표 기준 텍스트 번역(NMT) <b>100만 자당 20,000원</b>, 문서 번역 Doc API <b>100만 자당 30,000원</b>입니다(2차 정리, 2026-11-17 확인). 무료 구간은 요금표에 표시되지 않습니다.</li>
+  <li><b>호출 제약</b>: 1회 최대 <b>5,000자</b>라 긴 글은 나눠 보내야 합니다. 엔드포인트는 <code>papago.apigw.ntruss.com/nmt/v1/translation</code>, 헤더에 <code>X-NCP-APIGW-API-KEY-ID</code>·<code>X-NCP-APIGW-API-KEY</code>를 넣습니다. 한국어 코드는 <code>ko</code>입니다.</li>
+  <li><b>지원 언어</b>: 한국어·영어·일본어·중국어(간체/번체)·프랑스어·스페인어·베트남어·태국어·인도네시아어 등.</li>
+  <li><b>비용 계산</b>: 월 100만 자 = 20,000원, 월 200만 자 = 40,000원, 월 500만 자 = 100,000원. 같은 글자 수를 Google NMT(초과분 $20)로 하면 월 200만 자 $30(약 4만 원)으로 Papago와 비슷하고, DeepL Growth는 월 $60(약 8만 원)입니다.</li>
+</ul>
+
+<h2 id="llm">LLM 번역 — 토큰 단가라 비용 구조가 다르다</h2>
+<p>LLM에 번역을 시키면 문맥·용어집·문체·형식을 프롬프트로 제어할 수 있습니다. 대신 비용은 <b>토큰</b>으로 계산되고, 입력과 출력 토큰을 모두 냅니다. 기존 <a href="ai-model-api-pricing-2026.html">AI 모델·API 요금 비교</a> 기준 입력/출력 100만 토큰 단가는 Claude Fable 5.2 $8/$40, GPT-6.3 Astra $8/$40, Gemini 4 Carbon $4/$20입니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>모델</th><th>입력/출력 (100만 토큰)</th><th>100만 자 번역 가정 계산*</th></tr></thead>
+<tbody>
+<tr><td class="n">Gemini 4 Carbon</td><td>$4 / $20</td><td><b>$24</b></td></tr>
+<tr><td class="n">Claude Fable 5.2</td><td>$8 / $40</td><td><b>$48</b></td></tr>
+<tr><td class="n">GPT-6.3 Astra</td><td>$8 / $40</td><td><b>$48</b></td></tr>
+<tr><td class="n">경량 모델(예: 하이쿠·미니급)</td><td>$0.10 / $0.50 수준</td><td>약 $0.60 (토큰 환산 가정)</td></tr>
+</tbody></table></div>
+<p style="font-size:13px;color:var(--ink-3)">* 가정: 100만 자 ≈ 입력 100만 토큰 + 출력 100만 토큰. 실제 토큰 수는 언어·토크나이저·문장 구조에 따라 달라지므로 정확한 값은 토크나이저로 세어야 합니다. 캐시·배치를 쓰면 더 줄어듭니다.</p>
+<ul>
+  <li><b>비용 비교</b>: 같은 100만 자면 Gemini 4 기준 약 $24로 DeepL Growth 초과 단가($27.50)와 비슷하고, Google NMT($20)보다 조금 비쌉니다. 품질·용어 일관성이 목적이면 LLM, 대량·저비용은 NMT가 맞습니다.</li>
+  <li><b>주의</b>: LLM은 숫자·날짜·고유명사를 바꿔 쓸 수 있고, 형식을 어길 수 있습니다. 출력 스키마를 고정하고(JSON), 원문 대비 누락·변형 자동 검사를 두세요. 같은 문장을 반복 번역하면 프롬프트 캐시로 입력 비용을 크게 줄일 수 있습니다.</li>
+  <li><b>다국어(i18n) 파일</b>: JSON·YAML 키-값 번역은 키를 바꾸지 않도록 키 목록을 별도로 넘기고, 값만 번역하게 하는 것이 안전합니다.</li>
+</ul>
+
+<h2 id="compare">월 글자 수별 비용 비교 (한국어 1개 언어 기준)</h2>
+<div class="tbl"><table>
+<thead><tr><th>월 글자 수</th><th>Google NMT</th><th>Papago Text</th><th>DeepL Growth(월 결제 가정)*</th><th>Gemini 4 LLM(가정)</th></tr></thead>
+<tbody>
+<tr><td class="n">50만 자</td><td><b>$0</b> (무료 구간)</td><td>10,000원</td><td>$32.50</td><td>약 $12</td></tr>
+<tr><td class="n">100만 자</td><td><b>$10</b></td><td>20,000원</td><td>$32.50</td><td>약 $24</td></tr>
+<tr><td class="n">200만 자</td><td><b>$30</b></td><td>40,000원</td><td>$60.00</td><td>약 $48</td></tr>
+<tr><td class="n">500만 자</td><td><b>$90</b></td><td>100,000원</td><td>$142.50</td><td>약 $120</td></tr>
+</tbody></table></div>
+<p style="font-size:13px;color:var(--ink-3)">* DeepL Growth 월 결제는 월 $32.50·100만 자 포함, 초과 $27.50/100만 자(2차 기준). 연 결제는 월 $26·1,200만 자/년이라 월 100만 자면 연 $312다. Papago·DeepL·LLM은 환율을 적용하지 않고 통화 그대로 비교했다.</p>
+<p>글자 수가 <b>대상 언어 수만큼 곱해진다</b>는 점도 기억하세요. 한국어 원문 50만 자를 영어·일본어·중국어 3개 언어로 번역하면 Google 청구 글자 수는 150만 자(무료 50만 자 이후 100만 자 = $20)가 됩니다.</p>
+
+<h2 id="choose">상황별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">월 50만 자 이하 소량</td><td>Google Cloud Translation NMT</td><td>매월 50만 자 무료($10 크레딧). 대상 언어 1개면 비용 0</td></tr>
+<tr><td class="n">월 50만~500만 자 대량</td><td>Google NMT 또는 Papago</td><td>Google $20/100만 자, Papago 20,000원/100만 자로 비슷. 한국어 품질·국내 과금 선호면 Papago</td></tr>
+<tr><td class="n">유럽어·문체·용어집 중요</td><td>DeepL Growth</td><td>용어집·스타일 규칙·문체 지정, 100개 이상 언어. 최소 월 $26</td></tr>
+<tr><td class="n">문맥·용어 일관성·형식 제어</td><td>LLM 번역(용어집 프롬프트)</td><td>용어·문체·톤 지시 가능. 출력 검증·토큰 계산 필요</td></tr>
+<tr><td class="n">UI 문자열(i18n JSON)</td><td>NMT + 용어집 또는 LLM + 키 고정</td><td>키는 그대로 두고 값만 번역, 누락·길이 검사 자동화</td></tr>
+<tr><td class="n">개인 개발자가 품질 평가용</td><td>DeepL Developer(무료 100만 자)</td><td>일회성이지만 품질 비교용으로 충분. 대량 전환 전 테스트</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>무료가 월간인지 일회성인지 확인한다</b>Google은 매월 50만 자 리셋, DeepL Developer는 100만 자 일회성, Papago는 무료 표시 없음. "무료"라는 말만 보고 고르면 두 달째에 청구가 생깁니다.</li>
+  <li><b>글자 수를 어디서 세는지 본다</b>Google은 대상 언어마다 보낸 글자 수를 곱해 세고, DeepL은 원문 글자 수(태그 제외)를 세며, 문서는 파일당 최소 50,000자입니다.</li>
+  <li><b>요청 크기·호출 제한</b>Papago는 1회 5,000자, DeepL 요청 전체 128 KiB 제한입니다. 긴 글은 문단·줄 단위로 나눠야 합니다.</li>
+  <li><b>월 사용 한도 설정</b>DeepL Growth는 월 5,000만 자 한도와 비용 상한(cost control)을 설정할 수 있고, Google Cloud는 예산 알림·쿼터를 걸 수 있습니다.</li>
+  <li><b>개인정보·데이터 처리</b>사용자 개인정보가 담긴 문장은 번역 API로 외부 전송됩니다. 각 사 데이터 보존·학습 금지 조건과 국외 이전 고지를 확인하세요. DeepL은 Growth에서 번역 직후 텍스트를 삭제한다고 안내합니다.</li>
+  <li><b>품질 평가를 먼저 한다</b>같은 100문장을 NMT·DeepL·Papago·LLM으로 돌려 보고, 고유명사·숫자·존댓말 오류율을 비교한 뒤 대량 전환하세요.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>Google Cloud Translation 무료 50만 자는 매달 다시 주어지나요?</summary><p>네. NMT 텍스트 번역에 매월 첫 500,000자가 무료이고 $10 크레딧으로 적용됩니다. Basic과 Advanced가 합쳐 계산되고 다음 달로 이월되지 않습니다. 형식 있는 문서 변환에는 이 크레딧이 적용되지 않습니다.</p></details>
+  <details><summary>DeepL API는 왜 Developer 플랜을 쓰다 멈추나요?</summary><p>Developer는 1,000,000자를 총 한도로 한 번만 주고 리셋되지 않기 때문입니다. 소진 후에는 Growth로 업그레이드해야 계속 쓸 수 있습니다. Growth는 연 결제 월 $26부터입니다.</p></details>
+  <details><summary>Papago 단가 20,000원은 어디서 확인한 값인가요?</summary><p>네이버 클라우드 플랫폼 요금표를 정리한 2026년 11월 2차 자료 기준입니다. 이 글 작성 시 공식 요금표 페이지를 직접 고정 수치로 확인하지 못해 2차로 표기했습니다. 가입 전 NCP 요금 계산기에서 최신 단가를 확인하세요.</p></details>
+  <details><summary>LLM 번역이 NMT보다 비싼가요?</summary><p>Gemini 4 기준 100만 자당 약 $24(가정)로 Google NMT($20)·Papago(20,000원)와 비슷하고, Claude·GPT($8/$40)는 약 $48로 두 배 이상입니다. 용어·문체 제어나 문맥 이해가 필요한 곳에만 쓰고, 대량은 NMT로 처리하는 조합이 일반적입니다.</p></details>
+  <details><summary>여러 언어로 동시에 번역하면 비용이 어떻게 되나요?</summary><p>Google은 대상 언어마다 글자 수를 따로 세어 곱합니다. DeepL·Papago도 요청 하나에 대상 언어 하나를 지정하므로 언어 수만큼 호출·글자 수가 늘어납니다.</p></details>
+  <details><summary>문서(PDF·Word) 번역은 어떤 API가 유리한가요?</summary><p>Google은 페이지당 $0.08(DOCX·PPT·PDF), DeepL은 원문 글자 수 기준으로 파일당 최소 50,000자가 계산됩니다. 짧은 문서가 많으면 Google의 페이지 요금이, 긴 계약서 1건이면 DeepL이 유리할 수 있으니 문서 길이 분포로 비교하세요.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://cloud.google.com/translate/pricing" target="_blank" rel="noopener nofollow">Google Cloud — Cloud Translation pricing</a><span class="d">2026-12-18 확인. NMT 첫 500,000자/월 무료($10 크레딧, Basic·Advanced 공유·이월 없음), $20/100만 자(1년 $18·3년 $16), 문서 $0.08/페이지, Translation LLM 입력 $10+출력 $10/100만 자, 대상 언어별 과금</span></li>
+  <li><a class="t" href="https://www.deepl.com/en/pro-api" target="_blank" rel="noopener nofollow">DeepL — API</a><span class="d">2026-12-18 확인. 100개 이상 언어, 용어집·스타일 규칙·문체, 파일 번역, ISO 27001·SOC 2 Type II·HIPAA·GDPR 안내</span></li>
+  <li><a class="t" href="https://support.deepl.com/hc/en-us/articles/360021200939-DeepL-API-plans" target="_blank" rel="noopener nofollow">DeepL Help Center — DeepL API plans</a><span class="d">2026-12-18 확인. Developer 1,000,000자 일회성·리셋 없음, Growth 월 100만 자+STT 10시간/연 1,200만 자+120시간, 월 한도 5,000만 자, API Free·Pro 판매 종료</span></li>
+  <li><a class="t" href="https://support.deepl.com/hc/en-us/articles/360020685720-Usage-count-and-billing-in-DeepL-API" target="_blank" rel="noopener nofollow">DeepL Help Center — Usage count and billing</a><span class="d">2026-12-18 확인. 원문 글자 수(유니코드 코드 포인트), HTML/XML 태그 제외, 문서 파일당 최소 50,000자, 성공한 요청만 과금</span></li>
+  <li><a class="t" href="https://hvyair.tistory.com/422" target="_blank" rel="noopener nofollow">번역 API 추천 — DeepL·Google·Papago 조건별 선택과 월 비용 계산 (2차)</a><span class="d">2026-11-17 확인. DeepL Growth 연 $26·월 $32.50·초과 $27.50/100만 자, Papago 텍스트 20,000원/Doc 30,000원·1회 5,000자·무료 구간 없음, 월별 비용 표</span></li>
+  <li><a class="t" href="https://unyou-data.com/ai-translate/deepl-api/" target="_blank" rel="noopener nofollow">unyou-data — DeepL API pricing (2차)</a><span class="d">2026-12-07 갱신. Growth 연 결제 월 $26, 초과 $27.50/100만 자, 월 한도 5,000만 자, API Free·Pro 판매 종료 확인</span></li>
+  <li><a class="t" href="https://broadrouter.com/data/translation-api-prices.csv" target="_blank" rel="noopener nofollow">BroadRouter — translation-api-prices.csv (2차)</a><span class="d">2026-12-06 확인. Google Basic·Advanced $20/100만 자·월 50만 자 무료, DeepL Growth 월 $32.50(월 결제)·연 $26·초과 $27.50</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">번역 API 요금·무료 구간·모델 구성은 자주 바뀝니다. 이 글은 2026년 12월 18일 Google Cloud·DeepL 공식 문서를 기준으로 했고, 네이버 클라우드 Papago 단가와 DeepL 월 결제 가격 등 일부는 2026년 11월 2차 정리를 병기했습니다. LLM 번역 비용은 기존 AI API 단가와 토큰 환산 가정으로 계산한 예시이며 실제 청구액과 다를 수 있습니다. 도입 전 각 사 공식 요금 계산기에서 최신 조건을 확인하세요.</div>

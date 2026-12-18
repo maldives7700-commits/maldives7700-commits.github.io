@@ -1,0 +1,119 @@
+<p class="lead">셀프 호스팅 PaaS는 <b>"서버를 내가 빌리고, 배포·HTTPS·무중단 교체를 도구가 대신하는"</b> 구조입니다. <b>Coolify</b>는 Apache 2.0으로 <b>셀프 호스팅 무료(전 기능)</b>, 클라우드 대시보드는 월 $5(서버 2대)부터입니다. <b>Dokploy</b>는 핵심은 Apache 2.0이지만 <code>/proprietary</code> 폴더가 소스 공개 라이선스(DSAL 1.0, 프로덕션은 유료 계약)로 바뀌었고, <b>Kamal</b>은 Basecamp가 만든 MIT CLI 도구로 <b>kamal-proxy</b>가 헬스체크 후 트래픽을 넘겨 무중단 배포를 합니다. <b>CapRover</b>는 Apache 2.0에 별도 부록이 붙은 Docker Swarm 기반 도구입니다. 2026년 12월 18일 각 프로젝트 공식 문서·저장소·라이선스 파일과 11~12월 2차 정리를 기준으로 정리합니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · Coolify 가격 페이지·비교 문서, Kamal 문서, 프로젝트 저장소·라이선스. 서버 최소 사양·최신 버전은 2026-11 2차 정리 병기</dd></div>
+  <div><dt>Coolify</dt><dd><b>Apache-2.0</b> · 셀프 호스팅 무료(전 기능) · Cloud 월 <b>$5</b>(서버 2대) + 추가 서버당 $3 · 최소 2 CPU·2GB RAM·10GB 디스크 · Traefik 기본(또는 Caddy) · 최신 4.7.5 (2026-11-10)</dd></div>
+  <div><dt>Dokploy</dt><dd>핵심 <b>Apache-2.0</b>, <code>/proprietary</code>는 <b>DSAL 1.0</b>(2026-01-21 변경, 프로덕션 사용은 유료 계약) · Cloud Hobby <b>$4.50</b>/서버/월, Startup <b>$15</b>/월부터(3서버까지) · 최소 2GB RAM·30GB 디스크 · Docker Swarm·Traefik · 최신 0.31.0 (2026-11-05)</dd></div>
+  <div><dt>Kamal</dt><dd><b>MIT</b> · CLI 전용(대시보드 없음) · 최신 2.12.0 (2026-06-18) · <b>kamal-proxy</b>가 무중단 배포·Let's Encrypt 자동 HTTPS · 유료 플랜 없음</dd></div>
+  <div><dt>CapRover</dt><dd><b>Apache-2.0 + 부록</b>(유료 기능 수정·재배포 제한) · 최소 1GiB RAM·5GiB 디스크 · Docker Swarm·nginx·Let's Encrypt · 최신 1.16.0 (2026-11-03) · CapRover Pro 유료 구독(로그인 알림·2FA·빌드 상태 알림)</dd></div>
+  <div><dt>공통</dt><dd>세 도구 모두 <b>서버 대여비는 별도</b>입니다. Cloud 요금은 대시보드(제어판)를 호스팅해 주는 값이고, 앱과 데이터는 내가 연결한 서버에서 돕니다</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한눈에 비교</h2>
+<div class="tbl"><table>
+<thead><tr><th>도구</th><th>형태</th><th>라이선스</th><th>최소 서버</th><th>리버스 프록시</th><th>유료 옵션</th></tr></thead>
+<tbody>
+<tr><td class="n">Coolify</td><td>웹 대시보드</td><td><b>Apache-2.0</b></td><td>2 CPU·2GB RAM·10GB</td><td>Traefik(기본) 또는 Caddy</td><td>Cloud $5/월(2서버)+$3/추가 서버</td></tr>
+<tr><td class="n">Dokploy</td><td>웹 대시보드</td><td>Apache-2.0 + <b>DSAL 1.0</b>(proprietary)</td><td>2GB RAM·30GB</td><td>Traefik</td><td>Cloud Hobby $4.50/서버/월, Startup $15/월~</td></tr>
+<tr><td class="n">Kamal</td><td>CLI</td><td><b>MIT</b></td><td>SSH 가능한 모든 서버</td><td>kamal-proxy</td><td>없음</td></tr>
+<tr><td class="n">CapRover</td><td>웹 대시보드</td><td>Apache-2.0 + 부록</td><td>1GiB RAM·5GiB</td><td>nginx</td><td>CapRover Pro(가격 비공개, 2차)</td></tr>
+<tr><td class="n">Dokku(참고)</td><td>CLI</td><td>MIT</td><td>1GB RAM(또는 스왑)</td><td>nginx 등</td><td>Dokku Pro $849 일회(2차)</td></tr>
+</tbody></table></div>
+<p>대시보드가 필요하면 <b>Coolify</b>(라이선스가 가장 단순) 또는 <b>Dokploy</b>(최신 기능·Swarm), 대시보드 없이 스크립트·CI에서 배포만 깔끔하게 하고 싶으면 <b>Kamal</b>입니다. CapRover는 가장 가벼운 서버(1GiB)에서 시작할 수 있지만 라이선스 부록과 유료 Pro 기능을 확인해야 합니다.</p>
+
+<h2 id="coolify">Coolify — 셀프 호스팅 무료, 라이선스가 가장 깔끔</h2>
+<ul>
+  <li><b>라이선스·요금</b>: Apache-2.0. 셀프 호스팅은 <b>기능 제한 없이 무료 영구</b>이고, 커뮤니티 지원(2만 명 이상)과 자동·수동 업데이트를 제공합니다. Coolify Cloud는 대시보드만 호스팅해 주며 월 <b>$5</b> 기본(서버 2대 연결), 추가 서버당 월 <b>$3</b>입니다. 앱·데이터베이스·데이터는 내가 연결한 서버에 그대로 남습니다.</li>
+  <li><b>서버 사양</b>: 최소 2 CPU 코어·2GB RAM·10GB 디스크(2차 정리, v4.5.x 기준).</li>
+  <li><b>구성</b>: Docker 기반, 앞단 프록시는 Traefik이 기본이고 Caddy를 고를 수 있습니다. 여러 서버를 SSH로 연결해 배포할 수 있고 팀·팀원 수 제한이 없습니다.</li>
+  <li><b>기능</b>: 애플리케이션·데이터베이스·원클릭 서비스 배포, API 접근, 자동 백업, 이메일/Discord/Telegram 알림. 요금 페이지 기준 셀프 호스팅과 Cloud의 기능 차이는 "누가 Coolify 자체를 호스팅·백업·업데이트하느냐"뿐입니다.</li>
+  <li><b>최신 버전</b>: 4.7.5 (2026-11-10, 2차 정리).</li>
+</ul>
+
+<h2 id="dokploy">Dokploy — Traefik+Swarm, 단 /proprietary 폴더는 DSAL 1.0</h2>
+<ul>
+  <li><b>라이선스(중요)</b>: 저장소는 Apache-2.0이지만 <code>proprietary</code> 폴더는 <b>Dokploy Source Available License(DSAL) 1.0</b>입니다. 이 라이선스는 해당 코드를 <b>프로덕션에서 쓰려면 Dokploy와 유효한 상용 계약</b>이 필요하다고 규정합니다(개발·테스트용 복사·수정은 허용). 2026년 1월 21일 라이선스가 바뀌었고, 2026년 11월 기준 이 폴더에는 감사 로그·커스텀 역할·SSO 로그인·라이선스 키 등이 들어 있습니다. 핵심 배포 기능은 폴더 밖에 있습니다.</li>
+  <li><b>요금</b>: Dokploy Cloud Hobby <b>$4.50/서버/월</b>(사용자 1명·조직 1개·환경 2개, 일부 제한), Startup <b>$15/월</b>부터(서버 3대까지, 2단계 인증·역할 추가), Enterprise는 문의(셀프 호스팅 설치형 포함). Cloud도 제어판만 호스팅하고 앱은 내 서버에서 돕니다.</li>
+  <li><b>서버 사양</b>: 최소 2GB RAM·30GB 디스크(2차 정리).</li>
+  <li><b>구성</b>: Docker Swarm과 Traefik을 사용하고, 원격 서버·Swarm 노드를 추가할 수 있습니다. 최신 버전 0.31.0 (2026-11-05, 2차 정리).</li>
+  <li><b>주의</b>: 감사 로그·SSO·세밀한 권한이 필요한 팀은 Enterprise(유료) 기능이며, 오픈소스 버전에 포함된 것으로 가정하면 안 됩니다.</li>
+</ul>
+
+<h2 id="caprover">CapRover — 가장 가벼운 1GiB 서버, Apache 2.0 + 부록</h2>
+<ul>
+  <li><b>라이선스</b>: Apache-2.0에 별도 부록이 붙어 있으며, 부록이 충돌 시 우선합니다. 유료 기능은 서면 동의 없이 수정할 수 없고, 다른 유료 버전을 재배포할 수 없으며, 무료 기능의 수정본은 무료 오픈소스로 배포해야 합니다.</li>
+  <li><b>서버 사양</b>: 최소 1GiB RAM·5GiB 디스크(2차 정리) — 네 도구 중 가장 낮습니다.</li>
+  <li><b>구성</b>: Docker Swarm + nginx, 원클릭 Let's Encrypt SSL, 대시보드에서 앱·데이터베이스·원클릭 서비스 배포. Swarm 클러스터(매니저+워커)로 확장합니다.</li>
+  <li><b>유료</b>: CapRover Pro는 선택형 구독으로 2단계 인증·로그인 알림·빌드 상태 알림을 추가합니다. 공개 가격은 확인하지 못했습니다(2차). 최신 버전 1.16.0 (2026-11-03, 2차).</li>
+</ul>
+
+<h2 id="kamal">Kamal — 대시보드 없는 MIT CLI, kamal-proxy로 무중단 배포</h2>
+<ul>
+  <li><b>라이선스·요금</b>: MIT, 유료 티어 없음. 37signals(Basecamp·HEY)가 쓰는 도구로, 컨테이너화된 웹 앱을 맨 서버부터 클라우드 VM까지 배포합니다. 서버에 상시 실행되는 것은 앱 컨테이너와 프록시뿐입니다.</li>
+  <li><b>무중단 배포</b>: <code>kamal-proxy</code>가 80·443 포트에서 요청을 받아 앱 컨테이너로 넘깁니다. 배포 시 새 컨테이너가 헬스체크(기본 <code>/up</code>, 1초 간격·5초 타임아웃)를 통과하면 새 트래픽을 보내고, 기존 컨테이너의 <b>진행 중 요청이 빠져나갈 때까지 기다린 뒤</b> 교체합니다. 헬스체크가 실패하면 배포를 중단하고 비정상 종료 코드를 돌려줍니다.</li>
+  <li><b>HTTPS</b>: <code>ssl: true</code>와 <code>host</code>를 지정하면 kamal-proxy가 <b>Let's Encrypt 인증서를 자동 발급·갱신</b>합니다. 단일 서버·443 포트 개방이 조건이고, 여러 서버이거나 별도 인증서가 있으면 secrets로 <code>certificate_pem</code>·<code>private_key_pem</code>을 넘겨 커스텀 SSL을 씁니다. SSL을 켜면 기본적으로 HTTP→HTTPS 리다이렉트되고 <code>X-Forwarded-For</code> 헤더는 전달하지 않으므로(필요 시 <code>forward_headers: true</code>) 확인해야 합니다.</li>
+  <li><b>확장</b>: 여러 서버를 SSH로 배포(<code>deploy.yml</code> hosts), 헬스체크 경로·간격·타임아웃 설정, TLS 1.2/1.3 정책 선택. Kamal 2에서 Traefik 대신 kamal-proxy로 바뀌었습니다.</li>
+  <li><b>최신 버전</b>: 2.12.0 (2026-06-18, 2차 정리).</li>
+  <li><b>단점</b>: 대시보드·원클릭 DB·백업 UI가 없어, 데이터베이스·볼륨·방화벽·모니터링은 직접 구성해야 합니다.</li>
+</ul>
+
+<h2 id="license">라이선스 읽는 법 — 배지 말고 파일을 본다</h2>
+<div class="tbl"><table>
+<thead><tr><th>도구</th><th>라이선스</th><th>프로덕션 무료 사용</th><th>주의할 점</th></tr></thead>
+<tbody>
+<tr><td class="n">Coolify</td><td>Apache-2.0</td><td>가능(전 기능 무료)</td><td>Cloud는 대시보드만, 서버는 별도</td></tr>
+<tr><td class="n">Dokploy</td><td>Apache-2.0 + DSAL 1.0(/proprietary)</td><td>핵심은 가능, proprietary 기능은 상용 계약 필요</td><td>SSO·감사 로그·커스텀 역할 등이 proprietary에 있음</td></tr>
+<tr><td class="n">Kamal</td><td>MIT</td><td>가능</td><td>조건 없음</td></tr>
+<tr><td class="n">CapRover</td><td>Apache-2.0 + 부록</td><td>가능</td><td>유료 기능 수정 금지·유료 버전 재배포 금지, 무료 기능 수정본은 FOSS로 배포</td></tr>
+</tbody></table></div>
+<p>호스팅 사업처럼 <b>남에게 다시 팔거나 재배포</b>할 계획이라면 Apache-2.0/MIT 여부만 보지 말고 위 부록·proprietary 조항을 꼭 읽으세요. 이 글은 요약이며 법률 자문이 아닙니다.</p>
+
+<h2 id="choose">상황별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">처음 시작, 대시보드로 쉽게</td><td>Coolify</td><td>Apache-2.0 무료 전 기능, Traefik/Caddy 자동 HTTPS, 2GB 서버면 충분</td></tr>
+<tr><td class="n">CI/CD에서 스크립트로 깔끔히</td><td>Kamal</td><td>MIT, kamal-proxy 무중단 배포·Let's Encrypt, 대시보드 없음</td></tr>
+<tr><td class="n">Swarm·최신 기능, 상용 지원 가능</td><td>Dokploy</td><td>Traefik+Docker Swarm, Cloud Hobby $4.50/서버. 단 proprietary 기능 확인</td></tr>
+<tr><td class="n">1GB 서버·초저비용</td><td>CapRover</td><td>최소 1GiB RAM, nginx+Let's Encrypt. 라이선스 부록 확인</td></tr>
+<tr><td class="n">여러 서버·팀 협업</td><td>Coolify 또는 Kamal</td><td>Coolify는 SSH 다중 서버, Kamal은 deploy.yml 호스트 목록</td></tr>
+<tr><td class="n">앱만 있고 DB 운영 부담이 큰 경우</td><td>관리형 호스팅 검토</td><td>셀프 호스팅은 백업·업데이트·장애 대응이 내 몫</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>서버 사양과 스왑</b>Coolify 2GB·Dokploy 2GB·CapRover 1GiB RAM이 최소선입니다. 여기에 앱·DB가 함께 돌면 금방 부족해지므로 여유 RAM과 스왑을 잡으세요.</li>
+  <li><b>443·80 포트 개방</b>Let's Encrypt 자동 인증서는 80·443이 열려 있어야 합니다. Kamal은 단일 서버·host 지정이 자동 TLS 조건입니다.</li>
+  <li><b>백업</b>셀프 호스팅은 DB·볼륨 백업이 자동이 아닙니다. Coolify는 자동 백업 기능이 있지만 저장 위치(S3 등)는 따로 두고, Kamal·CapRover는 백업 스크립트를 직접 붙이세요.</li>
+  <li><b>업데이트</b>Coolify는 자동·수동 업데이트, Dokploy·CapRover·Kamal은 도구 업그레이드 주기와 호환성(특히 Kamal 1→2의 Traefik→kamal-proxy)을 확인하세요.</li>
+  <li><b>라이선스</b>Dokploy는 <code>/proprietary</code> 폴더 사용 여부, CapRover는 부록(유료 기능 수정·재배포)을 확인하세요.</li>
+  <li><b>무중단 배포 검증</b>Kamal은 kamal-proxy 헬스체크가 통과해야 트래픽을 넘기고, 실패 시 이전 컨테이너를 유지합니다. Coolify·Dokploy·CapRover도 프록시(헬스체크·롤링) 설정을 확인하고, DB 마이그레이션이 배포 중 깨지지 않는지 점검하세요.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>셀프 호스팅 PaaS는 정말 무료인가요?</summary><p>소프트웨어 라이선스는 Coolify·Kamal·CapRover가 무료이고 Dokploy도 핵심은 무료입니다. 다만 앱을 돌릴 서버(클라우드 VM) 대여비는 별도이며, Cloud 요금(Coolify $5·Dokploy $4.50~)은 대시보드 호스팅 값입니다.</p></details>
+  <details><summary>Dokploy에서 프로덕션에 못 쓰는 기능은 무엇인가요?</summary><p>저장소의 <code>/proprietary</code> 폴더가 DSAL 1.0이라 프로덕션 사용에 상용 계약이 필요합니다. 2026년 11월 기준 감사 로그·커스텀 역할·SSO 로그인·라이선스 키 등이 그 폴더에 있습니다. 핵심 배포 기능은 Apache-2.0입니다.</p></details>
+  <details><summary>Kamal은 대시보드가 없나요?</summary><p>네. Kamal은 CLI이고, 서버에는 앱 컨테이너와 kamal-proxy만 남습니다. DB·백업·모니터링·대시보드가 필요하면 별도 도구를 붙여야 합니다.</p></details>
+  <details><summary>Kamal에서 자동 HTTPS는 어떤 조건인가요?</summary><p>kamal-proxy가 Let's Encrypt로 자동 발급·갱신합니다. 단일 서버에 배포하고 <code>host</code>를 지정하며 443 포트가 열려 있어야 합니다. 여러 서버이거나 다른 CA 인증서가 있으면 secrets로 커스텀 SSL을 설정합니다.</p></details>
+  <details><summary>CapRover 라이선스에서 무엇을 조심해야 하나요?</summary><p>Apache-2.0에 부록이 붙어 유료 기능은 서면 동의 없이 수정할 수 없고, 다른 유료 버전을 재배포할 수 없으며, 무료 기능의 수정본은 무료 오픈소스로 배포해야 합니다. 재판매·호스팅 사업이면 확인이 필요합니다.</p></details>
+  <details><summary>세 도구 중 무중단 배포가 가장 기본으로 잡혀 있는 건 무엇인가요?</summary><p>Kamal은 kamal-proxy가 헬스체크 통과 후 트래픽을 넘기고 기존 컨테이너의 요청이 빠져나갈 때까지 기다리는 무중단 배포를 핵심 기능으로 제공합니다. Coolify·Dokploy·CapRover도 프록시·롤링 설정이 있으나, 실제 앱 헬스체크·마이그레이션과 함께 검증해야 합니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.coolify.io/pricing" target="_blank" rel="noopener nofollow">Coolify — Pricing</a><span class="d">2026-12-18 확인. 셀프 호스팅 무료 영구(전 기능), Cloud $5/월(2서버)+추가 $3/서버, 기능 비교표</span></li>
+  <li><a class="t" href="https://coolify.io/compare/coolify-vs-dokploy-vs-caprover-vs-dokku-vs-kamal" target="_blank" rel="noopener nofollow">Coolify — Coolify vs Dokploy, CapRover, Dokku, Kamal</a><span class="d">2026-10-19 검증(벤더 작성). Coolify Apache-2.0, Dokploy Apache-2.0+proprietary DSAL, CapRover Apache-2.0+부록, Dokku·Kamal MIT, Dokploy Cloud $4.50/서버·$15~, CapRover Pro</span></li>
+  <li><a class="t" href="https://kamal-deploy.org/docs/configuration/proxy/" target="_blank" rel="noopener nofollow">Kamal — Proxy 문서</a><span class="d">2026-12-18 확인. kamal-proxy 80·443, 헬스체크(기본 /up·1초 간격·5초 타임아웃), ssl true 시 Let's Encrypt(단일 서버·host·443), 커스텀 SSL, ssl_redirect·forward_headers</span></li>
+  <li><a class="t" href="https://github.com/basecamp/kamal-proxy" target="_blank" rel="noopener nofollow">basecamp/kamal-proxy — README</a><span class="d">2026-12-18 확인. 헬스체크 통과 후 트래픽 전환, 기존 인스턴스 요청 드레인 후 제거로 무중단 배포, --tls 자동 인증서</span></li>
+  <li><a class="t" href="https://opscrew.dev/blog/self-hosted-paas/" target="_blank" rel="noopener nofollow">Opscrew — Self-hosted PaaS: Coolify, Dokploy, CapRover, Kamal, Dokku (2차)</a><span class="d">2026-11-25·12-02 갱신. 최신 버전(Coolify 4.7.5·Dokploy 0.31.0·CapRover 1.16.0·Kamal 2.12.0·Dokku 0.38.34), 최소 사양, 프록시, 라이선스 요약</span></li>
+  <li><a class="t" href="https://moststarred.com/learn/compare/coolify-vs-dokploy" target="_blank" rel="noopener nofollow">MostStarred — Coolify vs Dokploy (2차)</a><span class="d">2026-11-04·11-08. Dokploy 2026-01-21 라이선스 변경, proprietary에 감사 로그·SSO 등, Dokploy Cloud Hobby $4.50·Startup $15</span></li>
+  <li><a class="t" href="https://nexonhost.com/self-hosted-paas" target="_blank" rel="noopener nofollow">Nexonhost — Self-Hosted PaaS (2차)</a><span class="d">2026-11-02. Coolify v4.5.3·Dokploy v0.30.10·CapRover v1.15.5 최소 사양, DSAL 1.0·CapRover 부록 요약, Cloud는 제어판만 호스팅</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">셀프 호스팅 PaaS의 라이선스·최소 사양·최신 버전은 프로젝트 저장소에서 자주 바뀝니다. 이 글은 2026년 12월 18일 공식 가격 페이지·Kamal 문서·저장소와 2026년 11~12월 2차 정리를 대조해 정리했으며, 라이선스 요약은 법률 자문이 아닙니다. 도입·재판매 전 각 프로젝트의 LICENSE 파일 원문을 확인하세요.</div>
