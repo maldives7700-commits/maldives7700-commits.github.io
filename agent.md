@@ -1,8 +1,8 @@
 # 대한민국 공공기관·지자체 경품 이벤트 (진행 중)
 
-최종 갱신: 2026-12-17 16:00 (KST) · 공개 사이트: https://maldives7700-commits.github.io/
+최종 갱신: 2026-12-18 10:55 (KST) · 공개 사이트: https://maldives7700-commits.github.io/
 
-대한민국 공공기관·지자체·공공기관 출자기관이 진행 중인 **퀴즈·설문·투표·공모 경품 이벤트 69건**을 공식 공고 기준으로 정리한 목록입니다. 이 중 로그인 없이 참여 가능한 이벤트는 60건, 확인된 정답·힌트가 있는 이벤트는 22건입니다.
+대한민국 공공기관·지자체·공공기관 출자기관이 진행 중인 **퀴즈·설문·투표·공모 경품 이벤트 78건**을 공식 공고 기준으로 정리한 목록입니다. 이 중 로그인 없이 참여 가능한 이벤트는 65건, 확인된 정답·힌트가 있는 이벤트는 24건입니다.
 
 ## 읽는 방법
 
@@ -18,43 +18,43 @@
 
 | # | 분류 | 제목 | 다루는 이벤트 | URL |
 |---:|---|---|---:|---|
-| 1 | 정답·퀴즈 | 2026년 12월 공공기관·지자체 퀴즈 이벤트 정답 총정리 (21건) | 21건 | https://maldives7700-commits.github.io/posts/quiz-answers-2026-12.html |
+| 1 | 정답·퀴즈 | 2026년 12월 공공기관·지자체 퀴즈 이벤트 정답 총정리 (23건) | 23건 | https://maldives7700-commits.github.io/posts/quiz-answers-2026-12.html |
 | 2 | 정답·퀴즈 | 십자말·초성·낱말퍼즐 정답 모음 — 12월 공공기관 퀴즈 5건 | 5건 | https://maldives7700-commits.github.io/posts/puzzle-answers.html |
-| 3 | 정답·퀴즈 | 정답·힌트가 확인된 공공기관 이벤트 전체 (22건) | 22건 | https://maldives7700-commits.github.io/posts/answer-hint-events.html |
-| 4 | 조건별 | 로그인 없이 1분 만에 참여하는 공공기관 경품 이벤트 60선 (12월 셋째 주) | 60건 | https://maldives7700-commits.github.io/posts/login-free-events.html |
-| 5 | 마감·시점 | 마감 임박! 이번 주 놓치면 아까운 고액 경품·상품권 이벤트 모음 (29건) | 29건 | https://maldives7700-commits.github.io/posts/closing-soon-high-prize.html |
-| 6 | 기관·유형 | 2026년 12월 정부·공공기관 연말 만족도 조사 기프티콘 이벤트 모음 (38건) | 38건 | https://maldives7700-commits.github.io/posts/year-end-survey.html |
-| 7 | 경품·브랜드 | 커피 기프티콘 주는 공공기관 이벤트 33건 — 12월 마감 총정리 | 33건 | https://maldives7700-commits.github.io/posts/coffee-events.html |
+| 3 | 정답·퀴즈 | 정답·힌트가 확인된 공공기관 이벤트 전체 (24건) | 24건 | https://maldives7700-commits.github.io/posts/answer-hint-events.html |
+| 4 | 조건별 | 로그인 없이 1분 만에 참여하는 공공기관 경품 이벤트 65선 (12월 셋째 주) | 65건 | https://maldives7700-commits.github.io/posts/login-free-events.html |
+| 5 | 마감·시점 | 마감 임박! 이번 주 놓치면 아까운 고액 경품·상품권 이벤트 모음 (33건) | 33건 | https://maldives7700-commits.github.io/posts/closing-soon-high-prize.html |
+| 6 | 기관·유형 | 2026년 12월 정부·공공기관 연말 만족도 조사 기프티콘 이벤트 모음 (45건) | 45건 | https://maldives7700-commits.github.io/posts/year-end-survey.html |
+| 7 | 경품·브랜드 | 커피 기프티콘 주는 공공기관 이벤트 35건 — 12월 마감 총정리 | 35건 | https://maldives7700-commits.github.io/posts/coffee-events.html |
 | 8 | 경품·브랜드 | 메가MGC커피 아메리카노 주는 공공기관 이벤트 5건 (12월) | 5건 | https://maldives7700-commits.github.io/posts/mega-coffee-events.html |
-| 9 | 경품·브랜드 | 스타벅스·투썸플레이스·이디야 커피 이벤트 모음 (9건) | 9건 | https://maldives7700-commits.github.io/posts/cafe-brand-events.html |
+| 9 | 경품·브랜드 | 스타벅스·투썸플레이스·이디야 커피 이벤트 모음 (13건) | 13건 | https://maldives7700-commits.github.io/posts/cafe-brand-events.html |
 | 10 | 경품·브랜드 | 네이버페이 포인트·상품권 주는 공공기관 이벤트 8건 | 8건 | https://maldives7700-commits.github.io/posts/naver-pay-events.html |
-| 11 | 경품·브랜드 | 편의점 상품권(GS25·CU·모바일 편의점) 주는 이벤트 7건 | 7건 | https://maldives7700-commits.github.io/posts/cvs-events.html |
-| 12 | 경품·브랜드 | 상품권 주는 공공기관 이벤트 22선 — 신세계·교보문고·온누리·문화상품권 | 22건 | https://maldives7700-commits.github.io/posts/giftcard-events.html |
+| 11 | 경품·브랜드 | 편의점 상품권(GS25·CU·모바일 편의점) 주는 이벤트 8건 | 8건 | https://maldives7700-commits.github.io/posts/cvs-events.html |
+| 12 | 경품·브랜드 | 상품권 주는 공공기관 이벤트 27선 — 신세계·교보문고·온누리·문화상품권 | 27건 | https://maldives7700-commits.github.io/posts/giftcard-events.html |
 | 13 | 경품·브랜드 | 치킨·피자 기프티콘 주는 이벤트 모음 (6건) — BBQ·BHC·교촌·도미노 | 6건 | https://maldives7700-commits.github.io/posts/chicken-pizza-events.html |
-| 14 | 경품·브랜드 | 다이소 모바일 금액권 주는 공공기관 이벤트 5건 | 5건 | https://maldives7700-commits.github.io/posts/daiso-events.html |
+| 14 | 경품·브랜드 | 다이소 모바일 금액권 주는 공공기관 이벤트 6건 | 6건 | https://maldives7700-commits.github.io/posts/daiso-events.html |
 | 15 | 경품·브랜드 | 올리브영 모바일상품권 주는 이벤트 3건 | 3건 | https://maldives7700-commits.github.io/posts/oliveyoung-events.html |
 | 16 | 경품·브랜드 | 배달의민족 상품권 주는 공공기관 이벤트 3건 | 3건 | https://maldives7700-commits.github.io/posts/baemin-events.html |
-| 17 | 지역 | 서울 지역 공공기관·지자체 경품 이벤트 8건 (12월) | 8건 | https://maldives7700-commits.github.io/posts/seoul-events.html |
+| 17 | 지역 | 서울 지역 공공기관·지자체 경품 이벤트 9건 (12월) | 9건 | https://maldives7700-commits.github.io/posts/seoul-events.html |
 | 18 | 지역 | 경기·수도권 지자체 경품 이벤트 8건 — 경기도·양평·부천·파주·용인·군포 | 8건 | https://maldives7700-commits.github.io/posts/gyeonggi-events.html |
-| 19 | 지역 | 인천·충청권 경품 이벤트 6건 — 인천광역시·대전·충북·서산 | 6건 | https://maldives7700-commits.github.io/posts/incheon-chungcheong-events.html |
-| 20 | 지역 | 호남·영남 경품 이벤트 5건 — 광주·남원·대구·새만금 | 5건 | https://maldives7700-commits.github.io/posts/honam-yeongnam-events.html |
+| 19 | 지역 | 인천·충청권 경품 이벤트 7건 — 인천광역시·대전·충북·서산 | 7건 | https://maldives7700-commits.github.io/posts/incheon-chungcheong-events.html |
+| 20 | 지역 | 호남·영남 경품 이벤트 6건 — 광주·남원·대구·새만금 | 6건 | https://maldives7700-commits.github.io/posts/honam-yeongnam-events.html |
 | 21 | 지역 | 강원·제주 경품 이벤트 2건 — 비짓강원 SNS 설문·제주 관광 데이터 퀴즈 | 2건 | https://maldives7700-commits.github.io/posts/gangwon-jeju-events.html |
-| 22 | 마감·시점 | 오늘·내일 마감 이벤트 11건 (12/17~12/18) — 지금 바로 응모하세요 | 11건 | https://maldives7700-commits.github.io/posts/today-tomorrow.html |
-| 23 | 마감·시점 | 12월 21~27일 마감 이벤트 모음 (26건) | 26건 | https://maldives7700-commits.github.io/posts/next-week-events.html |
-| 24 | 마감·시점 | 12월 하순(12/21~31) 마감 이벤트 정리 (39건) | 39건 | https://maldives7700-commits.github.io/posts/december-late.html |
-| 25 | 마감·시점 | 2027년 1월까지 여유 있는 이벤트 (1건) — 국립현대미술관 전시 어워즈 | 1건 | https://maldives7700-commits.github.io/posts/january-events.html |
-| 26 | 마감·시점 | 2026년 12월 공공기관·지자체 경품 이벤트 69건 전체 목록 | 69건 | https://maldives7700-commits.github.io/posts/all-events-2026-12.html |
+| 22 | 마감·시점 | 오늘·내일 마감 이벤트 12건 (12/17~12/18) — 지금 바로 응모하세요 | 12건 | https://maldives7700-commits.github.io/posts/today-tomorrow.html |
+| 23 | 마감·시점 | 12월 21~27일 마감 이벤트 모음 (28건) | 28건 | https://maldives7700-commits.github.io/posts/next-week-events.html |
+| 24 | 마감·시점 | 12월 하순(12/21~31) 마감 이벤트 정리 (42건) | 42건 | https://maldives7700-commits.github.io/posts/december-late.html |
+| 25 | 마감·시점 | 2027년 1월까지 여유 있는 이벤트 (3건) — 국립현대미술관 전시 어워즈 | 3건 | https://maldives7700-commits.github.io/posts/january-events.html |
+| 26 | 마감·시점 | 2026년 12월 공공기관·지자체 경품 이벤트 78건 전체 목록 | 78건 | https://maldives7700-commits.github.io/posts/all-events-2026-12.html |
 | 27 | 기관·유형 | 중앙부처 경품 이벤트 모음 — 교육부·문체부·인사혁신처·국가보훈부 (11건) | 11건 | https://maldives7700-commits.github.io/posts/central-ministry-events.html |
 | 28 | 기관·유형 | 지자체 경품 이벤트 모음 (16건) — 광역시·도·시·군·구·의회·교육청 | 16건 | https://maldives7700-commits.github.io/posts/local-government-events.html |
-| 29 | 기관·유형 | 공기업·공단·공사 경품 이벤트 모음 (20건) | 20건 | https://maldives7700-commits.github.io/posts/public-agency-events.html |
+| 29 | 기관·유형 | 공기업·공단·공사 경품 이벤트 모음 (22건) | 22건 | https://maldives7700-commits.github.io/posts/public-agency-events.html |
 | 30 | 기관·유형 | 연구원·평가원·진흥원 경품 이벤트 모음 (9건) | 9건 | https://maldives7700-commits.github.io/posts/research-institute-events.html |
-| 31 | 기관·유형 | 문화·예술·도서관·박물관 경품 이벤트 모음 (9건) | 9건 | https://maldives7700-commits.github.io/posts/culture-museum-events.html |
+| 31 | 기관·유형 | 문화·예술·도서관·박물관 경품 이벤트 모음 (10건) | 10건 | https://maldives7700-commits.github.io/posts/culture-museum-events.html |
 | 32 | 기관·유형 | 투표로 참여하는 공공기관 이벤트 8건 — 서울 10대 뉴스부터 전시 어워즈까지 | 8건 | https://maldives7700-commits.github.io/posts/vote-events.html |
 | 33 | 기관·유형 | 공모·아이디어 이벤트 2건 — 인사혁신처 문구 공모·인천 G20 응원 | 2건 | https://maldives7700-commits.github.io/posts/contest-events.html |
-| 34 | 조건별 | 구글 로그인이 필요한 공공기관 이벤트 7건 | 7건 | https://maldives7700-commits.github.io/posts/google-login-events.html |
-| 35 | 조건별 | 계정 인증이 필요한 이벤트 9건 — 구글·네이버·SNS | 9건 | https://maldives7700-commits.github.io/posts/account-required-events.html |
-| 36 | 조건별 | 당첨 인원 100명 이상 대량 추첨 이벤트 모음 (37건) | 37건 | https://maldives7700-commits.github.io/posts/many-winners.html |
-| 37 | 조건별 | 1만원 이상 경품 이벤트 모음 (31건) — 상품권·치킨·포인트 | 31건 | https://maldives7700-commits.github.io/posts/prize-over-10k.html |
+| 34 | 조건별 | 구글 로그인이 필요한 공공기관 이벤트 8건 | 8건 | https://maldives7700-commits.github.io/posts/google-login-events.html |
+| 35 | 조건별 | 계정 인증이 필요한 이벤트 13건 — 구글·네이버·SNS | 13건 | https://maldives7700-commits.github.io/posts/account-required-events.html |
+| 36 | 조건별 | 당첨 인원 100명 이상 대량 추첨 이벤트 모음 (40건) | 40건 | https://maldives7700-commits.github.io/posts/many-winners.html |
+| 37 | 조건별 | 1만원 이상 경품 이벤트 모음 (35건) — 상품권·치킨·포인트 | 35건 | https://maldives7700-commits.github.io/posts/prize-over-10k.html |
 | 38 | 조건별 | 경품·당첨 인원이 공고에 없는 이벤트 6건 | 6건 | https://maldives7700-commits.github.io/posts/no-prize-info-events.html |
 
 ## 가이드 (guides/)
@@ -97,75 +97,84 @@
 
 | # | 마감 | D | 이벤트 | 주최 | 경품(최고가) | 당첨 | 로그인 | 확인된 정답·힌트 | 상세 | 링크 |
 |---:|---|---:|---|---|---|---:|---|---|---|---|
-| 1 | 12-17 23:30 | +0 | 새 단장 기념 초성 퀴즈 이벤트 | 국민연금공단 | 다이소 모바일 금액권 5,000원 · 60명 | 60 | 로그인 불필요 | 온에어 (새 단장한 국민연금 홈페이지 이름) | https://maldives7700-commits.github.io/events/nps-onair-quiz.html | https://form.naver.com/response/Gnh9pnSDruM |
-| 2 | 12-17 23:59 | +0 | 2026년 우수심판례 대국민 투표 이벤트 | 조세심판원 | 50만원 상당 상품권 1명 · 교보문고 5만원 10명 · 네이버페이 1만원 100명 | 111 | 로그인 불필요 | 심판례 2건 선택 후 선정 이유 각 100자 이상 작성 (50만원 상품권은 우수 의견 심사) | https://maldives7700-commits.github.io/events/tax-tribunal-best-case-vote.html | https://form.naver.com/response/Ab8mFY6c0tH |
-| 3 | 12-17 23:59 | +0 | 우리 가족 미디어 서약 캠페인 설문조사 | 영상물등급위원회 | 네이버페이 포인트 1만원 · 206명 | 206 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/kmrb-media-pledge-survey.html | https://docs.google.com/forms/d/e/1FAIpQLScEnR5A2K11BbPC6IqS9OUfgIMxGrkosXcUm49Gj2ADoSOdug/viewform |
-| 4 | 12-18 23:30 | +1 | 2026년 군정홍보 선호도 및 실태조사 | 양평군 | 모바일 편의점 상품권 1만원 · 200명 | 200 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/yangpyeong-pr-survey.html | https://form.naver.com/response/AXwqcHBrOdW |
-| 5 | 12-18 23:59 | +1 | 2026 서울시 10대 뉴스 투표 | 서울특별시 | BBQ 치킨 기프티콘 50명 · 커피 기프티콘 300명 | 350 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/seoul-top10-news.html | https://campaign.daum-kg.net/2026seoulnews/ |
-| 6 | 12-18 23:59 | +1 | 2026년 만족도 설문조사 참여 이벤트 | 충북인터넷방송 | 모바일 상품권 1만원 · 200명 | 200 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/chungbuk-itv-survey.html | https://itv.chungbuk.go.kr/www/addQestnarRspnsWebView.do?key=15&qestnarGroupNo=2&qestnarNo=32&pageUnit=10&pageIndex=1&searchCnd=all&searchKrw=&encode=on |
-| 7 | 12-18 23:59 | +1 | 2026년 하반기 홈페이지 만족도 설문조사 | 경기도의회 | 커피 기프티콘 · 100명 | 100 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/ggc-homepage-survey.html | https://form.naver.com/response/JW5aCRYrKp9 |
-| 8 | 12-18 23:59 | +1 | 2026년 홈페이지 이용자 만족도 조사 | 한국국제문화교류진흥원(KOFICE) | 배달의민족 모바일 상품권 1만원 · 10명 | 10 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/kofice-homepage-survey.html | https://docs.google.com/forms/d/e/1FAIpQLSeHh5yNCw_xxuiw2MmbQ1ATjAsjLOcsoMd_7tWxmbJVgi9FXg/viewform |
-| 9 | 12-18 23:59 | +1 | arte라이브러리 디지털도서관 개편 만족도 조사 | 한국문화예술교육진흥원 | 메가MGC커피 아메리카노 · 네이버페이 포인트 · 165명 | 165 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/arte-library-survey.html | https://form.naver.com/response/GBYgnFB5Gql |
-| 10 | 12-18 23:59 | +1 | 도전! 광업 골든벨 퀴즈 | 한국광해광업공단(KOMIR) | 커피 쿠폰 1만원 · 25명 | 25 | 로그인 불필요 | 5문항: O / X(모든 광물이 금속광물은 아님) / 석회석 / 핵심광물 / 광업법 | https://maldives7700-commits.github.io/events/komir-goldenbell.html | https://forms.gle/hfq8ZMkPV4eq1f8r6 |
-| 11 | 12-18 23:59 | +1 | 자동차주행거리통계 대국민 의견 설문조사 | 한국교통안전공단 | 네이버페이 5,000원권 · 100명 | 100 | 로그인 불필요 | 퀴즈 1문항 정답 ② 37.8km (2025년 자동차 1일 평균 주행거리) | https://maldives7700-commits.github.io/events/kotsa-driving-stats.html | https://docs.google.com/forms/d/e/1FAIpQLSdC2MxpVigjskfRGYDJH-iuMQombZXOLEFo3luyyHajUh0K5Q/viewform |
-| 12 | 12-19 00:00 | +2 | 2026년 2차 누리집 만족도 조사 | 한국원자력환경공단(KORAD) | 투썸플레이스 아메리카노 · 100명 | 100 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/korad-homepage-survey-2.html | https://form.naver.com/response/F4WAPuqiNFq |
-| 13 | 12-19 10:00 | +2 | KINAC 뉴스레터 서비스 경험 및 만족도 설문조사 | 한국원자력통제기술원(KINAC) | BHC 치킨 3만원 10명 · 교보문고 2만원 10명 · 네이버페이 1만원 50명 | 70 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/kinac-newsletter-survey.html | https://form.naver.com/response/8K10AYdT4q |
-| 14 | 12-20 18:00 | +3 | 2차 국가어항 인식도 설문조사 | 한국어촌어항공단 | 모바일 커피 쿠폰 · 35명 | 35 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/kofish-national-fishing-port-survey.html | https://form.naver.com/response/4NCnNLpiDSS |
-| 15 | 12-20 23:00 | +3 | 생생부천과 함께하는 시민참여 '부천페이' 퀴즈 이벤트 | 부천시 | 아메리카노 모바일 쿠폰 · 100명 | 100 | 로그인 불필요 | Q1 ③ 2027년 1월 6일 / Q2 '쓴 만큼 혜택' + '실시간 캐시백 지급' (복수 선택) | https://maldives7700-commits.github.io/events/bucheon-pay-quiz.html | https://form.naver.com/response/7f6ZRebqA34 |
-| 16 | 12-20 23:30 | +3 | 2026년 SNS 만족도 조사 | 새만금개발공사 | BBQ 황금올리브치킨+콜라 5명 · 컴포즈커피 아메리카노 40명 | 45 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/saemangeum-sns.html | https://form.naver.com/response/HZwQYgDCD8g |
-| 17 | 12-20 23:30 | +3 | 2026년 홈페이지 만족도 조사 | 새만금개발공사 | 이디야커피 아이스 아메리카노 · 60명 | 60 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/saemangeum-homepage.html | https://form.naver.com/response/JwRc40jOXhC |
-| 18 | 12-20 23:30 | +3 | 2026년도 뉴스레터 만족도 조사 | 국립박물관문화재단 | 기프티콘 추첨 (경품·인원 페이지 미표기) | - | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/nmk-newsletter-survey.html | https://form.naver.com/response/5HP56RXqhUO |
-| 19 | 12-20 23:30 | +3 | 대덕라이프 2026년 12월호(263호) 십자말풀이 | 대전광역시 대덕구 | 모바일 기프티콘 추첨 (품목·인원 미표기) | - | 로그인 불필요 | 가로 ①눈꽃 ②연말정산 ③붕어빵 ④들말두레소리 ⑤곶감 / 세로 ①눈사람 ②지정석 ③어린이 ④보건소 ⑤감탄사 | https://maldives7700-commits.github.io/events/deokdae-life-crossword.html | https://form.naver.com/response/6bPFs7yGQOI |
-| 20 | 12-20 23:59 | +3 | 2026 서비스 이용자(일반회원) 만족도 조사 | 한국서점연합회(서점ON) | 다이소 5,000원 · 100명 | 100 | 구글 로그인 필요 | - | https://maldives7700-commits.github.io/events/seojeom-on-survey.html | https://docs.google.com/forms/d/e/1FAIpQLSextsK-IyWnNwUEPnyl4WN-xvSpbR5g2QPeaGyZHaxthWstCg/viewform |
-| 21 | 12-20 23:59 | +3 | 2026년 12월호 서초구 통계 퀴즈 | 서울특별시 서초구 | 커피 기프티콘 추첨 (인원 미표기) | - | 로그인 불필요 | Q1 O (경력보유 여성은 육아·가사·돌봄 경험까지 경력으로 인정) / Q2 X (경력 중단 1순위는 근로환경이 아니라 가족 돌봄 부담) | https://maldives7700-commits.github.io/events/seocho-stats-quiz.html | https://form.naver.com/response/85YnVNpouhk |
-| 22 | 12-20 23:59 | +3 | 2026년 누리집(홈페이지) 이용 만족도 조사 | 한국잡월드 | 올리브영 모바일상품권 2만원 · 30명 | 30 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/jobworld-survey.html | https://docs.google.com/forms/d/e/1FAIpQLSe9W_TFhpwSO7SP9OE5DnK8O9bmBKIshc4BiREwvV8GdbrYbg/viewform |
-| 23 | 12-20 23:59 | +3 | 2026년 하반기 홈페이지 이용 고객 만족도 조사 | 광주교통공사 | 커피 기프티콘 · 40명 | 40 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/gwangju-metro-poll136.html | https://www.grtc.co.kr/subway/poll/poll136 |
-| 24 | 12-20 23:59 | +3 | 2026년 함께학교 이용자 만족도 조사 | 교육부 · EBS | 편의점 모바일 상품권 5,000원 · 100명 | 100 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/ebs-together-school.html | https://forms.gle/SUYaGLNx97i1nQwBA |
-| 25 | 12-20 23:59 | +3 | 2026년도 대표 누리집 이용 만족도 조사 | 성평등가족부 | 커피·제과상품권 1만원 상당 · 300명 | 300 | 구글 로그인 필요 | - | https://maldives7700-commits.github.io/events/gender-family-survey.html | https://forms.gle/qBqAYrDdLrEm7ANK9 |
-| 26 | 12-20 23:59 | +3 | 공공디자인 파일럿 국민수요 발굴 캠페인 | 문화체육관광부 · 한국공예·디자인문화진흥원 | 편의점 5,000원권 150명 · 올리브영 5만원권 10명 | 160 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/kcdf-public-design.html | https://docs.google.com/forms/d/e/1FAIpQLScYElu26Ul6edLGlHMtM34BigwtiXm6VQPHvNdOB5JoGN6fDQ/viewform |
-| 27 | 12-20 23:59 | +3 | 교통약자 배려문화 및 임산부 배려석 설문조사 | 서울교통공사 | 올리브영 모바일 상품권 5,000원권 · 50명 | 50 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/seoulmetro-priority-seat.html | https://form.naver.com/response/ILvbAn4zlZu |
-| 28 | 12-20 23:59 | +3 | 금주의 퀴즈 제383회 | 대구광역시 | 모바일 상품권 5,000원 상당 · 10명 | 10 | 로그인 불필요 | 핫 (2027 대구핫페스티벌) | https://maldives7700-commits.github.io/events/daegu-quiz-383.html | https://www.daegu.go.kr/front/quiz/responseQuiz.do?round=383 |
-| 29 | 12-20 23:59 | +3 | 대전시설관리공단 올해의 뉴스 시민투표 | 대전시설관리공단 | 스타벅스 기프티콘 · 10명 | 10 | 구글 로그인 필요 | - | https://maldives7700-commits.github.io/events/daejeon-facility-news-vote.html | https://docs.google.com/forms/d/e/1FAIpQLScr-tGt-EFD78IUS63Uc8-L-0wYa1Z2YDwimwp7WDzdCnXBJg/viewform |
-| 30 | 12-21 23:59 | +4 | 12월 방송통계 OX 퀴즈 | 정보통신정책연구원 방송통계포털 | 온라인 상품권 3만원 1명 · 치킨 3명 · 커피 200명 | 204 | 로그인 불필요 | O (2024년 방송 프로그램 수출액이 수입액보다 많다) | https://maldives7700-commits.github.io/events/mediastat-ox-2026-12.html | https://mediastat.or.kr/kor/event/EventPage.html |
-| 31 | 12-21 23:59 | +4 | 2026 남원 IC 명칭 변경 시민 의견 수렴 이벤트 | 남원시 | 다이소 5,000원 55명 · 메가커피 아메리카노 100명 | 155 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/namwon-ic-survey.html | https://docs.google.com/forms/d/e/1FAIpQLSfBu5zyvQTdu1umH9byqRknjWbYyJOuUHhq6Mm-Q6PMef2qoA/viewform |
-| 32 | 12-21 23:59 | +4 | 2026년 10대 사업 선정 및 2027년 사업 수요조사 | 경기도농수산진흥원 | 메가MGC커피 아메리카노 · 50명 | 50 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/gg-agri-top10.html | https://docs.google.com/forms/d/e/1FAIpQLSf9y29lrsF2QpPkBiu3j5f0kwpPaRRD6vOjMYAcI4tF80yqEg/viewform |
-| 33 | 12-21 23:59 | +4 | 2026년 하반기 홍보효과성 설문조사 | 분당올림픽스포츠센터 | 배달의민족 1만원 · 40명 | 40 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/bundang-olympic-pr.html | https://form.naver.com/response/JP2bBVAwEOb |
-| 34 | 12-21 23:59 | +4 | 2026년도 코리안메모리 및 온나루 만족도 조사 | 국립중앙도서관 | 커피 상품권 · 100명 | 100 | 구글 로그인 필요 | - | https://maldives7700-commits.github.io/events/nl-korean-memory-survey.html | https://forms.gle/cV9t8FCJhVwjMgQj8 |
-| 35 | 12-22 23:59 | +5 | 12월 보훈문화 종합 포털 퀴즈 이벤트 | 국가보훈부 | 정답자 중 100명 선물 | 100 | 네이버 로그인 필요 | 정답: '비밀결사' / '김정득' | https://maldives7700-commits.github.io/events/mpv-bokhoon-quiz.html | https://naver.me/GgUaxiw4 |
-| 36 | 12-22 23:59 | +5 | 2026 ICT 통계포털(ITSTAT) 이용자 만족도 조사 | 정보통신정책연구원(KISDI) | 커피 기프티콘 · 120명 | 120 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/itstat-survey.html | https://www.itstat.go.kr/itstat/kor/svy/SurveyDetail.html |
-| 37 | 12-22 23:59 | +5 | 용인문화재단 5대사업을 뽑아주세요 | 용인문화재단 | 이디야 밀크티 · 50명 | 50 | 구글 로그인 필요 | - | https://maldives7700-commits.github.io/events/yongin-culture-5.html | https://docs.google.com/forms/d/e/1FAIpQLSfP2EzC7thLffWeKJUJoIiLKqKFC65vWmEn-yoJP9_5awKNBg/viewform |
-| 38 | 12-22 23:59 | +5 | 자동차안전도평가 만족도 설문 (2027 EV5) | 한국자동차안전평가연구원(KNCAP) | 배달의민족 모바일상품권 · 50명 | 50 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/kncap-ev5-survey.html | https://newsletter1.cafe24.com/kncap/kia-ev5.html |
-| 39 | 12-23 23:59 | +6 | 공공디자인 시민 설문조사 | 인천광역시 | 커피 5,000원 · 100명 | 100 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/incheon-public-design-survey.html | https://naver.me/F3EywmRs |
-| 40 | 12-23 23:59 | +6 | 홈페이지 리뉴얼 기념 FLTI 식생활 유형 진단 이벤트 | 한국농수산식품유통공사(aT) 식생활교실 | 신세계상품권 1만원 · 300명 | 300 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/at-flti-event.html | https://formlow.com/bridge/?key=fw_233f36b67ecb1ef75d1ec769879ad114&gp=134 |
-| 41 | 12-24 18:00 | +7 | SH 청렴일보 도전! 시민 팩트체커 퀴즈 | 서울주택도시공사(SH) | 커피 기프티콘 · 100명 | 100 | 로그인 불필요 | ① 부패방지 및 규범준수 국제표준 통합인증 ② 모바일 청렴 클린콜 ③ SH 퇴직자의 윤리적 행동지침 | https://maldives7700-commits.github.io/events/sh-factchecker-quiz.html | https://form.naver.com/response/IMG7wP92VsG |
-| 42 | 12-24 23:59 | +7 | 2026 국민의 선택 · 정책 MVP 심사 | 기획예산처 | 커피 기프티콘 2만원 상당 · 100명 | 100 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/mpb-policy-mvp.html | https://mpb.opentest.kr/ |
-| 43 | 12-24 23:59 | +7 | 2027년, 당신이 바라는 서산시는? 소원트리 이벤트 | 서산시 | 네이버페이 1만원 · 100명 | 100 | SNS 인증 필요 | - | https://maldives7700-commits.github.io/events/seosan-wish-tree.html | https://naver.me/FKGLUrLm |
-| 44 | 12-25 23:30 | +8 | 웹진 〈내 곁에 국민연금〉 2026 하반기호 OX 퀴즈 | 국민연금공단 | 편의점 기프티콘 1만원 · 15명 | 15 | 로그인 불필요 | 3문항 모두 O (생애 첫 연금보험료 1개월 지원 / 군복무 크레딧 실제 복무기간 전체 / 치매안심 재산관리서비스) | https://maldives7700-commits.github.io/events/nps-webzine-ox-206.html | https://www.npswebzine.kr/html/vol206/event-03.php |
-| 45 | 12-25 23:30 | +8 | 웹진 〈내 곁에 국민연금〉 2026 하반기호 초성 퀴즈 | 국민연금공단 | 커피 기프티콘 · 15명 | 15 | 로그인 불필요 | 치매안심 재산관리서비스 | https://maldives7700-commits.github.io/events/nps-webzine-choseong-206.html | https://www.npswebzine.kr/html/vol206/event-02.php |
-| 46 | 12-25 23:59 | +8 | 2026년 12월 홈페이지 퀴즈 이벤트 | 동학농민혁명기념재단 | 경품 페이지 미표기 (외부 목록 기준 네이버페이 1만원) | - | 로그인 불필요 | ③ (동학농민혁명공원은 산타의 비밀 기지가 아님) | https://maldives7700-commits.github.io/events/donghak-quiz-2026-12.html | https://www.cdpr.go.kr/main/?menu=346&mode=write&no=23 |
-| 47 | 12-25 23:59 | +8 | 2026년 소식지 '녹두꽃' 만족도 조사 | 동학농민혁명기념재단 | 모바일 커피 상품권 1만원 · 300명 | 300 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/donghak-nokdukkot-survey.html | https://form.naver.com/response/E0yiMdrUazm |
-| 48 | 12-26 23:59 | +9 | 2026년 사학연금 홈페이지 설문조사 | 사립학교교직원연금공단 | CU 모바일상품권 5,000원 · 100명 | 100 | 구글 로그인 필요 | - | https://maldives7700-commits.github.io/events/sahakyenkeum-survey.html | https://docs.google.com/forms/d/e/1FAIpQLSfVSeYPOrABWDn0Dhf2a95o6TTPILGi37gvE3tTfShE99QkCQ/viewform |
-| 49 | 12-27 23:30 | +10 | 2026년 12월 홍보 이벤트 만족도 조사 | 강남문화재단 | 모바일 기프티콘 추첨 (당첨 인원 미공지) | - | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/gangnam-culture-pr-survey.html | https://form.naver.com/response/JWE3vkc5d1B |
-| 50 | 12-27 23:59 | +10 | 2026년 12월 제주 관광 데이터 한 판! | 제주관광공사 | 네이버페이 포인트 1만원 · 50명 (퀴즈 만점자 추첨) | 50 | 로그인 불필요 | ③ 자연경관 · ① 가족/친지 · ④ 일반 렌터카 · ② 3.75일 · ① 식도락 | https://maldives7700-commits.github.io/events/jeju-tour-data-quiz.html | https://form.naver.com/response/6HNYBNx9kx1 |
-| 51 | 12-27 23:59 | +10 | [원-윈도우] 국가데이터통합플랫폼 홈페이지 만족도 조사 | 한국지능정보사회진흥원(NIA) | 모바일 상품권 5,000원 · 100명 | 100 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/nia-onewindow-survey.html | https://docs.google.com/forms/d/e/1FAIpQLScRb7gTeoVK-5d10OwS96I7W-TPrBMXVC0_FqEi05XZP7iPaQ/viewform |
-| 52 | 12-27 23:59 | +10 | 비짓강원 SNS 만족도 설문조사 | 강원특별자치도 | 투썸플레이스 아메리카노 · 20명 | 20 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/visit-gangwon-sns-survey.html | https://form.naver.com/response/12Gs1ftPefJ |
-| 53 | 12-27 23:59 | +10 | 온라인 소통채널(SNS) 2차 만족도 조사 | 군포시청소년재단 | 온누리상품권 1만원 · 30명 | 30 | 구글 로그인 필요 | - | https://maldives7700-commits.github.io/events/gunpo-youth-sns.html | https://docs.google.com/forms/d/e/1FAIpQLSdD2wJFjaMRCBYGZ_iV0GRqnH9alv7943j5bpcsoavk7TjopQ/viewform |
-| 54 | 12-27 23:59 | +10 | 청년의 오늘이 더 빛날 수 있도록 캠페인 이벤트 | 교육부 | 투썸 아메리카노 · 100명 | 100 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/moe-shine-youth.html | https://campaign.daum-kg.net/shineyouth/ |
-| 55 | 12-27 23:59 | +10 | 콘텐츠 만족도 조사 | 한국수산자원공단(FIRA) | 커피 쿠폰 · 30명 | 30 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/fira-content-survey.html | https://docs.google.com/forms/d/e/1FAIpQLScEd2wRZv07p-0UR0O0ubrRNfEkvxvEXkItsqRJkCCKVSPQxQ/viewform |
-| 56 | 12-28 23:59 | +11 | 노년 자살예방 영상 '내 일상의 따뜻한 연결' 시청 및 퀴즈 | 서울시자살예방센터 | 다이소 5,000원 · 300명 | 300 | 로그인 불필요 | ① O ② '주변의 관심과 안부' ③ '생활지원사·지역사회 지원기관 연계' | https://maldives7700-commits.github.io/events/seoul-suicide-prevention-quiz.html | https://forms.gle/JXb4JT1n3gDvzpeP8 |
-| 57 | 12-29 18:00 | +12 | 국가해양환경 온라인 교육센터 이용만족도 및 교육과정 설문조사 | 해양환경공단 | 커피 쿠폰 90명 · 우수의견 케이크 쿠폰 10명 | 100 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/me-online-edu-survey.html | https://form.naver.com/response/AfJ4VwFUBhq |
-| 58 | 12-30 23:59 | +13 | 월간 〈서울의회〉 vol.290 가로세로 낱말퀴즈 | 서울특별시의회 | 투썸플레이스 떠먹는 아메리카노 + 아메리카노R · 10명 | 10 | 로그인 불필요 | 가로 ①시민 ②상생 협력 ③책임 의정 / 세로 ①알파쉽 ②기초의원 ③도시경쟁력 | https://maldives7700-commits.github.io/events/seoul-council-wordquiz-vol290.html | https://webzine.smc.seoul.kr/2026/12/event.html |
-| 59 | 12-31 23:59 | +14 | '오늘밤 서울은?' 캠페인 3종 (스탬프 투어 · 오늘밤 서울 사용법 · 보드게임) | 서울특별시 | ① 치킨세트 10·커피 150 ② 교촌 허니콤보 10·GS25 5,000원 150 ③ 도미노피자 10·배스킨라빈스 150 | 480 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/seoul-todaynight-campaign.html | https://campaign.daum-kg.net/seoul24open |
-| 60 | 12-31 23:59 | +14 | 2026 에어코리아 고객만족도 조사 | 한국환경공단 | GS25 모바일 5,000원권 · 200명 | 200 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/airkorea-survey-2026.html | https://www.airkorea.or.kr/web/eventPopup |
-| 61 | 12-31 23:59 | +14 | 2028 G20 정상회의 인천 유치 응원하기 | 인천광역시 | 신세계·이마트 상품권 3만원 20명 · 메가MGC커피 아메리카노 200명 | 220 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/incheon-g20-cheer.html | https://campaign.daum-kg.net/2028g20incheon/ |
-| 62 | 12-31 23:59 | +14 | 가로세로 낱말 퍼즐 이벤트 | SPC그룹 상미당 뉴스룸 | 해피콘 1만원 8명 · 2만원 3명 · 해피 폭탄 패키지 1명 | 12 | 로그인 불필요 | 가로1 알파쉽 / 가로2 푸드뱅크 / 세로3 베리밤파티 / 세로4 레드루돌프 | https://maldives7700-commits.github.io/events/spc-smnewsroom-puzzle.html | https://www.smdnewsroom.co.kr/spc-event-2026-1210/ |
-| 63 | 12-31 23:59 | +14 | 국민추천제 홍보 문구 공모 — 우리가 쓰는 국민추천제 첫 문장 | 인사혁신처 | 참여자 165명 커피 1만원 · 최우수 2점 10만원 · 우수 3점 5만원 | 165 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/ips-idea-contest.html | https://form.naver.com/response/8KdmBcTRjYg |
-| 64 | 12-31 23:59 | +14 | 서울, 모두를 위한 기본교육 공익캠페인 (게임 3종) | 서울특별시교육청 · 다음 | BHC 15·메가MGC커피 150 · 도미노피자 15·투썸 아메리카노 150 | 330 | 로그인 불필요 | ① '기본'·'협력' 조각 배치 ② 시작은↔총총하게, 기본은↔탄탄하게, 성장은↔다양하게 ③ 5대 정책방향 '전인교육' | https://maldives7700-commits.github.io/events/edu4all-seoul-edu.html | https://campaign.daum-kg.net/edu4all/ |
-| 65 | 12-31 23:59 | +14 | 성인지통계 12월 퀴즈 | 한국여성정책연구원 | 모바일 문화상품권 · 30명 | 30 | 로그인 불필요 | 1번 ② 특정직 / 51.7% · 2번 O | https://maldives7700-commits.github.io/events/gsis-quiz-2026-12.html | https://gsis.kwdi.re.kr/gsis/kr/event/EventView.html |
-| 66 | 12-31 23:59 | +14 | 월간 통상 12월 퀴즈 이벤트 | 산업통상부 | 커피 기프티콘 · 10명 | 10 | 로그인 불필요 | 낱말퍼즐 가로 탄소국경조정제도(CBAM) · 세로 탄소누출 / 4지선다 ④ 캐나다의 미국산 철강·알루미늄 수입 확대 정책 | https://maldives7700-commits.github.io/events/monthly-trade-quiz-2026-12.html | https://forms.gle/XLTfK7MViU1tvqmx5 |
-| 67 | 12-31 23:59 | +14 | 파주출판문화정보산업단지 기본계획 수립 및 타당성조사 설문 | 파주시 | 커피 쿠폰 · 선착순 650명 | 650 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/paju-bookcity-survey.html | https://docs.google.com/forms/d/e/1FAIpQLSeEYrrZ_2rwYu4po2arQzzebjNNelo8KTmN0jok4DdItQEhtg/viewform |
-| 68 | 12-31 23:59 | +14 | 행복한교육 2026년 겨울호 이벤트 | 교육부 | 모바일 상품권 추첨 (인원 미정) | - | 로그인 불필요 | 사회정서 (겨울호 특집 '사회정서교육') | https://maldives7700-commits.github.io/events/moe-happyedu-winter-2026.html | https://happyedu.moe.go.kr/happy/happyEdu.do |
-| 69 | 01-10 23:59 | +24 | 2026 나만의 전시 어워즈 | 국립현대미술관 | 다이소 모바일 3,000원 · 100명 | 100 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/mmca-exhibition-awards.html | https://form.naver.com/response/HV3TcuT41Cz |
+| 1 | 12-17 23:30 | -1 | 새 단장 기념 초성 퀴즈 이벤트 | 국민연금공단 | 다이소 모바일 금액권 5,000원 · 60명 | 60 | 로그인 불필요 | 온에어 (새 단장한 국민연금 홈페이지 이름) | https://maldives7700-commits.github.io/events/nps-onair-quiz.html | https://form.naver.com/response/Gnh9pnSDruM |
+| 2 | 12-17 23:59 | -1 | 2026년 우수심판례 대국민 투표 이벤트 | 조세심판원 | 50만원 상당 상품권 1명 · 교보문고 5만원 10명 · 네이버페이 1만원 100명 | 111 | 로그인 불필요 | 심판례 2건 선택 후 선정 이유 각 100자 이상 작성 (50만원 상품권은 우수 의견 심사) | https://maldives7700-commits.github.io/events/tax-tribunal-best-case-vote.html | https://form.naver.com/response/Ab8mFY6c0tH |
+| 3 | 12-17 23:59 | -1 | 우리 가족 미디어 서약 캠페인 설문조사 | 영상물등급위원회 | 네이버페이 포인트 1만원 · 206명 | 206 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/kmrb-media-pledge-survey.html | https://docs.google.com/forms/d/e/1FAIpQLScEnR5A2K11BbPC6IqS9OUfgIMxGrkosXcUm49Gj2ADoSOdug/viewform |
+| 4 | 12-18 23:30 | +0 | 2026년 군정홍보 선호도 및 실태조사 | 양평군 | 모바일 편의점 상품권 1만원 · 200명 | 200 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/yangpyeong-pr-survey.html | https://form.naver.com/response/AXwqcHBrOdW |
+| 5 | 12-18 23:59 | +0 | 2026 서울시 10대 뉴스 투표 | 서울특별시 | BBQ 치킨 기프티콘 50명 · 커피 기프티콘 300명 | 350 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/seoul-top10-news.html | https://campaign.daum-kg.net/2026seoulnews/ |
+| 6 | 12-18 23:59 | +0 | 2026년 만족도 설문조사 참여 이벤트 | 충북인터넷방송 | 모바일 상품권 1만원 · 200명 | 200 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/chungbuk-itv-survey.html | https://itv.chungbuk.go.kr/www/addQestnarRspnsWebView.do?key=15&qestnarGroupNo=2&qestnarNo=32&pageUnit=10&pageIndex=1&searchCnd=all&searchKrw=&encode=on |
+| 7 | 12-18 23:59 | +0 | 2026년 하반기 홈페이지 만족도 설문조사 | 경기도의회 | 커피 기프티콘 · 100명 | 100 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/ggc-homepage-survey.html | https://form.naver.com/response/JW5aCRYrKp9 |
+| 8 | 12-18 23:59 | +0 | 2026년 홈페이지 이용자 만족도 조사 | 한국국제문화교류진흥원(KOFICE) | 배달의민족 모바일 상품권 1만원 · 10명 | 10 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/kofice-homepage-survey.html | https://docs.google.com/forms/d/e/1FAIpQLSeHh5yNCw_xxuiw2MmbQ1ATjAsjLOcsoMd_7tWxmbJVgi9FXg/viewform |
+| 9 | 12-18 23:59 | +0 | arte라이브러리 디지털도서관 개편 만족도 조사 | 한국문화예술교육진흥원 | 메가MGC커피 아메리카노 · 네이버페이 포인트 · 165명 | 165 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/arte-library-survey.html | https://form.naver.com/response/GBYgnFB5Gql |
+| 10 | 12-18 23:59 | +0 | 도전! 광업 골든벨 퀴즈 | 한국광해광업공단(KOMIR) | 커피 쿠폰 1만원 · 25명 | 25 | 로그인 불필요 | 5문항: O / X(모든 광물이 금속광물은 아님) / 석회석 / 핵심광물 / 광업법 | https://maldives7700-commits.github.io/events/komir-goldenbell.html | https://forms.gle/hfq8ZMkPV4eq1f8r6 |
+| 11 | 12-18 23:59 | +0 | 상설전시 재개관 기념 '다시 한성' 사행시 이벤트 | 한성백제박물관 | 투썸플레이스 홀케이크 · 45명 | 45 | SNS 인증 필요 | '다시한성' 네 글자를 머리글자로 한 4행시 | https://maldives7700-commits.github.io/events/seoulbaekje-dasihan-acrostic.html | https://www.instagram.com/seoulbaekjemuseum/ |
+| 12 | 12-18 23:59 | +0 | 자동차주행거리통계 대국민 의견 설문조사 | 한국교통안전공단 | 네이버페이 5,000원권 · 100명 | 100 | 로그인 불필요 | 퀴즈 1문항 정답 ② 37.8km (2025년 자동차 1일 평균 주행거리) | https://maldives7700-commits.github.io/events/kotsa-driving-stats.html | https://docs.google.com/forms/d/e/1FAIpQLSdC2MxpVigjskfRGYDJH-iuMQombZXOLEFo3luyyHajUh0K5Q/viewform |
+| 13 | 12-19 00:00 | +1 | 2026년 2차 누리집 만족도 조사 | 한국원자력환경공단(KORAD) | 투썸플레이스 아메리카노 · 100명 | 100 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/korad-homepage-survey-2.html | https://form.naver.com/response/F4WAPuqiNFq |
+| 14 | 12-19 10:00 | +1 | KINAC 뉴스레터 서비스 경험 및 만족도 설문조사 | 한국원자력통제기술원(KINAC) | BHC 치킨 3만원 10명 · 교보문고 2만원 10명 · 네이버페이 1만원 50명 | 70 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/kinac-newsletter-survey.html | https://form.naver.com/response/8K10AYdT4q |
+| 15 | 12-20 18:00 | +2 | 2차 국가어항 인식도 설문조사 | 한국어촌어항공단 | 모바일 커피 쿠폰 · 35명 | 35 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/kofish-national-fishing-port-survey.html | https://form.naver.com/response/4NCnNLpiDSS |
+| 16 | 12-20 23:00 | +2 | 생생부천과 함께하는 시민참여 '부천페이' 퀴즈 이벤트 | 부천시 | 아메리카노 모바일 쿠폰 · 100명 | 100 | 로그인 불필요 | Q1 ③ 2027년 1월 6일 / Q2 '쓴 만큼 혜택' + '실시간 캐시백 지급' (복수 선택) | https://maldives7700-commits.github.io/events/bucheon-pay-quiz.html | https://form.naver.com/response/7f6ZRebqA34 |
+| 17 | 12-20 23:30 | +2 | 2026 중구 소식지 '중구광장' 구민 만족도 조사 | 서울특별시 중구 | 이디야 커피 모바일 쿠폰 · 100명 | 100 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/junggu-gwangjang-survey.html | https://form.naver.com/response/LAkb7Ymy3v9 |
+| 18 | 12-20 23:30 | +2 | 2026년 SNS 만족도 조사 | 새만금개발공사 | BBQ 황금올리브치킨+콜라 5명 · 컴포즈커피 아메리카노 40명 | 45 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/saemangeum-sns.html | https://form.naver.com/response/HZwQYgDCD8g |
+| 19 | 12-20 23:30 | +2 | 2026년 홈페이지 만족도 조사 | 새만금개발공사 | 이디야커피 아이스 아메리카노 · 60명 | 60 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/saemangeum-homepage.html | https://form.naver.com/response/JwRc40jOXhC |
+| 20 | 12-20 23:30 | +2 | 2026년도 뉴스레터 만족도 조사 | 국립박물관문화재단 | 기프티콘 추첨 (경품·인원 페이지 미표기) | - | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/nmk-newsletter-survey.html | https://form.naver.com/response/5HP56RXqhUO |
+| 21 | 12-20 23:30 | +2 | 대덕라이프 2026년 12월호(263호) 십자말풀이 | 대전광역시 대덕구 | 모바일 기프티콘 추첨 (품목·인원 미표기) | - | 로그인 불필요 | 가로 ①눈꽃 ②연말정산 ③붕어빵 ④들말두레소리 ⑤곶감 / 세로 ①눈사람 ②지정석 ③어린이 ④보건소 ⑤감탄사 | https://maldives7700-commits.github.io/events/deokdae-life-crossword.html | https://form.naver.com/response/6bPFs7yGQOI |
+| 22 | 12-20 23:59 | +2 | 12월 이모지 퀴즈 — 제10대 의회 슬로건 맞히기 | 인천광역시의회 | 다이소 모바일금액권 1만원 · 80명 | 80 | SNS 인증 필요 | 시민곁에, 든든한 의회 (힌트 ㅅㅁ곁에, 든든한 ㅇㅎ) | https://maldives7700-commits.github.io/events/incheon-council-emoji-quiz.html | https://naver.me/F7FBTVFG |
+| 23 | 12-20 23:59 | +2 | 2026 서비스 이용자(일반회원) 만족도 조사 | 한국서점연합회(서점ON) | 다이소 5,000원 · 100명 | 100 | 구글 로그인 필요 | - | https://maldives7700-commits.github.io/events/seojeom-on-survey.html | https://docs.google.com/forms/d/e/1FAIpQLSextsK-IyWnNwUEPnyl4WN-xvSpbR5g2QPeaGyZHaxthWstCg/viewform |
+| 24 | 12-20 23:59 | +2 | 2026 열린관광 4분기 콘텐츠·인스타그램 채널 만족도 설문조사 | 한국관광공사 열린관광 | 투썸플레이스 모바일 금액권 5,000원 · 60명 | 60 | SNS 인증 필요 | - | https://maldives7700-commits.github.io/events/kto-opentour-q4-survey.html | https://www.instagram.com/tour4all_kto/ |
+| 25 | 12-20 23:59 | +2 | 2026년 12월호 서초구 통계 퀴즈 | 서울특별시 서초구 | 커피 기프티콘 추첨 (인원 미표기) | - | 로그인 불필요 | Q1 O (경력보유 여성은 육아·가사·돌봄 경험까지 경력으로 인정) / Q2 X (경력 중단 1순위는 근로환경이 아니라 가족 돌봄 부담) | https://maldives7700-commits.github.io/events/seocho-stats-quiz.html | https://form.naver.com/response/85YnVNpouhk |
+| 26 | 12-20 23:59 | +2 | 2026년 누리집(홈페이지) 이용 만족도 조사 | 한국잡월드 | 올리브영 모바일상품권 2만원 · 30명 | 30 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/jobworld-survey.html | https://docs.google.com/forms/d/e/1FAIpQLSe9W_TFhpwSO7SP9OE5DnK8O9bmBKIshc4BiREwvV8GdbrYbg/viewform |
+| 27 | 12-20 23:59 | +2 | 2026년 하반기 홈페이지 이용 고객 만족도 조사 | 광주교통공사 | 커피 기프티콘 · 40명 | 40 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/gwangju-metro-poll136.html | https://www.grtc.co.kr/subway/poll/poll136 |
+| 28 | 12-20 23:59 | +2 | 2026년 함께학교 이용자 만족도 조사 | 교육부 · EBS | 편의점 모바일 상품권 5,000원 · 100명 | 100 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/ebs-together-school.html | https://forms.gle/SUYaGLNx97i1nQwBA |
+| 29 | 12-20 23:59 | +2 | 2026년도 대표 누리집 이용 만족도 조사 | 성평등가족부 | 커피·제과상품권 1만원 상당 · 300명 | 300 | 구글 로그인 필요 | - | https://maldives7700-commits.github.io/events/gender-family-survey.html | https://forms.gle/qBqAYrDdLrEm7ANK9 |
+| 30 | 12-20 23:59 | +2 | 공공디자인 파일럿 국민수요 발굴 캠페인 | 문화체육관광부 · 한국공예·디자인문화진흥원 | 편의점 5,000원권 150명 · 올리브영 5만원권 10명 | 160 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/kcdf-public-design.html | https://docs.google.com/forms/d/e/1FAIpQLScYElu26Ul6edLGlHMtM34BigwtiXm6VQPHvNdOB5JoGN6fDQ/viewform |
+| 31 | 12-20 23:59 | +2 | 교통약자 배려문화 및 임산부 배려석 설문조사 | 서울교통공사 | 올리브영 모바일 상품권 5,000원권 · 50명 | 50 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/seoulmetro-priority-seat.html | https://form.naver.com/response/ILvbAn4zlZu |
+| 32 | 12-20 23:59 | +2 | 금주의 퀴즈 제383회 | 대구광역시 | 모바일 상품권 5,000원 상당 · 10명 | 10 | 로그인 불필요 | 핫 (2027 대구핫페스티벌) | https://maldives7700-commits.github.io/events/daegu-quiz-383.html | https://www.daegu.go.kr/front/quiz/responseQuiz.do?round=383 |
+| 33 | 12-20 23:59 | +2 | 대전시설관리공단 올해의 뉴스 시민투표 | 대전시설관리공단 | 스타벅스 기프티콘 · 10명 | 10 | 구글 로그인 필요 | - | https://maldives7700-commits.github.io/events/daejeon-facility-news-vote.html | https://docs.google.com/forms/d/e/1FAIpQLScr-tGt-EFD78IUS63Uc8-L-0wYa1Z2YDwimwp7WDzdCnXBJg/viewform |
+| 34 | 12-21 23:59 | +3 | 12월 방송통계 OX 퀴즈 | 정보통신정책연구원 방송통계포털 | 온라인 상품권 3만원 1명 · 치킨 3명 · 커피 200명 | 204 | 로그인 불필요 | O (2024년 방송 프로그램 수출액이 수입액보다 많다) | https://maldives7700-commits.github.io/events/mediastat-ox-2026-12.html | https://mediastat.or.kr/kor/event/EventPage.html |
+| 35 | 12-21 23:59 | +3 | 2026 남원 IC 명칭 변경 시민 의견 수렴 이벤트 | 남원시 | 다이소 5,000원 55명 · 메가커피 아메리카노 100명 | 155 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/namwon-ic-survey.html | https://docs.google.com/forms/d/e/1FAIpQLSfBu5zyvQTdu1umH9byqRknjWbYyJOuUHhq6Mm-Q6PMef2qoA/viewform |
+| 36 | 12-21 23:59 | +3 | 2026년 10대 사업 선정 및 2027년 사업 수요조사 | 경기도농수산진흥원 | 메가MGC커피 아메리카노 · 50명 | 50 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/gg-agri-top10.html | https://docs.google.com/forms/d/e/1FAIpQLSf9y29lrsF2QpPkBiu3j5f0kwpPaRRD6vOjMYAcI4tF80yqEg/viewform |
+| 37 | 12-21 23:59 | +3 | 2026년 하반기 홍보효과성 설문조사 | 분당올림픽스포츠센터 | 배달의민족 1만원 · 40명 | 40 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/bundang-olympic-pr.html | https://form.naver.com/response/JP2bBVAwEOb |
+| 38 | 12-21 23:59 | +3 | 2026년도 코리안메모리 및 온나루 만족도 조사 | 국립중앙도서관 | 커피 상품권 · 100명 | 100 | 구글 로그인 필요 | - | https://maldives7700-commits.github.io/events/nl-korean-memory-survey.html | https://forms.gle/cV9t8FCJhVwjMgQj8 |
+| 39 | 12-22 23:59 | +4 | 12월 보훈문화 종합 포털 퀴즈 이벤트 | 국가보훈부 | 정답자 중 100명 선물 | 100 | 네이버 로그인 필요 | 정답: '비밀결사' / '김정득' | https://maldives7700-commits.github.io/events/mpv-bokhoon-quiz.html | https://naver.me/GgUaxiw4 |
+| 40 | 12-22 23:59 | +4 | 2026 ICT 통계포털(ITSTAT) 이용자 만족도 조사 | 정보통신정책연구원(KISDI) | 커피 기프티콘 · 120명 | 120 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/itstat-survey.html | https://www.itstat.go.kr/itstat/kor/svy/SurveyDetail.html |
+| 41 | 12-22 23:59 | +4 | 용인문화재단 5대사업을 뽑아주세요 | 용인문화재단 | 이디야 밀크티 · 50명 | 50 | 구글 로그인 필요 | - | https://maldives7700-commits.github.io/events/yongin-culture-5.html | https://docs.google.com/forms/d/e/1FAIpQLSfP2EzC7thLffWeKJUJoIiLKqKFC65vWmEn-yoJP9_5awKNBg/viewform |
+| 42 | 12-22 23:59 | +4 | 자동차안전도평가 만족도 설문 (2027 EV5) | 한국자동차안전평가연구원(KNCAP) | 배달의민족 모바일상품권 · 50명 | 50 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/kncap-ev5-survey.html | https://newsletter1.cafe24.com/kncap/kia-ev5.html |
+| 43 | 12-23 23:59 | +5 | 2026년 KCA 국정과제 국민체감도 설문조사 | 한국소비자원 | 디지털 온누리상품권 2만원 · 50명 | 50 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/kca-national-agenda-survey-2026.html | https://form.naver.com/response/IT7o18tHJUg |
+| 44 | 12-23 23:59 | +5 | 2026년 KCA 혁신과제 국민 체감도 조사표 | 한국소비자원 | 디지털 온누리상품권 2만원 · 60명 | 60 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/kca-innovation-survey-2026.html | https://form.naver.com/response/78Jo0sCkMwQ |
+| 45 | 12-23 23:59 | +5 | 공공디자인 시민 설문조사 | 인천광역시 | 커피 5,000원 · 100명 | 100 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/incheon-public-design-survey.html | https://naver.me/F3EywmRs |
+| 46 | 12-23 23:59 | +5 | 홈페이지 리뉴얼 기념 FLTI 식생활 유형 진단 이벤트 | 한국농수산식품유통공사(aT) 식생활교실 | 신세계상품권 1만원 · 300명 | 300 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/at-flti-event.html | https://formlow.com/bridge/?key=fw_233f36b67ecb1ef75d1ec769879ad114&gp=134 |
+| 47 | 12-24 18:00 | +6 | SH 청렴일보 도전! 시민 팩트체커 퀴즈 | 서울주택도시공사(SH) | 커피 기프티콘 · 100명 | 100 | 로그인 불필요 | ① 부패방지 및 규범준수 국제표준 통합인증 ② 모바일 청렴 클린콜 ③ SH 퇴직자의 윤리적 행동지침 | https://maldives7700-commits.github.io/events/sh-factchecker-quiz.html | https://form.naver.com/response/IMG7wP92VsG |
+| 48 | 12-24 23:59 | +6 | 2026 국민의 선택 · 정책 MVP 심사 | 기획예산처 | 커피 기프티콘 2만원 상당 · 100명 | 100 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/mpb-policy-mvp.html | https://mpb.opentest.kr/ |
+| 49 | 12-24 23:59 | +6 | 2027년, 당신이 바라는 서산시는? 소원트리 이벤트 | 서산시 | 네이버페이 1만원 · 100명 | 100 | SNS 인증 필요 | - | https://maldives7700-commits.github.io/events/seosan-wish-tree.html | https://naver.me/FKGLUrLm |
+| 50 | 12-25 23:30 | +7 | 웹진 〈내 곁에 국민연금〉 2026 하반기호 OX 퀴즈 | 국민연금공단 | 편의점 기프티콘 1만원 · 15명 | 15 | 로그인 불필요 | 3문항 모두 O (생애 첫 연금보험료 1개월 지원 / 군복무 크레딧 실제 복무기간 전체 / 치매안심 재산관리서비스) | https://maldives7700-commits.github.io/events/nps-webzine-ox-206.html | https://www.npswebzine.kr/html/vol206/event-03.php |
+| 51 | 12-25 23:30 | +7 | 웹진 〈내 곁에 국민연금〉 2026 하반기호 초성 퀴즈 | 국민연금공단 | 커피 기프티콘 · 15명 | 15 | 로그인 불필요 | 치매안심 재산관리서비스 | https://maldives7700-commits.github.io/events/nps-webzine-choseong-206.html | https://www.npswebzine.kr/html/vol206/event-02.php |
+| 52 | 12-25 23:59 | +7 | 2026년 12월 홈페이지 퀴즈 이벤트 | 동학농민혁명기념재단 | 경품 페이지 미표기 (외부 목록 기준 네이버페이 1만원) | - | 로그인 불필요 | ③ (동학농민혁명공원은 산타의 비밀 기지가 아님) | https://maldives7700-commits.github.io/events/donghak-quiz-2026-12.html | https://www.cdpr.go.kr/main/?menu=346&mode=write&no=23 |
+| 53 | 12-25 23:59 | +7 | 2026년 소식지 '녹두꽃' 만족도 조사 | 동학농민혁명기념재단 | 모바일 커피 상품권 1만원 · 300명 | 300 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/donghak-nokdukkot-survey.html | https://form.naver.com/response/E0yiMdrUazm |
+| 54 | 12-26 23:59 | +8 | 2026년 사학연금 홈페이지 설문조사 | 사립학교교직원연금공단 | CU 모바일상품권 5,000원 · 100명 | 100 | 구글 로그인 필요 | - | https://maldives7700-commits.github.io/events/sahakyenkeum-survey.html | https://docs.google.com/forms/d/e/1FAIpQLSfVSeYPOrABWDn0Dhf2a95o6TTPILGi37gvE3tTfShE99QkCQ/viewform |
+| 55 | 12-27 23:30 | +9 | 2026년 12월 홍보 이벤트 만족도 조사 | 강남문화재단 | 모바일 기프티콘 추첨 (당첨 인원 미공지) | - | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/gangnam-culture-pr-survey.html | https://form.naver.com/response/JWE3vkc5d1B |
+| 56 | 12-27 23:59 | +9 | 2026년 12월 제주 관광 데이터 한 판! | 제주관광공사 | 네이버페이 포인트 1만원 · 50명 (퀴즈 만점자 추첨) | 50 | 로그인 불필요 | ③ 자연경관 · ① 가족/친지 · ④ 일반 렌터카 · ② 3.75일 · ① 식도락 | https://maldives7700-commits.github.io/events/jeju-tour-data-quiz.html | https://form.naver.com/response/6HNYBNx9kx1 |
+| 57 | 12-27 23:59 | +9 | [원-윈도우] 국가데이터통합플랫폼 홈페이지 만족도 조사 | 한국지능정보사회진흥원(NIA) | 모바일 상품권 5,000원 · 100명 | 100 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/nia-onewindow-survey.html | https://docs.google.com/forms/d/e/1FAIpQLScRb7gTeoVK-5d10OwS96I7W-TPrBMXVC0_FqEi05XZP7iPaQ/viewform |
+| 58 | 12-27 23:59 | +9 | 비짓강원 SNS 만족도 설문조사 | 강원특별자치도 | 투썸플레이스 아메리카노 · 20명 | 20 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/visit-gangwon-sns-survey.html | https://form.naver.com/response/12Gs1ftPefJ |
+| 59 | 12-27 23:59 | +9 | 온라인 소통채널(SNS) 2차 만족도 조사 | 군포시청소년재단 | 온누리상품권 1만원 · 30명 | 30 | 구글 로그인 필요 | - | https://maldives7700-commits.github.io/events/gunpo-youth-sns.html | https://docs.google.com/forms/d/e/1FAIpQLSdD2wJFjaMRCBYGZ_iV0GRqnH9alv7943j5bpcsoavk7TjopQ/viewform |
+| 60 | 12-27 23:59 | +9 | 청년의 오늘이 더 빛날 수 있도록 캠페인 이벤트 | 교육부 | 투썸 아메리카노 · 100명 | 100 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/moe-shine-youth.html | https://campaign.daum-kg.net/shineyouth/ |
+| 61 | 12-27 23:59 | +9 | 콘텐츠 만족도 조사 | 한국수산자원공단(FIRA) | 커피 쿠폰 · 30명 | 30 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/fira-content-survey.html | https://docs.google.com/forms/d/e/1FAIpQLScEd2wRZv07p-0UR0O0ubrRNfEkvxvEXkItsqRJkCCKVSPQxQ/viewform |
+| 62 | 12-28 23:59 | +10 | 노년 자살예방 영상 '내 일상의 따뜻한 연결' 시청 및 퀴즈 | 서울시자살예방센터 | 다이소 5,000원 · 300명 | 300 | 로그인 불필요 | ① O ② '주변의 관심과 안부' ③ '생활지원사·지역사회 지원기관 연계' | https://maldives7700-commits.github.io/events/seoul-suicide-prevention-quiz.html | https://forms.gle/JXb4JT1n3gDvzpeP8 |
+| 63 | 12-29 18:00 | +11 | 국가해양환경 온라인 교육센터 이용만족도 및 교육과정 설문조사 | 해양환경공단 | 커피 쿠폰 90명 · 우수의견 케이크 쿠폰 10명 | 100 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/me-online-edu-survey.html | https://form.naver.com/response/AfJ4VwFUBhq |
+| 64 | 12-30 23:59 | +12 | 월간 〈서울의회〉 vol.290 가로세로 낱말퀴즈 | 서울특별시의회 | 투썸플레이스 떠먹는 아메리카노 + 아메리카노R · 10명 | 10 | 로그인 불필요 | 가로 ①시민 ②상생 협력 ③책임 의정 / 세로 ①알파쉽 ②기초의원 ③도시경쟁력 | https://maldives7700-commits.github.io/events/seoul-council-wordquiz-vol290.html | https://webzine.smc.seoul.kr/2026/12/event.html |
+| 65 | 12-31 23:59 | +13 | '오늘밤 서울은?' 캠페인 3종 (스탬프 투어 · 오늘밤 서울 사용법 · 보드게임) | 서울특별시 | ① 치킨세트 10·커피 150 ② 교촌 허니콤보 10·GS25 5,000원 150 ③ 도미노피자 10·배스킨라빈스 150 | 480 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/seoul-todaynight-campaign.html | https://campaign.daum-kg.net/seoul24open |
+| 66 | 12-31 23:59 | +13 | 2026 에어코리아 고객만족도 조사 | 한국환경공단 | GS25 모바일 5,000원권 · 200명 | 200 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/airkorea-survey-2026.html | https://www.airkorea.or.kr/web/eventPopup |
+| 67 | 12-31 23:59 | +13 | 2028 G20 정상회의 인천 유치 응원하기 | 인천광역시 | 신세계·이마트 상품권 3만원 20명 · 메가MGC커피 아메리카노 200명 | 220 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/incheon-g20-cheer.html | https://campaign.daum-kg.net/2028g20incheon/ |
+| 68 | 12-31 23:59 | +13 | 〈국가정상화 프로젝트〉 캠페인 만족도 조사 | 대한민국 정부 | 장보기 상품권 1만원 5명 · 문화상품권 5천원 20명 · 편의점 2천원 175명 | 200 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/gov-normalization-campaign-survey.html | https://form.naver.com/response/ELzF1DEjgGU |
+| 69 | 12-31 23:59 | +13 | 가로세로 낱말 퍼즐 이벤트 | SPC그룹 상미당 뉴스룸 | 해피콘 1만원 8명 · 2만원 3명 · 해피 폭탄 패키지 1명 | 12 | 로그인 불필요 | 가로1 알파쉽 / 가로2 푸드뱅크 / 세로3 베리밤파티 / 세로4 레드루돌프 | https://maldives7700-commits.github.io/events/spc-smnewsroom-puzzle.html | https://www.smdnewsroom.co.kr/spc-event-2026-1210/ |
+| 70 | 12-31 23:59 | +13 | 국민추천제 홍보 문구 공모 — 우리가 쓰는 국민추천제 첫 문장 | 인사혁신처 | 참여자 165명 커피 1만원 · 최우수 2점 10만원 · 우수 3점 5만원 | 165 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/ips-idea-contest.html | https://form.naver.com/response/8KdmBcTRjYg |
+| 71 | 12-31 23:59 | +13 | 서울, 모두를 위한 기본교육 공익캠페인 (게임 3종) | 서울특별시교육청 · 다음 | BHC 15·메가MGC커피 150 · 도미노피자 15·투썸 아메리카노 150 | 330 | 로그인 불필요 | ① '기본'·'협력' 조각 배치 ② 시작은↔총총하게, 기본은↔탄탄하게, 성장은↔다양하게 ③ 5대 정책방향 '전인교육' | https://maldives7700-commits.github.io/events/edu4all-seoul-edu.html | https://campaign.daum-kg.net/edu4all/ |
+| 72 | 12-31 23:59 | +13 | 성인지통계 12월 퀴즈 | 한국여성정책연구원 | 모바일 문화상품권 · 30명 | 30 | 로그인 불필요 | 1번 ② 특정직 / 51.7% · 2번 O | https://maldives7700-commits.github.io/events/gsis-quiz-2026-12.html | https://gsis.kwdi.re.kr/gsis/kr/event/EventView.html |
+| 73 | 12-31 23:59 | +13 | 월간 통상 12월 퀴즈 이벤트 | 산업통상부 | 커피 기프티콘 · 10명 | 10 | 로그인 불필요 | 낱말퍼즐 가로 탄소국경조정제도(CBAM) · 세로 탄소누출 / 4지선다 ④ 캐나다의 미국산 철강·알루미늄 수입 확대 정책 | https://maldives7700-commits.github.io/events/monthly-trade-quiz-2026-12.html | https://forms.gle/XLTfK7MViU1tvqmx5 |
+| 74 | 12-31 23:59 | +13 | 파주출판문화정보산업단지 기본계획 수립 및 타당성조사 설문 | 파주시 | 커피 쿠폰 · 선착순 650명 | 650 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/paju-bookcity-survey.html | https://docs.google.com/forms/d/e/1FAIpQLSeEYrrZ_2rwYu4po2arQzzebjNNelo8KTmN0jok4DdItQEhtg/viewform |
+| 75 | 12-31 23:59 | +13 | 행복한교육 2026년 겨울호 이벤트 | 교육부 | 모바일 상품권 추첨 (인원 미정) | - | 로그인 불필요 | 사회정서 (겨울호 특집 '사회정서교육') | https://maldives7700-commits.github.io/events/moe-happyedu-winter-2026.html | https://happyedu.moe.go.kr/happy/happyEdu.do |
+| 76 | 01-04 23:55 | +17 | 올 겨울, 나에게 필요한 부산처방은? | 부산관광공사 | 부산 온기 꾸러미(부기 파우치·때타월·핸드타월·비누·괄사) · 150명 | 150 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/visitbusan-winter-prescription.html | https://form.naver.com/response/1I1QjQVzdER |
+| 77 | 01-08 23:59 | +21 | 한수정 사보 2026년 가을·겨울호 만족도 조사 | 한국수목원정원관리원 | 투썸플레이스 아메리카노 기프티콘 · 20명 | 20 | 구글 로그인 필요 | - | https://maldives7700-commits.github.io/events/koagi-webzine-survey.html | https://docs.google.com/forms/d/e/1FAIpQLSd3rbBoEpR9TrSgZz-jen6KpsFy11g1o3d9N9kP2i7AgmaAhw/viewform |
+| 78 | 01-10 23:59 | +23 | 2026 나만의 전시 어워즈 | 국립현대미술관 | 다이소 모바일 3,000원 · 100명 | 100 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/mmca-exhibition-awards.html | https://form.naver.com/response/HV3TcuT41Cz |
 
 ## 비고와 주의
 
