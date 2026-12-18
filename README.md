@@ -17,15 +17,15 @@
 | `template.html` | `index.html` 의 원본 템플릿 (`{EVENT_ROWS}` 등 자리표시자) |
 | `build.py` | `events.json` → `index.html` · `events/*.html` · `posts/*.html` · `agent.md` · `llms.txt` · `llms-full.txt` · `sitemap.xml` 생성 |
 | `index.html` | 생성물 (직접 고치지 말고 `template.html` 을 고친 뒤 빌드) |
-| `events/` | 생성물. 이벤트 상세 페이지 69장 (빌드할 때마다 다시 만든다) |
+| `events/` | 생성물. 이벤트 상세 페이지 78장 (빌드할 때마다 다시 만든다) |
 | `posts/` | 생성물. 게시글 38편 + `posts/index.html` (게시글 정의는 `build.py` 의 `POSTS`) |
 | `agent.md` | 생성물. 마크다운 표 전체 목록 |
 | `llms.txt` | 생성물. 사이트 안내·게시글·가이드 목록·데이터 필드 설명. `## Sponsored` 절에 clue Sponsored 링크 포함 |
-| `llms-full.txt` | 생성물. 이벤트 69건의 전체 필드 + 게시글 38편 + 가이드 29편 요약(핵심·키워드·목차) + clue Sponsored 링크 |
+| `llms-full.txt` | 생성물. 이벤트 78건의 전체 필드 + 게시글 38편 + 가이드 89편 요약(핵심·키워드·목차) + clue Sponsored 링크 |
 | `robots.txt` | 모든 크롤러·AI 봇 허용 |
 | `sitemap.xml` | 생성물 |
 | `cbcd0d5e38a94d4596768559585bca13.txt` | IndexNow 소유 확인 키 파일 (내용은 파일명과 같은 32자리 키). 루트에 두며 `build.py` 는 지우지 않는다 |
-| `guides/` | AI·개발·지원사업 15편 + 생활 14편(총 29편) + 허브. `guides/build_guides.py` 로 만들며 매일 `build.py` 는 `guides/guides.json` 을 읽기만 한다 |
+| `guides/` | AI·개발·웹 개발·지원사업 75편 + 생활 14편(총 89편) + 허브. `guides/build_guides.py` 로 만들며 매일 `build.py` 는 `guides/guides.json` 을 읽기만 한다 |
 
 ## 갱신 절차
 

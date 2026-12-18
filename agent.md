@@ -142,6 +142,16 @@
 | 77 | 웹 개발 | 알림 오케스트레이션 인프라 비교 (2026년 12월) — Knock·Novu·OneSignal·Courier·MagicBell 무료 한도와 과금 단위 | https://maldives7700-commits.github.io/guides/notification-infra-comparison-2026.html |
 | 78 | 업무·생산성 | 기능 플래그·A/B 실험 도구 비교 (2026년 12월) — LaunchDarkly·GrowthBook·Unleash·Statsig·PostHog 무료 한도와 과금 단위 | https://maldives7700-commits.github.io/guides/feature-flag-experimentation-pricing-2026.html |
 | 79 | 업무·생산성 | 웹·프로덕트 분석 도구 비교 (2026년 12월) — GA4·Plausible·Umami·Fathom·PostHog·Cloudflare 무료 한도 | https://maldives7700-commits.github.io/guides/web-analytics-tools-comparison-2026.html |
+| 80 | 웹 개발 | 헤드리스 CMS 요금·무료 티어 비교 (2026년 12월) — Sanity·Contentful·Strapi Cloud·Payload CMS | https://maldives7700-commits.github.io/guides/headless-cms-pricing-comparison-2026.html |
+| 81 | 웹 개발 | BaaS·실시간 백엔드 무료 한도 비교 (2026년 12월) — Convex·Appwrite·PocketBase·Firebase Spark/Blaze | https://maldives7700-commits.github.io/guides/baas-realtime-backend-free-tier-2026.html |
+| 82 | 웹 개발 | 업타임 모니터링·상태 페이지 무료 한도 비교 (2026년 12월) — Better Stack·UptimeRobot·Checkly·Oh Dear | https://maldives7700-commits.github.io/guides/uptime-monitoring-status-page-pricing-2026.html |
+| 83 | 웹 개발 | HTML→PDF·영수증 렌더링 비교 (2026년 12월) — Gotenberg·Playwright PDF·DocRaptor·WeasyPrint | https://maldives7700-commits.github.io/guides/html-to-pdf-rendering-comparison-2026.html |
+| 84 | 웹 개발 | 이메일 발송 인증 SPF·DKIM·DMARC 실무 체크리스트 (2026년 12월) — Gmail·Yahoo·네이버 기준 | https://maldives7700-commits.github.io/guides/email-deliverability-spf-dkim-dmarc-2026.html |
+| 85 | AI·개발 | 생성형 AI 상업적 이용·저작권·면책 약관 비교 (2026년 12월) — OpenAI·Anthropic·Google·FLUX·Runway | https://maldives7700-commits.github.io/guides/generative-ai-commercial-use-copyright-terms-2026.html |
+| 86 | 웹 개발 | 한국 SaaS·쇼핑몰 런칭 법무 체크리스트 — 통신판매업·PG 심사·개인정보처리방침·전자상거래법 (2026년 12월) | https://maldives7700-commits.github.io/guides/korea-online-shopping-launch-legal-checklist-2026.html |
+| 87 | AI·개발 | 원격 MCP 서버 인증(OAuth 2.1)·툴 설계·배포 실무 가이드 — 2026-07-28 명세 기준 | https://maldives7700-commits.github.io/guides/remote-mcp-server-oauth-deploy-guide-2026.html |
+| 88 | 웹 개발 | 웹 성능·Core Web Vitals·AVIF/WebP·한글 웹폰트 서브셋 최적화 (2026년 12월) | https://maldives7700-commits.github.io/guides/core-web-vitals-korean-webfont-image-optimization-2026.html |
+| 89 | 웹 개발 | 폼·설문·대기열 API 무료 한도 비교 (2026년 12월) — Tally·Typeform·Formspree·Loops | https://maldives7700-commits.github.io/guides/forms-surveys-waitlist-free-tier-2026.html |
 
 ## 전체 목록 (마감 임박순)
 

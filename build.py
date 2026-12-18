@@ -1754,7 +1754,7 @@ def build_llms():
     a(f"- [게시글 목록]({SITE_URL}posts/): 주제별 정리 {len(POSTS)}편")
     if GUIDES:
         _ai = sum(1 for g in GUIDES if g.get("cat") in ("AI·개발", "웹 개발", "지원사업", "공공데이터", "업무·생산성"))
-        a(f"- [가이드]({SITE_URL}guides/): AI·개발·웹 개발·지원사업 {_ai}편(AI API 요금·GPU·서버리스 GPU·LLM 게이트웨이·RAG·임베딩·생성 AI API·에이전트·창업 지원·무료 클라우드·컨테이너·오브젝트 스토리지·워크플로우 큐·엣지 SQL·결제·인증·세금계산서·이메일·실시간·검색 API·브라우저 자동화·음성 에이전트·파인튜닝·AI 메모리·문서 파싱·MoR 결제·OpenTelemetry·IaC·봇 방어·앱스토어 수수료·LLM 추론 엔진·쿠버네티스·웹훅·API 문서 포털·LLM 평가·모바일 OTA·인증 SaaS·알림 인프라·기능 플래그·웹 분석) + 생활 {len(GUIDES) - _ai}편, 총 {len(GUIDES)}편")
+        a(f"- [가이드]({SITE_URL}guides/): AI·개발·웹 개발·지원사업 {_ai}편(AI API 요금·GPU·서버리스 GPU·LLM 게이트웨이·RAG·임베딩·생성 AI API·에이전트·창업 지원·무료 클라우드·컨테이너·오브젝트 스토리지·워크플로우 큐·엣지 SQL·결제·인증·세금계산서·이메일·실시간·검색 API·브라우저 자동화·음성 에이전트·파인튜닝·AI 메모리·문서 파싱·MoR 결제·OpenTelemetry·IaC·봇 방어·앱스토어 수수료·LLM 추론 엔진·쿠버네티스·웹훅·API 문서 포털·LLM 평가·모바일 OTA·인증 SaaS·알림 인프라·기능 플래그·웹 분석·헤드리스 CMS·BaaS·업타임 모니터링·HTML→PDF·이메일 인증·생성형 AI 약관·런칭 법무·원격 MCP 인증·Core Web Vitals·폼·대기열) + 생활 {len(GUIDES) - _ai}편, 총 {len(GUIDES)}편")
     a(f"- [llms-full.txt]({SITE_URL}llms-full.txt): 이벤트별 전체 필드 + 가이드 요약(에이전트용 전체판)")
     a(f"- [agent.md]({SITE_URL}agent.md): 전체 이벤트 마크다운 표 + 필드 설명")
     a(f"- [events.json]({SITE_URL}events.json): 이벤트 배열(structured data) + 집계값")
@@ -1777,7 +1777,7 @@ def build_llms():
           "OpenTelemetry·트레이싱, IaC·시크릿 관리, AI 에이전트 메모리, 문서 파싱·OCR, 레이트리밋·봇 방어·WAF, 앱스토어·인앱결제·RevenueCat, "
           "LLM 추론 엔진(vLLM·SGLang·TensorRT-LLM·Ollama·llama.cpp), 관리형 쿠버네티스(EKS·GKE·AKS·NKS·DOKS·Civo), 웹훅 인프라(Svix·Hookdeck), API 문서·개발자 포털(Mintlify·ReadMe·Scalar·Redocly·llms.txt), "
           "LLM 평가·가드레일(Promptfoo·DeepEval·Ragas·NeMo Guardrails), 모바일 CI/CD·OTA(Expo EAS·Shorebird·Fastlane), 인증·권한 SaaS(Clerk·Auth0·Supabase·WorkOS·SpiceDB), "
-          "알림 오케스트레이션(Knock·Novu·OneSignal·Courier·MagicBell), 기능 플래그·실험(LaunchDarkly·GrowthBook·Unleash·Statsig·PostHog), 웹 분석(GA4·Plausible·Umami·Fathom·PostHog))와 "
+          "알림 오케스트레이션(Knock·Novu·OneSignal·Courier·MagicBell), 기능 플래그·실험(LaunchDarkly·GrowthBook·Unleash·Statsig·PostHog), 웹 분석(GA4·Plausible·Umami·Fathom·PostHog), 헤드리스 CMS(Sanity·Contentful·Strapi Cloud·Payload), BaaS·실시간 백엔드(Convex·Appwrite·PocketBase·Firebase), 업타임 모니터링(Better Stack·UptimeRobot·Checkly·Oh Dear), HTML→PDF(Gotenberg·Playwright·DocRaptor·WeasyPrint), 이메일 인증(SPF·DKIM·DMARC), 생성형 AI 상업 이용·저작권·면책 약관, 한국 쇼핑몰 런칭 법무 체크리스트, 원격 MCP 서버 인증(OAuth 2.1)·배포, Core Web Vitals·AVIF/WebP·한글 웹폰트 서브셋, 폼·설문·대기열(Tally·Typeform·Formspree·Loops))와 "
           "생활 정보(제도·일정·요금)를 공식 출처로 확인해 정리한 글입니다. 요금·트래픽·예산처럼 자주 바뀌는 값은 "
           "각 글에 확인일을 적어 두었으니, 인용할 때 그 날짜를 함께 밝혀 주세요.")
         a("")

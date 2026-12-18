@@ -1,0 +1,105 @@
+<p class="lead">헤드리스 CMS는 콘텐츠를 저장하는 <b>백엔드</b>와 화면을 그리는 <b>프런트엔드</b>가 분리된 구조입니다. 2026년 하반기에 무료 진입 경로가 크게 바뀌었습니다. <b>Strapi Cloud</b>는 2026년 7월 1일부로 신규 가입 무료 플랜을 없앴고 기존 무료 프로젝트도 9월 1일에 삭제했으며, <b>Payload Cloud</b>는 Figma 인수 뒤 신규 배포를 멈췄습니다. 지금 무료로 시작할 수 있는 매니지드 CMS는 <b>Sanity Free</b>(20좌석·문서 1만)와 <b>Contentful Free</b>(10명·레코드 1만·API 호출 10만/월) 두 곳이고, <b>Payload</b>는 셀프 호스팅만 가능합니다. 2026년 12월 18일 공식 가격표 기준으로 무료 한도와 첫 유료 가격, 그리고 무료로 못 쓰는 기능을 정리합니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · Sanity·Contentful·Strapi Cloud 공식 가격 페이지와 Strapi·Payload 공지 확인, 2차 정리는 날짜 병기</dd></div>
+  <div><dt>무료 유지</dt><dd>Sanity Free <b>$0</b>(좌석 20·문서 1만·API CDN 100만/월) · Contentful Free <b>$0</b>(10명·레코드 1만·API 10만/월) · Strapi <b>Community 셀프 호스팅</b>(MIT) · Payload <b>셀프 호스팅</b>(MIT)</dd></div>
+  <div><dt>무료 종료·중단</dt><dd>Strapi Cloud 무료 플랜 <b>2026-07-01 신규 종료·2026-09-01 기존 프로젝트 삭제</b> · Payload Cloud <b>신규 배포 중단</b>(기존 프로젝트만 유지)</dd></div>
+  <div><dt>매니지드 첫 유료</dt><dd>Sanity Growth <b>$15/좌석/월</b> · Strapi Cloud Starter <b>$35/프로젝트/월</b> · Contentful Lite <b>$300/월</b></dd></div>
+  <div><dt>셀프 호스팅</dt><dd>Strapi Community·Payload 모두 <b>MIT 라이선스 무료</b>. 서버·DB·스토리지 비용과 운영 인력은 별도</dd></div>
+  <div><dt>가장 큰 함정</dt><dd>Sanity Free의 데이터셋은 <b>공개(public) 전용</b> — 프로젝트 ID를 아는 사람은 읽을 수 있음. Contentful Free는 25개 콘텐츠 모델·1만 레코드 하드 캡</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한눈에 비교 — 무료 한도와 첫 유료 가격</h2>
+<div class="tbl"><table>
+<thead><tr><th>플랫폼</th><th>무료 플랜</th><th>첫 유료 플랜</th><th>무료 문서·레코드</th><th>월 API 호출(무료)</th><th>대역폭(무료)</th><th>셀프 호스팅</th></tr></thead>
+<tbody>
+<tr><td class="n">Sanity</td><td>Free $0, 좌석 20, 데이터셋 2(공개만)</td><td>Growth <b>$15</b>/좌석·월(좌석 50)</td><td>문서 10,000</td><td>CDN 100만 + 직접 25만</td><td>100GB/월</td><td>아니오(클라우드 전용)</td></tr>
+<tr><td class="n">Contentful</td><td>Free $0, 사용자 10, 역할 2, 로케일 2</td><td>Lite <b>$300</b>/월(사용자 20)</td><td>레코드 10,000(스타터 스페이스 1개)</td><td>100K(초과 불가)</td><td>CDN 50GB/월(초과 불가)</td><td>아니오</td></tr>
+<tr><td class="n">Strapi Cloud</td><td><b>없음</b>(2026-09-01 무료 프로젝트 삭제 완료)</td><td>Starter <b>$35</b>/프로젝트·월</td><td>DB 항목 무제한(공정사용)</td><td>100K(Starter)</td><td>자산 50GB·대역폭 50GB</td><td>Community MIT 무료</td></tr>
+<tr><td class="n">Payload CMS</td><td>셀프 호스팅 MIT 무료(에디터 수 무관)</td><td>Cloud 신규 배포 중단 · Enterprise 견적</td><td>내 DB·스토리지 용량에 따름</td><td>내 서버 한도</td><td>내 서버·CDN 한도</td><td>예(무료·MIT)</td></tr>
+</tbody></table></div>
+<p>표의 무료 API 호출은 각 사가 공개한 월 한도입니다. Sanity는 <b>CDN 캐시 요청</b>과 <b>비캐시 API 요청</b>을 나눠 셉니다. Contentful은 Free에서 초과 사용 자체를 막고, Strapi Cloud는 프로젝트 단위로 과금해 사이트가 여러 개면 청구서도 여러 장 나옵니다.</p>
+
+<h2 id="sanity">Sanity — 좌석 20·문서 1만 무료, 단 데이터셋은 공개만</h2>
+<ul>
+  <li><b>Free $0 forever</b>: 사용자 좌석 20명, 역할 2개, 데이터셋 2개(공개만), 콘텐츠 모델·로케일 무제한, 문서 10,000개, API CDN 요청 100만/월, 직접 API 요청 25만/월, 자산 100GB, 대역폭 100GB/월, GROQ 웹훅 2개, 실시간 연결 1,000개(보관 15분), AI 크레딧 1,000·임베딩 조회 500회/월, 함수 호출 50만/월, 컴퓨트 20K GB-초가 포함됩니다.</li>
+  <li><b>유료 제한</b>: 무료 플랜은 모든 초과 항목이 "Not included"라 한도를 넘으면 <b>차단</b>됩니다(과금으로 자동 전환되지 않음). Free의 데이터셋 2개는 <b>public만</b> 허용하므로, 프로젝트 ID를 아는 사람은 누구나 읽을 수 있습니다. 비공개 초안·내부 콘텐츠가 있다면 Growth 이상이 필요합니다.</li>
+  <li><b>Growth $15/좌석·월</b>: 좌석 50명까지, 역할 5개, 데이터셋 2개(비공개 선택 가능), 문서 25,000개, 초과 시 CDN 요청 $1/25만·API 요청 $1/2.5만·대역폭 $0.30/GB·자산 $0.50/GB. 뷰어 좌석은 모든 플랜에서 무료라 편집자 수만 셉니다.</li>
+  <li><b>증량 애드온</b>: 월 $299에 문서 50K·CDN 500만·API 100만·대역폭 500GB·자산 500GB로 늘리고, 추가 데이터셋은 데이터셋당 월 $999입니다. 월 정액 자가 결제만 가능합니다.</li>
+  <li><b>AI 기능</b>: Sanity Context 지식베이스는 Free 1개(소스 청크 10K), Starter $299/월에 5개(50K)입니다. 콘텐츠 에이전트·시맨틱 검색은 무료에도 포함됩니다.</li>
+</ul>
+
+<h2 id="contentful">Contentful — 사용자 10명·레코드 1만 무료, 다음 단계가 $300</h2>
+<ul>
+  <li><b>Free $0 forever</b>: 사용자 10명, 역할 2개(Admin·Editor), 로케일 2개, API 호출 100K/월(<b>초과 사용 불가</b>), CDN 자산 대역폭 50GB/월(초과 불가), 자산 업로드 50MB. 스타터 스페이스 1개에 콘텐츠 모델 25개, 환경 2개, 레코드 10,000개가 포함됩니다.</li>
+  <li><b>Lite $300/월</b>: 사용자 20명, 역할 3개, 로케일 3개, API 1M/월, 대역폭 100GB/월, 댓글·작업 관리, 예약 발행, 실시간 협업. 스타터 스페이스 1개가 포함되고, 더 큰 <b>Lite 스페이스</b>(레코드 50K·콘텐츠 모델 50개·환경 4개)를 추가 구매할 수 있습니다(2차 정리 기준 월 $850).</li>
+  <li><b>Enterprise</b>: 사용자·역할·로케일 맞춤, API 호출 무제한, 최대 99.99% 업타임 SLA. Lite 이상 유료 플랜의 초과 요금은 2차 정리 기준 API 100만 건당 $5, 대역폭 1GB당 $0.15입니다.</li>
+  <li>무료는 하드 캡이라 10,000 레코드나 100K API 호출에 닿으면 그달 안에는 더 쓸 수 없습니다. 트래픽이 늘기 전에 상위 플랜 비용을 미리 계산해야 합니다.</li>
+</ul>
+
+<h2 id="strapi">Strapi Cloud — 무료 플랜 종료, Community 셀프 호스팅은 MIT</h2>
+<ul>
+  <li><b>무료 종료</b>: Strapi는 2026년 7월 21일 공지에서 2026년 7월 1일부로 신규 가입 무료 플랜을 없앴고, 기존 무료 프로젝트는 <b>2026년 9월 1일 모두 삭제</b>했다고 밝혔습니다. 이유로 비활성 프로젝트의 인프라 비용과 절전 컨테이너로 인한 느린 첫 응답을 꼽았습니다.</li>
+  <li><b>Starter $35/프로젝트·월</b>: API 요청 100K, 자산 저장 50GB, 대역폭 50GB, DB 항목 무제한(공정사용), 환경 1개, 백업 없음, <b>유휴 시 절전</b>(Sleeps when idle)입니다. 절전 문제를 해결하려면 Pro로 가야 합니다.</li>
+  <li><b>Pro $90</b>: API 1M, 저장 250GB, 대역폭 500GB, 상시 가동, 주간 백업·수동 백업, CRON, 다중 환경. <b>Business $450</b>: API 10M, 저장·대역폭 1,000GB, 일일 백업, 99.9% 업타임 SLA, 환경 2개 기본입니다.</li>
+  <li><b>초과 요금</b>: API 요청 25K당 $1.50, 자산 저장 GB당 $0.60, 대역폭 100GB당 $30. 추가 환경은 Pro 월 $60, Business 월 $300입니다. 연 결제 시 최대 17% 절약 안내가 있습니다.</li>
+  <li><b>대안</b>: 오픈소스 Strapi(Community)는 MIT로 무료이고 사용자·사용량 제한이 없습니다. 유료인 Growth(셀프 호스팅)는 2차 정리 기준 월 $45(3명 포함)에 Strapi AI 1,000크레딧·Live Preview·Releases 등을 더합니다. 서버를 직접 운영할 인력이 있으면 Cloud Starter보다 셀프 호스팅이 저렴합니다.</li>
+</ul>
+
+<h2 id="payload">Payload CMS — 코드 기반 MIT CMS, 매니지드 클라우드는 신규 중단</h2>
+<ul>
+  <li><b>셀프 호스팅 무료(MIT)</b>: Node.js 20.9 이상에서 돌아가고 MongoDB·Postgres·SQLite를 골라 씁니다. 에디터 좌석 과금이 없어 3명이든 30명이든 라이선스 비용은 $0입니다. Vercel·Cloudflare용 원클릭 배포 템플릿을 제공합니다.</li>
+  <li><b>Payload Cloud 중단</b>: Payload는 2025년 6월 17일 Figma에 합류했고, Cloud 안내 페이지는 "신규 프로젝트 배포는 현재 일시 중지, 기존 Cloud 프로젝트는 정상 운영"이라고 밝힙니다. 기존 고객은 결국 이전이 필요하지만 가격 변동 계획은 없다고 합니다. 과거 가격표(Standard $35·Pro $199)는 더 이상 판매하지 않습니다.</li>
+  <li><b>Enterprise</b>: 전담 지원·SSO·비주얼 에디팅·화이트라벨 메일을 견적으로 판매하며 가격표는 공개하지 않습니다.</li>
+  <li><b>실제 비용</b>: 셀프 호스팅이면 앱 호스팅·DB·오브젝트 스토리지·CDN·모니터링·업그레이드 시간이 전부 비용입니다. 2차 정리(2026-11)의 예시로 Vercel Hobby+Neon Free면 $0, Vercel Pro($20/좌석)+Neon Launch(약 $15)면 약 $35/월, DigitalOcean 2GiB 드롭릿($12/월)에 DB를 같이 두면 $12/월입니다.</li>
+</ul>
+
+<h2 id="choose">상황별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">예산 0·블로그·마케팅 사이트</td><td>Sanity Free 또는 Contentful Free</td><td>둘 다 영구 무료. Sanity는 좌석 20·문서 1만·CDN 100만, Contentful은 사용자 10·레코드 1만·API 10만</td></tr>
+<tr><td class="n">비공개 초안·내부 콘텐츠가 있다</td><td>Sanity Growth($15/좌석) 또는 Contentful Lite($300)</td><td>Sanity Free는 데이터셋이 공개만 허용. Growth부터 private 데이터셋 가능</td></tr>
+<tr><td class="n">Next.js 앱에 CMS를 내장하고 싶다</td><td>Payload(셀프 호스팅)</td><td>MIT 무료, 앱과 같은 TypeScript 코드베이스, Postgres/SQLite 선택 가능</td></tr>
+<tr><td class="n">노코드에 가까운 관리 화면·셀프 호스팅</td><td>Strapi Community(MIT)</td><td>Cloud 무료는 종료됐지만 Community는 무제한 무료. Cloud는 Starter $35/프로젝트</td></tr>
+<tr><td class="n">운영 인력 없이 매니지드로</td><td>Strapi Cloud Pro($90) 또는 Contentful Enterprise</td><td>Starter는 절전·백업 없음. 상시 가동·백업이 필요하면 Pro $90부터</td></tr>
+<tr><td class="n">콘텐츠 양이 5만 건을 넘는다</td><td>셀프 호스팅 Payload/Strapi 또는 Enterprise</td><td>Sanity 50K는 $299 애드온, Contentful Lite 스페이스는 별도 $850/월(2차)</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>무료 플랜의 "차단"과 "과금"을 구분한다</b>Sanity Free·Contentful Free는 한도를 넘으면 차단됩니다. 자동 결제로 이어지지 않으니 서비스가 멈추지 않게 상위 플랜 전환 시점을 미리 잡아 두세요.</li>
+  <li><b>데이터셋·스페이스 공개 범위를 확인한다</b>Sanity Free는 public 데이터셋만, Contentful Free는 스타터 스페이스 1개에 콘텐츠 모델 25개 제한입니다. 초안·개인정보가 들어갈 자리를 먼저 정하세요.</li>
+  <li><b>API 호출 단위를 센다</b>Sanity는 CDN 캐시와 직접 API를 따로 셉니다. 캐시를 켜지 않으면 25만 한도를 금방 씁니다. 콘텐츠 빌드 시점에 정적 생성하면 호출을 크게 줄일 수 있습니다.</li>
+  <li><b>셀프 호스팅의 총비용을 계산한다</b>Payload·Strapi Community는 라이선스가 $0이지만 DB·스토리지·CDN·백업·보안 패치·장애 대응 시간이 듭니다. 매니지드 $35~90과 비교해 월 인건비를 시간 단위로 넣어 보세요.</li>
+  <li><b>벤더 종속과 이전 경로</b>Payload Cloud처럼 매니지드가 중단될 수 있습니다. 데이터 내보내기(GraphQL/JSON/CSV)와 스키마 이전 비용을 계약 전에 확인하세요.</li>
+  <li><b>AI 에이전트 연동</b>Sanity는 Content Agent·Sanity Context, Strapi는 MCP 서버(2026년 9월 GA), Contentful은 AI Actions를 내놓았습니다. 콘텐츠를 에이전트가 읽고 쓰게 할 계획이면 에이전트 접근 권한·감사 로그 범위를 함께 봅니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>지금 무료로 시작할 수 있는 헤드리스 CMS는 무엇인가요?</summary><p>매니지드로는 Sanity Free(좌석 20·문서 1만·공개 데이터셋)와 Contentful Free(10명·레코드 1만·API 10만/월)가 영구 무료입니다. Strapi Cloud 무료 플랜은 2026년 9월 1일 삭제됐고, Payload Cloud는 신규 배포가 중단됐습니다. 대신 Payload와 Strapi Community는 MIT 셀프 호스팅으로 무료입니다.</p></details>
+  <details><summary>Strapi Cloud 무료 플랜은 왜 없어졌나요?</summary><p>Strapi 공지(2026-07-21)는 대부분의 무료 프로젝트가 비활성 상태였고, 절전 컨테이너 때문에 첫 응답이 느려 제품 인상을 해쳤다고 설명했습니다. 2026년 7월 1일 신규 가입이 막혔고 기존 무료 프로젝트는 9월 1일 삭제됐습니다.</p></details>
+  <details><summary>Sanity 무료 플랜은 비공개 콘텐츠를 못 넣나요?</summary><p>네. 공식 가격표에서 Free의 데이터셋은 "2 datasets (public only)"로 표시됩니다. 프로젝트 ID를 아는 사람이면 읽을 수 있으므로, 비공개 초안·내부 정보는 Growth($15/좌석·월)부터 넣으세요.</p></details>
+  <details><summary>Contentful Lite $300은 비싼데 대안이 있나요?</summary><p>콘텐츠 1만 건 이하라면 Sanity Growth($15/좌석)나 Strapi Cloud Starter($35/프로젝트)가 훨씬 저렴합니다. 커스텀 앱과 붙이는 개발 인력이 있다면 Payload MIT 셀프 호스팅이 가장 낮은 고정비입니다.</p></details>
+  <details><summary>Payload Cloud는 다시 돌아오나요?</summary><p>Figma 연차보고서는 Payload 인프라를 Figma 플랫폼에 통합 중이라고 적었지만, 공개된 가격이나 일정은 없습니다. 현재 새 프로젝트는 셀프 호스팅만 가능하고 기존 Cloud 고객은 추후 이전을 안내받는다고 공지돼 있습니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.sanity.io/pricing" target="_blank" rel="noopener nofollow">Sanity — Pricing</a><span class="d">2026-12-18 확인. Free $0(좌석 20·문서 10k·CDN 100만·API 25만·공개 데이터셋 2), Growth $15/좌석(문서 25k·비공개 데이터셋), 초과 요금, $299 증량·$999 추가 데이터셋, AI 크레딧·함수 한도</span></li>
+  <li><a class="t" href="https://www.contentful.com/pricing/" target="_blank" rel="noopener nofollow">Contentful — Pricing</a><span class="d">2026-12-18 확인. Free $0(10 users·2 roles·2 locales·100K API·50GB CDN·스타터 스페이스 25 content types·2 environments·10,000 records), Lite $300/월(20 users·1M API·100GB), Enterprise·99.99% SLA</span></li>
+  <li><a class="t" href="https://strapi.io/pricing" target="_blank" rel="noopener nofollow">Strapi — Cloud Pricing</a><span class="d">2026-12-18 확인. 무료 플랜 없음. Starter $35·Pro $90·Business $450/project/월, API 100K·1M·10M, 저장·대역폭, 절전(Starter)·백업, 초과 요금, 추가 환경 $60/$300</span></li>
+  <li><a class="t" href="https://strapi.io/blog/we-re-removing-the-free-plan-from-strapi-cloud" target="_blank" rel="noopener nofollow">Strapi Blog — We're removing the Free plan from Strapi Cloud (2026-07-21)</a><span class="d">2026-07-01 신규 무료 가입 종료, 2026-09-01 기존 무료 프로젝트 삭제, 절전 컨테이너·비활성 프로젝트 비용이 이유</span></li>
+  <li><a class="t" href="https://payloadcms.com/posts/blog/payload-is-joining-figma" target="_blank" rel="noopener nofollow">Payload — Payload is joining Figma!</a><span class="d">오픈소스(MIT) 유지·셀프 호스팅 유지 약속. 2026-12-18 기준 Payload Cloud 신규 배포 중단·기존 프로젝트 운영(2차 보도: payloadcms.com/cloud-pricing 안내)</span></li>
+  <li><a class="t" href="https://www.softwarecompare.net/comparison/best-headless-cms" target="_blank" rel="noopener nofollow">SoftwareCompare — Best Headless CMS in 2026 (2차)</a><span class="d">2026-11 기준 정리. Strapi Cloud·셀프 호스팅 Growth $45, Contentful Lite $300·Lite Space $850, Payload Cloud 과거 $35/$199, Vercel/Cloudflare 배포 템플릿</span></li>
+  <li><a class="t" href="https://listopedia.io/best-headless-cms/" target="_blank" rel="noopener nofollow">Listopedia — Best Headless CMS Platforms in 2026 (2차)</a><span class="d">2026-12-08 확인. Strapi Cloud 초과 요금($1.50/25K·$0.60/GB·$30/100GB), Contentful Lite Space $850, Sanity Growth 초과 단가 교차 확인</span></li>
+  <li><a class="t" href="https://superblog.ai/blog/payload-cms-pricing/" target="_blank" rel="noopener nofollow">Superblog — Payload CMS Pricing 2026 (2차)</a><span class="d">2026-12-08. Payload Cloud 과거 Standard $35·Pro $199 단종, 셀프 호스팅 MIT·Node 20.9+·MongoDB/Postgres/SQLite, Vercel Hobby+Neon Free $0 등 조합별 비용</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">헤드리스 CMS 요금과 무료 한도는 분기마다 바뀌고, 2026년 하반기에 Strapi Cloud 무료 종료·Payload Cloud 신규 중단이 겹쳤습니다. 이 글은 2026년 12월 18일 각 사 공식 가격 페이지·공지와 2026년 11~12월 2차 정리를 대조한 것이며, 2차 수치는 본문에 그 성격을 밝혔습니다. 계약 전에는 각 사 가격 페이지에서 좌석·문서·API·대역폭 한도와 절전·백업 여부를 다시 확인하세요.</div>

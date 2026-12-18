@@ -1,0 +1,105 @@
+<p class="lead">백엔드 호스팅이 아니라 <b>인증·DB·파일·서버 함수·실시간 구독</b>을 한 제품으로 묶은 BaaS(Backend-as-a-Service)를 비교합니다. <b>Firebase</b>는 Spark 무료 플랜에 Firestore 읽기 5만 건/일·쓰기 2만 건/일·인증 MAU 5만을 주지만 Cloud Functions와 Cloud Storage는 Blaze 전환 뒤에만 열립니다. <b>Appwrite Cloud</b>는 MAU 7만 5천·월 읽기 50만으로 넉넉한 대신 <b>7일 무활동이면 프로젝트가 일시정지</b>되고 90일 뒤 삭제됩니다. <b>Convex</b>는 함수 호출 100만·DB 0.5GB 무료에 초과분만 종량 과금하고, <b>PocketBase</b>는 SQLite 기반 단일 파일 오픈소스로 서버를 직접 운영합니다. 2026년 12월 공식 가격표 기준으로 무료 한도와 '잠자는 조건'을 정리합니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · Firebase·Convex·PocketBase 공식 페이지 확인, Appwrite 세부 한도는 공식 문서 접근 제약으로 2026년 10~12월 2차 정리와 병기</dd></div>
+  <div><dt>Firebase Spark</dt><dd>Firestore <b>1GiB</b>·읽기 <b>50K/일</b>·쓰기 <b>20K/일</b>·삭제 20K/일·이그레스 10GiB/월, 인증 <b>50K MAU</b>, Realtime DB 연결 100·1GB. <b>Functions·Storage는 Spark 불가</b></dd></div>
+  <div><dt>Appwrite Free</dt><dd>프로젝트 2개(한도 공유)·MAU <b>75,000</b>·읽기 50만/쓰기 25만/월·저장 2GB·대역폭 5GB·함수 실행 75만/월. <b>7일 무활동 일시정지·90일 뒤 삭제</b></dd></div>
+  <div><dt>Convex Free</dt><dd>함수 호출 <b>100만</b>·DB <b>0.5GB</b>·파일 1GB·이그레스 1GB·액션 컴퓨트 20GB-시간·개발자 1~6명·배포 40개. 초과분은 Starter 종량제</dd></div>
+  <div><dt>PocketBase</dt><dd>MIT 오픈소스 <b>무료</b>(셀프 호스팅만). SQLite·인증·파일·실시간·관리 대시보드 내장. 호스팅 서비스 없음</dd></div>
+  <div><dt>첫 유료 진입</dt><dd>Convex Professional <b>$25/개발자·월</b> · Appwrite Pro <b>$25/월부터</b> · Firebase Blaze 종량제(Spark 무료 한도 유지)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한눈에 비교 — 무료 한도와 잠자는 조건</h2>
+<div class="tbl"><table>
+<thead><tr><th>항목</th><th>Firebase Spark</th><th>Appwrite Cloud Free</th><th>Convex Free &amp; Starter</th><th>PocketBase</th></tr></thead>
+<tbody>
+<tr><td class="n">형태</td><td>Google Cloud 종량제(BaaS)</td><td>BaaS 올인원</td><td>리액티브 DB+TypeScript 함수</td><td>단일 실행 파일(셀프 호스팅)</td></tr>
+<tr><td class="n">인증 사용자</td><td>50K MAU</td><td><b>75,000 MAU</b></td><td>인증 포함(별도 MAU 상한 없음)</td><td>내 서버 용량</td></tr>
+<tr><td class="n">DB</td><td>Firestore 1GiB·읽기 50K/쓰기 20K/일</td><td>읽기 50만·쓰기 25만/월</td><td>0.5GB 저장·DB I/O 1GB·검색 0.5GB</td><td>SQLite 파일(디스크 용량)</td></tr>
+<tr><td class="n">파일·대역폭</td><td><b>Spark는 Storage 불가</b> · 이그레스 10GiB/월</td><td>저장 2GB·대역폭 5GB</td><td>파일 1GB·이그레스 1GB</td><td>내 디스크·네트워크</td></tr>
+<tr><td class="n">서버 함수</td><td><b>Spark 불가</b>(Blaze: 200만 회/월 무료)</td><td>75만 실행/월</td><td>함수 호출 100만/월</td><td>Go/JS 훅(별도 함수 서비스 없음)</td></tr>
+<tr><td class="n">실시간</td><td>Firestore 실시간 리스너(Firebase 기능 무료)</td><td>Realtime 내장</td><td>쿼리가 자동 갱신(리액티브)</td><td>SSE 구독 내장</td></tr>
+<tr><td class="n">잠자는 조건</td><td>Spark는 결제수단 불필요, 한도 초과 시 해당 제품 정지</td><td><b>7일 무활동 정지 → 90일 삭제</b>·한도 도달 시 프로젝트 동결(콘솔 읽기 전용)</td><td>무료는 hard cap(초과 사용 불가), Starter는 종량</td><td>내 서버가 꺼지면 끝</td></tr>
+<tr><td class="n">첫 유료</td><td>Blaze(Google Cloud 요금)</td><td>Pro $25/월부터</td><td>Professional <b>$25/개발자·월</b></td><td>없음(서버·DB 비용만)</td></tr>
+</tbody></table></div>
+
+<h2 id="firebase">Firebase — Spark는 넉넉하지만 Functions·Storage가 막혀 있다</h2>
+<ul>
+  <li><b>Spark(무료, 결제수단 불필요)</b>: Firestore 1GiB 저장, 문서 읽기 50K/일·쓰기 20K/일·삭제 20K/일, 네트워크 이그레스 10GiB/월. 인증은 MAU 50K(Identity Platform 포함), Realtime Database는 동시 연결 100·1GB 저장·월 10GB 다운로드, Hosting은 10GB 저장·하루 360MB 전송이 포함됩니다.</li>
+  <li><b>Spark에서 안 되는 것</b>: 공식 가격표에서 Cloud Functions·Cloud Storage·App Hosting은 Spark 칸이 "Not applicable"입니다. 즉 서버 함수와 사용자 파일 업로드는 <b>Blaze로 전환해야</b> 쓸 수 있습니다. Blaze의 무료 한도는 Functions 호출 200만/월, GB-초 40만, CPU-초 20만, 아웃바운드 5GB/월, Storage 5GB 등입니다.</li>
+  <li><b>Blaze 초과 요금</b>: 함수 호출 200만 건 초과 시 100만 건당 $0.40, Firestore 추가 사용은 Google Cloud 요율(2차 기준 읽기 10만 건당 $0.03·쓰기 10만 건당 $0.09). 적격 계정이면 Blaze 전환 시 <b>$300 무료 크레딧</b>이 제공된다고 Firebase는 안내합니다.</li>
+  <li><b>2026년 9월 변경</b>: Remote Config Fetch 요청은 2026년 9월 1일부터 하루 100,000회까지 무료이고, 이후 10만 건당 $0.06(1,000만 회 초과 구간은 $0.01/1만)입니다.</li>
+</ul>
+
+<h2 id="appwrite">Appwrite Cloud — MAU 7만 5천, 대신 7일 무활동이면 잠긴다</h2>
+<ul>
+  <li><b>Free $0</b>: 월간 활성 사용자 75,000명, DB 읽기 50만·쓰기 25만/월, 저장 2GB, 대역폭 5GB, 함수 실행 75만/월, 프로젝트당 데이터베이스 1개·버킷 1개·함수 2개. 프로젝트 2개가 <b>하나의 한도를 나눠</b> 쓰며, 유료는 프로젝트별로 부여됩니다.</li>
+  <li><b>일시정지 규칙</b>: Appwrite 콘솔에서 개발 활동이 7일간 없으면 Free 프로젝트가 일시정지됩니다. <b>사용자 트래픽이 있어도 개발 활동이 없으면 잠기고</b>, 백업·cron·예약 함수가 멈춥니다. 일시정지 상태가 90일을 넘으면 삭제됩니다.</li>
+  <li><b>한도 도달</b>: 함수 실행·MAU 등 어떤 한도든 넘으면 프로젝트는 <b>동결</b>되고 콘솔은 읽기 전용이 됩니다. 다음 주기까지 기다리거나 Pro로 올리거나 초과 리소스를 삭제해야 풀립니다.</li>
+  <li><b>Pro $25/월부터</b>(2차 기준): MAU 20만까지 포함 뒤 1,000명당 $3, DB 읽기 175만·쓰기 75만, 저장 150GB, 대역폭 2TB, 함수 실행 350만, 프로젝트 1개 포함 추가 $15. 예산 상한(budget cap)을 걸 수 있고, 일부 국가에는 월 $10 Start 플랜이 있습니다.</li>
+  <li>공식 가격 페이지는 플랜 비교 표가 동적으로 그려져 정적 수집이 되지 않았습니다. 위 수치는 Appwrite Billing 문서와 2026년 10~12월 2차 정리(AgentDeals·startupcredits)를 대조한 것이고, 가입 전 콘솔의 Compare plans에서 최신 수치를 확인하세요.</li>
+</ul>
+
+<h2 id="convex">Convex — 함수 호출 100만·DB 0.5GB, 초과분은 종량제</h2>
+<ul>
+  <li><b>Free &amp; Starter</b>: 개발자 1~6명, 배포 40개, 동시 세션 1,000·동시 쿼리 16·동시 액션 64. 무료 포함량은 함수 호출 100만/월, 액션 컴퓨트 20GB-시간, DB 저장 0.5GB, 파일 저장 1GB, 검색 저장 0.5GB, DB I/O 1GB, 검색 쿼리 3,000 query-GB, 이그레스 1GB입니다. 쿼리·뮤테이션 컴퓨트는 무료입니다.</li>
+  <li><b>초과 요금(Starter 종량)</b>: 함수 호출 100만 건당 $2.20, 액션 컴퓨트 GB-시간당 $0.33, DB 저장 GB당 $0.22, 파일 GB당 $0.033, 검색 저장 GB당 $0.55, DB I/O GB당 $0.22, 검색 1,000 query-GB당 $0.11, 이그레스 GB당 $0.132. 리전에 따라 EU West는 1.3배입니다.</li>
+  <li><b>포함 기능</b>: 리액티브 DB, 파일 저장, 전문 검색, 벡터 검색, 웹훅, cron, 인증, Node.js 액션, 미리보기 배포, 데이터 리전 선택이 무료에도 들어갑니다. SSO·감사 로그·서비스 SLA는 Business &amp; Enterprise(월 최소 $2,500)입니다.</li>
+  <li><b>Professional $25/개발자·월</b>: 개발자 20명, 배포 300개, 함수 호출 2,500만, DB 저장 50GB, 파일 100GB, 이그레스 50GB, 동시 세션 10,000·동시 쿼리 256. 일일 백업·커스텀 도메인·로그 스트리밍·예외 보고·HIPAA/SOC 2 보고서가 추가됩니다. 좌석 과금이라 팀이 커지면 비용이 곱해집니다.</li>
+</ul>
+
+<h2 id="pocketbase">PocketBase — 단일 파일 오픈소스, 서버 비용만 낸다</h2>
+<ul>
+  <li><b>구성</b>: SQLite를 내장한 Go 단일 실행 파일로 실시간 구독, 이메일·OAuth2 인증, 파일 저장, 관리 대시보드가 들어 있습니다. 라이선스는 MIT이고 무료이며 호스팅 서비스는 없습니다.</li>
+  <li><b>한계</b>: 단일 서버에서 수직 확장만 가능하고(수평 확장 불가), 클라우드 함수가 없으며 Go/JavaScript 훅으로 확장합니다. 개인 오픈소스 프로젝트로 유지보수·지원 약속이 없다고 FAQ가 밝힙니다.</li>
+  <li>PocketBase FAQ는 소형 저가 VPS에서 <b>1만 개 이상의 지속 실시간 연결</b>을 처리할 수 있다고 안내합니다(2차 인용). 정확한 처리량은 서버 사양과 쿼리에 따라 달라지므로 부하 테스트로 확인하세요.</li>
+  <li>무료 BaaS의 일시정지·종량 과금을 피하고 데이터를 직접 통제하려는 1인 프로젝트·내부 도구에 맞습니다. 대신 백업·보안 패치·TLS·모니터링은 전부 본인 몫입니다.</li>
+</ul>
+
+<h2 id="choose">상황별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">모바일 앱·Firebase 생태계</td><td>Firebase Spark → Blaze</td><td>인증 MAU 5만·Firestore 무료 한도가 크고 FCM이 무료. 함수·파일이 필요해지면 Blaze 전환</td></tr>
+<tr><td class="n">로그인·DB·파일을 한 제품으로, 사용자 수 많음</td><td>Appwrite Free</td><td>MAU 7만 5천. 단 개발 활동이 멈추면 7일 뒤 잠기니 주기적 콘솔 작업이나 Pro 확인</td></tr>
+<tr><td class="n">TypeScript로 실시간 협업 앱</td><td>Convex</td><td>쿼리·뮤테이션이 TypeScript이고 결과가 자동 갱신. 무료 100만 호출 뒤 종량 전환</td></tr>
+<tr><td class="n">1인 사이드 프로젝트·데이터 직접 소유</td><td>PocketBase(셀프 호스팅)</td><td>MIT 무료, SQLite 파일 하나 백업, 외부 서비스 의존 없음. 서버 운영은 직접</td></tr>
+<tr><td class="n">MAU 10만 이상·SSO·감사 로그 필요</td><td>Convex Professional 또는 Appwrite Pro</td><td>Convex $25/개발자, Appwrite $25/월부터. Firebase는 Blaze+Identity Platform 요금 비교</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>"무료"의 정지 조건을 읽는다</b>Appwrite는 7일 무활동 정지·90일 삭제, Firebase Spark는 한도 도달 시 해당 제품 정지, Convex Free는 hard cap입니다. 백그라운드 작업이 남의 트래픽에만 기대면 Appwrite가 잠들 수 있습니다.</li>
+  <li><b>요금이 곱해지는 단위를 확인한다</b>Firebase는 읽기·쓰기·삭제·함수 호출을 따로 세고, Convex는 개발자 좌석 × $25, Appwrite는 프로젝트·MAU·함수 실행을 셉니다. MAU·동시 연결·이그레스 중 무엇이 먼저 한도에 닿는지 예측하세요.</li>
+  <li><b>함수·스토리지 포함 여부</b>Firebase Spark는 Functions·Storage가 불가능합니다. 서버 로직이 조금이라도 필요하면 처음부터 Blaze를 전제로 예산을 잡으세요.</li>
+  <li><b>리전과 데이터 이전</b>국내 서비스라면 데이터 리전(Convex 선택 가능·Appwrite·Firebase 리전)과 개인정보 국외 이전 고지 요건을 함께 확인해야 합니다.</li>
+  <li><b>잠금·백업 정책</b>Appwrite Free는 백업이 없고, Convex 일일 백업은 Professional부터, Firebase는 Firestore 내보내기를 직접 설정합니다. 유료 전환 전까지의 백업 방법을 정해 두세요.</li>
+  <li><b>이전 비용</b>Firestore·Appwrite의 NoSQL 구조는 다른 BaaS로 옮기기 어렵습니다. 데이터 내보내기(JSON·CSV)와 인증 사용자 이전을 미리 테스트해 두세요.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>Firebase 무료 플랜에서 서버 함수는 정말 못 쓰나요?</summary><p>공식 가격표에서 Cloud Functions와 Cloud Storage는 Spark 칸이 "Not applicable"이고 Blaze 칸에만 무료 한도(호출 200만/월·GB-초 40만·CPU-초 20만)가 있습니다. 즉 Blaze로 전환해야 쓸 수 있고, 무료 한도 안이면 과금은 0원입니다.</p></details>
+  <details><summary>Appwrite 무료 프로젝트가 갑자기 잠겼다는데 왜인가요?</summary><p>Appwrite 콘솔에서 7일간 개발 활동이 없으면 Free 프로젝트가 일시정지됩니다. 사용자 트래픽이 계속 들어와도 멈추지 않습니다. 콘솔에서 다시 활성화하면 되고, 90일 넘게 방치하면 삭제됩니다.</p></details>
+  <details><summary>Convex 무료는 얼마나 쓸 수 있나요?</summary><p>함수 호출 100만/월, DB 저장 0.5GB, 파일 1GB, 이그레스 1GB, 액션 컴퓨트 20GB-시간, 배포 40개까지입니다. 무료는 hard cap이라 초과분이 과금되지 않고 막히며, Starter로 바꾸면 초과분만 종량 과금됩니다.</p></details>
+  <details><summary>PocketBase는 무료인데 왜 모두가 안 쓰나요?</summary><p>호스팅 서비스가 없어 서버·TLS·백업·보안 패치를 직접 해야 하고, SQLite라 수평 확장이 안 되며, 클라우드 함수가 없습니다. 작은 사이드 프로젝트에는 최고지만 트래픽이 커지거나 팀이 붙으면 한계가 옵니다.</p></details>
+  <details><summary>Firebase Spark의 Firestore 무료 한도를 넘으면 자동 결제되나요?</summary><p>Spark는 결제수단이 없어 자동 과금되지 않고 한도 도달 시 해당 사용이 막힙니다. 다만 Blaze로 전환해 두면 초과분이 Google Cloud 요금으로 청구되므로, 예산 알림과 상한을 설정하는 것이 안전합니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://firebase.google.com/pricing" target="_blank" rel="noopener nofollow">Firebase — Pricing</a><span class="d">2026-12-18 확인. Spark·Blaze 한도(Firestore 1GiB·50K reads/day·20K writes/day, Auth 50K MAU, Functions 2M/월, Storage 5GB 등), Functions·Storage는 Spark 불가, Remote Config 2026-09-01 변경</span></li>
+  <li><a class="t" href="https://www.convex.dev/pricing" target="_blank" rel="noopener nofollow">Convex — Pricing</a><span class="d">2026-12-18 확인. Free &amp; Starter 포함량(함수 1M·DB 0.5GB·파일 1GB·액션 20GB-h·이그레스 1GB), Professional $25/개발자, 리전별 1.3배, 초과 단가</span></li>
+  <li><a class="t" href="https://appwrite.io/pricing" target="_blank" rel="noopener nofollow">Appwrite — Pricing</a><span class="d">2026-12-18 확인. Free 한도 도달 시 동결·콘솔 읽기 전용, Pro $25/월부터, 예산 상한·전용 DB $10/월부터, Zero 프로젝트 안내</span></li>
+  <li><a class="t" href="https://appwrite.io/docs/advanced/billing/free" target="_blank" rel="noopener nofollow">Appwrite Docs — Free plan billing</a><span class="d">2차 정리(2026-10-11 열람) 기준 인용. 프로젝트 2개 한도 공유, 7일 무활동 정지, 90일 뒤 삭제, MAU 75K·읽기 50만·쓰기 25만·저장 2GB·대역폭 5GB·함수 75만</span></li>
+  <li><a class="t" href="https://pocketbase.io/" target="_blank" rel="noopener nofollow">PocketBase — Open Source backend in 1 file</a><span class="d">2026-12-18 확인. 실시간 DB·인증·파일 저장·관리 대시보드, SQLite 내장, MIT·셀프 호스팅</span></li>
+  <li><a class="t" href="https://startupcredits.fyi/blog/firebase-alternatives/" target="_blank" rel="noopener nofollow">startupcredits — Firebase Alternatives (2026): 7 Backends With Real Prices (2차)</a><span class="d">2026-12-05. Appwrite Free·Pro 세부 한도, Convex 표, PocketBase FAQ(1만+ 실시간 연결·수직 확장·함수 없음), Firebase Blaze 요금</span></li>
+  <li><a class="t" href="https://agentdeals.dev/firebase-alternatives" target="_blank" rel="noopener nofollow">AgentDeals — Firebase Alternatives (2차)</a><span class="d">Appwrite Free 한도·2개 프로젝트 공유·7일 정지·90일 삭제·한도 도달 시 동결을 공식 문서 기준으로 정리</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">BaaS 무료 한도와 정지 규칙은 제품 정책에 따라 자주 바뀝니다. Firebase·Convex·PocketBase는 2026년 12월 18일 공식 페이지 수치이고, Appwrite의 세부 한도는 공식 가격 페이지 표를 정적으로 확인할 수 없어 Appwrite Billing 문서를 인용한 2026년 10~12월 2차 정리를 병기했습니다. 가입 전에는 각 콘솔의 현재 플랜 표에서 최신 한도를 확인하세요.</div>
