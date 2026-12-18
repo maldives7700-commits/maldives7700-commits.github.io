@@ -1,0 +1,139 @@
+<p class="lead">컨테이너 보안 스캔은 “이미지 취약점 검사”와 “SBOM(소프트웨어 구성표) 생성”을 나눠 봐야 합니다. 2026년 12월 기준으로 <b>Trivy</b>와 <b>Syft/Grype</b>는 Apache-2.0 무료 도구이고, <b>Docker Scout</b>는 Personal 무료(Scout 저장소 1개) 뒤 Pro <b>$9/사용자/월</b>(연 결제)·Team $15·Business $24, <b>Snyk Container</b>는 Free(월 100 테스트) 뒤 Team <b>$25/월</b>부터(최대 10명 개발자), <b>Amazon Inspector</b>는 ECR 새 이미지 <b>$0.09/장</b>·재스캔 $0.01·온디맨드 $0.03, <b>GitHub Code Security</b>는 활성 커미터당 <b>$30/월</b>입니다. 같은 “하루 10개 이미지 푸시” 시나리오의 비용과 CI 게이트 체크리스트를 정리했습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · Trivy·Anchore(Syft/Grype)·Docker·Snyk·AWS Inspector·GitHub 공식 가격·문서 페이지와 2026년 9~12월 2차 정리 대조 (미국 달러, 세금 제외)</dd></div>
+  <div><dt>무료 오픈소스</dt><dd><b>Trivy</b>(Aqua, Apache-2.0): 이미지·파일시스템·저장소·Kubernetes 스캔, 취약점·설정오류·시크릿·SBOM(CycloneDX·SPDX). <b>Syft</b>(Anchore, Apache-2.0): SBOM 생성·서명(in-toto). <b>Grype</b>(Apache-2.0): 이미지·SBOM 취약점 매칭, EPSS·KEV·OpenVEX 지원. 콘솔·지원은 직접</dd></div>
+  <div><dt>Docker Scout</dt><dd>Personal <b>$0</b>(Scout 저장소 1개, 로컬 취약점 분석, Hub 비공개 1개), Pro <b>$9/사용자/월</b>(연 결제, 월 $11·Scout 2개·Hub 보안 점수), Team <b>$15</b>(연 결제·Scout 무제한·감사 로그), Business <b>$24</b>(SSO·SCIM·레지스트리 접근 관리)</dd></div>
+  <div><dt>Snyk Container</dt><dd>Free <b>$0</b>: 프로젝트 5개, Container 월 <b>100 테스트</b>(Open Source 200·Code 100·IaC 300은 별도 한도). Team <b>$25/월</b>부터(최대 10명 기여 개발자, 프로젝트 100개·Code 월 1,000 테스트). Enterprise는 크레딧제(1크레딧=$1, 컨테이너는 모니터 이미지·일당 0.33크레딧)</dd></div>
+  <div><dt>Amazon Inspector</dt><dd>신규 계정 15일 무료. ECR 지속 스캔: 새 이미지 <b>$0.09/장</b>, 유지 이미지 재스캔 <b>$0.01/회</b>. 푸시 시 스캔 $0.09/장. 온디맨드·CI/CD <b>$0.03/장</b>. SBOM 입력 API $0.03</dd></div>
+  <div><dt>GitHub Code Security</dt><dd>활성 커미터당 <b>$30/월</b>(Secret Protection $19 별도, 둘 다 GitHub Team $4/사용자/월 또는 Enterprise 기본 플랜 위에 추가). CodeQL 코드 스캔·Copilot Autofix·의존성 리뷰 포함. 컨테이너 이미지 스캔은 기본 제공 문서 없음 → CI에서 Trivy·Grype 등과 조합</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한눈에 비교 — 이미지·SBOM 스캔 도구</h2>
+<div class="tbl"><table>
+<thead><tr><th>도구</th><th>라이선스·무료</th><th>과금 단위</th><th>첫 유료</th><th>특징</th></tr></thead>
+<tbody>
+<tr><td class="n">Trivy</td><td>Apache-2.0 무료</td><td>없음(직접 운영)</td><td>—</td><td>단일 바이너리, 이미지·IaC·시크릿·SBOM, CI에서 게이트</td></tr>
+<tr><td class="n">Syft + Grype</td><td>Apache-2.0 무료</td><td>없음(직접 운영)</td><td>—</td><td>SBOM 생성·서명, EPSS·KEV 우선순위, OpenVEX</td></tr>
+<tr><td class="n">Docker Scout</td><td>Personal 무료(저장소 1)</td><td>사용자 좌석</td><td>Pro $9/사용자/월(연)</td><td>Docker Hub·데스크톱 통합, 정책 평가·SBOM</td></tr>
+<tr><td class="n">Snyk Container</td><td>Free 월 100 테스트</td><td>좌석 / 기업 크레딧</td><td>Team $25/월</td><td>코드·SCA·IaC·컨테이너 묶음, 도달성 분석</td></tr>
+<tr><td class="n">Amazon Inspector</td><td>15일 체험</td><td>이미지·재스캔</td><td>$0.09/새 이미지, $0.01/재스캔</td><td>ECR·EKS·Lambda·EC2, AWS 계정 내 자동 스캔</td></tr>
+<tr><td class="n">GitHub Code Security</td><td>공개 저장소 일부 무료</td><td>활성 커미터</td><td>$30/커미터/월</td><td>CodeQL 코드 스캔·Autofix, 이미지 스캔은 별도 도구</td></tr>
+</tbody></table></div>
+<p>컨테이너 이미지는 <b>빌드되는 순간 OS 패키지와 런타임 패키지가 수백 개</b> 들어가므로, “취약점 0개”가 불가능한 경우가 많습니다. 실무에서는 ① 높은 심각도·악용 가능성(KEV·EPSS) 기준으로 막고 ② 수정 버전이 없는 취약점은 예외(VEX·ignore)로 관리 ③ 이미지 서명·SBOM을 함께 남기는 순서가 일반적입니다.</p>
+
+<h2 id="oss">Trivy·Syft·Grype — 무료 오픈소스, CI에 그대로 붙인다</h2>
+<ul>
+  <li><b>Trivy</b>: Aqua Security가 관리하는 Apache-2.0 단일 바이너리입니다. 컨테이너 이미지, 파일시스템, Git 저장소, Kubernetes 클러스터에서 취약점·설정오류·시크릿·라이선스를 스캔하고 <b>CycloneDX·SPDX SBOM</b>을 출력합니다. 계정·서버가 필요 없고 CI에서 <code>trivy image --exit-code 1 --severity HIGH,CRITICAL</code>처럼 실패 기준을 걸 수 있습니다.</li>
+  <li><b>Syft</b>: Anchore의 Apache-2.0 SBOM 생성기입니다. 이미지·파일시스템·아카이브에서 수십 가지 패키지 형식을 읽어 CycloneDX, SPDX, Syft JSON을 만들고 <b>서명된 in-toto SBOM 증명</b>을 생성할 수 있습니다.</li>
+  <li><b>Grype</b>: Syft로 만든 SBOM이나 이미지를 취약점 DB와 매칭합니다. <b>EPSS·KEV</b> 데이터로 우선순위를 매기고 OpenVEX로 “영향 없음” 결과를 걸러낼 수 있습니다.</li>
+  <li><b>한계</b>: 호스팅 콘솔·정책 관리·지원 계약·장기 추세 대시보드가 없습니다. 스캔 DB 업데이트·CI 캐시·결과 보관·예외 승인 절차는 직접 만듭니다. 스캔 결과가 쏟아지면 “무엇을 먼저 고칠지”를 정하는 규칙(KEV 우선, 인터넷 노출 이미지 우선, 수정 버전 존재 여부)이 필요합니다.</li>
+  <li><b>비용</b>: 라이선스 0원. 실제 비용은 CI 실행 시간·결과 저장소·담당자 시간입니다. Aqua·Anchore의 상용 플랫폼은 기업 견적이므로 공개 가격표와 직접 비교하지 않습니다.</li>
+</ul>
+
+<h2 id="scout">Docker Scout — Docker Hub 팀에 가장 붙이기 쉬움</h2>
+<ul>
+  <li><b>Personal($0)</b>: Scout 사용 저장소 1개, Hub 비공개 저장소 1개, <b>로컬 취약점 분석</b>, 이미지 수정(remediation) 안내가 포함됩니다. Hub의 보안 점수·지속 정책 평가는 Pro부터입니다.</li>
+  <li><b>Pro($9/사용자/월, 연 결제 / 월 $11)</b>: Scout 저장소 2개, Hub 보안 점수, 무제한 풀.</li>
+  <li><b>Team($15/사용자/월, 연 결제)</b>: Scout 저장소 무제한, 감사 로그, 팀 협업 기능.</li>
+  <li><b>Business($24/사용자/월, 연 결제)</b>: SSO·SCIM, 레지스트리·이미지 접근 관리.</li>
+  <li><b>과금 주의</b>: Scout 저장소 수는 플랜의 핵심 제한입니다. 이미지 태그 수가 아니라 “Scout를 켠 저장소” 기준이므로, 서비스 저장소가 많으면 Personal 1개로는 부족합니다. 이미지 태그를 정리해도 저장소 수는 그대로입니다.</li>
+  <li><b>적합</b>: 이미 Docker Hub·Docker Desktop을 쓰는 팀이면 별도 계정·에이전트 없이 명령 한 줄로 이미지 분석과 SBOM·정책 평가를 붙일 수 있습니다. 런타임 보호나 Kubernetes 설정 스캔은 별도 제품이 필요합니다.</li>
+</ul>
+
+<h2 id="snyk">Snyk Container — 코드·SCA와 같은 플랫폼에서</h2>
+<ul>
+  <li><b>Free($0)</b>: 프로젝트 5개, <b>Snyk Container 월 100 테스트</b>, Snyk Open Source 월 200 테스트, Snyk Code 월 100 테스트, IaC 월 300 테스트가 각각 별도 한도로 제공됩니다. IDE·CLI·저장소 연동이 포함됩니다.</li>
+  <li><b>Team($25/월~)</b>: 최대 10명 기여 개발자 기준, 프로젝트 100개, Snyk Code 월 1,000 테스트, Jira 연동, 영업일 다음 날 지원. Container·Open Source·IaC 테스트 한도가 늘어납니다.</li>
+  <li><b>Enterprise(크레딧제)</b>: 1크레딧 = $1. 플랫폼 요금표에서 Container는 <b>모니터링 이미지 1개당 1일 0.33크레딧</b>입니다. 이미지 50개를 한 달 내내 모니터링하면 50×30×0.33 ≈ 495크레딧($495)에 해당합니다(공개 요율 기준 계산, 실제 계약 조건에 따라 다름).</li>
+  <li><b>“기여 개발자” 정의</b>: 최근 90일 안에 모니터링 중인 비공개 저장소에 커밋한 사람입니다. 팀원 수가 아니라 커밋한 개발자 수로 세므로 팀 전체 좌석과 다를 수 있습니다.</li>
+  <li><b>강점</b>: 이미지 안의 OS 패키지뿐 아니라 애플리케이션 의존성(SCA)·코드(SAST)·IaC 설정까지 한 대시보드에서 보고, 취약한 의존성이 실제 코드에서 호출되는지(도달성) 보여 줍니다.</li>
+  <li><b>적합</b>: 이미 Snyk를 코드·의존성 검사에 쓰거나, 개발자별 우선순위·수정 PR 자동화가 필요한 팀.</li>
+</ul>
+
+<h2 id="inspector">Amazon Inspector·GitHub — 클라우드·저장소에 묻어서</h2>
+<h3>Amazon Inspector</h3>
+<ul>
+  <li><b>무료 체험</b>: 신규 계정은 15일 동안 EC2·AMI·Lambda·ECR 이미지·코드 저장소를 계속 스캔합니다. CI/CD 온디맨드 이미지 스캔은 계정당 25장 1회 무료입니다.</li>
+  <li><b>ECR 지속 스캔</b>: ECR에 푸시된 새 이미지 <b>$0.09/장</b>, 유지 중인 이미지는 취약점 DB가 갱신될 때 재스캔 <b>$0.01/회</b>입니다. 공식 예시로 500장을 보유한 저장소에 1,000장을 새로 푸시하고 1,500장을 평균 15회 재스캔하면 1,000×$0.09 + 1,500×15×$0.01 = <b>$315</b>입니다.</li>
+  <li><b>푸시 시 스캔(on-push)</b>: 새 이미지 $0.09/장만 과금합니다. 같은 1,000장이면 <b>$90</b>입니다. 재스캔을 원하지 않으면 이 방식이 저렴합니다.</li>
+  <li><b>CI/CD 온디맨드</b>: Jenkins·TeamCity 등에서 스캔하는 이미지 <b>$0.03/장</b>. 1,000장이면 <b>$30</b>입니다. ECR 외 Azure ACR·GCP Artifact Registry 이미지도 지원합니다.</li>
+  <li><b>적합</b>: AWS ECR·EKS·Lambda를 쓰는 조직. 계정·권한·결과 통합(Security Hub)이 이미 있어 운영 부담이 적습니다. 다른 클라우드 이미지는 제한적입니다.</li>
+</ul>
+<h3>GitHub Code Security</h3>
+<ul>
+  <li><b>가격</b>: 활성 커미터당 월 <b>$30</b>(Code Security), Secret Protection은 별도 <b>$19</b>. GitHub Team($4/사용자/월) 또는 Enterprise Cloud 기본 플랜 위에 추가됩니다. 2025년 4월 1일부터 GitHub Advanced Security 번들이 두 제품으로 분리되었습니다.</li>
+  <li><b>포함</b>: 비공개 저장소의 CodeQL 코드 스캔, Copilot Autofix, 의존성 리뷰, 보안 캠페인(알림 최대 1,000건), Dependabot 커스텀 자동 분류·그룹 보안 업데이트.</li>
+  <li><b>컨테이너 이미지</b>: GitHub 공식 문서에는 기본 제공 컨테이너 이미지 취약점 스캔이 없습니다. 일반적으로 GitHub Actions에서 Trivy·Grype·Docker Scout를 돌려 SARIF로 업로드하는 방식으로 조합합니다. Dependabot은 Docker 생태계 버전 업데이트를 지원합니다.</li>
+  <li><b>비용 계산</b>: 커미터 5명이면 $150/월 + Team 기본 $20 = <b>$170/월</b>. 코드 스캔까지 필요하고 이미 GitHub를 중심으로 일한다면 가치가 있지만, 이미지 스캔만 원하면 오픈소스 조합이 훨씬 저렴합니다.</li>
+</ul>
+
+<h2 id="cost">같은 시나리오 계산 — 하루 10장 푸시, 월 300장, 유지 이미지 50장</h2>
+<p>가정: 한 달 30일, 매일 이미지 10장 빌드·푸시(월 300장), 레지스트리에 최근 이미지 50장 유지, 취약점 DB 갱신으로 월 20회 재스캔, 개발자 3명, 세금·환율 제외.</p>
+<div class="tbl"><table>
+<thead><tr><th>도구</th><th>과금 계산</th><th>월 비용</th><th>비고</th></tr></thead>
+<tbody>
+<tr><td class="n">Trivy + Syft/Grype</td><td>라이선스 0원</td><td><b>$0</b> + CI 시간</td><td>결과 보관·예외 관리는 직접 구현</td></tr>
+<tr><td class="n">Docker Scout Team</td><td>3명 × $15</td><td><b>$45</b></td><td>Scout 저장소 무제한, 감사 로그</td></tr>
+<tr><td class="n">Docker Scout Pro</td><td>3명 × $9</td><td><b>$27</b></td><td>Scout 저장소 2개 제한 → 저장소 많으면 Team</td></tr>
+<tr><td class="n">Snyk Team</td><td>$25/월(최대 10명)</td><td><b>$25</b></td><td>Container 테스트 한도 증가, 코드·SCA·IaC 포함</td></tr>
+<tr><td class="n">Snyk Free</td><td>Container 월 100 테스트</td><td><b>$0</b></td><td>월 300장이면 100회 초과</td></tr>
+<tr><td class="n">Amazon Inspector(ECR 지속)</td><td>300×$0.09 + 50×20×$0.01</td><td><b>$37</b></td><td>새 이미지 $27 + 재스캔 $10</td></tr>
+<tr><td class="n">Amazon Inspector(푸시 시)</td><td>300×$0.09</td><td><b>$27</b></td><td>재스캔 없음</td></tr>
+<tr><td class="n">Amazon Inspector(온디맨드 CI)</td><td>300×$0.03</td><td><b>$9</b></td><td>CI에서 직접 호출</td></tr>
+<tr><td class="n">GitHub Code Security(5명)</td><td>5×$30 + Team 5×$4</td><td><b>$170</b></td><td>이미지 스캔 아님(코드 스캔)·별도 이미지 스캔 필요</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>해석</b> — 이미지 스캔만 원하면 오픈소스(Trivy·Grype)가 0원으로 가장 저렴하고, 관리형 편의·감사 로그가 필요하면 Snyk Team $25~Docker Scout Team $45 구간입니다. AWS ECR을 쓴다면 Inspector 온디맨드($9)나 푸시 시 스캔($27)이 저렴합니다. 비용보다 중요한 것은 <b>Critical 취약점이 있는 이미지를 배포하지 못하게 하는 CI 게이트</b>와 <b>수정 불가 취약점 예외 승인 절차</b>입니다.</div>
+
+<h2 id="pick">상황별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">스타트업, 예산 0원, CI 직접 구성</td><td>Trivy + Syft/Grype</td><td>Apache-2.0 무료, SBOM·VEX·KEV까지 지원</td></tr>
+<tr><td class="n">Docker Hub 팀, 저장소 무제한·감사 로그</td><td>Docker Scout Team</td><td>사용자당 $15, Hub·Desktop 통합, 정책 평가</td></tr>
+<tr><td class="n">코드·SCA·IaC까지 한 대시보드</td><td>Snyk Team $25/월</td><td>최대 10명 개발자, 도달성 분석, 수정 PR</td></tr>
+<tr><td class="n">AWS ECR·EKS 중심</td><td>Amazon Inspector</td><td>이미지 $0.03~$0.09, AWS 보안 서비스 통합</td></tr>
+<tr><td class="n">GitHub 중심 코드 보안</td><td>GitHub Code Security $30/커미터</td><td>CodeQL·Autofix, 이미지 스캔은 Trivy·Grype 조합</td></tr>
+<tr><td class="n">SBOM 증명·서명이 규제 요구</td><td>Syft(+cosign) 또는 Docker Scout·Snyk</td><td>CycloneDX·SPDX, in-toto 서명, 컴포넌트 추적</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>이미지 태그가 아니라 다이제스트로 고정합니다</b><br><code>image:tag</code>는 덮어쓰일 수 있으므로 배포 매니페스트를 digest로 고정합니다. 스캔한 이미지와 배포한 이미지가 같은지 증명해야 합니다.</li>
+  <li><b>CI에서 빌드 직후·푸시 전에 스캔합니다</b><br>레지스트리에 올린 뒤 스캔하면 이미 노출됐을 수 있습니다. PR 단계에서 SBOM을 만들고, HIGH·CRITICAL 중 수정 버전이 있는 항목만 실패시키는 단계적 기준을 씁니다.</li>
+  <li><b>기본 이미지와 패키지를 줄입니다</b><br>distroless·alpine·slim 이미지, 불필요한 패키지 제거, 멀티스테이지 빌드로 취약점 표면을 줄입니다. 취약점 수는 기본 이미지 교체만으로 크게 줄어듭니다.</li>
+  <li><b>예외(VEX·ignore)를 문서화합니다</b><br>“수정 버전 없음·기능 미사용”을 근거와 만료일과 함께 기록합니다. 예외가 조용히 쌓이지 않게 월 1회 검토합니다.</li>
+  <li><b>SBOM을 보관·첨부합니다</b><br>CycloneDX·SPDX를 릴리스 아티팩트로 남기고, 가능하면 이미지 서명과 함께 증명합니다. 고객·규제 감사에서 “이미지에 무엇이 들었는가”를 바로 답할 수 있습니다.</li>
+  <li><b>런타임과 별개로 봅니다</b><br>Trivy·Scout·Snyk·Inspector는 빌드·정적 스캔입니다. 실행 중 침입 탐지·런타임 보호는 별도 제품이므로 같은 도구로 다 해결된다고 가정하지 않습니다.</li>
+  <li><b>과금 단위를 확인합니다</b><br>Snyk은 “기여 개발자”와 테스트 횟수, Scout는 “Scout 저장소 수”, Inspector는 “이미지·재스캔 횟수”입니다. 저장소·이미지 수가 늘면 요금이 어디서 오르는지 먼저 파악합니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>Trivy와 Grype 중 무엇을 써야 하나요?</summary><p>둘 다 Apache-2.0 무료이고 이미지·파일시스템 스캔을 지원합니다. SBOM 생성·서명·EPSS·KEV·OpenVEX까지 묶으면 Syft+Grype 조합이 편하고, 이미지·IaC·시크릿·Kubernetes를 단일 바이너리로 한 번에 보면 Trivy가 간단합니다. 두 도구를 함께 스캔해 교차 비교하는 팀도 있습니다.</p></details>
+  <details><summary>Docker Scout Personal 무료로 어디까지 되나요?</summary><p>Scout 사용 저장소 1개, Hub 비공개 저장소 1개, 로컬 취약점 분석·수정 안내가 포함됩니다. Hub 보안 점수와 지속 정책 평가·다중 저장소는 Pro($9/사용자/월, 연 결제)부터입니다. 서비스 저장소가 여러 개면 Team($15) 이상이 필요합니다.</p></details>
+  <details><summary>Snyk Free의 컨테이너 100 테스트는 어떻게 세나요?</summary><p>Snyk Container 테스트가 월 100회이며, Open Source 200회·Code 100회·IaC 300회와는 별도로 계산됩니다. 월 300장을 빌드하면 무료 한도를 넘으므로 Team($25/월, 최대 10명 개발자) 이상이 필요합니다.</p></details>
+  <details><summary>Amazon Inspector는 어떻게 과금되나요?</summary><p>ECR 지속 스캔은 새 이미지 $0.09/장과 유지 이미지 재스캔 $0.01/회, 푸시 시 스캔은 $0.09/장, CI/CD 온디맨드 스캔은 $0.03/장입니다. 공식 예시로 1,000장 푸시·1,500장 15회 재스캔 시 $315, 푸시 시 스캔은 $90, 온디맨드 1,000장은 $30입니다.</p></details>
+  <details><summary>GitHub Advanced Security로 컨테이너 이미지도 스캔되나요?</summary><p>GitHub Code Security($30/활성 커미터/월)는 CodeQL 코드 스캔·Copilot Autofix·의존성 리뷰 중심이고, 기본 제공 컨테이너 이미지 취약점 스캔은 문서에 없습니다. 이미지 스캔은 GitHub Actions에서 Trivy·Grype·Docker Scout를 실행해 SARIF로 올리는 조합이 일반적입니다.</p></details>
+  <details><summary>SBOM은 왜 필요한가요?</summary><p>이미지나 빌드 결과물에 어떤 패키지·버전·라이선스가 들어갔는지 목록입니다. 취약점이 새로 공개됐을 때 “우리 이미지 중 영향받는 것”을 즉시 찾고, 고객·규제에 컴포넌트를 증명하며, 공급망 공격 대응에 씁니다. Syft는 CycloneDX·SPDX로 생성하고 서명된 in-toto 증명을 만들 수 있습니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://aquasecurity.github.io/trivy/" target="_blank" rel="noopener noreferrer">Trivy — 공식 문서·저장소(2026-12 확인)</a><span class="d">Apache-2.0, 이미지·저장소·Kubernetes·SBOM(CycloneDX·SPDX)·시크릿·설정오류 스캔, CLI·CI 사용</span></li>
+  <li><a class="t" href="https://github.com/anchore/syft" target="_blank" rel="noopener noreferrer">Anchore Syft — 저장소</a><span class="d">2026-12 확인. Apache-2.0, CycloneDX·SPDX·Syft JSON, 서명된 in-toto SBOM 증명</span></li>
+  <li><a class="t" href="https://github.com/anchore/grype" target="_blank" rel="noopener noreferrer">Anchore Grype — 저장소</a><span class="d">2026-12 확인. Apache-2.0, 이미지·SBOM 취약점 매칭, EPSS·KEV, OpenVEX</span></li>
+  <li><a class="t" href="https://www.docker.com/pricing/" target="_blank" rel="noopener noreferrer">Docker — Pricing(Scout 포함)</a><span class="d">2026-12 확인. Personal $0(Scout 저장소 1), Pro $9/사용자/월(연 결제)·$11 월 결제, Team $15, Business $24, Hub 보안 점수는 Pro부터</span></li>
+  <li><a class="t" href="https://snyk.io/plans/" target="_blank" rel="noopener noreferrer">Snyk — Plans and Pricing</a><span class="d">2026-12 확인. Free(프로젝트 5, Container 100 테스트, Open Source 200, Code 100, IaC 300), Team $25/월~, Enterprise 크레딧제(1크레딧=$1, 컨테이너 이미지·일당 0.33크레딧)</span></li>
+  <li><a class="t" href="https://aws.amazon.com/inspector/pricing/" target="_blank" rel="noopener noreferrer">AWS — Amazon Inspector Pricing</a><span class="d">2026-12 확인. 15일 체험, ECR 새 이미지 $0.09·재스캔 $0.01, 푸시 시 $0.09, 온디맨드 $0.03, 공식 예시 $315·$90·$30</span></li>
+  <li><a class="t" href="https://docs.github.com/en/code-security" target="_blank" rel="noopener noreferrer">GitHub Docs — Code security</a><span class="d">2026-12 확인. Code Security $30·Secret Protection $19/활성 커미터/월, GitHub Team $4/사용자/월 기반, CodeQL·Autofix·의존성 리뷰</span></li>
+  <li><a class="t" href="https://www.serplark.com/blog/best-cloud-container-security-software/" target="_blank" rel="noopener noreferrer">Serplark — Best Cloud Container Security Software 2026(2차, 2026-11-30)</a><span class="d">Snyk Free 100 테스트·Team $25(5~10명), Docker Scout 저장소 수·플랜별 요금, Trivy 무료·한계</span></li>
+  <li><a class="t" href="https://craci.com/alternatives/syft-grype" target="_blank" rel="noopener noreferrer">CRACI — Syft and Grype Alternatives(2차, 2026-10-30 갱신)</a><span class="d">Syft·Grype Apache-2.0, GitHub Code Security $30·Secret Protection $19</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">이 글의 요금·과금 규칙은 2026년 12월 18일 Trivy·Anchore·Docker·Snyk·AWS·GitHub 공식 가격·문서 페이지와 2026년 9~12월 2차 정리를 대조한 값(미국 달러, 세금 제외)입니다. 월 비용 예시는 공개 단가로 산출한 추정치이며 계약 조건·환율·스캔 횟수에 따라 달라집니다. 가격과 정책은 바뀔 수 있으므로 도입 전 각 사 공식 페이지에서 확인하세요. 이 글은 특정 서비스 가입을 권하지 않습니다.</div>

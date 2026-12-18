@@ -252,6 +252,16 @@
 | 187 | 업무·생산성 | 인앱 온보딩·제품 투어·NPS 설문 SaaS 비교 (2026년 12월) — Pendo·Appcues·Userpilot·PostHog Surveys 요금 | https://maldives7700-commits.github.io/guides/in-app-onboarding-product-tour-nps-saas-2026.html |
 | 188 | 업무·생산성 | 한국 2026~2027 최저임금·주휴수당·4대보험·퇴직금(IRP) 인건비 실무 계산 (2026년 12월 기준) | https://maldives7700-commits.github.io/guides/korea-labor-cost-minimum-wage-weekly-allowance-insurance-severance-2027.html |
 | 189 | 업무·생산성 | 한국 구독 서비스 다크패턴 규제·전자상거래법 중도해지·자동결제 고지 체크리스트 (2026년 12월 기준) | https://maldives7700-commits.github.io/guides/korea-subscription-dark-pattern-auto-renewal-cancellation-checklist-2026.html |
+| 190 | 웹 개발 | 클라우드 개발환경(CDE) 요금 비교 (2026년 12월) — GitHub Codespaces·Ona(옛 Gitpod)·Coder·DevPod | https://maldives7700-commits.github.io/guides/cloud-dev-environment-codespaces-coder-devpod-2026.html |
+| 191 | 웹 개발 | 워크플로우 오케스트레이션 요금 비교 (2026년 12월) — Temporal Cloud·Prefect Cloud·Dagster+·AWS Step Functions | https://maldives7700-commits.github.io/guides/workflow-orchestration-temporal-prefect-dagster-step-functions-2026.html |
+| 192 | 웹 개발 | 컨테이너 이미지·SBOM 보안 스캔 비교 (2026년 12월) — Trivy·Docker Scout·Syft/Grype·Snyk Container·Amazon Inspector | https://maldives7700-commits.github.io/guides/container-image-sbom-security-scanning-2026.html |
+| 193 | 웹 개발 | 클라우드 비용 관리(FinOps) 도구 비교 (2026년 12월) — Vantage·CloudZero·Finout·IBM Kubecost | https://maldives7700-commits.github.io/guides/cloud-cost-finops-management-tools-2026.html |
+| 194 | 웹 개발 | 인시던트 관리·온콜(On-call) SaaS 비교 (2026년 12월) — PagerDuty·incident.io·FireHydrant·Rootly·Better Stack | https://maldives7700-commits.github.io/guides/incident-management-oncall-saas-2026.html |
+| 195 | 웹 개발 | 고객 데이터 플랫폼(CDP) 요금 비교 (2026년 12월) — Twilio Segment·RudderStack·Tealium·mParticle·Snowplow | https://maldives7700-commits.github.io/guides/customer-data-platform-cdp-pricing-2026.html |
+| 196 | 웹 개발 | 브라우저·실기기 테스트 클라우드 요금 비교 (2026년 12월) — BrowserStack·Sauce Labs·TestMu AI·Firebase Test Lab | https://maldives7700-commits.github.io/guides/browser-device-testing-cloud-pricing-2026.html |
+| 197 | 웹 개발 | 로컬라이제이션·번역 관리(TMS) 요금 비교 (2026년 12월) — Crowdin·Lokalise·Phrase·Transifex | https://maldives7700-commits.github.io/guides/localization-tms-crowdin-lokalise-phrase-transifex-2026.html |
+| 198 | 업무·생산성 | 한국 전자금융업 등록(전자지급결제대행·선불전자지급수단) 자본금·전산·보안 체크리스트 (2026년 12월 기준) | https://maldives7700-commits.github.io/guides/korea-electronic-financial-business-registration-2026.html |
+| 199 | 업무·생산성 | 한국 해외직구·역직구 통관·관부가세·KC인증 실무 가이드 (2026년 12월 기준) — $150 목록통관·간이신고 | https://maldives7700-commits.github.io/guides/korea-overseas-direct-purchase-customs-kc-guide-2026.html |
 
 ## 전체 목록 (마감 임박순)
 

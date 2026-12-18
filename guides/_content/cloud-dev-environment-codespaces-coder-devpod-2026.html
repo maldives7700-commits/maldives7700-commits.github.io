@@ -1,0 +1,127 @@
+<p class="lead">클라우드 개발환경(CDE)은 “노트북 성능”이 아니라 <b>과금 단위</b>로 고릅니다. 2026년 12월 공식 문서 기준으로 <b>GitHub Codespaces</b>는 2코어 시간당 <b>$0.18</b>(코어당 $0.09), 저장소 GB-월당 <b>$0.07</b>이고, 개인 계정에만 월 <b>120코어시(Free)·180코어시(Pro)</b>가 무료로 붙습니다. 조직 계정에는 무료 할당량이 없습니다. <b>Coder</b>는 셀프 호스팅 Community가 무료(AGPL v3)이고 Premium은 사용자당 연 견적입니다. <b>Ona(옛 Gitpod)</b>는 2026년 8월 OpenAI에 합류한 뒤 <b>2026-10-31 Ona Cloud를 종료</b>했고, <b>DevPod</b>는 Loft Labs의 무료 오픈소스 클라이언트입니다. 시간·코어·스토리지·이그레스가 어떻게 청구되는지와 월 비용 시나리오를 정리했습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · GitHub Codespaces 과금 문서·제품 사용량 표, Coder·Ona 요금 페이지, DevPod 저장소·문서와 2026년 10~12월 2차 정리 대조 (미국 달러, 세금 제외)</dd></div>
+  <div><dt>GitHub Codespaces</dt><dd>개인 Free <b>120코어시·15GB-월</b>, Pro <b>180코어시·20GB-월</b> 무료(조직·Team·Enterprise는 없음). 2코어 <b>$0.18/시간</b>, 4코어 $0.36, 8코어 $0.72, 16코어 $1.44, 32코어 $2.88(코어당 $0.09). 스토리지 <b>$0.07/GB-월</b>. 기본 유휴 종료 30분(5~240분 설정)</dd></div>
+  <div><dt>Coder</dt><dd>Community <b>무료</b>(AGPL v3, 워크스페이스·사용자 무제한, 동시 Coder Agents 5개), Premium <b>사용자당 연 요금(견적)</b>, AI Premium Custom. 고객 인프라(Kubernetes·VM·Docker)에 셀프 호스팅. 30일 무료 체험</dd></div>
+  <div><dt>Ona (옛 Gitpod)</dt><dd>Gitpod에서 2025-09-02 사명 변경, 2026-06-11 OpenAI 합류 발표·2026-08-10 거래 종료, <b>2026-10-31 Ona Cloud 종료</b>·신규 가입 중단. 요금 페이지는 “Talk to us”만 표시. 기존 Enterprise 계약자는 별도 확인 필요(2차)</dd></div>
+  <div><dt>DevPod</dt><dd>Loft Labs 오픈소스 클라이언트, <b>무료</b>. devcontainer 표준으로 Docker·Kubernetes·클라우드 VM에 환경 생성, 중앙 관리 평면은 없음. 컴퓨트 비용은 별도</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한눈에 비교 — 무료 한도와 첫 유료 단가</h2>
+<div class="tbl"><table>
+<thead><tr><th>도구</th><th>운영 방식</th><th>무료</th><th>과금 단위</th><th>첫 유료</th></tr></thead>
+<tbody>
+<tr><td class="n">GitHub Codespaces</td><td>GitHub 관리형 VM</td><td>개인 120코어시·15GB-월</td><td>코어시 + GB-월</td><td>2코어 $0.18/시간, 스토리지 $0.07/GB-월</td></tr>
+<tr><td class="n">Coder</td><td>셀프 호스팅(내 K8s·VM)</td><td>Community 무료(무제한)</td><td>사용자당 연 좌석 + 내 클라우드 비용</td><td>Premium 견적</td></tr>
+<tr><td class="n">Ona (옛 Gitpod)</td><td>SaaS/VPC 러너</td><td>Ona Cloud 종료(2026-10-31)</td><td>OCU(에이전트 토큰+런타임)</td><td>공개 가격 없음(견적)</td></tr>
+<tr><td class="n">DevPod</td><td>로컬 클라이언트</td><td>무료 오픈소스</td><td>없음(내 컴퓨트)</td><td>없음</td></tr>
+</tbody></table></div>
+<p>핵심은 <b>“무료 할당량이 누구에게 붙는가”</b>입니다. Codespaces의 120코어시는 개인 계정에만 붙고 조직은 첫 시간부터 과금합니다. 반대로 Coder Community와 DevPod는 소프트웨어 사용료가 0원이지만 실행 환경을 내가 준비해야 합니다. Ona는 2026년 10월 Ona Cloud가 문을 닫았으므로 신규 도입 후보로 보기 어렵습니다.</p>
+
+<h2 id="codespaces">GitHub Codespaces — 코어시와 스토리지, 두 미터</h2>
+<ul>
+  <li><b>무료 할당량</b>: 개인 GitHub Free는 월 <b>120코어시</b>와 <b>15GB-월</b>, Pro는 <b>180코어시</b>와 <b>20GB-월</b>입니다. 2코어 머신이면 Free는 60시간, Pro는 90시간에 해당합니다. GitHub Free for organizations·Team·Enterprise Cloud는 Codespaces 무료 할당량이 없습니다.</li>
+  <li><b>컴퓨트 단가</b>: 2코어 8GB $0.18/시간, 4코어 $0.36, 8코어 $0.72, 16코어 $1.44, 32코어 128GB $2.88입니다. 모든 머신이 <b>코어당 $0.09/시간</b>으로 같습니다. 머신 유형별 최소 스토리지는 32GB(2코어)~128GB(32코어)입니다.</li>
+  <li><b>스토리지</b>: <b>$0.07/GB-월</b>. 실행 중이든 멈춘 codespace든, 프리빌드든 존재하는 동안 계속 계산됩니다. 월 중간에 만든 codespace는 시간 단위로 나눠 누적됩니다.</li>
+  <li><b>프리빌드</b>: 프리빌드 생성은 GitHub Actions 워크플로를 돌리므로 <b>Actions 사용량</b>으로 청구되고, 결과물은 Codespaces 스토리지로 쌓입니다. 프리빌드가 빨라도 Actions 무료 한도($12 상당)를 함께 봐야 합니다.</li>
+  <li><b>유휴 과금</b>: 기본 유휴 종료(timeout)는 <b>30분</b>이고 5~240분 사이에서 바꿀 수 있습니다. 30분이면 세션이 타이머로 끝날 때마다 최대 30분이 과금된 채 남습니다. 하루 두 번 세션이 20일이면 최대 20시간, 2코어 $3.60·4코어 $7.20이 유휴로 나갑니다. 직접 중지하면 즉시 멈춥니다.</li>
+  <li><b>결제 계정</b>: 개인·조직 중 누가 소유·지불할지 정할 수 있습니다. 기본 결제 수단이 없으면 할당량 소진 시 사용이 차단되고, 있으면 초과분이 정가로 청구됩니다. 예산 설정에서 “예산 한도 도달 시 사용 중지”를 켤 수 있습니다.</li>
+  <li><b>머신 선택</b>: 공식 문서에 CPU 머신만 있고 GPU 머신은 표에 없습니다. GPU·대용량 RAM이 필요하면 별도 서비스(예: 클라우드 VM·서버리스 GPU)와 비교해야 합니다.</li>
+</ul>
+<div class="notebox"><b>계산 팁</b> — 코드 편집만 하고 빌드는 로컬에서 돌리면 2코어로 충분한 경우가 많습니다. 빌드·테스트가 무거워 8코어를 쓰면 같은 시간에 4배가 과금되므로, “8코어 1시간 = 2코어 4시간”으로 비교해 봅니다.</div>
+
+<h2 id="coder">Coder — 셀프 호스팅 Community 무료, Premium은 견적</h2>
+<ul>
+  <li><b>Community</b>: 무료(AGPL v3). 워크스페이스·사용자·템플릿 무제한, 단일 조직, 플랫폼 통합 1개·외부 인증 통합 1개 제한, <b>동시 Coder Agents 5개</b>까지입니다. 공식 FAQ는 “약 50명 이하 소규모 팀”에 권합니다.</li>
+  <li><b>Premium</b>: “Annually per user”로만 표시되고 금액은 공개되지 않습니다. 감사 로그, 다중 조직 RBAC, 사용자별 쿼터, 고가용성, 워크스페이스 프록시, OIDC 그룹 동기화, SLA, AI Governance가 여기에 들어갑니다. 동시 에이전트 5개 제한은 그대로입니다.</li>
+  <li><b>AI Premium</b>: Custom. 에이전트 수 제한을 없애는 상위 플랜으로 소개됩니다.</li>
+  <li><b>실행 위치</b>: 고객의 Kubernetes·VM·Docker, 에어갭(폐쇄망)까지 지원합니다. 템플릿으로 컨테이너·파드·VM·베어메탈까지 Terraform으로 정의합니다. 컴퓨트 비용은 고객의 클라우드 청구서로 별도 발생합니다.</li>
+  <li><b>비용 구조</b>: 라이선스 + 내 클라우드 비용 + 운영 인력입니다. 소규모 팀이면 관리형 Codespaces가 더 싸거나 비슷할 수 있고, 보안·망 분리·감사 요구가 강하면 셀프 호스팅을 씁니다.</li>
+  <li><b>참고</b>: Coder는 30일 무료 체험을 제공합니다. Premium 금액은 공개되지 않으므로 예산은 “사용자 수 × 견적 + 월 클라우드 비용”으로 잡습니다.</li>
+</ul>
+
+<h2 id="ona-devpod">Ona(옛 Gitpod)·DevPod — 하나는 종료, 하나는 무료 클라이언트</h2>
+<h3>Ona — Ona Cloud는 2026-10-31 종료</h3>
+<ul>
+  <li><b>연혁</b>: Gitpod가 2025-09-02 <b>Ona</b>로 사명을 바꾸고 AI 소프트웨어 엔지니어 쪽으로 방향을 바꿨습니다. 같은 날 Gitpod Classic 사용량제는 2025-10-15 종료 예고(Enterprise 제외)되었습니다.</li>
+  <li><b>OpenAI 합류</b>: 2026-06-11 합류 발표, 2026-08-10 거래 종료. OpenAI는 Ona의 “안전한 클라우드 실행·오케스트레이션 기술”을 Codex 생태계에 넣는다고 밝혔습니다.</li>
+  <li><b>서비스 종료</b>: 2026-10-13 Ona Cloud 종료 공지(2026-10-31 종료), 신규 가입은 이미 닫혔고 마이그레이션 대신 “Codex에서 새 클라우드 환경을 만들어 달라”고 안내했습니다. 기존 Enterprise 계약의 VPC 러너 처리 방향은 공지에서 명확하지 않습니다(2차).</li>
+  <li><b>요금 페이지</b>: 2026-12 중순 기준 “Talk to us” 폼만 남아 있고 금액은 없습니다. 2026년 7월까지 공개됐던 Core 플랜은 월 <b>$20</b>부터(OCU 80~2,200, 최대 100명, 추가 40 OCU당 $10)였으나 Ona Cloud와 함께 단종되었습니다(2차).</li>
+  <li><b>판단</b>: 기존 Enterprise 계약이 있으면 로드맵·탈출 조항을 서면으로 확인해야 합니다. 신규 도입은 Codex·Codespaces·Coder·DevPod로 비교하는 편이 안전합니다.</li>
+</ul>
+<h3>DevPod — 무료 오픈소스, 중앙 관리는 직접</h3>
+<ul>
+  <li><b>라이선스·비용</b>: Loft Labs가 공개한 오픈소스 클라이언트로 소프트웨어 사용료가 없습니다. devcontainer 표준을 그대로 쓰고 Docker·Kubernetes·클라우드 VM 어디에든 워크스페이스를 만듭니다.</li>
+  <li><b>장점</b>: 서버 구성 요소가 없어 개인·소규모 팀이 바로 쓸 수 있고, 로컬 IDE와 연결됩니다. 사용한 만큼만 클라우드 요금이 나갑니다.</li>
+  <li><b>한계</b>: 중앙 정책·사용량 리포트·SSO·지원 계약·감사 로그가 기본으로 없습니다. 팀이 커지면 별도 관리 평면(예: Coder)이나 클라우드 IAM·예산 통제를 조합해야 합니다.</li>
+  <li><b>같이 쓰는 도구</b>: DevPod 자체는 유료화·지원 정책이 바뀔 수 있으므로 저장소 라이선스와 릴리스 상태를 확인합니다(2차).</li>
+</ul>
+
+<h2 id="cost">월 비용 계산 — 개인 1명과 팀 5명</h2>
+<p>가정: 한 달 20영업일, 하루 8시간 사용(월 160시간), 스토리지 30GB, 볼륨 할인·세금 제외. Codespaces는 시간 단위 누적 과금이므로 아래처럼 코어시로 환산합니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>시나리오</th><th>월 사용량</th><th>무료 차감</th><th>월 비용</th></tr></thead>
+<tbody>
+<tr><td class="n">개인 Free · 2코어 160시간</td><td>320코어시</td><td>120코어시</td><td><b>$18.00</b> (200×$0.09)</td></tr>
+<tr><td class="n">개인 Free · 4코어 160시간</td><td>640코어시</td><td>120코어시</td><td><b>$46.80</b> (520×$0.09)</td></tr>
+<tr><td class="n">개인 Pro · 4코어 160시간</td><td>640코어시</td><td>180코어시</td><td><b>$41.40</b> (460×$0.09)</td></tr>
+<tr><td class="n">개인 · 8코어 하루 4시간(월 80시간)</td><td>640코어시</td><td>120코어시</td><td><b>$46.80</b></td></tr>
+<tr><td class="n">조직 5명 · 각 4코어 120시간</td><td>2,400코어시</td><td>0</td><td><b>$216.00</b></td></tr>
+<tr><td class="n">조직 5명 · 위 + 스토리지 5×30GB</td><td>150GB-월</td><td>0</td><td><b>+$10.50</b> → $226.50</td></tr>
+<tr><td class="n">Coder Community(셀프 호스팅)</td><td>5명</td><td>—</td><td>라이선스 <b>$0</b> + 내 클라우드 컴퓨트·운영</td></tr>
+<tr><td class="n">DevPod</td><td>5명</td><td>—</td><td>라이선스 <b>$0</b> + 내 PC·클라우드 비용</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>해석</b> — 개인은 무료 120코어시 덕분에 2코어 160시간을 써도 월 $18 수준입니다. 반면 조직은 5명 4코어 120시간만 써도 $216이 나오므로, 팀 규모에서는 Coder Community·DevPod 셀프 호스팅이나 사내 장비·원격 데스크톱과 비교할 가치가 있습니다. 단, 셀프 호스팅은 운영 인력과 감사·백업·보안 비용이 별도로 듭니다.</div>
+
+<h2 id="pick">상황별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">개인 개발자, GitHub 저장소, 가끔 사용</td><td>GitHub Codespaces Free</td><td>120코어시 무료, 설정 없이 브라우저·VS Code, 프리빌드</td></tr>
+<tr><td class="n">회사·조직, 별도 설치 없이 빠르게</td><td>GitHub Codespaces 조직 결제</td><td>조직 정책·예산·소유권 이전, 무료 할당량 없음</td></tr>
+<tr><td class="n">망 분리·에어갭·감사 로그 필요</td><td>Coder Premium(견적)</td><td>내 인프라에 호스팅, 감사·RBAC·쿼터·SLA</td></tr>
+<tr><td class="n">소규모 팀, 라이선스 0원, devcontainer 재사용</td><td>Coder Community 또는 DevPod</td><td>무료, 내 클라우드·Docker·K8s 활용</td></tr>
+<tr><td class="n">기존 Gitpod/Ona Enterprise 계약자</td><td>계약·로드맵 확인 후 재선택</td><td>Ona Cloud 2026-10-31 종료, Codex 마이그레이션 안내</td></tr>
+<tr><td class="n">AI 코딩 에이전트를 상시로 돌림</td><td>Coder AI Premium 또는 Codespaces + 예산 상한</td><td>Community·Premium은 동시 에이전트 5개 제한</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>무료 할당량의 주체를 확인합니다</b><br>Codespaces 무료 120·180코어시는 개인 계정에만 붙습니다. 조직 저장소에서 쓰면 개인·조직 중 누가 지불할지 먼저 정합니다.</li>
+  <li><b>코어시로 환산합니다</b><br>“하루 몇 시간 × 며칠 × 코어 수”로 월 코어시를 계산합니다. 8코어 1시간은 2코어 4시간과 같습니다.</li>
+  <li><b>유휴 종료 시간을 줄입니다</b><br>기본 30분 대신 5~15분으로 설정하고, 퇴근 전 수동 중지·예산 상한을 켭니다.</li>
+  <li><b>스토리지는 삭제까지 과금됩니다</b><br>안 쓰는 codespace·프리빌드를 정리합니다. 30GB짜리 5개를 방치하면 월 $10.50이 계속 나갑니다.</li>
+  <li><b>프리빌드 비용을 봅니다</b><br>프리빌드는 Actions 사용량과 스토리지를 함께 씁니다. GitHub Actions 무료 한도와 예산을 같이 확인합니다.</li>
+  <li><b>셀프 호스팅의 숨은 인력 비용을 계산합니다</b><br>Coder·DevPod는 라이선스가 0원이어도 템플릿·업그레이드·백업·보안 패치·장애 대응 인력이 듭니다.</li>
+  <li><b>데이터·시크릿 정책을 확인합니다</b><br>저장소·토큰·비밀값을 클라우드 환경에 두는 범위를 정하고, 셀프 호스팅이 아니면 외부 노출 범위를 검토합니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>GitHub Codespaces 무료 한도 120코어시는 2코어 기준으로 몇 시간인가요?</summary><p>60시간입니다. 코어시는 “코어 수 × 시간”이므로 2코어 머신은 한 시간에 2코어시를 씁니다. Pro의 180코어시는 2코어 90시간, 4코어 45시간입니다. 한 달을 넘기면 다음 결제 주기에 다시 채워지고 남은 시간은 이월되지 않습니다.</p></details>
+  <details><summary>Codespaces는 멈춰도 비용이 나오나요?</summary><p>컴퓨트는 실행 중일 때만, 스토리지는 멈춘 뒤에도 존재하는 동안 GB-월 단위로 나옵니다. 스토리지는 $0.07/GB-월이고 프리빌드 포함입니다. 삭제하면 스토리지 과금이 끝납니다.</p></details>
+  <details><summary>Ona(Gitpod)를 지금 신규로 도입할 수 있나요?</summary><p>Ona Cloud는 2026-10-31 종료됐고 신규 가입은 이미 닫혔습니다. 2026-12 기준 요금 페이지에는 “Talk to us”만 있습니다. 기존 Enterprise 계약자는 계약 조건과 로드맵을 확인해야 하며, 신규라면 Codex·Codespaces·Coder·DevPod를 비교하는 편이 안전합니다(2차 정리 기준).</p></details>
+  <details><summary>Coder Community는 정말 무료인가요?</summary><p>소프트웨어 라이선스는 무료(AGPL v3)이고 워크스페이스·사용자·템플릿이 무제한입니다. 대신 단일 조직, 통합 제한, 동시 에이전트 5개, 감사 로그 없음이 제한이고, 실행되는 클라우드 컴퓨트 비용과 운영 인력은 별도입니다. Premium 금액은 공개되지 않아 견적이 필요합니다.</p></details>
+  <details><summary>DevPod와 Coder는 무엇이 다른가요?</summary><p>DevPod는 devcontainer를 로컬·클라우드 어디에든 띄우는 무료 클라이언트이고 중앙 관리 서버가 없습니다. Coder는 셀프 호스팅 플랫폼으로 템플릿·쿼터·RBAC·감사 로그·지원을 유료 플랜에서 제공합니다. 팀 정책이 필요하면 Coder, 개인·소규모면 DevPod가 단순합니다.</p></details>
+  <details><summary>AI 코딩 에이전트를 여러 개 동시에 돌리려면?</summary><p>Coder는 Community·Premium 모두 동시 Coder Agents 5개 제한이고, AI Premium에서 제한이 풀립니다. Codespaces는 GitHub Actions·Copilot 등 별도 제품과 함께 쓰며, 예산 상한과 유휴 종료 설정으로 비용을 통제합니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://docs.github.com/en/billing/concepts/product-billing/github-codespaces" target="_blank" rel="noopener noreferrer">GitHub Docs — GitHub Codespaces billing</a><span class="d">2026-12-18 확인. 개인 Free 120코어시·15GB, Pro 180코어시·20GB, 조직 무료 없음, 2코어 $0.18~32코어 $2.88, 스토리지 $0.07/GB-월, 프리빌드 = Actions + 스토리지</span></li>
+  <li><a class="t" href="https://docs.github.com/en/billing/reference/product-usage-included" target="_blank" rel="noopener noreferrer">GitHub Docs — Product usage included with each plan</a><span class="d">2026-12-18 확인. 플랜별 Codespaces 스토리지·코어시 할당량, Actions 포함 사용량</span></li>
+  <li><a class="t" href="https://coder.com/pricing" target="_blank" rel="noopener noreferrer">Coder — Pricing</a><span class="d">2026-12-18 확인. Community 무료(AGPL v3, 무제한 워크스페이스·사용자, 동시 에이전트 5개), Premium “Annually per user”(금액 미공개), AI Premium Custom, 30일 체험</span></li>
+  <li><a class="t" href="https://coder.com/solutions/workspaces/ona-alternative" target="_blank" rel="noopener noreferrer">Coder — Ona (formerly Gitpod) Alternative</a><span class="d">2026-12-18 확인. Ona가 OpenAI에 합류, Ona Cloud 2026년 10월 종료 언급(경쟁사 설명)</span></li>
+  <li><a class="t" href="https://www.beam.cloud/blog/github-codespaces-pricing" target="_blank" rel="noopener noreferrer">Beam — GitHub Codespaces Pricing(2차, 2026-11-26)</a><span class="d">유휴 30분 기본값·5~240분 설정, 160시간 월 비용 계산, 2코어 8GB·32코어 128GB 사양</span></li>
+  <li><a class="t" href="https://infragap.com/compare/coder-vs-ona/" target="_blank" rel="noopener noreferrer">InfraGap — Coder vs Ona(2차, 2026-07-26)</a><span class="d">Ona Cloud Core $20/월·OCU 80~2,200·추가 40 OCU당 $10, 2026-10-31 종료 보도, Coder Premium 비공개</span></li>
+  <li><a class="t" href="https://www.bluenoseanalytics.com/blog/gitpod-alternatives/" target="_blank" rel="noopener noreferrer">Bluenose Analytics — Leaving Gitpod? 7 Cloud Dev Environments Compared(2차, 2026-11-27)</a><span class="d">DevPod 무료 오픈소스(devcontainer, Docker·K8s·VM, 중앙 관리 없음), Ona 상황</span></li>
+  <li><a class="t" href="https://www.beri.net/article/coder-vs-ona-vs-github-codespaces-ai-coding-agent-workspaces-2026" target="_blank" rel="noopener noreferrer">The D*AI*LY Brief — Coder vs Ona vs GitHub Codespaces(2차, 2026-12-16)</a><span class="d">Ona OpenAI 합류 2026-08-10, Ona Cloud 종료 2026-10-31, 2026-12-16 요금 페이지 확인</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">이 글의 요금·과금 규칙은 2026년 12월 18일 GitHub 공식 과금 문서, Coder 요금 페이지와 2026년 7~12월 2차 정리를 대조한 값(미국 달러, 세금 제외)입니다. 월 비용 예시는 공개 단가로 계산한 추정치이며 할인·환율·유휴 시간에 따라 달라집니다. Ona·DevPod의 최신 계약 조건은 각 사 공식 안내를 확인하세요. 이 글은 특정 서비스 가입을 권하지 않습니다.</div>
