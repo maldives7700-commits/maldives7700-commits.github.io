@@ -1,0 +1,117 @@
+<p class="lead">RAG나 문서 자동화를 만들면 PDF·스캔 문서를 <b>마크다운·JSON으로 바꾸는</b> 단계가 첫 관문입니다. 문서 파싱 API는 모두 "페이지당" 과금이라 비교가 쉬워 보이지만, 실제로는 <b>티어(속도·정확도)</b>가 있고 같은 페이지라도 단가가 10~25배 차이 납니다. LlamaParse는 크레딧(1~25크레딧/페이지), Mistral OCR은 페이지당 정액($4/1,000), Unstructured는 전략별($0.002~0.030), Upstage는 표준/고급($0.01/$0.03)입니다. 2026년 12월 공식 요금 페이지 기준으로 10만 페이지 비용까지 계산했습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>LlamaParse</dt><dd>무료 <b>월 10,000크레딧</b> · PAYG $1.25/1,000크레딧 · Fast 1~Agentic Plus 25크레딧/페이지 → <b>$1.25~$31.25/1,000페이지</b> · Pro $500/월(500,000크레딧·$1/1,000)</dd></div>
+  <div><dt>Mistral OCR 4.1</dt><dd><b>$4/1,000페이지</b>(주석 페이지 $5) · 배치 50% 할인 시 약 $2 · OCR 3은 $2 · 리전 추론 +10% · API 무료 티어 공시 없음</dd></div>
+  <div><dt>Unstructured</dt><dd>개인 <b>$150 1회 크레딧</b> · Balanced <b>$0.010/페이지</b> · Best $0.015 · 레거시 Fast $0.002 · Hi-Res $0.020 · VLM $0.030 · 오픈소스 라이브러리 Apache 2.0</dd></div>
+  <div><dt>Upstage Document Parse</dt><dd><b>$0.01/페이지</b>(Standard) · <b>$0.03/페이지</b>(Enhanced) · 요청당 100페이지(비동기 2,000) · HTML·Markdown 출력 · OCR $0.0015·Information Extract $0.04/페이지</dd></div>
+  <div><dt>확인일</dt><dd>2026년 12월 18일 (각 사 공식 가격·문서 페이지 + 2차 단가 정리)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="compare">한 표 비교 — 페이지당 단가와 무료 범위</h2>
+<div class="tbl"><table>
+<thead><tr><th>서비스</th><th>무료</th><th>저가 티어</th><th>고가 티어</th><th>과금·출력 특징</th></tr></thead>
+<tbody>
+<tr><td class="n"><b>LlamaParse</b></td><td>월 10,000크레딧</td><td>Fast 1크레딧 = <b>$1.25</b>/1,000페이지</td><td>Agentic Plus 25크레딧 = <b>$31.25</b>/1,000페이지</td><td>페이지 티어 선택(1·3·10·25), 재파싱 48시간 캐시 0크레딧, 130+ 포맷</td></tr>
+<tr><td class="n"><b>Mistral OCR 4.1</b></td><td>API 무료 티어 공시 없음</td><td>배치 할인 약 <b>$2</b>/1,000페이지</td><td>주석 페이지 $5/1,000페이지</td><td>페이지당 정액, 문단 경계 상자·블록 라벨·신뢰도, 배치 50% 할인</td></tr>
+<tr><td class="n"><b>Unstructured</b></td><td>$150 1회 크레딧</td><td>레거시 Fast $0.002/페이지 = <b>$2</b>/1,000</td><td>VLM $0.030 = <b>$30</b>/1,000</td><td>전략 선택(Balanced $0.010·Best $0.015), 문서 외 오디오 $0.015/분·영상 $0.045/분</td></tr>
+<tr><td class="n"><b>Upstage</b></td><td>프로모션 기간 Standard $0.005(2차)</td><td>Standard $0.01/페이지 = <b>$10</b>/1,000</td><td>Enhanced $0.03 = <b>$30</b>/1,000</td><td>문서 레이아웃 특화, 요청당 100페이지·비동기 2,000페이지, HTML·Markdown</td></tr>
+</tbody></table></div>
+<p>주의: '무료 크레딧'은 서비스마다 세는 단위가 다릅니다. LlamaParse 10,000크레딧은 Fast 10,000페이지·Cost-effective 3,333페이지·Agentic 1,000페이지이고, Unstructured 개인 $150 크레딧은 Balanced 기준 15,000페이지·Best 10,000페이지·레거시 Fast 75,000페이지입니다. Mistral OCR은 API 요금 페이지에 상시 무료 티어를 공시하지 않습니다(2차 확인).</p>
+
+<h2 id="llamaparse">LlamaParse — 티어별 크레딧, 무료 10,000크레딧/월</h2>
+<ul>
+  <li><b>플랜</b>: Pay-as-you-go $0/월 —매월 <b>10,000 무료 크레딧</b>, 그다음 1,000크레딧당 $1.25, 동시 파싱 작업 5개, 사용자 100명. Pro <b>$500/월</b> —매월 500,000크레딧, 추가 크레딧 1,000당 $1, 동시 20개, 프로젝트 5개. Enterprise는 맞춤(동시 100개·SSO·VPC·온프레미스·HIPAA BAA).</li>
+  <li><b>파싱 티어(페이지당 크레딧)</b>: Fast 1 · Cost-effective 3 · Agentic 10 · Agentic Plus 25. PAYG 기준 1,000페이지당 <b>$1.25 / $3.75 / $12.50 / $31.25</b>, Pro 기준 $1.00 / $3.00 / $10.00 / $25.00입니다.</li>
+  <li><b>비용 조절</b>: 페이지마다 다른 티어를 고를 수 있고, Cost Optimizer는 간단한 페이지를 낮은 티어로 내려 보냅니다. 같은 파일을 48시간 안에 다시 파싱하면 캐시로 <b>0크레딧</b>입니다.</li>
+  <li><b>Extract·Classify·Split</b>: 파싱 크레딧 위에 별도 크레딧이 더해집니다(예: Extract Cost-effective는 페이지당 8크레딧 — 2차 계산에서 청구서 추출 $12/1,000페이지).</li>
+  <li><b>오픈소스 여부</b>: LlamaParse는 상용이고 오픈소스가 아닙니다. 로컬 오픈소스가 필요하면 LiteParse(단순 문서용, API 키 불필요)나 Docling·Unstructured OSS를 씁니다.</li>
+</ul>
+
+<h2 id="mistral">Mistral OCR 4.1 — 페이지당 $4, 배치로 $2</h2>
+<ul>
+  <li><b>단가</b>: OCR 4.1 표준 <b>$4/1,000페이지</b>, 주석(annotated) 페이지 $5/1,000페이지. 이전 OCR 3은 $2/1,000페이지입니다. 리전 추론 엔드포인트는 +10%입니다.</li>
+  <li><b>배치</b>: Mistral은 배치 API 50% 할인을 제공해 OCR 4.1을 <b>약 $2/1,000페이지</b>로 돌릴 수 있습니다(Ocr 4 발표문·2차 계산). 사용자가 기다리는 실시간 처리에는 못 쓰고 야간 대량 처리에 적합합니다.</li>
+  <li><b>기능</b>: 2026년 7월 16일 GA. 문단 수준 경계 상자(bounding box), 구조 블록 라벨, 블록별 신뢰도 점수를 제공합니다. 출력은 마크다운/JSON.</li>
+  <li><b>Document AI</b>: Mistral Studio에서 쓰는 문서 이해 제품은 $5/1,000페이지입니다. API 요금 페이지에는 상시 무료 티어가 공시돼 있지 않습니다(2차 확인).</li>
+  <li><b>모델 ID</b>: <code>mistral-ocr-4-1</code>(고정), <code>mistral-ocr-latest</code>(현재 세대), 구버전 <code>mistral-ocr-4-0</code>은 2026년 9월 30일 종료.</li>
+</ul>
+
+<h2 id="unstructured">Unstructured — 전략을 고르는 파싱, $150 크레딧</h2>
+<ul>
+  <li><b>개인 플랜</b>: <b>$150 크레딧 1회</b>(카드 불필요), 이후 잔액을 $50부터 충전. 팀 플랜은 무료 크레딧 없이 페이지당 $0.01, 좌석 무제한·RBAC. Business는 전용 인스턴스·VPC·SSO·BYO 모델 키로 견적입니다.</li>
+  <li><b>문서·이미지 단가</b>: <b>Balanced $0.010/페이지</b>(기본, 대부분의 문서), <b>Best $0.015/페이지</b>(복잡한 레이아웃·표), 레거시 전략 Fast $0.002(텍스트 레이어가 깨끗한 디지털 PDF 전용), Hi-Res $0.020(표·레이아웃·좌표), VLM $0.030(스캔·시각적 복잡 문서).</li>
+  <li><b>페이지 계산</b>: PDF 페이지·PPTX 슬라이드·TIFF 이미지가 1페이지이고, DOCX 등은 메타데이터의 페이지 수 또는 파일 크기÷100KB로 셉니다. 이미지도 파일 크기 기준입니다(2차 정리).</li>
+  <li><b>오디오·영상</b>: 오디오 $0.015/분(올림), 영상 $0.045/분 + 소리가 있으면 오디오 요금이 함께 붙어 분당 $0.060입니다.</li>
+  <li><b>오픈소스</b>: <code>unstructured</code> 라이브러리는 Apache 2.0이고 Tesseract·Poppler로 로컬에서 돌립니다. 호스티드 Transform API와 품질은 다를 수 있습니다.</li>
+</ul>
+
+<h2 id="upstage">Upstage Document Parse — 한국어·복잡한 문서에 강한 $0.01/페이지</h2>
+<ul>
+  <li><b>단가</b>: Standard <b>$0.01/페이지</b>, Enhanced <b>$0.03/페이지</b>. 2026년 11월 16일~2027년 2월 16일 Standard 프로모션 $0.005가 있다고 2차 정리가 전했습니다(공식 페이지에서 확인 필요).</li>
+  <li><b>모델 업데이트</b>: 2026년 9월 30일 <code>document-parse-260930</code> 공개. Enhanced 모드가 기존 다단계 파이프라인에서 <b>엔드투엔드 비전-언어모델(VLM) 파서</b>로 바뀌었고, Auto 모드는 복잡한 페이지만 Enhanced 파서로 보냅니다.</li>
+  <li><b>한도</b>: 요청당 최대 100페이지, 비동기 API로 최대 2,000페이지. 평균 처리 속도 페이지당 약 0.6초(초당 0.6페이지)로 안내합니다.</li>
+  <li><b>출력·언어</b>: HTML·마크다운, 한국어·영어·일본어·중국어 문자 지원. 표·레이아웃 추출에 특화되어 있습니다.</li>
+  <li><b>다른 제품</b>: Document OCR $0.0015/페이지, Information Extract $0.04/페이지(2차 정리). 표준 파싱과 추출을 분리해 씁니다.</li>
+</ul>
+
+<h2 id="calc">10만 페이지 처리 비용 비교</h2>
+<p>공개 단가로 계산한 <b>저희 계산 예시</b>입니다. 무료 크레딧·프로모션·세금은 빼고, 티어별로 나란히 놓았습니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>서비스·티어</th><th>1,000페이지</th><th>10만 페이지</th><th>특징</th></tr></thead>
+<tbody>
+<tr><td class="n">LlamaParse Fast</td><td>$1.25</td><td><b>$125</b> (Pro $100)</td><td>빠른 기본 파싱</td></tr>
+<tr><td class="n">LlamaParse Cost-effective</td><td>$3.75</td><td><b>$375</b> (Pro $300)</td><td>일반 문서 권장 균형</td></tr>
+<tr><td class="n">LlamaParse Agentic</td><td>$12.50</td><td>$1,250 (Pro $1,000)</td><td>복잡한 표·차트</td></tr>
+<tr><td class="n">LlamaParse Agentic Plus</td><td>$31.25</td><td>$3,125 (Pro $2,500)</td><td>최고 난도</td></tr>
+<tr><td class="n">Mistral OCR 4.1 표준</td><td>$4.00</td><td><b>$400</b></td><td>페이지당 정액, 문단 상자·신뢰도</td></tr>
+<tr><td class="n">Mistral OCR 4.1 배치</td><td>약 $2.00</td><td><b>약 $200</b></td><td>50% 할인, 지연 허용 시</td></tr>
+<tr><td class="n">Mistral OCR 4.1 주석</td><td>$5.00</td><td>$500</td><td>구조화 주석</td></tr>
+<tr><td class="n">Unstructured Balanced</td><td>$10.00</td><td><b>$1,000</b></td><td>기본 전략</td></tr>
+<tr><td class="n">Unstructured Best</td><td>$15.00</td><td>$1,500</td><td>복잡한 표·레이아웃</td></tr>
+<tr><td class="n">Unstructured 레거시 Fast</td><td>$2.00</td><td>$200</td><td>깨끗한 디지털 PDF 전용</td></tr>
+<tr><td class="n">Unstructured VLM</td><td>$30.00</td><td>$3,000</td><td>스캔·복잡 문서</td></tr>
+<tr><td class="n">Upstage Standard</td><td>$10.00</td><td><b>$1,000</b></td><td>레이아웃 파싱, HTML·MD</td></tr>
+<tr><td class="n">Upstage Enhanced</td><td>$30.00</td><td>$3,000</td><td>VLM 파서</td></tr>
+<tr><td class="n">Upstage Document OCR</td><td>$1.50</td><td>$150</td><td>텍스트 추출 중심</td></tr>
+<tr><td class="n">오픈소스(Docling·Unstructured OSS 등)</td><td>0(소프트웨어)</td><td>서버·GPU 비용</td><td>직접 운영·정확도·표 처리는 튜닝 필요</td></tr>
+</tbody></table></div>
+<p>깨끗한 디지털 PDF가 대부분이면 LlamaParse Fast·Unstructured 레거시 Fast·Upstage Document OCR 조합이 10만 페이지에 $150~200 수준으로 가장 저렴합니다. 스캔·표·차트가 섞여 있고 정확도가 중요하면 페이지당 <b>$0.003~0.012</b>(LlamaParse Cost-effective·Mistral OCR·Unstructured Best·Upstage Standard) 구간이 현실적인 선택지입니다. 페이지 단위로 티어를 섞을 수 있는 LlamaParse의 Cost Optimizer나 Upstage의 Auto 모드가 비용을 줄이는 데 유리합니다.</p>
+
+<h2 id="choose">고르는 기준</h2>
+<ol class="steps">
+  <li><b>PDF가 디지털 텍스트 위주</b>LlamaParse Fast 또는 Unstructured 레거시 Fast($0.002/페이지)로 먼저 테스트합니다. 품질이 부족한 페이지만 상위 티어로 보냅니다.</li>
+  <li><b>표·스캔·복잡한 레이아웃이 핵심</b>Mistral OCR 4.1(문단 상자·라벨), LlamaParse Agentic/Cost-effective, Upstage Document Parse(한국어 문서)를 샘플 20~50페이지로 비교합니다.</li>
+  <li><b>한국어 공공문서·행정문서</b>Upstage Document Parse Standard·Enhanced와 LlamaParse(80+ 언어)를 비교합니다. 한국어 표·붙임 문서가 많으면 Upstage가 자연스럽습니다.</li>
+  <li><b>대량 야간 배치</b>Mistral OCR 배치(약 $2/1,000페이지) 또는 LlamaParse Pro($1/1,000크레딧, 500,000크레딧 포함)가 단가를 낮춥니다.</li>
+  <li><b>데이터가 외부로 나가면 안 됨</b>Unstructured 오픈소스·Docling·LiteParse를 자체 서버에서 돌리거나, LlamaParse Enterprise의 VPC·온프레미스, Unstructured Business의 전용 인스턴스를 견적합니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>LlamaParse 무료 10,000크레딧은 페이지 몇 장인가요?</summary><p>티어에 따라 다릅니다. Fast(1크레딧/페이지)는 10,000페이지, Cost-effective(3)는 3,333페이지, Agentic(10)은 1,000페이지, Agentic Plus(25)는 400페이지입니다. 크레딧은 매월 리셋되고 이월되지 않습니다.</p></details>
+  <details><summary>Mistral OCR 4.1은 한 페이지에 얼마인가요?</summary><p>표준 $4/1,000페이지로 페이지당 $0.004입니다. 주석 페이지는 $5/1,000페이지, 배치 API는 50% 할인으로 약 $2/1,000페이지입니다. 리전 추론 엔드포인트는 10% 더 비쌉니다.</p></details>
+  <details><summary>Unstructured 개인 크레딧 $150으로 몇 페이지를 처리하나요?</summary><p>Balanced($0.010/페이지) 기준 15,000페이지, Best($0.015) 기준 10,000페이지, 레거시 Fast($0.002) 기준 75,000페이지입니다. 크레딧은 1회 지급이고 이후 충전은 $50부터입니다.</p></details>
+  <details><summary>Upstage Document Parse의 Standard와 Enhanced는 무엇이 다른가요?</summary><p>Standard는 $0.01/페이지, Enhanced는 $0.03/페이지입니다. 2026년 9월 30일 업데이트로 Enhanced가 엔드투엔드 VLM 파서로 바뀌었고, Auto 모드는 복잡한 페이지만 Enhanced로 보내 비용을 줄입니다.</p></details>
+  <details><summary>오픈소스 파서로 충분한가요?</summary><p>깨끗한 디지털 PDF는 Docling·Unstructured 오픈소스·LiteParse로 충분한 경우가 많습니다. 다만 스캔 문서·복잡한 표·차트·한국어 레이아웃에서는 상용 API와 품질 차이가 나므로, 샘플로 정확도를 먼저 비교하세요.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.llamaindex.ai/pricing" target="_blank" rel="noopener nofollow">LlamaIndex — LlamaParse Pricing</a><span class="d">PAYG $0·월 10,000크레딧·$1.25/1,000크레딧, Pro $500/월·500,000크레딧·$1/1,000, Fast 1·Cost-effective 3·Agentic 10·Agentic Plus 25 크레딧/페이지, 48시간 캐시 0크레딧 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.mistral.ai/inference/pricing" target="_blank" rel="noopener nofollow">Mistral Docs — Pricing (OCR)</a><span class="d">OCR 4.1 $4/1,000페이지, OCR 3 $2, 리전 추론 +10% (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.mistral.ai/models/ocr-4-1" target="_blank" rel="noopener nofollow">Mistral Docs — OCR 4.1 모델</a><span class="d">표준 $4/1,000페이지·주석 $5/1,000 annotated pages, 문단 경계 상자·구조 라벨·신뢰도, 배치 지원 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://mistral.ai/news/ocr-4/" target="_blank" rel="noopener nofollow">Mistral — OCR 4 발표</a><span class="d">$4/1,000페이지, 배치 API 50% 할인($2/1,000페이지), Document AI $5/1,000페이지 (2026-06-23)</span></li>
+  <li><a class="t" href="https://unstructured.io/pricing" target="_blank" rel="noopener nofollow">Unstructured — Pricing</a><span class="d">Personal $150 1회 크레딧, Team $0.01/페이지, Balanced $0.010·Best $0.015·레거시 Fast $0.002·Hi-Res $0.020·VLM $0.030, 오디오 $0.015/분·영상 $0.045/분 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://console.upstage.ai/docs/models/document-parse" target="_blank" rel="noopener nofollow">Upstage — Document Parse 모델 스펙·가격</a><span class="d">Standard $0.01/페이지·Enhanced $0.03/페이지, 요청당 100페이지(비동기 2,000), HTML·Markdown, 0.6페이지/초, document-parse-260930·Enhanced VLM·Auto 모드 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://ocrrank.com/pricing" target="_blank" rel="noopener nofollow">OCRRank — OCR API Pricing Calculator(2차)</a><span class="d">25개 API 페이지당 단가 정규화: Mistral OCR 4.1 $4·주석 $5, LlamaParse $1.50~$12, Upstage Document Parse $10/1,000·OCR $1.50·Information Extract $40, Unstructured Balanced $10/1,000, Upstage 프로모션 표기 (2026-12-02)</span></li>
+  <li><a class="t" href="https://ecorpit.com/rag-document-parsing-llamaparse-unstructured-docling-2026/" target="_blank" rel="noopener nofollow">RAG document parsing 2026 비교(2차)</a><span class="d">LlamaParse 플랜·티어·캐시·LiteParse, Unstructured 오픈소스 라이브러리, Mistral OCR 4.1 GA·리전 1.1배 (2026-10-22)</span></li>
+  <li><a class="t" href="ai-search-scraping-api-pricing-2026.html">이 사이트의 AI 검색·웹 스크래핑 API 요금 비교</a><span class="d">Firecrawl·Jina Reader 등 페이지 단가 비교 (2026-12-18)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">요금·무료 한도·티어 구성은 각 사 정책에 따라 달라집니다. 이 글은 2026년 12월 18일 공식 가격·문서 페이지와 공개된 2차 단가 정리를 기준으로 정리했고, 비용표는 공개 단가로 계산한 예시입니다. 실제 청구액은 각 서비스 대시보드에서 확인하세요. 문서에 개인정보가 포함되면 처리 위탁·국외 이전·보관 기간을 함께 검토해야 합니다.</div>

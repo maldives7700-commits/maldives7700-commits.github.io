@@ -122,6 +122,16 @@
 | 57 | 웹 개발 | 엣지·임베디드 SQL DB 비교 (2026년 12월) — Turso/libSQL·Cloudflare D1·LiteFS·SQLite WAL | https://maldives7700-commits.github.io/guides/edge-sql-database-comparison-2026.html |
 | 58 | AI·개발 | 오픈소스 라이선스 상용화·SaaS 주의점 (2026년 12월) — MIT·Apache 2.0·GPLv3·AGPLv3·SSPL·BSL | https://maldives7700-commits.github.io/guides/open-source-license-commercial-guide-2026.html |
 | 59 | 웹 개발 | 한국 전자세금계산서·현금영수증·계좌조회 API 비교 (2026년 12월) — 팝빌·바로빌·코드에프·홈택스 | https://maldives7700-commits.github.io/guides/korea-tax-invoice-api-comparison-2026.html |
+| 60 | AI·개발 | 클라우드 브라우저 자동화 API 비교 (2026년 12월) — Browserbase·Browserless·Steel·Apify 요금과 Playwright 자체 운영 비용 | https://maldives7700-commits.github.io/guides/cloud-browser-automation-api-pricing-2026.html |
+| 61 | AI·개발 | 실시간 음성 AI 에이전트 API·WebRTC 비교 (2026년 12월) — OpenAI Realtime·LiveKit·Daily·Twilio Media Streams 단가와 구조 | https://maldives7700-commits.github.io/guides/realtime-voice-agent-api-webrtc-2026.html |
+| 62 | 웹 개발 | 해외 SaaS MoR 결제 비교 (2026년 12월) — Paddle·Lemon Squeezy·Polar·Creem 수수료와 한국 사업자 정산·세금 | https://maldives7700-commits.github.io/guides/merchant-of-record-mor-payments-korea-2026.html |
+| 63 | AI·개발 | LLM 파인튜닝 vs LoRA vs 프롬프트 비용 비교 (2026년 12월) — OpenAI 파인튜닝 종료와 Together·Fireworks·RunPod 단가 | https://maldives7700-commits.github.io/guides/llm-fine-tuning-vs-lora-vs-prompt-cost-2026.html |
+| 64 | 웹 개발 | OpenTelemetry·분산 트레이싱·메트릭 수집기 비교 (2026년 12월) — OTel Collector·Honeycomb·Datadog·Better Stack 무료 한도 | https://maldives7700-commits.github.io/guides/opentelemetry-tracing-metrics-pricing-2026.html |
+| 65 | 웹 개발 | IaC·시크릿·환경변수 관리 비교 (2026년 12월) — Terraform Cloud·OpenTofu·Pulumi·Doppler·Infisical | https://maldives7700-commits.github.io/guides/iac-secrets-management-comparison-2026.html |
+| 66 | AI·개발 | AI 에이전트 메모리·장기 컨텍스트 API 비교 (2026년 12월) — Mem0·Zep·Letta·LangMem 무료 한도와 요금 | https://maldives7700-commits.github.io/guides/ai-agent-memory-api-pricing-2026.html |
+| 67 | AI·개발 | 문서 파싱·PDF OCR API 단가 비교 (2026년 12월) — LlamaParse·Mistral OCR·Unstructured·Upstage Document Parse | https://maldives7700-commits.github.io/guides/document-parsing-ocr-api-pricing-2026.html |
+| 68 | 웹 개발 | Rate Limiting·봇 방어·WAF 실전 비교 (2026년 12월) — Cloudflare WAF·Upstash Ratelimit·Arcjet·Turnstile 무료 한도 | https://maldives7700-commits.github.io/guides/rate-limiting-bot-defense-waf-comparison-2026.html |
+| 69 | 웹 개발 | 앱스토어·인앱결제·RevenueCat 수수료 비교 (2026년 12월) — Apple 15%/30%·Google Play 개편·한국 부가세·정산 | https://maldives7700-commits.github.io/guides/app-store-iap-revenuecat-korea-fees-2026.html |
 
 ## 전체 목록 (마감 임박순)
 

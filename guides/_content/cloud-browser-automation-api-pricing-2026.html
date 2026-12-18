@@ -1,0 +1,120 @@
+<p class="lead">AI 에이전트에게 웹을 쓰게 하려면 <b>브라우저를 어디서 돌릴지</b>가 첫 번째 비용 문제입니다. Browserbase·Browserless·Steel·Apify 네 곳 모두 "브라우저 시간"을 팔지만 <b>세는 단위가 다릅니다</b>. Browserbase는 시간, Browserless는 <b>30초 유닛</b>(재연결마다 새 유닛), Steel은 분 단위 올림, Apify는 <b>GB·시간 컴퓨트 유닛</b>과 Actor 이벤트입니다. 그리고 청구서의 대부분은 브라우저 시간이 아니라 <b>주거용 프록시 GB</b>에서 나옵니다. 2026년 12월 공식 요금 페이지를 기준으로 단가와 실제 워크로드 비용을 맞춰 비교했습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>Browserbase</dt><dd>Free 1시간·동시 3 · Developer <b>$20/월</b>(100시간, 초과 $0.12/시간·동시 25·프록시 1GB 후 $12/GB) · Startup $99/월(500시간, 초과 $0.10/시간·동시 100)</dd></div>
+  <div><dt>Browserless</dt><dd>Free 1,000유닛(2분 세션) · Prototyping <b>$25/월(연간)</b> 20,000유닛 · Starter $140(연간) 180,000유닛 · Scale $350(연간) 500,000유닛 · <b>1유닛=최대 30초</b></dd></div>
+  <div><dt>Steel</dt><dd>Launch <b>$0 + 사용량</b>($30 1회 크레딧, $0.10/브라우저시간·동시 10·15분) · Scale $250/월($100 크레딧 포함, $0.08/시간·동시 100·1시간)</dd></div>
+  <div><dt>Apify</dt><dd>Free <b>$5 사용량/월</b> · Starter $19/월 · 1 CU(1GB RAM×1시간) <b>$0.20</b> · Scale $199/월($0.16/CU) · Actor는 결과당 과금도</dd></div>
+  <div><dt>Playwright 자체 운영</dt><dd>2 vCPU·4GB 서버 월 <b>$24</b>(DigitalOcean 기준) + 프록시 별도 · 페이지 1장 약 483MB, 10장 동시 약 3.3GB</dd></div>
+  <div><dt>확인일</dt><dd>2026년 12월 18일 (각 사 공식 요금 페이지·2차 비교 자료)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="compare">한 표 비교 — 무료 범위, 과금 단위, 동시성</h2>
+<div class="tbl"><table>
+<thead><tr><th>서비스</th><th>무료</th><th>진입 유료 플랜</th><th>브라우저 시간 단가</th><th>동시성·세션 한도</th></tr></thead>
+<tbody>
+<tr><td class="n"><b>Browserbase</b></td><td>1브라우저시간·동시 3·15분 세션</td><td>Developer $20/월(100시간 포함)</td><td>초과 <b>$0.12/시간</b>(Startup $0.10)</td><td>Developer 25 · Startup 100 · 세션 15분(유료 별도 표기 없음)</td></tr>
+<tr><td class="n"><b>Browserless</b></td><td>1,000유닛/월·동시 2·2분 세션</td><td>Prototyping $35/월($25 연간)</td><td>유닛 $0.0020 → <b>약 $0.24/시간</b>(Scale $0.0015 → 약 $0.18)</td><td>15 → 40 → 100 · 세션 30/30/60분</td></tr>
+<tr><td class="n"><b>Steel</b></td><td>Launch $0 + <b>$30 1회 크레딧</b></td><td>Launch(사용량 과금) · Scale $250/월</td><td><b>$0.10/시간</b>(Launch) · $0.08(Scale)</td><td>10 → 100 · 세션 15분 → 1시간</td></tr>
+<tr><td class="n"><b>Apify</b></td><td>$5 사용량/월·동시 5</td><td>Starter $19/월($19 사용량)</td><td>1 CU(1GB×1시간) <b>$0.20</b> · Scale $0.16</td><td>런 수 동시 5 → 32 → 128 · Actor RAM 16→64→256GB</td></tr>
+<tr><td class="n"><b>Playwright 자체 운영</b></td><td>오픈소스(무료)</td><td>서버 $24/월 + 프록시</td><td>서버 요금에 포함(약 $0.03~0.07/시간)</td><td>서버 RAM에 따라(4GB에서 5~10페이지)</td></tr>
+</tbody></table></div>
+<p>주의할 점은 <b>"시간당 단가"만 보면 안 된다</b>는 것입니다. Browserbase Developer의 $20은 100시간을 포함하니 포함 시간 기준 시간당 $0.20이고, 초과분부터 $0.12입니다. Browserless는 세션을 새로 열 때마다 유닛이 새로 시작하므로, 페이지 1장을 3초 만에 열고 닫아도 30초분(1유닛)을 냅니다.</p>
+
+<h2 id="browserbase">Browserbase — 포함 시간과 동시성이 넉넉한 기준선</h2>
+<ul>
+  <li><b>Free</b>: 동시 브라우저 3개, 브라우저 시간 1시간, 세션 최대 15분, Agent 실행 3회, Search·Fetch 각 1,000회, 모델 토큰 $5. 카드 없이 시작합니다.</li>
+  <li><b>Developer $20/월</b>: 동시 25개, <b>100 브라우저 시간 포함</b>, 초과 시 밀리초 단위로 <b>$0.12/브라우저 시간</b>. 프록시 1GB 포함 후 $12/GB, Search 1,000회 후 $5/1,000회, Fetch 1,000회 후 $1/1,000회, Agent 실행 15회 후 모델 게이트웨이 과금.</li>
+  <li><b>Startup $99/월</b>: 동시 100개, 500시간 포함, 초과 <b>$0.10/시간</b>, 프록시 5GB 포함 후 $10/GB, Agent 50회.</li>
+  <li><b>브라우저 크기</b>: 기본 Regular 외에 Large($0.24/시간 Developer, $0.20 Startup), X-Large($0.48/$0.40)가 Developer 이상의 유료 옵션입니다. Free 플랜은 Regular만 됩니다.</li>
+  <li><b>편의 기능</b>: 자동 CAPTCHA 해결, 세션 녹화·라이브 뷰, 데이터 보관 7일(Startup 30일), 모델 게이트웨이. 직접 만들어야 하는 부분을 대신해 줍니다.</li>
+</ul>
+
+<h2 id="browserless">Browserless — 30초 유닛, 세션 재사용이 비용을 가릅니다</h2>
+<ul>
+  <li><b>과금 단위</b>: 하나의 브라우저 연결에서 최대 30초가 <b>1유닛</b>입니다. 31초가 지나면 1유닛 추가, 연결을 끊고 다시 붙으면 다시 1유닛부터 셉니다.</li>
+  <li><b>플랜(월간/연간)</b>: Free $0(월 1,000유닛, 동시 2, 세션 2분, 소진 시 거절) · Prototyping $35/$25(20,000유닛, 동시 15) · Starter $200/$140(180,000유닛, 동시 40) · Scale $500/$350(500,000유닛, 동시 100, 세션 60분). 연간 결제가 약 30% 쌉니다.</li>
+  <li><b>초과 단가</b>: 유닛당 $0.0020(Prototyping) · $0.0017(Starter) · $0.0015(Scale). 시간으로 환산하면 약 $0.24 · $0.20 · $0.18입니다.</li>
+  <li><b>주거용 프록시</b>: 1MB당 6유닛을 씁니다. 유닛 단가로 환산하면 대략 <b>$9~12/GB</b>이고, 1MB 페이지 1장을 프록시로 열면 브라우저 시간(약 0.2유닛)보다 트래픽(6유닛)이 30배 비쌉니다. 유료 플랜은 직접 준비한 프록시를 붙일 수 있습니다.</li>
+  <li><b>셀프 호스팅</b>: Browserless 자체를 도커로 직접 띄울 수도 있습니다. 오픈소스 버전과 호스팅 서비스의 기능 차이는 문서에서 확인하세요.</li>
+</ul>
+<div class="notebox"><b>같은 페이지 수, 5배 차이.</b> 페이지 50장을 6초씩 처리할 때, 페이지마다 새 세션을 열면 50유닛이지만 세션 하나를 재사용하면 300초 = 10유닛입니다. 페이지당 0.2유닛, 약 5배 차이입니다. Browserless를 쓴다면 먼저 <b>세션을 재사용하도록</b> 코드를 고치세요.</div>
+
+<h2 id="steel">Steel — 무료 $30 크레딧, 저렴한 시간당 단가</h2>
+<ul>
+  <li><b>Launch</b>: 월 $0 + 사용량 과금. 가입 시 <b>$30 크레딧 1회</b>(2차 자료 기준 90일 유효), 동시 세션 10개, 세션 최대 15분, 좌석 3개.</li>
+  <li><b>Launch 단가</b>: 브라우저 시간 <b>$0.10</b>(분 단위 올림), 프록시 $10/GB, CAPTCHA 해결 $3/1,000회, 브라우저 도구(/scrape) $5/1,000회.</li>
+  <li><b>Scale $250/월 + 사용량</b>: 매월 $100 크레딧 포함, 동시 100개, 세션 1시간. 브라우저 시간 <b>$0.08</b>, 프록시 $6/GB, CAPTCHA $1/1,000회, 전용 IP $5/개.</li>
+  <li><b>Enterprise</b>: 동시 1,000개 이상, 세션 최대 24시간, 예약 브라우저 풀, SSO·SLA.</li>
+  <li><b>특징</b>: 플랫폼 기본료 없이 Launch로 쓰다가 트래픽이 커지면 Scale로 올리는 구조입니다. 다만 Scale은 월 $250 고정비가 있어 <b>월 $100 이상 사용해야 이득</b>입니다.</li>
+</ul>
+
+<h2 id="apify">Apify — 브라우저 임대보다 'Actor 마켓'에 가깝습니다</h2>
+<ul>
+  <li><b>과금 구조</b>: 플랜마다 선불 사용량이 들어가고, 그 안에서 <b>컴퓨트 유닛(CU)</b>, 프록시, 스토리지, 그리고 Store Actor의 이벤트 요금이 차감됩니다. <b>1 CU = 1GB RAM × 1시간</b>입니다.</li>
+  <li><b>플랜</b>: Free $0($5 사용량/월, PAYG 없음, 동시 5, RAM 16GB) · Starter $19($19 사용량, 동시 32, RAM 64GB, CU $0.20) · Scale $199(동시 128, RAM 256GB, CU $0.16) · Business $999(CU $0.13). 유료 플랜은 사용량 초과분을 후불로 냅니다.</li>
+  <li><b>Actor 가격</b>: Store의 Actor는 <b>pay-per-event</b>(결과 1,000건당 $1~2.30 등) 또는 <b>pay-per-usage</b>(CU·프록시 실비)입니다. 예를 들어 Instagram Scraper는 결과 1,000건당 $2.30, Website Content Crawler는 CU $0.20 + 프록시·스토리지입니다.</li>
+  <li><b>프록시</b>: 주거용 $8/GB(Free·Starter), $7.5(Scale), $7(Business). 데이터센터 프록시는 Free 5개, Starter 30개 포함.</li>
+  <li><b>고를 때</b>: 직접 크롤링 코드를 쓰기보다 이미 만들어진 스크래퍼(Actor)를 사서 돌리는 일이 많다면 Apify가 빠릅니다. 반대로 내 Playwright 코드를 그대로 돌리려면 Browserbase·Browserless·Steel이 맞습니다.</li>
+</ul>
+
+<h2 id="playwright">Playwright 자체 운영 — 서버 $24, 대신 관리 비용이 듭니다</h2>
+<ul>
+  <li><b>서버</b>: DigitalOcean Basic Droplet 기준 2 vCPU·4GB <b>$24/월</b>, 4 vCPU·8GB $48/월, 8 vCPU·16GB $96/월. 시간당으로 환산하면 $24 서버는 약 $0.033/시간입니다.</li>
+  <li><b>메모리</b>: 실제 페이지를 불러온 headless Chrome의 최대 메모리는 페이지 1장 483MB, 5장 동시 1.5GB, 10장 동시 3.3GB였습니다(2차 측정, 페이지당 약 300MB 증가). 4GB 서버에서 5~10장 동시 처리, 8GB에서 약 20장이 현실적입니다.</li>
+  <li><b>내가 감당해야 하는 것</b>: Chrome 업데이트, 크래시 복구, 큐·타임아웃, 모니터링, 메모리 누수 대응, CAPTCHA·스텔스 설정, 확장 시 오토스케일링입니다.</li>
+  <li><b>손익분기</b>: 2차 분석 기준 월 <b>수만 브라우저 시간</b> 이상을 꾸준히, 대기 없이 돌리고 이미 컨테이너 인프라와 운영 인력이 있을 때 자체 운영이 싸집니다. 그 아래에서는 관리 시간 몇 시간이면 차액이 사라집니다.</li>
+</ul>
+
+<h2 id="calc">같은 워크로드 비교 — 월 50,000페이지·주거용 프록시 100GB</h2>
+<p>2차 비교 자료(Shifter, 2026-12-01 확인)가 제시한 워크로드를 그대로 인용합니다. 가정은 <b>페이지 50,000회, 페이지당 30초, 세션당 10페이지(합계 417 브라우저 시간), 페이지당 2MB(합계 100GB)</b>입니다. 프록시와 세금은 별도입니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>구성</th><th>브라우저·플랜 비용</th><th>프록시 100GB</th><th>월 합계</th></tr></thead>
+<tbody>
+<tr><td class="n">Browserless Scale</td><td>포함</td><td>$225(내장 프록시)</td><td><b>$575</b>($350 플랜 + $225)</td></tr>
+<tr><td class="n">Steel Scale</td><td>$33 + $250 플랜($100 크레딧 차감)</td><td>$600(내장)</td><td><b>$783</b></td></tr>
+<tr><td class="n">Hyperbrowser Scale</td><td>$42(사용량 크레딧)</td><td>$1,000(내장)</td><td><b>$1,042</b></td></tr>
+<tr><td class="n">Browserbase Startup</td><td>포함</td><td>$950(내장)</td><td><b>$1,049</b>($99 플랜 + 프록시 초과)</td></tr>
+<tr><td class="n">자체 Playwright($24 서버)</td><td>$24</td><td>$100(외부 프록시 $1/GB)</td><td><b>$124</b></td></tr>
+<tr><td class="n">Steel Launch + 외부 프록시</td><td>$42</td><td>$100</td><td><b>$142</b></td></tr>
+<tr><td class="n">Browserbase Developer + 외부 프록시</td><td>$58</td><td>$100</td><td><b>$158</b></td></tr>
+<tr><td class="n">Browserless Prototyping + 외부 프록시</td><td>$85</td><td>$100</td><td><b>$185</b></td></tr>
+</tbody></table></div>
+<p>핵심은 <b>내장 주거용 프록시를 쓰면 프록시 값이 브라우저 값의 5~20배</b>가 된다는 점입니다. 직접 프록시를 구하면 청구서가 68~85% 줄어듭니다. 반대로 프록시가 필요 없는 공개 사이트 수집이라면 위 합계에서 프록시 열을 빼면 됩니다. 그 경우 417시간은 플랜에 따라 <b>$42~85</b> 수준입니다.</p>
+
+<h2 id="when">무엇을 고를까 — 상황별 기준</h2>
+<ol class="steps">
+  <li><b>처음 붙여 보는 단계</b>Browserbase Free(1시간) 또는 Steel Launch($30 크레딧)로 실제 사이트가 열리는지 확인합니다. 둘 다 세션 녹화·라이브 뷰가 있어 디버깅이 쉽습니다.</li>
+  <li><b>에이전트가 로그인 세션을 오래 잡아야 한다</b>세션 길이 제한(15분·30분·60분)을 먼저 봅니다. 1시간 이상 필요하면 Steel Scale(1시간)이나 자체 운영이 후보입니다.</li>
+  <li><b>단순 스크래핑 결과가 목표</b>Apify Actor나 Firecrawl 같은 스크래핑 API가 코드를 덜 씁니다. 브라우저를 직접 제어해야 하는 작업(클릭·로그인·결제 흐름)만 클라우드 브라우저가 맞습니다.</li>
+  <li><b>트래픽이 크고 꾸준하다</b>자체 Playwright + 외부 프록시가 가장 쌉니다. 대신 장애 대응과 Chrome 업데이트를 누가 맡는지 정해야 합니다.</li>
+  <li><b>CAPTCHA·스텔스가 자주 걸린다</b>내장 CAPTCHA 해결 단가(Browserbase 무료~유료 포함, Steel $1~3/1,000회, Browserless 플랜 포함)와 프록시 평판을 비교합니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>가장 싼 곳은 어디인가요?</summary><p>같은 양이면 Steel Launch(브라우저 시간 $0.10, 고정비 0)가 호스팅 서비스 중 가장 쌉니다. 다만 프록시가 필요하면 내장 프록시 단가($10/GB)가 비싸므로 직접 프록시를 붙이는 편이 낫습니다. 아주 작은 사용량이면 Browserbase Free(1시간)와 Steel Launch $30 크레딧으로 시작할 수 있습니다.</p></details>
+  <details><summary>Browserless '유닛'은 1시간에 몇 개인가요?</summary><p>30초에 1유닛이므로 1시간은 최대 120유닛입니다. 유닛당 $0.0020(Prototyping)이면 시간당 약 $0.24, Scale($0.0015)이면 약 $0.18입니다. 세션을 끊고 다시 열면 그 시점에 새 유닛이 시작됩니다.</p></details>
+  <details><summary>자체 Playwright가 그렇게 싸면 왜 다들 호스팅을 쓰나요?</summary><p>서버 값($24/월)은 싸지만 Chrome 유지보수, 좀비 프로세스·메모리 누수 대응, 프록시 로테이션, CAPTCHA, 세션 녹화·라이브 디버깅을 직접 만들어야 합니다. 2차 분석에 따르면 월 몇만 브라우저 시간 이하에서는 운영 시간 몇 시간만 들어도 호스팅과 비용이 비슷해집니다.</p></details>
+  <details><summary>Apify는 클라우드 브라우저와 같은 서비스인가요?</summary><p>겹치지만 다릅니다. Apify는 미리 만든 스크래퍼(Actor)를 Store에서 골라 돌리는 플랫폼에 가깝고, 과금도 결과당 이벤트나 컴퓨트 유닛(1GB×1시간)입니다. 내 Playwright 코드를 그대로 올리려면 Browserbase·Browserless·Steel이 더 직접적입니다.</p></details>
+  <details><summary>CAPTCHA를 자동으로 뚫어도 되나요?</summary><p>기술적으로 제공되는 기능과 그 사이트에서 허용되는지는 다릅니다. 대상 사이트의 이용약관과 robots.txt, 개인정보 처리 조건을 확인하고, 로그인 필요한 계정을 자동화할 때는 계정 이용약관 위반·차단 위험을 감안해야 합니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.browserbase.com/pricing" target="_blank" rel="noopener nofollow">Browserbase — Pricing</a><span class="d">Free 1시간·동시 3, Developer $20/월 100시간 후 $0.12/시간, Startup $99/월 500시간 후 $0.10/시간, Large/X-Large 단가, 프록시 $12/$10 per GB (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://steel.dev/pricing" target="_blank" rel="noopener nofollow">Steel — Pricing</a><span class="d">Launch $0 + $30 크레딧·$0.10/시간·동시 10·15분, Scale $250/월 + $100 크레딧·$0.08/시간·동시 100·1시간, 프록시 $10/$6 per GB, CAPTCHA $3/$1 per 1k (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://www.browserless.io/pricing" target="_blank" rel="noopener nofollow">Browserless — Pricing</a><span class="d">30초 유닛 과금, Free 1,000유닛, Prototyping $35($25 연간) 20,000유닛, Starter $200($140) 180,000, Scale $500($350) 500,000, 초과 유닛 단가, 주거용 프록시 6유닛/MB (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://apify.com/pricing" target="_blank" rel="noopener nofollow">Apify — Pricing</a><span class="d">Free $5 사용량/월, Starter $19, Scale $199, Business $999, 컴퓨트 유닛 $0.20~$0.13/CU, 동시 런·RAM 한도, 프록시 $8~$7/GB, pay-per-event Actor 예시 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://shifter.io/blog/cloud-browsers-vs-self-hosted-playwright-costs" target="_blank" rel="noopener nofollow">Shifter — Cloud Browsers vs Self-Hosted Playwright: Costs Compared (2차)</a><span class="d">50,000페이지·417시간·100GB 프록시 워크로드 비교, 자체 서버 $24, headless Chrome 메모리 483MB/1.5GB/3.3GB (2026-12-01)</span></li>
+  <li><a class="t" href="https://ravitonglobal.com/guides/browserless-connectovercdp-vs-vps-playwright-cluster/" target="_blank" rel="noopener nofollow">Browserless vs VPS: Playwright 클러스터 비용 (2차)</a><span class="d">Browserless 월간/연간 플랜, 세션 재사용 시 유닛 5배 절감 예시, DigitalOcean $24/$48/$96, 브라우저당 300~500MB 추정 (2026-10-18)</span></li>
+  <li><a class="t" href="https://www.notte.cc/compare/steel-vs-browserless" target="_blank" rel="noopener nofollow">Notte — Steel vs Browserless (2차)</a><span class="d">Steel $30 크레딧 90일, Browserless 30초 유닛·프록시 6유닛/MB, 플랜별 세션 길이 (2026-11-02)</span></li>
+  <li><a class="t" href="ai-search-scraping-api-pricing-2026.html">이 사이트의 AI 검색·웹 스크래핑 API 요금 비교</a><span class="d">Tavily·Exa·Brave·Firecrawl·Jina 단가 (2026-12-18)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">요금·무료 한도·세션 제한은 각 사 정책에 따라 달라집니다. 이 글은 2026년 12월 18일 공식 요금 페이지와 공개된 2차 비교 자료를 기준으로 정리했고, 워크로드 비용표는 공개 단가로 계산한 예시입니다. 실제 청구액은 대시보드에서 확인하세요. 대상 사이트의 이용약관·robots.txt와 개인정보 보호법을 함께 확인해야 합니다.</div>

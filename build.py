@@ -1599,7 +1599,7 @@ def build_index():
         guides_section = (f'<section class="posts" id="guides">'
                           f'<div class="posts-head"><h2>🧭 가이드 {len(GUIDES)}편 — AI·개발·웹 개발 + 생활</h2>'
                           f'<a class="morelink" href="guides/">가이드 전체 보기 &rarr;</a></div>'
-                          f'<p class="posts-lede">AI 모델·API 요금, GPU·서버리스 GPU, LLM 게이트웨이, 임베딩·리랭커·이미지·비디오 생성 API, 무료 호스팅·컨테이너 호스팅·오브젝트 스토리지, 백그라운드 잡·엣지 SQL, 결제·인증·세금계산서 연동 같은 '
+                          f'<p class="posts-lede">AI 모델·API 요금, GPU·서버리스 GPU, LLM 게이트웨이, 임베딩·리랭커·이미지·비디오 생성 API, 클라우드 브라우저·음성 에이전트·파인튜닝·AI 메모리·문서 파싱, 무료 호스팅·컨테이너 호스팅·오브젝트 스토리지, 백그라운드 잡·엣지 SQL, MoR 결제·OTel·IaC·봇 방어·앱스토어 수수료 같은 '
                           f'AI·개발·웹 개발 주제 {_n_nonlife}편과 연말정산·지원금·겨울 축제 같은 생활 정보 {_n_life}편을 공식 출처로 확인해 정리했습니다. </p>'
                           f'<div class="postgrid">{"".join(gcards)}</div></section>')
 
@@ -1754,7 +1754,7 @@ def build_llms():
     a(f"- [게시글 목록]({SITE_URL}posts/): 주제별 정리 {len(POSTS)}편")
     if GUIDES:
         _ai = sum(1 for g in GUIDES if g.get("cat") in ("AI·개발", "웹 개발", "지원사업", "공공데이터", "업무·생산성"))
-        a(f"- [가이드]({SITE_URL}guides/): AI·개발·웹 개발·지원사업 {_ai}편(AI API 요금·GPU·서버리스 GPU·LLM 게이트웨이·RAG·임베딩·생성 AI API·에이전트·창업 지원·무료 클라우드·컨테이너·오브젝트 스토리지·워크플로우 큐·엣지 SQL·결제·인증·세금계산서·이메일·실시간·검색 API) + 생활 {len(GUIDES) - _ai}편, 총 {len(GUIDES)}편")
+        a(f"- [가이드]({SITE_URL}guides/): AI·개발·웹 개발·지원사업 {_ai}편(AI API 요금·GPU·서버리스 GPU·LLM 게이트웨이·RAG·임베딩·생성 AI API·에이전트·창업 지원·무료 클라우드·컨테이너·오브젝트 스토리지·워크플로우 큐·엣지 SQL·결제·인증·세금계산서·이메일·실시간·검색 API·브라우저 자동화·음성 에이전트·파인튜닝·AI 메모리·문서 파싱·MoR 결제·OpenTelemetry·IaC·봇 방어·앱스토어 수수료) + 생활 {len(GUIDES) - _ai}편, 총 {len(GUIDES)}편")
     a(f"- [llms-full.txt]({SITE_URL}llms-full.txt): 이벤트별 전체 필드 + 가이드 요약(에이전트용 전체판)")
     a(f"- [agent.md]({SITE_URL}agent.md): 전체 이벤트 마크다운 표 + 필드 설명")
     a(f"- [events.json]({SITE_URL}events.json): 이벤트 배열(structured data) + 집계값")
@@ -1773,7 +1773,8 @@ def build_llms():
         a("AI·개발·웹 개발·지원사업 주제(AI 모델·API 요금, GPU 클라우드·서버리스 GPU, 추론 API, LLM API 게이트웨이·라우터, RAG·벡터 DB·임베딩·리랭커, "
           "이미지·비디오 생성 API, AI 에이전트 프레임워크, 정부 AI 바우처, 2027 창업·R&D 지원사업, 공공데이터 API, MCP, 무료 호스팅·컨테이너 앱 호스팅·오브젝트 스토리지·이그레스, "
           "무료 클라우드 티어·요금 폭탄 방지, 결제·소셜 로그인·본인인증·세금계산서 API, 이메일·알림톡 발송, AI 검색·스크래핑, STT·TTS, 인증 설계, 실시간·푸시, "
-          "LLM 관측, 사이트 검색, 백그라운드 잡·워크플로우 큐, 엣지·임베디드 SQL DB, 오픈소스 라이선스)와 "
+          "LLM 관측, 사이트 검색, 백그라운드 잡·워크플로우 큐, 엣지·임베디드 SQL DB, 오픈소스 라이선스, 클라우드 브라우저 자동화, 실시간 음성 에이전트, MoR 결제, LLM 파인튜닝, "
+          "OpenTelemetry·트레이싱, IaC·시크릿 관리, AI 에이전트 메모리, 문서 파싱·OCR, 레이트리밋·봇 방어·WAF, 앱스토어·인앱결제·RevenueCat)와 "
           "생활 정보(제도·일정·요금)를 공식 출처로 확인해 정리한 글입니다. 요금·트래픽·예산처럼 자주 바뀌는 값은 "
           "각 글에 확인일을 적어 두었으니, 인용할 때 그 날짜를 함께 밝혀 주세요.")
         a("")

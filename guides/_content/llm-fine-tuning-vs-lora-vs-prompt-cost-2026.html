@@ -1,0 +1,136 @@
+<p class="lead">"모델을 우리 데이터로 학습시키면 싸질까?"라는 질문의 답이 2026년에 크게 바뀌었습니다. 첫째, <b>OpenAI 셀프서비스 파인튜닝은 2026년 12월 15일 신규 작업 접수를 종료</b>했고 남은 GPT-4.1 계열 학습 모델도 2027년 1월 14일에 종료됩니다. 둘째, 오픈 웨이트 모델의 <b>LoRA 학습은 100만 토큰당 $0.34~40</b>으로 매우 싸졌지만, 학습보다 <b>학습한 모델을 계속 서빙하는 비용</b>이 더 큽니다. 셋째, 프롬프트 캐시·배치·컨텍스트 설계로 해결되는 문제가 대부분입니다. 학습 비용·서빙 비용·프롬프트 비용을 같은 기준으로 계산했습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>OpenAI 파인튜닝</dt><dd><b>2026-12-15 신규 작업 종료</b> · gpt-4.1 학습 $25/100만 토큰·추론 $3/$12 · gpt-4.1-mini 학습 $5·추론 $0.80/$3.20 · 기반 모델 2027-01-14 종료 예고</dd></div>
+  <div><dt>Together AI</dt><dd>Llama 3.1 8B·Qwen3.5 9B LoRA SFT <b>$0.34</b>/100만 토큰(최소 $4) · 27B $1.05 · 70B $2.03 · gpt-oss-120B $2.50 · Kimi K2.6 $15 · GLM-5.2 $40 · DPO는 SFT의 2.5배</dd></div>
+  <div><dt>Fireworks</dt><dd>관리형 학습 LoRA SFT: 16B 이하 <b>$0.50</b> · 16.1~80B <b>$3</b> · 80~300B <b>$6</b> · 300B 초과 <b>$10</b>/100만 토큰 · 전용 GPU 학습은 H100/H200 <b>$8/시간</b>부터</dd></div>
+  <div><dt>RunPod(직접 학습)</dt><dd>H100 SXM <b>$4.39/시간</b>(Secure) · $2.69/시간(Community) · 초 단위 과금 · GPU 대여만 계산(코드·데이터·모니터링은 직접)</dd></div>
+  <div><dt>프롬프트·컨텍스트</dt><dd>토큰당 과금 · GPT-6.3 Astra $8/$40, GPT-6.2 Sol $2/$10, GPT-6 Luna $0.10/$0.50/100만 토큰 · 캐시 읽기 0.1배·배치 50%</dd></div>
+  <div><dt>확인일</dt><dd>2026년 12월 18일 (각 사 공식 요금·문서 페이지)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="compare">한 표 비교 — 학습 한 번, 서빙 한 달, 프롬프트 한 달</h2>
+<div class="tbl"><table>
+<thead><tr><th>방식</th><th>초기 비용</th><th>매달 비용</th><th>맞는 일·한계</th></tr></thead>
+<tbody>
+<tr><td class="n"><b>프롬프트·컨텍스트</b></td><td>없음(설계 시간)</td><td>입력·출력 토큰 + 캐시·배치 할인</td><td>거의 모든 작업의 1순위. 지식은 RAG·검색으로, 형식·말투는 예시·스키마로</td></tr>
+<tr><td class="n"><b>OpenAI 파인튜닝</b></td><td>신규 불가(기존 고객만 $5~25/100만 토큰)</td><td>추론 $0.80~$3 입력/$3.20~$12 출력(기반 모델보다 비쌈)</td><td>2027-01-14 기반 모델 종료 예고 — 신규 프로젝트에는 비추천</td></tr>
+<tr><td class="n"><b>Together LoRA</b></td><td>30M 토큰 기준 $10.20(8B)~$75(120B)</td><td>전용 엔드포인트 별도(분 단위 과금)</td><td>오픈 웨이트 모델을 내 작업에 맞출 때. 최소 과금 $4~$60</td></tr>
+<tr><td class="n"><b>Fireworks LoRA</b></td><td>30M 토큰 기준 $15(16B 이하)~$300(300B 초과)</td><td>LoRA는 온디맨드(전용) 배포만 가능 → GPU 시간</td><td>학습 후 같은 플랫폼에서 서빙·강화학습까지 이어갈 때</td></tr>
+<tr><td class="n"><b>RunPod 직접 학습</b></td><td>GPU 시간 × $4.39(H100 SXM Secure) 등</td><td>서빙용 GPU 대여 또는 모델 아웃소싱</td><td>전체 파라미터 학습·커스텀 루프. 유휴 시간도 과금</td></tr>
+</tbody></table></div>
+
+<h2 id="openai">OpenAI 파인튜닝 — 지금은 신규로 시작할 수 없습니다</h2>
+<ul>
+  <li><b>공식 공지</b>: 2026년 5월 7일 새 조직의 파인튜닝을 막았고, <b>2026년 12월 15일</b>부터는 모든 조직에서 셀프서비스 파인튜닝 작업을 새로 제출할 수 없습니다. 기존 파인튜닝 모델은 기반 모델이 종료될 때까지 추론에 쓸 수 있습니다.</li>
+  <li><b>남은 모델과 단가(표준)</b>: <code>gpt-4.1-2025-04-14</code> 학습 <b>$25</b>/100만 토큰, 추론 입력 $3·캐시 $0.75·출력 $12. <code>gpt-4.1-mini-2025-04-14</code> 학습 <b>$5</b>, 추론 $0.80·캐시 $0.20·출력 $3.20. 둘 다 공식 요금표에 <b>Deprecated</b>로 표시돼 있습니다.</li>
+  <li><b>학습 비용 공식</b>: (데이터셋 토큰 × 에포크) × 100만 토큰당 학습 단가. 200만 토큰 데이터를 3에포크 돌리면 600만 토큰 → gpt-4.1-mini $30, gpt-4.1 $150입니다.</li>
+  <li><b>추론이 더 비쌉니다</b>: 파인튜닝한 gpt-4.1-mini는 입력 $0.80·출력 $3.20으로, 기반 모델보다 비쌉니다. 배치 API 단가($0.40·$1.60)는 절반입니다.</li>
+  <li><b>종료 일정</b>: 2차 정리에 따르면 GPT-4o·GPT-4o mini·GPT-4.1·GPT-4.1 mini 기반 모델(과 그 파인튜닝 버전)이 <b>2027년 1월 14일</b> 종료 예정입니다. 지금 학습해도 회수 기간이 한 달이 채 남지 않습니다.</li>
+</ul>
+<div class="warnbox"><b>신규 프로젝트라면 OpenAI 파인튜닝은 선택지가 아닙니다.</b> 대신 프롬프트·검색(RAG)·구조화 출력, 또는 Together·Fireworks의 오픈 웨이트 파인튜닝으로 설계하세요.</div>
+
+<h2 id="together">Together AI — 모델별 LoRA 학습 단가와 최소 과금</h2>
+<ul>
+  <li><b>과금 공식</b>: <code>총 청구 토큰 = (에포크 × 학습 데이터셋 토큰) + (평가 횟수 × 검증 데이터셋 토큰)</code>. 데이터를 올리면 토크나이저가 실제 토큰 수를 세어 청구합니다.</li>
+  <li><b>LoRA SFT 단가(100만 토큰, 최소 과금)</b>: Qwen3.5 0.8B~9B·Llama 3.1 8B <b>$0.34</b>(최소 $4) · gpt-oss-20B $0.40 · Qwen3.5·3.6 27B/35B $1.05 · Llama 3.3 70B $2.03 · gpt-oss-120B $2.50(최소 $6) · Llama 4 Maverick $5.60 · DeepSeek-V3.1 $7 · Kimi K2.6 $15(최소 $60) · GLM-5.1·5.2 $40(최소 $60).</li>
+  <li><b>전체 파라미터(full SFT)</b>: 작은 모델은 LoRA보다 10% 정도 비쌉니다(8B $0.38, 27B $1.16, 70B $2.24). 35B 이상 일부 모델은 LoRA만 제공합니다.</li>
+  <li><b>DPO(선호 학습)</b>: SFT 단가의 정확히 <b>2.5배</b>입니다(8B $0.84, 27B $2.62, 70B $5.08, 120B $6.25).</li>
+  <li><b>서빙</b>: 학습 후 전용 엔드포인트 호스팅이 <b>분 단위로 별도 과금</b>됩니다. 엔드포인트를 끄거나 지우지 않으면 계속 과금됩니다.</li>
+  <li><b>실패한 작업</b>은 전액 환불, 취소는 완료된 단계까지만 청구입니다(2차 정리).</li>
+</ul>
+
+<h2 id="fireworks">Fireworks — 관리형 학습과 전용 GPU 학습</h2>
+<ul>
+  <li><b>관리형 학습(100만 학습 토큰)</b>: 모델 크기 구간별로 LoRA SFT / LoRA DPO / full SFT / full DPO가 16B 이하 <b>$0.50 / $1.00 / $1.00 / $2.00</b>, 16.1~80B <b>$3 / $6 / $6 / $12</b>, 80~300B <b>$6 / $12 / $12 / $24</b>, 300B 초과(DeepSeek V3·Kimi K2 등) <b>$10 / $20 / $20 / $40</b>입니다.</li>
+  <li><b>Serverless Training API</b>: prefill·sample·train <b>네 가지 미터</b>로 따로 과금해 한 줄 단가로 환산하기 어렵습니다. 캐시 prefill은 prefill의 1/5입니다. Qwen 3.8 27B 기준 prefill $1.86·캐시 $0.372·sample $5.595·train $4.103(2차 정리, 2026-10-29).</li>
+  <li><b>Dedicated Training</b>: 전용 GPU 시간 과금, H100·H200 <b>$8/시간</b>부터(2차 정리). 전체 파라미터 학습과 긴 컨텍스트에 씁니다.</li>
+  <li><b>서빙</b>: 가격 페이지는 파인튜닝 모델을 기반 모델과 같은 가격에 서빙한다고 밝히지만, LoRA 모델은 <b>온디맨드(전용) 배포에만</b> 올릴 수 있어 실제로는 GPU 시간을 냅니다(2차 문서 인용).</li>
+</ul>
+
+<h2 id="runpod">RunPod 직접 학습 — H100 시간당 $4.39</h2>
+<ul>
+  <li><b>단가</b>: H100 SXM 80GB <b>$4.39/시간</b>(Secure Cloud, 초 단위 과금), Community Cloud <b>$2.69/시간</b>. H100 PCIe $2.89, H100 NVL $3.19(공식 가격 페이지).</li>
+  <li><b>계산 예시</b>: H100 SXM 1대 24시간 = <b>$105.36</b>, 72시간 = $316.08, 한 달 내내(730시간) = $3,204.70. 이름만 대면 학습 스크립트(예: Unsloth·Axolotl·torchrun)와 데이터 준비, 체크포인트·모니터링은 직접 해야 합니다.</li>
+  <li><b>서빙까지 직접 하면</b>: 학습한 모델을 vLLM 등으로 24시간 띄우는 순간 GPU 대여가 매달 계속 나갑니다. 그래서 소량 트래픽이라면 학습만 하고 <b>서빙은 API로 아웃소싱</b>하는 편이 훨씬 쌉니다.</li>
+  <li><b>비교</b>: GPU 클라우드 전체 요금은 <a href="gpu-cloud-hosting-guide-2026.html">GPU 클라우드 가이드</a>, 서버리스 GPU는 <a href="serverless-gpu-pricing-2026.html">서버리스 GPU 단가 비교</a>에서 다룹니다.</li>
+</ul>
+
+<h2 id="math">같은 학습 한 번 — 1,000만 토큰 데이터 × 3에포크(3,000만 토큰)</h2>
+<p>아래는 공개 단가로 계산한 <b>저희 계산 예시</b>입니다. 검증 토큰·평가·스토리지·서빙 비용은 뺐습니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>플랫폼·방식</th><th>100만 토큰 단가</th><th>3,000만 토큰 학습비</th><th>비고</th></tr></thead>
+<tbody>
+<tr><td class="n">Together · Llama 3.1 8B LoRA</td><td>$0.34</td><td><b>$10.20</b></td><td>최소 $4, 8B SFT 전체 파라미터는 $11.40</td></tr>
+<tr><td class="n">Together · Qwen3.5 27B LoRA</td><td>$1.05</td><td><b>$31.50</b></td><td>DPO는 $78.60</td></tr>
+<tr><td class="n">Together · gpt-oss-120B LoRA</td><td>$2.50</td><td><b>$75.00</b></td><td>최소 $6</td></tr>
+<tr><td class="n">Fireworks · 16B 이하 LoRA SFT</td><td>$0.50</td><td><b>$15.00</b></td><td>전체 파라미터는 $30</td></tr>
+<tr><td class="n">Fireworks · 16.1~80B LoRA SFT</td><td>$3.00</td><td><b>$90.00</b></td><td>전체 파라미터는 $180</td></tr>
+<tr><td class="n">Fireworks · 80~300B LoRA SFT</td><td>$6.00</td><td><b>$180.00</b></td><td>—</td></tr>
+<tr><td class="n">OpenAI · gpt-4.1-mini(기존 고객)</td><td>$5.00</td><td>$150.00</td><td>신규 작업 불가, 2027-01-14 종료 예고</td></tr>
+<tr><td class="n">OpenAI · gpt-4.1(기존 고객)</td><td>$25.00</td><td>$750.00</td><td>신규 작업 불가</td></tr>
+<tr><td class="n">RunPod · H100 SXM 24시간</td><td>$4.39/시간</td><td>$105.36</td><td>걸린 시간에 비례, 유휴·재시도도 과금</td></tr>
+</tbody></table></div>
+<p>학습 자체는 <b>한 자릿수~수백 달러</b>면 끝납니다. 문제는 다음 달에 옵니다.</p>
+
+<h2 id="serving">서빙 한 달 — "전용 GPU"와 "토큰 API"를 비교</h2>
+<p>월 1,200만 토큰(입력 1,000만 + 출력 200만)을 처리한다고 가정한 <b>계산 예시</b>입니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>서빙 방식</th><th>월 비용</th><th>계산</th></tr></thead>
+<tbody>
+<tr><td class="n">토큰 API · GPT-6 Luna</td><td><b>약 $2.00</b></td><td>10M × $0.10 + 2M × $0.50</td></tr>
+<tr><td class="n">토큰 API · GPT-6.2 Sol</td><td><b>약 $40.00</b></td><td>10M × $2 + 2M × $10</td></tr>
+<tr><td class="n">토큰 API · GPT-6.3 Astra</td><td><b>약 $160.00</b></td><td>10M × $8 + 2M × $40</td></tr>
+<tr><td class="n">RunPod H100 SXM 24시간</td><td><b>$3,204.70</b></td><td>730시간 × $4.39</td></tr>
+<tr><td class="n">RunPod H100 SXM 하루 2시간만</td><td>$263.40</td><td>60시간 × $4.39(배치처럼 몰아서 처리할 때)</td></tr>
+<tr><td class="n">Together 전용 엔드포인트</td><td>분 단위 과금</td><td>호스팅 하드웨어 요금표를 시간당으로 환산해 비교</td></tr>
+</tbody></table></div>
+<p>결론은 분명합니다. <b>월 1,200만 토큰 규모에서는 전용 GPU가 어떤 토큰 API보다도 비쌉니다.</b> 전용 엔드포인트가 이득이 되려면 월 수억 토큰을 꾸준히 돌리거나, 데이터를 외부로 보낼 수 없는 규제 환경이거나, 자체 모델에서만 가능한 품질이 있어야 합니다.</p>
+
+<h2 id="prompt">프롬프트·컨텍스트 엔지니어링 — 대부분의 문제가 여기서 끝납니다</h2>
+<ul>
+  <li><b>지식 문제인가</b> (사내 문서·최신 정보·FAQ) → 파인튜닝이 아니라 <b>RAG·검색</b>입니다. <a href="rag-vector-db-comparison-2026.html">RAG·벡터 DB 가이드</a>, <a href="embedding-rerank-api-pricing-2026.html">임베딩·리랭커 단가</a>를 보세요.</li>
+  <li><b>형식·분류·추출 문제인가</b> → 구조화 출력(JSON Schema)·소수 예시(few-shot)·출력 검증으로 대부분 해결됩니다. 매 요청에 같은 지시문이 들어가면 <b>프롬프트 캐시</b>로 입력값이 0.1배까지 내려갑니다.</li>
+  <li><b>말투·도메인 용어</b> → 시스템 지시문과 예시 10~30개가 LoRA보다 빠르고 수정이 쉽습니다. LoRA를 쓸 때도 <b>평가셋</b>으로 프롬프트 대비 실제 향상을 확인해야 합니다.</li>
+  <li><b>비용 절감</b> → <a href="llm-caching-batch-cost-guide-2026.html">프롬프트 캐시·배치 가이드</a>의 절감 순서(접두사 정리 → 모델 라우팅 → TTL → 배치 → 출력 제한)가 파인튜닝보다 먼저입니다.</li>
+  <li><b>그래도 파인튜닝이 맞는 경우</b> → 수천 건 이상의 일관된 라벨 데이터가 있고, <b>경량 모델로 같은 품질을 내야</b> 할 때(비용·지연·온디바이스), 또는 프롬프트로 표현하기 어려운 반복 패턴이 있을 때입니다. 소형 모델(8B~30B) LoRA가 현실적인 출발점입니다.</li>
+</ul>
+
+<h2 id="flow">결정 순서 — 프롬프트에서 시작해 LoRA로</h2>
+<ol class="steps">
+  <li><b>프롬프트·구조화 출력으로 기준선을 잡기</b>평가셋 100건을 만들고 정확도·비용을 기록합니다.</li>
+  <li><b>캐시·배치·모델 라우팅으로 비용 줄이기</b>대부분의 청구서는 여기서 절반 이하로 줄어듭니다.</li>
+  <li><b>RAG로 지식 보강</b>모델이 모르는 사실은 학습이 아니라 검색으로 넣습니다.</li>
+  <li><b>소형 모델 LoRA 학습</b>Together(8B $0.34/100만 토큰)·Fireworks(16B 이하 $0.50)로 3,000만 토큰을 $10~15에 시험합니다. 검증 데이터는 따로 남겨 과적합을 확인합니다.</li>
+  <li><b>서빙 경로 결정</b>소량이면 학습 후 서빙은 API로, 대량이면 전용 엔드포인트·GPU 비용을 월 단위로 비교합니다.</li>
+  <li><b>OpenAI 파인튜닝에 의존하지 않기</b>기존 파인튜닝 모델이 있으면 2027-01-14 종료 전에 오픈 웨이트 모델이나 프롬프트·RAG로 옮길 계획을 세웁니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>지금 OpenAI 파인튜닝을 새로 시작할 수 있나요?</summary><p>아니요. 2026년 12월 15일부터 모든 조직에서 셀프서비스 파인튜닝 작업을 새로 제출할 수 없습니다. 기존 파인튜닝 모델은 기반 모델(GPT-4.1 계열은 2027-01-14 종료 예고)이 종료될 때까지 추론에만 쓸 수 있습니다.</p></details>
+  <details><summary>LoRA와 전체 파인튜닝은 무엇이 다른가요?</summary><p>LoRA는 기존 가중치를 얼리고 작은 저랭크 어댑터만 학습해 메모리·비용이 적습니다. 전체 파인튜닝은 모든 가중치를 갱신합니다. Together는 작은 모델에서 전체 파인튜닝이 LoRA보다 약 10% 비싼 수준이고, Fireworks는 16B 이하에서 2배($0.50 vs $1.00)입니다.</p></details>
+  <details><summary>3,000만 토큰 학습에 얼마면 되나요?</summary><p>Together Llama 3.1 8B LoRA $10.20, Fireworks 16B 이하 LoRA $15, Qwen3.5 27B $31.50, gpt-oss-120B $75입니다. 최소 과금($4~$60)과 검증 토큰·서빙 비용은 별도입니다.</p></details>
+  <details><summary>학습한 모델을 계속 쓰면 매달 얼마가 나오나요?</summary><p>방식에 따라 다릅니다. Together는 전용 엔드포인트를 분 단위로, Fireworks LoRA는 전용 GPU 배포로, RunPod에서 직접 띄우면 H100 SXM 기준 24시간 약 $105.36/일(월 $3,205)이 듭니다. 소량 트래픽이면 토큰 API(월 $2~160 수준)가 훨씬 쌉니다.</p></details>
+  <details><summary>프롬프트만으로 부족한지 어떻게 아나요?</summary><p>평가셋에서 프롬프트·캐시·RAG·경량 모델 라우팅을 모두 적용한 뒤에도 정확도·형식 오류·지연이 목표에 못 미칠 때입니다. 그때는 라벨 데이터를 모아 소형 모델 LoRA로 시험하고, 같은 평가셋으로 향상을 확인합니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener nofollow">OpenAI API — Pricing (Fine-tuning)</a><span class="d">2026-12-15 신규 셀프서비스 파인튜닝 종료, gpt-4.1 $25/$3/$12/$0.75·gpt-4.1-mini $5/$0.80/$3.20/$0.20, 배치 단가, 모델별 텍스트 단가(gpt-6.3 Astra $8/$40 등) (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://developers.openai.com/api/docs/deprecations" target="_blank" rel="noopener nofollow">OpenAI — Deprecations</a><span class="d">셀프서비스 파인튜닝 종료 일정과 기반 모델(GPT-4.1·4o 계열) 종료 안내 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.together.ai/docs/fine-tuning/pricing" target="_blank" rel="noopener nofollow">Together AI Docs — Fine-tuning Pricing</a><span class="d">(에포크×학습 토큰)+(평가×검증 토큰) 과금, 전용 엔드포인트는 분 단위 별도 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://somaai.earth/ai-footprint/guides/llm-fine-tuning-pricing-compared" target="_blank" rel="noopener nofollow">Together AI 파인튜닝 모델별 단가표(2차)</a><span class="d">LoRA·전체 SFT·DPO 단가(8B $0.34/$0.38/$0.84 ~ GLM-5.2 $40/$100), 최소 과금 $4~$60, DPO 2.5배 (2026-12-06)</span></li>
+  <li><a class="t" href="https://www.maximem.ai/blog/fireworks-vs-together-ai-pricing-2026" target="_blank" rel="noopener nofollow">Fireworks vs Together AI Pricing 2026(2차)</a><span class="d">Fireworks 관리형 학습 구간별 $0.50/$1.00/$1.00/$2.00 ~ $10/$20/$20/$40, Serverless Training API 미터, LoRA는 전용 배포 (2026-10-29)</span></li>
+  <li><a class="t" href="https://www.promptquorum.com/local-llms/best-llm-fine-tuning-framework" target="_blank" rel="noopener nofollow">Fireworks Dedicated Training 시간당 요금(2차)</a><span class="d">H100/H200 $8/시간부터, 서빙은 전용 배포 GPU 초 단위 (2026-08-28)</span></li>
+  <li><a class="t" href="https://www.runpod.io/pricing" target="_blank" rel="noopener nofollow">RunPod — GPU Cloud Pricing</a><span class="d">H100 SXM $4.39/시간(Secure)·Community $2.69, H100 PCIe $2.89, H100 NVL $3.19, 초 단위 과금 (2026-12-15 갱신)</span></li>
+  <li><a class="t" href="https://tokentab-ai.vercel.app/guides/fine-tuning-cost-still-worth-it" target="_blank" rel="noopener nofollow">OpenAI 파인튜닝 종료 일정과 비용 정리(2차)</a><span class="d">기반 모델 2027-01-14 종료 예고, 학습 비용 공식 예시 (2026-10-31)</span></li>
+  <li><a class="t" href="llm-caching-batch-cost-guide-2026.html">이 사이트의 LLM 비용 절감 — 프롬프트 캐시·배치 API</a><span class="d">캐시 쓰기 1.25배·읽기 0.1배·배치 50% (2026-12-18)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">모델·학습 단가와 종료 일정은 각 사 정책에 따라 달라집니다. 이 글은 2026년 12월 18일 공식 요금·문서 페이지와 공개된 2차 정리를 기준으로 정리했고, 비용표는 공개 단가로 계산한 예시입니다. 실제 청구는 각 플랫폼 대시보드에서 확인하세요. 학습 데이터에 개인정보가 포함되면 수집·이용 동의와 파기 규칙을 함께 확인해야 합니다.</div>

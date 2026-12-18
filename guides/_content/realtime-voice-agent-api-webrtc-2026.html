@@ -1,0 +1,116 @@
+<p class="lead">음성 AI 에이전트는 <b>모델 값 + 통화 연결 값</b> 두 줄로 청구됩니다. OpenAI Realtime API는 토큰으로, LiveKit·Daily·Twilio는 분(分)으로 셉니다. 재미있는 점은 <b>에이전트가 말하는 1분이 사용자가 말하는 1분의 4배</b>라는 것입니다(OpenAI 오디오 토큰 규칙: 사용자 1토큰/100ms, 에이전트 1토큰/50ms + 출력 단가도 2배). 2026년 12월 공식 요금 페이지를 기준으로 <b>실시간 음성 모델·WebRTC 인프라·전화 연결</b>을 나눠 비교하고, 10분 통화 비용을 계산했습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>OpenAI Realtime 2.1</dt><dd>오디오 입력 <b>$32</b>·출력 <b>$64</b>/100만 토큰(캐시 $0.40) · 미니 $10/$20 · 균등 대화 분당 <b>$0.048</b>(미니 $0.015)</dd></div>
+  <div><dt>OpenAI GPT-Live 1.1</dt><dd>활성 <b>$0.05/분</b> · 대기 $0.02/분 (초 단위 과금, 백엔드 모델·도구 비용 별도) · 실시간 통역 $0.034/분 · 실시간 전사 $0.017/분</dd></div>
+  <div><dt>LiveKit Cloud</dt><dd>Build 무료: 에이전트 세션 <b>1,000분</b>·동시 5 · Ship $50/월: 5,000분 후 $0.01/분·동시 20 · 오픈소스(Apache 2.0) 자체 호스팅 가능</dd></div>
+  <div><dt>Daily</dt><dd>무료 <b>10,000 참가자분/월</b> · 영상·음성 $0.004/참가자분 · 음성 전용 <b>$0.00099</b>/참가자분 · 볼륨 할인 최대 63%($0.0015)</dd></div>
+  <div><dt>Twilio</dt><dd>미국 로컬 발신 $0.0140/분·수신 $0.0085/분 · SIP·브라우저 SDK $0.0040/분 · <b>Media Streams $0.0044/분</b> · ConversationRelay $0.07/분(2차)</dd></div>
+  <div><dt>확인일</dt><dd>2026년 12월 18일 (각 사 공식 가격·문서 페이지)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="architecture">먼저 구조 — '한 덩어리 음성 모델'과 'STT→LLM→TTS'</h2>
+<ul>
+  <li><b>Speech-to-Speech(Realtime API)</b>: 오디오를 모델에 바로 넣고 오디오로 받습니다. 중간 전사·합성이 없어 빠르고 끼어들기(interruption) 처리가 자연스럽습니다. 대신 오디오 토큰이 비쌉니다.</li>
+  <li><b>Cascade(STT → LLM → TTS)</b>: 전사(STT), 텍스트 LLM, 음성 합성(TTS)을 따로 붙입니다. 각 단계 단가를 골라 최적화하기 쉽고, 텍스트 로그가 그대로 남습니다. 대신 지연이 쌓입니다.</li>
+  <li><b>전송 계층</b>: 브라우저·앱은 WebRTC(LiveKit·Daily 등)로 연결하고, 전화망(PSTN)은 Twilio 같은 통신 사업자를 거칩니다. LiveKit·Daily는 WebRTC 연결과 에이전트 실행을 함께 팔고, Twilio는 전화번호·통화·Media Streams를 팝니다.</li>
+</ul>
+<div class="notebox"><b>비용을 읽는 순서.</b> ① 모델(Realtime 또는 STT+LLM+TTS) → ② WebRTC 인프라(무료 한도, 분당 단가) → ③ 전화번호·통화료(PSTN). 전화를 쓰면 ③이 대개 가장 큽니다. 웹 앱 안에서만 쓰면 ③이 0원입니다.</div>
+
+<h2 id="openai">OpenAI Realtime — 토큰을 분으로 바꾸는 공식</h2>
+<ul>
+  <li><b>단가(100만 토큰)</b>: <code>gpt-realtime-2.1</code> 오디오 입력 $32, 캐시 입력 $0.40, 오디오 출력 $64. 텍스트 입력 $4·출력 $24, 이미지 입력 $5. <code>gpt-realtime-2.1-mini</code>는 오디오 $10/$20, 텍스트 $0.60/$2.40입니다.</li>
+  <li><b>토큰 계산</b>: 사용자 오디오는 <b>100ms당 1토큰</b>(분당 600토큰), 에이전트 오디오는 <b>50ms당 1토큰</b>(분당 1,200토큰)입니다. 그래서 사용자 1분은 $0.0192, 에이전트 1분은 $0.0768(2.1 기준)이고, <b>절반씩 말하는 1분은 $0.048</b>입니다. 미니는 $0.015입니다.</li>
+  <li><b>매 응답마다 대화 전체를 다시 보냅니다</b>. 이전 대화가 입력으로 다시 들어가므로 통화가 길어질수록 입력이 커집니다. 캐시 입력($0.40/100만)이 적용되면 크게 줄지만, OpenAI는 캐싱을 <b>자동·최선 노력</b>이라고 안내합니다.</li>
+  <li><b>음성 감지(VAD)</b>를 켜면 빈 오디오(정적)는 입력 토큰으로 세지 않습니다. 직접 무음 오디오를 스트리밍하면 그만큼 과금됩니다.</li>
+  <li><b>전사·통역·GPT-Live</b>: <code>gpt-live-transcribe</code> 실시간 전사 $0.017/분, <code>gpt-realtime-translate</code> 실시간 통역 $0.034/분. <code>gpt-live-1.1</code>은 세션 음성 모델로 <b>활성 $0.05/분·대기 $0.02/분</b>(초 단위 과금, 백엔드 모델·도구 비용 별도)입니다.</li>
+</ul>
+<div class="tbl"><table>
+<thead><tr><th>통화 길이(절반씩 발화·캐시 적용)</th><th>gpt-realtime-2.1</th><th>2.1-mini</th><th>2.1 캐시 없을 때(2차 계산)</th></tr></thead>
+<tbody>
+<tr><td class="n">1분</td><td>$0.054</td><td>$0.016</td><td>$0.11</td></tr>
+<tr><td class="n">5분</td><td>$0.27</td><td>$0.09</td><td>$1.69</td></tr>
+<tr><td class="n">10분</td><td><b>$0.57</b></td><td><b>$0.21</b></td><td>$6.26</td></tr>
+<tr><td class="n">30분</td><td>$2.13</td><td>$0.94</td><td>$53.33</td></tr>
+</tbody></table></div>
+<p>표의 '캐시 적용'은 2차 분석(Micdrop, 2026-11-22)이 지시문·도구 1,000토큰, 교환당 사용자·에이전트 각 7.5초, 분당 4교환을 가정해 OpenAI 토큰 규칙으로 계산한 값입니다. <b>캐시가 안 걸리면 10분 통화가 $0.57에서 $6.26으로 약 11배</b>가 됩니다. 지시문과 도구 정의를 통화 내내 고정해 캐시에 남기는 것이 핵심입니다.</p>
+
+<h2 id="livekit">LiveKit Cloud — 무료 1,000분, 오픈소스로 자체 호스팅도</h2>
+<ul>
+  <li><b>Build $0</b>: 에이전트 세션 <b>1,000분 포함</b>, 동시 에이전트 세션 5, 에이전트 배포 1개, 미국 로컬 번호 1개 무료·수신 50분, WebRTC 무료 한도 별도.</li>
+  <li><b>Ship $50/월</b>: 에이전트 세션 5,000분 포함 후 <b>$0.01/분</b>, 동시 세션 20, 배포 2개, 미국 번호 100분 포함 후 $0.01/분, Twilio 커넥터 $0.004/분.</li>
+  <li><b>Scale $500/월</b>: 50,000분 포함 후 $0.01/분, 동시 세션 최대 600(50부터 요청), Twilio 커넥터 $0.003/분.</li>
+  <li><b>WebRTC 참가자분(2차 정리)</b>: Build 5,000분/월 무료, Ship $50에 150,000분 포함 후 $0.0005/분, Scale $500에 150만 분 포함 후 $0.0004/분. 데이터 전송은 Ship 250GB 후 $0.12/GB, Scale 3TB 후 $0.10/GB — <b>영상 통화에서는 이 항목이 가장 커질 수 있습니다</b>.</li>
+  <li><b>오픈소스</b>: LiveKit 서버는 Apache 2.0이라 직접 운영할 수 있습니다. 클라우드의 매력은 배포·관찰·시뮬레이션 도구와 글로벌 엣지망입니다.</li>
+</ul>
+<p>모델은 별도입니다. LiveKit은 <b>모델 호출 크레딧</b>을 함께 주지만 인기 모델 추론은 별도 단가이고, OpenAI·Anthropic·Deepgram·ElevenLabs 같은 공급자 키를 붙여 쓸 수도 있습니다.</p>
+
+<h2 id="daily">Daily — 참가자분 단가가 단순하고 음성 전용이 4분의 1</h2>
+<ul>
+  <li><b>무료</b>: 월 <b>10,000 참가자분</b>. 통화가 2명이면 10,000분이 아니라 <b>5,000분</b>의 통화입니다. 한도가 없어도 통화가 끊기지는 않고 초과분이 과금됩니다(2차 정리).</li>
+  <li><b>단가</b>: 영상·음성 통화 $0.004/참가자분, <b>음성 전용 세션 $0.00099/참가자분</b>(영상 트랙이 한 번도 없을 때 자동 적용). 2명이 10분 통화하면 음성 전용 <b>$0.0198</b>입니다.</li>
+  <li><b>볼륨 할인</b>: 자동 누진. 10만 분부터 7%, 100만 분 25%, 5,000만 분 이상 63%($0.0015/참가자분, 음성 전용 $0.00036).</li>
+  <li><b>부가 기능</b>: 클라우드 녹음 $0.01349/녹음분, RTMP 스트리밍 $0.015/분, 실시간 전사 $0.0059/발화 참가자분, 전용 PSTN 번호 $2/번호/월.</li>
+  <li><b>모델은 직접</b>: Daily는 전송·통화 인프라이고, 에이전트 파이프라인과 모델 비용은 별도입니다.</li>
+</ul>
+
+<h2 id="twilio">Twilio — 전화번호와 Media Streams</h2>
+<ul>
+  <li><b>미국 로컬 통화</b>: 발신 $0.0140/분, 수신 $0.0085/분. 무료 체험 $15로 번호를 사고 테스트할 수 있습니다.</li>
+  <li><b>SIP·브라우저 SDK</b>: 분당 $0.0040. <b>Media Streams</b>는 통화 오디오를 WebSocket으로 보내는 기능으로 <b>$0.0044/분</b>이 추가됩니다.</li>
+  <li><b>ConversationRelay(2차 정리)</b>: Twilio가 음성 인식·합성까지 맡는 제품은 <b>$0.07/분</b>입니다. 직접 STT·LLM·TTS를 붙이는 것보다 단가는 높지만 개발이 단순합니다.</li>
+  <li><b>한국 번호</b>: 이 글의 표는 미국 요금입니다. 한국 발신·수신 번호와 통화료는 Twilio 국가별 요금 페이지에서 확인해야 합니다(별도 표기).</li>
+  <li><b>조합</b>: Twilio로 전화를 받고 Media Streams로 오디오를 꺼내 LiveKit이나 자체 서버에서 OpenAI Realtime과 연결하는 구성이 흔합니다. 이 경우 통화료 + $0.0044/분 + 모델 값이 더해집니다.</li>
+</ul>
+
+<h2 id="calc">10분 통화 한 건, 얼마인가요</h2>
+<p>웹 앱(WebRTC)에서 2명(사용자 1 + 에이전트 1)이 10분 통화하고, 모델이 절반씩 말한다고 가정한 <b>저희 계산 예시</b>입니다. 세금·할인·도구 호출 비용은 뺐습니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>구성</th><th>모델 (10분)</th><th>연결·전송 (10분)</th><th>합계</th></tr></thead>
+<tbody>
+<tr><td class="n">OpenAI Realtime 2.1 + LiveKit Ship</td><td>$0.57</td><td>에이전트 세션 $0.10</td><td><b>약 $0.67</b></td></tr>
+<tr><td class="n">OpenAI Realtime 2.1-mini + LiveKit Build</td><td>$0.21</td><td>무료 한도 내(1,000분)</td><td><b>약 $0.21</b></td></tr>
+<tr><td class="n">OpenAI Realtime 2.1 + Daily(음성 전용)</td><td>$0.57</td><td>20 참가자분 × $0.00099 ≈ $0.02</td><td><b>약 $0.59</b></td></tr>
+<tr><td class="n">GPT-Live 1.1(활성 기준)</td><td>10분 × $0.05 = $0.50</td><td>LiveKit/Daily 별도</td><td>약 $0.50 + 연결</td></tr>
+<tr><td class="n">전화(미국 발신) + Twilio Media Streams + Realtime 2.1</td><td>$0.57</td><td>통화 $0.14 + 스트림 $0.044</td><td><b>약 $0.75</b></td></tr>
+<tr><td class="n">Twilio ConversationRelay(전화, 모델 별도)</td><td>LLM 토큰 별도</td><td>$0.07/분 × 10 = $0.70</td><td>약 $0.70 + LLM</td></tr>
+</tbody></table></div>
+<p>모델이 짧게 답하면 값이 내려갑니다. 에이전트 발화가 절반에서 3분의 1로 줄면 오디오 출력 토큰이 줄어 $0.048/분이 $0.036 수준으로 내려갑니다. 반대로 말이 길어질수록 1분당 값이 빠르게 올라갑니다. 웹 앱에서 1만 통(10분)을 처리하면 모델·연결만 수천 달러 단위가 되므로, 먼저 <b>미니 모델·음성 전용·무료 한도</b>를 조합하는 것이 시작점입니다.</p>
+
+<h2 id="choose">구성 선택 — 무엇부터 정하나</h2>
+<ol class="steps">
+  <li><b>전화인가, 앱 안인가</b>전화는 Twilio·국가별 통화료가 붙습니다. 웹·앱 안이면 LiveKit·Daily 또는 자체 WebRTC로 충분합니다.</li>
+  <li><b>모델은 미니부터</b>Realtime 2.1과 미니의 단가는 3~4배 차이입니다. 미니로 품질이 부족할 때만 올립니다.</li>
+  <li><b>캐시·지시문 고정</b>지시문·도구 정의를 통화 내내 같게 유지해 캐시 입력($0.40/100만)이 먹게 합니다. 캐시가 빠지면 10분 통화가 $6을 넘습니다.</li>
+  <li><b>짧게 답하게</b>에이전트 1초가 사용자 1초의 4배입니다. 시스템 지시문에 답변 길이를 제한합니다.</li>
+  <li><b>무료 한도로 시작</b>LiveKit Build(1,000 에이전트 분·WebRTC 5,000분)과 Daily(10,000 참가자분)로 먼저 측정하고, 넘치면 Ship·종량제를 비교합니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>OpenAI Realtime API는 분당 얼마인가요?</summary><p>공식 단가는 토큰이고, 분당 값은 토큰 규칙으로 계산합니다. 사용자 발화 1분은 600토큰($0.0192), 에이전트 발화 1분은 1,200토큰($0.0768)으로, 절반씩 말하면 2.1은 분당 $0.048, 미니는 $0.015입니다. 대화 이력 재전송·지시문·도구 호출은 그 위에 더해집니다.</p></details>
+  <details><summary>가장 싼 조합은 무엇인가요?</summary><p>웹 앱이라면 OpenAI Realtime 2.1-mini($0.015/분) + LiveKit Build(1,000분 무료) 또는 Daily 음성 전용($0.00099/참가자분)이 가장 낮습니다. 전화가 필요하면 Twilio 통화료($0.0140/분 발신)와 Media Streams($0.0044/분)가 필수로 더해집니다.</p></details>
+  <details><summary>LiveKit과 Daily 중 무엇을 고르나요?</summary><p>오픈소스로 직접 운영할 여지와 에이전트 배포·시뮬레이션 도구가 필요하면 LiveKit, 음성 전용 저단가($0.00099/참가자분)와 단순한 종량제를 원하면 Daily가 맞습니다. Daily는 10,000 참가자분이 무료라 2명 통화 기준 5,000분입니다.</p></details>
+  <details><summary>WebRTC와 Twilio Media Streams는 어떻게 다른가요?</summary><p>WebRTC는 브라우저·앱과 서버 사이의 실시간 미디어 연결이고, Twilio Media Streams는 <b>전화 통화</b>의 오디오를 WebSocket으로 내보내는 기능입니다. 전화망 통화료와 $0.0044/분이 따로 붙습니다.</p></details>
+  <details><summary>통역·전사만 필요하면요?</summary><p>OpenAI의 <code>gpt-realtime-translate</code>는 분당 $0.034, <code>gpt-live-transcribe</code>는 분당 $0.017입니다. 배치 음성 인식·합성 단가는 <a href="speech-stt-tts-api-pricing-2026.html">음성 STT·TTS API 단가 비교</a>에서 따로 정리했습니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener nofollow">OpenAI API — Pricing</a><span class="d">gpt-realtime-2.1 오디오 $32/$64·캐시 $0.40, 미니 $10/$20, GPT-Live 1.1 활성 $0.05/분·대기 $0.02/분, 실시간 통역 $0.034/분·전사 $0.017/분 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://developers.openai.com/api/docs/models/gpt-realtime-2.1" target="_blank" rel="noopener nofollow">OpenAI — GPT-Realtime-2.1 모델 페이지</a><span class="d">텍스트 $4/$24, 오디오 $32/$64, 이미지 $5, 추론 노력 설정 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://micdrop.dev/blog/openai-realtime-api-pricing" target="_blank" rel="noopener nofollow">OpenAI Realtime API 통화별 비용 계산(2차)</a><span class="d">토큰 규칙(100ms/50ms), 1·5·10·30분 캐시 적용/미적용 계산, 캐시 미적용 시 30분 $53.33 (2026-11-22)</span></li>
+  <li><a class="t" href="https://cozzo.io/guides/openai-realtime-api-pricing" target="_blank" rel="noopener nofollow">OpenAI Realtime API Pricing 2026(2차)</a><span class="d">오디오 토큰·VAD·캐싱·미니 단가 정리, 2026-12-03 확인 (2차)</span></li>
+  <li><a class="t" href="https://livekit.com/pricing" target="_blank" rel="noopener nofollow">LiveKit — Pricing</a><span class="d">Build 무료 에이전트 1,000분·동시 5, Ship $50/월 5,000분 후 $0.01/분, Scale $500/월, Twilio 커넥터 $0.004/$0.003/분, 미국 번호 1개 무료 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://meetrix.io/blogs/video-api-pricing-agora-daily-livekit-twilio/" target="_blank" rel="noopener nofollow">Video API Pricing Compared: Agora vs Daily vs LiveKit vs Twilio(2차)</a><span class="d">LiveKit WebRTC 5,000분 무료·Ship 150,000분·데이터 전송 $0.12/$0.10 per GB, Daily 10,000분 무료·$0.004/분, Twilio Video $0.004 (2026-09-24)</span></li>
+  <li><a class="t" href="https://www.usagepricing.com/blueprint/daily" target="_blank" rel="noopener nofollow">Daily Pricing(2차, daily.co 캡처 인용)</a><span class="d">10,000 참가자분 무료, 영상 $0.004·음성 전용 $0.00099, 누진 할인 최대 63%, 녹음 $0.01349·RTMP $0.015·전사 $0.0059·PSTN 번호 $2 (2026-12-01)</span></li>
+  <li><a class="t" href="https://www.twilio.com/en-us/voice/pricing/us" target="_blank" rel="noopener nofollow">Twilio — Voice Pricing (US)</a><span class="d">로컬 발신 $0.0140/분·수신 $0.0085/분, SIP·SDK $0.0040/분, Media Streams $0.0044/분, 무료 체험 $15 (2026-12)</span></li>
+  <li><a class="t" href="https://voiceagentstack.com/compare/livekit-vs-twilio" target="_blank" rel="noopener nofollow">LiveKit vs Twilio for voice agents(2차)</a><span class="d">Media Streams $0.0044/분, ConversationRelay $0.07/분 (2026-11-16)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">모델 단가·무료 한도·통화료는 각 사 정책과 국가에 따라 달라집니다. 이 글은 2026년 12월 18일 공식 요금 페이지와 공개된 2차 계산을 기준으로 정리했고, 통화 비용표는 가정을 밝힌 <b>계산 예시</b>입니다. 실제 청구는 사용량 대시보드에서 확인하고, 전화번호가 한국인 경우 Twilio 국가별 요금을 따로 확인하세요. 통화 녹음·전사에는 상대방 동의 등 개인정보 관련 법규가 적용됩니다.</div>

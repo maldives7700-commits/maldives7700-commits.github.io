@@ -1,0 +1,104 @@
+<p class="lead">AI 에이전트가 대화를 기억하게 하려면 <b>메모리 저장·검색</b>을 어디에 맡길지 정해야 합니다. Mem0·Zep·Letta·LangMem(Smith)은 이름만 비슷할 뿐 <b>파는 단위가 전부 다릅니다</b> — Mem0은 add(저장)와 retrieve(검색) 횟수, Zep은 350바이트 단위 <b>크레딧</b>, Letta는 <b>에이전트 수와 크레딧</b>, LangMem은 <b>오픈소스 라이브러리</b>라 직접 운영입니다. "무료 10,000"이 무엇을 세는지 모르면 한 달 뒤 청구서가 예상과 달라집니다. 2026년 12월 공식 요금 페이지 기준으로 네 가지를 비교했습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>Mem0</dt><dd>무료: 첫 30일 <b>10,000 add·1,000 retrieve/월</b>(모델 포함) · 자체 LLM 키 사용 시 매월 <b>50,000 add·10,000 retrieve</b> · 유료는 Custom 견적 · 오픈소스(Apache 2.0) 셀프호스팅 가능</dd></div>
+  <div><dt>Zep</dt><dd>Free <b>10,000 크레딧/월</b>·프로젝트 2개 · 1크레딧 = <b>350바이트 이하 메시지 1개</b> · Flex $125/월(50,000 크레딧) · Flex Plus $375/월(200,000) · 검색은 과금 안 함</dd></div>
+  <div><dt>Letta</dt><dd>Free <b>에이전트 3개</b>·메모리 저장소 5MiB·자체 모델 키 · Pro <b>$20/월</b>(에이전트 20개·50MiB·$20 크레딧) · 1,000크레딧=$1 · 오픈소스(Apache 2.0)</dd></div>
+  <div><dt>LangMem + LangSmith</dt><dd>LangMem은 <b>MIT 오픈소스 라이브러리(무료)</b> · 모델·Postgres·호스팅은 직접 · LangSmith Developer 무료(5,000 트레이스) · Plus <b>$39/좌석/월</b></dd></div>
+  <div><dt>확인일</dt><dd>2026년 12월 18일 (각 사 공식 요금 페이지 + 2차 정리)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="compare">한 표 비교 — 무료 한도와 '무엇을 세는가'</h2>
+<div class="tbl"><table>
+<thead><tr><th>제품</th><th>무료 범위</th><th>첫 유료 플랜</th><th>과금 단위</th><th>셀프호스팅</th></tr></thead>
+<tbody>
+<tr><td class="n"><b>Mem0</b></td><td>30일 1만 add·1,000 retrieve(모델 포함) → 자체 키로 매월 5만 add·1만 retrieve</td><td>Custom 견적(셀프서브 유료 없음)</td><td>add 요청 · retrieve 요청 · 초과 사용량(월 상한 설정)</td><td>오픈소스(Apache 2.0) 가능 · 벡터DB·LLM 비용 별도</td></tr>
+<tr><td class="n"><b>Zep</b></td><td>월 10,000 크레딧 · 프로젝트 2개</td><td>Flex <b>$125/월</b>(50,000 크레딧)</td><td>크레딧(350바이트 이하 메시지 1개 = 1) · 검색 무제한</td><td>Enterprise만 VPC 가능(Flex는 클라우드)</td></tr>
+<tr><td class="n"><b>Letta</b></td><td>에이전트 3개 · 저장소 5MiB · 자체 모델 키</td><td>Pro <b>$20/월</b>(에이전트 20개·50MiB·$20 크레딧)</td><td>에이전트 수 · 크레딧(모델·샌드박스) · 서버 도구 CPU 시간</td><td>오픈소스(Apache 2.0) 서버</td></tr>
+<tr><td class="n"><b>LangMem</b></td><td>라이브러리 자체는 무료</td><td>호스팅은 LangSmith Plus $39/좌석/월</td><td>없음(내 모델·DB·서버 비용)</td><td>항상 셀프 운영</td></tr>
+</tbody></table></div>
+
+<h2 id="mem0">Mem0 — add·retrieve 횟수, 자체 LLM 키가 기준</h2>
+<ul>
+  <li><b>무료(첫 30일)</b>: 월 <b>10,000 add</b>와 <b>1,000 retrieve</b>, 모델 호출은 Mem0가 부담합니다. 끝 사용자 수는 무제한입니다.</li>
+  <li><b>30일 이후</b>: 자체 LLM 키(OpenAI·Anthropic·Azure OpenAI·OpenRouter 등)를 넣으면 매월 <b>50,000 add·10,000 retrieve</b>가 무료입니다. 키를 넣지 않으면 add 요청이 오류를 내고, 저장된 메모리 조회(retrieve) 1,000회만 남습니다(2차 정리).</li>
+  <li><b>유료</b>: 2026년 12월 기준 신규 계정을 위한 셀프서비스 유료 플랜이 없고 <b>Custom 견적</b>만 있습니다. 무료 한도를 넘으면 사용량 기반 과금과 월 상한을 설정할 수 있습니다.</li>
+  <li><b>유료(Custom) 기능</b>: 그래프 메모리(엔터티 연결), 사용자 프로필, Dream(메모리 통합), 고급 분석, SSO, 감사 로그, SLA.</li>
+  <li><b>오픈소스</b>: <code>mem0ai</code> 라이브러리(Apache 2.0)를 직접 띄우면 소프트웨어 비용은 0원이고, 벡터 저장소와 LLM 호출 비용을 내가 냅니다.</li>
+</ul>
+<div class="notebox"><b>add와 retrieve 비율을 먼저 세세요.</b> 무료 범위는 add 5만·retrieve 1만으로 <b>5:1</b>입니다. 대화할 때마다 검색하는 챗봇은 retrieve가 더 많아져 검색 한도에 먼저 닿습니다. 한 요청에서 여러 검색을 부르는 구조라면 검색 수를 줄이거나 결과를 캐시하세요.</div>
+
+<h2 id="zep">Zep — 350바이트 크레딧, 검색은 무료</h2>
+<ul>
+  <li><b>Free</b>: 월 <b>10,000 크레딧</b>, 프로젝트 2개. 크레딧 1개는 <b>350바이트 이하 메시지(에피소드) 1개</b>입니다. 200토큰(약 800바이트) 메시지는 3크레딧입니다.</li>
+  <li><b>Flex $125/월</b>: 50,000 크레딧, 프로젝트 5개, 600요청/분, API 로그 1일 보관. 초과 시 10,000크레딧당 $25.</li>
+  <li><b>Flex Plus $375/월</b>: 200,000 크레딧, 프로젝트 10개. 초과 시 40,000크레딧당 $75.</li>
+  <li><b>검색·저장 공간은 과금하지 않습니다</b>(검색은 크레딧 미터에 포함되지 않음). 즉 <b>많이 넣을수록</b> 비용이 오르고, 많이 물어보는 것은 공짜입니다.</li>
+  <li><b>2차 계산</b>: 크레딧 단가로 환산하면 저장 1,000건(200토큰 메시지 기준)이 <b>$2.50(350바이트)·$7.50(800바이트)</b>입니다. 무료 10,000크레딧은 800바이트 메시지 약 3,333건, 350바이트 메시지 10,000건입니다.</li>
+  <li><b>기타</b>: Flex는 클라우드 전용, Enterprise는 자체 VPC 실행·SOC 2 Type II·HIPAA BAA(2차 정리).</li>
+</ul>
+
+<h2 id="letta">Letta — 에이전트 수와 크레딧, 오픈소스 서버</h2>
+<ul>
+  <li><b>Free</b>: <b>상태 있는(stateful) 에이전트 3개</b>, 메모리 저장소당 <b>5MiB</b>, 모델은 자체 키 또는 외부 코딩 플랜. 모델 사용 크레딧은 포함되지 않습니다.</li>
+  <li><b>Pro $20/월</b>: 매월 <b>$20 크레딧 포함</b>, 에이전트 최대 20개, 저장소 50MiB. Teams Pro는 좌석당 $20(공유 에이전트·권한).</li>
+  <li><b>크레딧</b>: 1,000크레딧=$1. 클라우드 샌드박스는 실행 시간당 $0.24(기본 크기), 서버 쪽 도구는 CPU 시간 1초당 $0.00015(웹 검색·가져오기 제외 내장 도구 무료). 모델 호출은 자체 키로 연결하면 모델 제공자에게 별도로 냅니다.</li>
+  <li><b>오픈소스</b>: Letta 서버는 Apache 2.0이라 직접 호스팅할 수 있습니다. 이 경우 비용은 모델 토큰과 서버뿐입니다.</li>
+  <li><b>특징</b>: 에이전트가 <b>스스로 메모리 블록을 편집</b>하는 구조라, "에이전트별 장기 기억"이 필요할 때 맞습니다. 대신 에이전트를 많이 만들면 Pro의 20개 제한에 걸립니다.</li>
+</ul>
+
+<h2 id="langmem">LangMem — 라이브러리는 무료, 비용은 내 인프라</h2>
+<ul>
+  <li><b>정체</b>: LangChain의 <b>오픈소스(MIT) 메모리 라이브러리</b>입니다. 의미(semantic)·에피소드(episodic)·절차(procedural) 메모리를 관리하는 도구를 제공하고, LangGraph 앱에 붙여 씁니다.</li>
+  <li><b>비용</b>: 소프트웨어 사용료가 없습니다. 대신 <b>모델 호출, Postgres 같은 저장소, 호스팅 서버</b>를 직접 내야 합니다. 이미 LangGraph와 Postgres를 쓰고 있다면 추가 비용이 거의 없습니다.</li>
+  <li><b>LangSmith</b>: 트레이싱·평가용. Developer 무료는 1좌석·월 5,000 base trace(14일 보관)이고, <b>Plus $39/좌석/월</b>에 호스팅 Agent Server(서버리스) 1개가 포함됩니다. 유료 호스팅 메모리 DB를 사는 것이 아니라 <b>내 메모리 로직을 관찰·배포</b>하는 비용입니다.</li>
+  <li><b>고를 때</b>: 메모리 정책을 직접 제어하고 싶고, 데이터를 외부 메모리 서비스로 보내고 싶지 않다면 LangMem + 자체 DB가 자연스럽습니다. 반대로 그래프·프로필·자동 통합 같은 완성 기능이 필요하면 Mem0·Zep이 빠릅니다.</li>
+</ul>
+
+<h2 id="calc">한 달 사용량 예시 — 활성 사용자 1,000명, 1인당 대화 20턴·검색 30회</h2>
+<p>가정: 월 저장 20,000건(1건 800바이트), 월 검색 30,000회. 공개 단가로 계산한 <b>저희 계산 예시</b>이며 모델 호출 비용은 뺐습니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>제품</th><th>무료 한도 대비</th><th>예상 월 비용</th><th>비고</th></tr></thead>
+<tbody>
+<tr><td class="n"><b>Mem0</b>(자체 LLM 키)</td><td>add 20,000/50,000 · retrieve 30,000/10,000 → <b>검색 초과</b></td><td>초과분 단가는 계정에서 확인(월 상한 설정)</td><td>검색을 10,000회 이하로 줄이면 무료 범위</td></tr>
+<tr><td class="n"><b>Zep</b></td><td>800바이트 × 20,000건 = <b>60,000크레딧</b> → 무료 10,000 초과</td><td><b>$125</b>(Flex 50,000 + 초과 10,000 × $25/1만)</td><td>검색 30,000회는 추가 요금 없음</td></tr>
+<tr><td class="n"><b>Letta</b></td><td>에이전트 1,000명 → Pro 20개 한도 초과(팀·엔터프라이즈 필요)</td><td>모델 크레딧 + 샌드박스 시간</td><td>에이전트 수가 적고 기억이 깊은 경우에 적합</td></tr>
+<tr><td class="n"><b>LangMem</b></td><td>제한 없음</td><td>Postgres·서버·모델 호출 실비</td><td>기존 인프라 재사용 시 추가비 0에 가까움</td></tr>
+</tbody></table></div>
+<p>같은 사용량에서도 Zep은 <b>저장량(바이트)</b>에, Mem0은 <b>검색 횟수</b>에 먼저 부딪힙니다. 저장은 적고 검색이 많으면 Zep, 저장은 많고 검색이 적으면 Mem0의 무료 범위가 상대적으로 유리합니다.</p>
+
+<h2 id="choose">무엇을 고를까</h2>
+<ol class="steps">
+  <li><b>이미 Postgres·LangGraph가 있다</b>LangMem(무료 라이브러리)으로 시작합니다. 메모리 스키마와 검색을 직접 제어할 수 있습니다.</li>
+  <li><b>빠르게 붙이고 싶고 검색이 적다</b>Mem0 무료(자체 LLM 키로 월 5만 add·1만 retrieve). 그래프 메모리·프로필이 필요하면 Custom 견적을 문의합니다.</li>
+  <li><b>검색을 많이 하고 저장이 적다</b>Zep 무료(10,000크레딧) 또는 Flex $125. 검색이 무제한이라 대화형 에이전트에 유리합니다.</li>
+  <li><b>에이전트가 스스로 메모리를 편집해야 한다</b>Letta Free(3개)→Pro $20(20개). 오픈소스 서버로 직접 호스팅하면 에이전트 제한이 없습니다.</li>
+  <li><b>데이터를 외부로 못 보낸다</b>Mem0·Letta 오픈소스 또는 LangMem을 자체 서버·VPC에 둡니다. 관리형 서비스의 엔터프라이즈 VPC 옵션(Zep Enterprise 등)은 견적입니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>Mem0 무료는 영구인가요?</summary><p>첫 30일은 10,000 add·1,000 retrieve가 모델 호출 포함으로 무료이고, 30일 이후에는 자체 LLM 키를 연결하면 매월 50,000 add·10,000 retrieve가 무료입니다. 키가 없으면 add가 오류를 냅니다.</p></details>
+  <details><summary>Zep 크레딧 1개는 메시지 몇 개인가요?</summary><p>350바이트 이하 메시지 1개가 1크레딧입니다. 800바이트(약 200토큰) 메시지는 3크레딧으로 셉니다. 검색은 크레딧을 쓰지 않습니다.</p></details>
+  <details><summary>Letta Free로 몇 개 에이전트를 만들 수 있나요?</summary><p>3개입니다. 각 메모리 저장소는 5MiB이고 모델은 자체 키를 씁니다. Pro($20/월)는 20개·50MiB·$20 크레딧을 줍니다.</p></details>
+  <details><summary>LangMem은 유료인가요?</summary><p>아니요, MIT 오픈소스 라이브러리입니다. 비용은 내가 쓰는 모델 토큰, Postgres, 서버 호스팅입니다. 관찰·배포를 편하게 하려면 LangSmith Plus($39/좌석/월)를 선택적으로 씁니다.</p></details>
+  <details><summary>메모리 API와 벡터 DB는 어떻게 다른가요?</summary><p>벡터 DB는 임베딩을 저장·검색하는 부품이고, 메모리 API는 대화에서 무엇을 기억할지 추출·요약·갱신·검색하는 로직까지 제공합니다. 벡터 DB 단가·무료 한도는 <a href="rag-vector-db-comparison-2026.html">RAG·벡터 DB 가격 비교</a>에서 다룹니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://mem0.ai/pricing" target="_blank" rel="noopener nofollow">Mem0 — Pricing</a><span class="d">Free 첫 30일 10,000 add·1,000 retrieve(모델 포함), 자체 키로 50,000 add·10,000 retrieve, Custom 견적·그래프·프로필·Dream·SSO·SLA, 끝 사용자 무제한 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://www.coere.ai/news/ai-memory-api-pricing" target="_blank" rel="noopener nofollow">AI memory API pricing compared(2차)</a><span class="d">Zep 1크레딧=350바이트·800바이트 메시지 3크레딧·Flex $125/50,000·Flex Plus $375/200,000·초과 $25/10,000, Letta Free 3에이전트·5MiB·Pro $20·20에이전트·50MiB, LangMem 라이브러리·LangSmith Plus $39 (2026-12-14)</span></li>
+  <li><a class="t" href="https://aiagentmemory.org/articles/ai-memory-pricing-compared/" target="_blank" rel="noopener nofollow">AI Memory Pricing 2026: Mem0, Zep, Supermemory, Hindsight(2차)</a><span class="d">Mem0 오픈소스 Apache 2.0, Zep Flex 클라우드 전용·Enterprise VPC·SOC 2·HIPAA, Letta 크레딧 1,000=$1·샌드박스 $0.24/시간·도구 CPU $0.00015/초, LangMem MIT (2026-12-15 확인)</span></li>
+  <li><a class="t" href="https://hanare.ai/blog/ai-memory-pricing-tracker" target="_blank" rel="noopener nofollow">AI memory pricing 2026 tracker(2차)</a><span class="d">Letta Pro $20 크레딧 포함·팀 Pro 좌석당 $20, Mem0 Custom 견적, Zep Flex/Flex Plus (2026-12-01 갱신)</span></li>
+  <li><a class="t" href="https://getzep.com/pricing" target="_blank" rel="noopener nofollow">Zep — Pricing</a><span class="d">Free 10,000 크레딧·2 프로젝트, Flex $125/월 50,000크레딧·600요청/분, Flex Plus $375/월 200,000크레딧 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.letta.com/pricing" target="_blank" rel="noopener nofollow">Letta — Pricing</a><span class="d">Free 3에이전트·5MiB, Pro $20/월 20에이전트·50MiB·$20 크레딧, 크레딧 1,000=$1 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://langchain.com/pricing" target="_blank" rel="noopener nofollow">LangChain / LangSmith — Pricing</a><span class="d">LangSmith Developer 무료 5,000 트레이스, Plus $39/좌석/월·호스팅 Agent Server 포함 (2026-12-18 확인)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">요금·무료 한도·과금 단위는 각 사 정책에 따라 달라집니다. 이 글은 2026년 12월 18일 공식 요금 페이지와 공개된 2차 정리를 기준으로 정리했고, 사용량 비용표는 가정을 밝힌 <b>계산 예시</b>입니다. 실제 청구는 각 서비스 대시보드에서 확인하세요. 대화 메모리에 개인정보가 저장되면 수집·이용 동의, 보관 기간, 삭제 요청 처리를 함께 설계해야 합니다.</div>

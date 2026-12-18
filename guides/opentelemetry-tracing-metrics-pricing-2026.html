@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenTelemetry·분산 트레이싱·메트릭 수집기 비교 (2026년 12월) — OTel Collector·Honeycomb·Datadog·Better Stack 무료 한도</title>
+<meta name="description" content="Honeycomb 무료는 월 2,000만 이벤트·1억 메트릭 포인트(Pro $150/월부터 5,000만), Datadog 무료는 호스트 5대·Infrastructure Pro $15/호스트(연간)·로그 수집 $0.10/GB·인덱싱 $1.70/100만, Better Stack 무료는 로그·트레이스 3GB(3일)·메트릭 30GB·모니터 10개입니다. 300GB 로그 비용을 $45~$1,155로 비교했습니다.">
+<meta name="keywords" content="OpenTelemetry Collector, 분산 트레이싱 가격, Honeycomb 요금, Datadog 가격, Better Stack 무료, OTel 백엔드 비교, 로그 비용 비교, 메트릭 수집기, 300GB 로그 비용">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta property="og:type" content="article">
+<meta property="og:title" content="OpenTelemetry·분산 트레이싱·메트릭 수집기 비교 (2026년 12월) — OTel Collector·Honeycomb·Datadog·Better Stack 무료 한도">
+<meta property="og:description" content="Honeycomb 무료는 월 2,000만 이벤트·1억 메트릭 포인트(Pro $150/월부터 5,000만), Datadog 무료는 호스트 5대·Infrastructure Pro $15/호스트(연간)·로그 수집 $0.10/GB·인덱싱 $1.70/100만, Better Stack 무료는 로그·트레이스 3GB(3일)·메트릭 30GB·모니터 10개입니다. 300GB 로그 비용을 $45~$1,155로 비교했습니다.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/opentelemetry-tracing-metrics-pricing-2026.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/opentelemetry-tracing-metrics-pricing-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"OpenTelemetry·분산 트레이싱·메트릭 수집기 비교 (2026년 12월) — OTel Collector·Honeycomb·Datadog·Better Stack 무료 한도","item":"https://maldives7700-commits.github.io/guides/opentelemetry-tracing-metrics-pricing-2026.html"}]},{"@type":"Article","headline":"OpenTelemetry·분산 트레이싱·메트릭 수집기 비교 (2026년 12월) — OTel Collector·Honeycomb·Datadog·Better Stack 무료 한도","description":"Honeycomb 무료는 월 2,000만 이벤트·1억 메트릭 포인트(Pro $150/월부터 5,000만), Datadog 무료는 호스트 5대·Infrastructure Pro $15/호스트(연간)·로그 수집 $0.10/GB·인덱싱 $1.70/100만, Better Stack 무료는 로그·트레이스 3GB(3일)·메트릭 30GB·모니터 10개입니다. 300GB 로그 비용을 $45~$1,155로 비교했습니다.","url":"https://maldives7700-commits.github.io/guides/opentelemetry-tracing-metrics-pricing-2026.html","datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"ko","isAccessibleForFree":true,"articleSection":"웹 개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/opentelemetry-tracing-metrics-pricing-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"OpenTelemetry Collector는 무료인가요?","acceptedAnswer":{"@type":"Answer","text":"네, 오픈소스입니다. Collector가 도는 서버·컨테이너 비용만 들고, 데이터를 보내는 백엔드 요금은 별도입니다. 그 자체로 샘플링·필터·배치를 해서 백엔드 청구를 줄일 수 있습니다."}},{"@type":"Question","name":"Honeycomb 무료로 어디까지 되나요?","acceptedAnswer":{"@type":"Answer","text":"월 2,000만 이벤트와 1억 메트릭 데이터포인트, 트리거 2개까지입니다. 1KB 스팬이면 월 약 20GB 분량입니다. 로그가 아니라 트레이스·스팬 위주라면 꽤 넉넉합니다."}},{"@type":"Question","name":"Datadog에서 비용을 줄이는 첫 단계는?","acceptedAnswer":{"@type":"Answer","text":"① 모든 로그를 인덱싱하지 말고 오류·느린 요청 위주로 인덱싱 비율을 낮춥니다. ② 보관 기간을 30일에서 7·15일로 줄입니다. ③ 오토스케일링 상한을 관리해 호스트 수의 99% 고점을 낮춥니다. ④ 커스텀 메트릭을 호스트당 100개 안으로 정리합니다."}},{"@type":"Question","name":"300GB 로그면 Better Stack과 Datadog 차이가 얼마나 나나요?","acceptedAnswer":{"@type":"Answer","text":"이 글의 계산에서 Better Stack 독일 리전 약 $45, Datadog 30일 전부 인덱싱(연간) 약 $810입니다. Datadog은 10분의 1만 인덱싱하면 약 $105까지 내려갑니다. 어떤 로그를 검색해야 하는지에 따라 선택이 갈립니다."}},{"@type":"Question","name":"Sentry·Grafana·Axiom과는 무엇이 다른가요?","acceptedAnswer":{"@type":"Answer","text":"이 글은 OTel 기반 트레이싱·메트릭 백엔드 비교입니다. 에러 추적 중심의 Sentry, Grafana Cloud, Axiom, Cloudflare Workers Logs 무료 한도는 에러 추적·로그·모니터링 무료 티어 비교에서 다룹니다. LLM 호출 추적은 LLM 관측·트레이싱 가이드를 보세요."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>웹 개발</span></nav>
+<header class="post">
+<p class="kicker">OPENTELEMETRY &amp; TRACING BACKENDS · 2026</p>
+<h1>OpenTelemetry·분산 트레이싱·메트릭 수집기 비교 (2026년 12월) — OTel Collector·Honeycomb·Datadog·Better Stack 무료 한도</h1>
+<p class="postmeta"><b>2026-12-18 확인</b> · 읽는 시간 약 12분 · 공식 출처 7곳 대조</p>
+<p class="postmeta">웹 개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">분산 트레이싱과 메트릭 수집을 직접 붙이면 가장 먼저 만나는 것이 <b>OpenTelemetry(OTel)</b>입니다. OTel Collector는 오픈소스로 무료이고, 데이터를 어디로 보낼지는 백엔드가 정합니다. 문제는 백엔드마다 <b>세는 단위가 완전히 다르다</b>는 점입니다 — Honeycomb은 <b>이벤트(스팬) 수</b>, Datadog은 <b>호스트 수 + 로그 GB + 인덱싱 이벤트 수</b>, Better Stack은 <b>GB 적재 + 보관 기간</b>입니다. 같은 300GB 로그가 $45에서 $1,155까지 벌어집니다. 2026년 12월 공식 요금 페이지 기준으로 OTel Collector와 세 백엔드를 비교했습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>OpenTelemetry Collector</dt><dd><b>오픈소스·무료</b> · 트레이스·메트릭·로그를 한 파이프라인으로 수집·가공·샘플링해 원하는 백엔드로 전송 · Honeycomb Telemetry Pipeline은 <b>$0.10/GB</b>부터</dd></div>
+  <div><dt>Honeycomb</dt><dd>Free <b>월 2,000만 이벤트 + 1억 메트릭 데이터포인트</b> · Pro <b>$150/월부터</b>(5,000만 이벤트·2.5억 포인트, 최대 7.5억) · 이벤트·포인트당, 좌석 무제한</dd></div>
+  <div><dt>Datadog</dt><dd>Free <b>호스트 5대</b>(메트릭 1일 보관) · Infrastructure Pro <b>$15/호스트/월</b>(연간)·APM $31/호스트 · 로그 수집 $0.10/GB · 인덱싱 $1.70/100만 이벤트(15일)</dd></div>
+  <div><dt>Better Stack</dt><dd>Free: 모니터 10개·상태페이지 1개·예외 10만/월·로그 3GB(3일)·트레이스 3GB(3일)·메트릭 30GB · 유료 $0.10/GB 적재 + $0.05/GB/월 보관(독일 기준)</dd></div>
+  <div><dt>확인일</dt><dd>2026년 12월 18일 (각 사 공식 요금·문서 페이지 + 2차 비용 비교)</dd></div>
+</dl></div>
+
+<nav class="toc"><p>이 글의 목차</p><ol>
+<li><a href="#pipeline">OTel Collector — 무료 수집층을 먼저 깔아 두면 백엔드를 갈아탈 수 있습니다</a></li>
+<li><a href="#compare">한 표 비교 — 무료 한도와 과금 단위</a></li>
+<li><a href="#honeycomb">Honeycomb — 이벤트 단가, 고유 필드는 공짜</a></li>
+<li><a href="#datadog">Datadog — 호스트·APM·로그·인덱싱이 각각 청구됩니다</a></li>
+<li><a href="#betterstack">Better Stack — GB 단가가 낮고 무료에 트레이스·모니터가 포함</a></li>
+<li><a href="#calc">300GB 로그 한 달 — 어디서 얼마가 나오나</a></li>
+<li><a href="#choose">상황별 선택</a></li>
+<li><a href="#faq">자주 묻는 질문</a></li>
+<li><a href="#src">확인한 공식 출처</a></li>
+</ol></nav>
+
+<h2 id="pipeline">OTel Collector — 무료 수집층을 먼저 깔아 두면 백엔드를 갈아탈 수 있습니다</h2>
+<ul>
+  <li><b>역할</b>: 애플리케이션이 SDK/에이전트로 보낸 트레이스·메트릭·로그를 받아 <b>배치·재시도·필터·샘플링·속성 변환</b> 후 백엔드(OTLP)로 보냅니다. 수집기는 오픈소스(무료)이고, 프로세서·익스포터를 조합해 코드를 바꾸지 않고도 백엔드를 바꿀 수 있습니다.</li>
+  <li><b>배포 형태</b>: 호스트마다 에이전트(Agent)로 띄워 로컬에서 모은 뒤 중앙 <b>게이트웨이(Gateway)</b>로 보내는 2단 구성이 일반적입니다. 게이트웨이에서 <b>테일 샘플링</b>(오류·느린 요청은 남기고 정상 요청은 줄임)을 하면 백엔드로 가는 데이터가 바로 줄어듭니다.</li>
+  <li><b>비용 효과</b>: Honeycomb의 300GB 로그 예시에서 이벤트 크기가 1KB면 3억 이벤트가 됩니다(월 2,000만 무료는 약 20GB 분량). 샘플링·필터로 10분의 1로 줄이면 유료 플랜 구간이 크게 낮아집니다.</li>
+  <li><b>호스팅 수집기</b>: 직접 운영이 부담이면 Honeycomb Telemetry Pipeline(OTel 처리·플릿 관리, <b>$0.10/GB</b>부터)이나 Better Stack 같은 OTLP 수신 백엔드를 쓰면 됩니다.</li>
+</ul>
+<div class="notebox"><b>OTel이 사실상 표준입니다.</b> Honeycomb·Datadog·Better Stack 모두 OTel/OTLP 수신을 지원합니다. 애플리케이션 계측을 OTel SDK로 해 두면 백엔드 선택을 나중에 바꿀 수 있습니다. 반대로 벤더 전용 에이전트로 계측하면 그 벤더에 묶입니다.</div>
+
+<h2 id="compare">한 표 비교 — 무료 한도와 과금 단위</h2>
+<div class="tbl"><table>
+<thead><tr><th>서비스</th><th>무료 티어</th><th>첫 유료 플랜</th><th>과금 단위</th><th>보관</th></tr></thead>
+<tbody>
+<tr><td class="n"><b>Honeycomb</b></td><td>월 2,000만 이벤트 + 1억 메트릭 포인트 · 트리거 2</td><td>Pro <b>$150/월</b>(5,000만 이벤트 + 2.5억 포인트)</td><td>이벤트(스팬·스팬 이벤트·링크 각 1) · 메트릭 데이터포인트 · 고유 필드 수는 무료</td><td>60일 포함(2차), 연장은 Enterprise</td></tr>
+<tr><td class="n"><b>Datadog</b></td><td>호스트 5대 · 메트릭 1일 보관</td><td>Infrastructure Pro <b>$15/호스트/월</b>(연간·온디맨드 $18) + APM $31/호스트</td><td>호스트 · 로그 GB · 인덱싱 100만 이벤트 · 커스텀 메트릭</td><td>인덱싱 보관 기간별 단가(7/15/30일)</td></tr>
+<tr><td class="n"><b>Better Stack</b></td><td>모니터 10·로그 3GB(3일)·트레이스 3GB(3일)·메트릭 30GB·예외 10만/월</td><td>Nano <b>$25/월</b>(연간, 트레이스·로그·메트릭 각 40GB)</td><td>적재 GB + 보관 GB·월 · 리전별 단가</td><td>무료 3일 · 유료 30일 포함</td></tr>
+<tr><td class="n"><b>OTel Collector</b></td><td>오픈소스 무료(인프라 비용만)</td><td>—</td><td>없음(직접 운영)</td><td>백엔드에 따름</td></tr>
+</tbody></table></div>
+
+<h2 id="honeycomb">Honeycomb — 이벤트 단가, 고유 필드는 공짜</h2>
+<ul>
+  <li><b>무료</b>: 월 <b>2,000만 이벤트</b>와 <b>1억 메트릭 데이터포인트</b>, 트리거 2개, 분산 트레이싱·BubbleUp·OTA(OpenTelemetry) 지원·MCP·이상 탐지(5개 신호). 영구 무료입니다.</li>
+  <li><b>Pro</b>: 월 <b>$150부터</b>, 5,000만 이벤트(최대 7.5억 이벤트)·2.5억 포인트(최대 37.5억). 트리거 100개, SLO 2개, SSO, 지원. <b>좌석 수 제한이 없습니다</b>.</li>
+  <li><b>Enterprise</b>: 트리거 300개·SLO 100개, 서비스 맵, Refinery(샘플링 프록시) 지원, Query Data API, PrivateLink, 자체 클라우드.</li>
+  <li><b>세는 방식</b>: 스팬 1개, 스팬 이벤트 1개, 링크 1개가 각각 1이벤트입니다. 반면 <code>user_id</code>·빌드 ID·기능 플래그처럼 값이 많은 <b>고유 필드는 추가 비용이 없습니다</b>. 그래서 "누가·어느 기능에서 느린가" 같은 고카디널리티 질문에 유리합니다.</li>
+  <li><b>주의</b>: 이벤트당 과금이라 이벤트가 작을수록 GB당 단가가 비쌉니다(1KB 이벤트면 1GB≈100만 이벤트). 300GB 로그는 이벤트 수로 환산해 견적해야 합니다.</li>
+</ul>
+
+<h2 id="datadog">Datadog — 호스트·APM·로그·인덱싱이 각각 청구됩니다</h2>
+<ul>
+  <li><b>Infrastructure Pro</b>: <b>$15/호스트/월</b>(연간 결제), 온디맨드 $18. 호스트당 커스텀 메트릭 100개 포함(Enterprise 200개), 초과분은 별도. 무료는 호스트 5대, 메트릭 보관 1일.</li>
+  <li><b>APM</b>: 인프라와 함께 쓰면 <b>$31/호스트/월</b>, 단독 $36.</li>
+  <li><b>로그</b>: 수집 <b>$0.10/GB</b> + 인덱싱(검색 가능 보관)이 100만 이벤트당 <b>$1.70</b>(15일 보관)~$2.50(30일, 연간)·$3.75(온디맨드). 보관 기간을 7일로 줄이면 100만 이벤트당 약 $1.27입니다.</li>
+  <li><b>과금 함정</b>: 청구 대상 호스트 수는 그달 시간별 사용량의 <b>하위 99% 최고값</b>입니다(상위 1%, 730시간 중 약 7시간은 제외). 한 달 내내 이어지는 오토스케일링 급증은 그달 호스트 요금을 올립니다.</li>
+  <li><b>300GB 로그(30일 보관) 계산(2차)</b>: 수집 $30 + 인덱싱 $780(연간 $2.50/100만, 3억 이벤트) = <b>월 $810</b>. 온디맨드는 $1,155. 로그 10%만 인덱싱하면 $30 + $75 = $105까지 줄지만, 나머지 90%는 검색이 안 됩니다.</li>
+</ul>
+
+<h2 id="betterstack">Better Stack — GB 단가가 낮고 무료에 트레이스·모니터가 포함</h2>
+<ul>
+  <li><b>무료(개인 프로젝트용)</b>: 모니터·하트비트 10개, 상태 페이지 1개, 예외 <b>10만 건/월</b>, 세션 리플레이 5,000건, <b>로그 3GB(3일 보관)</b>, <b>트레이스 3GB(3일)</b>, 메트릭 30GB, 웹 이벤트 3GB.</li>
+  <li><b>단가(리전별)</b>: 독일(기본) 적재 <b>$0.10/GB</b>·보관 $0.05/GB/월, 미국 적재 $0.15·보관 $0.08, 싱가포르 적재 <b>$0.35</b>·보관 $0.18. 메트릭 $0.50/GB/월. <b>싱가포르는 독일의 3.5배</b>입니다.</li>
+  <li><b>번들</b>: Nano $30/월($25 연간)에 트레이스·로그·메트릭 각 40GB, Micro $120($100 연간) 각 160GB. 모두 로그 보관 30일 포함.</li>
+  <li><b>기타</b>: 온콜 대응자(responder) 좌석 $29/월(연간). OTLP over HTTP 수신. 데이터를 자체 S3 버킷에 보관하는 옵션은 $250/월(연간 $208).</li>
+  <li><b>주의</b>: 2차 비교에 따르면 현재 HIPAA 준수 대상이 아닙니다. 의료 데이터라면 별도 검토가 필요합니다.</li>
+</ul>
+
+<h2 id="calc">300GB 로그 한 달 — 어디서 얼마가 나오나</h2>
+<p>2차 비교(DevOps Daily, 2026-10-12 확인)가 정리한 워크로드(월 300GB, 30일 보관, 1KB 이벤트=월 3억 이벤트)를 기준으로 한 <b>공개 단가 계산</b>입니다. 호스트·APM·메트릭·세금은 뺐습니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>서비스</th><th>월 비용</th><th>계산</th></tr></thead>
+<tbody>
+<tr><td class="n">Better Stack(독일 리전)</td><td><b>약 $45</b></td><td>300GB × $0.10 + 300GB × $0.05</td></tr>
+<tr><td class="n">Better Stack(미국 리전)</td><td><b>약 $69</b></td><td>300GB × $0.15 + 300GB × $0.08</td></tr>
+<tr><td class="n">Datadog(30일 전부 인덱싱·연간)</td><td><b>약 $810</b></td><td>$30 수집 + 3억 이벤트 × $2.50/100만</td></tr>
+<tr><td class="n">Datadog(10%만 인덱싱)</td><td>약 $105</td><td>$30 + 3,000만 이벤트 × $2.50/100만</td></tr>
+<tr><td class="n">Datadog(온디맨드·전부 인덱싱)</td><td>약 $1,155</td><td>$30 + 3억 이벤트 × $3.75/100만</td></tr>
+<tr><td class="n">Honeycomb</td><td>견적 필요</td><td>이벤트 수(로그 줄 수)에 따라 Pro 구간 산정</td></tr>
+</tbody></table></div>
+<p>로그가 많고 검색이 가끔이라면 <b>Better Stack + 보관 30일</b>이 압도적으로 쌉니다. 반면 트레이싱에서 고유 필드로 원인을 추적하는 일이 많다면 Honeycomb의 이벤트 모델이, 1,000개 넘는 통합과 호스트 기반 대시보드가 필요하면 Datadog이 맞습니다. 어느 쪽이든 <b>OTel Collector에서 샘플링·필터를 먼저 걸어 보내는 양을 줄이는 것</b>이 가장 큰 절감입니다.</p>
+
+<h2 id="choose">상황별 선택</h2>
+<ol class="steps">
+  <li><b>토이 프로젝트·개인 서비스</b>Better Stack 무료(로그·트레이스 3GB, 모니터 10개, 트레이스까지 포함) 또는 Honeycomb 무료(2,000만 이벤트)로 시작합니다.</li>
+  <li><b>분산 트레이싱으로 디버깅이 핵심</b>Honeycomb. 고유 필드 무료·좌석 무제한·BubbleUp이 강점입니다.</li>
+  <li><b>호스트·APM·로그·대시보드를 한 벤더로</b>Datadog. 비용은 가장 높게 나오기 쉬우니 로그 인덱싱 비율·보관 기간·호스트 수를 먼저 정합니다.</li>
+  <li><b>비용이 최우선이고 온콜까지 한 번에</b>Better Stack. 리전(독일·미국·싱가포르) 선택으로 단가가 3.5배 차이 나므로 리전을 확인합니다.</li>
+  <li><b>벤더를 바꿀 수 있는 구조</b>애플리케이션 계측은 OTel SDK, 수집은 OTel Collector, 백엔드는 설정으로 교체합니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>OpenTelemetry Collector는 무료인가요?</summary><p>네, 오픈소스입니다. Collector가 도는 서버·컨테이너 비용만 들고, 데이터를 보내는 백엔드 요금은 별도입니다. 그 자체로 샘플링·필터·배치를 해서 백엔드 청구를 줄일 수 있습니다.</p></details>
+  <details><summary>Honeycomb 무료로 어디까지 되나요?</summary><p>월 2,000만 이벤트와 1억 메트릭 데이터포인트, 트리거 2개까지입니다. 1KB 스팬이면 월 약 20GB 분량입니다. 로그가 아니라 트레이스·스팬 위주라면 꽤 넉넉합니다.</p></details>
+  <details><summary>Datadog에서 비용을 줄이는 첫 단계는?</summary><p>① 모든 로그를 인덱싱하지 말고 오류·느린 요청 위주로 인덱싱 비율을 낮춥니다. ② 보관 기간을 30일에서 7·15일로 줄입니다. ③ 오토스케일링 상한을 관리해 호스트 수의 99% 고점을 낮춥니다. ④ 커스텀 메트릭을 호스트당 100개 안으로 정리합니다.</p></details>
+  <details><summary>300GB 로그면 Better Stack과 Datadog 차이가 얼마나 나나요?</summary><p>이 글의 계산에서 Better Stack 독일 리전 약 $45, Datadog 30일 전부 인덱싱(연간) 약 $810입니다. Datadog은 10분의 1만 인덱싱하면 약 $105까지 내려갑니다. 어떤 로그를 검색해야 하는지에 따라 선택이 갈립니다.</p></details>
+  <details><summary>Sentry·Grafana·Axiom과는 무엇이 다른가요?</summary><p>이 글은 <b>OTel 기반 트레이싱·메트릭 백엔드</b> 비교입니다. 에러 추적 중심의 Sentry, Grafana Cloud, Axiom, Cloudflare Workers Logs 무료 한도는 <a href="observability-free-tier-2026.html">에러 추적·로그·모니터링 무료 티어 비교</a>에서 다룹니다. LLM 호출 추적은 <a href="llm-observability-tracing-pricing-2026.html">LLM 관측·트레이싱 가이드</a>를 보세요.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.honeycomb.io/pricing" target="_blank" rel="noopener nofollow">Honeycomb — Pricing</a><span class="d">Free 월 2,000만 이벤트·1억 메트릭 포인트·트리거 2, Pro $150/월부터 5,000만 이벤트(최대 7.5억)·SLO 2·SSO, Enterprise, Telemetry Pipeline $0.10/GB부터 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://www.datadoghq.com/pricing/" target="_blank" rel="noopener nofollow">Datadog — Pricing</a><span class="d">Infrastructure Pro $15/호스트(연간)·$18 온디맨드, APM $31/$36, 로그 수집 $0.10/GB, 호스트당 커스텀 메트릭 100개, 무료 5호스트 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://betterstack.com/pricing" target="_blank" rel="noopener nofollow">Better Stack — Pricing</a><span class="d">Free 모니터 10·예외 10만·로그 3GB(3일)·트레이스 3GB(3일)·메트릭 30GB, 적재 $0.10/$0.15/$0.35 per GB, 보관 $0.05/$0.08/$0.18, Nano $25·Micro $100(연간), 온콜 $29/좌석 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://betterstack.com/community/comparisons/better-stack-vs-honeycomb/" target="_blank" rel="noopener nofollow">Better Stack vs Honeycomb(2차)</a><span class="d">Better Stack GB 적재·보관 모델, Honeycomb 이벤트 모델, 메트릭 $0.50/GB/월 (2026)</span></li>
+  <li><a class="t" href="https://devops-daily.com/posts/datadog-alternatives-2026-real-prices" target="_blank" rel="noopener nofollow">Datadog vs 12 alternatives: 300GB 로그 비용(2차)</a><span class="d">300GB·30일 기준 Datadog $810(연간)·$1,155(온디맨드)·10% 인덱싱 $105, Better Stack $45/$69, Honeycomb 고유 필드 무료·60일 보관 (2026-10-12)</span></li>
+  <li><a class="t" href="https://www.devopsness.com/blog/honeycomb-vs-datadog" target="_blank" rel="noopener nofollow">Honeycomb vs Datadog: Pricing and Debugging 2026(2차)</a><span class="d">Honeycomb Pro $150/50M 이벤트 블록, Datadog $15/호스트·$31 APM·$0.10/GB·$1.70/100만(15일), 무료 5호스트 (2026-11-15 갱신)</span></li>
+  <li><a class="t" href="observability-free-tier-2026.html">이 사이트의 에러 추적·로그·모니터링 무료 티어 비교</a><span class="d">Sentry·Grafana Cloud·Axiom·Cloudflare Workers Logs (2026-12-18)</span></li>
+</ul>
+
+<h2 id="related">함께 보면 좋은 가이드</h2><div class="gcards">
+<a class="gcard" href="cloudflare-workers-free-tier-2026.html"><span class="gcat">웹 개발</span><span class="gt">Cloudflare Workers 무료 한도 총정리 (2026년 12월) — 하루 10만 요청·CPU 10ms·D1·KV·R2·Queues</span><span class="gd">Workers 무료는 하루 10만 요청에 호출당 CPU 10ms, 넘으면 Error 1027입니다. KV 쓰기 하루 1,000회, D1 5…</span></a>
+<a class="gcard" href="observability-free-tier-2026.html"><span class="gcat">웹 개발</span><span class="gt">에러 추적·로그·모니터링 무료 티어 비교 (2026년 12월) — Sentry·Grafana·Axiom·Cloudflare</span><span class="gd">Sentry 무료는 오류 5,000건·사용자 1명·업타임 모니터 1개, Grafana Cloud는 메트릭 1만 시리즈에 로그·트레이스 각 …</span></a>
+<a class="gcard" href="llm-observability-tracing-pricing-2026.html"><span class="gcat">AI·개발</span><span class="gt">LLM 관측·트레이싱 도구 비교 — LangSmith·Langfuse·Helicone·Braintrust·LangWatch (2026년 12월)</span><span class="gd">2026년 12월 공식 요금표 기준. LangSmith Developer는 월 5,000 base trace(14일 보관)·Plus $39…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 55편(AI API 요금·GPU·게이트웨이·RAG·임베딩·생성 AI API·결제·인증·세금계산서·이메일·무료 클라우드·컨테이너·스토리지·워크플로우·엣지 SQL·검색·음성 API·브라우저 자동화·음성 에이전트·파인튜닝·AI 메모리·문서 파싱·MoR 결제·OpenTelemetry·IaC·봇 방어·앱스토어 수수료)과 생활 14편</span></li></ul>
+
+<div class="disclaimer">요금·무료 한도·보관 기간은 각 사 정책에 따라 달라집니다. 이 글은 2026년 12월 18일 공식 요금 페이지와 공개된 2차 비용 비교를 기준으로 정리했고, 비용표는 공개 단가로 계산한 예시입니다. 실제 청구액은 각 서비스 대시보드에서 확인하세요. 로그·트레이스에 개인정보가 들어가면 수집 범위·보관 기간·마스킹을 함께 검토해야 합니다.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-18 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>
