@@ -1,0 +1,132 @@
+<p class="lead">컨테이너 하나를 인터넷에 띄우는 데 "무료로 시작해서 얼마부터 내면 되는가"는 플랫폼마다 크게 다릅니다. <b>Google Cloud Run</b>과 <b>Azure Container Apps</b>는 매월 <b>180,000 vCPU초·360,000 GiB초·200만 요청</b>을 무료로 주고 요청이 없으면 0으로 내려갑니다. <b>Fly.io Machines</b>는 가장 작은 상시 인스턴스가 <b>월 $2.19</b>이고, <b>Koyeb</b>은 2026년 2월 Mistral AI 합류 뒤 신규 가입자의 무료 Starter를 없애 첫 유료 플랜이 <b>Pro $29/월</b>이 됐습니다(2차 보도). <b>AWS App Runner</b>는 무료 한도 없이 1 vCPU·2GB를 계속 요청 처리하면 월 약 $57입니다. 이 글은 <b>컨테이너 앱(서비스) 호스팅</b>만 다루고, Supabase·Neon·Render·Railway·Fly.io의 DB 무료 티어는 <a href="backend-hosting-free-tier-2027.html">백엔드·DB 무료 호스팅 비교</a>에서 다룹니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · 각 사 공식 요금·문서 페이지 확인, 공식 페이지에 수치가 없는 항목은 2차 집계로 표시</dd></div>
+  <div><dt>다룬 플랫폼</dt><dd>Google Cloud Run · Azure Container Apps · Fly.io Machines · Koyeb · AWS App Runner</dd></div>
+  <div><dt>비교 기준</dt><dd>무료 한도, 과금 단위(초·100ms), 스케일 투 제로, 최저 월 비용, 콜드 스타트, 리전</dd></div>
+  <div><dt>환산</dt><dd>미국 달러 표기는 1달러 = 1,350원. 한 달은 730시간(30.4일)으로 계산. 세금·트래픽 별도</dd></div>
+  <div><dt>핵심 결론</dt><dd>트래픽이 적고 한 달에 몇 시간만 쓰면 <b>Cloud Run·Azure Container Apps 무료 한도</b> 안에서 끝납니다. 상시로 작게 띄우면 <b>Fly.io Machines($2.19~)</b>, Koyeb은 Pro $29에 $10 컴퓨트가 포함돼 미디엄 인스턴스($21.43)까지 실질 약 $40입니다.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한 장 요약 — 무료 한도와 최저 요금</h2>
+<div class="tbl"><table>
+<thead><tr><th>플랫폼</th><th>무료 한도</th><th>과금 단위</th><th>최저 상시 비용</th><th>스케일 투 제로</th></tr></thead>
+<tbody>
+<tr><td class="n">Cloud Run</td><td>요청 기반: 월 <b>18만 vCPU초·36만 GiB초·200만 요청</b> (청구 계정 합산, Tier 1 요율 기준)</td><td>100ms</td><td>요청 기반 CPU $0.000024/vCPU초·메모리 $0.0000025/GiB초·요청 $0.40/100만 (서울은 Tier 2로 더 비쌈)</td><td>예(기본)</td></tr>
+<tr><td class="n">Azure Container Apps</td><td>구독당 월 <b>18만 vCPU초·36만 GiB초·200만 요청</b></td><td>1초</td><td>CPU 약 $0.000024/vCPU초·메모리 약 $0.000003/GiB초·요청 $0.40/100만(2차 집계)</td><td>예(기본, 최소 레플리카 없으면)</td></tr>
+<tr><td class="n">Fly.io Machines</td><td>개인 조직 월 <b>$5 사용량</b>(카드 등록 필요), Developer는 포함 사용량 없음</td><td>1초(실행 중)</td><td><b>$2.19/월</b> (shared-cpu-1x 256MB, 30일 기준)</td><td>auto stop 시 정지 중 rootfs GB당 $0.15/월</td></tr>
+<tr><td class="n">Koyeb</td><td>문서상 조직당 무료 인스턴스 1개(512MB, 1시간 유휴 후 0). <b>2026-02 신규 가입자 Starter 폐지, Pro $29~(2차)</b></td><td>1초</td><td>nano $2.68/월·micro $5.36·small $10.71·medium $21.43 (+ Pro $29 플랜, $10 컴퓨트 포함)</td><td>무료 인스턴스 1시간 유휴 후 0, 유료는 설정에 따라</td></tr>
+<tr><td class="n">AWS App Runner</td><td>없음</td><td>1초(활성 시작 시 1분 최소)</td><td>유휴 메모리만 과금: 1 vCPU·2GB 기준 월 $10.22 (미국 동부)</td><td>없음(직접 일시정지)</td></tr>
+</tbody></table></div>
+<p>먼저 <b>"무료 한도가 어디에 적용되는가"</b>를 봐야 합니다. Cloud Run은 <b>청구 계정 전체</b>의 모든 프로젝트 사용량을 합쳐 한 번만 적용하고, Azure Container Apps는 <b>구독(subscription)당</b> 매월 적용합니다. 두 서비스 모두 한도 안에서는 과금이 0이지만, 넘으면 그때부터 초·100ms 단위로 청구됩니다.</p>
+
+<h2 id="cloudrun">Cloud Run — 무료 한도가 가장 넉넉하지만 서울은 Tier 2</h2>
+<ul>
+  <li><b>요청 기반 과금(기본)</b>: CPU 활성 $0.000024/vCPU초, 메모리 $0.0000025/GiB초, 요청 $0.40/100만 건. 인스턴스가 시작할 때·요청을 처리할 때·종료할 때만 과금하고, 요청이 없으면 0으로 내려갑니다. 최소 인스턴스를 켜 두면 그 유휴 시간은 CPU $0.0000025/vCPU초·메모리 $0.0000025/GiB초의 낮은 단가로 과금합니다.</li>
+  <li><b>인스턴스 기반 과금</b>: CPU $0.000018/vCPU초, 메모리 $0.000002/GiB초. 요청 요금이 없는 대신 인스턴스가 살아 있는 내내 과금합니다. 무료 한도는 월 24만 vCPU초·45만 GiB초로 별도 풀입니다(요청 기반 한도와 합산되지 않음).</li>
+  <li><b>무료 한도</b>: 요청 기반은 월 18만 vCPU초·36만 GiB초·200만 요청. 청구 계정 단위로 합산되고 매월 초기화됩니다. <b>Tier 1 요율을 기준으로</b> 무료 크레딧처럼 적용됩니다.</li>
+  <li><b>서울 리전</b>: <code>asia-northeast3</code>(서울)은 <b>Tier 2</b>로, 공식 문서 기준 Tier 2 요금이 적용됩니다. 2차 집계(vmprices, 2026-12-18)로는 서울 요청 기반 vCPU 시간당 $0.121·GiB 시간당 $0.0126·요청 100만 건당 $0.40, 인스턴스 기반 vCPU 시간당 $0.07776·GiB 시간당 $0.00864입니다. 1 vCPU·2GiB를 730시간 내내 바쁘게 돌리면 요청 기반 약 <b>$107/월</b>, 인스턴스 기반 약 <b>$69/월</b>이 무료 한도 차감 전 값입니다.</li>
+</ul>
+
+<h2 id="azure">Azure Container Apps — 무료 한도는 같고 CPU·메모리 단가가 조금 높다</h2>
+<ul>
+  <li><b>무료 한도</b>: 구독당 매월 첫 180,000 vCPU초, 360,000 GiB초, 200만 HTTP 요청이 무료입니다. 무료 사용량은 청구서에 찍히지 않고 초과분만 과금됩니다.</li>
+  <li><b>과금 단위</b>: 초 단위. 기본은 요청이 없으면 레플리카가 0으로 내려가 과금이 없습니다. 최소 레플리카를 둔 경우에만 유휴 상태에서 할인된 idle 요율이 붙습니다.</li>
+  <li><b>요율</b>: Microsoft 공식 페이지는 무료 한도만 명확히 표시하고 유료 요율 표는 조회 시점에 숫자가 비어 보일 수 있습니다. 2차 집계(cloudarena, 2026-12-12 읽음)는 활성 vCPU $0.000024/vCPU초(시간당 $0.0864), 메모리 $0.000003/GiB초(시간당 $0.0108), 요청 100만 건당 $0.40을 기록합니다. 1 vCPU·2GiB를 24시간 내내 처리하면 무료 한도 차감 전 월 약 <b>$78.84</b>(무료 한도 적용 후 약 $73.44)입니다.</li>
+  <li><b>주의</b>: 자체 가상 네트워크나 다른 Azure 리소스를 함께 쓰면 추가 요금이 붙습니다. 작업(Job)은 요청 요금이 없습니다.</li>
+</ul>
+
+<h2 id="fly">Fly.io Machines — 가장 작게 상시 운영할 때 $2.19/월</h2>
+<ul>
+  <li><b>머신 단가(미국 동부 기준, 30일 상시)</b>: shared-cpu-1x 256MB <b>$2.19</b>, 512MB $3.69, 1GB $6.70, shared-cpu-2x 2GB $13.39, performance-1x 2GB $33.00, performance-2x 4GB $66.00. 추가 RAM은 $6/GB·월, 정지·중지된 머신은 rootfs GB당 $0.15/월, 볼륨은 $0.15/GB·월입니다.</li>
+  <li><b>트래픽</b>: 인바운드 무료, 아웃바운드 인터넷은 북미·유럽 $0.02/GB, 아태·오세아니아·남미 $0.04/GB입니다.</li>
+  <li><b>플랜</b>: 공식 가격 페이지(2026-12) 기준 개인 조직은 Free 플랜으로 카드 등록 시 매월 첫 $5 사용량을 덮고, Developer는 월정액 없이 사용량 과금입니다. 가장 작은 상시 앱이 월 $2.19, Managed Postgres Developer($4/월)를 붙인 작은 웹 앱은 약 $9/월이 듭니다.</li>
+  <li><b>스케일 투 제로</b>: auto stop/start를 켜면 요청이 없을 때 머신이 멈추지만, 멈춘 동안에도 rootfs GB당 $0.15/월이 붙습니다. 실행 중에만 과금되는 것은 아닙니다.</li>
+</ul>
+
+<h2 id="koyeb">Koyeb — 인스턴스 단가는 싸지만 신규 가입자는 Pro $29부터</h2>
+<ul>
+  <li><b>인스턴스 단가(월, 초당 과금)</b>: nano(0.25 vCPU·256MB·2.5GB SSD) $2.68, micro(0.5 vCPU·512MB) $5.36, small(1 vCPU·1GB) $10.71, medium(2 vCPU·2GB) $21.43, large(4 vCPU·4GB) $42.85, xlarge(8 vCPU·8GB) $85.71.</li>
+  <li><b>플랜</b>: Pro <b>$29/월</b>(컴퓨트 $10 포함, 사용자 10명·서비스 100개), Scale $299/월(컴퓨트 $100 포함), Enterprise $1,000/월부터.</li>
+  <li><b>무료 인스턴스</b>: 공식 문서에는 조직당 1개, 512MB·0.1 vCPU·2GB SSD, 프랑크푸르트 또는 워싱턴 D.C. 리전, 1시간 트래픽이 없으면 0으로 내려가며 프로덕션용이 아니라고 적혀 있습니다.</li>
+  <li><b>2026년 변경</b>: 2차 보도(HostMath 2026-10·Gregale 2026-12)에 따르면 Koyeb은 <b>2026년 2월 17일 Mistral AI 합류를 발표하며 신규 가입자의 무료 Starter 플랜을 없앴습니다</b>. 기존 조직은 그대로이고, 새 조직은 Pro·Scale·Enterprise 중 하나를 골라야 합니다. 가입 화면에서 최신 조건을 확인하세요.</li>
+  <li><b>실질 비용 예</b>: 신규 가입자가 medium(2 vCPU·2GB, $21.43) 하나를 돌리면 Pro $29 중 $10이 컴퓨트로 차감돼 월 약 <b>$40.43</b>입니다. small(1 vCPU·1GB)은 $10.71이라 $29에 들어오고도 $9.29가 남습니다.</li>
+</ul>
+
+<h2 id="apprunner">AWS App Runner — 스케일 투 제로가 없다</h2>
+<ul>
+  <li><b>과금</b>: 프로비저닝된 컨테이너 인스턴스 메모리 <b>$0.007/GB·시간</b>(도쿄 $0.009), 활성 컨테이너 인스턴스 <b>$0.064/vCPU·시간</b> + 메모리 $0.007/GB·시간(도쿄 $0.081/$0.009). 활성 요청 처리는 초 단위로 청구되고 시작 시 1분 최소입니다.</li>
+  <li><b>스케일 투 제로 없음</b>: 기본 1개의 프로비저닝 인스턴스가 메모리를 잡고 깨어 있는 상태를 유지하므로 요청이 없어도 메모리 요금이 계속 나갑니다. 콘솔에서 서비스를 직접 일시정지해야 멈춥니다.</li>
+  <li><b>비용 예</b>: 1 vCPU·2GB 기준, 요청이 전혀 없으면 프로비저닝 메모리만으로 월 <b>$10.22</b>(도쿄 $13.14). 24시간 내내 요청을 처리하면 (0.064+0.014)×730 = 월 <b>$56.94</b>(도쿄 $72.27).</li>
+  <li><b>리전</b>: 미국 동부(버지니아·오하이오), 미국 서부(오리건), 아일랜드, 도쿄만 제공합니다. 국내 리전은 없습니다.</li>
+</ul>
+
+<h2 id="month">같은 앱을 한 달 계속 돌리면 얼마인가</h2>
+<p>인스턴스 크기가 서로 달라 참고용입니다. "요청이 계속 있는 경우"와 "가끔 요청이 있는 경우"를 나눠 봤습니다. 세금·트래픽·무료 한도 차감 전 목록가입니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>플랫폼·구성</th><th>요청이 계속 있을 때</th><th>요청이 거의 없을 때</th><th>메모</th></tr></thead>
+<tbody>
+<tr><td class="n">Cloud Run 서울, 1 vCPU·2GiB 요청 기반</td><td>약 $107/월</td><td>약 $0 (0으로 내려감)</td><td>월 무료 한도 차감 전</td></tr>
+<tr><td class="n">Cloud Run 서울, 1 vCPU·2GiB 인스턴스 기반</td><td>약 $69/월</td><td>인스턴스 유지 시 약 $69/월</td><td>요청 요금 없음</td></tr>
+<tr><td class="n">Azure Container Apps, 1 vCPU·2GiB</td><td>약 $79/월(무료 한도 후 약 $73)</td><td>약 $0 (0으로 내려감)</td><td>요율은 2차 집계</td></tr>
+<tr><td class="n">Fly.io shared-cpu-1x 256MB</td><td>$2.19/월</td><td>auto stop 시 rootfs GB당 $0.15/월</td><td>가장 저렴한 상시 구성</td></tr>
+<tr><td class="n">Koyeb small 1 vCPU·1GB</td><td>$10.71/월 (Pro $29에 포함)</td><td>스케일 설정에 따라</td><td>신규는 Pro $29 플랜 필요</td></tr>
+<tr><td class="n">AWS App Runner 1 vCPU·2GB (미국 동부)</td><td>$56.94/월</td><td>$10.22/월</td><td>스케일 투 제로 없음</td></tr>
+</tbody></table></div>
+<p>표를 보면 "트래픽이 거의 없는 개인 프로젝트"는 Cloud Run·Azure Container Apps 무료 한도나 Fly.io $2.19가 압도적으로 저렴합니다. 반대로 "항상 켜져 있고 CPU를 꽤 쓰는 API"는 Koyeb 인스턴스 단가($21.43 medium)나 Fly.io performance 플랜, App Runner가 한 자리씩 견줍니다. 다만 Koyeb은 Pro 플랜 기본료 $29가 붙는다는 점을 잊지 마세요.</p>
+
+<h2 id="pick">용도별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">가끔 쓰는 API·웹훅, 무료로 시작</td><td>Cloud Run(서울) 또는 Azure Container Apps</td><td>월 18만 vCPU초·200만 요청 무료, 0으로 내려감</td></tr>
+<tr><td class="n">국내 사용자, 서울 리전 필수</td><td>Cloud Run 서울 또는 국내 클라우드</td><td>서울은 Tier 2 요금이 붙지만 리전 지연이 낮음</td></tr>
+<tr><td class="n">아주 작은 앱을 상시로</td><td>Fly.io Machines 256MB($2.19)</td><td>가장 낮은 상시 비용, 머신 단위 제어</td></tr>
+<tr><td class="n">2 vCPU·2GB를 상시로, 콜드 스타트 싫음</td><td>Koyeb Pro + medium, 또는 Fly.io</td><td>Koyeb medium $21.43(Pro $29에 $10 포함)</td></tr>
+<tr><td class="n">AWS 안에서 IAM·VPC와 붙여야 함</td><td>AWS App Runner(도쿄)</td><td>관리형이지만 스케일 투 제로 없음, 리전 한정</td></tr>
+<tr><td class="n">DB 무료 티어도 함께 고민</td><td><a href="backend-hosting-free-tier-2027.html">백엔드·DB 무료 호스팅 비교</a> 참고</td><td>Supabase·Neon·Render·Railway·Fly DB 비교</td></tr>
+</tbody></table></div>
+
+<h2 id="check">무료로 시작할 때 조심할 점</h2>
+<ol class="steps">
+  <li><b>무료 한도가 '청구 계정'인지 '구독'인지 확인한다</b>Cloud Run은 청구 계정 합산, Azure Container Apps는 구독당입니다. 프로젝트를 여러 개 만들어도 한도가 늘지 않습니다.</li>
+  <li><b>리전 등급을 본다</b>Cloud Run 서울은 Tier 2라 Tier 1 요율보다 비쌉니다. 무료 한도도 Tier 1 요율 기준으로 계산됩니다.</li>
+  <li><b>콜드 스타트와 최소 인스턴스 비용을 계산한다</b>최소 인스턴스를 켜면 유휴 시간도 과금됩니다. 요청이 적으면 콜드 스타트를 감수하는 편이 쌉니다.</li>
+  <li><b>Koyeb·Fly.io의 최근 변경을 확인한다</b>Koyeb 신규 가입자는 Pro $29부터, Fly.io 개인 Free는 카드 등록이 필요합니다.</li>
+  <li><b>트래픽 요금을 본다</b>Fly.io 아태 아웃바운드는 GB당 $0.04, App Runner·Cloud Run은 별도 서비스 요금이 붙을 수 있습니다.</li>
+  <li><b>App Runner의 1분 최소 과금을 본다</b>활성 인스턴스가 시작하면 1분 최소 요금이 붙고, 유휴에도 메모리는 계속 과금됩니다.</li>
+  <li><b>상시 실행과 요청 기반 중 하나를 고른다</b>Cloud Run·Azure는 설정 하나로 과금 모델이 바뀌어 월 비용이 두 배 가까이 차이 납니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>Cloud Run 무료 한도로 앱 하나를 계속 돌릴 수 있나요?</summary><p>하루 종일 요청이 끊이지 않으면 18만 vCPU초(1 vCPU 기준 약 50시간)를 금방 넘습니다. 하루 몇 시간만 쓰거나 요청이 뜸한 서비스라면 무료 한도 안에서 끝날 가능성이 큽니다. 무료 한도는 청구 계정 전체에 한 번만 적용됩니다.</p></details>
+  <details><summary>Azure Container Apps와 Cloud Run이 거의 같은데 무엇을 고르나요?</summary><p>무료 한도(18만 vCPU초·36만 GiB초·200만 요청)는 같습니다. 다만 Cloud Run은 서울 리전이 있고 Tier 2 요금이 붙으며, Azure는 구독당 무료 한도와 초 단위 과금, 유휴 할인 요율이 특징입니다. 이미 쓰는 클라우드가 있으면 그쪽이 낫습니다.</p></details>
+  <details><summary>Koyeb 무료 플랜은 없어졌나요?</summary><p>공식 문서에는 조직당 무료 인스턴스 1개 설명이 남아 있지만, 2026년 2월 Mistral AI 합류 발표와 함께 신규 가입자의 Starter 플랜이 폐지됐다는 2차 보도가 있습니다. 새 계정은 Pro $29(컴퓨트 $10 포함)부터 시작할 가능성이 높으니 가입 화면에서 확인하세요.</p></details>
+  <details><summary>가장 싸게 앱 하나를 24시간 켜 두려면?</summary><p>CPU 사용이 거의 없다면 Fly.io shared-cpu-1x 256MB가 월 $2.19로 가장 낮습니다. 풀 CPU 1코어·1GB가 필요하면 Koyeb small $10.71(단, 신규는 Pro $29) 또는 Fly.io shared-cpu-1x 1GB $6.70을 비교하세요.</p></details>
+  <details><summary>AWS App Runner가 서버리스인데 왜 자동으로 꺼지지 않나요?</summary><p>App Runner는 기본 1개의 프로비저닝 인스턴스를 메모리에 유지해 콜드 스타트를 없앱니다. 이 메모리는 요청이 없어도 계속 과금되고, 콘솔에서 서비스를 직접 일시정지해야 멈춥니다. 스케일 투 제로가 필요하면 Cloud Run·Azure Container Apps·Fly 자동 중지를 쓰세요.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://cloud.google.com/run/pricing" target="_blank" rel="noopener nofollow">Google Cloud — Cloud Run pricing</a><span class="d">요청 기반·인스턴스 기반 요율, 월 무료 한도(18만 vCPU초·36만 GiB초·200만 요청), Tier 1·2 리전 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.cloud.google.com/run/docs/locations" target="_blank" rel="noopener nofollow">Google Cloud — Cloud Run locations</a><span class="d">asia-northeast3(서울) Tier 2 분류 (2026-12-14 갱신)</span></li>
+  <li><a class="t" href="https://azure.microsoft.com/en-us/pricing/details/container-apps/" target="_blank" rel="noopener nofollow">Microsoft Azure — Container Apps Pricing</a><span class="d">구독당 무료 한도 180,000 vCPU초·360,000 GiB초·200만 요청, 초 단위 과금, 스케일 투 제로 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://learn.microsoft.com/en-us/azure/container-apps/billing" target="_blank" rel="noopener nofollow">Microsoft Learn — Billing in Azure Container Apps</a><span class="d">활성·유휴 요금 구분, 작업(Job) 청구, 무료 한도 적용 방식</span></li>
+  <li><a class="t" href="https://docs.fly.io/about/pricing" target="_blank" rel="noopener nofollow">Fly.io — Resource Pricing</a><span class="d">Machines 단가(shared-cpu-1x 256MB $2.19 등), 볼륨·스냅샷·이그레스, Free $5 크레딧 (2026-12 확인)</span></li>
+  <li><a class="t" href="https://www.koyeb.com/pricing" target="_blank" rel="noopener nofollow">Koyeb — Pricing</a><span class="d">Pro $29($10 컴퓨트 포함)·Scale $299·Enterprise $1,000, 인스턴스별 초당 요금 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://www.koyeb.com/docs/reference/instances" target="_blank" rel="noopener nofollow">Koyeb — Instances docs</a><span class="d">nano~xlarge 월 단가, 무료 인스턴스 512MB·1시간 유휴 후 0 (2026-05-27 갱신)</span></li>
+  <li><a class="t" href="https://aws.amazon.com/apprunner/pricing/" target="_blank" rel="noopener nofollow">AWS — App Runner Pricing</a><span class="d">프로비저닝 $0.007/GB·h, 활성 $0.064/vCPU·h, 도쿄 요율, 1분 최소, 스케일 투 제로 없음 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://cloudarena.dev/azure-container-apps-pricing/" target="_blank" rel="noopener nofollow">cloudarena — Azure Container Apps pricing (2차 집계)</a><span class="d">활성 vCPU $0.000024/vCPU초·메모리 $0.000003/GiB초·요청 $0.40/100만 (2026-12-12 읽음)</span></li>
+  <li><a class="t" href="https://exodus.elim.io/blog/what-cloud-run-costs" target="_blank" rel="noopener nofollow">Exodus — Cloud Run pricing worked examples (2차 분석)</a><span class="d">Tier 1·2 배율, 무료 한도 별도 풀 설명 (2026-10-10)</span></li>
+  <li><a class="t" href="https://vmprices.com/serverless/cloud-run/" target="_blank" rel="noopener nofollow">vmprices — Cloud Run pricing in every region (2차 집계)</a><span class="d">서울 1 vCPU·2GiB 요청 기반 월 $107·인스턴스 기반 $69.38 (2026-12-18 04:00 UTC 확인)</span></li>
+  <li><a class="t" href="https://hostmath.dev/guides/koyeb-pricing-2026" target="_blank" rel="noopener nofollow">HostMath — Koyeb pricing after Mistral (2차 보도)</a><span class="d">2026-02-17 Mistral AI 합류, 신규 가입 Starter 폐지·Pro $29부터 (2026-11-25 업데이트)</span></li>
+  <li><a class="t" href="https://gregale.dev/articles/koyeb-mistral-starter-plan-removed" target="_blank" rel="noopener nofollow">Gregale — Koyeb after Mistral (2차 보도)</a><span class="d">신규 조직 결제수단·Pro 플랜 필수, 무료 인스턴스 조건 (2026-12-05)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">클라우드 요금·무료 한도·리전 등급은 공지 없이 바뀌고, 트래픽·스토리지·로그·세금이 더해지면 실제 청구서가 달라집니다. 이 글의 값은 2026년 12월 18일 각 사 공식 요금·문서 페이지와 2차 집계에서 확인한 것이며, 공식 페이지에 수치가 없는 부분은 본문에 그 성격을 밝혔습니다. 배포 전 각 사 요금 계산기와 콘솔에서 최종 금액을 확인하세요.</div>

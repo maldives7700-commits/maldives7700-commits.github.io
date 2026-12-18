@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>백그라운드 잡·워크플로우 큐 무료 한도 비교 (2026년 12월) — Inngest·Trigger.dev·QStash·Cloudflare Workflows</title>
+<meta name="description" content="Inngest 무료는 월 50,000 실행이지만 실행+step마다 1로 세어 5단계 함수는 실행당 6이 차감됩니다. Trigger.dev는 매월 $5 컴퓨트 크레딧(초당 $0.0000338·실행당 $0.000025), QStash는 하루 1,000 메시지(재시도도 1건), Cloudflare Workflows는 하루 3,000 스텝·1GB·호출당 10ms CPU입니다. 무료 한도가 &#x27;실행&#x27;과 &#x27;스텝&#x27;으로 갈리는 이유를 정리했습니다.">
+<meta name="keywords" content="Inngest 무료 한도, Trigger.dev 가격, Upstash QStash 요금, Cloudflare Workflows 가격, 백그라운드 잡 큐 비교, 워크플로우 큐 무료, 서버리스 큐, 크론 작업 스케줄러">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta property="og:type" content="article">
+<meta property="og:title" content="백그라운드 잡·워크플로우 큐 무료 한도 비교 (2026년 12월) — Inngest·Trigger.dev·QStash·Cloudflare Workflows">
+<meta property="og:description" content="Inngest 무료는 월 50,000 실행이지만 실행+step마다 1로 세어 5단계 함수는 실행당 6이 차감됩니다. Trigger.dev는 매월 $5 컴퓨트 크레딧(초당 $0.0000338·실행당 $0.000025), QStash는 하루 1,000 메시지(재시도도 1건), Cloudflare Workflows는 하루 3,000 스텝·1GB·호출당 10ms CPU입니다. 무료 한도가 &#x27;실행&#x27;과 &#x27;스텝&#x27;으로 갈리는 이유를 정리했습니다.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/background-job-queue-free-tier-2026.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/background-job-queue-free-tier-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"백그라운드 잡·워크플로우 큐 무료 한도 비교 (2026년 12월) — Inngest·Trigger.dev·QStash·Cloudflare Workflows","item":"https://maldives7700-commits.github.io/guides/background-job-queue-free-tier-2026.html"}]},{"@type":"Article","headline":"백그라운드 잡·워크플로우 큐 무료 한도 비교 (2026년 12월) — Inngest·Trigger.dev·QStash·Cloudflare Workflows","description":"Inngest 무료는 월 50,000 실행이지만 실행+step마다 1로 세어 5단계 함수는 실행당 6이 차감됩니다. Trigger.dev는 매월 $5 컴퓨트 크레딧(초당 $0.0000338·실행당 $0.000025), QStash는 하루 1,000 메시지(재시도도 1건), Cloudflare Workflows는 하루 3,000 스텝·1GB·호출당 10ms CPU입니다. 무료 한도가 '실행'과 '스텝'으로 갈리는 이유를 정리했습니다.","url":"https://maldives7700-commits.github.io/guides/background-job-queue-free-tier-2026.html","datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"ko","isAccessibleForFree":true,"articleSection":"웹 개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/background-job-queue-free-tier-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Inngest 무료 50,000 실행은 몇 번의 작업을 뜻하나요?","acceptedAnswer":{"@type":"Answer","text":"step 수에 따라 다릅니다. step이 없으면 50,000회지만, step이 1개면 25,000회, 3개면 12,500회, 10개면 약 4,545회입니다. 공식 계산식은 \"실행 = runs × (steps + 1)\"입니다."}},{"@type":"Question","name":"Trigger.dev 무료 $5 크레딧으로 몇 번 돌릴 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"small-1x 머신에서 10초 작업 1회가 약 $0.000363이므로 약 13,700회입니다. 작업이 길거나 큰 머신을 쓰면 줄어듭니다. 대기 시간(5초 초과)과 개발 환경 실행은 과금되지 않습니다."}},{"@type":"Question","name":"QStash는 재시도하면 요금이 두 번 나오나요?","acceptedAnswer":{"@type":"Answer","text":"네. 공식 FAQ는 첫 전달 1건, 재시도 1건을 각각 메시지로 셉니다. 토픽은 구독 엔드포인트마다, 스케줄은 실행될 때마다 1건으로 청구됩니다."}},{"@type":"Question","name":"Cloudflare Workflows 무료로 어디까지 되나요?","acceptedAnswer":{"@type":"Answer","text":"하루 3,000 스텝, 워크플로당 최대 1,024 스텝, 호출당 10ms CPU, 동시 인스턴스 100개, 상태 100MB까지입니다. 스텝·저장 초과분은 무료 플랜에서 과금되지 않고 한도에서 막힙니다. 무거운 작업은 Workers Paid($5/월)로 올려야 합니다."}},{"@type":"Question","name":"워크플로우 큐와 일반 메시지 큐는 무엇이 다른가요?","acceptedAnswer":{"@type":"Answer","text":"QStash는 \"HTTP 엔드포인트에 메시지를 전달·재시도\"하는 메시지 큐에 가깝고, Inngest·Trigger.dev·Cloudflare Workflows는 여러 단계를 상태로 저장하며 며칠씩 기다릴 수 있는 워크플로우 실행기입니다. 긴 대기·분기·재시도가 필요하면 워크플로우 실행기를 고르세요."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>웹 개발</span></nav>
+<header class="post">
+<p class="kicker">BACKGROUND JOBS &amp; WORKFLOW QUEUE · 2026</p>
+<h1>백그라운드 잡·워크플로우 큐 무료 한도 비교 (2026년 12월) — Inngest·Trigger.dev·QStash·Cloudflare Workflows</h1>
+<p class="postmeta"><b>2026-12-18 확인</b> · 읽는 시간 약 11분 · 공식 출처 6곳 대조</p>
+<p class="postmeta">웹 개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">백그라운드 잡·워크플로우 큐의 무료 한도는 <b>"무엇을 1건으로 세는지"</b>가 서비스마다 달라서 숫자만 비교하면 틀립니다. <b>Inngest</b> 무료는 월 <b>50,000 실행</b>인데 실행 1회가 아니라 <b>함수 실행 + 각 step</b>을 합쳐 세서, step 5개짜리 함수는 실행당 6으로 차감됩니다. <b>Trigger.dev</b>는 매월 <b>$5 컴퓨트 크레딧</b>(초당 $0.0000338·실행 1회당 $0.000025)을 주고, <b>Upstash QStash</b>는 하루 <b>1,000 메시지</b>에 재시도도 1건으로 셉니다. <b>Cloudflare Workflows</b>는 Workers Free에서 하루 <b>3,000 스텝</b>·1GB·호출당 10ms CPU가 한도입니다. 2026년 12월 공식 가격·한도 문서로 네 서비스를 비교합니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · 각 사 공식 가격·한도 문서 확인</dd></div>
+  <div><dt>다룬 서비스</dt><dd>Inngest · Trigger.dev · Upstash QStash · Cloudflare Workflows</dd></div>
+  <div><dt>비교 기준</dt><dd>무료 월·일 한도, 과금 단위(실행·스텝·메시지·컴퓨트초), 동시 실행, 실행 최대 길이, 유료 시작 요금</dd></div>
+  <div><dt>핵심 결론</dt><dd>단순 예약·큐잉은 <b>QStash(하루 1,000건)</b>가 가볍고, 코드 안에서 재시도·대기·분기를 오래 유지하려면 <b>Trigger.dev($5 크레딧)</b> 또는 <b>정액 $5 Workers Paid의 Cloudflare Workflows</b>가 낫습니다. <b>Inngest</b>는 step을 많이 쪼갤수록 무료 한도가 빠르게 줄어듭니다.</dd></div>
+  <div><dt>주의</dt><dd>네 서비스 모두 한도를 넘기면 "자동 과금" 또는 "실행 정지" 중 하나로 동작합니다. 무료 플랜에서는 대체로 정지됩니다.</dd></div>
+</dl></div>
+
+<nav class="toc"><p>이 글의 목차</p><ol>
+<li><a href="#summary">한 장 요약 — 무료 한도와 과금 단위</a></li>
+<li><a href="#inngest">Inngest — 50,000 실행은 "실행 횟수"가 아니다</a></li>
+<li><a href="#trigger">Trigger.dev — 월 $5 크레딧, 10초 작업 100회/일이면 월 $1.09</a></li>
+<li><a href="#qstash">Upstash QStash — 하루 1,000 메시지, 재시도도 과금</a></li>
+<li><a href="#workflows">Cloudflare Workflows — Workers Free에 포함, 하루 3,000 스텝</a></li>
+<li><a href="#example">같은 작업을 네 곳에서 돌리면 한도가 얼마나 남나</a></li>
+<li><a href="#pick">용도별 선택</a></li>
+<li><a href="#check">도입 전 체크리스트</a></li>
+<li><a href="#faq">자주 묻는 질문</a></li>
+<li><a href="#src">확인한 공식 출처</a></li>
+</ol></nav>
+
+<h2 id="summary">한 장 요약 — 무료 한도와 과금 단위</h2>
+<div class="tbl"><table>
+<thead><tr><th>서비스</th><th>무료 한도</th><th>무엇을 1로 세나</th><th>유료 시작</th><th>실행 최대 길이·동시성</th></tr></thead>
+<tbody>
+<tr><td class="n">Inngest</td><td>$0 · 월 <b>50,000 실행</b> · 이벤트 500,000 · 동시 step 5 · 워커 3(서버리스 워커 무제한) · 좌석 5</td><td><b>함수 실행 1 + step.run() 1개마다 1</b> (5 step = 6)</td><td>Pro $99/월부터 (실행 100만 포함)</td><td>최대 30일(수면 포함) · 동시 step 5 · 추적 보관 24시간</td></tr>
+<tr><td class="n">Trigger.dev</td><td>$0 · 매월 <b>$5 컴퓨트 크레딧</b> · 동시 실행 20 · 작업 무제한 · 스케줄 10 · 좌석 5</td><td><b>컴퓨트 초 + 실행 1회당 $0.000025</b> (small-1x 초당 $0.0000338)</td><td>Hobby $10/월($10 크레딧 포함)</td><td>최대 길이 제한 없음(설정) · 동시 20 · 로그 1일</td></tr>
+<tr><td class="n">Upstash QStash</td><td>$0 · 하루 <b>1,000 메시지</b> · 월 50GB 대역폭 · 메시지 1MB · 지연 최대 7일 · 스케줄 10 · 큐 10</td><td><b>전달 시도 1회 = 1 메시지</b>(재시도·토픽 구독자·스케줄마다 각각)</td><td>종량제 $1/10만 메시지</td><td>최대 지연 7일 · 병렬성 2 · DLQ 보관 3일</td></tr>
+<tr><td class="n">Cloudflare Workflows</td><td>Workers Free에 포함 · 하루 <b>3,000 스텝</b> · 1GB·월 저장 · 호출당 10ms CPU · 1,024 스텝/워크플로 · 동시 100 인스턴스</td><td><b>스텝 1회</b>(롤백·재시도 제외) + Workers 요청·CPU 공유</td><td>Workers Paid $5/월 (스텝 50만·월 포함)</td><td>최대 수면 365일 · 상태 100MB(무료) · 보관 3일</td></tr>
+</tbody></table></div>
+
+<h2 id="inngest">Inngest — 50,000 실행은 "실행 횟수"가 아니다</h2>
+<ul>
+  <li><b>무료 한도</b>: 실행 50,000/월, 이벤트 500,000/월, 동시 step 5개, 워커 3개(서버리스 워커는 무제한), 좌석 5, 큐 깊이 100,000, 실시간 연결 50, 이벤트 크기 256KiB, 스팬 데이터 500MB, 점수 10,000, 추적 보관 24시간, 함수 실행 최대 30일(수면 포함)입니다. 카드 불필요.</li>
+  <li><b>실행 계산식</b>: 공식 문서는 "Executions = runs × (steps + 1)"로 안내합니다. 예를 들어 <code>step.run()</code>이 5개면 실행당 6, 10개면 실행당 11입니다. 50,000 한도를 다 쓰면 실행 50,000회가 아니라 step 0개일 때 50,000회, 1개 25,000회, 3개 12,500회, 10개 약 4,545회입니다.</li>
+  <li><b>한도 초과</b>: 무료 플랜에는 종량 초과 과금이 없고, 한도에 닿으면 실행이 <b>일시정지</b>됩니다. 재개하려면 Pro($99/월, 실행 100만 포함, 이후 100만당 $50)로 올려야 합니다.</li>
+  <li><b>주의</b>: step을 잘게 쪼개는 것이 Inngest의 장점(재시도·중간 결과 저장)이지만, 무료 한도에서는 그만큼 실행 수가 늘어납니다. AI 에이전트처럼 도구 호출마다 step을 만들면 실행당 10개 이상이 기본입니다.</li>
+</ul>
+
+<h2 id="trigger">Trigger.dev — 월 $5 크레딧, 10초 작업 100회/일이면 월 $1.09</h2>
+<ul>
+  <li><b>무료 플랜</b>: 카드 없이 $0, 매월 <b>$5 사용 크레딧</b>, 동시 실행 20, 작업 무제한, 팀원 5, 스케줄 10, 로그·쿼리 보관 1일, 알림 대상 1, 실시간 연결 10입니다. 무료 크레딧을 다 쓰면 작업이 멈추므로 업그레이드가 필요합니다.</li>
+  <li><b>과금</b>: ① 작업이 실제로 실행 중인 초 × 머신 단가 ② 실행 1회당 $0.000025($0.25/1만 회). 머신 단가는 micro $0.0000169/초, small-1x(기본, 0.5 vCPU·0.5GB) $0.0000338/초, small-2x $0.0000675/초, medium-1x(1 vCPU·2GB) $0.000085/초, medium-2x $0.00017/초, large-1x $0.00034/초, large-2x $0.00068/초입니다.</li>
+  <li><b>대기 시간은 과금되지 않는다</b>: <code>wait.for</code>·<code>wait.until</code>로 5초를 넘겨 기다리면 컴퓨트 과금이 0이고, 하위 작업을 기다리는 동안 부모는 체크포인트되어 과금되지 않습니다. 5초 이하 대기는 전액 과금됩니다. 개발 환경(DEV)은 과금되지 않습니다.</li>
+  <li><b>예시</b>: 10초짜리 작업이 하루 100회, small-1x에서 돌면 1회 비용 = 10×$0.0000338 + $0.000025 = $0.000363. 하루 $0.0363, 한 달 약 <b>$1.09</b>입니다. $5 무료 크레딧이면 같은 작업을 약 13,700회까지 돌릴 수 있습니다(단순 계산).</li>
+  <li><b>유료 플랜</b>: Hobby $10/월($10 크레딧, 동시 50), Pro $50/월($50 크레딧, 동시 실행 200+). 모든 플랜 API 요청은 분당 1,500회로 제한됩니다.</li>
+</ul>
+
+<h2 id="qstash">Upstash QStash — 하루 1,000 메시지, 재시도도 과금</h2>
+<ul>
+  <li><b>무료</b>: 하루 1,000 메시지, 월 50GB 대역폭, 메시지 크기 1MB, 최대 지연 7일, HTTP 응답 대기 최대 15분, DLQ·로그 보관 3일, 활성 스케줄 10, 큐 10, 큐 병렬성 2, 전체 병렬성 10입니다.</li>
+  <li><b>과금 단위</b>: <b>엔드포인트에 대한 전달 시도 1회 = 1 메시지</b>입니다. 첫 전달이 실패해 재시도하면 재시도도 1건으로 셉니다. 토픽은 구독 엔드포인트마다, 스케줄은 트리거될 때마다 1건으로 청구됩니다.</li>
+  <li><b>초과 시</b>: 하루 한도·대역폭은 <b>소프트 한도</b>라 짧은 스파이크는 바로 막지 않지만, 계속 초과가 이어지면 업그레이드를 요청하고 연락이 안 되면 429 속도 제한이 걸릴 수 있습니다(공식 FAQ).</li>
+  <li><b>유료</b>: 종량제는 10만 메시지당 $1, 메시지 무제한·최대 지연 1년·큐 100·병렬성 100이고 대역폭 50GB 무료 후 GB당 $0.05입니다. 고정 플랜은 Fixed 1M(하루 100만) $180/월, Fixed 10M $420/월입니다.</li>
+  <li><b>맞는 일</b>: 가벼운 웹훅 재시도, 지연 발송, 크론 스케줄, 간단한 작업 큐. CPU가 오래 걸리는 작업(영상 인코딩·LLM 에이전트)은 별도 워커가 처리하고 QStash는 "호출하는 역할"만 맡습니다.</li>
+</ul>
+
+<h2 id="workflows">Cloudflare Workflows — Workers Free에 포함, 하루 3,000 스텝</h2>
+<ul>
+  <li><b>Workers Free 한도</b>: 하루 3,000 스텝, 1GB·월 저장, 호출 요청은 Workers 무료 한도(하루 10만 요청)와 공유, 호출당 CPU 10ms, 워크플로당 최대 1,024 스텝, 동시 인스턴스 100, 하루 실행 10만(Workers 한도 공유), 인스턴스 상태 최대 100MB, 완료 인스턴스 보관 3일, 최대 수면 365일입니다. 스텝과 저장은 무료 플랜에서 포함량을 넘겨도 <b>과금되지 않습니다</b>.</li>
+  <li><b>Workers Paid($5/월) 한도</b>: 스텝 50만/월 포함 후 10만 스텝당 $0.80, 저장 1GB 포함 후 GB·월당 $0.20, 요청 1,000만/월 포함 후 100만당 $0.30, CPU 3,000만ms 포함 후 100만ms당 $0.02. 워크플로당 스텝 최대 기본 10,000·설정 시 25,000, 상태 1GB, 동시 인스턴스 50,000, 보관 7일(최대 30일), 스텝당 CPU 기본 30초·최대 5분입니다.</li>
+  <li><b>대기 인스턴스는 동시성에 안 잡힌다</b>: <code>step.sleep</code>·이벤트 대기·재시도 대기 중인 인스턴스는 동시 실행 한도에 포함되지 않아, 수면 중인 인스턴스를 수백만 개 둘 수 있다고 문서는 설명합니다.</li>
+  <li><b>주의</b>: 무료 플랜은 스텝당 CPU가 10ms뿐이라 JSON 변환·암호화·큰 루프가 있으면 CPU 한도에 걸릴 수 있습니다. 또 Workflows는 Workers for Platforms 네임스페이스에 배포할 수 없습니다.</li>
+</ul>
+
+<h2 id="example">같은 작업을 네 곳에서 돌리면 한도가 얼마나 남나</h2>
+<p>예시: <b>하루 1,000번 실행, 실행당 step 3개(작업 시간 small-1x 2초)</b>인 워크플로우를 한 달(30일) 돌린다고 가정합니다. 각 서비스의 공식 계산식을 그대로 적용한 단순 산술입니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>서비스</th><th>월 사용량 계산</th><th>무료 한도 대비</th></tr></thead>
+<tbody>
+<tr><td class="n">Inngest</td><td>실행당 4(실행 1+step 3) × 1,000 × 30일 = <b>120,000 실행</b></td><td>무료 50,000 초과 → 약 12일 만에 정지(하루 약 416 실행 한도)</td></tr>
+<tr><td class="n">Trigger.dev</td><td>1,000 × 30 × (2초×$0.0000338 + $0.000025) = 30,000 × $0.0000926 = <b>$2.78</b></td><td>$5 크레딧 안 → 무료</td></tr>
+<tr><td class="n">Upstash QStash</td><td>실행 1회가 메시지 1개면 하루 1,000 = <b>한도 정확히</b>, 재시도·다단계 호출 시 초과</td><td>한도 경계선(재시도 1건만 있어도 초과)</td></tr>
+<tr><td class="n">Cloudflare Workflows</td><td>스텝 3 × 1,000 × 30일 = <b>90,000 스텝</b> / 호출 30,000 요청</td><td>무료 하루 3,000 스텝 정확히(추가 호출·재시도 시 초과). Workers Paid $5면 50만 스텝 안</td></tr>
+</tbody></table></div>
+<p>같은 작업인데 Inngest는 "step 수" 때문에 무료 한도를 먼저 넘고, Trigger.dev는 "$5 크레딧" 안에서 끝나며, Cloudflare Workflows는 하루 스텝 한도에 딱 닿습니다. <b>내 워크플로우의 step 수와 메시지 수를 먼저 세고</b> 서비스를 골라야 합니다.</p>
+
+<h2 id="pick">용도별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">웹훅 재시도·지연 발송·크론</td><td>Upstash QStash</td><td>하루 1,000건 무료, 코드 없이 HTTP 엔드포인트 호출</td></tr>
+<tr><td class="n">오래 기다리거나 재시도·분기가 많은 작업</td><td>Trigger.dev</td><td>대기 시간 무과금, 체크포인트, 월 $5 크레딧</td></tr>
+<tr><td class="n">이미 Cloudflare Workers 앱</td><td>Cloudflare Workflows</td><td>Workers Free에 포함, 상태 저장·수면 365일</td></tr>
+<tr><td class="n">이벤트 기반·여러 step을 함수로 조합</td><td>Inngest</td><td>step 함수·재시도·팬아웃이 편함. 단, 무료에선 step을 아껴야 함</td></tr>
+<tr><td class="n">동시 실행이 20개를 넘음</td><td>Trigger.dev Pro($50) 또는 Cloudflare Paid</td><td>Trigger.dev Pro 동시 200+, Cloudflare 동시 50,000</td></tr>
+<tr><td class="n">영상 인코딩·무거운 CPU 작업</td><td>별도 워커·컨테이너 + QStash/Workflows</td><td>무료 스텝 CPU 10ms 제한은 무거운 작업에 부족</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>내 작업의 step(단계) 수를 먼저 센다</b>Inngest는 step마다 1, Cloudflare는 스텝 1회가 1이라, 함수를 쪼갤수록 한도가 빨리 줄어듭니다.</li>
+  <li><b>재시도·대기가 과금되는지 본다</b>QStash는 재시도도 1건, Trigger.dev는 5초 초과 대기 무과금, Cloudflare는 재시도·롤백 스텝을 세지 않습니다.</li>
+  <li><b>한도 초과 시 동작을 본다</b>Inngest·Trigger.dev 무료는 정지, QStash는 소프트 한도 후 429 가능, Cloudflare Free는 포함량 초과분 미과금 대신 스텝 3,000에서 막힘.</li>
+  <li><b>CPU·시간 제한을 본다</b>Cloudflare Free는 호출당 10ms CPU, Inngest 동시 step 5, Trigger.dev 동시 실행 20입니다.</li>
+  <li><b>작업 최대 길이를 본다</b>Inngest Free 30일, Trigger.dev 제한 없음, QStash 지연 7일, Cloudflare 수면 365일입니다.</li>
+  <li><b>로그 보관 기간을 본다</b>무료 기준 Inngest 24시간, Trigger.dev 1일, QStash 3일, Cloudflare 완료 인스턴스 3일입니다.</li>
+  <li><b>유료 전환 비용을 계산한다</b>Inngest Pro $99(실행 100만), Trigger.dev Hobby $10, Cloudflare Paid $5, QStash 종량제 $1/10만입니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>Inngest 무료 50,000 실행은 몇 번의 작업을 뜻하나요?</summary><p>step 수에 따라 다릅니다. step이 없으면 50,000회지만, step이 1개면 25,000회, 3개면 12,500회, 10개면 약 4,545회입니다. 공식 계산식은 "실행 = runs × (steps + 1)"입니다.</p></details>
+  <details><summary>Trigger.dev 무료 $5 크레딧으로 몇 번 돌릴 수 있나요?</summary><p>small-1x 머신에서 10초 작업 1회가 약 $0.000363이므로 약 13,700회입니다. 작업이 길거나 큰 머신을 쓰면 줄어듭니다. 대기 시간(5초 초과)과 개발 환경 실행은 과금되지 않습니다.</p></details>
+  <details><summary>QStash는 재시도하면 요금이 두 번 나오나요?</summary><p>네. 공식 FAQ는 첫 전달 1건, 재시도 1건을 각각 메시지로 셉니다. 토픽은 구독 엔드포인트마다, 스케줄은 실행될 때마다 1건으로 청구됩니다.</p></details>
+  <details><summary>Cloudflare Workflows 무료로 어디까지 되나요?</summary><p>하루 3,000 스텝, 워크플로당 최대 1,024 스텝, 호출당 10ms CPU, 동시 인스턴스 100개, 상태 100MB까지입니다. 스텝·저장 초과분은 무료 플랜에서 과금되지 않고 한도에서 막힙니다. 무거운 작업은 Workers Paid($5/월)로 올려야 합니다.</p></details>
+  <details><summary>워크플로우 큐와 일반 메시지 큐는 무엇이 다른가요?</summary><p>QStash는 "HTTP 엔드포인트에 메시지를 전달·재시도"하는 메시지 큐에 가깝고, Inngest·Trigger.dev·Cloudflare Workflows는 여러 단계를 상태로 저장하며 며칠씩 기다릴 수 있는 워크플로우 실행기입니다. 긴 대기·분기·재시도가 필요하면 워크플로우 실행기를 고르세요.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.inngest.com/pricing" target="_blank" rel="noopener nofollow">Inngest — Pricing</a><span class="d">Free $0(실행 50,000·이벤트 500,000·동시 step 5·워커 3·좌석 5), Pro $99/월(실행 100만), 초과 시 실행 정지 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://www.inngest.com/docs/durable-execution/limits" target="_blank" rel="noopener nofollow">Inngest — Durable Execution limits docs</a><span class="d">플랜별 실행·이벤트·동시 step·큐 깊이·보관·최대 실행 30일, 실행 = runs×(steps+1) (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://trigger.dev/pricing/" target="_blank" rel="noopener nofollow">Trigger.dev — Pricing</a><span class="d">Free $0($5 크레딧·동시 20·스케줄 10·로그 1일), Hobby $10, Pro $50, 머신별 초당 단가·실행당 $0.000025 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://trigger.dev/llms-full.txt" target="_blank" rel="noopener nofollow">Trigger.dev — llms-full.txt (공식 문서 요약)</a><span class="d">Free $5 크레딧·실행당 요금·대기 시간 과금 규칙·개발 환경 무료·Apache 2.0 셀프 호스팅 (2026-12-15 갱신)</span></li>
+  <li><a class="t" href="https://upstash.com/pricing/qstash" target="_blank" rel="noopener nofollow">Upstash — QStash Pricing</a><span class="d">Free 하루 1,000 메시지·50GB·1MB·지연 7일·스케줄 10·큐 10·병렬성 2, 종량제 $1/10만, Fixed 1M $180·10M $420, 재시도 과금 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/workflows/reference/pricing/" target="_blank" rel="noopener nofollow">Cloudflare — Workflows Pricing docs</a><span class="d">Free 하루 3,000 스텝·1GB·호출당 10ms CPU, Paid 스텝 50만·$0.80/10만·저장 $0.20/GB·요청 $0.30/100만·CPU $0.02/100만ms (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/workflows/reference/limits/" target="_blank" rel="noopener nofollow">Cloudflare — Workflows Limits docs</a><span class="d">워크플로당 최대 스텝 1,024(무료)·10,000~25,000(유료), 동시 100·50,000, 상태 100MB·1GB, 보관 3일·7~30일, 수면 365일, 대기 인스턴스 동시성 제외 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/workers/platform/pricing/" target="_blank" rel="noopener nofollow">Cloudflare — Workers Pricing docs</a><span class="d">Workflows 요금표가 Workers 요금표에 함께 게시 (2026-12-18 확인)</span></li>
+</ul>
+
+<h2 id="related">함께 보면 좋은 가이드</h2><div class="gcards">
+<a class="gcard" href="backend-hosting-free-tier-2027.html"><span class="gcat">AI·개발</span><span class="gt">백엔드·데이터베이스 무료 호스팅 비교 (2026년 12월) — Supabase·Neon·Render·Railway·Fly.io 한도와 잠자는 조건</span><span class="gd">Supabase 무료는 DB 500MB·월 5GB 이그레스·MAU 5만까지지만 1주 비활성 시 일시정지되고, Neon은 프로젝트당 1GB·…</span></a>
+<a class="gcard" href="cloudflare-workers-free-tier-2026.html"><span class="gcat">웹 개발</span><span class="gt">Cloudflare Workers 무료 한도 총정리 (2026년 12월) — 하루 10만 요청·CPU 10ms·D1·KV·R2·Queues</span><span class="gd">Workers 무료는 하루 10만 요청에 호출당 CPU 10ms, 넘으면 Error 1027입니다. KV 쓰기 하루 1,000회, D1 5…</span></a>
+<a class="gcard" href="realtime-websocket-push-free-tier-2026.html"><span class="gcat">웹 개발</span><span class="gt">실시간 통신·웹소켓·푸시 알림 무료 티어 비교 — FCM·Ably·Pusher·Supabase Realtime (2026년 12월)</span><span class="gd">2026년 12월 공식 요금표 기준. Firebase Cloud Messaging(FCM)은 무료 제품으로 요금이 없고, Ably Free…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 45편(AI API 요금·GPU·게이트웨이·RAG·임베딩·생성 AI API·결제·인증·세금계산서·이메일·무료 클라우드·컨테이너·스토리지·워크플로우·엣지 SQL·검색·음성 API)과 생활 14편</span></li></ul>
+
+<div class="disclaimer">무료 한도·과금 단위·동시성 제한은 서비스 업데이트에 따라 자주 바뀝니다. 이 글의 값은 2026년 12월 18일 각 사 공식 가격·한도 문서에서 확인한 것이며, 예시 계산은 공식 계산식을 단순 적용한 산술입니다(머신 크기·재시도·대역폭·세금에 따라 실제 청구액이 달라집니다). 도입 전 각 사 공식 페이지와 대시보드에서 최신 조건을 확인하세요.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-18 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

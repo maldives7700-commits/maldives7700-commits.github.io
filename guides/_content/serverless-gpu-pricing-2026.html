@@ -1,0 +1,129 @@
+<p class="lead">GPU 클라우드도 "요청이 없을 때 0으로 내려가는" <b>서버리스 GPU</b>와, 남는 자원을 시장가로 파는 <b>스팟 마켓</b>이 따로 있습니다. 2026년 12월 공식 요금 페이지를 보면 <b>Modal</b>의 H100 SXM5는 초당 $0.001192(시간당 $4.29, GPU만)이고 CPU·메모리는 별도로 붙습니다. <b>RunPod Serverless</b> H100 PRO는 시간당 $5.89, <b>Vast.ai</b> H100 SXM 온디맨드 중위값은 시간당 $3.40(최저 $1.60)입니다. L40S는 Modal $1.99·RunPod $1.89에 비해 Vast.ai 중위값이 $0.64~$0.70으로 크게 낮고, RTX 4090은 Vast.ai 중위값이 $0.47입니다. 이 글은 온디맨드 GPU 노드 상시 비용을 다룬 <a href="gpu-cloud-hosting-guide-2026.html">GPU 클라우드 가이드</a>와 겹치지 않게, <b>서버리스 GPU와 스팟 마켓의 단가·청구 함정</b>에 집중합니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · Modal·RunPod·Vast.ai 공식 요금 페이지·마켓 피드 확인</dd></div>
+  <div><dt>다룬 서비스</dt><dd>Modal · RunPod Serverless · Vast.ai (참고: RunPod Pods·Lambda 온디맨드)</dd></div>
+  <div><dt>다룬 GPU</dt><dd>H100 SXM · H200 · B200 · B300 · A100 80GB · L40S · RTX 4090/5090 · L4/T4</dd></div>
+  <div><dt>단가 기준</dt><dd>미국 달러, 1달러 = 1,350원 환산. 시간당 값은 초당 단가 × 3,600 또는 각 사 공시 환산값. GPU만의 값이며 CPU·RAM·스토리지·트래픽 제외</dd></div>
+  <div><dt>핵심 결론</dt><dd>하루 <b>12~18시간 미만</b>으로 띄엄띄엄 쓰면 서버리스, 그 이상 꾸준히 쓰면 Pod·전용 인스턴스가 쌉니다. Vast.ai는 가장 싸지만 호스트 품질·회수 위험·스토리지 과금을 함께 봐야 합니다.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한 장 요약 — 같은 GPU, 어디가 얼마인가</h2>
+<p>아래 표는 GPU 1장의 시간당 환산 단가입니다. Modal은 초당 공시 단가를 3,600으로 곱했고, RunPod Serverless는 요금 페이지의 시간당 표기(초당 환산·1초 올림), Vast.ai는 2026년 12월 18일 마켓 중위값입니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>GPU</th><th>VRAM</th><th>Modal (서버리스)</th><th>RunPod Serverless</th><th>Vast.ai 온디맨드 중위(최저)</th></tr></thead>
+<tbody>
+<tr><td class="n">B300</td><td>288GB</td><td>$8.99</td><td>$13.99</td><td>$9.83 (최저 $9.13)</td></tr>
+<tr><td class="n">B200</td><td>180~192GB</td><td>$7.49</td><td>$12.19</td><td>$8.05 (최저 $7.28)</td></tr>
+<tr><td class="n">H200</td><td>141GB</td><td>$4.99</td><td>$6.99</td><td>$4.15 (최저 $3.29)</td></tr>
+<tr><td class="n">H100 SXM</td><td>80GB</td><td>$4.29</td><td>$5.89 (H100 PRO)</td><td>$3.40 (최저 $1.60)</td></tr>
+<tr><td class="n">A100 80GB</td><td>80GB</td><td>$2.69</td><td>$2.99</td><td>$1.21* (최저 $0.54)</td></tr>
+<tr><td class="n">L40S</td><td>48GB</td><td>$1.99</td><td>$1.89</td><td>$0.67 (최저 $0.47)</td></tr>
+<tr><td class="n">RTX 4090</td><td>24GB</td><td>— (L4 $0.74, A10 $0.99)</td><td>$1.34 (4090 PRO)</td><td>$0.47 (최저 $0.07~)</td></tr>
+<tr><td class="n">RTX 5090</td><td>32GB</td><td>—</td><td>$1.89 (5090 PRO)</td><td>$0.60 (최저 $0.38)</td></tr>
+</tbody></table></div>
+<p>* Vast.ai A100 80GB 중위값은 Vast.ai 공식 가격 페이지에 따로 표시되지 않아, Vast.ai API를 읽는 2차 트래커(openpromt, 2026-12-15 스냅샷) 값을 적었습니다. Vast.ai 가격은 호스트 공급에 따라 매시간 바뀝니다.</p>
+<p>표만 보면 "Vast.ai가 무조건 싸다"로 읽히지만 그렇지 않습니다. Modal·RunPod Serverless는 <b>요청이 없으면 0으로 내려가는 관리형 서버리스</b>이고, Vast.ai는 <b>호스트가 직접 가격을 정하는 마켓</b>입니다. Vast.ai 최저가는 신뢰도 낮은 호스트이거나 비정상적으로 낮은 매물일 수 있어, 2차 트래커들은 신뢰도 0.9 미만 호스트를 빼고 중위값을 보라고 권합니다.</p>
+
+<h2 id="modal">Modal — 초당 과금, 하지만 CPU·메모리·유휴 60초가 붙는다</h2>
+<ul>
+  <li><b>GPU 단가(초당)</b>: B300 $0.002497, B200 $0.002081, H200 SXM $0.001386, H100 SXM5 $0.001192, RTX PRO 6000 $0.000942, A100 80GB $0.000747, A100 40GB $0.000608, L40S $0.000553, A10 $0.000275, L4 $0.000206, T4 $0.000150.</li>
+  <li><b>추가 과금</b>: CPU는 물리 코어당 초당 $0.0000131(시간당 약 $0.047), 메모리는 GiB당 초당 $0.00000222(시간당 약 $0.008). 컨테이너 최소 요청은 0.125코어·128MiB입니다. 예를 들어 H100 1장 + 물리 코어 4개 + 32GiB는 시간당 $4.29 + $0.19 + $0.26 ≈ <b>$4.74</b>입니다(2차 계산: Beam, 2026-12).</li>
+  <li><b>유휴 청구</b>: 기본적으로 마지막 입력 뒤 <b>60초</b> 동안 컨테이너를 살려 두고 그 시간도 과금합니다. 유휴 시간은 설정으로 줄일 수 있고, 0개로 내려가면 과금이 멈춥니다.</li>
+  <li><b>배수 주의</b>: 리전을 고정하면 기본가의 <b>1.15~1.75배</b>, 비선점(non-preemptible) 실행은 CPU·메모리에 <b>3배</b>가 붙습니다(2차 정리, Modal 요금 FAQ 기준).</li>
+  <li><b>스토리지·트래픽</b>: Volumes $0.09/GiB·월(월 1TiB 무료 포함), 네트워크 이그레스 $0.04/GiB.</li>
+</ul>
+<p>Modal은 <b>트래픽이 들쭉날쭉한 API·데모·배치 작업</b>에 맞습니다. 24시간 내내 GPU를 켜 둘 계획이라면 서버리스보다 Pod·전용 인스턴스가 유리해지는 구간이 빠르게 옵니다.</p>
+
+<h2 id="runpod">RunPod Serverless — Flex와 Active, 시작·종료·유휴까지 초 단위</h2>
+<ul>
+  <li><b>GPU 티어(시간당)</b>: B300 $13.99, B200 $12.19, H200 $6.99, RTX 6000 Pro $3.69, H100 PRO $5.89, A100 $2.99, L40/L40S·6000 Ada·MIG 48GB $1.89, 5090 PRO $1.89, 4090 PRO $1.34, A6000·A40 $1.22, RTX PRO 4500 $1.15, L4·A5000·3090 $0.75, A4000·A4500·RTX 4000·2000 $0.58.</li>
+  <li><b>과금 구간</b>: 워커가 <b>시작된 순간부터 완전히 멈출 때까지</b> 초 단위로 올림 과금합니다. 모델을 GPU 메모리에 올리는 시작 시간, 요청 처리 시간, 마지막 요청 뒤 <b>유휴 타임아웃(기본 5초)</b>이 포함됩니다. 컨테이너 이미지 다운로드와 캐시된 모델 다운로드는 시작 전이라 과금되지 않습니다.</li>
+  <li><b>Flex vs Active</b>: Flex 워커는 요청이 있을 때 시작해 유휴 시 0으로 내려가고, Active 워커는 항상 떠 있어 24시간 내내 청구됩니다. Active 할인은 세일즈 협의 대상입니다.</li>
+  <li><b>스토리지</b>: 컨테이너 디스크 약 $0.10/GB·월, 네트워크 볼륨 $0.07/GB·월(1TB 미만)·$0.05/GB·월(1TB 이상).</li>
+  <li><b>콜드 스타트</b>: 공식 제품 페이지는 FlashBoot로 <b>200ms 미만</b> 콜드 스타트를 안내하고, Active 워커는 콜드 스타트가 없습니다.</li>
+</ul>
+
+<h2 id="vast">Vast.ai — 가장 싸지만 마켓 가격·회수 위험·스토리지</h2>
+<ul>
+  <li><b>온디맨드 중위값(2026-12-18)</b>: B300 $9.83, B200 $8.05, H200 $4.15, H100 SXM $3.40, H100 PCIe $2.53, L40S $0.67, RTX 5090 $0.60, RTX 4090 $0.47. 최저가는 H100 SXM $1.60, B200 $7.28, L40S $0.47, RTX 4090 $0.07(비정상 매물 가능)입니다.</li>
+  <li><b>인터럽트(회수 가능) 입찰</b>: 2차 트래커(aliteq, 2026-12-18) 기준 H100 SXM 인터럽트는 최저 $0.52·전형 $1.60, B200은 최저 $4.38·전형 $7.50, RTX 4090은 전형 $0.40입니다. 체크포인트를 자주 저장할 수 있는 학습·배치에만 쓰세요.</li>
+  <li><b>과금 구조</b>: GPU는 실행 중 초당 과금, <b>스토리지는 인스턴스가 존재하는 동안(중지 상태 포함) 계속 과금</b>되고, 대역폭은 호스트마다 다릅니다(2차 정리: AskGPU, 2026-12).</li>
+  <li><b>주의</b>: 호스트가 직접 가격을 정하므로 같은 GPU라도 기계·리전·신뢰도에 따라 두 배 이상 차이가 납니다. 호스트 신뢰도와 스토리지·네트워크 단가를 함께 확인해야 합니다.</li>
+</ul>
+
+<h2 id="breakeven">서버리스 vs 상시 인스턴스 — 하루 몇 시간부터?</h2>
+<p>같은 RunPod 안에서만 비교해도 갈림길이 분명합니다. 서버리스는 유휴 시 0으로 내려가지만 시간당 단가가 Pod보다 비쌉니다. "서버리스 시간당 단가 ÷ Pod 시간당 단가 × 24시간"이 손익분기 사용 시간입니다(스토리지·유휴 청구·콜드 스타트 제외 단순 계산).</p>
+<div class="tbl"><table>
+<thead><tr><th>GPU</th><th>RunPod Serverless</th><th>RunPod Pod (Secure)</th><th>손익분기 사용 시간/일</th></tr></thead>
+<tbody>
+<tr><td class="n">H100 80GB</td><td>$5.89</td><td>$4.39 (SXM) / $2.89 (PCIe)</td><td>17.9시간 / 11.8시간</td></tr>
+<tr><td class="n">A100 80GB</td><td>$2.99</td><td>$2.19 (SXM) / $2.09 (PCIe)</td><td>16.4시간 / 15.3시간</td></tr>
+<tr><td class="n">L40S 48GB</td><td>$1.89</td><td>$1.09</td><td>10.3시간</td></tr>
+<tr><td class="n">RTX 4090 24GB</td><td>$1.34</td><td>$0.89</td><td>6.7시간</td></tr>
+</tbody></table></div>
+<p>대략 <b>하루 7~18시간</b>을 넘겨 계속 쓸 계획이면 Pod가 유리하고, 그보다 짧게 띄엄띄엄 쓰면 서버리스가 편합니다. Modal H100은 시간당 $4.29(CPU·메모리 별도)로 RunPod Pod H100 SXM $4.39와 비슷하지만, 유휴 60초·CPU·메모리 과금이 붙기 때문에 트래픽이 거의 끊기지 않으면 이득이 줄어듭니다.</p>
+
+<h2 id="hidden">놓치기 쉬운 청구 함정</h2>
+<div class="tbl"><table>
+<thead><tr><th>항목</th><th>Modal</th><th>RunPod Serverless</th><th>Vast.ai</th></tr></thead>
+<tbody>
+<tr><td class="n">유휴 과금</td><td>마지막 입력 뒤 기본 60초 과금</td><td>유휴 타임아웃 기본 5초까지 과금</td><td>인스턴스 중지 중에도 스토리지 과금</td></tr>
+<tr><td class="n">최소 단위</td><td>CPU 0.125코어·RAM 128MiB</td><td>초 단위 올림</td><td>초 단위, 호스트별</td></tr>
+<tr><td class="n">리전·옵션</td><td>리전 고정 1.15~1.75배, 비선점 CPU·RAM 3배</td><td>Active 워커 24시간 과금</td><td>인터럽트 회수 가능, 대역폭 호스트별</td></tr>
+<tr><td class="n">스토리지</td><td>$0.09/GiB·월</td><td>컨테이너 디스크 $0.10/GB·월</td><td>호스트별, 중지 중도 과금</td></tr>
+<tr><td class="n">콜드 스타트</td><td>컨테이너 기동 후 첫 요청 지연</td><td>FlashBoot 200ms 미만 안내</td><td>호스트·이미지에 따라</td></tr>
+</tbody></table></div>
+
+<h2 id="pick">용도별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>하려는 일</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">스파이크가 큰 추론 API·데모</td><td>Modal 또는 RunPod Serverless Flex</td><td>요청 없으면 0으로 내려감, 초당 과금</td></tr>
+<tr><td class="n">24/7 추론 서버</td><td>RunPod Pod·전용 GPU</td><td>하루 12~18시간을 넘기면 서버리스보다 낮은 단가</td></tr>
+<tr><td class="n">중급 모델(48GB) 저비용 추론</td><td>L40S: RunPod Serverless $1.89 / Modal $1.99 / Vast.ai 중위 $0.64~0.70</td><td>Vast.ai는 가장 싸지만 호스트 품질 확인 필요</td></tr>
+<tr><td class="n">소형 모델·이미지 생성</td><td>RTX 4090·5090 (RunPod PRO $1.34·$1.89, Vast.ai 중위 $0.47·$0.60)</td><td>24GB·32GB VRAM으로 충분할 때</td></tr>
+<tr><td class="n">대량 배치, 체크포인트 가능</td><td>Vast.ai 온디맨드·인터럽트</td><td>H100 SXM 중위 $3.40, 인터럽트 전형 $1.60</td></tr>
+<tr><td class="n">B200·B300 초대형 모델</td><td>Modal $7.49·$8.99 또는 Vast.ai $8.05·$9.83</td><td>RunPod Serverless($12.19·$13.99)보다 낮음</td></tr>
+</tbody></table></div>
+
+<h2 id="check">계약·배포 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>하루 사용 시간을 먼저 적는다</b>손익분기(하루 7~18시간)를 넘기면 상시 인스턴스가 쌉니다.</li>
+  <li><b>유휴 유지 시간과 유휴 타임아웃을 조정한다</b>Modal 60초, RunPod 5초 기본값은 응답이 뜸한 서비스에서 청구서를 키웁니다.</li>
+  <li><b>CPU·메모리·스토리지·트래픽을 더한다</b>GPU 단가만 비교하면 실제 청구서와 20~30% 차이가 납니다.</li>
+  <li><b>리전 고정·비선점 옵션의 배수를 확인한다</b>Modal은 리전 1.15~1.75배, 비선점 CPU·RAM 3배입니다.</li>
+  <li><b>Vast.ai는 호스트 신뢰도와 중지 중 스토리지 과금을 본다</b>최저가 매물보다 중위값·신뢰도를 기준으로 예산을 잡으세요.</li>
+  <li><b>회수 가능한 인스턴스에는 체크포인트 자동 저장을 건다</b>인터럽트 입찰은 예고 없이 멈출 수 있습니다.</li>
+  <li><b>콜드 스타트를 실측한다</b>FlashBoot 문구와 내 모델(수십 GB 가중치)의 실제 로딩 시간은 다릅니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>서버리스 GPU가 항상 비싼가요?</summary><p>아니요. 요청이 없는 시간이 길면 0으로 내려가서 훨씬 쌉니다. 다만 같은 RunPod 기준 하루 7~18시간을 넘겨 계속 쓰면 Pod가 유리해집니다. H100은 하루 약 12~18시간, L40S는 약 10시간이 손익분기입니다(단순 계산).</p></details>
+  <details><summary>Modal H100은 시간당 $4.29인가요?</summary><p>GPU만의 값입니다. 여기에 물리 코어당 시간당 약 $0.047, GiB당 시간당 약 $0.008이 붙고, 마지막 입력 뒤 기본 60초 유휴 시간도 과금됩니다. 예를 들어 코어 4개·32GiB를 붙이면 시간당 약 $4.74가 됩니다.</p></details>
+  <details><summary>Vast.ai H100이 $1.60부터인데 왜 중위값은 $3.40인가요?</summary><p>Vast.ai는 호스트가 가격을 정하는 마켓이라 최저가와 전형값이 크게 다릅니다. 최저가 매물은 신뢰도가 낮거나 금방 사라지고, 2차 트래커는 신뢰도 0.9 미만 호스트를 빼고 중위값을 봅니다. 예산은 중위값으로 잡으세요.</p></details>
+  <details><summary>L40S와 H100 중 무엇을 골라야 하나요?</summary><p>모델이 48GB에 올라가고 처리량이 지연보다 덜 중요하면 L40S($1.89~$1.99 서버리스, Vast.ai 중위 $0.64~0.70)가 가성비가 좋습니다. 70B급을 FP8로 돌리거나 긴 컨텍스트가 필요하면 H100 80GB가 필요합니다.</p></details>
+  <details><summary>RunPod Serverless의 Active 워커는 언제 쓰나요?</summary><p>콜드 스타트 없이 항상 응답해야 하는데 Pod로는 오토스케일이 안 될 때 씁니다. Active 워커는 24시간 내내 정가로 과금되므로, 월 $3,500~$4,000대 비용을 감수할 만큼 지연이 중요한 경우에만 쓰세요.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://modal.com/pricing" target="_blank" rel="noopener nofollow">Modal — Pricing</a><span class="d">GPU 종류별 초당 단가, CPU·메모리 단가, 볼륨·이그레스, 유휴 60초 과금 (2026-12-09~18 확인)</span></li>
+  <li><a class="t" href="https://www.runpod.io/pricing" target="_blank" rel="noopener nofollow">RunPod — GPU Cloud Pricing</a><span class="d">Serverless GPU 티어 시간당 단가, Pod Secure/Community 단가, 초당 과금 (2026-12-15 업데이트)</span></li>
+  <li><a class="t" href="https://www.runpod.io/product/serverless" target="_blank" rel="noopener nofollow">RunPod — Serverless 제품 페이지</a><span class="d">13개 GPU 티어, FlashBoot 200ms 미만, 초당 올림 과금 (2026-12-09 업데이트)</span></li>
+  <li><a class="t" href="https://docs.runpod.io/serverless/endpoints/endpoint-configurations" target="_blank" rel="noopener nofollow">RunPod — Endpoint configurations docs</a><span class="d">GPU 클래스별 초당 단가·메모리, Active 워커 과금 (2026-12-09)</span></li>
+  <li><a class="t" href="https://vast.ai/pricing" target="_blank" rel="noopener nofollow">Vast.ai — GPU Pricing</a><span class="d">B300·B200·H200·H100·L40S·RTX 4090/5090 온디맨드 최저·중위값 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://openpromt.com/en/tracker/gpu/" target="_blank" rel="noopener nofollow">openpromt — GPU rental price index (2차 집계)</a><span class="d">Vast.ai API 스냅샷(2026-12-15), A100 80GB 중위 $1.213·최저 $0.537, 신뢰도 0.9 미만 제외</span></li>
+  <li><a class="t" href="https://aliteq.com/vast-ai-pricing" target="_blank" rel="noopener nofollow">aliteq — Vast.ai GPU prices (2차 집계)</a><span class="d">2026-12-18 06:20 UTC 읽음, H100 SXM 온디맨드 전형 $3.40·인터럽트 $1.60, RTX 4090 전형 $0.47</span></li>
+  <li><a class="t" href="https://www.beam.cloud/blog/modal-pricing-explained" target="_blank" rel="noopener nofollow">Beam — Modal Pricing Explained (2차 분석)</a><span class="d">GPU 시간당 환산, CPU·메모리 포함 계산 예시, 리전 1.15~1.75배·비선점 3배 (2026-12-07)</span></li>
+  <li><a class="t" href="https://llmpanel.io/blog/runpod-pricing-llm" target="_blank" rel="noopener nofollow">LLMPanel — RunPod Pricing 2026 (2차 분석)</a><span class="d">Flex·Active 워커, 과금 구간(시작·실행·유휴 타임아웃), 스토리지 단가 (2026-10-12)</span></li>
+  <li><a class="t" href="https://gpurentalprices.com/serverless" target="_blank" rel="noopener nofollow">GPURentalPrices — Serverless GPU pricing (2차 비교)</a><span class="d">제공자별 초당·시간당 단가와 유휴·스토리지 조건 (2026-12-17 확인)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">GPU 단가는 GPU 모델·재고·호스트에 따라 주 단위로 바뀝니다. 특히 Vast.ai 마켓 가격은 매시간 변동하고, Modal·RunPod의 프로모션·리전 요금은 공지 없이 바뀔 수 있습니다. 이 글의 값은 2026년 12월 18일 각 사 공식 페이지와 2차 트래커에서 확인한 것이며, CPU·메모리·스토리지·트래픽과 유휴 시간은 별도입니다. 배포 전 각 사 콘솔에서 최종 견적을 확인하세요.</div>

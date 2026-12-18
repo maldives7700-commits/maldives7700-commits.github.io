@@ -1,0 +1,145 @@
+<p class="lead">LLM을 하나의 제공자로만 쓰면 게이트웨이는 필요 없습니다. 하지만 Claude·GPT·Gemini·오픈 웨이트 모델을 한 API로 오가고, 제공자 장애 때 다른 모델로 넘기고, 팀별로 예산과 키를 나누려면 <b>LLM API 게이트웨이(라우터)</b>가 필요합니다. 가격 구조는 크게 셋으로 갈립니다. <b>LiteLLM</b>은 MIT 오픈소스로 <b>자가 호스팅 무료</b>(Enterprise는 연간 견적), <b>Cloudflare AI Gateway</b>는 분석·캐시·속도 제한 같은 핵심 기능이 <b>무료</b>이고 통합 결제 크레딧에만 5%를 붙입니다. <b>Vercel AI Gateway</b>는 토큰 마크업이 <b>0%</b>이고 매월 $5 무료 크레딧을 줍니다. <b>Portkey</b>는 2026년 5월 Palo Alto Networks에 인수된 뒤 가격 페이지가 세일즈 문의로 바뀌었고, <b>Helicone</b>은 2026년 3월 Mintlify에 인수돼 유지보수 모드에 들어갔습니다(2차 보도). 이 글은 2026년 12월 18일 각 사 공식 문서와 요금 페이지를 대조해 게이트웨이 6곳의 비용·폴백·로그 한도를 비교합니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · 각 사 공식 문서·요금 페이지 확인(공식 페이지가 없는 항목은 2차 보도로 표시)</dd></div>
+  <div><dt>다룬 서비스</dt><dd>LiteLLM · Portkey · Cloudflare AI Gateway · Vercel AI Gateway · Helicone · OpenRouter</dd></div>
+  <div><dt>비교 기준</dt><dd>토큰 마크업·결제 수수료, 무료 한도, 폴백·라우팅, 캐시, 로그·예산, 자가 호스팅 가능 여부</dd></div>
+  <div><dt>핵심 결론</dt><dd>게이트웨이는 토큰 단가를 싸게 만들지 않습니다. <b>LiteLLM(무료 자가호스팅)</b>은 비용 예측이 쉽고, <b>Cloudflare AI Gateway</b>는 이미 Cloudflare를 쓰면 사실상 무료로 시작하며, <b>Vercel AI Gateway</b>는 마크업 0%와 월 $5 크레딧이 강점입니다.</dd></div>
+  <div><dt>주의</dt><dd>Portkey·Helicone은 인수 이후 가격·지원 정책이 바뀌었습니다. 신규 도입 전 가입 화면과 계약 조건을 확인하세요.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한 장 요약 — 게이트웨이 6곳의 가격과 성격</h2>
+<div class="tbl"><table>
+<thead><tr><th>제품</th><th>형태</th><th>가격·무료 한도</th><th>토큰 수수료</th><th>주요 특징</th></tr></thead>
+<tbody>
+<tr><td class="n">LiteLLM</td><td>오픈소스(자가 호스팅) + Enterprise</td><td><b>OSS $0</b>(MIT, 자가 호스팅) · Enterprise 연간 견적(요청 용량 기준)</td><td><b>없음</b> (제공자 요금 그대로)</td><td>100+ 제공자, 가상 키·예산·속도 제한·폴백·비용 추적·MCP 게이트웨이. SSO는 5명까지 무료</td></tr>
+<tr><td class="n">Portkey</td><td>SaaS + MIT 오픈소스</td><td>문서 비교표에 Dev 무료 <b>월 10,000요청</b>, Pro <b>$49/월</b>(10만 요청, 추가 10만당 $9, 최대 300만)</td><td>없음(제공자 요금 별도)</td><td>로그·관찰·키 관리·캐시·예산. <b>2026-05 Palo Alto Networks 인수 후 가격 페이지가 데모 신청으로 변경</b>(2차)</td></tr>
+<tr><td class="n">Cloudflare AI Gateway</td><td>SaaS(Workers에 포함)</td><td><b>핵심 기능 무료</b> · 게이트웨이 무료 10개/유료 20개 · 통합 결제 크레딧 5% 수수료</td><td>제공자 단가 마크업 없음(단, 통합 결제 크레딧 구매 시 5%)</td><td>캐시(25MB·TTL 최대 1개월), 속도 제한, DLP 무료, 멀티프로바이더 라우팅·다이나믹 라우트</td></tr>
+<tr><td class="n">Vercel AI Gateway</td><td>SaaS(선불 크레딧)</td><td>무료 티어 <b>월 $5 크레딧</b>(일부 모델) · 유료는 크레딧 구매</td><td><b>0% 마크업</b> (BYOK 포함)</td><td>BYOK, 기본 폴백, 팀·프로젝트·키별 예산, 크레딧 1년 만료</td></tr>
+<tr><td class="n">Helicone</td><td>SaaS + Apache 2.0(자가 호스팅)</td><td>Hobby 무료 <b>월 10,000요청</b>·1GB · Pro $79/월 · Team $799/월</td><td>없음(제공자 요금 별도)</td><td>관찰 중심 + AI Gateway(캐시·속도 제한·자동 폴백). 2026-03 Mintlify 인수 후 유지보수 모드(2차)</td></tr>
+<tr><td class="n">OpenRouter</td><td>라우터(SaaS)</td><td>Free 월 50회 · Standard 수수료 <b>5.5%</b> · Business 8% · BYOK 월 $25,000까지 0%</td><td>플랫폼 수수료 5.5~8%</td><td>700+ 모델, 하나의 청구서. 제공자별 토큰 단가는 <a href="llm-inference-api-comparison-2026.html">오픈 웨이트 추론 API 비교</a>에서 확인</td></tr>
+</tbody></table></div>
+<p>먼저 성격을 나누면 고르기 쉽습니다. <b>키를 회사 밖으로 내보내지 않고 직접 운영</b>하려면 LiteLLM, <b>이미 Cloudflare Workers·R2를 쓰고 로그·캐시·속도 제한만 필요</b>하면 Cloudflare AI Gateway, <b>Vercel·Next.js 앱에서 여러 모델을 마크업 없이 쓰려면</b> Vercel AI Gateway, <b>여러 제공자 모델을 한 계정으로 바로 쓰려면</b> OpenRouter입니다.</p>
+
+<h2 id="fees">수수료 구조를 읽는 법 — 토큰은 그대로다</h2>
+<p>어느 게이트웨이도 모델 토큰 자체를 싸게 만들지 않습니다. 청구서에 붙는 것은 <b>① 플랫폼·결제 수수료 ② 로그 저장·관찰 비용 ③ BYOK·폴백 같은 부가 옵션</b>입니다. 같은 월 10만 토큰을 써도 어디서 비용이 새는지가 다릅니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>제품</th><th>토큰 마크업</th><th>결제·부가 수수료</th><th>로그·저장 비용</th></tr></thead>
+<tbody>
+<tr><td class="n">LiteLLM OSS</td><td>없음</td><td>없음. 단 서버·PostgreSQL·모니터링·운영 인건비는 직접 부담</td><td>직접 운영하는 로그 스택 비용</td></tr>
+<tr><td class="n">Cloudflare AI Gateway</td><td>없음</td><td>통합 결제(Unified Billing) 크레딧 구매 시 <b>5%</b> (예: $100 충전 → $105 결제). BYOK는 게이트웨이 요금 없음</td><td>2026-09-24 이후 첫 게이트웨이 생성 계정은 Workers Logs(무료 하루 0.5GB 적재·7일 보관, 유료 50GB 적재·10GB 저장 후 유료). 이전 계정은 Legacy Logs 무료 10만 로그/계정</td></tr>
+<tr><td class="n">Vercel AI Gateway</td><td>없음</td><td>BYOK는 무료. 단 <b>No Fallback to Vercel Keys</b>를 켜면 BYOK 요청 <b>$0.20/1,000건</b></td><td>별도 저장 요금 없음. 무료 크레딧은 첫 요청부터, 구매 크레딧은 1년 후 만료</td></tr>
+<tr><td class="n">Portkey</td><td>없음</td><td>문서상 Pro $49/월에 10만 요청, 초과 10만당 $9(최대 300만)</td><td>로그 보관 Dev 3일, Pro 30일</td></tr>
+<tr><td class="n">Helicone</td><td>없음</td><td>Pro $79/월·Team $799/월 + 사용량 기반</td><td>보관 7일(무료)~1개월(Pro)~3개월(Team), 저장 1GB 무료 후 사용량 과금</td></tr>
+<tr><td class="n">OpenRouter</td><td>플랫폼 수수료 5.5%(Standard)·8%(Business)</td><td>추론은 제공자 목록가 그대로, 크레딧 구매 시 수수료</td><td>Free는 영수증·로그 5개 워크스페이스 한도</td></tr>
+</tbody></table></div>
+<div class="warnbox"><b>5%가 큰 차이를 만드는 순간.</b> Cloudflare 통합 결제로 한 달에 $1,000어치 토큰을 충전하면 수수료는 $50입니다. 반대로 이미 제공자 키(BYOK)를 갖고 있다면 AI Gateway의 핵심 기능은 무료입니다. "게이트웨이 무료"라는 말과 "통합 결제 무료"라는 말을 구분해서 읽어야 합니다.</div>
+
+<h2 id="fallback">폴백·라우팅 기능 비교</h2>
+<p>게이트웨이를 쓰는 가장 큰 이유는 <b>장애 때 다른 모델·제공자로 넘기는 폴백</b>입니다. 2026년 12월 공식 문서에서 확인된 기능을 비교했습니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>기능</th><th>LiteLLM</th><th>Cloudflare AI Gateway</th><th>Portkey</th><th>Vercel AI Gateway</th><th>Helicone</th><th>OpenRouter</th></tr></thead>
+<tbody>
+<tr><td class="n">자동 폴백</td><td>LLM fallbacks·로드밸런싱</td><td>다이나믹 라우트 모델 노드 fallback, 멀티프로바이더 라우팅</td><td>문서상 게이트웨이 기능</td><td>BYOK 시 기본으로 Vercel 키 폴백, 모델 체인 폴백</td><td>Automatic fallbacks</td><td>제공자 라우팅·폴백</td></tr>
+<tr><td class="n">조건부·가중 라우팅</td><td>라우터 규칙·태그 기반 예산</td><td>다이나믹 라우트(조건·비율(A/B)·예산/속도 제한 노드)</td><td>문서상 라우팅 규칙</td><td>모델 체인</td><td>—</td><td>제공자 정렬·가중치, Business 지역 고정</td></tr>
+<tr><td class="n">캐시</td><td>지원(프록시 캐시)</td><td>응답 캐시(요청 최대 25MB, TTL 60초~1개월)</td><td>Simple cache(Dev 1일, Pro 무제한 TTL)</td><td>제공자 프롬프트 캐시 단가 반영</td><td>Caching</td><td>제공자 캐시 반영</td></tr>
+<tr><td class="n">예산·속도 제한</td><td>키·사용자·팀별 예산, RPM/TPM</td><td>Rate Limit·Budget Limit 노드, 정책</td><td>문서상 예산·접근 제어</td><td>팀·프로젝트·키·멤버별 예산</td><td>Rate limits</td><td>Free 50회/일</td></tr>
+<tr><td class="n">자가 호스팅</td><td><b>가능(MIT)</b></td><td>불가(Cloudflare 내)</td><td>가능(MIT)</td><td>불가</td><td>가능(Apache 2.0)</td><td>불가</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Cloudflare 멀티프로바이더 라우팅</b>: 2026년 12월 9일 이후 만든 게이트웨이는 기본 켜짐, 이전 게이트웨이는 꺼져 있어 설정에서 켜야 합니다. 요청 헤더로 제공자 순서(<code>cf-aig-provider-order</code>)와 가격순 정렬(<code>cf-aig-provider-sort: price</code>)을 지정할 수 있습니다. <b>다이나믹 라우트</b>는 OpenAI 채팅 완성 형식만 받고 Anthropic Messages 형식은 400 오류를 냅니다.</li>
+  <li><b>Cloudflare 통합 결제 속도 제한</b>: 통합 결제를 쓰는 요청은 계정당 60초에 200건으로 제한되고, 넘으면 HTTP 429(오류 코드 2018)가 납니다. <b>BYOK 요청은 이 제한에서 제외</b>됩니다.</li>
+  <li><b>LiteLLM</b>: 오픈소스 게이트웨이에 가상 키, 예산·속도 제한, 지출 추적, 폴백, 로드밸런싱, 가드레일, MCP 게이트웨이, 관리자 UI가 포함됩니다. SSO는 5명까지 무료이고 그 이상은 Enterprise 라이선스가 필요합니다.</li>
+  <li><b>Vercel AI Gateway</b>: BYOK를 쓰면 추론 마크업은 0%이지만, Vercel 키 폴백을 끄면 BYOK 요청 1,000건당 $0.20이 붙습니다. 리전 고정·ZDR 같은 제한 옵션도 BYOK 요청에 추가요금이 붙습니다.</li>
+</ul>
+
+<h2 id="litellm">LiteLLM — 무료에 가까운 자가 호스팅, 청구서는 인건비</h2>
+<p>LiteLLM은 <b>MIT 라이선스의 오픈소스 게이트웨이</b>로, 회사 서버에 직접 띄워 무료로 프로덕션에 쓸 수 있습니다. 140여 개 LLM 제공자 통합, OpenAI 호환 API, 가상 키·팀·예산, RPM/TPM 제한, 로드밸런싱·폴백, Langfuse·LangSmith·OTel 로깅을 지원합니다. Enterprise는 같은 게이트웨이 이미지에 라이선스 키를 얹는 방식이고, SSO·SCIM, 감사 로그, 비밀 관리자·키 회전, 다중 리전, 24/7 지원 SLA가 추가됩니다. 가격은 <b>연간 요청 용량·배포 구조·지원 수준으로 산정</b>하며 토큰당 과금이 아니라고 공식 FAQ에 적혀 있습니다(30일 체험 키 제공).</p>
+<p>무료인 것은 <b>소프트웨어</b>입니다. 2차 분석(TrueFoundry, 2026-12 업데이트)은 PostgreSQL·서버·로드밸런서·모니터링·DevOps 시간을 합치면 중간 규모 팀 기준 월 $2,000 안팎이 든다고 추정합니다. 또 LiteLLM은 모든 제공자 키를 한곳에 모으는 고가치 표적이라, 2026년 3월과 10월에 PyPI 패키지가 침해됐다는 보도가 있었습니다(2차). 자가 호스팅이라면 <b>버전 고정·해시 검증·latest 태그 금지·접근 제한</b>이 필수입니다.</p>
+
+<h2 id="portkey">Portkey·Helicone — 인수 이후 지형이 바뀌었다</h2>
+<ul>
+  <li><b>Portkey</b>: 게이트웨이 코드는 MIT로 공개돼 무료 자가 호스팅이 가능합니다. Portkey 문서의 기능 비교표(2026-10-01 수정)에는 Dev 무료 월 10,000요청·3일 로그, Pro $49/월 100,000요청(추가 10만당 $9, 최대 300만), Enterprise 별도가 남아 있습니다. 그러나 <b>2026년 5월 29일 Palo Alto Networks가 인수를 완료</b>하고 제품을 <b>Prisma AIRS AI Gateway</b>로 내놓으면서, 2026년 12월 11일 확인 기준 <code>portkey.ai/pricing</code>은 가격표 없이 데모 신청 페이지로 넘어갑니다(2차: thealpha.ai·toolingfor·agentscamp). 신규 계정이 무료 Dev로 바로 가입되는지도 세일즈에 확인해야 합니다.</li>
+  <li><b>Helicone</b>: 요청 로그·관찰에서 시작해 AI Gateway(캐시, 속도 제한, 자동 폴백)까지 제공합니다. Hobby 무료는 월 10,000요청·1GB·7일 보관, Pro $79/월, Team $799/월이고 셀프 호스팅은 Apache 2.0입니다. <b>2026년 3월 3일 Mintlify에 인수</b>돼 "유지보수 모드"로 운영된다는 2차 보도(faun.dev)가 있습니다. 보안 패치·모델 추가는 되지만 신규 기능 개발은 멈춘 상태로 안내됩니다.</li>
+</ul>
+<div class="warnbox"><b>인수된 제품을 고를 때.</b> Portkey와 Helicone 모두 코드는 오픈소스로 남아 있지만, SaaS 가격·로드맵·지원은 모회사 정책을 따릅니다. 2~3년 이상 운영할 기반이라면 <b>자가 호스팅 경로와 데이터 이전 계획</b>을 함께 적어 두세요.</div>
+
+<h2 id="cloudflare">Cloudflare AI Gateway — Workers를 쓴다면 사실상 무료</h2>
+<ul>
+  <li><b>무료 범위</b>: 대시보드 분석, 캐시, 속도 제한, DLP 스캔이 모든 플랜에서 무료입니다. 게이트웨이는 무료 10개·유료 20개까지 만들 수 있습니다.</li>
+  <li><b>비용이 붙는 부분</b>: ① 통합 결제 크레딧 구매 시 5% ② 가드레일(Workers AI 추론 과금) ③ Logpush 내보내기 ④ 무료 적재량을 넘는 로그 저장. Logpush는 2026년 기준 월 25GB 포함, 외부 대상 GB당 $0.10, R2·Pipelines행 $0.03입니다(2차 정리).</li>
+  <li><b>캐시</b>: 캐시는 기본 꺼져 있고, 켜면 요청 본문까지 같아야 적중합니다. 최대 25MB 요청, TTL은 60초~1개월이며 시맨틱 캐시는 아직 예정 단계입니다.</li>
+  <li><b>언제 맞나</b>: 이미 Workers·R2·D1을 쓰고 있고, 여러 제공자 키를 Workers에서 부르며, 별도 인프라 없이 로그·캐시·속도 제한·폴백이 필요할 때. 반대로 대용량 통합 결제를 쓴다면 5% 수수료와 60초 200건 제한을 계산에 넣어야 합니다.</li>
+</ul>
+
+<h2 id="vercel">Vercel AI Gateway — 마크업 0%, 월 $5 무료 크레딧</h2>
+<ul>
+  <li>모든 Vercel 팀에 무료 티어로 <b>월 $5 크레딧</b>이 들어가고, 무료 티어는 일부 모델만 쓸 수 있으며 모델별 속도 제한이 낮습니다. 크레딧을 구매하면 유료 티어로 바뀌고 월 $5 무료 크레딧은 사라집니다.</li>
+  <li>토큰은 제공자 목록가 그대로며 <b>플랫폼 마크업이 0%</b>입니다. BYOK도 마크업이 없습니다.</li>
+  <li>BYOK의 기본 동작은 <b>Vercel 제공 키로의 폴백 허용</b>입니다. <b>No Fallback to Vercel Keys</b>를 켜면 BYOK 요청 1,000건당 $0.20이 붙습니다.</li>
+  <li>구매한 크레딧은 <b>구매 1년 뒤 만료</b>됩니다. 팀·프로젝트·키·멤버 단위로 예산 상한을 걸 수 있습니다.</li>
+</ul>
+
+<h2 id="latency">지연(latency)·폴백을 볼 때 주의할 점</h2>
+<ul>
+  <li>게이트웨이는 요청 경로에 <b>홉을 하나 더</b>합니다. 게이트웨이 리전과 제공자 리전이 가까우면 차이가 작지만, 원격 홉이 늘면 첫 토큰까지 걸리는 시간(TTFT)이 늘 수 있습니다.</li>
+  <li>이 글에서는 게이트웨이별 밀리초 수치를 적지 않았습니다. 공개 문서마다 측정 조건과 기준이 달라 <b>같은 조건의 비교 수치가 없기 때문</b>입니다. 도입 전 자기 프롬프트로 직접 재세요.</li>
+  <li>폴백은 "오류가 났을 때만" 넘어가는지, "타임아웃·속도 제한·가격 상한 초과"에도 넘어가는지가 제품마다 다릅니다. Cloudflare 다이나믹 라우트는 모델 노드에 타임아웃·재시도 횟수와 fallback 출력을 따로 둡니다.</li>
+  <li>폴백을 켜면 <b>의도치 않은 비싼 모델로 넘어갈 수</b> 있습니다. 예산·라우팅 규칙에 허용 모델 목록과 가격 상한을 함께 적으세요.</li>
+</ul>
+
+<h2 id="pick">용도별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">키를 밖으로 내보낼 수 없다(금융·공공)</td><td>LiteLLM 자가 호스팅</td><td>MIT 무료, 데이터·키가 자기 인프라에 남음. Enterprise로 SSO·감사 로그</td></tr>
+<tr><td class="n">Cloudflare Workers 앱에 로그·캐시·폴백만 필요</td><td>Cloudflare AI Gateway</td><td>핵심 기능 무료, BYOK 무료, 5%는 통합 결제 시에만</td></tr>
+<tr><td class="n">Next.js·Vercel 앱, 여러 모델을 마크업 없이</td><td>Vercel AI Gateway</td><td>0% 마크업, 월 $5 무료 크레딧, BYOK 폴백 기본</td></tr>
+<tr><td class="n">여러 랩의 모델 700+를 한 계정으로 바로</td><td>OpenRouter</td><td>수수료 5.5%, BYOK 월 $25,000까지 0%. 토큰 단가는 별도 글 참고</td></tr>
+<tr><td class="n">관찰·트레이싱이 주목적</td><td>Langfuse 등 관측 도구 + LiteLLM</td><td>관측 도구 비교는 <a href="llm-observability-tracing-pricing-2026.html">LLM 관측·트레이싱 비교</a></td></tr>
+<tr><td class="n">Portkey·Helicone 기존 계약</td><td>계약·가격 재확인</td><td>인수 후 정책 변경. 신규 도입은 세일즈 확인 후</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>토큰 마크업과 결제 수수료를 나눠 본다</b>"무료 게이트웨이"가 통합 결제 크레딧에는 5%를 붙이는 경우가 있습니다.</li>
+  <li><b>키를 누가 보관하는지 정한다</b>LiteLLM·Portkey·Helicone 자가 호스팅은 키가 자기 서버에 남습니다. SaaS는 제공자와의 데이터 처리 조건을 확인하세요.</li>
+  <li><b>폴백 트리거를 정한다</b>오류만인지, 타임아웃·속도 제한·가격 상한도 포함인지 확인하고 허용 모델 목록을 적습니다.</li>
+  <li><b>로그 보관 기간과 요금을 확인한다</b>Cloudflare는 2026-09-24 이후 계정의 로그가 Workers Logs로 바뀌었고, Helicone·Portkey는 플랜별 보관 기간이 짧습니다.</li>
+  <li><b>속도 제한·동시성 한도를 본다</b>Cloudflare 통합 결제는 계정당 60초 200건(429 코드 2018), BYOK는 예외입니다.</li>
+  <li><b>자가 호스팅 운영비를 계산한다</b>LiteLLM은 라이선스 $0이지만 서버·DB·모니터링·보안 패치(2026년 패키지 침해 보도)를 직접 떠안습니다.</li>
+  <li><b>인수된 제품은 출구를 정해 둔다</b>Portkey·Helicone은 오픈소스 경로와 데이터 이전 계획을 함께 검토합니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>게이트웨이를 쓰면 LLM 요금이 할인되나요?</summary><p>아니요. 제공자 목록가가 기준이고, 여기에 플랫폼 수수료(OpenRouter 5.5%, Cloudflare 통합 결제 5% 등)가 붙거나 0%로 통과됩니다. 할인은 게이트웨이가 아니라 캐시·배치·저가 모델 라우팅에서 나옵니다.</p></details>
+  <details><summary>LiteLLM은 정말 무료인가요?</summary><p>오픈소스 게이트웨이(MIT)는 무료로 프로덕션 사용이 가능하고 토큰 수수료도 없습니다. 대신 서버·PostgreSQL·모니터링·운영 인건비가 들고, SSO는 5명까지 무료이며 그 이상·감사 로그·지원 SLA는 Enterprise 라이선스가 필요합니다. Enterprise 가격은 공개되지 않고 연간 요청 용량 기준 견적입니다.</p></details>
+  <details><summary>Cloudflare AI Gateway는 어디서 돈이 나오나요?</summary><p>분석·캐시·속도 제한·DLP는 무료입니다. 통합 결제로 크레딧을 사면 5% 수수료가 붙고, 가드레일 추론·Logpush 내보내기·무료 적재량 초과 로그 저장이 과금됩니다. 내 제공자 키를 쓰는 BYOK는 게이트웨이 요금이 없습니다.</p></details>
+  <details><summary>Portkey 무료 플랜을 지금도 쓸 수 있나요?</summary><p>Portkey 문서의 기능 비교표에는 Dev 무료 월 10,000요청이 남아 있지만, 2026년 5월 Palo Alto Networks 인수 후 pricing 페이지가 Prisma AIRS AI Gateway 데모 신청으로 바뀌었습니다. 새 계정의 무료 가입 여부와 요금은 Palo Alto Networks에 직접 확인해야 합니다. 오픈소스 게이트웨이는 MIT로 무료 자가 호스팅이 가능합니다.</p></details>
+  <details><summary>Vercel AI Gateway의 BYOK는 완전히 무료인가요?</summary><p>토큰 마크업은 0%이고 BYOK 요청도 무료입니다. 다만 No Fallback to Vercel Keys를 켜거나 Vercel 키 폴백이 없는 사설 모델을 부르면 요청 1,000건당 $0.20이 붙습니다. 리전 고정·ZDR 같은 제한 옵션도 BYOK 요청에 추가요금이 붙습니다.</p></details>
+  <details><summary>게이트웨이를 거치면 응답이 느려지나요?</summary><p>홉이 하나 늘어나는 것은 맞지만, 리전 위치와 제공자 상태에 따라 차이가 큽니다. 이 글에서는 제품별 지연 시간을 비교 수치로 적지 않았습니다. 자기 프롬프트와 실제 트래픽으로 TTFT와 실패율을 직접 측정하는 것이 가장 정확합니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.litellm.ai/pricing" target="_blank" rel="noopener nofollow">LiteLLM — Pricing</a><span class="d">OSS $0(MIT, 자가 호스팅), Enterprise 연간 견적(요청 용량 기준·토큰당 아님), 30일 체험 키 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.litellm.ai/docs/enterprise" target="_blank" rel="noopener nofollow">LiteLLM — Enterprise docs</a><span class="d">SSO 5명까지 무료, 감사 로그·SCIM·비밀 관리자·SLA, SOC 2 Type II (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://portkey.ai/docs/product/product-feature-comparison" target="_blank" rel="noopener nofollow">Portkey — Feature Comparison docs</a><span class="d">Dev 무료 10,000요청·3일 보관, Pro $49/월·100,000요청·추가 10만당 $9 최대 300만 (2026-10-01 수정)</span></li>
+  <li><a class="t" href="https://thealpha.ai/portkey-pricing/" target="_blank" rel="noopener nofollow">thealpha.ai — Portkey pricing (2차)</a><span class="d">2026-05-29 Palo Alto Networks 인수 완료, 2026-12-11 pricing 페이지 데모 신청 리다이렉트 (2026-12-11)</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/ai-gateway/reference/pricing/" target="_blank" rel="noopener nofollow">Cloudflare AI Gateway — Pricing docs</a><span class="d">핵심 기능 무료, 통합 결제 5%, 로그는 Workers Logs/Legacy Logs (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/ai-gateway/reference/limits/" target="_blank" rel="noopener nofollow">Cloudflare AI Gateway — Limits docs</a><span class="d">게이트웨이 무료 10·유료 20, 캐시 25MB·TTL 1개월, 통합 결제 60초 200건(429 코드 2018), BYOK 예외 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/ai-gateway/features/routing/multi-provider-routing/" target="_blank" rel="noopener nofollow">Cloudflare AI Gateway — Multi-provider routing</a><span class="d">2026-12-09 이후 생성 게이트웨이 기본 켜짐, 제공자 순서·가격순 헤더 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/ai-gateway/features/routing/dynamic-routing/" target="_blank" rel="noopener nofollow">Cloudflare AI Gateway — Dynamic routing</a><span class="d">조건·비율·속도/예산 제한·모델 fallback, OpenAI 채팅 완성 형식만 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://vercel.com/docs/ai-gateway/pricing" target="_blank" rel="noopener nofollow">Vercel AI Gateway — Pricing docs</a><span class="d">마크업 0%, 월 $5 무료 크레딧, BYOK·No Fallback $0.20/1,000건, 크레딧 1년 만료 (2026-12-16 수정)</span></li>
+  <li><a class="t" href="https://www.helicone.ai/pricing" target="_blank" rel="noopener nofollow">Helicone — Pricing</a><span class="d">Hobby 무료 10,000요청·1GB, Pro $79/월, Team $799/월, Gateway·캐시·자동 폴백 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://www.truefoundry.com/blog/litellm-pricing-guide" target="_blank" rel="noopener nofollow">TrueFoundry — LiteLLM Pricing 2026 (2차 분석)</a><span class="d">자가 호스팅 인건비 추정, 2026년 패키지 침해 보도 언급 (2026-12-09 업데이트)</span></li>
+  <li><a class="t" href="https://faun.dev/toolbox/helicone-vs-vercel-ai-gateway/" target="_blank" rel="noopener nofollow">faun.dev — Helicone vs Vercel AI Gateway (2차)</a><span class="d">Helicone 2026-03 Mintlify 인수·유지보수 모드 (2026)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">게이트웨이 요금·무료 한도·라우팅 기능은 몇 달 단위로 바뀝니다. 특히 Portkey·Helicone은 2026년 인수 이후 정책이 변하고 있습니다. 이 글의 값은 2026년 12월 18일 각 사 공식 문서와 요금 페이지에서 확인한 것이며, 2차 자료로 보완한 부분은 본문에 출처 성격을 밝혔습니다. 도입 전 각 사 공식 페이지와 계약 조건을 다시 확인하세요.</div>

@@ -112,6 +112,16 @@
 | 47 | 지원금·혜택 | 2026년 놓치면 손해인 정부 지원금·에너지바우처·청년 혜택 체크리스트 (12월 31일 마감) | https://maldives7700-commits.github.io/guides/government-benefits-2026-checklist.html |
 | 48 | 소비·절약 | 연말·크리스마스 프랜차이즈·카페·편의점·배달앱 할인 총정리 (2026년 12월 17일 기준) | https://maldives7700-commits.github.io/guides/year-end-christmas-deals-2026.html |
 | 49 | 지원사업 | 2027 정부 창업·R&D 지원사업 총정리 — 모두의창업 4,411억·초기창업패키지 520개사·TIPS 최대 8억·창업성장기술개발 | https://maldives7700-commits.github.io/guides/startup-rd-grants-2027-korea.html |
+| 50 | AI·개발 | LLM API 게이트웨이·라우터 비교 (2026년 12월) — LiteLLM·Portkey·Cloudflare AI Gateway·Vercel·Helicone·OpenRouter 수수료·폴백 | https://maldives7700-commits.github.io/guides/llm-api-gateway-router-comparison-2026.html |
+| 51 | AI·개발 | 서버리스·스팟 GPU 단가 비교 (2026년 12월) — Modal·RunPod Serverless·Vast.ai·L40S·RTX 4090/5090 | https://maldives7700-commits.github.io/guides/serverless-gpu-pricing-2026.html |
+| 52 | 웹 개발 | 컨테이너 앱 호스팅 최저 요금 비교 (2026년 12월) — Cloud Run·Azure Container Apps·Fly.io Machines·Koyeb·App Runner | https://maldives7700-commits.github.io/guides/container-app-hosting-pricing-2026.html |
+| 53 | 웹 개발 | 오브젝트 스토리지·이그레스 요금 비교 (2026년 12월) — S3·R2·Backblaze B2·Bunny Storage·Cloudflare Images | https://maldives7700-commits.github.io/guides/object-storage-egress-pricing-2026.html |
+| 54 | AI·개발 | 임베딩·리랭커 API 요금·차원 비교 (2026년 12월) — OpenAI·Cohere·Voyage AI·Jina | https://maldives7700-commits.github.io/guides/embedding-rerank-api-pricing-2026.html |
+| 55 | AI·개발 | 이미지·비디오 생성 AI API 단가 비교 (2026년 12월) — GPT-Image-2.5/2.6·FLUX 3.1·Runway Gen-4.5·Kling 4.0 | https://maldives7700-commits.github.io/guides/image-video-generation-api-pricing-2026.html |
+| 56 | 웹 개발 | 백그라운드 잡·워크플로우 큐 무료 한도 비교 (2026년 12월) — Inngest·Trigger.dev·QStash·Cloudflare Workflows | https://maldives7700-commits.github.io/guides/background-job-queue-free-tier-2026.html |
+| 57 | 웹 개발 | 엣지·임베디드 SQL DB 비교 (2026년 12월) — Turso/libSQL·Cloudflare D1·LiteFS·SQLite WAL | https://maldives7700-commits.github.io/guides/edge-sql-database-comparison-2026.html |
+| 58 | AI·개발 | 오픈소스 라이선스 상용화·SaaS 주의점 (2026년 12월) — MIT·Apache 2.0·GPLv3·AGPLv3·SSPL·BSL | https://maldives7700-commits.github.io/guides/open-source-license-commercial-guide-2026.html |
+| 59 | 웹 개발 | 한국 전자세금계산서·현금영수증·계좌조회 API 비교 (2026년 12월) — 팝빌·바로빌·코드에프·홈택스 | https://maldives7700-commits.github.io/guides/korea-tax-invoice-api-comparison-2026.html |
 
 ## 전체 목록 (마감 임박순)
 

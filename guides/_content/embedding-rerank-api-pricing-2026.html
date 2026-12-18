@@ -1,0 +1,149 @@
+<p class="lead">RAG·검색 서비스의 임베딩 비용은 "문서를 한 번 임베딩"할 때보다 <b>차원 수가 저장 용량과 검색 속도를 얼마나 키우는지</b>에서 갈립니다. 2026년 12월 공식 문서 기준으로 <b>OpenAI text-embedding-3-small</b>은 1,536차원·8,192토큰 입력에 <b>$0.02/100만 토큰</b>, <b>text-embedding-3-large</b>는 3,072차원에 <b>$0.13</b>입니다. <b>Cohere Embed 4</b>는 1,536차원·128K 입력에 <b>$0.12</b>, <b>Voyage AI voyage-4-large</b>는 기본 1,024차원(최대 2,048, 32K 입력)에 <b>$0.12</b>이고 대부분 모델에 <b>2억 토큰 무료</b>가 붙습니다. <b>Jina v5-text-small</b>은 1,024차원·32K 입력에 <b>$0.05</b>, nano는 768차원·8K 입력에 <b>$0.02</b>입니다. 리랭커는 "검색 1회당"과 "토큰당"이 섞여 있어 단위를 맞춰야 비교가 됩니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · 각 사 공식 문서·가격 페이지 확인, 공식 페이지에 수치가 없는 항목은 2차 집계로 표시</dd></div>
+  <div><dt>다룬 제공자</dt><dd>OpenAI · Cohere · Voyage AI(MongoDB) · Jina AI</dd></div>
+  <div><dt>비교 기준</dt><dd>100만 토큰당 가격, 기본 차원·축소 차원(Matryoshka), 최대 입력, 무료 토큰, 리랭커 과금 단위</dd></div>
+  <div><dt>핵심 결론</dt><dd>대량 인덱싱 비용은 <b>OpenAI 3-small·Voyage-4-lite·Jina nano</b>가 $0.02로 가장 낮고, 긴 문서·다국어 품질이 중요하면 <b>Embed 4·voyage-4-large</b>($0.12)가 선택지입니다. 리랭커는 <b>Cohere Rerank 5(Fast $0.02·Pro $0.05/100만 토큰)</b>와 <b>Voyage rerank-3($0.05, 2억 토큰 무료)</b>가 토큰당, Cohere v3·v4 계열은 검색 1회당 과금입니다.</dd></div>
+  <div><dt>주의</dt><dd>무료 토큰은 계정·플랜·비상업 조건이 붙을 수 있습니다. 청구 전 각 사 대시보드에서 조건을 확인하세요.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한 장 요약 — 임베딩 모델 가격·차원</h2>
+<div class="tbl"><table>
+<thead><tr><th>제공자·모델</th><th>가격 / 100만 토큰</th><th>기본 차원</th><th>최대 입력</th><th>무료·비고</th></tr></thead>
+<tbody>
+<tr><td class="n">OpenAI text-embedding-3-small</td><td><b>$0.02</b> (배치 $0.01)</td><td>1,536 (축소 가능)</td><td>8,192토큰</td><td>배치 50% 할인, 차원 파라미터로 256·1,024 등 축소</td></tr>
+<tr><td class="n">OpenAI text-embedding-3-large</td><td><b>$0.13</b> (배치 $0.065)</td><td>3,072 (축소 가능)</td><td>8,192토큰</td><td>256차원으로 줄여도 ada-002보다 품질이 높다고 OpenAI 설명</td></tr>
+<tr><td class="n">OpenAI text-embedding-ada-002</td><td>$0.10 (배치 $0.05)</td><td>1,536</td><td>8,192토큰</td><td>구형 모델, 축소 파라미터 없음</td></tr>
+<tr><td class="n">Cohere Embed 4</td><td><b>$0.12</b></td><td>1,536</td><td>128K</td><td>이미지 입력은 별도 단가(2차: $0.47/100만 이미지 토큰)</td></tr>
+<tr><td class="n">Cohere Embed English / Multilingual v3</td><td>$0.10</td><td>1,024</td><td>512토큰</td><td>입력이 512토큰으로 짧아 긴 문서는 분할 필요</td></tr>
+<tr><td class="n">Voyage voyage-4-large</td><td><b>$0.12</b></td><td>1,024 (256·512·2,048)</td><td>32,000토큰</td><td>2억 토큰 무료, int8·binary 양자화 지원</td></tr>
+<tr><td class="n">Voyage voyage-4</td><td>$0.06</td><td>1,024 (256~2,048)</td><td>32,000토큰</td><td>2억 토큰 무료, 4 시리즈끼리 임베딩 호환</td></tr>
+<tr><td class="n">Voyage voyage-4-lite</td><td><b>$0.02</b></td><td>1,024 (256~2,048)</td><td>32,000토큰</td><td>2억 토큰 무료, 질의·문서 비대칭 검색 가능</td></tr>
+<tr><td class="n">Jina v5-text-small</td><td><b>$0.05</b></td><td>1,024 (32~1,024)</td><td>32,768토큰</td><td>119개 언어, 새 키 1,000만 토큰 무료(비상업)</td></tr>
+<tr><td class="n">Jina v5-text-nano</td><td><b>$0.02</b></td><td>768 (32~768)</td><td>8,192토큰</td><td>239M 파라미터 경량 모델, 무료 조건 동일</td></tr>
+<tr><td class="n">Jina v3 / clip v2</td><td>$0.05</td><td>1,024 (v3)</td><td>8,192토큰</td><td>이전 세대, 멀티모달 clip v2는 이미지 입력</td></tr>
+</tbody></table></div>
+<p>가격만 보면 $0.02 모델(OpenAI 3-small·Voyage-4-lite·Jina nano)이 가장 싸고, 품질·문맥 길이를 올리면 $0.10~$0.13 구간으로 6배가 됩니다. 이 차이는 문서 수십만 건을 인덱싱할 때 저장비·검색비와 함께 계산해야 의미가 있습니다.</p>
+
+<h2 id="openai">OpenAI — 3-small $0.02·3-large $0.13, 차원을 줄일 수 있다</h2>
+<ul>
+  <li><b>text-embedding-3-small</b>: 1,536차원, 입력 8,192토큰, $0.02/100만 토큰. 배치 API는 50% 할인으로 $0.01입니다. MTEB 점수는 2차 정리 기준 62.3%. 페이지당 약 800토큰 기준 1달러로 약 62,500페이지를 임베딩합니다.</li>
+  <li><b>text-embedding-3-large</b>: 3,072차원, $0.13/100만 토큰(배치 $0.065). MTEB 64.6%. 같은 1달러로 약 9,615페이지입니다.</li>
+  <li><b>차원 축소</b>: 두 3세대 모델 모두 <code>dimensions</code> 파라미터로 벡터를 줄일 수 있습니다. OpenAI는 3-large를 256차원으로 줄여도 ada-002의 1,536차원보다 품질이 낫다고 안내합니다. 1,024차원으로 줄이면 저장 용량이 3분의 1이 됩니다.</li>
+  <li><b>요청 한도</b>: 입력은 최대 8,192토큰, 배열은 한 번에 1~2,048개, 요청당 총 300,000토큰까지입니다(2차 정리: Academl, 2026-10-31). 빈 문자열은 거부됩니다.</li>
+  <li><b>비용 예</b>: 800토큰 문서 1만 개(800만 토큰) 인덱싱 시 3-small $0.16(배치 $0.08), 3-large $1.04(배치 $0.52)입니다. 문서는 한 번만 임베딩하고, 이후에는 새 문서와 짧은 질의만 과금됩니다.</li>
+</ul>
+
+<h2 id="cohere">Cohere — Embed 4는 128K 문맥, 리랭크는 검색 단위와 토큰 단가가 섞여 있다</h2>
+<ul>
+  <li><b>Embed 4</b>: $0.12/100만 텍스트 토큰, 1,536차원, <b>128K 토큰</b> 입력. 이전 v3(영어·다국어 $0.10, 1,024차원, 512토큰)와 달리 긴 문서를 한 번에 넣을 수 있습니다. 이미지 입력은 별도 요율(2차: $0.47/100만 이미지 토큰)입니다.</li>
+  <li><b>Embed v3</b>: $0.10/100만 토큰, 512토큰 제한. 입력이 512토큰을 넘으면 앞부분만 임베딩되므로 청크 분할이 필수입니다.</li>
+  <li><b>Rerank 가격</b>: Cohere 공식 가격 페이지(2026-12 확인)는 "검색 1회 = 질의 1개 + 문서 최대 100개"로 정의하고, 문서가 500토큰을 넘으면 자동으로 나눠 추가 검색으로 셉니다. 2차 집계(BroadRouter, 2026-12-06)에 따르면 Cohere 자체 API의 최신 리랭커는 <b>Rerank 5 Fast $0.02/100만 토큰, Rerank 5 Pro $0.05/100만 토큰</b>으로 토큰당 과금이고, Bedrock·Azure 등 호스팅에서는 Rerank 3.5가 검색 1,000회당 $2.00, Rerank 4 Pro가 $2.50입니다. Rerank 3.5는 Cohere에서 전용 인스턴스($5.00/시간, 월 $3,250)로만 제공된다는 2차 기록도 있습니다.</li>
+  <li><b>무료 체험</b>: Cohere는 계정 생성 시 Trial API 키를 주고 Trial 키 호출은 무료지만, 속도 제한이 있고 <b>프로덕션·상업적 사용은 금지</b>됩니다. 프로덕션 키는 별도 승인이 필요합니다.</li>
+</ul>
+
+<h2 id="voyage">Voyage AI — 2억 토큰 무료, 4 시리즈는 차원을 자유롭게</h2>
+<ul>
+  <li><b>가격(MongoDB Atlas 임베딩·리랭킹 API)</b>: voyage-4-large $0.12, voyage-4 $0.06, voyage-4-lite $0.02, voyage-code-4 $0.12, finance/law/code-2 $0.12(100만 토큰당). 대부분 모델에 <b>계정당 2억 토큰 무료</b>가 있고, specialized 모델(finance·law·code-2)은 5,000만 토큰 무료입니다.</li>
+  <li><b>Voyage 4 시리즈</b>: voyage-4-large·4·4-lite·4-nano는 <b>같은 임베딩 공간</b>을 써서 서로 호환됩니다. 문서는 voyage-4-large로 한 번 임베딩하고, 질의는 voyage-4-lite나 nano로 임베딩해 비용을 줄이는 비대칭 검색이 가능합니다. 기본 1,024차원이며 256·512·2,048차원을 지원하고 int8·binary 양자화도 됩니다.</li>
+  <li><b>문맥</b>: voyage-4 계열은 32,000토큰 컨텍스트입니다. 문서 임베딩 한 번에 12만~320K 토큰까지 보낼 수 있는 요청 한도(모델별)가 있습니다.</li>
+  <li><b>리랭커</b>: rerank-3 $0.05/100만 토큰, rerank-3-lite $0.02, 최신 리랭커는 <b>계정당 2억 토큰 무료</b>. 과금 토큰은 "(질의 토큰 수 × 문서 수) + 모든 문서의 토큰 합"으로 계산합니다. 예를 들어 질의 20토큰·문서 100개·문서당 100토큰이면 20×100 + 10,000 = 12,000토큰 → rerank-3 $0.0006/요청(검색 1,000회당 약 $0.60), rerank-3-lite $0.00024/요청(약 $0.24)입니다.</li>
+  <li><b>구형 모델</b>: voyage-3-large $0.18, voyage-3.5 $0.06, voyage-3.5-lite $0.02 등은 무료 토큰이 없습니다.</li>
+</ul>
+
+<h2 id="jina">Jina AI — v5 text-small $0.05·nano $0.02, 1,000만 토큰 무료</h2>
+<ul>
+  <li><b>Jina Embeddings v5</b>: text-small(677M 파라미터) $0.05/100만 토큰, 1,024차원(Matryoshka로 32~1,024), 32,768토큰, 119개 언어. text-nano(239M) $0.02, 768차원, 8,192토큰입니다. LiteLLM·InfraRabbit 2차 크로스체크 기준 단가입니다.</li>
+  <li><b>멀티모달</b>: v5-omni-small $0.05(텍스트·이미지·오디오·비디오·PDF, 32K), v5-omni-nano $0.02(8K), jina-clip-v2 $0.05(이미지·텍스트, 8K)가 있습니다.</li>
+  <li><b>리랭커</b>: jina-reranker-v3.5 $0.05/100만 입력 토큰, 131,072토큰 컨텍스트. jina-reranker-m0 $0.05(텍스트·시각 문서, 10K), v3 $0.05(128K)입니다.</li>
+  <li><b>무료·패키지</b>: 새 API 키에 공유 1,000만 토큰이 무료지만 <b>비상업적 사용(CC-BY-NC)</b> 조건이 붙습니다(2차 정리: AICheap, 2026-11-12). 프로토타입 선불 패키지는 $50에 10억 토큰(100만 토큰당 $0.05)이며 Jina API 전체에서 잔액을 공유합니다.</li>
+  <li><b>모델 라이선스</b>: v5-text-small·nano 모델 가중치는 CC BY-NC 4.0으로 공개돼 있어, 자체 서버에서 상업적으로 쓰려면 별도 라이선스를 확인해야 합니다.</li>
+</ul>
+
+<h2 id="rerank">리랭커 비용 비교 — '1회당'과 '토큰당'을 섞지 말 것</h2>
+<p>리랭커는 같은 "검색 1회"라도 문서 수·문서 길이에 따라 비용이 달라집니다. 간단한 가정(질의 20토큰, 후보 문서 100개, 문서당 100토큰)으로 환산해 비교했습니다. 실제 비용은 문서 길이와 후보 수에 비례합니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>리랭커</th><th>과금 단위</th><th>공시 단가</th><th>가정 시 검색 1,000회 비용</th></tr></thead>
+<tbody>
+<tr><td class="n">Cohere Rerank 5 Fast</td><td>토큰당</td><td>$0.02 / 100만 토큰</td><td>약 $0.20 (10,020토큰/회 기준)</td></tr>
+<tr><td class="n">Cohere Rerank 5 Pro</td><td>토큰당</td><td>$0.05 / 100만 토큰</td><td>약 $0.50</td></tr>
+<tr><td class="n">Voyage rerank-3</td><td>토큰당</td><td>$0.05 / 100만 토큰</td><td>약 $0.60 (12,000토큰/회 기준)</td></tr>
+<tr><td class="n">Voyage rerank-3-lite</td><td>토큰당</td><td>$0.02 / 100만 토큰</td><td>약 $0.24</td></tr>
+<tr><td class="n">Cohere Rerank 3.5 (Bedrock·Azure 호스팅)</td><td>검색 1회당</td><td>$2.00 / 1,000 검색</td><td>$2.00 (문서 최대 100개, 500토큰 초과 시 추가 검색)</td></tr>
+<tr><td class="n">Cohere Rerank 4 Pro (Azure 호스팅)</td><td>검색 1회당</td><td>$2.50 / 1,000 검색</td><td>$2.50</td></tr>
+<tr><td class="n">Jina reranker v3.5</td><td>토큰당</td><td>$0.05 / 100만 입력 토큰</td><td>약 $0.50 (10,000토큰/회 가정)</td></tr>
+</tbody></table></div>
+<div class="warnbox"><b>단위 함정.</b> Cohere 자체 API의 Rerank 5(토큰당)와 Bedrock·Azure의 Rerank 3.5·4(검색 1회당)는 같은 제품명이라도 청구 방식이 다릅니다. 또한 문서가 길면 500토큰 단위로 쪼개져 "검색 1회"가 여러 번으로 늘어납니다. 견적 전에 후보 문서의 평균 토큰 수를 먼저 재세요.</div>
+
+<h2 id="dim">차원이 저장비와 검색 속도를 가른다</h2>
+<p>임베딩 벡터는 보통 32비트 부동소수(float)로 저장합니다. 차원이 두 배면 저장 용량과 거리 계산이 두 배가 됩니다. 100만 벡터 기준 원시 저장량(인덱스 오버헤드 제외)입니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>차원</th><th>벡터 1개</th><th>100만 벡터</th><th>주로 쓰는 모델</th></tr></thead>
+<tbody>
+<tr><td class="n">256</td><td>1KB</td><td>약 1.0GB</td><td>OpenAI 3-large 축소, Voyage 4 축소</td></tr>
+<tr><td class="n">512</td><td>2KB</td><td>약 2.0GB</td><td>Voyage 4 축소·Jina v5 축소</td></tr>
+<tr><td class="n">768</td><td>3KB</td><td>약 2.9GB</td><td>Jina v5-text-nano</td></tr>
+<tr><td class="n">1,024</td><td>4KB</td><td>약 4.1GB</td><td>Voyage-4 기본, Cohere v3, Jina v5-small</td></tr>
+<tr><td class="n">1,536</td><td>6KB</td><td>약 6.1GB</td><td>OpenAI 3-small, Cohere Embed 4</td></tr>
+<tr><td class="n">2,048</td><td>8KB</td><td>약 8.2GB</td><td>Voyage-4 확장</td></tr>
+<tr><td class="n">3,072</td><td>12KB</td><td>약 12.3GB</td><td>OpenAI 3-large 기본</td></tr>
+</tbody></table></div>
+<p>OpenAI 3-large를 1,024차원으로 줄이면 100만 벡터 저장이 12.3GB에서 4.1GB로 줄어듭니다. Voyage-4나 Jina v5는 Matryoshka 학습과 int8·binary 양자화를 지원해 추가로 4~32분의 1까지 줄일 수 있습니다. 다만 차원을 너무 줄이면 검색 품질이 떨어지므로(Jina·Elastic 테스트는 256차원 이상에서 손실이 작다고 안내), <b>실제 질의 세트로 재현율을 측정한 뒤</b> 줄이는 편이 안전합니다. 벡터 DB 저장·검색 요금 구조는 <a href="rag-vector-db-comparison-2026.html">RAG·벡터 DB 비교</a>에서 확인하세요.</p>
+
+<h2 id="pick">용도별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">대량 한국어 문서 인덱싱, 비용 최우선</td><td>OpenAI 3-small 또는 Voyage-4-lite</td><td>$0.02/100만 토큰, 배치 할인(OpenAI 50%)·무료 2억 토큰(Voyage)</td></tr>
+<tr><td class="n">긴 계약서·매뉴얼 한 번에 임베딩</td><td>Cohere Embed 4 또는 Voyage-4-large</td><td>128K vs 32K 입력, 1,536 vs 1,024차원</td></tr>
+<tr><td class="n">문서는 큰 모델, 질의는 작은 모델</td><td>Voyage-4-large 문서 + voyage-4-lite·nano 질의</td><td>4 시리즈 임베딩 공간 호환(비대칭 검색)</td></tr>
+<tr><td class="n">무료로 먼저 검증</td><td>Voyage 2억 토큰 무료 또는 Jina 1,000만 토큰</td><td>Jina 무료는 비상업 조건 확인</td></tr>
+<tr><td class="n">고품질 리랭크, 토큰당 저렴</td><td>Cohere Rerank 5 Fast 또는 Voyage rerank-3-lite</td><td>가정 시 검색 1,000회 $0.20~$0.24</td></tr>
+<tr><td class="n">리랭크까지만, 검색 단위로 단순 예산</td><td>Bedrock·Azure의 Cohere Rerank</td><td>검색 1,000회당 $2.00~$2.50, 문서 100개·500토큰 한도</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>문서 토큰 수를 먼저 잰다</b>인덱싱 비용 = 총 토큰 × 단가. 100만 토큰당 $0.02와 $0.13은 6.5배 차이입니다.</li>
+  <li><b>최대 입력과 청크 크기를 맞춘다</b>Cohere v3는 512토큰에서 잘리고, OpenAI 3-small·3-large는 8,192토큰, Voyage-4는 32K, Embed 4는 128K입니다.</li>
+  <li><b>차원을 정하고 저장량을 계산한다</b>100만 벡터 기준 768차원 2.9GB, 1,536차원 6.1GB, 3,072차원 12.3GB입니다.</li>
+  <li><b>축소 시 품질을 실측한다</b>Matryoshka 축소·양자화는 공짜가 아니므로 자기 질의 세트로 재현율을 비교합니다.</li>
+  <li><b>리랭커 단위를 확인한다</b>토큰당(Cohere Rerank 5·Voyage·Jina)과 검색 1회당(Bedrock·Azure Cohere v3/v4)을 섞지 않습니다.</li>
+  <li><b>무료 토큰 조건을 확인한다</b>Cohere Trial은 상업 사용 금지, Jina 무료는 비상업(CC-BY-NC), Voyage 무료는 계정당 2억 토큰입니다.</li>
+  <li><b>문서·질의에 같은 모델을 쓰거나 호환 시리즈를 쓴다</b>차원이 달라도 공간이 다르면 검색이 되지 않습니다. Voyage 4 시리즈는 상호 호환됩니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>임베딩 비용은 한 달에 얼마나 되나요?</summary><p>문서 10만 건(각 800토큰, 8,000만 토큰)을 한 번 인덱싱하면 OpenAI 3-small $1.60, 3-large $10.40, Cohere Embed 4 $9.60, Voyage-4-large $9.60, voyage-4-lite $1.60, Jina v5-small $4.00, nano $1.60입니다. 이후에는 새 문서와 질의만 과금되며 질의는 보통 수십 토큰이라 비용이 작습니다.</p></details>
+  <details><summary>text-embedding-3-large를 1,024차원으로 줄여도 되나요?</summary><p>네. <code>dimensions</code> 파라미터로 축소할 수 있고 저장 용량이 3분의 1이 됩니다. 품질 손실은 데이터에 따라 다르므로 자기 질의 세트로 재현율을 비교한 뒤 결정하세요. 축소한 벡터도 OpenAI가 정규화해 주지만, 직접 자르는 경우에는 다시 정규화해야 합니다.</p></details>
+  <details><summary>Voyage AI 무료 2억 토큰은 정말 무료인가요?</summary><p>MongoDB 공식 문서는 최신 모델 대부분에 계정당 2억 토큰 무료를 안내하고, finance·law·code-2 같은 specialized 모델은 5,000만 토큰입니다. 구형 모델(voyage-3-large 등)에는 무료 토큰이 없습니다. 문의·플랜 변경 시 조건이 바뀔 수 있어 대시보드에서 확인하세요.</p></details>
+  <details><summary>Cohere Rerank 5는 왜 검색 1회당 가격이 없나요?</summary><p>Cohere 자체 API의 최신 리랭커(Rerank 5 Fast·Pro)는 토큰당($0.02·$0.05/100만)으로 과금되는 반면, Bedrock·Azure 등 호스팅의 Rerank 3.5·4는 검색 1회당($2.00~$2.50/1,000검색)으로 과금됩니다. 제품명과 호스팅 경로에 따라 단위가 다르므로 견적 시 확인해야 합니다.</p></details>
+  <details><summary>한국어 검색에는 어떤 모델이 좋나요?</summary><p>가격표만으로 한국어 품질을 단정할 수는 없습니다. 다만 공개 정보로는 OpenAI 3세대·Cohere Embed 4·Voyage-4·Jina v5 모두 다국어를 지원하고, Jina v5-small은 119개 언어, Voyage-4는 다국어 검색 품질을 강조합니다. 전환 전에 한국어 질의 50~100개로 재현율을 직접 비교하세요.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://developers.openai.com/api/docs/models/text-embedding-3-small" target="_blank" rel="noopener nofollow">OpenAI — text-embedding-3-small</a><span class="d">$0.02/100만 토큰, 1,536차원, 배치 단가 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://developers.openai.com/api/docs/models/text-embedding-3-large" target="_blank" rel="noopener nofollow">OpenAI — text-embedding-3-large</a><span class="d">$0.13/100만 토큰, 3,072차원, 배치 $0.065 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://academl.com/en/blog/openai-embeddings-guide" target="_blank" rel="noopener nofollow">Academl — OpenAI Embeddings Guide (2차 정리)</a><span class="d">차원·MTEB·요청 한도·차원별 저장량·10,000문서 비용 예시 (2026-10-31)</span></li>
+  <li><a class="t" href="https://cohere.com/pricing" target="_blank" rel="noopener nofollow">Cohere — Pricing</a><span class="d">Rerank '검색 1회 = 질의 1개 + 문서 최대 100개·500토큰 초과 시 분할', Trial 키 무료·비상업 조건, Model Vault GPU 요금 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://tokenprice.fyi/providers/cohere" target="_blank" rel="noopener nofollow">tokenprice.fyi — Cohere model pricing (2차 집계)</a><span class="d">Embed 4 $0.12·1,536차원·128K, v3 $0.10·1,024차원·512, Rerank 3.5 $2.00/1K 검색 (2026-09-23)</span></li>
+  <li><a class="t" href="https://broadrouter.com/reranker-api-pricing/" target="_blank" rel="noopener nofollow">BroadRouter — Reranker API pricing (2차 집계)</a><span class="d">Cohere Rerank 5 Fast $0.02·Pro $0.05/100만 토큰, Bedrock·Azure Rerank 3.5 $2.00·4 Pro $2.50/1,000검색 (2026-12-06)</span></li>
+  <li><a class="t" href="https://modelpricewatch.com/providers/cohere/changelog/" target="_blank" rel="noopener nofollow">ModelPriceWatch — Cohere changelog (2차)</a><span class="d">Embed 4 $0.12, Rerank 3.5 전용 인스턴스 $5.00/시간·$3,250/월 (2026-12-18)</span></li>
+  <li><a class="t" href="https://docs.voyageai.com/docs/pricing" target="_blank" rel="noopener nofollow">Voyage AI — Pricing docs</a><span class="d">rerank-3 $0.05·rerank-3-lite $0.02(2억 토큰 무료), 구형 모델 단가, 리랭커 토큰 계산식 (2026-11-25 갱신)</span></li>
+  <li><a class="t" href="https://www.mongodb.com/docs/voyageai/management/billing/" target="_blank" rel="noopener nofollow">MongoDB — Voyage AI billing docs</a><span class="d">voyage-4-large $0.12·voyage-4 $0.06·voyage-4-lite $0.02, 2억 토큰 무료(전문 모델 5,000만), rerank-3·lite 무료 토큰 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.voyageai.com/docs/embeddings" target="_blank" rel="noopener nofollow">Voyage AI — Text Embeddings docs</a><span class="d">모델별 차원(1,024 기본·256·512·2,048)·컨텍스트(32K), 양자화 지원 (2026-08-18)</span></li>
+  <li><a class="t" href="https://blog.voyageai.com/2026/01/15/voyage-4/" target="_blank" rel="noopener nofollow">Voyage AI — Voyage 4 model family</a><span class="d">4 시리즈 공유 임베딩 공간·비대칭 검색·Matryoshka·양자화 (2026-01-15)</span></li>
+  <li><a class="t" href="https://jina.ai/news/jina-embeddings-v5-text-distilling-4b-quality-into-sub-1b-multilingual-embeddings/" target="_blank" rel="noopener nofollow">Jina AI — jina-embeddings-v5-text</a><span class="d">v5-text-small 1,024차원·32,768토큰, nano 768차원·8,192토큰, CC BY-NC 4.0 라이선스 (2026-02-19)</span></li>
+  <li><a class="t" href="https://models.litellm.ai/providers/jina_ai" target="_blank" rel="noopener nofollow">LiteLLM — Jina AI model pricing (2차 크로스체크)</a><span class="d">Jina v3·clip v2·v5·reranker 모델별 단가, v5-text-nano $0.02 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://aicheap.dev/en/p/jina/" target="_blank" rel="noopener nofollow">AICheap — Jina AI pricing (2차 정리)</a><span class="d">v5 차원·문맥·무료 1,000만 토큰 조건(비상업), $50/10억 토큰 패키지 (2026-11-12)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">임베딩·리랭커 단가와 무료 토큰 조건은 수시로 바뀌고, 모델 버전·호스팅 경로(자체 API vs Bedrock·Azure)에 따라 과금 단위가 다릅니다. 이 글의 값은 2026년 12월 18일 각 사 공식 문서·가격 페이지와 2차 집계에서 확인한 것이며, 공식 페이지에 숫자가 없는 부분은 본문에 그 성격을 밝혔습니다. 실제 도입 전 각 사 공식 페이지와 대시보드에서 최신 요금을 확인하세요.</div>
