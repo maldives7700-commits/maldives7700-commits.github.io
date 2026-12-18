@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 검색 최적화(GEO/AEO) 실전 구현 가이드 (2026년 12월) — llms.txt v2.1·JSON-LD·IndexNow·Google AI 검색 공식 안내</title>
+<meta name="description" content="Google은 AI Overviews·AI Mode 최적화가 곧 SEO라며 llms.txt·특별 마크업은 Google Search가 무시한다고 명시했습니다. llms.txt v2.1(2026-11)은 Base URL·상대 URL·H3·rel=describedby를 허용. IndexNow는 키 8~128자·루트 {key}.txt·요청당 10,000 URL, 네이버·Bing·Yandex 지원(Google 미참여). JSON-LD·FAQ·체크리스트까지.">
+<meta name="keywords" content="GEO, AEO, AI 검색 최적화, llms.txt v2.1, llms.txt 작성법, JSON-LD, FAQPage, IndexNow, 네이버 IndexNow, AI Overviews, AI Mode, Google AI 검색 최적화, structured data">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI 검색 최적화(GEO/AEO) 실전 구현 가이드 (2026년 12월) — llms.txt v2.1·JSON-LD·IndexNow·Google AI 검색 공식 안내">
+<meta property="og:description" content="Google은 AI Overviews·AI Mode 최적화가 곧 SEO라며 llms.txt·특별 마크업은 Google Search가 무시한다고 명시했습니다. llms.txt v2.1(2026-11)은 Base URL·상대 URL·H3·rel=describedby를 허용. IndexNow는 키 8~128자·루트 {key}.txt·요청당 10,000 URL, 네이버·Bing·Yandex 지원(Google 미참여). JSON-LD·FAQ·체크리스트까지.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/geo-aeo-llms-txt-json-ld-indexnow-guide-2026.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/geo-aeo-llms-txt-json-ld-indexnow-guide-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"AI 검색 최적화(GEO/AEO) 실전 구현 가이드 (2026년 12월) — llms.txt v2.1·JSON-LD·IndexNow·Google AI 검색 공식 안내","item":"https://maldives7700-commits.github.io/guides/geo-aeo-llms-txt-json-ld-indexnow-guide-2026.html"}]},{"@type":"Article","headline":"AI 검색 최적화(GEO/AEO) 실전 구현 가이드 (2026년 12월) — llms.txt v2.1·JSON-LD·IndexNow·Google AI 검색 공식 안내","description":"Google은 AI Overviews·AI Mode 최적화가 곧 SEO라며 llms.txt·특별 마크업은 Google Search가 무시한다고 명시했습니다. llms.txt v2.1(2026-11)은 Base URL·상대 URL·H3·rel=describedby를 허용. IndexNow는 키 8~128자·루트 {key}.txt·요청당 10,000 URL, 네이버·Bing·Yandex 지원(Google 미참여). JSON-LD·FAQ·체크리스트까지.","url":"https://maldives7700-commits.github.io/guides/geo-aeo-llms-txt-json-ld-indexnow-guide-2026.html","datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"ko","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/geo-aeo-llms-txt-json-ld-indexnow-guide-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"llms.txt만 넣으면 ChatGPT·Gemini 답변에 잘 나오나요?","acceptedAnswer":{"@type":"Answer","text":"보장되지 않습니다. Google Search는 llms.txt를 공식적으로 무시한다고 밝혔고, 다른 AI 서비스도 자체 크롤링·검색 인덱스를 씁니다. llms.txt는 코딩 에이전트·문서 검색이 사이트 구조를 빠르게 파악하는 데 쓰이는 보조 자료로 보고, 색인·본문 품질·구조화 데이터를 기본으로 갖추세요."}},{"@type":"Question","name":"GEO·AEO를 위해 특별한 스키마를 추가해야 하나요?","acceptedAnswer":{"@type":"Answer","text":"Google은 생성형 AI 검색에 전용 스키마가 필요 없다고 안내합니다. Article·BreadcrumbList·FAQPage 같은 기존 구조화 데이터를 본문과 일치하게 유지하는 것으로 충분하고, 리치 결과 자격에 도움이 됩니다."}},{"@type":"Question","name":"IndexNow를 보내면 며칠 안에 색인되나요?","acceptedAnswer":{"@type":"Answer","text":"보장되지 않습니다. IndexNow는 “페이지가 바뀌었다”고 빠르게 알리는 프로토콜이고 200·202 응답은 수신 확인일 뿐입니다. 실제 색인·노출은 검색엔진이 크롤·품질을 판단해 결정합니다."}},{"@type":"Question","name":"Google에도 IndexNow를 보낼 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"Google은 IndexNow에 참여하지 않습니다. Google에는 sitemap.xml, Search Console, 내부 링크, Indexing API(구인·이벤트 등 특정 페이지에 한정) 같은 공식 경로를 사용하세요."}},{"@type":"Question","name":"FAQPage 구조화 데이터를 넣었는데 검색 결과에 질문이 안 보입니다.","acceptedAnswer":{"@type":"Answer","text":"구조화 데이터는 자격 조건이지 노출 보장이 아닙니다. Google은 정책·검색어·기기·지역에 따라 리치 결과 표시를 결정합니다. Rich Results Test와 Search Console 보고서로 오류가 없는지 확인하고, 본문 자체에 질문과 답을 명확히 써 두는 것이 우선입니다."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>AI·개발</span></nav>
+<header class="post">
+<p class="kicker">GEO / AEO · LLMS.TXT · INDEXNOW · 2026</p>
+<h1>AI 검색 최적화(GEO/AEO) 실전 구현 가이드 (2026년 12월) — llms.txt v2.1·JSON-LD·IndexNow·Google AI 검색 공식 안내</h1>
+<p class="postmeta"><b>2026-12-18 확인</b> · 읽는 시간 약 12분 · 공식 출처 8곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">AI 검색 최적화(GEO·AEO)는 “AI가 읽는 전용 파일을 새로 만드는 일”이 아니라 <b>검색 색인·구조화 데이터·에이전트용 문서·색인 알림</b>을 겹쳐 쌓는 일입니다. Google은 2026년 12월 공식 가이드에서 AI Overviews·AI Mode의 최적화는 <b>여전히 SEO</b>이며 RAG와 쿼리 팬아웃을 쓴다고 밝혔고, <b>llms.txt는 Google Search가 사용하지 않는다</b>고 명시했습니다. 반대로 <b>IndexNow</b>는 네이버·Bing·Yandex가 지원해 새 페이지를 빠르게 알릴 수 있습니다. <b>llms.txt v2.1(2026년 11월)</b>은 상대 URL·<code>Base URL</code>·H3 소제목을 허용하고, <code>rel="alternate" type="text/markdown"</code>·<code>rel="describedby"</code>로 마크다운 문서와 연결하는 방식을 제안합니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · Google Search Central(2026-12-02 갱신)·llmstxt.org v2.1(2026-11)·IndexNow.org·네이버 서치어드바이저 공식 문서 확인</dd></div>
+  <div><dt>Google 공식 입장</dt><dd>AI Overviews·AI Mode는 코어 검색 랭킹·품질 시스템 위에서 동작(RAG·쿼리 팬아웃) · 노출되려면 <b>색인·스니펫 자격</b>을 갖추고 <b>Search Console에서 생성형 AI 기능 포함</b> 상태여야 함 · <b>llms.txt·특별 마크업은 Google Search가 무시</b> · 구조화 데이터는 생성형 AI 검색에 필수는 아니지만 리치 결과 자격에 도움이 됨 · AI Mode는 원본 페이지 JSON-LD를 질의 시점에 직접 읽는 게 아니라 정제·색인된 엔티티를 쓴다는 설명(2026-12-04 Search Central Live 보도)</dd></div>
+  <div><dt>llms.txt v2.1</dt><dd>위치: 사이트 루트 또는 하위 경로 <code>/llms.txt</code> · 순서: <b>H1(사이트명, 필수) → blockquote 요약 → 선택 <code>Base URL: https://…/</code> → H3+ 상세 → H2 파일 목록</b> · H2 아래 선택 요약 문단 + <code>- [이름](URL): 설명</code> 목록 · 상대 URL은 <code>Base URL</code> 또는 파일을 가져온 URL 기준 · <code>rel="alternate" type="text/markdown"</code>(페이지의 .md 버전), <code>rel="describedby"</code>(이 파일이 덮는 llms.txt) · v2.1에서 <code>Optional</code> 섹션 관례는 폐지</dd></div>
+  <div><dt>IndexNow</dt><dd>키: 8~128자, <code>a-z A-Z 0-9 -</code> · 루트 <code>/{key}.txt</code>(UTF-8, 내용=키) 또는 <code>keyLocation</code> 지정 · POST <code>https://api.indexnow.org/indexnow</code>, JSON <code>host·key·keyLocation(선택)·urlList</code>, <b>요청당 최대 10,000 URL</b> · 응답 <b>200</b>(수신)·<b>202</b>(키 검증 대기)·400·403·422·429 · Google은 미참여, 네이버는 <code>searchadvisor.naver.com/indexnow</code>에서 지원 · 네이버 FAQ: 총 요청 수 제한 없음, 대량 동시 요청에만 제한, 404·301·302 변경도 통보 가능, IndexNow 도입 이후 추가된 URL만 보낼 것</dd></div>
+</dl></div>
+
+<nav class="toc"><p>이 글의 목차</p><ol>
+<li><a href="#summary">한눈에 정리 — 4개 층을 각각 채운다</a></li>
+<li><a href="#google">Google AI 검색 — “GEO도 결국 SEO”, llms.txt는 쓰지 않는다</a></li>
+<li><a href="#jsonld">JSON-LD 실전 — Article·Breadcrumb·FAQPage, 가시 내용과 일치하게</a></li>
+<li><a href="#llmstxt">llms.txt v2.1 — 에이전트를 위한 안내판</a></li>
+<li><a href="#indexnow">IndexNow 실전 — 키 파일과 10,000개 배치</a></li>
+<li><a href="#content">인용되기 쉬운 본문 구조</a></li>
+<li><a href="#check">배포 체크리스트</a></li>
+<li><a href="#faq">자주 묻는 질문</a></li>
+<li><a href="#src">확인한 공식 출처</a></li>
+</ol></nav>
+
+<h2 id="summary">한눈에 정리 — 4개 층을 각각 채운다</h2>
+<div class="tbl"><table>
+<thead><tr><th>층</th><th>무엇</th><th>누가 읽나</th><th>효과·한계</th></tr></thead>
+<tbody>
+<tr><td class="n">1. 검색 기반</td><td>색인·스니펫 허용·크롤 가능 HTML·중복 제거·Search Console 등록</td><td>Google·네이버 검색</td><td>AI Overviews·AI Mode 노출의 전제. 이게 없으면 나머지는 무의미</td></tr>
+<tr><td class="n">2. 구조화 데이터</td><td>JSON-LD Article·BreadcrumbList·FAQPage·ItemList</td><td>검색엔진 색인 파이프라인</td><td>리치 결과 자격·엔티티 이해 도움. AI 검색 필수는 아니고 가시 내용과 일치해야 함</td></tr>
+<tr><td class="n">3. 에이전트 문서</td><td>llms.txt·llms-full.txt·<code>.md</code> 미러·agent.md</td><td>LLM 에이전트·코딩 도구·RAG</td><td>Google Search는 무시하지만 에이전트·문서 검색에서 인용·탐색에 유리</td></tr>
+<tr><td class="n">4. 색인 알림</td><td>IndexNow(네이버·Bing·Yandex), sitemap.xml</td><td>참여 검색엔진</td><td>새·변경 URL을 빠르게 알림. 색인을 보장하지는 않음</td></tr>
+</tbody></table></div>
+
+<h2 id="google">Google AI 검색 — “GEO도 결국 SEO”, llms.txt는 쓰지 않는다</h2>
+<ul>
+  <li><b>공식 입장</b>: Google Search Central의 ‘Generative AI features 최적화 가이드’(2026-12-02)는 AI Overviews·AI Mode가 <b>검색 색인에서 RAG(그라운딩)로 문서를 가져오고</b>, 모델이 관련 쿼리를 동시에 여러 개 던지는 <b>쿼리 팬아웃(query fan-out)</b>을 쓴다고 설명합니다. 즉 AI 답변에 인용되려면 먼저 검색에서 찾을 수 있는 페이지여야 합니다.</li>
+  <li><b>자격 요건</b>: 페이지가 <b>색인</b>되고 <b>스니펫이 허용</b>돼야 하며, 사이트가 <b>Search Console의 생성형 AI 기능에 포함</b>돼 있어야 Google AI 기능에 표시될 수 있다고 안내합니다. robots·noindex로 막거나, JS에만 본문을 숨기거나, 중복 페이지로 크롤을 낭비하지 않아야 합니다.</li>
+  <li><b>llms.txt에 대한 공식 답</b>: Google은 “LLMS.txt 파일과 기타 특별 마크업은 만들 필요가 없다. Google Search 자체는 이를 사용하지 않는다”고 못 박았습니다. 다른 서비스·에이전트를 위해 만드는 것은 자유롭지만 <b>Google 검색 순위·노출에는 도움이 되지도, 해가 되지도 않습니다</b>.</li>
+  <li><b>구조화 데이터</b>: 생성형 AI 검색에 구조화 데이터는 <b>필수도 아니고 전용 스키마도 없다</b>고 안내합니다. 다만 리치 결과 자격에 도움이 되므로 기존 JSON-LD는 유지하세요. 2026년 12월 4일 Search Central Live에서 “AI Mode가 질의 시점에 원문 JSON-LD를 직접 읽는 것은 아니고, 정제·필터링된 색인 엔티티를 사용한다”는 슬라이드가 공유됐습니다(2차 보도).</li>
+</ul>
+
+<h2 id="jsonld">JSON-LD 실전 — Article·Breadcrumb·FAQPage, 가시 내용과 일치하게</h2>
+<p>이 사이트의 가이드 페이지도 같은 방식을 씁니다. <code>&lt;script type="application/ld+json"&gt;</code> 하나에 <code>@graph</code>로 묶으면 됩니다.</p>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12.5px"><code>{
+  "@context": "https://schema.org",
+  "@graph": [
+    {"@type": "BreadcrumbList", "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "홈", "item": "https://example.com/"},
+      {"@type": "ListItem", "position": 2, "name": "가이드", "item": "https://example.com/guides/"}
+    ]},
+    {"@type": "Article",
+     "headline": "글 제목", "description": "요약",
+     "datePublished": "2026-12-18", "dateModified": "2026-12-18",
+     "inLanguage": "ko", "isAccessibleForFree": true,
+     "author": {"@type": "Organization", "name": "사이트명"},
+     "mainEntityOfPage": {"@type": "WebPage", "@id": "https://example.com/guides/post.html"}},
+    {"@type": "FAQPage", "mainEntity": [
+      {"@type": "Question", "name": "질문",
+       "acceptedAnswer": {"@type": "Answer", "text": "본문에 보이는 답"}}
+    ]}
+  ]
+}</code></pre>
+<ul>
+  <li><b>규칙</b>: JSON-LD는 권장 형식이고, 마크업은 페이지의 실제 주 내용과 일치해야 합니다. 본문에 없는 질문·평점·후기를 넣으면 스팸·수동 조치 대상이 될 수 있습니다.</li>
+  <li><b>검증</b>: Google Rich Results Test·Search Console의 항목별 보고서로 오류를 확인합니다. 구조화 데이터가 올바르다고 해서 리치 결과가 <b>보장되지는 않습니다</b>.</li>
+  <li><b>FAQPage</b>: Google 리치 결과 노출 범위는 정책에 따라 제한될 수 있지만, FAQPage·Article 구조 자체는 다른 검색엔진과 에이전트가 질문-답 쌍을 읽는 데 유용합니다.</li>
+</ul>
+
+<h2 id="llmstxt">llms.txt v2.1 — 에이전트를 위한 안내판</h2>
+<p>llms.txt는 사이트 전체를 요약하고 상세 문서로 연결하는 마크다운 파일입니다. 2026년 11월 v2.1에서는 <b>상대 URL</b>과 <code>Base URL</code>, H3 소제목, H2 아래 요약 문단이 허용됐고 <code>Optional</code> 섹션 관례는 폐지됐습니다.</p>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12.5px"><code># Example Docs
+
+&gt; 사이트와 문서 구조를 한 문단으로 요약합니다.
+
+Base URL: https://example.com/docs/
+
+### 읽는 법
+- 수치는 기준일을 함께 밝힙니다.
+
+## 시작하기
+입문 문서 모음입니다.
+
+- [설치](install.md): 5분 설치 가이드
+- [API 개요](api.md): 인증·요청 형식
+
+## 참고
+- [요금](https://example.com/pricing.md): 2026년 12월 기준</code></pre>
+<ul>
+  <li><b>배치</b>: 루트 <code>/llms.txt</code> 또는 하위 경로 <code>/docs/llms.txt</code>. 하위 파일은 그 경로 아래 페이지를 덮고, 여러 파일이 해당하면 <b>더 구체적인 파일</b>을 씁니다.</li>
+  <li><b>마크다운 미러</b>: <code>page.md</code>(원래 URL에 .md를 붙임) 또는 확장자 치환을 허용합니다. HTML <code>&lt;link rel="alternate" type="text/markdown" href="page.md"&gt;</code>와 <code>rel="describedby"</code> 또는 HTTP <code>Link:</code> 헤더로 에이전트가 찾게 합니다.</li>
+  <li><b>Google과의 관계</b>: Google Search는 llms.txt를 무시합니다. 하지만 OpenAI·Anthropic·Gemini 등 AI 랩의 개발자 문서와 문서 플랫폼 다수가 llms.txt를 쓰고, Chrome Lighthouse의 에이전틱 브라우징 점검도 이를 확인합니다. <b>검색용이 아니라 “AI 에이전트·문서 독자용”으로 분리해서 관리</b>하세요.</li>
+  <li><b>이 사이트 예시</b>: 이 사이트는 <a href="../llms.txt">llms.txt</a>(요약)·<a href="../llms-full.txt">llms-full.txt</a>(가이드 전체 요약 포함)·<a href="../agent.md">agent.md</a>(마크다운 표)를 루트에 두고, 모든 가이드 페이지 <code>&lt;head&gt;</code>에 <code>rel="alternate" type="text/markdown"</code>은 아니더라도 <code>agent.md</code>·<code>events.json</code> 링크를 넣고 있습니다.</li>
+</ul>
+
+<h2 id="indexnow">IndexNow 실전 — 키 파일과 10,000개 배치</h2>
+<ol class="steps">
+  <li><b>키 만들기</b>GUID/UUID 등 8~128자, <code>a-z A-Z 0-9 -</code>만 사용합니다. 예: <code>cbcd0d5e38a94d4596768559585bca13</code>.</li>
+  <li><b>키 파일 배치</b>루트에 <code>/{key}.txt</code> 파일을 만들고 내용에 키 문자열만 UTF-8로 씁니다(예: <code>https://example.com/{key}.txt</code>가 키를 반환). 다른 경로에 두면 요청마다 <code>keyLocation</code>을 지정합니다.</li>
+  <li><b>POST로 제출</b>URL 목록을 JSON으로 보냅니다. 한 요청에 <b>최대 10,000개</b>, 호스트는 모두 같아야 합니다.</li>
+  <li><b>응답 확인</b>200이면 수신·처리, 202는 키 검증 대기(첫 요청에서 흔함), 403은 키 불일치, 422는 호스트·키 형식 문제, 429는 과도한 요청입니다. 200·202는 <b>색인 완료를 뜻하지 않습니다</b>.</li>
+</ol>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12.5px"><code>curl -X POST "https://api.indexnow.org/indexnow" \
+  -H "Content-Type: application/json; charset=utf-8" \
+  -d '{
+    "host": "example.com",
+    "key": "cbcd0d5e38a94d4596768559585bca13",
+    "urlList": [
+      "https://example.com/guides/new-guide.html",
+      "https://example.com/sitemap.xml"
+    ]
+  }'</code></pre>
+<ul>
+  <li><b>네이버</b>: 서치어드바이저가 IndexNow를 지원합니다. 별도 엔드포인트 <code>https://searchadvisor.naver.com/indexnow</code>로 같은 형식의 POST를 보낼 수 있고, <code>api.indexnow.org</code>에 제출한 URL은 참여 검색엔진에 공유됩니다. 네이버 FAQ에 따르면 총 요청 수 제한은 없고 한 번에 많은 동시 요청에만 제한이 걸립니다. 404·301·302로 바뀐 URL도 통보할 수 있고, IndexNow를 쓰기 시작한 뒤 <b>새로 추가된 URL만</b> 보내면 됩니다.</li>
+  <li><b>Google</b>: IndexNow에 참여하지 않습니다. Google에는 sitemap.xml·Search Console·내부 링크로 알려야 합니다.</li>
+  <li><b>운영 팁</b>: sitemap.xml 전체 URL(이 사이트는 242개 내외)을 한 번에 보내도 10,000개 한도 안이라 한 요청으로 끝납니다. 배포 직후 자동화하고, 모든 페이지를 매번 보내기보다 새·변경 URL 위주로 보내세요.</li>
+</ul>
+
+<h2 id="content">인용되기 쉬운 본문 구조</h2>
+<ul>
+  <li><b>첫 문단에 결론·핵심 수치</b>질문에 바로 답하는 문장과 날짜를 앞에 둡니다. AI 답변은 문서의 특정 문단을 발췌하므로 표·소제목만 모아도 문맥이 통해야 합니다.</li>
+  <li><b>질문형 H2·H3와 표</b>“얼마인가요”, “무엇이 다른가요” 같은 제목 아래 표와 짧은 문단을 둡니다. 표는 헤더 행을 정확히 쓰고, 숫자에는 적용 연도·기준일·단위를 붙입니다.</li>
+  <li><b>1차 출처와 확인일</b>공식 문서링크와 “2026-12-18 확인”을 본문 끝에 적습니다. 추정·2차 자료는 본문에 그 성격을 밝힙니다.</li>
+  <li><b>크롤 가능한 HTML</b>본문을 클라이언트 JS 렌더링에만 두지 말고 서버·정적 HTML에 넣습니다. canonical·og:url·lang을 맞추고 중복 URL을 줄입니다.</li>
+  <li><b>FAQ의 답을 본문에도</b>FAQPage JSON-LD의 답은 접힌 <code>&lt;details&gt;</code> 안이라도 HTML에 실제로 존재해야 하며, 마크업과 문장이 같아야 합니다.</li>
+</ul>
+
+<h2 id="check">배포 체크리스트</h2>
+<ol class="steps">
+  <li><b>sitemap.xml·robots.txt</b>모든 공개 URL이 sitemap에 있고, robots가 학습·검색 크롤러를 막지 않는지 확인합니다.</li>
+  <li><b>Search Console·네이버 서치어드바이저</b>소유 확인 후 생성형 AI 기능 포함 여부와 색인 상태를 봅니다. 네이버에는 sitemap·RSS·수집 요청과 IndexNow를 함께 쓸 수 있습니다.</li>
+  <li><b>구조화 데이터 검증</b>JSON-LD 구문 오류·가시 내용 불일치·누락 필수 속성을 Rich Results Test로 잡습니다.</li>
+  <li><b>llms.txt·agent.md 갱신</b>새 글이 늘면 llms.txt의 목록과 llms-full.txt 요약도 같이 갱신합니다. 깨진 상대 링크가 없는지 확인합니다.</li>
+  <li><b>IndexNow 제출</b>새·변경 URL을 POST하고 200/202를 로그에 남깁니다. 403이면 키 파일 내용·경로를, 422면 호스트·URL 형식을 확인합니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>llms.txt만 넣으면 ChatGPT·Gemini 답변에 잘 나오나요?</summary><p>보장되지 않습니다. Google Search는 llms.txt를 공식적으로 무시한다고 밝혔고, 다른 AI 서비스도 자체 크롤링·검색 인덱스를 씁니다. llms.txt는 코딩 에이전트·문서 검색이 사이트 구조를 빠르게 파악하는 데 쓰이는 보조 자료로 보고, 색인·본문 품질·구조화 데이터를 기본으로 갖추세요.</p></details>
+  <details><summary>GEO·AEO를 위해 특별한 스키마를 추가해야 하나요?</summary><p>Google은 생성형 AI 검색에 전용 스키마가 필요 없다고 안내합니다. Article·BreadcrumbList·FAQPage 같은 기존 구조화 데이터를 본문과 일치하게 유지하는 것으로 충분하고, 리치 결과 자격에 도움이 됩니다.</p></details>
+  <details><summary>IndexNow를 보내면 며칠 안에 색인되나요?</summary><p>보장되지 않습니다. IndexNow는 “페이지가 바뀌었다”고 빠르게 알리는 프로토콜이고 200·202 응답은 수신 확인일 뿐입니다. 실제 색인·노출은 검색엔진이 크롤·품질을 판단해 결정합니다.</p></details>
+  <details><summary>Google에도 IndexNow를 보낼 수 있나요?</summary><p>Google은 IndexNow에 참여하지 않습니다. Google에는 sitemap.xml, Search Console, 내부 링크, Indexing API(구인·이벤트 등 특정 페이지에 한정) 같은 공식 경로를 사용하세요.</p></details>
+  <details><summary>FAQPage 구조화 데이터를 넣었는데 검색 결과에 질문이 안 보입니다.</summary><p>구조화 데이터는 자격 조건이지 노출 보장이 아닙니다. Google은 정책·검색어·기기·지역에 따라 리치 결과 표시를 결정합니다. Rich Results Test와 Search Console 보고서로 오류가 없는지 확인하고, 본문 자체에 질문과 답을 명확히 써 두는 것이 우선입니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide" target="_blank" rel="noopener nofollow">Google Search Central — Generative AI features 최적화 가이드 (2026-12-02)</a><span class="d">2026-12-18 확인. AI Overviews·AI Mode의 RAG·쿼리 팬아웃, 색인·스니펫 자격·Search Console 생성형 AI 포함, llms.txt·특별 마크업 무시, 구조화 데이터는 필수 아님, AEO·GEO도 SEO라는 입장</span></li>
+  <li><a class="t" href="https://developers.google.com/search/docs/appearance/structured-data/sd-policies" target="_blank" rel="noopener nofollow">Google Search Central — General structured data guidelines (2026-07-10)</a><span class="d">2026-12-18 확인. JSON-LD 권장, 가시 내용과 일치, 최신 정보·원본 콘텐츠, 필수 속성, 리치 결과 비보장·수동 조치</span></li>
+  <li><a class="t" href="https://llmstxt.org/index.md" target="_blank" rel="noopener nofollow">llmstxt.org — The /llms.txt file, v2.1</a><span class="d">2026-12-18 확인. H1·blockquote·Base URL·H3 상세·H2 파일 목록, 상대 URL, <code>rel="alternate" type="text/markdown"</code>·<code>rel="describedby"</code>, 하위 경로 규칙, 에이전트 사용 방식</span></li>
+  <li><a class="t" href="https://llmstxt.org/changes" target="_blank" rel="noopener nofollow">llmstxt.org — Changes</a><span class="d">2026-12-18 확인. v2.1(2026-11) 상대 URL·Base URL·H3·H2 요약 문단·Optional 폐지, v2(2026-08) 링크 관계·하위 경로 정의</span></li>
+  <li><a class="t" href="https://www.indexnow.org/documentation.html" target="_blank" rel="noopener nofollow">IndexNow.org — Documentation</a><span class="d">2026-12-18 확인. 키 파일 2가지 배치, POST 본문, 요청당 10,000 URL, 응답 코드 200·202·400·403·422·429</span></li>
+  <li><a class="t" href="https://www.indexnow.org/faq" target="_blank" rel="noopener nofollow">IndexNow.org — FAQ</a><span class="d">2026-12-18 확인. 키 8~128자 허용 문자, <code>/{key}.txt</code> UTF-8, 첫 요청 202 가능, 200/202는 처리·수신 의미</span></li>
+  <li><a class="t" href="https://searchadvisor.naver.com/guide/indexnow-request" target="_blank" rel="noopener nofollow">네이버 서치어드바이저 — IndexNow 페이지 갱신 요청·소개·FAQ</a><span class="d">2026-12-18 확인. 네이버 IndexNow 지원·엔드포인트 searchadvisor.naver.com/indexnow, 요청당 10,000 URL, 응답 코드, 총 요청 수 제한 없음·대량 동시 요청 제한, 404·301·302 통보 가능, 도입 이후 추가 URL만</span></li>
+  <li><a class="t" href="https://www.searchenginejournal.com/google-shows-how-structured-data-reaches-ai-mode-answers/600308/" target="_blank" rel="noopener nofollow">Search Engine Journal — Google Explains Where Structured Data Fits In AI Mode (2026-12-04, 2차)</a><span class="d">2026-12-18 확인. Search Central Live Zurich 슬라이드 인용: “AI Mode가 질의 시점에 원문 JSON-LD를 직접 읽는다”는 것은 신화, 정제·색인된 엔티티를 사용한다는 보도</span></li>
+</ul>
+
+<h2 id="related">함께 보면 좋은 가이드</h2><div class="gcards">
+<a class="gcard" href="static-site-free-hosting-2027.html"><span class="gcat">AI·개발</span><span class="gt">정적 사이트 무료 호스팅 비교 — GitHub Pages·Cloudflare Pages·Vercel 한도와 금지 조항</span><span class="gd">GitHub Pages는 사이트 1GB·월 100GB·시간당 10빌드에 더해 상업적 호스팅을 금지합니다. Cloudflare Pages는 …</span></a>
+<a class="gcard" href="api-docs-portal-pricing-2026.html"><span class="gcat">웹 개발</span><span class="gt">API 문서화·개발자 포털 요금 비교 (2026년 12월) — Mintlify·ReadMe·Scalar·Redocly 무료 한도와 llms.txt·MCP</span><span class="gd">Mintlify Free는 편집자 5명·커스텀 도메인·MCP 서버, Starter $150/월(연간), Pro $450/월(연간)입니다. …</span></a>
+<a class="gcard" href="remote-mcp-server-oauth-deploy-guide-2026.html"><span class="gcat">AI·개발</span><span class="gt">원격 MCP 서버 인증(OAuth 2.1)·툴 설계·배포 실무 가이드 — 2026-07-28 명세 기준</span><span class="gd">2026-07-28 MCP 명세는 HTTP 서버를 OAuth 2.1 자원 서버로 규정하고 RFC 9728 Protected Resource…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 105편(AI API 요금·GPU·게이트웨이·RAG·임베딩·생성 AI API·결제·인증·세금계산서·이메일·무료 클라우드·컨테이너·스토리지·워크플로우·엣지 SQL·검색·음성 API·브라우저 자동화·음성 에이전트·파인튜닝·AI 메모리·문서 파싱·MoR 결제·OpenTelemetry·IaC·봇 방어·앱스토어 수수료·LLM 추론 엔진·쿠버네티스·웹훅·API 문서 포털·LLM 평가·모바일 OTA·인증 SaaS·알림 인프라·기능 플래그·웹 분석·헤드리스 CMS·BaaS·업타임 모니터링·HTML→PDF·이메일 인증·생성형 AI 약관·런칭 법무·원격 MCP 인증·Core Web Vitals·폼·대기열·AI 코드 리뷰·SAST·번역 API·지도 API·동영상·이미지 CDN·셀프 호스팅 PaaS·실시간 협업·세션 리플레이·고객지원 챗봇·1인 사업자 세무·정책자금·에이전트 샌드박스·주거지 프록시·ETL/ELT·BI 대시보드·API 게이트웨이·GraphQL/tRPC·CI 가속·E2E 테스트·이커머스 수수료·오픈뱅킹·정기결제·ISMS-P·CSAP·PIA·온디바이스 AI·로그·메트릭 비용·데이터 웨어하우스·SQL 요금·컴퓨터 제어·GUI 자동화·사용량 빌링·미터링·도메인·DNS·이메일 포워딩·한국 전자서명 API·GEO·llms.txt·IndexNow·공급망 보안·시크릿 스캐닝·패키지 레지스트리·TLS·SSL 인증서·뉴스레터 플랫폼)과 생활 14편</span></li></ul>
+
+<div class="disclaimer">검색엔진 정책과 AI 기능은 빠르게 바뀝니다. 이 글은 2026년 12월 18일 Google Search Central·llmstxt.org·IndexNow.org·네이버 서치어드바이저 공식 문서를 기준으로 했고, Search Central Live 관련 내용은 언론 보도(2차)임을 본문에 밝혔습니다. 특정 방법이 노출·순위·인용을 보장하지는 않습니다.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-18 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

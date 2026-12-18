@@ -1,0 +1,116 @@
+<p class="lead">AI 에이전트가 브라우저·데스크톱을 직접 클릭하고 입력하는 <b>컴퓨터 제어(GUI 자동화)</b>는 “모델을 무엇으로 보는가”에서 방법이 갈립니다. <b>Anthropic Computer Use</b>는 <code>computer_toolset_20260801</code> 클라이언트 도구묶음(17개 도구)을 쓰고 <b>요청마다 약 4,500 입력 토큰</b>이 도구 정의로 붙으며 스크린샷은 이미지 입력으로 과금됩니다(Claude Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50). <b>OpenAI</b>는 별도 <code>computer-use-preview</code> 모델을 2026-07-23 종료하고 최신 GPT-6 계열 Responses API의 <code>computer</code> 도구(권장은 코드 실행)로 옮겼습니다. <b>Browser Use Cloud</b>는 <b>브라우저 시간당 $0.06</b>에 주거지 프록시 $5/GB, 스텔스·CAPTCHA 포함입니다. <b>Playwright MCP</b>는 픽셀 대신 접근성 트리 스냅샷을 쓰는 Apache-2.0 무료 오픈소스입니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · Anthropic·OpenAI·Browser Use·Playwright 공식 문서·요금표 확인</dd></div>
+  <div><dt>Anthropic Computer Use</dt><dd><b>computer_toolset_20260801</b> · <code>{"type":"computer_toolset_20260801"}</code> 하나로 screenshot·left_click·type·zoom 등 17개 도구 · 클라이언트 도구라 <b>내 환경에서 실행</b> · 기본 도구 정의 오버헤드 <b>약 4,500 입력 토큰</b>(Sonnet 5 약 4,590, 기타 약 4,520), zoom 끄면 약 410 절약 · 스크린샷·zoom 이미지는 이미지 입력으로 과금 · Opus 4.7+ 모델은 긴 변 2,576px·시각 토큰 4,784개 한도 · Claude Sonnet 5.5 $2/$10·캐시 히트 $0.10, Haiku 5.5 $0.10/$0.50(10만 토큰 이하) · 도구 사용 시스템 프롬프트 286토큰(Opus·Sonnet·Haiku 5.5)</dd></div>
+  <div><dt>OpenAI Computer tool</dt><dd><code>computer-use-preview</code> 모델 2026-07-23 종료 · 현행은 Responses API의 <code>tools:[{"type":"computer"}]</code>, 모델이 click·type·scroll·keypress·wait·screenshot 등의 동작을 배치로 반환하고 <b>앱이 실행·스크린샷 반환</b> · GPT-6 Astra는 <b>코드 실행(Playwright·PyAutoGUI)</b>을 권장하고 computer 도구도 지원 · 도구 호출 수수료 없이 모델 토큰 요금, 스크린샷은 이미지 입력 · GPT-6.3 Astra $8/$40(캐시 입력 $0.40) · 이미지 토큰 32×32 패치×1.2 배율 예시</dd></div>
+  <div><dt>Browser Use Cloud</dt><dd>브라우저 <b>$0.06/브라우저-시간</b>(분 단위, 1분 최소) · 주거지 프록시 <b>$5/GB</b> · 프록시 끔/내 프록시 $0.20/GB · 스텔스·CAPTCHA 해결 포함 · 에이전트 기본 모델 BU 4.0 $1.80/$0.09/$9.00(입력/캐시/출력, 2026-11-16 이후 미국 프로젝트), 구형·EU GPT-6 Luna $0.12/$0.012/$0.60 · BYOK는 토큰 원가의 0.2배 오케스트레이션 · 구글·GitHub·MS·Apple 가입에 <b>$1 일회성 크레딧</b>, 충전 $5부터·무기한 · 동시 세션 10($0)→50($100)→250($1,000)→500($5,000)→1,000($25,000) · 오픈소스 라이브러리 MIT</dd></div>
+  <div><dt>Playwright MCP</dt><dd>Microsoft, <b>Apache-2.0</b>, <code>@playwright/mcp</code> v0.0.88 · 페이지의 <b>접근성 트리 스냅샷</b>으로 상호작용(비전 모델 불필요) · snapshot은 <code>r1</code> 리비전과 변경분(diff)을 반환, <code>browser_find</code>로 검색 · <code>browser_verify_*</code>·탭·업로드·네트워크·콘솔 지원 · 선택 기능 <code>--caps=network,storage,devtools,testing,vision,pdf</code> · <code>browser_run_code_unsafe</code>는 RCE 수준 위험 · WebMCP 도구는 페이지 제공이라 신뢰하지 말 것 · 소프트웨어 무료, LLM 토큰·브라우저 비용 별도</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한눈에 비교 — 무엇을 보고, 어디서 실행하는가</h2>
+<div class="tbl"><table>
+<thead><tr><th>방식</th><th>모델이 보는 것</th><th>환경 실행</th><th>과금</th><th>강점</th></tr></thead>
+<tbody>
+<tr><td class="n">Claude Computer Use</td><td>스크린샷 픽셀 + 좌표</td><td>내 앱/VM·내가 실행</td><td>토큰(도구 정의 약 4.5K/요청 + 이미지)</td><td>데스크톱 OS·임의 앱, 17개 도구 내장</td></tr>
+<tr><td class="n">OpenAI computer 도구</td><td>스크린샷 + 구조화 동작</td><td>내 앱/VM·내가 실행</td><td>모델 토큰(도구 호출 수수료 없음)</td><td>GPT-6 계열, 코드 실행과 병행</td></tr>
+<tr><td class="n">Browser Use Cloud</td><td>모델이 보는 브라우저 화면</td><td>Browser Use 호스트 브라우저</td><td>$0.06/시간 + 프록시 $5/GB + 모델</td><td>인프라 없이 대량 브라우저 자동화, 스텔스 포함</td></tr>
+<tr><td class="n">Playwright MCP</td><td>접근성 트리 텍스트 스냅샷</td><td>내 브라우저(로컬/원격)</td><td>소프트웨어 $0 + LLM 토큰</td><td>결정적·싸고 빠름, 웹 폼·테스트에 최적</td></tr>
+</tbody></table></div>
+<p>핵심 구분은 <b>“픽셀 기반”이냐 “구조 기반”이냐</b>입니다. Playwright MCP는 DOM의 접근성 트리를 읽어 요소의 <code>ref</code>로 클릭하므로 스크린샷 토큰이 들지 않고 결과가 결정적입니다. 반대로 플래시·캔버스·레거시 ERP·원격 데스크톱처럼 접근성 트리가 없거나 신뢰하기 어려운 화면은 스크린샷 기반 컴퓨터 제어가 필요합니다. Browser Use Cloud는 이 브라우저 실행 환경을 빌려주는 쪽입니다.</p>
+
+<h2 id="anthropic">Anthropic Computer Use — 도구 정의 4,500토큰 + 스크린샷</h2>
+<ul>
+  <li><b>도구 묶음</b>: 요청의 <code>tools</code>에 <code>{"type":"computer_toolset_20260801"}</code> 하나를 넣으면 <code>screenshot</code>·<code>left_click</code>·<code>type</code>·<code>zoom</code> 등 17개 멤버 도구가 활성화됩니다. SDK의 computer toolset 클래스를 쓰거나 파트너 통합을 쓰고, 베타 헤더 없이 호출합니다.</li>
+  <li><b>실행 책임</b>: 클라이언트 도구이므로 모델이 <code>tool_use</code>로 요청한 클릭·입력을 <b>내 앱이 내 VM/브라우저에서 실행</b>하고 결과 스크린샷을 <code>tool_result</code>로 돌려줍니다. 격리·권한·승인 정책을 직접 설계해야 합니다.</li>
+  <li><b>과금 함정</b>: 도구 정의만으로 요청마다 약 <b>4,500 입력 토큰</b>이 붙습니다. 여기에 시스템 프롬프트·과거 스크린샷이 <b>매턴 다시 전송</b>됩니다. Sonnet 5.5 기준 입력 $2/100만·출력 $10/100만·캐시 히트 $0.10/100만이므로, 프롬프트 캐시로 앞부분을 고정하면 비용이 크게 떨어집니다.</li>
+  <li><b>해상도</b>: Opus 4.7 이상·<code>computer_toolset_20260801</code> 지원 모델은 긴 변 2,576px·시각 토큰 4,784개(약 3.75메가픽셀)까지 받습니다. 이전 모델은 1,568px·약 1.15MP입니다. 해상도를 키우면 작은 버튼을 잘 찾지만 스크린샷 토큰이 늘어납니다.</li>
+</ul>
+
+<h2 id="openai">OpenAI Computer tool — 전용 모델 종료, GPT-6의 한 도구로</h2>
+<ul>
+  <li><b>바뀐 점</b>: 2025년의 <code>computer-use-preview</code>($3/$12, 8K 컨텍스트)는 <b>2026-07-23 종료</b>됐습니다. 지금은 Responses API에서 <code>tools: [{"type": "computer"}]</code>로 호출하고, 모델은 <code>computer_call</code> 안에 <code>actions</code> 배열(click·double_click·drag·move·scroll·keypress·type·wait·screenshot)을 반환합니다. 앱이 순서대로 실행하고 <code>computer_call_output</code>로 새 스크린샷을 돌려줍니다.</li>
+  <li><b>권장 경로</b>: GPT-6 Astra의 경우 OpenAI는 <b>코드 실행</b>(Playwright·PyAutoGUI 스크립트 생성)을 먼저 권장하고, 구조화된 동작이 필요하면 <code>computer</code> 도구를 쓰라고 안내합니다. 브라우저 페이지 텍스트만 다루면 <code>BrowserToolset</code>·함수 도구가 맞습니다.</li>
+  <li><b>과금</b>: 컴퓨터 도구 자체의 호출당 수수료는 없고, 모델 토큰 요금만 붙습니다. 스크린샷은 이미지 입력으로 계산됩니다. 예를 들어 1440×900 화면을 32×32 패치로 쪼개면 45×29=1,305패치, 1.2배 배율을 적용해 약 1,566 이미지 토큰입니다. GPT-6.3 Astra 입력 $8/100만 기준 <b>한 장 약 $0.0125</b>, 20턴 동안 스크린샷이 누적되는데 캐시 입력($0.40/100만)이 얼마나 맞느냐에 따라 비용이 수 배 차이납니다.</li>
+  <li><b>호스팅</b>: OpenAI는 환경을 제공하지 않습니다. 격리된 브라우저·컨테이너·VM은 내가 준비하고, 스크린샷과 페이지 텍스트가 OpenAI로 전송된다는 데이터 처리 조건을 확인해야 합니다.</li>
+</ul>
+
+<h2 id="browseruse">Browser Use Cloud — 브라우저 시간 $0.06, 트래픽이 진짜 청구서</h2>
+<ul>
+  <li><b>브라우저</b>: <b>시간당 $0.06</b>, 분 단위 과금·1분 최소. 기본 타임아웃 60분, 최대 240분까지 설정합니다. 스텔스 브라우저·CAPTCHA 해결이 포함됩니다.</li>
+  <li><b>트래픽</b>: 주거지 프록시가 <b>$5/GB</b>이고 기본으로 켜져 있습니다. 직접 연결 또는 내 프록시면 $0.20/GB입니다. 공식 페이지도 “브라우저는 싸고, 트래픽이 청구서”라고 말합니다. 페이지를 많이 여는 작업은 시간보다 GB가 먼저 늘 수 있습니다.</li>
+  <li><b>에이전트 모델</b>: 2026-11-16 이후 미국 프로젝트의 기본 BU 4.0은 입력 $1.80·캐시 $0.09·출력 $9.00/100만 토큰입니다. 구형·EU 기본 GPT-6 Luna는 $0.12/$0.012/$0.60으로 훨씬 쌉니다. 내 모델 키(BYOK)를 쓰면 제공자에 토큰을 내고 Browser Use에는 그 원가의 0.2배를 오케스트레이션 비용으로 냅니다.</li>
+  <li><b>무료·요금제</b>: 구독 없음. Google·GitHub·Microsoft·Apple 가입에 <b>$1 일회성 크레딧</b>, 이메일 가입은 $0에서 시작합니다. 충전은 $5부터이고 크레딧은 만료되지 않습니다. 동시 세션은 누적 결제액에 따라 10→50($100)→250($1,000)→500($5,000)→1,000($25,000)으로 늘고, Enterprise는 1만+ 브라우저입니다.</li>
+  <li><b>오픈소스와의 차이</b>: <code>browser-use</code> 라이브러리·CLI는 MIT로 무료지만, 호스팅 Cloud·스텔스·프록시·동시성은 유료입니다. Cloud는 오픈소스가 아닙니다.</li>
+</ul>
+
+<h2 id="playwright">Playwright MCP — 픽셀 대신 접근성 트리, 무료</h2>
+<ul>
+  <li><b>동작 방식</b>: <code>@playwright/mcp</code>가 페이지의 접근성 트리를 <code>heading</code>·<code>textbox [ref=e5]</code> 같은 구조 스냅샷으로 반환합니다. 모델은 <code>ref</code>를 지정해 클릭·입력하고, 바뀐 부분만 diff(<code>+-</code>)로 받습니다. 비전 모델이 필요 없고 토큰 효율이 좋습니다.</li>
+  <li><b>도구</b>: <code>browser_click</code>·<code>browser_type</code>·<code>browser_fill_form</code>·<code>browser_snapshot</code>·<code>browser_find</code>·탭·업로드·다이얼로그·대기·미디어 에뮬레이션. <code>--caps</code>로 network·storage·devtools·testing·vision·pdf를 켭니다. vision은 좌표 기반 마우스 조작, testing은 로케이터 생성·값 검증입니다.</li>
+  <li><b>보안</b>: <code>browser_run_code_unsafe</code>는 서버 프로세스에서 임의 JS를 실행해 <b>RCE와 동급</b>이므로 신뢰하는 클라이언트에서만 켭니다. WebMCP로 페이지가 스스로 등록한 도구는 이름·설명·결과가 페이지 제공이므로 <b>신뢰하지 않는 입력</b>으로 다뤄야 합니다.</li>
+  <li><b>비용</b>: 소프트웨어는 Apache-2.0 무료입니다. 드는 돈은 LLM 토큰과 실행 브라우저(로컬이면 0, 클라우드면 Browserbase·Browser Use 같은 호스팅 요금)입니다.</li>
+</ul>
+
+<h2 id="calc">40단계 작업 비용 — Claude Sonnet 5.5로 계산</h2>
+<p>가정: 한 작업이 <b>40턴</b>, 매 턴 1440×900 스크린샷 1장(약 1,566 이미지 토큰)을 새로 보내고, 도구 정의 4,590 + 시스템·작업 프롬프트 약 1,000 = 5,590텍스트 토큰이 매 요청에 붙으며, 출력은 턴당 100토큰이라고 가정했습니다. 가정값이므로 실제 작업 난이도·해상도·캐시 적중률에 따라 달라집니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>계산</th><th>토큰</th><th>단가</th><th>비용</th></tr></thead>
+<tbody>
+<tr><td class="n">캐시 없음 — 입력</td><td>텍스트 40×5,590=223,600 + 스크린샷 1,566×(1+…+40)=1,284,120 → 1,507,720</td><td>$2/100만</td><td><b>약 $3.02</b></td></tr>
+<tr><td class="n">캐시 없음 — 출력</td><td>40×100=4,000</td><td>$10/100만</td><td>약 $0.04</td></tr>
+<tr><td class="n">캐시 없음 합계</td><td>—</td><td>—</td><td><b>약 $3.06</b></td></tr>
+<tr><td class="n">캐시 적용 — 새 입력</td><td>텍스트 223,600 + 새 스크린샷 62,640 = 286,240</td><td>$2/100만</td><td>약 $0.57</td></tr>
+<tr><td class="n">캐시 적용 — 과거 스크린샷 히트</td><td>1,221,480</td><td>$0.10/100만</td><td>약 $0.12</td></tr>
+<tr><td class="n">캐시 적용 합계(출력 포함)</td><td>—</td><td>—</td><td><b>약 $0.73</b></td></tr>
+</tbody></table></div>
+<p>같은 40단계를 <b>Playwright MCP</b>로 처리하면 스크린샷 대신 접근성 스냅샷 텍스트(페이지당 수천 토큰)와 도구 정의만 오갑니다. 페이지가 복잡하지 않다면 Claude 비용이 위 계산보다 훨씬 낮게 나옵니다. <b>Browser Use Cloud</b>는 브라우저 $0.06×40분/60 ≈ $0.04에 프록시 사용량(예: 100MB×$5/GB=$0.50)과 모델 토큰이 더해집니다.</p>
+
+<h2 id="choose">상황별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">웹 폼·관리자 페이지·E2E 테스트</td><td>Playwright MCP</td><td>접근성 트리로 결정적, 스크린샷 토큰 0, 무료</td></tr>
+<tr><td class="n">임의 데스크톱 앱·원격 VM·캔버스 UI</td><td>Claude Computer Use 또는 OpenAI computer 도구</td><td>픽셀 기반 조작. 격리 VM과 승인 정책 필요</td></tr>
+<tr><td class="n">인프라 없이 대량 브라우저 작업</td><td>Browser Use Cloud</td><td>브라우저 $0.06/시간, 스텔스·CAPTCHA·프록시 일괄</td></tr>
+<tr><td class="n">제한된 작업은 코드로, 예외만 모델로</td><td>OpenAI 코드 실행(Playwright) 권장 경로</td><td>GPT-6 Astra 공식 권장, 한 번의 코드로 여러 동작</td></tr>
+<tr><td class="n">민감한 계정·결제 화면</td><td>스크린샷 기반은 최소 권한 VM에서, 결제·삭제는 사람 승인</td><td>프롬프트 인젝션·오클릭 위험. 브라우저 프로필 분리</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>접근성 트리로 되는지 먼저 확인</b>웹이면 Playwright MCP부터 시험하고, 안 되는 화면만 스크린샷 기반으로 넘어갑니다.</li>
+  <li><b>격리 환경과 자격 증명 분리</b>에이전트 전용 VM·브라우저 프로필·최소 권한 계정을 쓰고, 운영 계정 비밀번호를 직접 넣지 않습니다.</li>
+  <li><b>도구 정의 토큰을 예산에 넣는다</b>Claude는 요청마다 약 4,500토큰, OpenAI는 매 요청 스크린샷 누적이 비용을 키웁니다. 프롬프트 캐시와 해상도 조절을 켭니다.</li>
+  <li><b>위험 동작은 사람 승인</b>결제·전송·삭제·권한 변경·외부 게시는 확인 단계를 둡니다. 페이지에 심긴 지시(프롬프트 인젝션)를 따르지 않도록 신뢰 경계를 둡니다.</li>
+  <li><b>실패·재시도 기록</b>스크린샷·동작·결과를 로그로 남겨 재현과 감사가 가능하게 합니다. 민감 정보 마스킹은 필수입니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>OpenAI 컴퓨터 사용은 지금도 있나요?</summary><p>있지만 형태가 바뀌었습니다. 전용 <code>computer-use-preview</code> 모델은 2026-07-23 종료됐고, 지금은 GPT-6 계열의 Responses API에서 <code>computer</code> 도구로 호출합니다. OpenAI는 GPT-6 Astra에서 코드 실행을 먼저 권장합니다.</p></details>
+  <details><summary>Playwright MCP가 스크린샷보다 비용이 싼 이유는?</summary><p>Playwright MCP는 화면 이미지 대신 접근성 트리의 텍스트 스냅샷과 변경분만 주고받습니다. 이미지 토큰(한 장에 약 1,000~1,800토큰)이 반복 전송되지 않아 토큰이 적게 들고, <code>ref</code> 기반이라 클릭 대상이 안정적입니다.</p></details>
+  <details><summary>Browser Use Cloud의 $0.06/시간만 내면 끝인가요?</summary><p>아니요. 프록시 트래픽($5/GB, 끄면 $0.20/GB)과 에이전트 모델 토큰이 별도로 붙습니다. 공식 문서도 “브라우저는 싸고 트래픽이 청구서”라고 안내합니다.</p></details>
+  <details><summary>에이전트에게 브라우저를 맡겨도 안전한가요?</summary><p>신뢰할 수 없는 웹페이지는 모델에게 지시를 심을 수 있습니다. 격리 VM·최소 권한·승인 단계·도구 화이트리스트를 두고, 결제나 계정 변경은 사람이 확인하세요. Playwright MCP의 <code>browser_run_code_unsafe</code>는 RCE와 같은 권한이라 기본 비활성으로 두는 것이 안전합니다.</p></details>
+  <details><summary>스크린샷 해상도는 높일수록 좋나요?</summary><p>작은 글자를 읽는 데는 도움이 되지만 이미지 토큰이 급증합니다. Claude Computer Use는 긴 변 2,576px·시각 토큰 4,784개 한도가 있고, OpenAI도 32×32 패치로 토큰을 계산하므로 필요한 부분만 <code>zoom</code>하거나 잘라 보내는 편이 경제적입니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool" target="_blank" rel="noopener nofollow">Anthropic — Computer use tool</a><span class="d">2026-12-18 확인. computer_toolset_20260801·17개 도구·약 4,500토큰 오버헤드·zoom 끄기 410절약·스크린샷 이미지 과금·Opus 4.7+ 2,576px/4,784 시각 토큰 한도·이전 버전 토큰</span></li>
+  <li><a class="t" href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener nofollow">Anthropic — Pricing</a><span class="d">2026-12-18 확인. Claude Sonnet 5.5 $2/$10·캐시 히트 $0.10, Haiku 5.5 $0.10/$0.50, 도구 사용 시스템 프롬프트 286토큰, 클라이언트 도구는 표준 API 요금</span></li>
+  <li><a class="t" href="https://developers.openai.com/api/docs/guides/tools-computer-use" target="_blank" rel="noopener nofollow">OpenAI — Computer use guide</a><span class="d">2026-12-18 확인. Responses API <code>computer</code> 도구·actions 배열·computer_call_output·GPT-6 Astra는 코드 실행 권장·호스팅은 사용자 책임·스크린샷 이미지 입력 과금</span></li>
+  <li><a class="t" href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener nofollow">OpenAI — API pricing</a><span class="d">2026-12-18 확인. GPT-6.3 Astra $8/$40·캐시 입력 $0.40, 빌트인 도구 토큰은 모델 단가로 과금, 컴퓨터 도구 호출 수수료 없음</span></li>
+  <li><a class="t" href="https://developers.openai.com/api/docs/models/computer-use-preview" target="_blank" rel="noopener nofollow">OpenAI — computer-use-preview 모델 페이지</a><span class="d">2026-12-18 확인. computer-use-preview 종료(2026-07-23), 종료 전 단가 $3/$12, 8,192 컨텍스트</span></li>
+  <li><a class="t" href="https://browser-use.com/pricing" target="_blank" rel="noopener nofollow">Browser Use — Pricing</a><span class="d">2026-12-18 확인. 브라우저 $0.06/시간·분 단위 1분 최소, 주거지 프록시 $5/GB·프록시 끔 $0.20/GB, 스텔스·CAPTCHA 포함, $1 일회성 크레딧, 모델 단가</span></li>
+  <li><a class="t" href="https://docs.browser-use.com/cloud/guides/billing" target="_blank" rel="noopener nofollow">Browser Use Docs — Billing</a><span class="d">2026-12-18 확인. BYOK 오케스트레이션 0.2배, 충전 $5부터·무기한, 에이전트 V4 모델 토큰, 동시 세션 티어</span></li>
+  <li><a class="t" href="https://github.com/microsoft/playwright-mcp" target="_blank" rel="noopener nofollow">Microsoft — Playwright MCP (GitHub)</a><span class="d">2026-12-18 확인. Apache-2.0, 접근성 트리 스냅샷·ref 기반 도구, browser_run_code_unsafe 경고</span></li>
+  <li><a class="t" href="https://playwright.dev/docs/getting-started-mcp" target="_blank" rel="noopener nofollow">Playwright — Playwright MCP 문서</a><span class="d">2026-12-18 확인. 스냅샷 리비전·diff, <code>--caps</code> network/storage/devtools/testing/vision/pdf, WebMCP 도구 신뢰 경고</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">토큰 단가·브라우저 요금·모델 지원은 바뀔 수 있고, 40단계 비용 계산은 글에 적은 가정에 따른 산술 예시입니다. 이 글은 2026년 12월 18일 각 사 공식 문서·요금 페이지를 기준으로 정리했습니다. 실제 청구액은 해상도·턴 수·캐시 적중률·프록시 사용량에 따라 달라집니다.</div>

@@ -172,6 +172,16 @@
 | 107 | 웹 개발 | ISMS-P·CSAP·개인정보 영향평가 실무 가이드 (2026년 12월) — 국내 SaaS·공공 클라우드 보안 인증 기간·비용·준비 | https://maldives7700-commits.github.io/guides/korea-security-certification-isms-p-csap-pia-guide-2026.html |
 | 108 | AI·개발 | 온디바이스·로컬 AI 추론 비교 (2026년 12월) — Apple MLX·WebGPU/Transformers.js·llama.cpp·ONNX Runtime·ExecuTorch·LiteRT | https://maldives7700-commits.github.io/guides/on-device-local-ai-inference-comparison-2026.html |
 | 109 | 웹 개발 | 로그·메트릭 스토리지 비용 절감 실전 (2026년 12월) — ClickHouse Cloud·Grafana Loki·VictoriaMetrics·Axiom 단가와 1TB 계산 | https://maldives7700-commits.github.io/guides/logging-metrics-storage-cost-optimization-2026.html |
+| 110 | 웹 개발 | 데이터 웨어하우스·분석 DB 요금 비교 (2026년 12월) — BigQuery·Snowflake·MotherDuck·Databricks SQL 무료 한도와 TB당 단가 | https://maldives7700-commits.github.io/guides/data-warehouse-pricing-bigquery-snowflake-motherduck-2026.html |
+| 111 | AI·개발 | AI 에이전트 컴퓨터 제어·GUI 자동화 비교 (2026년 12월) — Claude Computer Use·OpenAI Computer tool·Browser Use·Playwright MCP | https://maldives7700-commits.github.io/guides/computer-use-gui-agent-automation-comparison-2026.html |
+| 112 | 웹 개발 | 사용량 기반 SaaS 빌링·미터링 API 비교 (2026년 12월) — Stripe Billing·Metronome·Lago·Orb·Stigg 요금 | https://maldives7700-commits.github.io/guides/usage-based-billing-metering-api-comparison-2026.html |
+| 113 | 웹 개발 | 도메인 등록·DNS·무료 이메일 포워딩 가격 비교 (2026년 12월) — Cloudflare·Porkbun·Namecheap·Route 53·가비아 .com/.kr | https://maldives7700-commits.github.io/guides/domain-registrar-dns-email-forwarding-pricing-2026.html |
+| 114 | 웹 개발 | 한국 전자계약·전자서명 API 요금 비교 (2026년 12월) — 모두싸인·이폼사인·유캔싸인·DocuSign 건당 단가와 API 플랜 | https://maldives7700-commits.github.io/guides/korea-e-signature-e-contract-api-pricing-2026.html |
+| 115 | AI·개발 | AI 검색 최적화(GEO/AEO) 실전 구현 가이드 (2026년 12월) — llms.txt v2.1·JSON-LD·IndexNow·Google AI 검색 공식 안내 | https://maldives7700-commits.github.io/guides/geo-aeo-llms-txt-json-ld-indexnow-guide-2026.html |
+| 116 | 웹 개발 | CI/CD 시크릿 스캐닝·공급망 보안·의존성 관리 비교 (2026년 12월) — Dependabot·Renovate·Gitleaks·TruffleHog·Socket.dev | https://maldives7700-commits.github.io/guides/supply-chain-security-secret-scanning-dependency-comparison-2026.html |
+| 117 | 웹 개발 | 프라이빗 패키지 레지스트리·아티팩트 저장소 비교 (2026년 12월) — GitHub Packages·Artifact Registry·CodeArtifact·Cloudsmith | https://maldives7700-commits.github.io/guides/private-package-registry-artifact-repository-pricing-2026.html |
+| 118 | 웹 개발 | TLS·SSL 인증서 가격·자동 갱신 비교 (2026년 12월) — Let's Encrypt·Cloudflare·AWS ACM·DigiCert·Sectigo·국내 요금 | https://maldives7700-commits.github.io/guides/tls-ssl-certificate-pricing-automation-2026.html |
+| 119 | 업무·생산성 | 뉴스레터·블로그·문서 퍼블리싱 플랫폼 비교 (2026년 12월) — Ghost Pro·Substack·beehiiv·Hashnode 요금과 수수료 | https://maldives7700-commits.github.io/guides/newsletter-blog-publishing-platform-pricing-2026.html |
 
 ## 전체 목록 (마감 임박순)
 
