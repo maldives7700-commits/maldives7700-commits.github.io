@@ -230,7 +230,7 @@ def main():
 
         # 사이트 안내 링크 상자 (편수는 meta.json 기준으로 자동 계산)
         _guides_all = meta["guides"]
-        _ai_cats = {"AI·개발", "지원사업", "공공데이터", "업무·생산성"}
+        _ai_cats = {"AI·개발", "웹 개발", "지원사업", "공공데이터", "업무·생산성"}
         _n_ai = sum(1 for x in _guides_all if x["cat"] in _ai_cats)
         _n_life = len(_guides_all) - _n_ai
         frag = frag.replace("{{SITEBOX}}", (
@@ -241,7 +241,7 @@ def main():
             '<li><a class="t" href="../posts/">주제별 게시글</a>'
             '<span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li>'
             '<li><a class="t" href="./">가이드 전체</a>'
-            f'<span class="d">AI·개발·지원사업 {_n_ai}편(AI API 요금·GPU 클라우드·RAG·에이전트·창업 지원)과 생활 {_n_life}편</span></li>'
+            f'<span class="d">AI·개발·웹 개발·지원사업 {_n_ai}편(AI API 요금·GPU·RAG·결제 연동·소셜 로그인·무료 인프라 한도·프롬프트 캐시)과 생활 {_n_life}편</span></li>'
             '</ul>'))
 
         faqs = faqs_from(frag)
@@ -288,7 +288,7 @@ def main():
             cats.append(g["cat"])
     # AI·개발·지원사업·공공데이터·업무·생산성은 허브 본문에서 직접 링크하므로
     # 카드 목록에서는 빼고, 생활 가이드만 카드로 묶는다. (요약 표에는 전부 실린다)
-    NON_CARD_CATS = {"AI·개발", "지원사업", "공공데이터", "업무·생산성"}
+    NON_CARD_CATS = {"AI·개발", "웹 개발", "지원사업", "공공데이터", "업무·생산성"}
     cats = [c for c in cats if c not in NON_CARD_CATS]
     cards, table = [], []
     for c in cats:

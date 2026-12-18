@@ -1,0 +1,118 @@
+<p class="lead">LLM 비용을 줄이는 방법은 두 가지뿐입니다. <b>같은 토큰을 두 번 계산하지 않게 하는 것</b>(프롬프트 캐시)과 <b>기다릴 수 있는 일을 나중에 싸게 하는 것</b>(배치 API)입니다. 캐시는 쓰기에 1.25배(5분) 또는 2배(1시간)를 내고 읽기에 0.1배만 내는 구조이고, 배치는 무조건 50% 할인입니다. 문제는 캐시가 <b>앞에서 한 토큰만 달라도 전부 미스</b>라는 점 — 프롬프트 순서를 바꾸는 것만으로 청구서가 두 배가 됩니다. 2026년 12월 공식 요금표 기준으로 계산해 봤습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>캐시 쓰기</dt><dd>5분 TTL <b>입력가 × 1.25</b> · 1시간 TTL <b>× 2</b></dd></div>
+  <div><dt>캐시 읽기</dt><dd>입력가 × <b>0.1</b> (모델에 따라 0.05·0.025 — Sonnet 5.5·Opus 5.5 0.05, Fable/Mythos 5.2 0.025)</dd></div>
+  <div><dt>캐시 수명</dt><dd>기본 5분, 쓰거나 읽을 때마다 무료 갱신. <b>응답 생성 시간도 수명에 포함</b></dd></div>
+  <div><dt>배치 할인</dt><dd>Anthropic·OpenAI·Google 모두 <b>50%</b>, 결과는 최대 24시간 안</dd></div>
+  <div><dt>배치 한도</dt><dd>Anthropic 10만 요청/256MB · OpenAI 5만 요청/200MB</dd></div>
+  <div><dt>확인일</dt><dd>2026년 12월 18일 (각 사 공식 문서·요금표)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="how">캐시가 맞는 조건 — "같은 접두사"가 전부입니다</h2>
+<p>프롬프트 캐시는 <b>도구 정의 → 시스템 프롬프트 → 메시지</b> 순서로 이어지는 접두사를 그대로 저장합니다. Anthropic 기준으로 <code>cache_control</code>을 지정한 블록까지가 대상이고, 다음 요청이 <b>같은 토큰으로 시작</b>하면 그 부분을 캐시에서 읽습니다.</p>
+<div class="warnbox"><b>한 토큰만 달라도 이후 전부 미스입니다.</b> 시스템 프롬프트 맨 앞에 현재 시각·사용자 이름·요청 ID를 넣으면, 뒤에 5만 토큰짜리 문서가 있어도 매번 새로 계산합니다. <b>변하는 값은 반드시 뒤로</b> 보내세요.</div>
+<h3>프롬프트를 배치하는 순서</h3>
+<ol class="steps">
+  <li><b>도구 정의</b> — 가장 위. 세션 내내 거의 안 바뀝니다.</li>
+  <li><b>시스템 프롬프트·정책·말투</b> — 두 번째. 여기까지가 "고정 구간"입니다.</li>
+  <li><b>참고 문서·검색 결과·코드베이스</b> — 큰 덩어리. <code>cache_control</code>은 이 블록 끝에 찍습니다.</li>
+  <li><b>대화 이력·사용자 입력</b> — 맨 뒤. 여기만 매번 달라집니다.</li>
+</ol>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code>messages: [
+  { role: "system", content: [
+      { type: "text", text: SYSTEM_PROMPT },              // 정적
+      { type: "text", text: LONG_REFERENCE,                // 정적(문서 5만 토큰)
+        cache_control: { type: "ephemeral" } }             // ← 여기까지 캐시
+  ]},
+  { role: "user", content: userQuestion }                  // 매번 다름
+]</code></pre>
+
+<h2 id="ttl">5분과 1시간 — 언제 2배를 낼 만한가</h2>
+<ul>
+  <li><b>5분 캐시는 읽을 때마다 무료로 갱신</b>됩니다. 5분 안에 다시 쓰는 워크로드(연속 대화, 에이전트 루프)라면 계속 5분 캐시만 쓰면 됩니다.</li>
+  <li><b>1시간 캐시는 "5분보다 뜸하고 1시간보다는 잦은" 경우</b>에 씁니다. 예: 사이드 에이전트가 5분 넘게 걸리는 작업, 사용자가 답을 5~30분 뒤에 보내는 긴 대화.</li>
+  <li><b>수명은 요청 시작 시각부터</b> 잽니다. 응답 스트리밍에 4분이 걸렸다면, 다음 요청은 응답이 끝난 뒤 약 1분 안에 시작해야 캐시가 살아 있습니다. 느린 모델일수록 체감 수명이 짧습니다.</li>
+  <li><b>캐시 히트는 레이트리밋에 잡히지 않는 경우가 있어</b>, 처리량 한도에 여유가 생기는 부수 효과도 있습니다.</li>
+</ul>
+
+<h2 id="math">계산 — 5만 토큰 문서를 하루 2,000번 쓴다면</h2>
+<p>Claude Sonnet 5.5 공식 단가(입력 $2/MTok, 출력 $10/MTok, 5분 쓰기 $2.50, 읽기 $0.10)로 계산합니다. 문서 5만 토큰 + 출력 500토큰, 하루 2,000요청.</p>
+<div class="tbl"><table>
+<thead><tr><th></th><th>캐시 없음</th><th>5분 캐시</th><th>차이</th></tr></thead>
+<tbody>
+<tr><td class="n">입력 (요청당)</td><td>50,000 × $2/M = <b>$0.100</b></td><td>읽기 50,000 × $0.10/M = <b>$0.005</b></td><td>1/20</td></tr>
+<tr><td class="n">입력 (하루)</td><td>$200.00</td><td>$0.125(첫 쓰기) + 1,999 × $0.005 ≈ <b>$10.12</b></td><td>−94%</td></tr>
+<tr><td class="n">출력 (하루)</td><td>500 × $10/M × 2,000 = <b>$10.00</b></td><td>$10.00 (변동 없음)</td><td>—</td></tr>
+<tr><td class="n">하루 합계</td><td><b>$210.00</b></td><td><b>$20.12</b></td><td>약 $190 절감</td></tr>
+</tbody></table></div>
+<p>핵심은 <b>출력 비용은 줄지 않는다</b>는 점입니다. 캐시·배치는 입력 토큰에만 작동합니다. 출력이 긴 작업이라면 모델 라우팅(짧은 답은 경량 모델)이 캐시보다 큰 절감을 줍니다.</p>
+
+<h2 id="batch">배치 — 50% 할인, 대신 최대 24시간</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Anthropic Message Batches</th><th>OpenAI Batch API</th><th>Google</th></tr></thead>
+<tbody>
+<tr><td class="n">할인</td><td>입력·출력 50%</td><td>50%</td><td>50%</td></tr>
+<tr><td class="n">한 번에</td><td>10만 요청 또는 256MB</td><td>5만 요청 또는 200MB</td><td>모델별 요금표 참조</td></tr>
+<tr><td class="n">완료</td><td>대부분 1시간 이내, 24시간 내 미완료 시 만료</td><td>24시간 내</td><td>24시간 창</td></tr>
+<tr><td class="n">결과 보관</td><td>29일</td><td>정책 확인 필요</td><td>정책 확인 필요</td></tr>
+</tbody></table></div>
+<p>배치에 맞는 일은 <b>아무도 기다리지 않는 일</b>입니다. 야간 분류·문서 추출·대량 요약·평가(eval)·리포트 생성이 대표적입니다. 반대로 사용자가 화면에서 기다리는 요청에는 쓸 수 없습니다.</p>
+<div class="notebox"><b>캐시와 배치는 겹칠 수 있지만 보장되지 않습니다.</b> 배치 안에서도 캐시 히트가 가능하지만 히트율은 보장되지 않습니다(Anthropic은 30~98% 범위로 안내). 공유 컨텍스트가 큰 배치라면 <b>1시간 캐시</b>를 쓰는 편이 안정적입니다. 배치 단가표는 캐시 입력·캐시 쓰기 단가도 절반으로 낮춰 계산됩니다.</div>
+
+<h2 id="openai">OpenAI 캐시는 숫자가 조금 다릅니다</h2>
+<ul>
+  <li><b>기본 수명이 30분</b>이고, Responses API에서는 <b>12시간</b> 옵션이 있습니다(쓰기 2.5배). Anthropic의 5분/1시간과 비교할 때 이 차이가 큽니다.</li>
+  <li><b>읽기는 0.1배</b>가 기본이고, 최신 모델군에서는 0.05배까지 내려갑니다.</li>
+  <li><b>캐시 쓰기는 별도 요금이 아니라</b> 같은 입력 토큰을 다른 단가로 한 번 청구하는 구조입니다. "쓰기 수수료가 덧붙는다"고 오해하면 계산이 두 배가 됩니다.</li>
+  <li><b>최소 캐시 길이</b>가 있어 짧은 프롬프트는 캐시되지 않습니다. 2차 자료 기준 Anthropic 512토큰, OpenAI(GPT-5.6 이후) 1,024토큰이며, OpenAI는 캐시된 토큰 수를 128의 배수로 내림 보고합니다.</li>
+</ul>
+
+<h2 id="measure">효과를 재는 방법 — 응답 필드를 보세요</h2>
+<ul>
+  <li><b>Anthropic</b>: 응답의 <code>cache_creation_input_tokens</code>(새로 쓴 양)와 <code>cache_read_input_tokens</code>(읽은 양)를 로그로 남깁니다. 두 값이 0이면 캐시가 아예 동작하지 않는 것입니다.</li>
+  <li><b>OpenAI</b>: <code>usage</code>의 캐시된 토큰 수를 확인합니다. 내림 처리 때문에 소량은 0으로 보일 수 있습니다.</li>
+  <li><b>지표</b>: 요청당 입력 토큰, 캐시 히트율, 요청당 비용, p95 지연. 히트율이 낮은데 프롬프트가 길다면 <b>접두사가 흔들리는 중</b>입니다.</li>
+</ul>
+<h3>히트율을 깎는 흔한 실수</h3>
+<div class="tbl"><table><thead><tr><th>실수</th><th>증상</th><th>고치기</th></tr></thead>
+<tbody>
+<tr><td class="n">시스템 프롬프트에 날짜·시간</td><td>매 요청 쓰기 발생</td><td>변동값을 사용자 메시지로 이동</td></tr>
+<tr><td class="n">도구 목록을 요청마다 재정렬</td><td>히트율 0%</td><td>도구 정의 순서 고정</td></tr>
+<tr><td class="n">검색 결과를 앞에 붙임</td><td>문서가 매번 달라 미스</td><td>고정 지침을 앞, 검색 결과를 뒤</td></tr>
+<tr><td class="n">5분 넘는 배치성 호출</td><td>항상 쓰기만</td><td>1시간 캐시 또는 배치 API로 이동</td></tr>
+<tr><td class="n">JSON 직렬화 순서 불일치</td><td>같은 내용인데 미스</td><td>키 정렬·공백 제거로 정규화</td></tr>
+</tbody></table></div>
+
+<h2 id="plan">절감 순서 — 무엇부터 손대나</h2>
+<ol class="steps">
+  <li><b>프롬프트 접두사 정리</b>비용 0원, 효과 최대. 고정 구간과 변동 구간을 분리하는 것만으로 히트율이 오릅니다.</li>
+  <li><b>모델 라우팅</b>분류·추출은 경량 모델로. 입력가가 20~80배 차이 나므로 캐시보다 큰 절감이 나옵니다.</li>
+  <li><b>캐시 TTL 선택</b>5분으로 충분한 워크로드에 1시간을 쓰면 쓰기 단가가 2배로 낭비됩니다.</li>
+  <li><b>배치로 이관</b>야간 작업을 옮기면 무조건 50%. 구현 비용도 낮습니다.</li>
+  <li><b>출력 길이 제한</b><code>max_tokens</code>·구조화 출력으로 출력 토큰을 줄입니다. 출력은 캐시로 줄일 수 없습니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>캐시를 켜면 무조건 싸지나요?</summary><p>아닙니다. 같은 접두사를 5분 안에 두 번 이상 쓰지 않으면 쓰기 프리미엄(1.25배)만 내고 끝납니다. 재사용이 없는 일회성 호출에는 캐시를 끄거나, 프리픽스를 공유하도록 프롬프트를 재구성해야 합니다.</p></details>
+  <details><summary>캐시가 걸린 줄 어떻게 알 수 있나요?</summary><p>응답의 캐시 관련 토큰 필드를 봅니다. Anthropic은 <code>cache_read_input_tokens</code>가 0보다 크면 히트입니다. 이 값이 계속 0이면 접두사가 달라졌거나 최소 길이에 못 미친 것입니다.</p></details>
+  <details><summary>배치 결과가 24시간을 넘으면?</summary><p>만료됩니다. 급하지 않은 일에만 쓰고, 마감이 있는 작업은 배치와 실시간 API를 나눠 설계하세요. 배치 결과를 기다리는 재시도 로직을 두는 것도 방법입니다.</p></details>
+  <details><summary>캐시 데이터는 어디에 저장되나요?</summary><p>제공자 인프라에 저장되고 TTL이 지나면 사라집니다. 개인정보·민감정보를 캐시 접두사에 넣으면 TTL 동안 남는다는 점을 데이터 보관 정책과 함께 검토해야 합니다.</p></details>
+  <details><summary>임베딩·이미지에도 캐시가 되나요?</summary><p>텍스트 프롬프트 캐시가 기본이고, 이미지·오디오 입력의 캐시 지원 여부는 모델·API별로 다릅니다. 이미지가 반복되는 워크로드라면 해당 모델 문서의 캐시 지원 항목을 먼저 확인하세요.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener nofollow">Anthropic — Prompt caching</a><span class="d">5분 기본 TTL·무료 갱신, 1시간 TTL, 1.25배/2배/0.1배 배율, 모델별 캐시 단가표, 수명에 응답 생성 시간 포함 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://recoupry.com/insights/prompt-caching-and-batch-discounts/" target="_blank" rel="noopener nofollow">프롬프트 캐시·배치 할인 정리(2차 자료)</a><span class="d">Anthropic 10만 요청/256MB·29일 보관, OpenAI 5만 요청/200MB, Google 50% (2026-12-06)</span></li>
+  <li><a class="t" href="https://quotacost.com/guide/prompt-caching-and-batch-discounts/" target="_blank" rel="noopener nofollow">모델별 캐시·배치 요율표(2차 자료)</a><span class="d">OpenAI 30분/12시간 TTL·2.5배 쓰기, 0.1·0.05배 읽기, 최소 1,024토큰·128 배수 내림, Anthropic 최소 512토큰 (2026-12-15 갱신)</span></li>
+  <li><a class="t" href="ai-model-api-pricing-2026.html">이 사이트의 AI 모델·API 요금 비교</a><span class="d">모델별 기본 입력·출력 단가와 장문 할증 (2026-12-18)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">캐시 TTL·배율·배치 한도는 모델과 API 버전에 따라 달라집니다. 이 글의 계산은 2026년 12월 18일 공개된 단가표를 기준으로 한 예시이며, 실제 청구는 사용량 리포트로 확인해야 합니다. 프롬프트에 개인정보를 넣는 경우 캐시 보관 기간을 데이터 처리 방침과 함께 검토하세요.</div>

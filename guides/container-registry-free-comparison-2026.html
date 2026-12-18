@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>컨테이너 이미지 무료 레지스트리 비교 (2026년 12월) — Docker Hub 200풀, GHCR 무료</title>
+<meta name="description" content="Docker Hub는 비로그인 6시간 100풀, 개인 계정 200풀에 사설 저장소 1개입니다. GHCR은 컨테이너 저장·전송이 현재 무료이고, GitHub Free의 패키지 저장 500MB를 아티팩트와 공유합니다. 풀 한도에 걸렸을 때 확인하는 ratelimit 헤더와 미러·캐시 전략까지 정리했습니다.">
+<meta name="keywords" content="Docker Hub pull limit, 6시간 200풀, GHCR 무료, GitHub Container Registry, 컨테이너 레지스트리 비교, docker login-action, ratelimit-remaining, ECR Public, 이미지 미러, buildx 캐시">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta property="og:type" content="article">
+<meta property="og:title" content="컨테이너 이미지 무료 레지스트리 비교 (2026년 12월) — Docker Hub 200풀, GHCR 무료">
+<meta property="og:description" content="Docker Hub는 비로그인 6시간 100풀, 개인 계정 200풀에 사설 저장소 1개입니다. GHCR은 컨테이너 저장·전송이 현재 무료이고, GitHub Free의 패키지 저장 500MB를 아티팩트와 공유합니다. 풀 한도에 걸렸을 때 확인하는 ratelimit 헤더와 미러·캐시 전략까지 정리했습니다.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/container-registry-free-comparison-2026.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/container-registry-free-comparison-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"컨테이너 이미지 무료 레지스트리 비교 (2026년 12월) — Docker Hub 200풀, GHCR 무료","item":"https://maldives7700-commits.github.io/guides/container-registry-free-comparison-2026.html"}]},{"@type":"Article","headline":"컨테이너 이미지 무료 레지스트리 비교 (2026년 12월) — Docker Hub 200풀, GHCR 무료","description":"Docker Hub는 비로그인 6시간 100풀, 개인 계정 200풀에 사설 저장소 1개입니다. GHCR은 컨테이너 저장·전송이 현재 무료이고, GitHub Free의 패키지 저장 500MB를 아티팩트와 공유합니다. 풀 한도에 걸렸을 때 확인하는 ratelimit 헤더와 미러·캐시 전략까지 정리했습니다.","url":"https://maldives7700-commits.github.io/guides/container-registry-free-comparison-2026.html","datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"ko","isAccessibleForFree":true,"articleSection":"웹 개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/container-registry-free-comparison-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"GitHub Actions에서 갑자기 docker pull이 429로 실패합니다.","acceptedAnswer":{"@type":"Answer","text":"Docker Hub 풀 한도일 가능성이 큽니다. 특히 공용 러너는 IP가 겹칩니다. docker/login-action으로 인증을 붙이고, 베이스 이미지를 GHCR 미러로 바꾸면 대부분 해결됩니다. 남은 한도는 위의 HEAD 요청으로 확인하세요."}},{"@type":"Question","name":"GHCR이 정말 무료인가요?","acceptedAnswer":{"@type":"Answer","text":"현재 문서상 컨테이너 이미지 저장·대역폭은 무료이고, 바뀔 경우 1개월 전에 고지한다고 되어 있습니다. 사설 패키지의 경우 GitHub Free의 패키지 저장 500MB·전송 1GB가 적용되고, 이 저장량은 Actions 아티팩트와 합산됩니다."}},{"@type":"Question","name":"Docker Hub 무료로 사설 이미지를 몇 개까지?","acceptedAnswer":{"@type":"Answer","text":"Personal 계정은 사설 저장소 1개입니다. 공개 저장소는 개수 제한이 없습니다. 사설이 여러 개 필요하면 유료 플랜이나 GHCR로 옮기는 편이 낫습니다."}},{"@type":"Question","name":"이미지 크기를 줄이면 풀 한도도 아껴지나요?","acceptedAnswer":{"@type":"Answer","text":"풀 수는 이미지 크기와 무관하게 매니페스트 단위로 셉니다. 다만 전송량·빌드 시간·비용은 줄어듭니다. 멀티 스테이지 빌드와 distroless/alpine 베이스가 효과적입니다."}},{"@type":"Question","name":"비공개 저장소 이미지를 배포 서버에서 받으려면?","acceptedAnswer":{"@type":"Answer","text":"배포 서버에 읽기 전용 토큰을 두고 docker login을 자동화합니다. 토큰은 배포 도구의 시크릿 저장소에 넣고, 이미지에는 절대 넣지 마세요."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>웹 개발</span></nav>
+<header class="post">
+<p class="kicker">CONTAINERS · REGISTRY FREE TIERS</p>
+<h1>컨테이너 이미지 무료 레지스트리 비교 (2026년 12월) — Docker Hub 200풀, GHCR 무료</h1>
+<p class="postmeta"><b>2026-12-18 확인</b> · 읽는 시간 약 10분 · 공식 출처 3곳 대조</p>
+<p class="postmeta">웹 개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">컨테이너 이미지는 "한 번 올리면 계속 남는" 저장소라, 무료 한도가 어디서 끊기는지 모르면 배포 파이프라인이 갑자기 429로 멈춥니다. Docker Hub는 <b>6시간당 풀 200회</b>(개인 계정)이고, GitHub Container Registry는 <b>컨테이너 저장·전송이 현재 무료</b>입니다. 이 차이를 모르고 CI에서 Docker Hub를 그대로 쓰면, 같은 IP를 공유하는 러너들이 한도를 함께 깎아 먹습니다. 2026년 12월 공식 문서 기준으로 정리했습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>Docker Hub 비로그인</dt><dd>6시간당 <b>100풀</b> (IPv4 주소 또는 IPv6 /64 서브넷 기준)</dd></div>
+  <div><dt>Docker Hub 개인</dt><dd>6시간당 <b>200풀</b> · 공개 저장소 무제한 · 사설 저장소 1개</dd></div>
+  <div><dt>Docker Hub 유료</dt><dd>Pro·Team·Business는 풀 제한 없음(공정 사용 원칙)</dd></div>
+  <div><dt>GHCR</dt><dd>컨테이너 이미지 저장·대역폭 <b>현재 무료</b> (변경 시 1개월 전 고지)</dd></div>
+  <div><dt>GitHub Free 패키지</dt><dd>사설 패키지 저장 500MB · 전송 1GB/월 (아티팩트와 합산)</dd></div>
+  <div><dt>확인일</dt><dd>2026년 12월 18일 (Docker Docs·GitHub Docs)</dd></div>
+</dl></div>
+
+<nav class="toc"><p>이 글의 목차</p><ol>
+<li><a href="#limit">Docker Hub — 풀 제한의 진짜 모양</a></li>
+<li><a href="#ghcr">GHCR — 지금은 컨테이너가 무료입니다</a></li>
+<li><a href="#compare">무엇을 고를까 — 조건별 판단</a></li>
+<li><a href="#strategy">풀 한도를 구조적으로 피하는 4가지</a></li>
+<li><a href="#ops">태그·정리 정책</a></li>
+<li><a href="#faq">자주 묻는 질문</a></li>
+<li><a href="#src">확인한 공식 출처</a></li>
+</ol></nav>
+
+<h2 id="limit">Docker Hub — 풀 제한의 진짜 모양</h2>
+<div class="tbl"><table>
+<thead><tr><th>사용자 유형</th><th>6시간당 풀</th><th>공개 저장소</th><th>사설 저장소</th></tr></thead>
+<tbody>
+<tr><td class="n">비로그인</td><td>100 (IP·/64 서브넷당)</td><td>해당 없음</td><td>불가</td></tr>
+<tr><td class="n">Personal(로그인)</td><td>200</td><td>무제한</td><td>1개</td></tr>
+<tr><td class="n">Pro / Team / Business</td><td>무제한</td><td>무제한</td><td>무제한</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>풀은 "매니페스트 1개"</b>입니다. 멀티 아키텍처 이미지를 받으면 아키텍처마다 1풀로 셉니다. CI에서 <code>linux/amd64,linux/arm64</code>를 모두 받으면 2풀입니다.</li>
+  <li><b>버전 확인은 세지 않습니다.</b> 태그 존재 여부만 확인하는 동작은 풀에 포함되지 않습니다.</li>
+  <li><b>IP 단위로 합산</b>됩니다. 같은 클라우드 리전의 러너들이 같은 IP를 쓰면, 내 계정이 로그인돼 있어도 그 IP 기준 남용 제한에 걸릴 수 있습니다.</li>
+  <li><b>한도에 닿으면 429</b>와 함께 "You have reached your pull rate limit" 본문이 옵니다. 남용 제한(abuse limit)도 429지만 본문이 짧아 구분됩니다.</li>
+</ul>
+<h3>남은 풀을 확인하는 방법</h3>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code>TOKEN=$(curl -s "https://auth.docker.io/token?service=registry.docker.io&amp;scope=repository:ratelimitpreview/test:pull" | jq -r .token)
+curl -sI -H "Authorization: Bearer $TOKEN" \
+  https://registry-1.docker.io/v2/ratelimitpreview/test/manifests/latest | grep -i ratelimit
+
+# ratelimit-limit: 100;w=21600      ← 6시간(21600초) 동안 100회
+# ratelimit-remaining: 20;w=21600
+# docker-ratelimit-source: 192.0.2.1</code></pre>
+<p><b>HEAD로 확인하세요.</b> GET은 실제 풀처럼 계산되어 한도를 소모하고, HEAD는 소모하지 않습니다.</p>
+
+<h2 id="ghcr">GHCR — 지금은 컨테이너가 무료입니다</h2>
+<ul>
+  <li>GitHub 문서는 "컨테이너 이미지 저장과 대역폭은 <b>현재 무료</b>이며, 정책이 바뀌면 최소 1개월 전에 안내한다"고 명시합니다. 즉 <b>언제든 바뀔 수 있는 무료</b>입니다.</li>
+  <li>공개 패키지는 무료이고, 들어오는 데이터 전송도 무료입니다. 사설 패키지는 GitHub Free에서 저장 500MB·전송 1GB/월이 주어지며, 이 저장량은 <b>Actions 아티팩트와 합산</b>됩니다.</li>
+  <li><code>GITHUB_TOKEN</code>으로 로그인해 받은 패키지는 전송량이 저장소 사용량에 잡히지 않습니다. CI에서 GHCR을 쓰는 가장 깔끔한 방법입니다.</li>
+</ul>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code># GitHub Actions에서 GHCR 로그인·푸시 (권한 최소화)
+permissions:
+  contents: read
+  packages: write
+
+- uses: docker/login-action@v3
+  with:
+    registry: ghcr.io
+    username: ${{ github.actor }}
+    password: ${{ secrets.GITHUB_TOKEN }}
+
+- run: |
+    docker build -t ghcr.io/${{ github.repository }}:${{ github.sha }} .
+    docker push ghcr.io/${{ github.repository }}:${{ github.sha }}</code></pre>
+
+<h2 id="compare">무엇을 고를까 — 조건별 판단</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>권장</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">개인 프로젝트 공개 이미지</td><td>GHCR 또는 Docker Hub</td><td>둘 다 공개는 무료. GHCR은 CI 토큰 재사용이 쉬움</td></tr>
+<tr><td class="n">사설 이미지 여러 개</td><td>GHCR</td><td>Docker Hub 무료는 사설 1개뿐</td></tr>
+<tr><td class="n">불특정 다수가 <code>docker pull</code></td><td>Docker Hub</td><td>익숙한 경로·검색 노출. 대신 풀 한도는 감수</td></tr>
+<tr><td class="n">AWS 안에서만 배포</td><td>ECR</td><td>IAM·리전 통합. 저장 단가·전송 조건은 별도 확인</td></tr>
+<tr><td class="n">쿠버네티스 클러스터 내부</td><td>클러스터 레지스트리 + 미러</td><td>외부 의존을 줄이고 풀 한도 회피</td></tr>
+</tbody></table></div>
+<p>Quay, ECR Public, GitLab Container Registry도 공개 저장소 중심으로 무료 구간이 있지만, 세는 단위(저장 GB·전송 GB·리포지토리 수)와 조건이 서로 다릅니다. 이 글에서는 공식 문서로 한도를 확인한 Docker Hub와 GHCR만 숫자로 적었습니다.</p>
+
+<h2 id="strategy">풀 한도를 구조적으로 피하는 4가지</h2>
+<ol class="steps">
+  <li><b>CI에서는 항상 로그인</b>비로그인 100풀은 IP 공유로 순식간에 사라집니다. 최소한 Personal 토큰으로 로그인해 200풀 구간으로 올리고, <code>docker/login-action</code>을 빌드 잡 앞에 둡니다.</li>
+  <li><b>베이스 이미지를 미러링</b>자주 쓰는 베이스(nvidia/cuda, node, python)를 GHCR 같은 내부 레지스트리에 미러링해 두고, 빌드는 그 미러에서 받습니다. 외부 서비스 장애에도 빌드가 살아납니다.</li>
+  <li><b>멀티 아키텍처는 필요할 때만</b>arm64가 필요 없는데 <code>buildx</code>로 두 아키텍처를 받으면 풀이 2배로 듭니다. 타깃 플랫폼을 명시하세요.</li>
+  <li><b>빌드 캐시 레지스트리</b><code>cache-from: type=registry</code>로 빌드 캐시를 GHCR에 두면, 레이어를 다시 받지 않아 풀 수와 시간이 함께 줄어듭니다.</li>
+</ol>
+
+<h2 id="ops">태그·정리 정책</h2>
+<ul>
+  <li><b>태그는 내용 불변</b>으로: <code>latest</code>는 편하지만 재현성이 없습니다. <code>sha-&lt;커밋&gt;</code> 태그를 남기고 <code>latest</code>는 별칭으로만 씁니다.</li>
+  <li><b>정리 규칙을 먼저</b>: 오래된 태그를 지우지 않으면 저장량이 계속 늘어 과금·한도에 닿습니다. GHCR은 패키지 설정에서 오래된 버전 자동 삭제를 켤 수 있고, Docker Hub는 저장소별로 태그를 정리합니다.</li>
+  <li><b>서명·SBOM</b>: 공개 이미지는 <code>docker scout</code>·cosign 같은 도구로 취약점과 서명을 붙여 두면, 나중에 공급망 이슈가 생겼을 때 추적이 쉽습니다.</li>
+  <li><b>비밀 정보를 이미지에 넣지 않기</b>: <code>--build-arg</code>로 토큰을 넘기면 레이어에 남습니다. BuildKit 시크릿 마운트를 사용하세요.</li>
+</ul>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>GitHub Actions에서 갑자기 docker pull이 429로 실패합니다.</summary><p>Docker Hub 풀 한도일 가능성이 큽니다. 특히 공용 러너는 IP가 겹칩니다. <code>docker/login-action</code>으로 인증을 붙이고, 베이스 이미지를 GHCR 미러로 바꾸면 대부분 해결됩니다. 남은 한도는 위의 HEAD 요청으로 확인하세요.</p></details>
+  <details><summary>GHCR이 정말 무료인가요?</summary><p>현재 문서상 컨테이너 이미지 저장·대역폭은 무료이고, 바뀔 경우 1개월 전에 고지한다고 되어 있습니다. 사설 패키지의 경우 GitHub Free의 패키지 저장 500MB·전송 1GB가 적용되고, 이 저장량은 Actions 아티팩트와 합산됩니다.</p></details>
+  <details><summary>Docker Hub 무료로 사설 이미지를 몇 개까지?</summary><p>Personal 계정은 사설 저장소 1개입니다. 공개 저장소는 개수 제한이 없습니다. 사설이 여러 개 필요하면 유료 플랜이나 GHCR로 옮기는 편이 낫습니다.</p></details>
+  <details><summary>이미지 크기를 줄이면 풀 한도도 아껴지나요?</summary><p>풀 수는 이미지 크기와 무관하게 매니페스트 단위로 셉니다. 다만 전송량·빌드 시간·비용은 줄어듭니다. 멀티 스테이지 빌드와 distroless/alpine 베이스가 효과적입니다.</p></details>
+  <details><summary>비공개 저장소 이미지를 배포 서버에서 받으려면?</summary><p>배포 서버에 읽기 전용 토큰을 두고 <code>docker login</code>을 자동화합니다. 토큰은 배포 도구의 시크릿 저장소에 넣고, 이미지에는 절대 넣지 마세요.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://docs.docker.com/docker-hub/usage/pulls/" target="_blank" rel="noopener nofollow">Docker Docs — Docker Hub pull usage and limits</a><span class="d">비로그인 100·Personal 200·유료 무제한, 6시간 창, 멀티 아키텍처 계산, 429와 ratelimit 헤더, HEAD 확인법 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.docker.com/docker-hub/usage" target="_blank" rel="noopener nofollow">Docker Docs — Docker Hub usage and limits</a><span class="d">사설 저장소 1개(Personal), 남용 제한(abuse limit)과의 구분 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.github.com/en/billing/managing-billing-for-your-products/about-billing-for-github-packages" target="_blank" rel="noopener nofollow">GitHub Docs — GitHub Packages billing</a><span class="d">컨테이너 저장·대역폭 현재 무료, 플랜별 패키지 저장·전송, 아티팩트와 합산, GITHUB_TOKEN 사용 시 무료 (2026-12-18 확인)</span></li>
+</ul>
+
+<h2 id="related">함께 보면 좋은 가이드</h2><div class="gcards">
+<a class="gcard" href="cloudflare-workers-free-tier-2026.html"><span class="gcat">웹 개발</span><span class="gt">Cloudflare Workers 무료 한도 총정리 (2026년 12월) — 하루 10만 요청·CPU 10ms·D1·KV·R2·Queues</span><span class="gd">Workers 무료는 하루 10만 요청에 호출당 CPU 10ms, 넘으면 Error 1027입니다. KV 쓰기 하루 1,000회, D1 5…</span></a>
+<a class="gcard" href="github-actions-free-minutes-cache-2026.html"><span class="gcat">웹 개발</span><span class="gt">GitHub Actions 무료 사용량·CI 캐시 최적화 (2026년 12월) — 공개 저장소 무료, 사설은 $12 상당</span><span class="gd">공개 저장소 표준 러너는 무료이고, 사설 저장소는 GitHub Free에 월 $12 상당 컴퓨트(리눅스 2코어 분당 $0.006, macO…</span></a>
+<a class="gcard" href="postgres-redis-free-tier-2026.html"><span class="gcat">웹 개발</span><span class="gt">PostgreSQL·Redis 무료 티어 비교 (2026년 12월) — Neon·Supabase·Aiven·Upstash·Redis Cloud</span><span class="gd">Neon은 프로젝트당 1GB·100 CU시간에 5분 비활성 시 정지, Supabase는 500MB에 1주 미사용 시 일시정지, Aiven은…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 25편(AI API 요금·GPU·RAG·결제 연동·소셜 로그인·무료 인프라 한도·프롬프트 캐시)과 생활 14편</span></li></ul>
+
+<div class="disclaimer">레지스트리 무료 정책과 풀 제한은 예고 없이 바뀔 수 있습니다. 특히 GHCR의 컨테이너 무료 정책은 "현재" 기준이므로, 장기 운영 서비스라면 저장·전송 요금이 붙는 경우를 가정해 비용을 계산해 두세요. 이 글은 특정 레지스트리 사용을 권유하지 않습니다.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-18 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

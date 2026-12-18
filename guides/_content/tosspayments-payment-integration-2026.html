@@ -1,0 +1,152 @@
+<p class="lead">토스페이먼츠 연동에서 가장 많이 새는 시간은 코드를 몰라서가 아니라 <b>키 종류와 승인 순서</b>를 헷갈려서 생깁니다. 2026년 12월 현재 결제위젯은 <b>주문서형·결제창형</b>으로 이름이 바뀌었고, SDK v1 결제위젯은 더 이상 업데이트되지 않습니다. 이 글은 SDK v2 기준으로 결제 요청 → 리다이렉트 → 서버 승인 → 취소·웹훅까지, 실제로 막히는 지점만 순서대로 정리합니다. 수수료와 가입비도 공식 요금표 기준으로 함께 적었습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>SDK</dt><dd>토스페이먼츠 SDK v2 (주문서형·결제창형). v1 결제위젯은 업데이트 중단</dd></div>
+  <div><dt>승인 제한</dt><dd>결제 요청 후 <b>10분</b> 안에 승인 API를 호출해야 함. 지나면 데이터 유실</dd></div>
+  <div><dt>키 구분</dt><dd>클라이언트 <code>test_gck</code>/<code>live_gck</code>, 시크릿 <code>test_gsk</code>/<code>live_gsk</code> (주문서형·결제창형)</dd></div>
+  <div><dt>수수료</dt><dd>신용·체크 일반 <b>3.4%</b> · 가상계좌 건당 400원 · 계좌이체 2.0% (최저 200원) · VAT 별도</dd></div>
+  <div><dt>가입비</dt><dd>가입비 220,000원(최초 1회) · 연관리비 110,000원(연 1회) · 계약 형태에 따라 다름</dd></div>
+  <div><dt>확인일</dt><dd>2026년 12월 18일 (개발자센터 문서·요금 안내 페이지)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="flow">전체 흐름 — 5단계, 서버가 두 번 개입합니다</h2>
+<ol class="steps">
+  <li><b>결제 UI 렌더링 (브라우저)</b>클라이언트 키로 SDK를 초기화하고, 결제수단 UI와 결제 버튼을 그립니다. 금액은 이 단계에서 화면 표시용으로만 쓰입니다.</li>
+  <li><b>결제 요청 (브라우저)</b>구매자가 결제수단을 고르면 SDK가 결제창을 띄우고, 인증이 끝나면 <code>successUrl</code>로 <b>paymentKey·orderId·amount·paymentType</b> 네 값을 붙여 리다이렉트합니다.</li>
+  <li><b>금액 검증 (서버)</b>리다이렉트로 받은 <code>amount</code>가 주문서의 금액과 같은지 확인합니다. 다르면 승인하지 말고 결제를 취소합니다.</li>
+  <li><b>승인 API (서버)</b>시크릿 키로 Basic 인증 헤더를 만들어 <code>POST /v1/payments/confirm</code>을 호출합니다. 여기서 실제로 카드가 긁힙니다.</li>
+  <li><b>저장·후처리 (서버)</b><code>paymentKey</code>와 <code>orderId</code>는 반드시 저장합니다. 취소·조회·정산이 모두 이 두 값으로 이뤄집니다.</li>
+</ol>
+<div class="notebox"><b>순서를 뒤집으면 돈이 새는 자리가 생깁니다.</b> 브라우저에서 승인까지 끝내려고 시크릿 키를 넣으면 SDK가 <code>INSECURE_KEY_USAGE</code>로 막고, 그마저 뚫어 쓰면 키가 그대로 노출됩니다. 시크릿 키는 서버 환경변수에만 둡니다.</div>
+
+<h2 id="keys">키 종류 — test_gck인지 test_ck인지가 첫 번째 함정</h2>
+<div class="tbl"><table>
+<thead><tr><th>연동 대상</th><th>클라이언트 키</th><th>시크릿 키</th><th>비고</th></tr></thead>
+<tbody>
+<tr><td class="n">주문서형·결제창형 (구 결제위젯)</td><td><code>test_gck</code> / <code>live_gck</code></td><td><code>test_gsk</code> / <code>live_gsk</code></td><td>API 버전 <code>2024-06-01</code> 고정</td></tr>
+<tr><td class="n">결제창(구버전)·브랜드페이·자동결제(빌링)</td><td><code>test_ck</code> / <code>live_ck</code></td><td><code>test_sk</code> / <code>live_sk</code></td><td>서비스(MID)마다 키가 따로 발급</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>세트가 맞아야 합니다.</b> 클라이언트 키와 시크릿 키는 항상 한 세트이고, 테스트 키와 라이브 키를 섞으면 <code>INVALID_API_KEY</code>가 납니다.</li>
+  <li><b>테스트 키는 <code>test</code>, 라이브 키는 <code>live</code>로 시작합니다.</b> 테스트 환경에서는 실제 카드번호를 넣어도 승인만 가상으로 이뤄지고 금액은 차감되지 않습니다.</li>
+  <li><b>전자결제 신청 전에는 일부 테스트 키만 보입니다.</b> 개발자센터에서 이메일로 가입한 뒤, 신청 전에는 문서에 있는 테스트 키로 연동을 익히고 신청 승인 뒤 상점 키를 씁니다.</li>
+  <li><b>노출된 시크릿 키는 재발급하세요.</b> GitHub에 올라간 키는 폐기 대상입니다.</li>
+</ul>
+
+<h2 id="widget">1. 주문서형 — 금액을 먼저 정하고 UI를 그립니다</h2>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code>&lt;script src="https://js.tosspayments.com/v2/standard"&gt;&lt;/script&gt;
+&lt;div id="payment-method"&gt;&lt;/div&gt;
+&lt;div id="agreement"&gt;&lt;/div&gt;
+&lt;button id="pay-button"&gt;결제하기&lt;/button&gt;
+
+&lt;script&gt;
+const tossPayments = TossPayments("test_gck_...");            // 클라이언트 키
+const widgets = tossPayments.widgets({ customerKey: "uuid-v4" }); // 비회원은 "ANONYMOUS"
+
+await widgets.setAmount({ currency: "KRW", value: 29000 });
+await widgets.renderPaymentMethods({ selector: "#payment-method" });
+await widgets.renderAgreement({ selector: "#agreement" });
+
+document.getElementById("pay-button").addEventListener("click", () =&gt; {
+  widgets.requestPayment({
+    orderId: "ORDER-20261218-0001",        // 6~64자, 매 주문 고유
+    orderName: "연간 이용권",
+    successUrl: location.origin + "/pay/success",
+    failUrl:    location.origin + "/pay/fail",
+  });
+});
+&lt;/script&gt;</code></pre>
+<ul>
+  <li><b>customerKey는 추측 불가능한 값</b>이어야 합니다. UUID를 쓰고, 이메일·전화번호·자동 증가 숫자는 쓰지 않습니다. 비회원은 <code>ANONYMOUS</code>로 초기화합니다.</li>
+  <li><b>결제창형</b>은 순서가 조금 다릅니다: <code>widgets.setAmount()</code> → <code>renderPaymentWindow()</code> → <code>paymentRequest</code> 이벤트에서 <code>requestPayment()</code>. 금액을 렌더링 뒤에 바꾸면 반영되지 않습니다.</li>
+  <li><b>orderId는 6자 이상 64자 이하</b>, 영문 대소문자·숫자·<code>-</code>·<code>_</code>·<code>=</code>만 됩니다.</li>
+</ul>
+
+<h2 id="confirm">2. 승인 — 서버에서 금액을 다시 확인합니다</h2>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code># successUrl로 돌아온 쿼리: paymentKey, orderId, amount, paymentType
+@app.get("/pay/success")
+def success(payment_key: str, order_id: str, amount: int, payment_type: str):
+    order = load_order(order_id)                  # DB의 원래 주문
+    if order is None or order.amount != amount:   # ← 금액 위변조 차단
+        cancel_payment(payment_key, "금액 불일치")
+        return redirect("/pay/fail?reason=amount_mismatch")
+
+    auth = base64.b64encode(f"{SECRET_KEY}:".encode()).decode()
+    r = requests.post(
+        "https://api.tosspayments.com/v1/payments/confirm",
+        headers={"Authorization": f"Basic {auth}", "Content-Type": "application/json"},
+        json={"paymentKey": payment_key, "orderId": order_id, "amount": amount},
+        timeout=10,
+    )
+    if r.status_code != 200:
+        return redirect("/pay/fail?code=" + r.json().get("code", "UNKNOWN"))
+    save_payment(order_id, payment_key, r.json())   # paymentKey·orderId 필수 저장
+    return redirect(f"/orders/{order_id}")</code></pre>
+<ul>
+  <li><b>시크릿 키 뒤에 콜론(<code>:</code>)을 붙여</b> base64 인코딩합니다. 콜론을 빼면 <code>UNAUTHORIZED_KEY</code>가 납니다.</li>
+  <li><b>승인 응답의 <code>method</code>·<code>card</code>·<code>easyPay</code> 필드</b>로 결제수단을 확인하고, 주문 상태를 <code>PAID</code>로 바꿉니다.</li>
+  <li><b>같은 orderId로 두 번 승인하지 마세요.</b> 새로고침으로 successUrl이 다시 열리는 경우가 흔합니다. 승인 전에 주문 상태를 먼저 확인합니다.</li>
+  <li><b>가상계좌</b>는 승인 시점이 입금 전입니다. 입금 완료 통지는 <b>웹훅</b>으로만 오므로 웹훅 연동이 사실상 필수입니다.</li>
+</ul>
+
+<h2 id="errors">실패 응답 — 4개 코드만 외우면 대부분 해결됩니다</h2>
+<div class="tbl"><table>
+<thead><tr><th>코드</th><th>실제 원인</th><th>조치</th></tr></thead>
+<tbody>
+<tr><td class="n">NOT_FOUND_PAYMENT_SESSION</td><td>요청 후 10분 경과, paymentKey 불일치, 클라이언트·시크릿 키 세트 불일치</td><td>결제를 새로 요청. 키 세트 확인</td></tr>
+<tr><td class="n">REJECT_CARD_COMPANY</td><td>카드사 거절(비밀번호 오류·한도 초과·잔액 부족)</td><td>구매자에게 사유 안내</td></tr>
+<tr><td class="n">FORBIDDEN_REQUEST</td><td>orderId·paymentKey가 최초 요청 값과 다름</td><td>원래 값 그대로 재전송</td></tr>
+<tr><td class="n">UNAUTHORIZED_KEY</td><td>Authorization 헤더 형식 오류, 콜론 누락</td><td><code>base64(secret + ":")</code> 재확인</td></tr>
+</tbody></table></div>
+<p>사용자가 결제창을 닫으면 <code>failUrl</code>로 <code>PAY_PROCESS_CANCELED</code>가 옵니다. 이건 오류가 아니라 취소이므로 주문을 실패로 확정하지 말고 다시 시도할 수 있게 두는 편이 좋습니다.</p>
+
+<h2 id="cancel">취소·조회·웹훅</h2>
+<ul>
+  <li><b>취소</b>: <code>POST /v1/payments/{paymentKey}/cancel</code>에 <code>cancelReason</code>을 보냅니다. 전액·부분 취소가 모두 가능하고, 부분 취소는 <code>cancelAmount</code>를 함께 넣습니다.</li>
+  <li><b>조회</b>: 승인된 결제는 <code>GET /v1/payments/{paymentKey}</code>로 확인합니다. <code>orderId</code> 조회는 주문서형·결제창형 시크릿 키(<code>gsk</code>)로는 호출되지 않으니, 필요하면 API 개별 연동 키(<code>sk</code>)를 씁니다.</li>
+  <li><b>웹훅 서명</b>: 웹훅 요청의 <code>tosspayments-webhook-signature</code> 헤더를 <b>보안 키</b>로 검증합니다. 본문만 믿고 주문 상태를 바꾸면 위조 요청에 그대로 당합니다.</li>
+  <li><b>웹훅은 재전송됩니다.</b> 같은 이벤트가 두 번 올 수 있으니 <code>paymentKey</code>+상태 기준으로 멱등하게 처리합니다.</li>
+</ul>
+
+<h2 id="fee">수수료·가입비 — 3.4%는 시작가가 아닙니다</h2>
+<div class="tbl"><table>
+<thead><tr><th>결제수단</th><th>요율 (VAT 별도)</th><th>비고</th></tr></thead>
+<tbody>
+<tr><td class="n">신용·체크카드</td><td><b>3.4%</b> (일반)</td><td>영·중소 우대 등급은 국세청 명단으로 자동 반영·환급</td></tr>
+<tr><td class="n">간편결제</td><td>3.4%</td><td>일부 간편결제는 추가 수수료</td></tr>
+<tr><td class="n">계좌이체</td><td>2.0%</td><td>최저 건당 200원</td></tr>
+<tr><td class="n">가상계좌</td><td>건당 400원</td><td>입금 통지는 웹훅으로</td></tr>
+<tr><td class="n">휴대폰 결제</td><td>실물 3.5% · 콘텐츠 7.0% · 앱 8.0%</td><td>상품 성격으로 요율이 갈림</td></tr>
+<tr><td class="n">상품권</td><td>9.0%</td><td></td></tr>
+<tr><td class="n">브랜드페이</td><td>4.3%</td><td>자체 간편결제</td></tr>
+<tr><td class="n">에스크로</td><td>0.2%</td><td>가상계좌는 건당 200원</td></tr>
+</tbody></table></div>
+<p>가입 절차는 <b>이용 신청 → 가입비 결제 → 계약(입점) 및 카드사 심사 → 서비스 이용</b> 순서이고, 카드사 심사에 보통 2주 안팎이 걸립니다. 결제 기능이 필요한 출시일이 정해져 있다면 심사 기간을 먼저 역산하세요. 가입비·연관리비는 계약 형태와 호스팅사를 통한 가입 여부에 따라 달라집니다.</p>
+
+<h2 id="portone">포트원(구 아임포트)과 무엇이 다른가</h2>
+<p>토스페이먼츠 직가맹은 <b>PG 한 곳과 직접 계약</b>하고 그 PG의 API를 쓰는 방식입니다. 포트원은 여러 PG를 <b>하나의 결제 API로 묶어 주는 중계 서비스</b>로, 나중에 PG를 바꾸거나 여러 PG를 붙일 때 코드 변경을 줄이는 쪽에 강점이 있습니다. 대신 결제 흐름이 한 단계 늘고, 요금·정산 조건은 포트원을 통한 신청 기준으로 별도 공시됩니다. 결제수단이 토스 하나로 충분하면 직가맹이 단순하고, PG 이중화·교체 가능성을 열어 두려면 중계를 검토할 만합니다. 어느 쪽이든 <b>승인은 서버에서</b>, <b>금액은 저장된 주문으로 재확인</b>이라는 원칙은 같습니다.</p>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>테스트 결제를 실제 카드로 해도 되나요?</summary><p>됩니다. 테스트 키로는 승인만 가상으로 이뤄지고 금액이 차감되지 않습니다. 테스트 결제 내역은 개발자센터에서 확인하고, 가상계좌 테스트는 그 화면에서 입금 처리까지 해볼 수 있습니다.</p></details>
+  <details><summary>결제위젯 예제를 그대로 붙였는데 결제창이 안 뜹니다.</summary><p>세 가지를 봅니다. ① SDK v1 스크립트를 쓰고 있지 않은지 ② <code>renderPaymentMethods()</code> 전에 <code>setAmount()</code>를 호출했는지 ③ 클라이언트 키가 주문서형·결제창형 키(<code>gck</code>)인지. 결제창(구버전) 키(<code>ck</code>)로 v2를 초기화하면 에러가 납니다.</p></details>
+  <details><summary>승인 API가 계속 NOT_FOUND_PAYMENT_SESSION입니다.</summary><p>대개 세 가지입니다. 결제 요청 후 10분이 지났거나, 결제 요청에 쓴 paymentKey와 승인에 쓴 값이 다르거나, 클라이언트 키와 시크릿 키가 서로 다른 세트입니다. 같은 테스트 상점의 키인지부터 확인하세요.</p></details>
+  <details><summary>금액을 클라이언트에서 바꾸면 어떻게 되나요?</summary><p>successUrl의 <code>amount</code>는 조작될 수 있습니다. 그래서 서버가 DB의 주문 금액과 비교해야 하고, 다르면 승인하지 않고 취소해야 합니다. 이 검증을 빼면 1원 결제로 상품이 나가는 구멍이 생깁니다.</p></details>
+  <details><summary>정산 주기는 어떻게 되나요?</summary><p>계약에 따라 일·주·월 정산으로 나뉘고 영업일 기준으로 지급됩니다. 해외결제(페이팔)는 기본 주정산 + 4영업일로 안내되어 있습니다. 정확한 지급일은 계약서와 정산 조회 API에서 확인하세요.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://docs.tosspayments.com/guides/v2/payment-widget/integration-window" target="_blank" rel="noopener nofollow">토스페이먼츠 개발자센터 — 결제창형 결제 연동하기</a><span class="d">setAmount → renderPaymentWindow → requestPayment 순서, successUrl 파라미터, 10분 승인 제한 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.tosspayments.com/reference/using-api/api-keys" target="_blank" rel="noopener nofollow">API 키 — 테스트/라이브, 클라이언트/시크릿 키 구분</a><span class="d">test_gck·test_gsk, INVALID_API_KEY·INSECURE_KEY_USAGE, API 버전 2024-06-01 고정 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.tosspayments.com/reference" target="_blank" rel="noopener nofollow">코어 API — 결제 승인·조회</a><span class="d">POST /v1/payments/confirm, orderId 6~64자, orderId 조회는 API 개별 키 필요 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://www.tosspayments.com/about/fee" target="_blank" rel="noopener nofollow">토스페이먼츠 이용요금 안내</a><span class="d">카드 3.4%, 가상계좌 400원, 계좌이체 2.0%(최저 200원), 가입비 220,000원·연관리비 110,000원, VAT 별도 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://docs.tosspayments.com/guides/payment-widget/integration" target="_blank" rel="noopener nofollow">결제 연동하기(v1) — v1 지원 종료 안내</a><span class="d">"결제위젯 SDK v1은 더 이상 업데이트되지 않습니다", 주문서형·결제창형 명칭 변경 (2026-12-18 확인)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">수수료·가입비·키 체계·API 버전은 계약 조건과 서비스 정책에 따라 달라집니다. 결제 기능을 출시하기 전에 개발자센터의 최신 문서와 실제 계약서의 요율을 함께 확인하세요. 이 글은 특정 PG 가입을 권유하지 않으며, 결제 정보(카드번호 등)는 어떤 경우에도 서버에 저장하지 않는 설계를 전제로 합니다.</div>

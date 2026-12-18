@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloudflare Workers 무료 한도 총정리 (2026년 12월) — 하루 10만 요청·CPU 10ms·D1·KV·R2·Queues</title>
+<meta name="description" content="Workers 무료는 하루 10만 요청에 호출당 CPU 10ms, 넘으면 Error 1027입니다. KV 쓰기 하루 1,000회, D1 5GB·하루 쓰기 10만 행, R2 10GB·이그레스 무료, Queues 하루 1만 오퍼레이션, Pages 월 500빌드까지 — 무료로 버티는 선과 $5 플랜에서 달라지는 것을 정리했습니다.">
+<meta name="keywords" content="Cloudflare Workers 무료, Workers 요청 한도, CPU 10ms, Error 1027, Workers KV 한도, D1 무료, R2 무료, Queues 무료, Cloudflare Pages 빌드 한도, Workers Logs">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Cloudflare Workers 무료 한도 총정리 (2026년 12월) — 하루 10만 요청·CPU 10ms·D1·KV·R2·Queues">
+<meta property="og:description" content="Workers 무료는 하루 10만 요청에 호출당 CPU 10ms, 넘으면 Error 1027입니다. KV 쓰기 하루 1,000회, D1 5GB·하루 쓰기 10만 행, R2 10GB·이그레스 무료, Queues 하루 1만 오퍼레이션, Pages 월 500빌드까지 — 무료로 버티는 선과 $5 플랜에서 달라지는 것을 정리했습니다.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/cloudflare-workers-free-tier-2026.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/cloudflare-workers-free-tier-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Cloudflare Workers 무료 한도 총정리 (2026년 12월) — 하루 10만 요청·CPU 10ms·D1·KV·R2·Queues","item":"https://maldives7700-commits.github.io/guides/cloudflare-workers-free-tier-2026.html"}]},{"@type":"Article","headline":"Cloudflare Workers 무료 한도 총정리 (2026년 12월) — 하루 10만 요청·CPU 10ms·D1·KV·R2·Queues","description":"Workers 무료는 하루 10만 요청에 호출당 CPU 10ms, 넘으면 Error 1027입니다. KV 쓰기 하루 1,000회, D1 5GB·하루 쓰기 10만 행, R2 10GB·이그레스 무료, Queues 하루 1만 오퍼레이션, Pages 월 500빌드까지 — 무료로 버티는 선과 $5 플랜에서 달라지는 것을 정리했습니다.","url":"https://maldives7700-commits.github.io/guides/cloudflare-workers-free-tier-2026.html","datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"ko","isAccessibleForFree":true,"articleSection":"웹 개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/cloudflare-workers-free-tier-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"하루 10만 요청을 넘으면 사이트가 멈추나요?","acceptedAnswer":{"@type":"Answer","text":"Worker가 Error 1027을 냅니다. 라우트의 fail 모드에 따라 정적 자산은 계속 서빙되고(fail open) Worker 기능만 멈추거나, 아예 오류 페이지가 나옵니다(fail closed). 인증·보안을 Worker에 맡겼다면 fail closed가 맞습니다."}},{"@type":"Question","name":"CPU 10ms를 넘으면 코드에 문제가 있나요?","acceptedAnswer":{"@type":"Answer","text":"아닙니다. 무료 플랜의 제약입니다. 다만 같은 코드가 평소 2~3ms인데 특정 요청에서 10ms를 넘는다면 큰 JSON 파싱·암호화·정규식 폭주를 의심해 볼 수 있습니다."}},{"@type":"Question","name":"KV와 D1 중 무엇을 써야 하나요?","acceptedAnswer":{"@type":"Answer","text":"읽기가 압도적이고 약간의 지연을 허용하면 KV, 관계·집계·즉시 일관성이 필요하면 D1입니다. KV는 쓰기 한도가 하루 1,000회로 매우 작다는 점을 먼저 확인하세요."}},{"@type":"Question","name":"Pages와 Workers 중 어디에 올리나요?","acceptedAnswer":{"@type":"Answer","text":"Git 연동 빌드·프리뷰 배포가 필요하면 Pages, 요청을 코드로 제어하고 정적 자산과 API를 한 곳에 두려면 Workers(Static Assets)가 낫습니다. Functions는 어느 쪽이든 Workers 요청 한도를 함께 씁니다."}},{"@type":"Question","name":"R2가 정말 이그레스 무료인가요?","acceptedAnswer":{"@type":"Answer","text":"문서상 데이터 전송(이그레스) 요금이 없습니다. 저장·오퍼레이션만 과금되고, 무료 구간은 저장 10GB·월, Class A 100만·Class B 1,000만입니다. 2027년 1월 1일부터 표준 저장 단가가 인상됩니다."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>웹 개발</span></nav>
+<header class="post">
+<p class="kicker">INFRA · CLOUDFLARE WORKERS FREE</p>
+<h1>Cloudflare Workers 무료 한도 총정리 (2026년 12월) — 하루 10만 요청·CPU 10ms·D1·KV·R2·Queues</h1>
+<p class="postmeta"><b>2026-12-18 확인</b> · 읽는 시간 약 12분 · 공식 출처 5곳 대조</p>
+<p class="postmeta">웹 개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">Cloudflare Workers 무료 플랜은 "하루 10만 요청"으로 요약되지만, 실제로 서비스를 멈추게 하는 것은 <b>호출당 CPU 10ms</b>와 <b>KV 쓰기 하루 1,000회</b>입니다. 정적 자산은 요청 수에 세지 않고, 대기 시간(network I/O)은 CPU 시간에 들어가지 않습니다. 이 두 사실을 알고 설계하면 무료로도 꽤 오래 버팁니다. 2026년 12월 공식 문서 기준으로 제품별 무료 한도와, 한도에 닿았을 때 실제로 무슨 일이 일어나는지를 정리했습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>Workers</dt><dd>하루 <b>100,000 요청</b> · 호출당 CPU <b>10ms</b> · 메모리 128MB</dd></div>
+  <div><dt>초과 시</dt><dd><b>Error 1027</b>. 라우트 설정에 따라 요청 차단(fail closed) 또는 Worker 우회(fail open)</dd></div>
+  <div><dt>KV</dt><dd>읽기 10만/일 · 쓰기·삭제·목록 각 1,000/일 · 저장 1GB</dd></div>
+  <div><dt>D1</dt><dd>읽기 500만 행/일 · 쓰기 10만 행/일 · 저장 5GB · DB 10개</dd></div>
+  <div><dt>R2</dt><dd>10GB·월 · Class A 100만/월 · Class B 1,000만/월 · <b>이그레스 무료</b></dd></div>
+  <div><dt>유료 전환</dt><dd>Workers Paid <b>월 $5</b>부터 (요청 1,000만/월 포함)</dd></div>
+</dl></div>
+
+<nav class="toc"><p>이 글의 목차</p><ol>
+<li><a href="#workers">Workers — 10만 요청보다 CPU 10ms가 먼저 옵니다</a></li>
+<li><a href="#storage">저장소 — KV·D1·R2는 세는 단위가 다릅니다</a></li>
+<li><a href="#pages">Pages — 빌드 500회와 파일 2만 개</a></li>
+<li><a href="#logs">로그·관측 — 무료는 하루 0.5GB, 7일 보관</a></li>
+<li><a href="#cost">$5로 무엇이 달라지나</a></li>
+<li><a href="#design">무료로 버티는 설계 5가지</a></li>
+<li><a href="#faq">자주 묻는 질문</a></li>
+<li><a href="#src">확인한 공식 출처</a></li>
+</ol></nav>
+
+<h2 id="workers">Workers — 10만 요청보다 CPU 10ms가 먼저 옵니다</h2>
+<div class="tbl"><table>
+<thead><tr><th>한도</th><th>Free</th><th>Paid ($5~)</th></tr></thead>
+<tbody>
+<tr><td class="n">요청</td><td>100,000 / 일 (UTC 00:00 리셋)</td><td>1,000만 / 월 포함, 이후 100만당 $0.30</td></tr>
+<tr><td class="n">CPU 시간</td><td><b>호출당 10ms</b></td><td>호출당 최대 5분(기본 30초), 월 3,000만 CPU-ms 포함</td></tr>
+<tr><td class="n">서브리퀘스트</td><td>호출당 50</td><td>호출당 10,000</td></tr>
+<tr><td class="n">동시 아웃바운드 연결</td><td>6</td><td>6</td></tr>
+<tr><td class="n">Worker 크기</td><td>64 MiB</td><td>64 MiB</td></tr>
+<tr><td class="n">Worker 수</td><td>100</td><td>500</td></tr>
+<tr><td class="n">Cron 트리거</td><td>계정당 5</td><td>1,000</td></tr>
+<tr><td class="n">정적 자산 파일</td><td>버전당 20,000개(파일당 25 MiB)</td><td>100,000개</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>CPU 시간은 "일한 시간"만 셉니다.</b> <code>fetch()</code>·KV 읽기·DB 쿼리를 기다리는 시간은 포함되지 않습니다. 문서에 따르면 평균 Worker는 요청당 약 2.2ms를 쓰고, 인증·SSR·큰 페이로드 파싱이 들어가면 10~20ms로 올라갑니다. 즉 <b>JSON 파싱·암호화·대량 문자열 처리</b>가 10ms를 넘기는 주범입니다.</li>
+  <li><b>정적 자산 요청은 무료·무제한</b>입니다. Workers로 정적 사이트를 서빙하면 요청 수 걱정이 크게 줄어듭니다(유료 플랜에서도 자산 요청은 과금되지 않습니다).</li>
+  <li><b>하루 10만 요청은 계정 전체 합산</b>입니다. Worker 여러 개를 돌려도 합쳐서 셉니다.</li>
+</ul>
+<div class="warnbox"><b>한도를 넘으면 조용히 죽지 않습니다.</b> Worker가 Error 1027을 반환하고, 라우트 설정이 <b>fail open</b>이면 해당 경로가 Worker 없이 동작(예: 정적 파일만 제공), <b>fail closed</b>면 1027 오류 페이지가 나옵니다. 보안 검사·인증을 Worker에서 한다면 반드시 fail closed로 두세요.</div>
+
+<h2 id="storage">저장소 — KV·D1·R2는 세는 단위가 다릅니다</h2>
+<div class="tbl"><table>
+<thead><tr><th>제품</th><th>무료 한도</th><th>실무에서 먼저 닿는 곳</th></tr></thead>
+<tbody>
+<tr><td class="n">Workers KV</td><td>읽기 10만/일 · 쓰기 1,000/일 · 삭제 1,000/일 · 목록 1,000/일 · 저장 1GB · 네임스페이스 1,000</td><td>쓰기. 방문자별 카운터를 매 요청 갱신하면 하루 1,000건에서 멈춥니다</td></tr>
+<tr><td class="n">D1</td><td>읽기 500만 행/일 · 쓰기 10만 행/일 · 저장 5GB · DB 10개</td><td>인덱스 없는 컬럼 조건은 <b>스캔한 행</b>이 그대로 과금 — 풀스캔 한 번이 5,000행</td></tr>
+<tr><td class="n">R2</td><td>저장 10GB·월 · Class A 100만/월(쓰기·목록) · Class B 1,000만/월(읽기) · 이그레스 무료</td><td>거의 닿지 않음. 2027년 1월 1일부터 표준 저장 단가가 $0.0185/GB·월로 인상</td></tr>
+<tr><td class="n">Queues</td><td>표준 오퍼레이션 10,000/일 · 큐 10,000개 · <b>메시지 보존 24시간(변경 불가)</b></td><td>메시지 1건당 쓰기·읽기·삭제 3 오퍼레이션 → 실질 하루 3,300건</td></tr>
+<tr><td class="n">Hyperdrive</td><td>DB 쿼리 100,000/일</td><td>외부 Postgres를 붙일 때 쿼리 단위로 셈</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>KV는 전 세계 캐시</b>입니다. 쓰기 직후 다른 지역에서 옛 값이 보일 수 있다는 전제로 설계하고, "즉시 반영"이 필요한 값(재고·잔액)은 D1이나 Durable Objects로 옮깁니다.</li>
+  <li><b>D1의 행 과금</b>은 반환 행이 아니라 <b>스캔한 행</b>입니다. <code>WHERE</code>에 인덱스를 걸지 않으면 결과가 10건이어도 5,000행을 읽은 것으로 계산됩니다.</li>
+  <li><b>R2는 이그레스가 무료</b>라 이미지·파일 트래픽이 많은 서비스에서 구조적으로 유리합니다. 다만 무료 한도는 계정 단위 월 단위입니다.</li>
+  <li><b>Queues의 24시간 보존</b>은 요금이 아니라 설계 제약입니다. 소비자가 멈춰 24시간이 지나면 메시지가 사라집니다.</li>
+</ul>
+
+<h2 id="pages">Pages — 빌드 500회와 파일 2만 개</h2>
+<div class="tbl"><table>
+<thead><tr><th>항목</th><th>Free</th><th>비고</th></tr></thead>
+<tbody>
+<tr><td class="n">빌드</td><td>월 500회 · 동시 1개</td><td>빌드 타임아웃 20분, 동시 빌드는 계정 단위</td></tr>
+<tr><td class="n">파일 수</td><td>사이트당 20,000개</td><td>파일당 최대 25 MiB</td></tr>
+<tr><td class="n">커스텀 도메인</td><td>프로젝트당 100개</td><td></td></tr>
+<tr><td class="n">프로젝트</td><td>계정당 100개</td><td>신규 계정은 첫 48시간 생성 제한이 있을 수 있음</td></tr>
+<tr><td class="n">배포 보관</td><td>30일 · 최근 100개는 계속 보관</td><td>오래된 배포는 롤백 불가</td></tr>
+<tr><td class="n">_redirects</td><td>정적 2,000 + 동적 100</td><td>규칙당 1,000자</td></tr>
+<tr><td class="n">_headers</td><td>규칙 100줄</td><td>줄당 2,000자</td></tr>
+</tbody></table></div>
+<p><b>Pages Functions는 Workers로 청구</b>됩니다. Functions의 요청이 Workers 요청 한도를 함께 소모하므로, "Pages는 무료니까"라고 생각하고 API를 붙였다가 하루 10만 요청에 같이 걸리는 일이 생깁니다. 빌드를 아끼려면 문서만 바뀐 커밋을 모아 배포하거나, 빌드가 필요 없는 정적 자산(Workers Static Assets)으로 옮기는 방법도 있습니다.</p>
+
+<h2 id="logs">로그·관측 — 무료는 하루 0.5GB, 7일 보관</h2>
+<p>2026년 12월 1일부터 Workers Logs는 Cloudflare Observability 요금제를 따릅니다. 무료 구간은 <b>적재 하루 0.5GB, 보관 7일</b>이고, Logpush(외부 전송)는 유료 플랜 전용입니다. 장애를 오래 추적해야 하면 로그를 R2나 외부로 옮겨 두는 설계가 필요합니다.</p>
+
+<h2 id="cost">$5로 무엇이 달라지나</h2>
+<ul>
+  <li><b>요청</b>: 하루 10만 → 월 1,000만 포함. 하루 평균 33만 요청까지 기본료 안에서 소화됩니다.</li>
+  <li><b>CPU</b>: 10ms → 최대 5분(기본 30초). 이미지 처리·JWT 검증·SSR이 현실적인 선택지가 됩니다.</li>
+  <li><b>서브리퀘스트</b>: 50 → 10,000. 외부 API 여러 개를 묶는 BFF 패턴이 가능해집니다.</li>
+  <li><b>로그·Cron·Worker 수</b>: Cron 5개 → 1,000개, Worker 100 → 500개.</li>
+</ul>
+<p>주의할 점은 <b>Durable Objects·Queues·R2 같은 제품은 별도 과금</b>이라는 것입니다. $5는 "Workers 기본료"이고, 지출 한도(spending limit)를 걸어 두면 임계값에서 새 호출을 막을 수 있습니다. 무료로 운영할 때도 이 한도를 0에 가깝게 두면 사고를 조기에 발견할 수 있습니다.</p>
+
+<h2 id="design">무료로 버티는 설계 5가지</h2>
+<ol class="steps">
+  <li><b>정적은 정적으로</b>HTML·CSS·이미지는 Workers 코드가 아니라 정적 자산으로 서빙합니다. 요청 한도에서 빠집니다.</li>
+  <li><b>캐시는 Cache API·CDN에</b>같은 응답을 매번 만들지 않습니다. 유료 플랜에서도 캐시 히트는 CPU를 쓰지 않습니다.</li>
+  <li><b>쓰기는 모아서</b>조회수·로그를 매 요청 KV에 쓰지 말고, Queues나 Cron으로 모아 씁니다(Queues도 무료 한도가 있다는 점은 감안).</li>
+  <li><b>D1은 인덱스부터</b>스캔 행이 과금 단위이므로 <code>EXPLAIN QUERY PLAN</code>으로 인덱스 사용을 확인합니다.</li>
+  <li><b>리전 고정</b>외부 DB를 붙일 때는 Hyperdrive로 연결을 재사용합니다. 무료에서도 쿼리 10만/일이 주어집니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>하루 10만 요청을 넘으면 사이트가 멈추나요?</summary><p>Worker가 Error 1027을 냅니다. 라우트의 fail 모드에 따라 정적 자산은 계속 서빙되고(fail open) Worker 기능만 멈추거나, 아예 오류 페이지가 나옵니다(fail closed). 인증·보안을 Worker에 맡겼다면 fail closed가 맞습니다.</p></details>
+  <details><summary>CPU 10ms를 넘으면 코드에 문제가 있나요?</summary><p>아닙니다. 무료 플랜의 제약입니다. 다만 같은 코드가 평소 2~3ms인데 특정 요청에서 10ms를 넘는다면 큰 JSON 파싱·암호화·정규식 폭주를 의심해 볼 수 있습니다.</p></details>
+  <details><summary>KV와 D1 중 무엇을 써야 하나요?</summary><p>읽기가 압도적이고 약간의 지연을 허용하면 KV, 관계·집계·즉시 일관성이 필요하면 D1입니다. KV는 쓰기 한도가 하루 1,000회로 매우 작다는 점을 먼저 확인하세요.</p></details>
+  <details><summary>Pages와 Workers 중 어디에 올리나요?</summary><p>Git 연동 빌드·프리뷰 배포가 필요하면 Pages, 요청을 코드로 제어하고 정적 자산과 API를 한 곳에 두려면 Workers(Static Assets)가 낫습니다. Functions는 어느 쪽이든 Workers 요청 한도를 함께 씁니다.</p></details>
+  <details><summary>R2가 정말 이그레스 무료인가요?</summary><p>문서상 데이터 전송(이그레스) 요금이 없습니다. 저장·오퍼레이션만 과금되고, 무료 구간은 저장 10GB·월, Class A 100만·Class B 1,000만입니다. 2027년 1월 1일부터 표준 저장 단가가 인상됩니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://developers.cloudflare.com/workers/platform/pricing/" target="_blank" rel="noopener nofollow">Cloudflare Workers — Pricing</a><span class="d">Free 요청 10만/일·CPU 10ms, KV·D1·R2·Queues·Hyperdrive 무료 구간, R2 2027-01-01 단가 인상 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/workers/platform/limits/" target="_blank" rel="noopener nofollow">Cloudflare Workers — Limits</a><span class="d">메모리 128MB, 서브리퀘스트 50, Worker 100개, Cron 5개, 정적 자산 20,000개, Error 1027과 fail open/closed (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/pages/platform/limits/" target="_blank" rel="noopener nofollow">Cloudflare Pages — Limits</a><span class="d">월 500빌드·동시 1, 파일 20,000개, 도메인 100개, 배포 보관 30일, Functions는 Workers로 청구 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://www.cloudflare.com/plans/developer-platform-pricing/" target="_blank" rel="noopener nofollow">Cloudflare — Developer Platform Pricing</a><span class="d">Workers Free $0, KV·R2 무료 항목 요약 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/observability/pricing/" target="_blank" rel="noopener nofollow">Cloudflare Observability — Pricing</a><span class="d">Workers Logs 적재·보관 무료 구간이 2026-12-01부터 적용 (링크 확인)</span></li>
+</ul>
+
+<h2 id="related">함께 보면 좋은 가이드</h2><div class="gcards">
+<a class="gcard" href="static-site-free-hosting-2027.html"><span class="gcat">AI·개발</span><span class="gt">정적 사이트 무료 호스팅 비교 — GitHub Pages·Cloudflare Pages·Vercel 한도와 금지 조항</span><span class="gd">GitHub Pages는 사이트 1GB·월 100GB·시간당 10빌드에 더해 상업적 호스팅을 금지합니다. Cloudflare Pages는 …</span></a>
+<a class="gcard" href="github-actions-free-minutes-cache-2026.html"><span class="gcat">웹 개발</span><span class="gt">GitHub Actions 무료 사용량·CI 캐시 최적화 (2026년 12월) — 공개 저장소 무료, 사설은 $12 상당</span><span class="gd">공개 저장소 표준 러너는 무료이고, 사설 저장소는 GitHub Free에 월 $12 상당 컴퓨트(리눅스 2코어 분당 $0.006, macO…</span></a>
+<a class="gcard" href="observability-free-tier-2026.html"><span class="gcat">웹 개발</span><span class="gt">에러 추적·로그·모니터링 무료 티어 비교 (2026년 12월) — Sentry·Grafana·Axiom·Cloudflare</span><span class="gd">Sentry 무료는 오류 5,000건·사용자 1명·업타임 모니터 1개, Grafana Cloud는 메트릭 1만 시리즈에 로그·트레이스 각 …</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 25편(AI API 요금·GPU·RAG·결제 연동·소셜 로그인·무료 인프라 한도·프롬프트 캐시)과 생활 14편</span></li></ul>
+
+<div class="disclaimer">무료 한도와 가격은 수시로 바뀝니다. 이 글의 숫자는 2026년 12월 18일 Cloudflare 공식 문서에서 확인한 값이며, 실제 사용 전 대시보드의 Limits 화면에서 계정 기준 값을 다시 확인하세요. 무료 플랜에서도 지출 한도 설정을 켜 두면 예상치 못한 과금을 막을 수 있습니다.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-18 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

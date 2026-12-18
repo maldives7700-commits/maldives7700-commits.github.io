@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>카카오·네이버 소셜 로그인 OAuth2 연동 가이드 (2026년 12월) — 인가 코드·토큰·회원 식별·검수</title>
+<meta name="description" content="카카오는 kauth.kakao.com/oauth/authorize → 토큰 → /v2/user/me, 네이버는 nid.naver.com/oauth2.0/authorize → 토큰 → /v1/nid/me 3단계입니다. state로 CSRF를 막고, 카카오 회원번호와 네이버 앱별 id로 계정을 묶는 법, 이메일이 null로 오는 이유, 검수에서 막히는 지점을 정리했습니다.">
+<meta name="keywords" content="카카오 로그인 연동, 네이버 로그인 API, OAuth2 인가 코드, redirect_uri, state CSRF, 카카오 회원번호, 네이버 id, 동의항목, 앱 검수, PKCE, ID 토큰">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta property="og:type" content="article">
+<meta property="og:title" content="카카오·네이버 소셜 로그인 OAuth2 연동 가이드 (2026년 12월) — 인가 코드·토큰·회원 식별·검수">
+<meta property="og:description" content="카카오는 kauth.kakao.com/oauth/authorize → 토큰 → /v2/user/me, 네이버는 nid.naver.com/oauth2.0/authorize → 토큰 → /v1/nid/me 3단계입니다. state로 CSRF를 막고, 카카오 회원번호와 네이버 앱별 id로 계정을 묶는 법, 이메일이 null로 오는 이유, 검수에서 막히는 지점을 정리했습니다.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/kakao-naver-social-login-oauth2-2026.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/kakao-naver-social-login-oauth2-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"카카오·네이버 소셜 로그인 OAuth2 연동 가이드 (2026년 12월) — 인가 코드·토큰·회원 식별·검수","item":"https://maldives7700-commits.github.io/guides/kakao-naver-social-login-oauth2-2026.html"}]},{"@type":"Article","headline":"카카오·네이버 소셜 로그인 OAuth2 연동 가이드 (2026년 12월) — 인가 코드·토큰·회원 식별·검수","description":"카카오는 kauth.kakao.com/oauth/authorize → 토큰 → /v2/user/me, 네이버는 nid.naver.com/oauth2.0/authorize → 토큰 → /v1/nid/me 3단계입니다. state로 CSRF를 막고, 카카오 회원번호와 네이버 앱별 id로 계정을 묶는 법, 이메일이 null로 오는 이유, 검수에서 막히는 지점을 정리했습니다.","url":"https://maldives7700-commits.github.io/guides/kakao-naver-social-login-oauth2-2026.html","datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"ko","isAccessibleForFree":true,"articleSection":"웹 개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/kakao-naver-social-login-oauth2-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"이메일이 null로 옵니다.","acceptedAnswer":{"@type":"Answer","text":"동의를 받지 못한 경우가 대부분입니다. 카카오는 scope에 account_email을 넣고 사용자가 실제로 동의해야 email이 오며, email_needs_agreement로 상태를 확인할 수 있습니다. 네이버는 /v1/nid/verify?info=true의 allowed_profile로 허용 항목을 확인하세요."}},{"@type":"Question","name":"카카오 토큰 요청이 계속 실패합니다.","acceptedAnswer":{"@type":"Answer","text":"redirect_uri가 인가 요청과 다르거나, client_secret이 빠졌을 가능성이 큽니다. REST API 키는 클라이언트 시크릿이 기본 활성이라 시크릿을 반드시 함께 보내야 합니다. 인가 코드도 1회용이라 재사용하면 실패합니다."}},{"@type":"Question","name":"네이버 로그인에서 아이디를 받을 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"받을 수 없습니다. 프로필 API는 네이버 아이디 대신 앱마다 다른 id를 줍니다. 서비스 회원 식별은 이 id로 하고, 아이디가 꼭 필요하면 별도 입력을 받아야 합니다."}},{"@type":"Question","name":"같은 사람이 카카오·네이버로 각각 가입하면 어떻게 하나요?","acceptedAnswer":{"@type":"Answer","text":"이메일이 같더라도 자동 병합은 권하지 않습니다. 이메일 검증 여부가 provider마다 다르기 때문입니다. 본인 확인(휴대폰 인증 등)을 거친 뒤 계정 연결을 허용하는 방식이 안전합니다."}},{"@type":"Question","name":"모바일 앱에서는 어떤 방식을 쓰나요?","acceptedAnswer":{"@type":"Answer","text":"네이티브 앱은 각 사 SDK를 쓰되, 시크릿이 앱 번들에 들어가지 않도록 토큰 교환은 서버에서 처리합니다. 시크릿 보관이 어려운 구조라면 PKCE를 적용하세요."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>웹 개발</span></nav>
+<header class="post">
+<p class="kicker">AUTH · KAKAO &amp; NAVER OAUTH2</p>
+<h1>카카오·네이버 소셜 로그인 OAuth2 연동 가이드 (2026년 12월) — 인가 코드·토큰·회원 식별·검수</h1>
+<p class="postmeta"><b>2026-12-18 확인</b> · 읽는 시간 약 12분 · 공식 출처 5곳 대조</p>
+<p class="postmeta">웹 개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">카카오·네이버 로그인은 둘 다 OAuth 2.0 인가 코드 방식이고, 흐름도 거의 같습니다. 다른 것은 <b>회원을 무엇으로 식별하는가</b>와 <b>어떤 값이 동의항목 뒤에 숨어 있는가</b>입니다. 카카오는 회원번호, 네이버는 앱마다 따로 발급되는 <code>id</code>를 씁니다. 이메일을 기본키처럼 쓰면 같은 사람이 두 계정으로 갈라지고, 이메일이 null로 오는 순간 가입이 막힙니다. 2026년 12월 공식 문서 기준으로 3단계 호출과 실패 지점을 정리합니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>카카오 인가</dt><dd><code>GET https://kauth.kakao.com/oauth/authorize</code> → 302 <code>?code=...&amp;state=...</code></dd></div>
+  <div><dt>카카오 토큰</dt><dd><code>POST https://kauth.kakao.com/oauth/token</code> (form-urlencoded, <code>client_secret</code> 기본 필수)</dd></div>
+  <div><dt>카카오 프로필</dt><dd><code>GET https://kapi.kakao.com/v2/user/me</code> (Bearer) → <code>id</code>=회원번호</dd></div>
+  <div><dt>네이버 인가</dt><dd><code>GET https://nid.naver.com/oauth2.0/authorize</code> (<code>state</code> 필수)</dd></div>
+  <div><dt>네이버 토큰</dt><dd><code>GET/POST https://nid.naver.com/oauth2.0/token</code> · code는 1회용</dd></div>
+  <div><dt>네이버 프로필</dt><dd><code>GET https://openapi.naver.com/v1/nid/me</code> → <code>response.id</code>=앱별 고유값</dd></div>
+</dl></div>
+
+<nav class="toc"><p>이 글의 목차</p><ol>
+<li><a href="#common">공통 3단계 — 인가 코드 → 토큰 → 프로필</a></li>
+<li><a href="#kakao">카카오 — REST API 키와 client_secret</a></li>
+<li><a href="#naver">네이버 — code는 한 번만, id는 앱마다 다릅니다</a></li>
+<li><a href="#profile">프로필 필드 — 무엇이 오고 무엇이 안 오나</a></li>
+<li><a href="#design">계정 설계 — 이메일 병합은 신중하게</a></li>
+<li><a href="#security">보안 체크리스트</a></li>
+<li><a href="#review">검수·운영에서 막히는 지점</a></li>
+<li><a href="#faq">자주 묻는 질문</a></li>
+<li><a href="#src">확인한 공식 출처</a></li>
+</ol></nav>
+
+<h2 id="common">공통 3단계 — 인가 코드 → 토큰 → 프로필</h2>
+<ol class="steps">
+  <li><b>인가 코드 요청</b>브라우저를 각 사의 authorize 주소로 보냅니다. 사용자가 로그인·동의를 마치면 등록한 <code>redirect_uri</code>로 <code>code</code>와 <code>state</code>가 돌아옵니다.</li>
+  <li><b>토큰 교환</b>서버가 그 <code>code</code>를 토큰 엔드포인트로 보내 액세스 토큰을 받습니다. 이 호출은 <b>반드시 서버</b>에서 합니다(클라이언트 시크릿 필요).</li>
+  <li><b>프로필 조회</b>액세스 토큰으로 사용자 정보를 받아 <code>id</code>로 내 서비스 회원을 찾고, 없으면 가입시킵니다.</li>
+</ol>
+<div class="notebox"><b>state는 장식이 아닙니다.</b> 두 사 모두 CSRF 방지를 위해 <code>state</code>를 요구하고, 카카오 문서는 "각 사용자의 로그인 요청에 대한 state 값은 고유해야 한다"고 명시합니다. 세션에 저장한 값과 콜백의 <code>state</code>를 비교하지 않으면 로그인 CSRF에 노출됩니다.</div>
+
+<h2 id="kakao">카카오 — REST API 키와 client_secret</h2>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code># 1) 인가 코드 요청 (브라우저 리다이렉트)
+https://kauth.kakao.com/oauth/authorize
+  ?client_id={REST_API_KEY}
+  &amp;redirect_uri={REDIRECT_URI}
+  &amp;response_type=code
+  &amp;state={CSRF_TOKEN}
+  &amp;scope=profile_nickname,account_email
+
+# 2) 토큰 교환 (서버)
+curl -X POST https://kauth.kakao.com/oauth/token \
+  -H "Content-Type: application/x-www-form-urlencoded;charset=utf-8" \
+  -d "grant_type=authorization_code" \
+  -d "client_id=${REST_API_KEY}" \
+  --data-urlencode "redirect_uri=${REDIRECT_URI}" \
+  -d "code=${AUTHORIZE_CODE}" \
+  -d "client_secret=${CLIENT_SECRET}"
+
+# 3) 프로필 (서버)
+curl https://kapi.kakao.com/v2/user/me -H "Authorization: Bearer ${ACCESS_TOKEN}"</code></pre>
+<ul>
+  <li><b>redirect_uri는 등록값과 글자까지 같아야</b> 합니다. 토큰 요청에도 인가 요청과 같은 값을 넣습니다.</li>
+  <li><b>client_secret은 기본 활성 상태</b>입니다. REST API 키를 새로 만들면 클라이언트 시크릿 기능이 켜진 채 발급되므로, 토큰 요청에 <code>client_secret</code>을 빼면 실패합니다.</li>
+  <li><b>토큰 응답의 <code>id</code>(회원번호)</b>가 서비스 회원의 기본키입니다. 이메일은 바뀔 수 있고, 닉네임은 중복됩니다.</li>
+  <li><b>액세스 토큰 만료</b>는 응답의 <code>expires_in</code>(초)으로 옵니다. 예시 응답은 43,199초(약 12시간)이고 리프레시 토큰은 5,184,000초(약 60일)입니다. 만료 시각을 저장해 두고 갱신하세요.</li>
+  <li><b>카카오계정 세션은 기본 24시간</b>, 사용자가 '로그인 상태 유지'를 고르면 1달입니다. 서비스 세션 길이와 별개이니 혼동하지 마세요.</li>
+</ul>
+
+<h2 id="naver">네이버 — code는 한 번만, id는 앱마다 다릅니다</h2>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code># 1) 인가 코드 요청
+https://nid.naver.com/oauth2.0/authorize
+  ?response_type=code
+  &amp;client_id={CLIENT_ID}
+  &amp;state={CSRF_TOKEN}
+  &amp;redirect_uri={CALLBACK_URL}
+
+# 2) 토큰 교환 (code는 최초 1회만 사용 가능)
+https://nid.naver.com/oauth2.0/token
+  ?grant_type=authorization_code
+  &amp;client_id={CLIENT_ID}
+  &amp;client_secret={CLIENT_SECRET}
+  &amp;code={CODE}
+  &amp;state={STATE}
+
+# 3) 프로필
+curl "https://openapi.naver.com/v1/nid/me" -H "Authorization: Bearer ${ACCESS_TOKEN}"</code></pre>
+<ul>
+  <li><b>네이버 아이디는 제공되지 않습니다.</b> 응답의 <code>response.id</code>가 애플리케이션마다 다른 고유값이므로 이것으로 회원을 묶습니다. 같은 사람이라도 앱이 다르면 id가 다릅니다.</li>
+  <li><b><code>enc_id</code>는 내부용</b>이라 개발에서 쓸 일이 없습니다.</li>
+  <li><b>code 재사용 불가.</b> 새로고침으로 콜백이 두 번 열리면 두 번째 토큰 요청은 실패합니다. 콜백 처리에 멱등 가드를 두세요.</li>
+  <li><b>API 권한관리 체크를 빠뜨리면 403</b>입니다. 프로필 조회 API 권한이 꺼져 있으면 인증이 아니라 권한 오류로 떨어집니다.</li>
+  <li><b>허용 항목 확인</b>: <code>/v1/nid/verify?info=true</code>로 사용자가 실제로 허용한 프로필 항목(<code>allowed_profile</code>)을 먼저 볼 수 있습니다. 필수 항목이 비어 있으면 가입 단계에서 안내하는 편이 낫습니다.</li>
+</ul>
+
+<h2 id="profile">프로필 필드 — 무엇이 오고 무엇이 안 오나</h2>
+<div class="tbl"><table>
+<thead><tr><th>항목</th><th>카카오</th><th>네이버</th><th>주의</th></tr></thead>
+<tbody>
+<tr><td class="n">고유 식별자</td><td><code>id</code> (회원번호)</td><td><code>response.id</code> (앱별)</td><td>이 값을 기본키로</td></tr>
+<tr><td class="n">닉네임</td><td><code>kakao_account.profile.nickname</code></td><td><code>response.nickname</code></td><td>중복·변경 가능</td></tr>
+<tr><td class="n">이메일</td><td><code>kakao_account.email</code></td><td><code>response.email</code></td><td>동의 안 하면 없음</td></tr>
+<tr><td class="n">이름</td><td><code>kakao_account.name</code></td><td><code>response.name</code></td><td>별도 동의항목</td></tr>
+<tr><td class="n">성별·연령</td><td>동의항목 별도</td><td><code>gender</code> F/M/U, <code>age</code> 연령대</td><td>U는 확인불가</td></tr>
+<tr><td class="n">휴대전화</td><td>동의항목 별도</td><td><code>response.mobile</code></td><td>형식이 통일되지 않음</td></tr>
+</tbody></table></div>
+<p><b>이메일 null의 정체</b>는 대개 버그가 아니라 동의 이력입니다. 카카오는 <code>email_needs_agreement</code>가 true이거나 사용자가 이메일 항목에 동의하지 않았으면 <code>email</code>을 주지 않습니다. <code>is_email_valid</code>·<code>is_email_verified</code>도 함께 봐야 하는데, 다른 계정에 쓰여 만료된 주소는 <code>is_email_valid=false</code>로 옵니다. 이메일을 필수로 받아야 하는 서비스라면 <code>scope</code>에 <code>account_email</code>을 넣고, 동의를 거부한 사용자에게는 이메일 입력 단계를 따로 두는 편이 안전합니다.</p>
+
+<h2 id="design">계정 설계 — 이메일 병합은 신중하게</h2>
+<ul>
+  <li><b>(provider, provider_id) 복합 유니크 키</b>를 둡니다. <code>kakao:1234567890</code>, <code>naver:abcdef</code> 식입니다.</li>
+  <li><b>같은 이메일로 다른 provider 가입</b>이 들어오면 자동 병합하지 말고 본인 확인을 한 번 더 요구합니다. 이메일 검증을 하지 않는 provider도 있기 때문입니다.</li>
+  <li><b>탈퇴·연동 해제</b>는 각 사의 연결 끊기 API로 처리합니다. 카카오는 연결 해제 후 다시 인가 코드를 요청해야 동의 화면이 정상적으로 나옵니다.</li>
+  <li><b>로그인 상태 유지</b>는 서비스 세션 쿠키(HttpOnly·Secure·SameSite)로 관리하고, 액세스 토큰을 브라우저 저장소에 두지 않습니다.</li>
+</ul>
+
+<h2 id="security">보안 체크리스트</h2>
+<ul>
+  <li><b>state 검증</b>: 세션에 저장 → 콜백에서 비교 → 1회용으로 폐기.</li>
+  <li><b>PKCE</b>: 시크릿을 안전하게 보관하기 어려운 모바일 앱·SPA는 PKCE를 씁니다. 네이버 문서는 <code>code_verifier</code>를 43~128자, <code>code_challenge_method</code>는 <code>S256</code>만 지원한다고 명시합니다.</li>
+  <li><b>OIDC ID 토큰</b>: 카카오는 <code>scope</code>에 <code>openid</code>가 없으면 ID 토큰이 재발급되지 않고, 네이버 ID 토큰은 RS256 서명·<code>iss</code>(<code>https://nid.naver.com</code>)·<code>aud</code>·<code>exp</code>·<code>nonce</code>를 모두 확인해야 합니다.</li>
+  <li><b>토큰 발급 요청 수 제한</b>: 카카오는 초과 시 <code>KOE237</code>을 돌려줍니다. 새로고침마다 토큰을 새로 받는 구현은 이 한도에 먼저 부딪힙니다.</li>
+  <li><b>시크릿 키</b>는 서버 환경변수에만 두고, 프런트 코드·앱 번들·GitHub에 넣지 않습니다.</li>
+</ul>
+
+<h2 id="review">검수·운영에서 막히는 지점</h2>
+<ul>
+  <li><b>네이버는 사전 검수 승인 전에는 제한된 아이디로만 로그인</b>됩니다. 검수 기준을 설계 단계에서 읽어 두지 않으면, 동의 화면 구성이나 로그아웃 처리 때문에 반려됩니다.</li>
+  <li><b>카카오 동의항목</b>은 앱 관리 페이지 [카카오 로그인] → [동의항목]에서 설정하고, 이메일·이름처럼 개인정보 성격이 강한 항목은 제공 조건이 따로 붙습니다. 항목 ID(<code>profile_nickname</code>, <code>account_email</code>)를 <code>scope</code>에 정확히 적어야 하며, 틀리면 "동의항목을 설정하지 않았다"는 오류가 납니다.</li>
+  <li><b>리다이렉트 URI</b>는 개발·스테이징·운영을 각각 등록합니다. 포트만 다른 localhost도 별도 등록 대상입니다.</li>
+</ul>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>이메일이 null로 옵니다.</summary><p>동의를 받지 못한 경우가 대부분입니다. 카카오는 <code>scope</code>에 <code>account_email</code>을 넣고 사용자가 실제로 동의해야 <code>email</code>이 오며, <code>email_needs_agreement</code>로 상태를 확인할 수 있습니다. 네이버는 <code>/v1/nid/verify?info=true</code>의 <code>allowed_profile</code>로 허용 항목을 확인하세요.</p></details>
+  <details><summary>카카오 토큰 요청이 계속 실패합니다.</summary><p><code>redirect_uri</code>가 인가 요청과 다르거나, <code>client_secret</code>이 빠졌을 가능성이 큽니다. REST API 키는 클라이언트 시크릿이 기본 활성이라 시크릿을 반드시 함께 보내야 합니다. 인가 코드도 1회용이라 재사용하면 실패합니다.</p></details>
+  <details><summary>네이버 로그인에서 아이디를 받을 수 있나요?</summary><p>받을 수 없습니다. 프로필 API는 네이버 아이디 대신 앱마다 다른 <code>id</code>를 줍니다. 서비스 회원 식별은 이 <code>id</code>로 하고, 아이디가 꼭 필요하면 별도 입력을 받아야 합니다.</p></details>
+  <details><summary>같은 사람이 카카오·네이버로 각각 가입하면 어떻게 하나요?</summary><p>이메일이 같더라도 자동 병합은 권하지 않습니다. 이메일 검증 여부가 provider마다 다르기 때문입니다. 본인 확인(휴대폰 인증 등)을 거친 뒤 계정 연결을 허용하는 방식이 안전합니다.</p></details>
+  <details><summary>모바일 앱에서는 어떤 방식을 쓰나요?</summary><p>네이티브 앱은 각 사 SDK를 쓰되, 시크릿이 앱 번들에 들어가지 않도록 토큰 교환은 서버에서 처리합니다. 시크릿 보관이 어려운 구조라면 PKCE를 적용하세요.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://developers.kakao.com/docs/ko/kakaologin/rest-api" target="_blank" rel="noopener nofollow">카카오디벨로퍼스 — 카카오 로그인 REST API</a><span class="d">authorize·token·user/me, state 고유 조건, client_secret 기본 활성, KOE237, 세션 24시간/1달 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://developers.naver.com/docs/login/devguide/devguide.md" target="_blank" rel="noopener nofollow">네이버 로그인 개발가이드</a><span class="d">인가 코드·토큰·프로필 호출, code 1회용, PKCE 규격(43~128자, S256), ID 토큰 검증 항목 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://developers.naver.com/docs/login/profile/profile.md" target="_blank" rel="noopener nofollow">네이버 회원 프로필 조회 API 명세</a><span class="d">response.id의 앱별 고유성, enc_id 내부용, API 권한 미설정 시 403 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://developers.naver.com/docs/login/web/web.md" target="_blank" rel="noopener nofollow">네이버 로그인 — Web 애플리케이션</a><span class="d">콜백 state 검증, 인증 정보 응답 형식 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://devtalk.kakao.com/t/email/142470" target="_blank" rel="noopener nofollow">카카오 데브톡 — 이메일이 null로 오는 사례(2차 자료)</a><span class="d">동의 이력·scope 항목명(<code>profile_nickname,account_email</code>) 확인 (2026-12-18 열람)</span></li>
+</ul>
+
+<h2 id="related">함께 보면 좋은 가이드</h2><div class="gcards">
+<a class="gcard" href="tosspayments-payment-integration-2026.html"><span class="gcat">웹 개발</span><span class="gt">토스페이먼츠 결제 연동 실전 가이드 (2026년 12월) — 주문서형·결제창형, 승인 10분, 수수료 3.4%</span><span class="gd">결제위젯이 주문서형·결제창형으로 바뀐 SDK v2 기준. 클라이언트 키(test_gck)·시크릿 키(test_gsk) 구분, success…</span></a>
+<a class="gcard" href="cloudflare-workers-free-tier-2026.html"><span class="gcat">웹 개발</span><span class="gt">Cloudflare Workers 무료 한도 총정리 (2026년 12월) — 하루 10만 요청·CPU 10ms·D1·KV·R2·Queues</span><span class="gd">Workers 무료는 하루 10만 요청에 호출당 CPU 10ms, 넘으면 Error 1027입니다. KV 쓰기 하루 1,000회, D1 5…</span></a>
+<a class="gcard" href="observability-free-tier-2026.html"><span class="gcat">웹 개발</span><span class="gt">에러 추적·로그·모니터링 무료 티어 비교 (2026년 12월) — Sentry·Grafana·Axiom·Cloudflare</span><span class="gd">Sentry 무료는 오류 5,000건·사용자 1명·업타임 모니터 1개, Grafana Cloud는 메트릭 1만 시리즈에 로그·트레이스 각 …</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 25편(AI API 요금·GPU·RAG·결제 연동·소셜 로그인·무료 인프라 한도·프롬프트 캐시)과 생활 14편</span></li></ul>
+
+<div class="disclaimer">동의항목 구성, 검수 기준, 토큰 정책은 각 사가 수시로 바꿉니다. 구현 전에 카카오 앱 관리 페이지와 네이버 개발자센터의 최신 문서를 확인하세요. 이 글의 예시 키와 토큰은 모두 자리표시자이며 실제 값이 아닙니다.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-18 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

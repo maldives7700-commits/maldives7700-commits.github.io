@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사업자등록 상태조회·진위확인·도로명주소 API 실전 가이드 (2026년 12월)</title>
+<meta name="description" content="국세청 진위확인은 사업자번호·개업일자·대표자명 3개가 필수이고 1회 100건·하루 100만 건까지 부를 수 있습니다. 상태코드 01/02/03과 과세유형 7종, 선택 항목도 빈 값으로 보내야 하는 규칙, 도로명주소 팝업 API의 confmKey·returnUrl과 &#x27;승인되지 않은 KEY&#x27; 오류까지 정리했습니다.">
+<meta name="keywords" content="사업자등록 상태조회 API, 사업자등록 진위확인, 국세청 오픈API, 도로명주소 팝업 API, confmKey, juso.go.kr, 휴폐업 조회, 과세유형, b_stt_cd, 건물관리번호">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta property="og:type" content="article">
+<meta property="og:title" content="사업자등록 상태조회·진위확인·도로명주소 API 실전 가이드 (2026년 12월)">
+<meta property="og:description" content="국세청 진위확인은 사업자번호·개업일자·대표자명 3개가 필수이고 1회 100건·하루 100만 건까지 부를 수 있습니다. 상태코드 01/02/03과 과세유형 7종, 선택 항목도 빈 값으로 보내야 하는 규칙, 도로명주소 팝업 API의 confmKey·returnUrl과 &#x27;승인되지 않은 KEY&#x27; 오류까지 정리했습니다.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/bizno-address-api-guide-2026.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/bizno-address-api-guide-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"사업자등록 상태조회·진위확인·도로명주소 API 실전 가이드 (2026년 12월)","item":"https://maldives7700-commits.github.io/guides/bizno-address-api-guide-2026.html"}]},{"@type":"Article","headline":"사업자등록 상태조회·진위확인·도로명주소 API 실전 가이드 (2026년 12월)","description":"국세청 진위확인은 사업자번호·개업일자·대표자명 3개가 필수이고 1회 100건·하루 100만 건까지 부를 수 있습니다. 상태코드 01/02/03과 과세유형 7종, 선택 항목도 빈 값으로 보내야 하는 규칙, 도로명주소 팝업 API의 confmKey·returnUrl과 '승인되지 않은 KEY' 오류까지 정리했습니다.","url":"https://maldives7700-commits.github.io/guides/bizno-address-api-guide-2026.html","datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"ko","isAccessibleForFree":true,"articleSection":"공공데이터","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/bizno-address-api-guide-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"사업자등록증 진위도 확인되나요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 이 API가 확인하는 것은 사업자등록번호·개업일자·대표자명 등의 등록 정보 일치 여부입니다. 제출된 종이 서류나 PDF의 진위는 별도 검증이 필요합니다."}},{"@type":"Question","name":"진위확인에서 자꾸 \"확인할 수 없습니다\"가 나옵니다.","acceptedAnswer":{"@type":"Answer","text":"대표자명 띄어쓰기·외국인 여부, 개업일자 형식(YYYYMMDD), 선택 항목 누락이 흔한 원인입니다. 선택 항목을 빈 문자열로 모두 포함하고, 숫자만 남긴 번호·날짜로 다시 시도해 보세요."}},{"@type":"Question","name":"주소 팝업이 모바일에서 안 열립니다.","acceptedAnswer":{"@type":"Answer","text":"모바일은 addrMobileLinkUrl.do를 써야 하고, 일부 승인키는 모바일 전용으로 따로 발급됩니다. \"승인되지 않은 KEY\"가 나오면 이 부분을 먼저 확인하세요."}},{"@type":"Question","name":"하루 100만 건을 넘길 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"운영계정에서 활용사례를 등록하고 트래픽 증설을 신청하는 절차가 있습니다. 다만 캐시 없이 수백만 건을 호출하는 구조라면 설계를 먼저 바꾸는 게 맞습니다."}},{"@type":"Question","name":"개인사업자 대표자명을 저장해도 되나요?","acceptedAnswer":{"@type":"Answer","text":"목적 범위 안에서만 가능합니다. 입점 심사 목적이라면 심사 기간과 보관 기간을 정하고, 탈퇴·거래 종료 시 파기하는 절차를 함께 설계해야 합니다."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>공공데이터</span></nav>
+<header class="post">
+<p class="kicker">PUBLIC DATA · NTS &amp; JUSO API</p>
+<h1>사업자등록 상태조회·진위확인·도로명주소 API 실전 가이드 (2026년 12월)</h1>
+<p class="postmeta"><b>2026-12-18 확인</b> · 읽는 시간 약 11분 · 공식 출처 5곳 대조</p>
+<p class="postmeta">공공데이터 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">쇼핑몰 입점 심사, 세금계산서 발행 전 확인, 회원가입 주소 입력 — 이 세 가지는 대부분 국세청과 행정안전부의 무료 API로 해결됩니다. 문제는 응답 형식이 낯설고, <b>선택 항목을 빈 값으로라도 보내야 하는</b> 진위확인 규칙과, 팝업 API의 승인키 종류가 섞이기 쉽다는 점입니다. 2026년 12월 공식 명세 기준으로 요청·응답·오류를 정리했습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>비용</dt><dd>국세청 API·도로명주소 API 모두 <b>무료</b></dd></div>
+  <div><dt>승인</dt><dd>국세청 서비스는 개발·운영 모두 <b>자동승인</b>, 이용허락범위 제한 없음</dd></div>
+  <div><dt>호출 한도</dt><dd>국세청 진위확인·상태조회 <b>1회 100건 · 하루 100만 건</b></dd></div>
+  <div><dt>갱신</dt><dd>국세청 정보는 30분 주기 동기화, 신규 개업자는 1~2일 소요</dd></div>
+  <div><dt>도로명주소 키</dt><dd>승인키(<code>confmKey</code>) 1시스템 1개. 검색·팝업·상세주소 API별로 다름</dd></div>
+  <div><dt>확인일</dt><dd>2026년 12월 18일 (공공데이터포털·주소기반산업지원서비스 명세)</dd></div>
+</dl></div>
+
+<nav class="toc"><p>이 글의 목차</p><ol>
+<li><a href="#which">무엇을 물어야 하나 — 상태조회와 진위확인은 다른 질문</a></li>
+<li><a href="#status">상태조회 — POST, 그리고 쿼리와 본문의 분업</a></li>
+<li><a href="#validate">진위확인 — 선택 항목도 빈 값으로 보냅니다</a></li>
+<li><a href="#juso">도로명주소 — 팝업 API가 가장 빠릅니다</a></li>
+<li><a href="#errors">자주 만나는 오류</a></li>
+<li><a href="#design">설계 팁 — 캐시·개인정보·대량 조회</a></li>
+<li><a href="#faq">자주 묻는 질문</a></li>
+<li><a href="#src">확인한 공식 출처</a></li>
+</ol></nav>
+
+<h2 id="which">무엇을 물어야 하나 — 상태조회와 진위확인은 다른 질문</h2>
+<div class="tbl"><table>
+<thead><tr><th>질문</th><th>쓰는 API</th><th>필요한 입력</th><th>응답에서 보는 값</th></tr></thead>
+<tbody>
+<tr><td class="n">이 번호가 살아 있는 사업자인가</td><td>상태조회</td><td>사업자등록번호 10자리</td><td><code>b_stt_cd</code> (01·02·03), <code>tax_type</code></td></tr>
+<tr><td class="n">이 사람이 이 번호의 대표가 맞나</td><td>진위확인</td><td>번호 + 개업일자 + 대표자명</td><td><code>valid</code>, <code>valid_msg</code></td></tr>
+<tr><td class="n">이 주소가 실제 도로명주소인가</td><td>도로명주소 팝업·검색 API</td><td>검색어 + 승인키</td><td><code>roadFullAddr</code>, <code>zipNo</code>, <code>bdMgtSn</code></td></tr>
+</tbody></table></div>
+<p>실무에서는 둘을 같이 씁니다. 가입 단계에서 상태조회로 폐업·휴업을 걸러내고, 정산 계좌를 등록할 때 진위확인으로 대표자 일치까지 확인하는 식입니다. 상태조회만으로는 <b>번호 도용</b>을 막을 수 없습니다.</p>
+
+<h2 id="status">상태조회 — POST, 그리고 쿼리와 본문의 분업</h2>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code>POST https://api.odcloud.kr/api/nts-businessman/v1/status?serviceKey={DECODING_KEY}&amp;returnType=JSON
+Content-Type: application/json
+
+{ "b_no": ["1234567890", "9876543210"] }   # 최대 100건</code></pre>
+<ul>
+  <li><b>GET이 아니라 POST</b>입니다. 인증키(<code>serviceKey</code>)와 <code>returnType</code>은 쿼리스트링에, 사업자번호 배열은 JSON 본문에 넣습니다.</li>
+  <li><b>번호는 숫자 10자리</b>로 맞춰 보냅니다. 하이픈이 섞이면 결과가 비어 나오는 경우가 있습니다.</li>
+  <li><b>응답은 배열</b>이고, 넣은 순서와 1:1로 대응합니다. 일부만 실패해도 나머지는 정상 응답이 옵니다.</li>
+</ul>
+<h3>응답 코드 읽기</h3>
+<div class="tbl"><table>
+<thead><tr><th>필드</th><th>값</th><th>의미</th></tr></thead>
+<tbody>
+<tr><td class="n" rowspan="3">b_stt_cd</td><td>01</td><td>계속사업자</td></tr>
+<tr><td>02</td><td>휴업자</td></tr>
+<tr><td>03</td><td>폐업자 (폐업일 <code>end_dt</code> 함께 확인)</td></tr>
+<tr><td class="n" rowspan="7">tax_type</td><td>01</td><td>부가가치세 일반과세자</td></tr>
+<tr><td>02</td><td>부가가치세 간이과세자</td></tr>
+<tr><td>03</td><td>부가가치세 과세특례자</td></tr>
+<tr><td>04</td><td>부가가치세 면세사업자</td></tr>
+<tr><td>05</td><td>수익사업을 하지 않는 비영리법인·고유번호 단체·국가기관</td></tr>
+<tr><td>06</td><td>고유번호가 부여된 단체</td></tr>
+<tr><td>07</td><td>간이과세자(세금계산서 발급사업자)</td></tr>
+</tbody></table></div>
+<p>세금계산서를 발행하는 서비스라면 <code>tax_type</code>이 02·07인 간이과세자를 구분해 두는 편이 좋습니다. 간이과세자는 세금계산서 발급 의무가 없어, 발행 요청이 거절되는 원인이 되기도 합니다.</p>
+
+<h2 id="validate">진위확인 — 선택 항목도 빈 값으로 보냅니다</h2>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code>POST https://api.odcloud.kr/api/nts-businessman/v1/validate?serviceKey={DECODING_KEY}&amp;returnType=JSON
+Content-Type: application/json
+
+{
+  "businesses": [
+    {
+      "b_no": "1234567890",     # 필수 · 숫자 10자리
+      "start_dt": "20200131",   # 필수 · 개업일자 YYYYMMDD
+      "p_nm": "홍길동",          # 필수 · 대표자 성명
+      "p_nm2": "",              # 선택(외국인 사업자의 한글명)
+      "b_nm": "테스트상사",       # 선택 · 상호
+      "corp_no": "",            # 선택 · 법인등록번호 13자리
+      "b_sector": "",           # 선택 · 주업태
+      "b_type": "",             # 선택 · 주종목
+      "b_adr": ""               # 선택 · 사업장 주소
+    }
+  ]
+}</code></pre>
+<ul>
+  <li><b>선택 항목은 빼지 말고 빈 문자열로 포함</b>해야 합니다. 국세청 안내에 "선택 항목의 빈값 검색 시, 요청 값에 포함 필요"라고 명시돼 있습니다.</li>
+  <li><b>상호 비교는 관대합니다.</b> '주식회사'·'(주)'·'（주）'는 상호 앞뒤에 붙어도 같은 것으로 보고, 앞뒤 공백은 무시합니다. 주업태·주종목도 공백을 무시합니다.</li>
+  <li><b>정규화는 내가 해야 합니다.</b> 사용자가 입력한 대표자명의 공백·특수문자, 개업일자의 하이픈·점을 미리 정리해서 보냅니다. 형식이 어긋나면 "확인할 수 없습니다"가 돌아오고, 이는 불일치인지 형식 오류인지 구분되지 않습니다.</li>
+  <li><b>응답은 <code>valid</code>(0/1)와 <code>valid_msg</code></b>입니다. 실패 사유를 사용자에게 그대로 노출하기보다 "입력한 정보가 국세청 등록 정보와 일치하지 않습니다"로 안내하고, 수정 기회를 주는 편이 이탈이 적습니다.</li>
+</ul>
+
+<h2 id="juso">도로명주소 — 팝업 API가 가장 빠릅니다</h2>
+<p>주소 입력 UI를 직접 만들 필요가 없습니다. 승인키와 돌아올 URL만 넘기면 행안부가 검색 팝업을 띄워 주고, 사용자가 주소를 고르면 결과를 <code>returnUrl</code>로 되돌려 줍니다.</p>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code>&lt;form method="post" action="https://business.juso.go.kr/addrlink/addrLinkUrl.do"&gt;
+  &lt;input type="hidden" name="confmKey"   value="{승인키}"&gt;
+  &lt;input type="hidden" name="returnUrl"  value="{팝업을 띄운 페이지 URL}"&gt;
+  &lt;input type="hidden" name="resultType" value="4"&gt;  &lt;!-- 1 도로명 / 2 +지번 / 3 +건물명 / 4 전부 --&gt;
+  &lt;!-- 상세주소(동·층·호)까지 팝업에서 받으려면 useDetailAddr=Y --&gt;
+&lt;/form&gt;
+
+&lt;!-- 좌표까지 필요하면 같은 파라미터로 --&gt;
+&lt;!-- https://business.juso.go.kr/addrlink/addrCoordUrl.do (entX·entY 추가 반환) --&gt;
+&lt;!-- 모바일 웹: https://business.juso.go.kr/addrlink/addrMobileLinkUrl.do --&gt;</code></pre>
+<div class="tbl"><table>
+<thead><tr><th>받는 값</th><th>쓰임</th></tr></thead>
+<tbody>
+<tr><td class="n">roadFullAddr / roadAddrPart1·2</td><td>배송지 표시, 참고항목 분리 저장</td></tr>
+<tr><td class="n">jibunAddr</td><td>지번 주소가 필요한 서류·정산</td></tr>
+<tr><td class="n">zipNo</td><td>우편번호(5자리)</td></tr>
+<tr><td class="n">admCd · rnMgtSn · bdMgtSn</td><td>행정구역코드·도로명코드·건물관리번호 — 중복 판별 키로 유용</td></tr>
+<tr><td class="n">entX · entY</td><td>좌표제공 팝업에서만. 지도 표시·거리 계산</td></tr>
+</tbody></table></div>
+<p><b>건물관리번호(<code>bdMgtSn</code>)</b>를 저장해 두면, 같은 건물의 다른 호수를 같은 주소로 묶거나 나중에 도로명이 바뀌었을 때 추적하기 쉽습니다. 좌표는 건물군·주출입구 기준이라 값이 달라질 수 있으니 참고값으로만 씁니다.</p>
+
+<h2 id="errors">자주 만나는 오류</h2>
+<div class="tbl"><table>
+<thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead>
+<tbody>
+<tr><td class="n">"승인되지 않은 KEY 입니다"</td><td>API 유형과 승인키 불일치(검색·팝업·상세주소), 모바일 전용 키 필요</td><td>신청한 API 종류와 키를 맞춤. 모바일 URL은 키 정책 확인</td></tr>
+<tr><td class="n">"정상적인 경로로 접속하시기 바랍니다"</td><td><code>returnUrl</code> 누락</td><td>팝업을 띄운 페이지 URL을 반드시 포함</td></tr>
+<tr><td class="n">"검색어는 두글자 이상"</td><td>한 글자 검색</td><td>클라이언트에서 2자 이상 검증</td></tr>
+<tr><td class="n">"검색 범위를 초과하였습니다"</td><td>결과 9천 건 초과 조건</td><td>시·군·구 등으로 검색 범위 축소</td></tr>
+<tr><td class="n">국세청 "국세청에 등록되지 않은 사업자 등록번호입니다"</td><td>번호 오류 또는 미등록</td><td>번호 재확인. 신규 개업은 1~2일 지연</td></tr>
+<tr><td class="n">SERVICE_KEY_IS_NOT_REGISTERED_ERROR</td><td>인증키 인코딩 문제 또는 해당 API 미신청</td><td>Decoding 키 사용, 활용신청 승인 확인</td></tr>
+</tbody></table></div>
+
+<h2 id="design">설계 팁 — 캐시·개인정보·대량 조회</h2>
+<ul>
+  <li><b>상태조회는 캐시</b>해도 됩니다. 같은 번호를 매 요청마다 조회할 이유가 없습니다. 하루 단위로 저장하고, 폐업 의심 건만 다시 확인합니다.</li>
+  <li><b>진위확인 결과는 저장에 주의</b>합니다. 대표자명·주소는 개인사업자의 개인정보입니다. 목적(입점 심사)과 보관 기간을 정하고, 실패 로그에 이름을 남기지 않도록 마스킹합니다.</li>
+  <li><b>대량 변환 용도로 쓰지 마세요.</b> 주소 API는 '검색'용으로 설계되어 반복·과도 호출 시 차단될 수 있습니다. 수천 건 주소 정규화가 필요하면 도로명주소 데이터 파일(전체 데이터)을 내려받는 쪽이 맞습니다.</li>
+  <li><b>두 API의 실패는 다르게 처리</b>합니다. 국세청 불일치는 <b>사용자 입력 문제</b>, 타임아웃·5xx는 <b>서비스 장애</b>입니다. 후자는 가입을 막지 말고 '확인 대기'로 두는 편이 좋습니다.</li>
+</ul>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>사업자등록증 진위도 확인되나요?</summary><p>아니요. 이 API가 확인하는 것은 사업자등록번호·개업일자·대표자명 등의 <b>등록 정보 일치 여부</b>입니다. 제출된 종이 서류나 PDF의 진위는 별도 검증이 필요합니다.</p></details>
+  <details><summary>진위확인에서 자꾸 "확인할 수 없습니다"가 나옵니다.</summary><p>대표자명 띄어쓰기·외국인 여부, 개업일자 형식(YYYYMMDD), 선택 항목 누락이 흔한 원인입니다. 선택 항목을 빈 문자열로 모두 포함하고, 숫자만 남긴 번호·날짜로 다시 시도해 보세요.</p></details>
+  <details><summary>주소 팝업이 모바일에서 안 열립니다.</summary><p>모바일은 <code>addrMobileLinkUrl.do</code>를 써야 하고, 일부 승인키는 모바일 전용으로 따로 발급됩니다. "승인되지 않은 KEY"가 나오면 이 부분을 먼저 확인하세요.</p></details>
+  <details><summary>하루 100만 건을 넘길 수 있나요?</summary><p>운영계정에서 활용사례를 등록하고 트래픽 증설을 신청하는 절차가 있습니다. 다만 캐시 없이 수백만 건을 호출하는 구조라면 설계를 먼저 바꾸는 게 맞습니다.</p></details>
+  <details><summary>개인사업자 대표자명을 저장해도 되나요?</summary><p>목적 범위 안에서만 가능합니다. 입점 심사 목적이라면 심사 기간과 보관 기간을 정하고, 탈퇴·거래 종료 시 파기하는 절차를 함께 설계해야 합니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.data.go.kr/data/15081808/openapi.do" target="_blank" rel="noopener nofollow">공공데이터포털 — 국세청_사업자등록정보 진위확인 및 상태조회 서비스</a><span class="d">무료, 자동승인, 1회 100건·1일 100만 건, 30분 갱신 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://nts.go.kr/comm/nttFileDownload.do?fileKey=35d838b8292b9a78fac3956f698c97ed" target="_blank" rel="noopener nofollow">국세청·행안부 보도자료 — 사업자등록정보 오픈API 서비스 설명</a><span class="d">필수 3항목·선택 5항목, 빈값 포함 규칙, 상태·과세유형 코드표, 불일치 메시지 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://www.data.go.kr/data/15056797/openapi.do" target="_blank" rel="noopener nofollow">공공데이터포털 — 행정안전부_실시간 주소정보 조회(팝업API)</a><span class="d">1시스템 1승인키, resultType 1~4, 상세주소 제공 여부, 출력 항목 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://business.juso.go.kr/" target="_blank" rel="noopener nofollow">주소기반산업지원서비스 — 주소정보 API 신청</a><span class="d">팝업·좌표·상세주소 API 승인키 발급 경로 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://logger-debug.tistory.com/entry/%ED%96%89%EC%A0%95%EC%95%88%EC%A0%84%EB%B6%80-%EB%8F%84%EB%A1%9C%EB%AA%85%EC%A3%BC%EC%86%8C-%ED%8C%9D%EC%97%85-API-%EC%82%AC%EC%9A%A9-%EB%B0%A9%EB%B2%95-%EC%A3%BC%EC%86%8C%EA%B2%80%EC%83%89-%EC%A2%8C%ED%91%9C%EC%A0%9C%EA%B3%B5" target="_blank" rel="noopener nofollow">도로명주소 팝업 API 호출 예시(2차 자료)</a><span class="d">호출 URL·요청변수·오류 메시지·entX/entY (2026-01-21)</span></li>
+</ul>
+
+<h2 id="related">함께 보면 좋은 가이드</h2><div class="gcards">
+<a class="gcard" href="data-go-kr-api-guide.html"><span class="gcat">공공데이터</span><span class="gt">공공데이터포털(data.go.kr) 오픈API 실무 가이드 — 인증키·트래픽·기상청·실거래가 호출 예시</span><span class="gd">무료지만 API마다 하루 트래픽이 500건에서 1만 건까지 다릅니다. 가장 많이 막히는 Encoding/Decoding 키 구분, 기상청 …</span></a>
+<a class="gcard" href="tosspayments-payment-integration-2026.html"><span class="gcat">웹 개발</span><span class="gt">토스페이먼츠 결제 연동 실전 가이드 (2026년 12월) — 주문서형·결제창형, 승인 10분, 수수료 3.4%</span><span class="gd">결제위젯이 주문서형·결제창형으로 바뀐 SDK v2 기준. 클라이언트 키(test_gck)·시크릿 키(test_gsk) 구분, success…</span></a>
+<a class="gcard" href="kakao-alimtalk-sms-api-2026.html"><span class="gcat">웹 개발</span><span class="gt">카카오 알림톡·문자 발송 API 비교 (2026년 12월) — 단가 6.4~13원, 대체 문자와 080 수신거부</span><span class="gd">알림톡은 카카오 공식 딜러사를 거쳐야 하고, 공개 단가는 건당 6.4~13원입니다. 실패 시 문자로 대체되어 LMS는 24~45원, 브랜드…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 25편(AI API 요금·GPU·RAG·결제 연동·소셜 로그인·무료 인프라 한도·프롬프트 캐시)과 생활 14편</span></li></ul>
+
+<div class="disclaimer">API 명세·호출 한도·승인 정책은 기관이 변경할 수 있습니다. 실제 구현 전에 공공데이터포털의 활용신청 화면과 주소기반산업지원서비스의 최신 가이드를 확인하세요. 사업자 정보와 대표자명은 개인정보이므로 수집 목적·보관 기간을 정하고 최소한만 저장해야 합니다.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-18 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<p class="lead">모니터링 무료 티어를 비교할 때 가장 많이 하는 실수는 <b>서로 다른 단위를 나란히 놓는 것</b>입니다. Sentry 무료는 "오류 5,000건", Grafana Cloud 무료는 "로그 50GB", Axiom은 "월 500GB 적재", Cloudflare는 "하루 0.5GB"입니다. 오류 1건과 로그 1GB는 비교할 수 없습니다. 이 글은 2026년 12월 공식 요금 페이지를 기준으로, 각 서비스가 <b>무엇을 세는지</b>와 무료로 어디까지 버티는지를 정리했습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>Sentry</dt><dd>오류 <b>5,000건</b>/월 · 사용자 1명 · 스팬 500만 · 로그 5GB · 30일 조회</dd></div>
+  <div><dt>Grafana Cloud</dt><dd>메트릭 1만 시리즈 · 로그·트레이스·프로파일 각 <b>50GB</b> · 보관 14일</dd></div>
+  <div><dt>Axiom</dt><dd>적재 <b>500GB</b>/월 · 쿼리 10 GB-시간 · 저장 25GB · 보관 30일</dd></div>
+  <div><dt>Cloudflare Logs</dt><dd>Workers Logs 적재 <b>0.5GB</b>/일 · 보관 7일</dd></div>
+  <div><dt>공통</dt><dd>무료 플랜은 대개 사용자 1명·커뮤니티 지원·짧은 보관</dd></div>
+  <div><dt>확인일</dt><dd>2026년 12월 18일 (각 사 요금 페이지)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="meter">단위가 다르면 비교가 틀립니다</h2>
+<div class="tbl"><table>
+<thead><tr><th>서비스</th><th>무료로 세는 것</th><th>실제로 먼저 닿는 지점</th></tr></thead>
+<tbody>
+<tr><td class="n">Sentry</td><td>오류 <b>건수</b>, 스팬, 리플레이, 로그 GB</td><td>오류 5,000건. 배포 직후 루프 에러 하나가 하루에 다 씁니다</td></tr>
+<tr><td class="n">Grafana Cloud</td><td>메트릭 <b>활성 시리즈</b>, 로그·트레이스 GB</td><td>시리즈 수. 라벨에 사용자 ID·URL을 넣으면 1만 개가 순식간</td></tr>
+<tr><td class="n">Axiom</td><td>적재 <b>GB</b></td><td>500GB는 매우 큼. 대신 쿼리 컴퓨트와 25GB 저장이 별도</td></tr>
+<tr><td class="n">Cloudflare</td><td>적재 <b>GB/일</b></td><td>0.5GB/일. 로그를 전부 찍는 Worker는 하루 만에 초과</td></tr>
+</tbody></table></div>
+<p>즉 "무료가 가장 넉넉한 곳"은 질문에 따라 달라집니다. <b>에러 추적</b>이 목적이면 Sentry, <b>로그 검색</b>이면 Axiom, <b>메트릭·대시보드</b>면 Grafana, <b>이미 Cloudflare에서 돌고 있다면</b> Workers Logs가 가장 손이 적습니다.</p>
+
+<h2 id="sentry">Sentry — 오류 5,000건, 사용자 1명</h2>
+<div class="tbl"><table>
+<thead><tr><th>항목</th><th>Developer(무료)</th><th>Team($29/월)</th></tr></thead>
+<tbody>
+<tr><td class="n">사용자</td><td>1명</td><td>무제한</td></tr>
+<tr><td class="n">오류</td><td>5,000건/월</td><td>5만 건/월 + 종량</td></tr>
+<tr><td class="n">스팬(트레이스)</td><td>500만</td><td>500만 + 종량</td></tr>
+<tr><td class="n">로그</td><td>5GB</td><td>5GB + GB당 $0.50~</td></tr>
+<tr><td class="n">세션 리플레이</td><td>50건</td><td>50건 + 종량</td></tr>
+<tr><td class="n">업타임·크론 모니터</td><td>각 1개</td><td>각 1개 + 종량</td></tr>
+<tr><td class="n">대시보드</td><td>10개</td><td>20개</td></tr>
+<tr><td class="n">조회 기간</td><td>30일</td><td>최대 90일</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>무료는 초과 사용량을 살 수 없습니다.</b> 5,000건을 넘으면 그달 남은 기간 이벤트가 버려집니다. 유료 플랜과 달리 "자동으로 조금 더 내고 계속"이 되지 않습니다.</li>
+  <li><b>오류 1건은 "이벤트 1건"</b>입니다. 같은 예외가 1만 번 발생하면 1만 건으로 셉니다. 그래서 <b>샘플링·중복 제거(inbound filter)</b>가 무료 플랜에서는 선택이 아니라 필수입니다.</li>
+  <li><b>로그는 GB로 셉니다.</b> 오류를 다 써도 로그 5GB는 별도입니다. 즉 "오류는 적은데 로그가 많은" 서비스는 다른 곳을 봐야 합니다.</li>
+  <li><b>1인 계정</b>이라 팀 협업은 무료로 안 됩니다. 개인 프로젝트·사이드 프로젝트용으로 보는 게 맞습니다.</li>
+</ul>
+
+<h2 id="grafana">Grafana Cloud — 시리즈 1만, 보관 14일</h2>
+<ul>
+  <li><b>메트릭 활성 시리즈 1만 개</b>, <b>로그·트레이스·프로파일 각 50GB/월</b>, 프런트엔드 세션 5만, k6 부하 테스트 500 가상 사용자 시간, API 테스트 10만 회가 무료입니다. 보관은 전부 <b>14일</b>입니다.</li>
+  <li><b>시리즈 카디널리티가 함정</b>입니다. <code>http_requests_total{path="/users/1234"}</code>처럼 경로에 ID를 넣으면 사용자 수만큼 시리즈가 늘어 1만 개를 금방 넘습니다. 경로 템플릿(<code>/users/:id</code>)으로 정규화하세요.</li>
+  <li><b>보관 14일</b>은 장애 회고에 짧습니다. 주간 리포트가 필요하면 요약 지표를 별도로 저장하거나 유료(13개월)로 올려야 합니다.</li>
+  <li>카드 등록 없이 시작할 수 있고, Pro는 월 $19 플랫폼 요금 + 사용량입니다.</li>
+</ul>
+
+<h2 id="others">Axiom·Cloudflare — 로그 중심</h2>
+<ul>
+  <li><b>Axiom 개인 무료</b>: 월 <b>500GB 적재</b>, 쿼리 10 GB-시간, 저장 25GB, 보관 30일. 로그 볼륨이 큰 편이라면 사실상 무료로 운영할 수 있는 규모입니다. 다만 <b>저장 25GB</b>가 별도 상한이라, 500GB를 적재해도 25GB만 남습니다.</li>
+  <li><b>Cloudflare Workers Logs</b>: 무료 적재 하루 <b>0.5GB</b>, 보관 <b>7일</b>입니다(2026년 12월 1일부터 Observability 요금제 적용). Workers에서 돌고 있다면 코드 수정 없이 켤 수 있다는 게 장점이고, 7일이 지난 로그는 사라집니다. 외부 전송(Logpush)은 유료 플랜입니다.</li>
+  <li><b>업타임 모니터</b>는 별도 서비스가 무료인 경우가 많습니다. Sentry 무료는 1개뿐이라, 여러 URL을 감시하려면 전용 업타임 서비스를 따로 두는 편이 낫습니다.</li>
+</ul>
+
+<h2 id="choose">스택 예시 — 0원으로 구성하기</h2>
+<div class="tbl"><table>
+<thead><tr><th>목적</th><th>조합</th><th>비용</th></tr></thead>
+<tbody>
+<tr><td class="n">개인 웹앱</td><td>Sentry(오류) + Grafana Cloud(메트릭) + 업타임 1개</td><td>0원, 사용자 1명</td></tr>
+<tr><td class="n">Workers 기반 API</td><td>Workers Logs + Sentry(프런트 오류)</td><td>0원, 보관 7일</td></tr>
+<tr><td class="n">로그가 많은 백엔드</td><td>Axiom(로그) + Grafana(메트릭)</td><td>0원, 보관 30일·14일</td></tr>
+<tr><td class="n">소규모 팀</td><td>Sentry Team($29) + Grafana Pro($19~)</td><td>월 $48~</td></tr>
+</tbody></table></div>
+
+<h2 id="ops">무료 한도 안에서 사고를 잡는 법</h2>
+<ol class="steps">
+  <li><b>알림은 3개만</b>5xx 비율, p95 지연, 업타임. 나머지 알림은 소음이 되어 무시하게 됩니다.</li>
+  <li><b>샘플링을 먼저</b>Sentry SDK의 <code>tracesSampleRate</code>·<code>sampleRate</code>를 낮추고, 반복 오류는 필터로 막습니다. 무료에서는 이 설정이 곧 수명입니다.</li>
+  <li><b>민감정보 마스킹</b>이메일·토큰·주민번호가 로그로 흘러가면 무료 티어가 아니라 <b>사고</b>입니다. <code>beforeSend</code>로 헤더·쿠키·본문을 지웁니다.</li>
+  <li><b>보관 기간을 설계에 반영</b>7일·14일 보관이면 "지난달 장애"는 볼 수 없습니다. 필요한 지표는 직접 집계해 남깁니다.</li>
+  <li><b>한도 소진 알림</b>대부분의 서비스가 사용량 80% 알림을 제공합니다. 켜 두지 않으면 로그가 조용히 사라집니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>Sentry 무료로 오류 5,000건이면 충분한가요?</summary><p>트래픽이 적고 배포가 잦지 않다면 충분합니다. 다만 루프 에러 하나가 몇 시간 만에 수천 건을 만들 수 있어, 샘플링과 중복 제거를 켜지 않으면 하루 만에 소진됩니다.</p></details>
+  <details><summary>Grafana Cloud 무료에서 메트릭이 안 보입니다.</summary><p>활성 시리즈 1만 개를 넘으면 오래된 시리즈부터 밀려납니다. 라벨에 고유값(사용자 ID·URL·요청 ID)을 넣었는지 확인하고, 경로·상태코드 수준으로 줄이세요.</p></details>
+  <details><summary>로그와 트레이스를 같은 곳에 두어야 하나요?</summary><p>같은 곳이면 상관관계 추적이 쉽습니다. Grafana Cloud는 로그·트레이스를 함께 주고, Axiom은 로그 중심입니다. 여러 곳에 나눠 두면 장애 시 오가며 확인해야 하는 비용이 생깁니다.</p></details>
+  <details><summary>Cloudflare Logs만으로 충분한가요?</summary><p>Workers 런타임 로그는 충분하지만 보관 7일, 적재 0.5GB/일이라 장기 분석에는 부족합니다. 프런트엔드 오류는 Sentry 같은 도구가 여전히 필요합니다.</p></details>
+  <details><summary>무료 플랜 데이터를 나중에 옮길 수 있나요?</summary><p>대부분 OpenTelemetry(OTLP) 수집을 지원해 수집 엔드포인트만 바꾸면 이전할 수 있습니다. 처음부터 OTLP로 계측해 두면 종속이 줄어듭니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://sentry.io/pricing/" target="_blank" rel="noopener nofollow">Sentry — Pricing</a><span class="d">Developer 무료: 사용자 1명·오류 5,000·스팬 500만·로그 5GB·리플레이 50·모니터 각 1개, Team $29 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://grafana.com/pricing/" target="_blank" rel="noopener nofollow">Grafana — Pricing</a><span class="d">Free: 메트릭 1만 시리즈·로그/트레이스/프로파일 각 50GB·보관 14일, Pro 월 $19~ (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/workers/platform/pricing/" target="_blank" rel="noopener nofollow">Cloudflare Workers — Pricing (Workers Logs)</a><span class="d">Workers Logs가 Observability 요금제를 따르며 2026-12-01부터 적용 (2026-12-18 확인)</span></li>
+  <li><a class="t" href="https://inetgeek.com/observability/" target="_blank" rel="noopener nofollow">관측성 플랫폼 비교(2차 자료)</a><span class="d">Axiom 무료 500GB 적재·10 GB-시간·25GB 저장·30일, Grafana 무료 항목, Sentry 조회 기간 (2026-10-03 확인)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">무료 한도·보관 기간·과금 단위는 각 사가 자주 바꿉니다. 이 글의 값은 2026년 12월 18일 요금 페이지에서 확인한 것이며, 도입 전에 최신 페이지와 청구 단위(이벤트·GB·시리즈)를 다시 확인하세요. 로그에 개인정보를 남기지 않는 설계를 먼저 하고 도구를 고르는 순서가 안전합니다.</div>
