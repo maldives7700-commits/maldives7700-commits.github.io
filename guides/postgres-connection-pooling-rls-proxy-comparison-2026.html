@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PostgreSQL 커넥션 풀링·멀티테넌트 RLS·프록시 비교 (2026년 12월) — PgBouncer·Supavisor·Neon Pooler·AWS RDS Proxy</title>
+<meta name="description" content="Supabase 공유 Supavisor 무료·Pro $25 이상 전용 PgBouncer, 컴퓨트별 직접 60~500·풀러 200~12,000 연결. Neon은 컴퓨트당 10,000 풀링 연결, Launch $0.106·Scale $0.222/CU시간. RDS Proxy는 $0.015/vCPU시간(2 vCPU 월 $21.90). 트랜잭션 풀링에서 SET LOCAL 필수인 이유와 RLS 설계를 정리했습니다.">
+<meta name="keywords" content="PgBouncer 요금, Supavisor 가격, Neon Pooler, AWS RDS Proxy 가격, Supabase 커넥션 풀, PostgreSQL 연결 풀, 멀티테넌트 RLS, SET LOCAL 2026">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta property="og:type" content="article">
+<meta property="og:title" content="PostgreSQL 커넥션 풀링·멀티테넌트 RLS·프록시 비교 (2026년 12월) — PgBouncer·Supavisor·Neon Pooler·AWS RDS Proxy">
+<meta property="og:description" content="Supabase 공유 Supavisor 무료·Pro $25 이상 전용 PgBouncer, 컴퓨트별 직접 60~500·풀러 200~12,000 연결. Neon은 컴퓨트당 10,000 풀링 연결, Launch $0.106·Scale $0.222/CU시간. RDS Proxy는 $0.015/vCPU시간(2 vCPU 월 $21.90). 트랜잭션 풀링에서 SET LOCAL 필수인 이유와 RLS 설계를 정리했습니다.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/postgres-connection-pooling-rls-proxy-comparison-2026.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/postgres-connection-pooling-rls-proxy-comparison-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"PostgreSQL 커넥션 풀링·멀티테넌트 RLS·프록시 비교 (2026년 12월) — PgBouncer·Supavisor·Neon Pooler·AWS RDS Proxy","item":"https://maldives7700-commits.github.io/guides/postgres-connection-pooling-rls-proxy-comparison-2026.html"}]},{"@type":"Article","headline":"PostgreSQL 커넥션 풀링·멀티테넌트 RLS·프록시 비교 (2026년 12월) — PgBouncer·Supavisor·Neon Pooler·AWS RDS Proxy","description":"Supabase 공유 Supavisor 무료·Pro $25 이상 전용 PgBouncer, 컴퓨트별 직접 60~500·풀러 200~12,000 연결. Neon은 컴퓨트당 10,000 풀링 연결, Launch $0.106·Scale $0.222/CU시간. RDS Proxy는 $0.015/vCPU시간(2 vCPU 월 $21.90). 트랜잭션 풀링에서 SET LOCAL 필수인 이유와 RLS 설계를 정리했습니다.","url":"https://maldives7700-commits.github.io/guides/postgres-connection-pooling-rls-proxy-comparison-2026.html","datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"ko","isAccessibleForFree":true,"articleSection":"웹 개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/postgres-connection-pooling-rls-proxy-comparison-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"PgBouncer와 Supavisor·Neon Pooler는 무엇이 다른가요?","acceptedAnswer":{"@type":"Answer","text":"PgBouncer는 오픈소스 풀러이고, Supavisor는 Supabase가 만든 멀티테넌트 풀러로 모든 프로젝트에 무료 공유 풀로 붙습니다. Neon Pooler는 Neon이 기본 제공하는 PgBouncer 기반 풀로 컴퓨트당 최대 10,000 연결을 받습니다. 직접 운영하면 비용은 없지만 서버·장애 대응이 필요하고, 관리형은 구독료에 포함됩니다."}},{"@type":"Question","name":"트랜잭션 풀링에서 prepared statement 오류가 나는 이유는?","acceptedAnswer":{"@type":"Answer","text":"트랜잭션 모드는 트랜잭션이 끝날 때 백엔드 연결을 다른 클라이언트에 넘깁니다. 그 연결에 이름 붙은 prepared statement가 남아 있으면 충돌하거나 사라집니다. 공유 Supavisor에서는 준비문을 끄고, 전용 PgBouncer 1.21+나 최신 드라이버의 호환 설정을 쓰세요."}},{"@type":"Question","name":"RLS는 풀러와 함께 써도 안전한가요?","acceptedAnswer":{"@type":"Answer","text":"네, 단 테넌트를 SET LOCAL·set_config(...,true)로 트랜잭션 안에서만 지정해야 합니다. 세션 수준 SET은 연결이 재사용될 때 다른 테넌트에 남아 사고가 납니다. 앱 계정이 테이블 소유자가 아닌지, FORCE ROW LEVEL SECURITY가 필요한지도 확인하세요."}},{"@type":"Question","name":"Neon 요금은 어떻게 계산하나요?","acceptedAnswer":{"@type":"Answer","text":"평균 CU 크기×실행 시간(CU시간)×단가입니다. 1 CU≈4GB RAM이고 Free는 프로젝트당 월 100 CU시간, Launch는 $0.106/CU시간, Scale은 $0.222/CU시간입니다. 5분 유휴 후 멈추는 scale to zero를 쓰면 유휴 시간에는 컴퓨트 요금이 붙지 않습니다."}},{"@type":"Question","name":"RDS Proxy 요금은 DB 인스턴스와 별도인가요?","acceptedAnswer":{"@type":"Answer","text":"별도입니다. RDS Proxy는 프록시 뒤 DB의 vCPU·ACU당 시간 요금($0.015/vCPU시간, us-east-1)이 붙고, RDS 인스턴스·스토리지·Secrets Manager·데이터 전송 비용은 그대로 나옵니다. 2 vCPU면 한 달 약 $21.90입니다."}},{"@type":"Question","name":"Supabase 무료 플랜에서도 풀러를 쓸 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네. 공유 풀러(Supavisor)는 모든 프로젝트에 무료로 제공되고 IPv4를 지원합니다. 전용 PgBouncer 풀러는 Pro 플랜($25/월) 이상에서만 쓸 수 있습니다. 무료 플랜은 1주 미사용 시 프로젝트가 일시정지됩니다."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>웹 개발</span></nav>
+<header class="post">
+<p class="kicker">POSTGRES POOLING, RLS &amp; PROXY · 2026</p>
+<h1>PostgreSQL 커넥션 풀링·멀티테넌트 RLS·프록시 비교 (2026년 12월) — PgBouncer·Supavisor·Neon Pooler·AWS RDS Proxy</h1>
+<p class="postmeta"><b>2026-12-18 확인</b> · 읽는 시간 약 13분 · 공식 출처 8곳 대조</p>
+<p class="postmeta">웹 개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">서버리스 함수나 다중 인스턴스 앱이 PostgreSQL에 붙으면 “연결이 부족하다”는 오류부터 납니다. 해결책은 <b>PgBouncer</b> 같은 커넥션 풀러, <b>Supavisor</b>·<b>Neon Pooler</b> 같은 관리형 풀러, <b>AWS RDS Proxy</b> 같은 프록시입니다. 가격은 서로 다릅니다. <b>Supabase</b>는 모든 프로젝트에 공유 풀러(Supavisor)가 무료로 붙고 Pro($25/월) 이상에서 전용 PgBouncer 풀러를 주며, 컴퓨트 크기별로 직접 연결 60~500개·풀러 연결 200~12,000개입니다. <b>Neon</b>은 모든 플랜에 내장 PgBouncer 풀러로 컴퓨트당 최대 <b>10,000개</b> 풀링 연결을 제공하고 컴퓨트는 Free 100 CU시간·Launch $0.106/CU시간·Scale $0.222/CU시간입니다. <b>AWS RDS Proxy</b>는 프록시 뒤 DB의 vCPU·ACU당 <b>$0.015/시간</b>(us-east-1, 2 vCPU 한 달 약 $21.90)이고, <b>PgBouncer 직접 운영</b>은 소프트웨어 비용 0원 대신 서버·장애 대응이 듭니다. 멀티테넌트 <b>RLS</b>를 쓸 때는 트랜잭션 풀링에서 세션 상태가 사라지는 점을 반드시 설계에 반영해야 합니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · Supabase·Neon·AWS 공식 요금·문서와 PgBouncer 공식 문서 확인(미국 달러, 세금·환율 제외)</dd></div>
+  <div><dt>PgBouncer(자체 운영)</dt><dd>오픈소스 무료(ISC 라이선스) · 세션·트랜잭션·스테이트먼트 풀링 모드 · 트랜잭션 모드에서 prepared statement·세션 변수·<code>LISTEN/NOTIFY</code>·<code>WITH HOLD</code> 커서·임시 테이블 제약 · 비용은 서버·운영 인건비</dd></div>
+  <div><dt>Supabase</dt><dd>Free $0·Pro <b>$25/월</b>~ · 공유 풀러 <b>Supavisor</b> 모든 프로젝트 무료(IPv4·트랜잭션/세션) · 전용 풀러 <b>PgBouncer</b> Pro 이상(트랜잭션 전용·prepared statement 지원) · 컴퓨트 Micro $10(직접 60·풀러 200)~16XL $3,730(500·12,000)</dd></div>
+  <div><dt>Neon</dt><dd>Free $0·100 프로젝트·100 CU시간/프로젝트·1GB · Launch <b>$0.106/CU시간</b>·Scale <b>$0.222/CU시간</b>·스토리지 $0.35/GB-월 · 내장 PgBouncer 풀러로 <b>컴퓨트당 최대 10,000개</b> 풀링 연결 · 1 CU≈4GB RAM · Free·Launch 5분 후 scale to zero</dd></div>
+  <div><dt>AWS RDS Proxy</dt><dd>프로비저닝 DB 기준 <b>$0.015/vCPU시간</b>(us-east-1) · Aurora Serverless v2 $0.015/ACU시간 · 1초 단위 과금+10분 최소 · 리전별 $0.015~$0.03 · 기본 엔드포인트 무료, 추가 엔드포인트는 PrivateLink 별도</dd></div>
+</dl></div>
+
+<nav class="toc"><p>이 글의 목차</p><ol>
+<li><a href="#summary">한눈에 비교 — 풀러 유형·무료 한도·과금 단위</a></li>
+<li><a href="#pgbouncer">PgBouncer 직접 운영 — 소프트웨어는 무료, 대신 세션 상태를 포기한다</a></li>
+<li><a href="#supabase">Supabase — 공유 Supavisor와 Pro 이상 전용 PgBouncer</a></li>
+<li><a href="#neon">Neon — 컴퓨트당 10,000개 풀링 연결, CU시간 과금</a></li>
+<li><a href="#rdsproxy">AWS RDS Proxy — DB 크기에 비례하는 고정 단가</a></li>
+<li><a href="#rls">멀티테넌트 RLS와 풀러를 함께 쓸 때의 설계</a></li>
+<li><a href="#calc">비용 계산 — 서버리스 API + 멀티테넌트 SaaS, 월 얼마인가</a></li>
+<li><a href="#hidden">놓치기 쉬운 조건과 함정</a></li>
+<li><a href="#pick">용도별 선택</a></li>
+<li><a href="#check">도입 전 체크리스트</a></li>
+<li><a href="#faq">자주 묻는 질문</a></li>
+<li><a href="#src">확인한 공식 출처</a></li>
+</ol></nav>
+
+<h2 id="summary">한눈에 비교 — 풀러 유형·무료 한도·과금 단위</h2>
+<div class="tbl"><table>
+<thead><tr><th>항목</th><th>PgBouncer(자체)</th><th>Supabase</th><th>Neon</th><th>AWS RDS Proxy</th></tr></thead>
+<tbody>
+<tr><td class="n">성격</td><td>오픈소스 풀러</td><td>공유 Supavisor + 전용 PgBouncer</td><td>내장 PgBouncer 풀러</td><td>관리형 DB 프록시</td></tr>
+<tr><td class="n">가격</td><td>소프트웨어 $0</td><td>Free $0 / Pro $25 + 컴퓨트</td><td>Free 100 CUh / Launch $0.106·Scale $0.222/CUh</td><td><b>$0.015/vCPU시간</b></td></tr>
+<tr><td class="n">풀러 클라이언트 한도</td><td>설정값(pool_size)</td><td>Micro 200 ~ 16XL 12,000</td><td>컴퓨트당 <b>최대 10,000</b></td><td>DB·프록시 설정에 따름</td></tr>
+<tr><td class="n">직접 연결 한도</td><td>DB max_connections</td><td>Micro 60 ~ 16XL 500</td><td>DB max_connections</td><td>대상 DB 한도</td></tr>
+<tr><td class="n">IPv4</td><td>직접 구성</td><td>공유 풀러 IPv4 기본</td><td>풀러 엔드포인트</td><td>VPC 내부</td></tr>
+<tr><td class="n">prepared statement</td><td>트랜잭션 모드에서 제약</td><td>공유 ✗·전용 PgBouncer 1.21+ ✓</td><td>지원(제한 있음)</td><td>지원하지만 핀ning 주의</td></tr>
+<tr><td class="n">IAM·비밀번호 관리</td><td>직접</td><td>대시보드·환경변수</td><td>대시보드·환경변수</td><td>IAM 인증·Secrets Manager</td></tr>
+</tbody></table></div>
+<p>먼저 알아야 할 구분은 <b>“애플리케이션 쪽 풀”과 “서버 쪽 풀러”</b>입니다. Prisma·SQLAlchemy·Postgres.js가 앱 안에서 연결을 몇 개 열어 재사용하는 것은 애플리케이션 쪽 풀입니다. 컨테이너·VM처럼 오래 사는 서버라면 이것만으로 충분합니다. 반대로 <b>서버리스·엣지 함수</b>는 호출마다 인스턴스가 생기고 동시 인스턴스 수를 통제하기 어려워, 서버 쪽 풀러(트랜잭션 모드)가 필요합니다.</p>
+
+<h2 id="pgbouncer">PgBouncer 직접 운영 — 소프트웨어는 무료, 대신 세션 상태를 포기한다</h2>
+<ul>
+  <li><b>세 가지 풀링 모드</b>: <code>session</code>(클라이언트가 연결을 끊을 때까지 서버 연결을 점유), <code>transaction</code>(트랜잭션이 끝날 때마다 서버 연결 반환), <code>statement</code>(문장마다 반환, 트랜잭션 밖에서만). 서버리스·웹 API는 보통 <code>transaction</code>을 씁니다.</li>
+  <li><b>트랜잭션 모드에서 안 되는 것</b>: prepared statement(드라이버 설정으로 끄거나 전용 풀러 사용), 세션 변수(<code>SET</code>·<code>RESET</code>), 세션 수준 advisory lock, <code>LISTEN/NOTIFY</code>, 임시 테이블, <code>WITH HOLD</code> 커서, 쿼리 파이프라이닝.</li>
+  <li><b>풀 크기 계산</b>: 보통 <code>pool_size ≈ (DB 코어×2)+유효 스핀들 수</code>에서 시작해 실제 대기 시간을 보며 조정합니다. 풀러의 서버 연결 총합(직접 연결+공유 풀러+전용 풀러+Auth·Storage·PostgREST 등 내부 연결)이 DB의 <code>max_connections</code> 아래로 여유 있게 남아야 합니다.</li>
+  <li><b>비용</b>: 소프트웨어는 무료지만 서버(월 $5~$20 이상), 고가용성(2대 이상), 업그레이드·장애 대응 인력이 듭니다. “무료”가 아니라 “숨은 운영비”입니다.</li>
+</ul>
+
+<h2 id="supabase">Supabase — 공유 Supavisor와 Pro 이상 전용 PgBouncer</h2>
+<ul>
+  <li><b>공유 풀러(Supavisor)</b>: 모든 프로젝트에 기본 제공되고 <b>IPv4 전용</b>입니다. 서버리스·엣지 함수는 <b>트랜잭션 모드</b>(포트 6543), 지속 서버가 IPv4만 될 때는 세션 모드, BI·DB 도구는 세션 모드를 씁니다.</li>
+  <li><b>전용 풀러(PgBouncer)</b>: <b>Pro 플랜($25/월) 이상</b>에서 DB와 같은 머신에 붙습니다. 지연이 낮고 프로젝트 컴퓨트를 더 쓰며, <b>트랜잭션 모드만</b>입니다. PgBouncer 1.21 이상이라 prepared statement를 지원합니다. IPv6 또는 IPv4 애드온으로 접근합니다.</li>
+  <li><b>연결 한도(컴퓨트별 직접/풀러)</b>: Micro $10 60/200 · Small $15 90/400 · Medium $60 120/600 · Large $110 160/800 · XL $210 240/1,000 · 2XL $410 380/1,500 · 4XL $960 480/3,000 · 8XL $1,870 490/6,000 · 12XL $2,800 500/9,000 · 16XL $3,730 500/12,000. 첫 인스턴스는 유료 플랜에서 무료입니다.</li>
+  <li><b>공유 준비문 설정</b>: 공유 풀러 트랜잭션 모드에서는 prepared statement가 안 됩니다. Postgres.js·Drizzle은 <code>prepare: false</code>, Prisma는 연결 문자열에 <code>pgbouncer=true</code>, asyncpg는 <code>statement_cache_size=0</code>, JDBC는 <code>prepareThreshold=0</code>으로 끕니다.</li>
+  <li><b>두 풀러 동시 사용</b>: 총 클라이언트 연결을 늘려야 할 때만 함께 쓰고, 작은 컴퓨트에서는 DB 최대 연결을 넘기기 쉬우니 주의합니다. 풀 크기 설정은 공유·전용 풀러에 각각 적용됩니다.</li>
+  <li><b>어떤 연결을 쓸까</b>: 서버리스·엣지 = 공유 풀러 트랜잭션, 지속 서버(IPv6 또는 IPv4 애드온) = 직접 연결, IPv4만 되는 지속 서버·외부 BI = 공유 풀러 세션, 마이그레이션·<code>pg_dump</code>·복제 = 직접 연결입니다.</li>
+</ul>
+
+<h2 id="neon">Neon — 컴퓨트당 10,000개 풀링 연결, CU시간 과금</h2>
+<ul>
+  <li><b>내장 풀러</b>: 모든 플랜에서 PgBouncer 기반 풀러를 기본 제공합니다. <b>컴퓨트당 최대 10,000개</b>의 풀링 클라이언트 연결을 받아 적은 수의 Postgres 연결로 재사용합니다. 연결 문자열만 <b>pooled</b> 버전으로 바꾸면 됩니다.</li>
+  <li><b>과금 구조</b>: 컴퓨트는 CU시간(Compute Unit hour)입니다. 1 CU≈4GB RAM+CPU이며 <code>평균 CU 크기×실행 시간</code>으로 계산합니다. Free는 프로젝트당 월 100 CU시간(0.25 CU를 약 400시간), Launch <b>$0.106/CU시간</b>, Scale <b>$0.222/CU시간</b>.</li>
+  <li><b>스토리지·브랜치</b>: 스토리지 $0.35/GB-월, Free 1GB/프로젝트(계정 합계 20GB). 브랜치는 Free·Launch 10개/프로젝트, Scale 25개, 추가 브랜치 $1.50/브랜치-월입니다.</li>
+  <li><b>Scale to zero</b>: Free·Launch는 5분 비활성 후 컴퓨트가 멈추고 Launch는 끌 수 있습니다. Scale은 1분~1주 또는 상시 켜기로 설정합니다. 풀러는 연결이 없을 때 컴퓨트를 깨우는 역할도 합니다.</li>
+  <li><b>읽기 복제본</b>: Free 3개/프로젝트, 유료 6개/브랜치이며 복제본도 컴퓨트 요금이 붙습니다.</li>
+  <li><b>비용 예시</b>: 0.5 CU로 하루 평균 8시간 쓰면 월 약 120 CU시간 → Launch 약 $12.7 + 스토리지. 2 CU 상시(730h)면 월 1,460 CU시간 → Launch 약 $154.8, Scale 약 $324입니다.</li>
+</ul>
+
+<h2 id="rdsproxy">AWS RDS Proxy — DB 크기에 비례하는 고정 단가</h2>
+<ul>
+  <li><b>요금</b>: 프로비저닝 인스턴스(Aurora·RDS PostgreSQL·MySQL·MariaDB·SQL Server)는 <b>뒤에 있는 DB의 vCPU 시간당 $0.015</b>(us-east-1)입니다. 2 vCPU면 월 730시간×2×$0.015=<b>$21.90</b>, 4 vCPU $43.80, 16 vCPU $175.20입니다.</li>
+  <li><b>리전 차이</b>: us-east-1·us-west-2 $0.015, eu-west-1 $0.016, eu-central-1·ap-southeast-1·ap-northeast-1(도쿄) $0.018, sa-east-1 $0.03입니다. Aurora Serverless v2는 ACU시간당 $0.015입니다.</li>
+  <li><b>과금 세부</b>: 1초 단위로 청구하되 생성·시작·수정 같은 과금 상태 변경 후 <b>최소 10분</b> 요금이 붙습니다. 기본 엔드포인트는 무료이고 읽기 전용·읽기/쓰기 엔드포인트를 추가하면 PrivateLink 비용이 따릅니다.</li>
+  <li><b>기능</b>: Lambda·ECS 같은 많은 단기 연결을 풀링해 DB 연결 소진을 막고, IAM 인증·Secrets Manager 자격 증명 로테이션·장애 조치 시 연결 유지에 강점이 있습니다.</li>
+  <li><b>주의</b>: prepared statement, 멀티 문장 트랜잭션, 특정 세션 상태를 쓰면 연결이 특정 세션에 <b>핀(pin)</b>될 수 있습니다. 핀이 잦으면 풀 효과가 줄어드니 애플리케이션 드라이버 설정(예: prepared statement 비활성화)을 점검하세요.</li>
+</ul>
+
+<h2 id="rls">멀티테넌트 RLS와 풀러를 함께 쓸 때의 설계</h2>
+<ul>
+  <li><b>트랜잭션 풀링에서는 <code>SET LOCAL</code></b>: 세션에 <code>SET app.tenant_id=...</code>를 걸면 다음 요청이 다른 테넌트 연결을 재사용할 수 있어 <b>테넌트 정보가 섞입니다</b>. 반드시 트랜잭션 안에서 <code>set_config('app.current_tenant', $1, true)</code>(true=로컬) 또는 <code>SET LOCAL</code>을 쓰고 같은 트랜잭션에서 쿼리하세요.</li>
+  <li><b>정책 예시</b>: <code>CREATE POLICY tenant_isolation ON orders USING (tenant_id = current_setting('app.current_tenant')::uuid);</code>처럼 <code>current_setting()</code>을 사용하면 미설정 시 오류로 막을 수 있습니다(빈 문자열 캐스팅 오류 → 데이터 유출 방지).</li>
+  <li><b>테이블 소유자 우회 주의</b>: RLS는 기본적으로 테이블 소유자에게 적용되지 않습니다. 앱이 소유자 계정으로 접속하면 정책이 무시되므로 <b>별도 최소권한 역할</b>을 만들고 <code>ALTER TABLE ... FORCE ROW LEVEL SECURITY</code>를 검토합니다.</li>
+  <li><b>인덱스</b>: 모든 RLS 정책의 테넌트 컬럼(<code>tenant_id</code>)에 복합 인덱스(<code>(tenant_id, created_at)</code>)를 걸어야 정책 평가가 느려지지 않습니다.</li>
+  <li><b>Supabase Data API</b>: PostgREST·리액트 클라이언트는 JWT로 RLS를 평가합니다. 서버에서 service_role 키를 쓰면 RLS를 우회하므로 클라이언트에 절대 노출하지 말고, 서버 코드의 권한 경계를 따로 둡니다.</li>
+  <li><b>커넥션 풀 크기와 테넌트 수</b>: 테넌트마다 별도 연결·스키마·DB를 두는 모델은 풀러의 연결 재사용을 막습니다. 한 DB에 테넌트 ID 컬럼 + RLS가 풀러와 가장 궁합이 좋습니다.</li>
+</ul>
+<div class="warnbox"><b>가장 흔한 사고</b> — 트랜잭션 풀러 환경에서 <code>SET app.tenant_id</code>를 세션 수준으로 걸어 두면, 풀러가 같은 백엔드 연결을 다른 요청에 넘기면서 <b>다른 테넌트의 데이터를 보게 됩니다</b>. 코드 리뷰·통합 테스트에서 “같은 연결을 두 테넌트가 번갈아 쓰는” 시나리오를 반드시 검증하세요.</div>
+
+<h2 id="calc">비용 계산 — 서버리스 API + 멀티테넌트 SaaS, 월 얼마인가</h2>
+<p>동시 접속 피크 500클라이언트, 평균 DB 부하 1 vCPU 수준을 가정했습니다. 세금·환율 제외.</p>
+<div class="tbl"><table>
+<thead><tr><th>방식</th><th>월 비용</th><th>구성</th></tr></thead>
+<tbody>
+<tr><td class="n">Supabase Pro + Medium 컴퓨트</td><td><b>$25 + $60 = $85</b></td><td>풀러 600개·직접 120개, 전용 PgBouncer 사용 가능</td></tr>
+<tr><td class="n">Supabase Free + Small</td><td><b>$0</b></td><td>공유 Supavisor 400개, 1주 미사용 시 일시정지</td></tr>
+<tr><td class="n">Neon Launch (0.5 CU 평균·하루 8h)</td><td><b>약 $13~$20</b></td><td>약 120 CU시간×$0.106 + 스토리지·추가 브랜치</td></tr>
+<tr><td class="n">Neon Scale (2 CU 상시)</td><td><b>약 $325</b></td><td>1,460 CU시간×$0.222 + 스토리지</td></tr>
+<tr><td class="n">RDS PostgreSQL db.m8g.large(2 vCPU) + RDS Proxy</td><td><b>$21.90</b>(프록시만)</td><td>DB 인스턴스 요금·스토리지·Secrets Manager는 별도</td></tr>
+<tr><td class="n">RDS 16 vCPU + RDS Proxy</td><td><b>$175.20</b>(프록시만)</td><td>대규모 인스턴스일수록 프록시 비용이 비례</td></tr>
+<tr><td class="n">PgBouncer 자체 운영(1대)</td><td><b>$5~$20</b>(서버)</td><td>이중화 시 2배, 운영·패치 인력 별도</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>읽는 법</b> — “연결 수”만 필요하면 Supabase 공유 풀러·Neon 내장 풀러처럼 <b>가격에 포함된 풀러</b>가 가장 저렴합니다. RDS Proxy는 이미 RDS를 쓰면서 Lambda·IAM·장애 조치를 함께 해결할 때 값을 합니다. RDS Proxy는 DB 인스턴스 크기에 비례하므로 <b>큰 DB에 붙일수록 비쌉니다</b>(16 vCPU면 프록시만 월 $175).</div>
+
+<h2 id="hidden">놓치기 쉬운 조건과 함정</h2>
+<ul>
+  <li><b>트랜잭션 모드 = 세션 상태 없음</b>: 임시 테이블·세션 advisory lock·<code>LISTEN/NOTIFY</code>·<code>SET</code>는 깨집니다. 세션이 꼭 필요한 쿼리는 직접 연결이나 세션 모드로 분리하세요.</li>
+  <li><b>prepared statement</b>: 공유 Supavisor는 꺼야 하고, 전용 PgBouncer 1.21+·RDS Proxy는 제한적 지원, 자체 PgBouncer는 설정 확인이 필요합니다.</li>
+  <li><b>DB max_connections</b>: 풀러 클라이언트 한도가 커도 백엔드 연결 총합이 <code>max_connections</code>를 넘으면 장애가 납니다. Supabase는 Auth·Storage·PostgREST·헬스체커 연결도 같은 예산을 씁니다.</li>
+  <li><b>Neon scale to zero</b>: 유휴 후 컴퓨트가 멈추면 첫 쿼리가 깨어나는 동안 지연이 생깁니다. 실시간 API는 최소 CU·비활성 시간을 조정하세요.</li>
+  <li><b>RDS Proxy 최소 10분</b>: 만들었다 지워도 10분 요금이 붙습니다. 테스트 시 주의합니다.</li>
+  <li><b>IPv4 주소</b>: Supabase 직접 연결·전용 풀러는 IPv6가 기본이고 IPv4 애드온이 필요합니다. 공유 풀러는 IPv4에서 바로 됩니다.</li>
+</ul>
+
+<h2 id="pick">용도별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">Supabase에서 서버리스·엣지 함수</td><td>공유 Supavisor 트랜잭션 모드</td><td>무료·IPv4·준비문만 끄면 바로 작동</td></tr>
+<tr><td class="n">Supabase Pro 이상 + 고부하 API</td><td>전용 PgBouncer 풀러</td><td>DB 옆에서 낮은 지연, prepared statement 지원</td></tr>
+<tr><td class="n">Neon 서버리스·브랜치 워크플로</td><td>Neon 내장 풀러(pooled 문자열)</td><td>컴퓨트당 10,000 연결, scale to zero와 궁합</td></tr>
+<tr><td class="n">AWS RDS·Lambda·IAM 인증</td><td>RDS Proxy</td><td>IAM·Secrets Manager·페일오버 연결 유지</td></tr>
+<tr><td class="n">자체 서버·VM에서 상시 운영</td><td>앱 내 풀 + 필요 시 PgBouncer 1대</td><td>오래 사는 연결은 앱 풀만으로 충분. 소프트웨어 무료</td></tr>
+<tr><td class="n">멀티테넌트 SaaS</td><td>단일 DB + 테넌트 컬럼 + RLS + 트랜잭션 풀러</td><td>연결 재사용·격리를 모두 만족. <code>SET LOCAL</code> 필수</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>동시 연결 피크 측정</b><br>함수 인스턴스 수×인스턴스당 풀 크기를 계산합니다. Postgres.js 기본 풀 10개×웜 인스턴스 30개면 이미 300 연결입니다.</li>
+  <li><b>풀러 모드 선택</b><br>서버리스는 트랜잭션 모드, 세션 상태가 필요한 작업은 직접 연결·세션 모드로 분리합니다.</li>
+  <li><b>드라이버 준비문 설정</b><br>Postgres.js·Drizzle <code>prepare:false</code>, Prisma <code>pgbouncer=true</code>, asyncpg <code>statement_cache_size=0</code>, JDBC <code>prepareThreshold=0</code>.</li>
+  <li><b>RLS 정책에 <code>SET LOCAL</code></b><br>트랜잭션 안에서 <code>set_config(...,true)</code>로 테넌트를 지정하고, 같은 트랜잭션에서만 조회합니다.</li>
+  <li><b>백엔드 연결 예산 확인</b><br>직접+공유+전용 풀러 합계가 <code>max_connections</code> 아래로 남도록 하고, 내부 서비스 연결도 포함합니다.</li>
+  <li><b>비용 상한 계산</b><br>Neon은 CU시간×실행 시간, RDS Proxy는 vCPU×시간, Supabase는 컴퓨트 요금이 기준입니다. 상시 켜 둘지 scale to zero를 둘지 먼저 정하세요.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>PgBouncer와 Supavisor·Neon Pooler는 무엇이 다른가요?</summary><p>PgBouncer는 오픈소스 풀러이고, Supavisor는 Supabase가 만든 멀티테넌트 풀러로 모든 프로젝트에 무료 공유 풀로 붙습니다. Neon Pooler는 Neon이 기본 제공하는 PgBouncer 기반 풀로 컴퓨트당 최대 10,000 연결을 받습니다. 직접 운영하면 비용은 없지만 서버·장애 대응이 필요하고, 관리형은 구독료에 포함됩니다.</p></details>
+  <details><summary>트랜잭션 풀링에서 prepared statement 오류가 나는 이유는?</summary><p>트랜잭션 모드는 트랜잭션이 끝날 때 백엔드 연결을 다른 클라이언트에 넘깁니다. 그 연결에 이름 붙은 prepared statement가 남아 있으면 충돌하거나 사라집니다. 공유 Supavisor에서는 준비문을 끄고, 전용 PgBouncer 1.21+나 최신 드라이버의 호환 설정을 쓰세요.</p></details>
+  <details><summary>RLS는 풀러와 함께 써도 안전한가요?</summary><p>네, 단 테넌트를 <code>SET LOCAL</code>·<code>set_config(...,true)</code>로 트랜잭션 안에서만 지정해야 합니다. 세션 수준 <code>SET</code>은 연결이 재사용될 때 다른 테넌트에 남아 사고가 납니다. 앱 계정이 테이블 소유자가 아닌지, <code>FORCE ROW LEVEL SECURITY</code>가 필요한지도 확인하세요.</p></details>
+  <details><summary>Neon 요금은 어떻게 계산하나요?</summary><p>평균 CU 크기×실행 시간(CU시간)×단가입니다. 1 CU≈4GB RAM이고 Free는 프로젝트당 월 100 CU시간, Launch는 $0.106/CU시간, Scale은 $0.222/CU시간입니다. 5분 유휴 후 멈추는 scale to zero를 쓰면 유휴 시간에는 컴퓨트 요금이 붙지 않습니다.</p></details>
+  <details><summary>RDS Proxy 요금은 DB 인스턴스와 별도인가요?</summary><p>별도입니다. RDS Proxy는 프록시 뒤 DB의 vCPU·ACU당 시간 요금($0.015/vCPU시간, us-east-1)이 붙고, RDS 인스턴스·스토리지·Secrets Manager·데이터 전송 비용은 그대로 나옵니다. 2 vCPU면 한 달 약 $21.90입니다.</p></details>
+  <details><summary>Supabase 무료 플랜에서도 풀러를 쓸 수 있나요?</summary><p>네. 공유 풀러(Supavisor)는 모든 프로젝트에 무료로 제공되고 IPv4를 지원합니다. 전용 PgBouncer 풀러는 Pro 플랜($25/월) 이상에서만 쓸 수 있습니다. 무료 플랜은 1주 미사용 시 프로젝트가 일시정지됩니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://supabase.com/pricing" target="_blank" rel="noopener nofollow">Supabase — Pricing</a><span class="d">2026-12-18 확인. Free·Pro $25~, 컴퓨트별 직접/풀러 연결 한도(Micro 60/200~16XL 500/12,000)</span></li>
+  <li><a class="t" href="https://supabase.com/docs/guides/database/connecting-to-postgres/pooling-and-limits" target="_blank" rel="noopener nofollow">Supabase Docs — Connection pooling and limits</a><span class="d">2026-11-18 갱신. 공유 Supavisor(IPv4)·전용 PgBouncer(Pro 이상·트랜잭션 전용), 클라이언트·백엔드 연결 구분, 풀 크기 설정</span></li>
+  <li><a class="t" href="https://supabase.com/docs/guides/database/connecting-to-postgres" target="_blank" rel="noopener nofollow">Supabase Docs — Connect to your database</a><span class="d">2026-12-17 갱신. 용도별 연결 방법, 트랜잭션 모드 제약(prepared statement·커서·세션 상태·파이프라이닝), 드라이버 설정</span></li>
+  <li><a class="t" href="https://neon.com/pricing" target="_blank" rel="noopener nofollow">Neon — Pricing</a><span class="d">2026-12-14 갱신. Free 100 프로젝트·Launch $0.106/CU시간·Scale $0.222/CU시간, 스토리지 $0.35/GB-월, 컴퓨트당 10,000 풀링 연결</span></li>
+  <li><a class="t" href="https://neon.com/docs/introduction/plans" target="_blank" rel="noopener nofollow">Neon Docs — Plans</a><span class="d">2026-12-16 갱신. CU≈4GB, scale to zero, 브랜치·읽기 복제본 한도, 요금 계산식</span></li>
+  <li><a class="t" href="https://aws.amazon.com/rds/proxy/pricing/" target="_blank" rel="noopener nofollow">Amazon RDS Proxy — Pricing</a><span class="d">2026-12-18 확인. vCPU·ACU 시간 과금, 1초 단위·10분 최소, 기본 엔드포인트 무료, 추가 엔드포인트 PrivateLink</span></li>
+  <li><a class="t" href="https://beamreach.ai/docs/aws-usage-types/rds/rds-proxyusage.html" target="_blank" rel="noopener nofollow">Beamreach — RDS ProxyUsage 단가표(2차)</a><span class="d">2026-12-14 확인. us-east-1 $0.015, eu-west-1 $0.016, eu-central-1·ap-singapore $0.018 등 리전별 vCPU시간 단가</span></li>
+  <li><a class="t" href="https://www.pgbouncer.org/features.html" target="_blank" rel="noopener nofollow">PgBouncer — Features</a><span class="d">2026-12-18 확인. 세션·트랜잭션·스테이트먼트 풀링 모드와 제약, 오픈소스 라이선스</span></li>
+</ul>
+
+<h2 id="related">함께 보면 좋은 가이드</h2><div class="gcards">
+<a class="gcard" href="backend-hosting-free-tier-2027.html"><span class="gcat">AI·개발</span><span class="gt">백엔드·데이터베이스 무료 호스팅 비교 (2026년 12월) — Supabase·Neon·Render·Railway·Fly.io 한도와 잠자는 조건</span><span class="gd">Supabase 무료는 DB 500MB·월 5GB 이그레스·MAU 5만까지지만 1주 비활성 시 일시정지되고, Neon은 프로젝트당 1GB·…</span></a>
+<a class="gcard" href="postgres-redis-free-tier-2026.html"><span class="gcat">웹 개발</span><span class="gt">PostgreSQL·Redis 무료 티어 비교 (2026년 12월) — Neon·Supabase·Aiven·Upstash·Redis Cloud</span><span class="gd">Neon은 프로젝트당 1GB·100 CU시간에 5분 비활성 시 정지, Supabase는 500MB에 1주 미사용 시 일시정지, Aiven은…</span></a>
+<a class="gcard" href="db-backup-pitr-read-replica-pricing-2026.html"><span class="gcat">웹 개발</span><span class="gt">DB 백업·시점 복구(PITR)·읽기 복제본 요금 비교 (2026년 12월) — AWS RDS/Aurora·Google Cloud SQL·Supabase·Neon</span><span class="gd">RDS 백업은 할당 스토리지 100%까지 무료·초과 $0.095/GB-월, Aurora $0.021/GB-월·Standard I/O $0.…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 155편(AI API 요금·GPU·게이트웨이·RAG·임베딩·생성 AI API·결제·인증·세금계산서·이메일·무료 클라우드·컨테이너·스토리지·워크플로우·엣지 SQL·검색·음성 API·브라우저 자동화·음성 에이전트·파인튜닝·AI 메모리·문서 파싱·MoR 결제·OpenTelemetry·IaC·봇 방어·앱스토어 수수료·LLM 추론 엔진·쿠버네티스·웹훅·API 문서 포털·LLM 평가·모바일 OTA·인증 SaaS·알림 인프라·기능 플래그·웹 분석·헤드리스 CMS·BaaS·업타임 모니터링·HTML→PDF·이메일 인증·생성형 AI 약관·런칭 법무·원격 MCP 인증·Core Web Vitals·폼·대기열·AI 코드 리뷰·SAST·번역 API·지도 API·동영상·이미지 CDN·셀프 호스팅 PaaS·실시간 협업·세션 리플레이·고객지원 챗봇·1인 사업자 세무·정책자금·에이전트 샌드박스·주거지 프록시·ETL/ELT·BI 대시보드·API 게이트웨이·GraphQL/tRPC·CI 가속·E2E 테스트·이커머스 수수료·오픈뱅킹·정기결제·ISMS-P·CSAP·PIA·온디바이스 AI·로그·메트릭 비용·데이터 웨어하우스·SQL 요금·컴퓨터 제어·GUI 자동화·사용량 빌링·미터링·도메인·DNS·이메일 포워딩·한국 전자서명 API·GEO·llms.txt·IndexNow·공급망 보안·시크릿 스캐닝·패키지 레지스트리·TLS·SSL 인증서·뉴스레터 플랫폼·LLM 가드레일·PII 마스킹 API·대용량·리서머블 업로드·OTP/SMS/2FA API·메시지 브로커·블록 에디터 SDK·데스크톱 프레임워크·코드 사이닝·내부 툴 빌더·고객 피드백·로드맵·체인지로그·한국 벤처기업확인·이노비즈·기업부설연구소·gRPC/Protobuf/OpenAPI 코드젠·API 클라이언트·팀 협업 도구·ORM/DB 스키마 마이그레이션·서버리스 크론 스케줄러·React UI 컴포넌트·라이선스·개인사업자 vs 1인 법인 세금·4대보험·WebRTC SFU 영상통화 SDK·딥링크·모바일 어트리뷰션·SOC 2·ISO 27001 자동화·한국 상표·특허·저작권 출원 비용·LLM 툴콜·Structured Outputs 스펙·제로트러스트 터널·MLOps 실험 추적·로컬퍼스트 동기화·롱컨텍스트 vs RAG·프리랜서 원천징수·웹 접근성·DB 브랜칭·Python 툴체인·이메일 마케팅·워드프레스 호스팅·인앱 채팅 SDK·DB 백업·PITR·프로젝트 관리·이슈 트래커·한국 외화 수취·해외 송금·채용 지원금·스톡옵션 세제·구독 Dunning·차지백·HTTP 캐싱·CDN 퍼지·Origin Shield·API 모킹·계약 테스트·모바일 크래시·APM·스팟·선점형 인스턴스·AI 코딩 노트북·GPU 워크벤치·AI 아바타·더빙·음성 복제 API·스크린샷·OG 이미지 API·글로벌 DNS·헬스체크·지오 라우팅·PostgreSQL 커넥션 풀링·RLS·프록시·풀스택 웹 프레임워크·크로스플랫폼 모바일 프레임워크·한국 HR·근태·경비·법인카드 SaaS·AI 기본법·고영향 AI·한국 기업신용·등기부등본·공시지가 API)과 생활 14편</span></li></ul>
+
+<div class="disclaimer">요금은 2026년 12월 18일 각 사 공식 요금 페이지 공시가(미국 달러, 세금·환율 제외)입니다. 연결 한도·과금 단위·풀러 제약은 플랜과 시점에 따라 바뀌므로, 도입 전에 각 사 문서와 대시보드의 실제 한도를 확인하세요. 이 글은 특정 서비스 가입을 권하지 않습니다.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-18 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

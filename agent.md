@@ -222,6 +222,16 @@
 | 157 | 웹 개발 | API 모킹·계약 테스트·회귀 테스트 도구 비교 (2026년 12월) — MSW·Prism·WireMock·VCR.py·Pact | https://maldives7700-commits.github.io/guides/api-mocking-contract-testing-tools-comparison-2026.html |
 | 158 | 웹 개발 | 모바일 앱 크래시 리포팅·성능 모니터링(APM) 비교 (2026년 12월) — Firebase Crashlytics·Sentry·Bugsnag·Datadog RUM | https://maldives7700-commits.github.io/guides/mobile-crash-reporting-apm-pricing-2026.html |
 | 159 | 웹 개발 | 스팟·선점형 인스턴스 비용 절감·인터럽트 대응·체크포인트 전략 (2026년 12월) — AWS Spot·GCP Spot VMs·Azure Spot·Modal | https://maldives7700-commits.github.io/guides/spot-preemptible-instance-cost-checkpoint-2026.html |
+| 160 | AI·개발 | AI 코딩 노트북·GPU 워크벤치 비교 (2026년 12월) — Google Colab·Lightning AI·Hugging Face Spaces·Kaggle 무료 한도와 시간당 요금 | https://maldives7700-commits.github.io/guides/ai-coding-notebook-gpu-workbench-comparison-2026.html |
+| 161 | AI·개발 | AI 아바타·더빙·음성 복제 API 단가 비교 (2026년 12월) — HeyGen·Synthesia·ElevenLabs Dubbing·Cartesia 분당·크레딧 요금 | https://maldives7700-commits.github.io/guides/ai-avatar-dubbing-voice-clone-api-pricing-2026.html |
+| 162 | 웹 개발 | 웹 스크린샷·OG 이미지·메타데이터 API 비교 (2026년 12월) — ScreenshotOne·Urlbox·Microlink·Cloudflare Browser Run | https://maldives7700-commits.github.io/guides/screenshot-og-image-metadata-api-pricing-2026.html |
+| 163 | 웹 개발 | 글로벌 DNS·헬스체크·Geo 라우팅 요금 비교 (2026년 12월) — Cloudflare·AWS Route 53·Google Cloud DNS·IBM NS1 | https://maldives7700-commits.github.io/guides/global-dns-health-check-geo-routing-pricing-2026.html |
+| 164 | 웹 개발 | PostgreSQL 커넥션 풀링·멀티테넌트 RLS·프록시 비교 (2026년 12월) — PgBouncer·Supavisor·Neon Pooler·AWS RDS Proxy | https://maldives7700-commits.github.io/guides/postgres-connection-pooling-rls-proxy-comparison-2026.html |
+| 165 | 웹 개발 | 풀스택 웹 프레임워크 실무 선택 비교 (2026년 12월) — Next.js 16.5·Nuxt 4.7·Astro 6.4·SvelteKit 3·React Router v8 | https://maldives7700-commits.github.io/guides/fullstack-web-framework-comparison-2026.html |
+| 166 | 웹 개발 | 크로스플랫폼 모바일 앱 프레임워크 비교 (2026년 12월) — Flutter 3.50·React Native 0.89·Kotlin Multiplatform·SwiftUI/Compose | https://maldives7700-commits.github.io/guides/crossplatform-mobile-framework-comparison-2026.html |
+| 167 | 업무·생산성 | 한국 HR·근태·경비·법인카드 SaaS 비교 (2026년 12월) — 플렉스·시프티·스팬딧·비즈플레이·고위드 | https://maldives7700-commits.github.io/guides/korea-hr-attendance-expense-corporate-card-saas-2026.html |
+| 168 | AI·개발 | 한국 AI 기본법(2026-01-22 시행) 컴플라이언스 체크리스트 — 고영향 AI·생성형 AI 표시 의무·개인정보보호법 | https://maldives7700-commits.github.io/guides/korea-ai-framework-act-compliance-checklist-2026.html |
+| 169 | 공공데이터 | 한국 B2B·핀테크용 기업신용·등기부등본·공시지가·차량 데이터 API 비교 (2026년 12월) — 공공데이터포털·인터넷등기소·CODEF·NICE·KCB | https://maldives7700-commits.github.io/guides/korea-b2b-fintech-corporate-data-api-pricing-2026.html |
 
 ## 전체 목록 (마감 임박순)
 

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>글로벌 DNS·헬스체크·Geo 라우팅 요금 비교 (2026년 12월) — Cloudflare·AWS Route 53·Google Cloud DNS·IBM NS1</title>
+<meta name="description" content="Cloudflare DNS는 Free~Business 쿼리 무제한, 로드밸런싱 $5/월+50만 쿼리 무료·지오 $10/월·헬스체크 30초 $10. Route 53은 표준 $0.40·레이턴시 $0.60·지오 $0.70/100만, Cloud DNS는 라우팅 $0.70/100만+헬스체크 별도, NS1은 Essentials $108/월·1억 쿼리입니다.">
+<meta name="keywords" content="Cloudflare Load Balancing 가격, Route 53 요금, Google Cloud DNS 가격, NS1 가격, GeoDNS, 헬스체크 요금, DNS 쿼리 단가, 글로벌 DNS 비교 2026">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta property="og:type" content="article">
+<meta property="og:title" content="글로벌 DNS·헬스체크·Geo 라우팅 요금 비교 (2026년 12월) — Cloudflare·AWS Route 53·Google Cloud DNS·IBM NS1">
+<meta property="og:description" content="Cloudflare DNS는 Free~Business 쿼리 무제한, 로드밸런싱 $5/월+50만 쿼리 무료·지오 $10/월·헬스체크 30초 $10. Route 53은 표준 $0.40·레이턴시 $0.60·지오 $0.70/100만, Cloud DNS는 라우팅 $0.70/100만+헬스체크 별도, NS1은 Essentials $108/월·1억 쿼리입니다.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/global-dns-health-check-geo-routing-pricing-2026.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/global-dns-health-check-geo-routing-pricing-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"글로벌 DNS·헬스체크·Geo 라우팅 요금 비교 (2026년 12월) — Cloudflare·AWS Route 53·Google Cloud DNS·IBM NS1","item":"https://maldives7700-commits.github.io/guides/global-dns-health-check-geo-routing-pricing-2026.html"}]},{"@type":"Article","headline":"글로벌 DNS·헬스체크·Geo 라우팅 요금 비교 (2026년 12월) — Cloudflare·AWS Route 53·Google Cloud DNS·IBM NS1","description":"Cloudflare DNS는 Free~Business 쿼리 무제한, 로드밸런싱 $5/월+50만 쿼리 무료·지오 $10/월·헬스체크 30초 $10. Route 53은 표준 $0.40·레이턴시 $0.60·지오 $0.70/100만, Cloud DNS는 라우팅 $0.70/100만+헬스체크 별도, NS1은 Essentials $108/월·1억 쿼리입니다.","url":"https://maldives7700-commits.github.io/guides/global-dns-health-check-geo-routing-pricing-2026.html","datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"ko","isAccessibleForFree":true,"articleSection":"웹 개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/global-dns-health-check-geo-routing-pricing-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Cloudflare DNS는 정말 쿼리 요금이 없나요?","acceptedAnswer":{"@type":"Answer","text":"네. Cloudflare 공식 FAQ는 Free·Pro·Business 플랜에서 DNS 쿼리 한도나 요금이 없다고 명시합니다. Enterprise만 월간 DNS 쿼리 수를 맞춤 견적의 입력값으로 사용합니다. 다만 로드밸런싱·지오 라우팅·고급 헬스체크는 유료 애드온입니다."}},{"@type":"Question","name":"Route 53에서 비용이 가장 많이 나가는 부분은 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"쿼리 수와 유형입니다. 표준 쿼리는 $0.40/100만이지만 레이턴시 $0.60, 지오/지오프록시미티 $0.70, IP 기반 $0.80입니다. 별칭 쿼리를 AWS 리소스에 연결하면 무료이고, 프라이빗 영역 쿼리도 대부분 무료입니다. 존재하지 않는 서브도메인 쿼리와 타입 불일치 쿼리도 표준 단가로 청구됩니다."}},{"@type":"Question","name":"Google Cloud DNS와 Route 53 중 어디가 싼가요?","acceptedAnswer":{"@type":"Answer","text":"표준 쿼리 단가($0.40/100만)와 라우팅 정책 단가($0.70/100만)는 비슷합니다. 차이는 영역료(Cloud DNS 약 $0.20/월 vs Route 53 $0.50/월)와 헬스체크 과금(Cloud DNS 외부 월 약 $2~$4, Route 53 기본 $0.50~$0.75+옵션)입니다. 쓰는 클라우드의 IAM·청구·IaC 통합을 기준으로 고르는 편이 낫습니다."}},{"@type":"Question","name":"헬스체크로 페일오버할 때 전환 시간은 얼마나 걸리나요?","acceptedAnswer":{"@type":"Answer","text":"점검 주기×연속 실패 횟수에 따라 다릅니다. Cloudflare 기본 모니터는 60초 간격이고 30초·15초는 유료 추가, Route 53은 기본 30초·패스트 10초(옵션 유료), Cloud DNS는 기본 5초 프로브입니다. DNS TTL까지 더해 실제 페일오버는 수십 초~수 분이 걸릴 수 있습니다."}},{"@type":"Question","name":"NS1은 왜 가격표가 정액 구독인가요?","acceptedAnswer":{"@type":"Answer","text":"NS1은 쿼리 수·레코드·헬스체크 모니터·트래픽 필터 체인을 플랜에 묶어 정액으로 팝니다. Essentials $108/월에 1억 쿼리·모니터 5·필터 체인 3이 포함되고, Standard $380/월은 3억~10억 쿼리·스파이크 보호·존 버전 관리가 붙습니다. 트래픽 스티어링이 복잡하거나 멀티 CDN을 쓰는 팀에 맞습니다."}},{"@type":"Question","name":"도메인 등록과 DNS 요금을 함께 비교하려면?","acceptedAnswer":{"@type":"Answer","text":"도메인 등록·이전·무료 이메일 포워딩은 기존 “도메인 등록·DNS·이메일 포워딩 가격 비교” 가이드에서 다룹니다. 이 글은 DNS 쿼리·헬스체크·지오 라우팅 운영 비용에 집중했습니다."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>웹 개발</span></nav>
+<header class="post">
+<p class="kicker">GLOBAL DNS, HEALTH CHECK &amp; GEO ROUTING PRICING · 2026</p>
+<h1>글로벌 DNS·헬스체크·Geo 라우팅 요금 비교 (2026년 12월) — Cloudflare·AWS Route 53·Google Cloud DNS·IBM NS1</h1>
+<p class="postmeta"><b>2026-12-18 확인</b> · 읽는 시간 약 12분 · 공식 출처 8곳 대조</p>
+<p class="postmeta">웹 개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">도메인을 여러 리전·서버로 나눠 서비스할 때 필요한 <b>권한 DNS·헬스체크·지오 라우팅</b>은 “쿼리당 과금(종량)”과 “평면제(무제한)”로 갈립니다. <b>Cloudflare DNS</b>는 Free·Pro·Business에서 <b>DNS 쿼리를 무제한 무료</b>로 주고, 로드밸런싱은 기본 <b>$5/월</b>(오리진 2대)+첫 50만 쿼리 무료·이후 50만 쿼리당 <b>$0.50</b>, 지오 라우팅 <b>$10/월</b>, 헬스체크 주기·지점 추가가 붙습니다. <b>AWS Route 53</b>은 호스팅 영역 $0.50/월, 표준 쿼리 <b>$0.40/100만</b>, 레이턴시 $0.60·지오/지오프록시미티 <b>$0.70</b>·IP 기반 $0.80(모두 10억 쿼리 초과 시 절반)이고, <b>Google Cloud DNS</b>는 영역 약 $0.20/월, 일반 쿼리 $0.40/100만·라우팅 정책 쿼리 $0.70/100만에 헬스체크가 별도입니다. <b>IBM NS1 Connect</b>는 쿼리 종량이 아니라 Essentials <b>$108/월</b>·Standard <b>$380/월</b> 정액 구독입니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · Cloudflare·AWS·Google Cloud·IBM 공식 요금 페이지와 문서 확인(미국 달러, 세금·환율 제외)</dd></div>
+  <div><dt>Cloudflare DNS</dt><dd>모든 플랜에서 DNS 무료·쿼리 무제한(Enterprise는 쿼리 수를 견적 입력값으로 사용) · Pro $25/월(연 $20)·Business $250/월(연 $200) · Load Balancing <b>$5/월</b>(오리진 2대, 추가 오리진당 $5 최대 20대) + 첫 <b>50만 DNS 쿼리 무료</b>, 이후 <b>$0.50/50만</b> · 지오 라우팅 <b>$10/월</b> · 헬스체크 60초 포함, 30초 +$10·15초 +$15, 지점 1곳 포함·3곳 +$10·5곳 +$15</dd></div>
+  <div><dt>AWS Route 53</dt><dd>Standard 호스팅 영역 <b>$0.50/월</b>(첫 25개, 추가 $0.10) · Advanced 영역 +$5/월 · 레코드 10,000개 포함(초과 $0.0015/개·월) · 쿼리: 표준 <b>$0.40/100만</b>, 레이턴시 $0.60, 지오·지오프록시미티 <b>$0.70</b>, IP 기반 $0.80, AZ 어피니티 $2.40(10억 초과 시 표준·레이턴시·지오 모두 절반) · 헬스체크 AWS 엔드포인트 50개까지 무료, 기본 $0.50(AWS)·$0.75(비AWS)/월, 옵션 기능 $1·$2/개/월</dd></div>
+  <div><dt>Google Cloud DNS</dt><dd>무료 티어 없음 · 관리 영역 약 <b>$0.20/월</b>(첫 25개), 25~10,000개 $0.10, 10,000개 이상 $0.03 · 일반 쿼리 <b>$0.40/100만</b>(10억 이상 $0.20) · 라우팅 정책 쿼리 <b>$0.70/100만</b>(10억 이상 $0.35) · 외부 패스트 헬스체크 시간당 $0.002739726(월 약 $2)·프리미엄 $0.005479452(월 약 $4), 내부 패스트 $0.50/월·프리미엄 $2.00/월</dd></div>
+  <div><dt>IBM NS1 Connect</dt><dd>Trial <b>30일 무료</b>(5,000만 쿼리·레코드 500·헬스체크 20) · Essentials <b>$108/월~</b>(1억 쿼리·레코드 1,000·헬스체크 5·필터 체인 3·HTTPS 리다이렉트 5) · Standard <b>$380/월~</b>(3억~10억 쿼리·레코드 3,000~10,000·모니터 20~100·필터 체인 5~100·스파이크 보호) · Premium 견적</dd></div>
+</dl></div>
+
+<nav class="toc"><p>이 글의 목차</p><ol>
+<li><a href="#summary">한눈에 비교 — 무료 한도, 쿼리 단가, 라우팅·헬스체크 가격</a></li>
+<li><a href="#cloudflare">Cloudflare DNS — DNS는 평면제, 로드밸런싱만 애드온</a></li>
+<li><a href="#route53">AWS Route 53 — 쿼리 유형마다 단가가 다르다</a></li>
+<li><a href="#gcp">Google Cloud DNS — 영역·쿼리·라우팅·헬스체크가 따로 나온다</a></li>
+<li><a href="#ns1">IBM NS1 Connect — 정액 구독과 트래픽 스티어링</a></li>
+<li><a href="#calc">비용 계산 — 월 1억 쿼리 · 영역 5개 · 오리진 3대 · 헬스체크 3개</a></li>
+<li><a href="#hidden">놓치기 쉬운 조건과 함정</a></li>
+<li><a href="#pick">용도별 선택</a></li>
+<li><a href="#check">도입 전 체크리스트</a></li>
+<li><a href="#faq">자주 묻는 질문</a></li>
+<li><a href="#src">확인한 공식 출처</a></li>
+</ol></nav>
+
+<h2 id="summary">한눈에 비교 — 무료 한도, 쿼리 단가, 라우팅·헬스체크 가격</h2>
+<div class="tbl"><table>
+<thead><tr><th>항목</th><th>Cloudflare</th><th>AWS Route 53</th><th>Google Cloud DNS</th><th>IBM NS1</th></tr></thead>
+<tbody>
+<tr><td class="n">기본 DNS 무료</td><td><b>쿼리 무제한</b>(Free~Business)</td><td>없음(영역 $0.50/월)</td><td>없음(영역 ~$0.20/월)</td><td>30일 체험만</td></tr>
+<tr><td class="n">표준 쿼리</td><td>$0</td><td>$0.40/100만</td><td>$0.40/100만</td><td>정액 포함</td></tr>
+<tr><td class="n">레이턴시 라우팅</td><td>LB에 포함(지오 $10/월)</td><td>$0.60/100만</td><td>라우팅 정책 $0.70/100만</td><td>필터 체인 포함</td></tr>
+<tr><td class="n">지오 라우팅</td><td><b>+$10/월</b>(쿼리 단가 동일)</td><td>$0.70/100만</td><td>$0.70/100만</td><td>필터 체인에 포함</td></tr>
+<tr><td class="n">헬스체크</td><td>LB 기본 60초·1지점, 추가 유료</td><td>AWS 50개 무료, 기본 $0.50/월~</td><td>외부 월 약 $2~$4·내부 $0.50~$2</td><td>Essentials 5·Standard 20~100개 포함</td></tr>
+<tr><td class="n">DNSSEC·anycast</td><td>포함</td><td>DNSSEC(KMS 요금 별도)</td><td>포함</td><td>포함</td></tr>
+<tr><td class="n">적합한 곳</td><td>쿼리 많고 평면제 선호</td><td>AWS 중심·세밀한 라우팅</td><td>GCP 중심·Terraform 관리</td><td>고급 트래픽 스티어링·멀티 CDN</td></tr>
+</tbody></table></div>
+<p>가장 중요한 구분은 <b>“쿼리 수가 늘 때 비용이 따라 오는가”</b>입니다. 월 1억 쿼리 사이트라면 Cloudflare는 DNS 비용이 0원인 반면 Route 53·Cloud DNS는 쿼리만 <b>$40</b>입니다. 반대로 라우팅 정책(레이턴시·가중치·지오)을 많이 쓰면 Cloudflare는 로드밸런서 애드온($5~$30/월)을 켜야 하고, Route 53·Cloud DNS는 쿼리 단가만 오릅니다.</p>
+
+<h2 id="cloudflare">Cloudflare DNS — DNS는 평면제, 로드밸런싱만 애드온</h2>
+<ul>
+  <li><b>DNS 자체</b>: Free $0·Pro $25/월(연 $20)·Business $250/월(연 $200) 모두에서 <b>권한 DNS 무료</b>, 쿼리 제한·과금 없음. Enterprise만 월간 쿼리 수를 맞춤 견적에 반영합니다.</li>
+  <li><b>Load Balancing 기본료</b>: 오리진 서버 2대까지 <b>$5/월</b>, 추가 오리진은 대당 $5/월(최대 20대). 비Enterprise 계정 한도는 로드밸런서 20·풀 20·엔드포인트 20개입니다.</li>
+  <li><b>사용량</b>: 로드밸런싱 호스트네임으로 들어오는 DNS 요청은 첫 <b>500,000건</b>까지 무료, 이후 <b>50만 건당 $0.50</b>입니다.</li>
+  <li><b>지오 라우팅(Global LB)</b>: Geo-based Routing을 켜면 <b>+$10/월</b>. Enterprise는 데이터센터 포함입니다.</li>
+  <li><b>헬스 모니터</b>: 60초 간격·점검 지점 1곳은 포함. 30초 간격 +$10·15초 +$15, 점검 지점 3곳 +$10·5곳 +$15/월입니다. Enterprise는 5초 간격·전 데이터센터 점검을 포함합니다.</li>
+  <li><b>점검 동작</b>: 각 리전은 3개 데이터센터가 찌르고 다수결로 정하며, 풀이 임계치 아래로 내려가면 스티어링 정책에 따라 다른 풀로 보내고 최후에는 폴백 풀을 씁니다. 모니터를 연결하지 않은 풀은 헬스를 보지 않습니다.</li>
+</ul>
+<div class="notebox"><b>비용 구조 읽기</b> — Cloudflare의 장점은 예측성입니다. 오리진 2대·헬스체크 기본·지오 없이 로드밸런싱만 쓰면 월 $6(쿼리 50만 초과분 별도) 수준이고, 쿼리가 1억 건이어도 DNS 비용은 0원입니다. 반대로 15초 헬스체크·5개 지점·지오 라우팅을 모두 켜면 기본 $5+$10+$15+$15=월 $45가 됩니다.</div>
+
+<h2 id="route53">AWS Route 53 — 쿼리 유형마다 단가가 다르다</h2>
+<ul>
+  <li><b>호스팅 영역</b>: Standard <b>$0.50/월</b>(첫 25개), 추가 영역 $0.10/월. Advanced Hosted Zone은 +$5/월(삭제 방지 가드레일·변경 이력·프라이빗 영역 공개 DNS 폴백). 영역당 레코드 10,000개까지 포함, 초과 레코드당 $0.0015/월입니다.</li>
+  <li><b>표준 쿼리</b>: <b>$0.40/100만</b>(월 10억 쿼리까지), 10억 초과분 $0.20/100만. 10만 쿼리 한 달이면 $0.04입니다.</li>
+  <li><b>라우팅 쿼리</b>(10억까지/초과): 레이턴시 <b>$0.60/$0.30</b>·지오로케이션·지오프록시미티 <b>$0.70/$0.35</b>·IP 기반 <b>$0.80/$0.40</b>·AZ 어피니티 $2.40(상한 없음, 상용 리전만). 지오프록시미티는 IP 블록 1,000개까지 저장 무료·초과 $0.0015/블록/월입니다.</li>
+  <li><b>무료 별칭(Alias) 쿼리</b>: ELB·CloudFront·API Gateway·VPC 엔드포인트·S3 웹사이트·App Runner·AppSync·OpenSearch·Lightsail·Global Accelerator를 가리키는 별칭 A/AAAA 쿼리는 <b>무료</b>입니다. 이걸 쓰면 AWS 리소스 앞단 쿼리 비용을 크게 줄일 수 있습니다.</li>
+  <li><b>과금되는 쿼리 주의</b>: 레코드 이름은 맞지만 타입이 다른 쿼리(예: A만 있고 AAAA가 없는데 브라우저가 둘 다 보내는 경우), 존재하지 않는 레코드(NXDOMAIN) 쿼리, 비표준 타입 쿼리도 <b>표준 단가</b>로 청구됩니다. A와 AAAA를 둘 다 만들고, 불필요한 서브도메인 쿼리를 줄이세요.</li>
+  <li><b>프라이빗 호스팅 영역</b>: 쿼리는 대부분 무료(AZ 어피니티 제외)입니다.</li>
+  <li><b>헬스체크</b>: AWS 엔드포인트(같은 계정·연결 계정) 50개까지 무료. 기본 <b>$0.50/월</b>(AWS)·<b>$0.75/월</b>(비AWS), HTTPS·문자열 매칭·빠른 간격·레이턴시 측정 같은 옵션 기능은 <b>$1.00/$2.00</b>씩 추가입니다. 200개 초과는 별도 협의. 프라이빗 엔드포인트 헬스체크는 AZ당 시간 $0.125(최소 3개 AZ)에 기본 $0.50/월이 붙습니다.</li>
+</ul>
+
+<h2 id="gcp">Google Cloud DNS — 영역·쿼리·라우팅·헬스체크가 따로 나온다</h2>
+<ul>
+  <li><b>무료 티어 없음</b>: public·private·forwarding 모든 영역이 합산 과금됩니다. 사용하지 않는 영역도 비용이 나옵니다.</li>
+  <li><b>관리 영역</b>: 첫 25개는 시간당 $0.000273973 ≈ <b>$0.20/월</b>, 25~10,000개 $0.10/월, 10,000개 이상 $0.03/월. 예시 5개 영역이면 월 $1.00입니다.</li>
+  <li><b>쿼리</b>: 일반 쿼리 <b>$0.40/100만</b>(10억 이상 $0.20), 라우팅 정책 쿼리(가중 라운드로빈·지오로케이션·페일오버) <b>$0.70/100만</b>(10억 이상 $0.35)입니다. Cloud DNS 사용에는 별도 데이터 전송료가 없습니다.</li>
+  <li><b>헬스체크</b>: 외부 패스트 <b>$0.002739726/시간(월 약 $2.00)</b>·외부 프리미엄 $0.005479452/시간(월 약 $4.00), 내부 패스트 $0.50/월·내부 프리미엄 $2.00/월. 예시로 외부 HTTPS 3개 엔드포인트 프리미엄이면 월 $12입니다.</li>
+  <li><b>아웃바운드 엔드포인트</b>: 리전 아웃바운드 엔드포인트 $182.50/월 — 2026-10-12 공개 프리뷰 동안 무료이며 <b>2027-01-25 정식 출시부터 과금</b>됩니다.</li>
+  <li><b>라우팅·헬스 연결</b>: 라우팅 정책은 외부 엔드포인트 헬스체크(공개 영역)와 내부 로드밸런서 헬스체크(프라이빗 영역)를 지원합니다. 기존 프라이빗 영역을 그대로 공개 페일오버로 쓰기는 어렵습니다.</li>
+</ul>
+
+<h2 id="ns1">IBM NS1 Connect — 정액 구독과 트래픽 스티어링</h2>
+<ul>
+  <li><b>Trial</b>: 30일 무료, 월 5,000만 쿼리·레코드 500·헬스체크 모니터 20·트래픽 스티어링 체인 10·HTTPS 리다이렉트 5.</li>
+  <li><b>Essentials $108/월~</b>: 월 <b>1억 쿼리</b>, 레코드 1,000, 헬스체크 5, 트래픽 필터 체인 3, HTTPS 리다이렉트 5. 추가 쿼리는 1,000만 단위로 붙입니다(쿼리 범위 30~80M·50M~1B 표기도 있는데 2026-11-30 인상으로 1억으로 표기).</li>
+  <li><b>Standard $380/월~</b>: 월 <b>3억~10억 쿼리</b>, 레코드 3,000~10,000, 헬스체크 모니터 20~100, 필터 체인 5~100, HTTPS 리다이렉트 50, 존 버전 관리, 스파이크 보호(DDoS·NXD).</li>
+  <li><b>Premium(견적)</b>: 쿼리·레코드·모니터 무제한 협의, 프라이머리·세컨더리 DNS, Pulsar(RUM·멀티 CDN) 애드온, 전용 DNS, 중국 DNS, Cloud Sync(멀티프로바이더 DNS)를 추가할 수 있습니다.</li>
+  <li><b>가격 변동</b>: 2차 추적(PricingSaaS)에 따르면 Essentials는 $99→$108, Standard는 $349→$380으로 2026년 11월에 올랐고, 2026년 중 할인 프로모션이 여러 차례 있었습니다. 지금도 프로모션에 따라 결제 금액이 달라질 수 있습니다.</li>
+</ul>
+
+<h2 id="calc">비용 계산 — 월 1억 쿼리 · 영역 5개 · 오리진 3대 · 헬스체크 3개</h2>
+<p>세금·환율 제외. 100만 쿼리·영역·헬스체크만 계산한 단순 합계이고, 실제 청구는 데이터 전송·추가 기능에 따라 달라집니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>구성</th><th>Cloudflare</th><th>Route 53</th><th>Google Cloud DNS</th><th>IBM NS1</th></tr></thead>
+<tbody>
+<tr><td class="n">표준 쿼리 1억</td><td>$0</td><td>$40</td><td>$40</td><td>Essentials 포함</td></tr>
+<tr><td class="n">영역 5개</td><td>$0</td><td>$2.50</td><td>$1.00</td><td>포함</td></tr>
+<tr><td class="n">LB·헬스체크 3개</td><td>LB $5 + 오리진 1대 $5 + 헬스체크 추가(30초·1지점 등) 최소 $0~</td><td>기본 $0.50×3 + 옵션(HTTPS 등)</td><td>외부 패스트 $2×3=$6</td><td>Essentials 모니터 5개 포함</td></tr>
+<tr><td class="n">지오/레이턴시 라우팅</td><td>지오 +$10/월</td><td>지오 $70/1억(레이턴시 $60)</td><td>라우팅 $70/1억</td><td>필터 체인 포함</td></tr>
+<tr><td class="n">대략 월 합계(지오 포함)</td><td><b>약 $25~$60</b>(쿼리 무료)</td><td><b>약 $114~$200</b></td><td><b>약 $117~$160</b></td><td><b>$108</b>(Essentials)</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>손익분기</b> — 월 1억 쿼리에서 Route 53·Cloud DNS의 쿼리비만 약 $40~$70입니다. Cloudflare는 쿼리비가 0원이므로 <b>월 약 5,000만~7,000만 쿼리를 넘는 순간</b> 로드밸런싱 애드온을 다 켜도 Cloudflare가 더 싸집니다. 반대로 트래픽이 적고(월 100만 쿼리 이하) AWS/GCP 안에서만 돌린다면 통합 청구·IAM을 생각해 Route 53·Cloud DNS가 편할 수 있습니다.</div>
+
+<h2 id="hidden">놓치기 쉬운 조건과 함정</h2>
+<ul>
+  <li><b>A·AAAA를 둘 다 만드세요</b>: Route 53은 레코드 타입이 없는 쿼리도 표준 단가로 청구합니다. 브라우저가 A와 AAAA를 모두 보내므로 둘 중 하나만 있으면 쿼리 수가 두 배로 계산됩니다.</li>
+  <li><b>Route 53 지오프록시미티 IP 블록</b>: 1,000개까지 무료, 초과 블록당 $0.0015/월. 지오로케이션과 지오프록시미티가 유사해 보여도 요금·동작이 다릅니다.</li>
+  <li><b>Cloudflare 무료는 DNS만</b>: Cloudflare Load Balancing은 <b>유료 애드온</b>이며 헬스체크 주기·지점·지오 라우팅이 모두 추가 옵션입니다. “무료 헬스체크 무제한”이 아닙니다.</li>
+  <li><b>Cloud DNS 무료 티어 없음</b>: 테스트로 만든 영역·프라이빗 영역·포워딩 영역까지 모두 과금 대상입니다.</li>
+  <li><b>Cloudflare Enterprise 견적</b>: 대규모 쿼리는 맞춤 협상이므로 공개 단가로 비교할 수 없습니다.</li>
+  <li><b>NS1 가격 인상·프로모션</b>: 2026년에 두 차례 가격·프로모션이 바뀌었습니다. 견적서의 실제 단가를 확인하세요.</li>
+</ul>
+
+<h2 id="pick">용도별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">쿼리 많은 서비스·비용 예측</td><td>Cloudflare DNS</td><td>Free~Business에서 쿼리 무제한, 평면제로 트래픽 급증에도 안전</td></tr>
+<tr><td class="n">Cloudflare 안에서 멀티리전 페일오버</td><td>Cloudflare Load Balancing + 지오</td><td>기본 $5+지오 $10으로 시작, 쿼리 50만까지 무료</td></tr>
+<tr><td class="n">AWS 중심 스택·정밀 라우팅</td><td>Route 53</td><td>별칭 쿼리 무료(ELB·CloudFront), 레이턴시·지오·IP 기반·AZ 어피니티</td></tr>
+<tr><td class="n">GCP 중심·IaC(Terraform) 관리</td><td>Google Cloud DNS</td><td>가중·지오·페일오버 정책, 헬스체크를 GCP와 함께 관리</td></tr>
+<tr><td class="n">멀티 CDN·고급 필터 체인·RUM 스티어링</td><td>IBM NS1 Connect</td><td>필터 체인·Pulsar·전용 DNS. 정액이라 쿼리 폭증에 유리</td></tr>
+<tr><td class="n">소규모·비용 최소화</td><td>Cloudflare 무료 DNS</td><td>DNSSEC·anycast·API 포함, 쿼리 무제한</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>월간 쿼리 수·레코드 수 먼저 추정</b><br>DNS 로그·Resolver 쿼리 통계로 현재 쿼리를 세고 10배까지 여유를 두고 단가를 계산합니다.</li>
+  <li><b>TTL과 쿼리 수</b><br>TTL이 짧으면 쿼리가 늘고 비용·응답 부하가 커집니다. 페일오버가 아니라면 TTL을 300~3,600초로 늘리세요.</li>
+  <li><b>A·AAAA·CNAME 정리</b><br>쓰지 않는 서브도메인의 NXDOMAIN 쿼리도 과금됩니다. 와일드카드는 신중하게 씁니다.</li>
+  <li><b>헬스체크 비용 계산</b><br>Cloudflare는 주기·지점, Route 53은 엔드포인트 유형·옵션(HTTPS·문자열), Cloud DNS는 외부ㆍ내부·패스트ㆍ프리미엄입니다.</li>
+  <li><b>별칭(Alias) 쿼리 활용</b><br>Route 53에서 ELB·CloudFront·S3 웹사이트는 별칭 레코드로 무료 쿼리를 쓰세요. Cloudflare는 오리진 프록시(CNAME 플래트닝)로 CNAME 요금을 줄입니다.</li>
+  <li><b>DNSSEC·이전 계획</b><br>네임서버 변경 시 TTL을 먼저 낮추고, DNSSEC 키 롤오버와 프라이빗 영역까지 함께 이전 점검표를 만드세요.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>Cloudflare DNS는 정말 쿼리 요금이 없나요?</summary><p>네. Cloudflare 공식 FAQ는 Free·Pro·Business 플랜에서 DNS 쿼리 한도나 요금이 없다고 명시합니다. Enterprise만 월간 DNS 쿼리 수를 맞춤 견적의 입력값으로 사용합니다. 다만 로드밸런싱·지오 라우팅·고급 헬스체크는 유료 애드온입니다.</p></details>
+  <details><summary>Route 53에서 비용이 가장 많이 나가는 부분은 무엇인가요?</summary><p>쿼리 수와 유형입니다. 표준 쿼리는 $0.40/100만이지만 레이턴시 $0.60, 지오/지오프록시미티 $0.70, IP 기반 $0.80입니다. 별칭 쿼리를 AWS 리소스에 연결하면 무료이고, 프라이빗 영역 쿼리도 대부분 무료입니다. 존재하지 않는 서브도메인 쿼리와 타입 불일치 쿼리도 표준 단가로 청구됩니다.</p></details>
+  <details><summary>Google Cloud DNS와 Route 53 중 어디가 싼가요?</summary><p>표준 쿼리 단가($0.40/100만)와 라우팅 정책 단가($0.70/100만)는 비슷합니다. 차이는 영역료(Cloud DNS 약 $0.20/월 vs Route 53 $0.50/월)와 헬스체크 과금(Cloud DNS 외부 월 약 $2~$4, Route 53 기본 $0.50~$0.75+옵션)입니다. 쓰는 클라우드의 IAM·청구·IaC 통합을 기준으로 고르는 편이 낫습니다.</p></details>
+  <details><summary>헬스체크로 페일오버할 때 전환 시간은 얼마나 걸리나요?</summary><p>점검 주기×연속 실패 횟수에 따라 다릅니다. Cloudflare 기본 모니터는 60초 간격이고 30초·15초는 유료 추가, Route 53은 기본 30초·패스트 10초(옵션 유료), Cloud DNS는 기본 5초 프로브입니다. DNS TTL까지 더해 실제 페일오버는 수십 초~수 분이 걸릴 수 있습니다.</p></details>
+  <details><summary>NS1은 왜 가격표가 정액 구독인가요?</summary><p>NS1은 쿼리 수·레코드·헬스체크 모니터·트래픽 필터 체인을 플랜에 묶어 정액으로 팝니다. Essentials $108/월에 1억 쿼리·모니터 5·필터 체인 3이 포함되고, Standard $380/월은 3억~10억 쿼리·스파이크 보호·존 버전 관리가 붙습니다. 트래픽 스티어링이 복잡하거나 멀티 CDN을 쓰는 팀에 맞습니다.</p></details>
+  <details><summary>도메인 등록과 DNS 요금을 함께 비교하려면?</summary><p>도메인 등록·이전·무료 이메일 포워딩은 기존 “도메인 등록·DNS·이메일 포워딩 가격 비교” 가이드에서 다룹니다. 이 글은 DNS 쿼리·헬스체크·지오 라우팅 운영 비용에 집중했습니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://developers.cloudflare.com/dns/faq/" target="_blank" rel="noopener nofollow">Cloudflare DNS — FAQ</a><span class="d">2026-12-18 확인. 모든 플랜 무료 DNS, Free·Pro·Business 쿼리 무제한·무과금, Enterprise 쿼리 수 견적 반영</span></li>
+  <li><a class="t" href="https://www.cloudflare.com/plans/" target="_blank" rel="noopener nofollow">Cloudflare — Plans</a><span class="d">2026-12-18 확인. Pro $25/월(연 $20)·Business $250/월(연 $200), Load Balancing·지오 라우팅·헬스 모니터 가격표</span></li>
+  <li><a class="t" href="https://www.cloudflare.com/lp/pg-load-balancing-bundle-2/" target="_blank" rel="noopener nofollow">Cloudflare — Load Balancing 요금 안내</a><span class="d">2026-12-18 확인. $5/월(오리진 2대)·추가 50만 쿼리당 $0.50</span></li>
+  <li><a class="t" href="https://aws.amazon.com/route53/pricing/" target="_blank" rel="noopener nofollow">Amazon Route 53 — Pricing</a><span class="d">2026-12-18 확인. 영역 $0.50/월, 표준 $0.40·레이턴시 $0.60·지오 $0.70·IP $0.80·AZ $2.40/100만, 별칭 무료, 헬스체크 $0.50/$0.75+옵션</span></li>
+  <li><a class="t" href="https://cloud.google.com/dns/pricing" target="_blank" rel="noopener nofollow">Google Cloud DNS — Pricing</a><span class="d">2026-12-18 확인. 무료 티어 없음, 영역 약 $0.20/월, 일반 $0.40·라우팅 $0.70/100만, 외부·내부 헬스체크, 아웃바운드 $182.50/월(2027-01-25 과금)</span></li>
+  <li><a class="t" href="https://www.ibm.com/products/ns1-connect/pricing" target="_blank" rel="noopener nofollow">IBM NS1 Connect — Pricing</a><span class="d">2026-12-18 확인. Trial 30일·5,000만 쿼리, Essentials $108/월·1억 쿼리·모니터 5, Standard $380/월·3억~10억 쿼리·모니터 20~100, Premium 견적</span></li>
+  <li><a class="t" href="https://pricingsaas.com/companies/ns1" target="_blank" rel="noopener nofollow">PricingSaaS — NS1 가격 이력(2차)</a><span class="d">2026-12-14 확인. 2026년 11월 Essentials $99→$108·Standard $349→$380 인상, 할인 프로모션 이력</span></li>
+  <li><a class="t" href="https://quoro.dev/research/cloudflare-lb-and-tunnel.html" target="_blank" rel="noopener nofollow">Quoro — Cloudflare LB 가격·헬스체크 정리(2차)</a><span class="d">2026-11-02 확인. 기본 $5·오리진 추가 $5·지오 $10·30초 $10·15초 $15·지점 3곳 $10·5곳 $15, 비Enterprise 한도 20/20/20</span></li>
+</ul>
+
+<h2 id="related">함께 보면 좋은 가이드</h2><div class="gcards">
+<a class="gcard" href="uptime-monitoring-status-page-pricing-2026.html"><span class="gcat">웹 개발</span><span class="gt">업타임 모니터링·상태 페이지 무료 한도 비교 (2026년 12월) — Better Stack·UptimeRobot·Checkly·Oh Dear</span><span class="gd">UptimeRobot Free는 모니터 50개·5분 간격·상태 페이지 1개를 주고 상업 이용도 허용합니다. Better Stack Free…</span></a>
+<a class="gcard" href="domain-registrar-dns-email-forwarding-pricing-2026.html"><span class="gcat">웹 개발</span><span class="gt">도메인 등록·DNS·무료 이메일 포워딩 가격 비교 (2026년 12월) — Cloudflare·Porkbun·Namecheap·Route 53·가비아 .com/.kr</span><span class="gd">.com 원가는 2026-11-01 인상 후 $10.97+ICANN $0.20=$11.17. Cloudflare Registrar $11.…</span></a>
+<a class="gcard" href="http-caching-cdn-purge-origin-shield-2026.html"><span class="gcat">웹 개발</span><span class="gt">HTTP 캐싱(Cache-Control·ETag·SWR)·CDN 퍼지·Origin Shield 실무 가이드 (2026년 12월) — Cloudflare·CloudFront·Fastly</span><span class="gd">Cloudflare는 s-maxage가 proxy-revalidate 의미로 stale-while-revalidate를 꺼 버리고, max…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 155편(AI API 요금·GPU·게이트웨이·RAG·임베딩·생성 AI API·결제·인증·세금계산서·이메일·무료 클라우드·컨테이너·스토리지·워크플로우·엣지 SQL·검색·음성 API·브라우저 자동화·음성 에이전트·파인튜닝·AI 메모리·문서 파싱·MoR 결제·OpenTelemetry·IaC·봇 방어·앱스토어 수수료·LLM 추론 엔진·쿠버네티스·웹훅·API 문서 포털·LLM 평가·모바일 OTA·인증 SaaS·알림 인프라·기능 플래그·웹 분석·헤드리스 CMS·BaaS·업타임 모니터링·HTML→PDF·이메일 인증·생성형 AI 약관·런칭 법무·원격 MCP 인증·Core Web Vitals·폼·대기열·AI 코드 리뷰·SAST·번역 API·지도 API·동영상·이미지 CDN·셀프 호스팅 PaaS·실시간 협업·세션 리플레이·고객지원 챗봇·1인 사업자 세무·정책자금·에이전트 샌드박스·주거지 프록시·ETL/ELT·BI 대시보드·API 게이트웨이·GraphQL/tRPC·CI 가속·E2E 테스트·이커머스 수수료·오픈뱅킹·정기결제·ISMS-P·CSAP·PIA·온디바이스 AI·로그·메트릭 비용·데이터 웨어하우스·SQL 요금·컴퓨터 제어·GUI 자동화·사용량 빌링·미터링·도메인·DNS·이메일 포워딩·한국 전자서명 API·GEO·llms.txt·IndexNow·공급망 보안·시크릿 스캐닝·패키지 레지스트리·TLS·SSL 인증서·뉴스레터 플랫폼·LLM 가드레일·PII 마스킹 API·대용량·리서머블 업로드·OTP/SMS/2FA API·메시지 브로커·블록 에디터 SDK·데스크톱 프레임워크·코드 사이닝·내부 툴 빌더·고객 피드백·로드맵·체인지로그·한국 벤처기업확인·이노비즈·기업부설연구소·gRPC/Protobuf/OpenAPI 코드젠·API 클라이언트·팀 협업 도구·ORM/DB 스키마 마이그레이션·서버리스 크론 스케줄러·React UI 컴포넌트·라이선스·개인사업자 vs 1인 법인 세금·4대보험·WebRTC SFU 영상통화 SDK·딥링크·모바일 어트리뷰션·SOC 2·ISO 27001 자동화·한국 상표·특허·저작권 출원 비용·LLM 툴콜·Structured Outputs 스펙·제로트러스트 터널·MLOps 실험 추적·로컬퍼스트 동기화·롱컨텍스트 vs RAG·프리랜서 원천징수·웹 접근성·DB 브랜칭·Python 툴체인·이메일 마케팅·워드프레스 호스팅·인앱 채팅 SDK·DB 백업·PITR·프로젝트 관리·이슈 트래커·한국 외화 수취·해외 송금·채용 지원금·스톡옵션 세제·구독 Dunning·차지백·HTTP 캐싱·CDN 퍼지·Origin Shield·API 모킹·계약 테스트·모바일 크래시·APM·스팟·선점형 인스턴스·AI 코딩 노트북·GPU 워크벤치·AI 아바타·더빙·음성 복제 API·스크린샷·OG 이미지 API·글로벌 DNS·헬스체크·지오 라우팅·PostgreSQL 커넥션 풀링·RLS·프록시·풀스택 웹 프레임워크·크로스플랫폼 모바일 프레임워크·한국 HR·근태·경비·법인카드 SaaS·AI 기본법·고영향 AI·한국 기업신용·등기부등본·공시지가 API)과 생활 14편</span></li></ul>
+
+<div class="disclaimer">요금은 2026년 12월 18일 각 사 공식 요금 페이지 공시가(미국 달러, 세금·환율 제외)입니다. 쿼리 분류·헬스체크 옵션·엔터프라이즈 협상에 따라 실제 청구액이 달라지므로, 계약 전에 각 사 견적과 가격 계산기로 다시 확인하세요. 이 글은 특정 서비스 가입을 권하지 않습니다.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-18 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

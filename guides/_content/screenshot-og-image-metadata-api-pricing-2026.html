@@ -1,0 +1,135 @@
+<p class="lead">SNS·메신저 미리보기용 <b>OG 이미지</b>, 링크 카드, 대시보드 썸네일, 자동 QA 스크린샷을 만들 때 쓰는 <b>스크린샷·메타데이터 API</b>는 “성공한 렌더 1건”을 어떻게 세느냐에 따라 비용이 크게 달라집니다. <b>ScreenshotOne</b>은 무료 100장, Basic <b>$17/월·2,000장</b>(초과 $0.009), Growth $79·10,000장, Scale $259·50,000장입니다. <b>Urlbox</b>는 Hi-Fi <b>$49/월·최대 5,000렌더</b>($9.80/1,000), Ultra $99·15,000렌더, 2026년 12월 1일부터는 렌더 시간(30초)과 파일 크기(5MB)를 초과하면 <b>렌더가 추가 차감</b>됩니다. <b>Microlink</b>는 무료 <b>하루 25회</b>, Pro <b>$49/월·46,000회</b>(약 $1.07/1,000)에 메타데이터·마크다운·로고·인사이트를 한 API로 줍니다. <b>Cloudflare Browser Run</b>(구 Browser Rendering)은 Workers Paid $5에 월 <b>10시간</b> 무료 후 시간당 <b>$0.09</b>로 가장 저렴하지만, 동시 브라우저 초과분과 60초 타임아웃을 직접 관리해야 합니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · ScreenshotOne·Urlbox·Microlink·Cloudflare 공식 요금·문서 확인(미국 달러, 세금·환율 제외)</dd></div>
+  <div><dt>ScreenshotOne</dt><dd>무료 <b>100장/월</b> · Basic <b>$17/월</b>·2,000장·분당 40회·초과 <b>$0.009</b> · Growth <b>$79/월</b>·10,000장·80회·$0.006 · Scale <b>$259/월</b>·50,000장·150회·$0.004 · 연 결제 2개월 무료, 캐시·실패 요청 무과금, 초과분은 기본 꺼짐 + 하드한도 설정</dd></div>
+  <div><dt>Urlbox</dt><dd>Lo-Fi <b>$19/월</b>·2,000렌더(연 결제 시 약 $4/월~) · Hi-Fi <b>$49/월</b>·5,000 · Ultra <b>$99/월</b>·15,000 · Business <b>$495 기본+$3/1,000렌더</b> · Enterprise $3,000/월~. 7일 무료체험. 2026-12-01부터 30초·5MB 초과분, GPU(2배), 관리 프록시(2~50배), 캡차(+3렌더) 가산</dd></div>
+  <div><dt>Microlink</dt><dd>Free <b>25회/일</b>·동시 2·30초 타임아웃 · Pro <b>$49/월</b>·46,000회(≈$1.07/1,000)·동시 무제한·90초·99.9% SLA · 상위 구간 최대 420,000회/월, Business·Enterprise 견적 · 캐시 응답 무과금, 초과 과금 없음(100%에서 일시 정지)</dd></div>
+  <div><dt>Cloudflare Browser Run</dt><dd>Workers Free <b>하루 10분</b>·동시 3·60초 타임아웃·Quick Actions 10초당 1회 · Workers Paid <b>$5/월</b>에 <b>월 10시간 포함</b>, 초과 <b>$0.09/시간</b> · Browser Sessions 동시 브라우저 월평균 10개 포함, 초과 <b>$2.00/개</b> · 실패한 Quick Actions(waitForTimeout) 무과금</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한눈에 비교 — 1,000장당 단가와 무료 범위</h2>
+<div class="tbl"><table>
+<thead><tr><th>서비스</th><th>무료</th><th>첫 유료 플랜</th><th>1,000건당(유료)</th><th>과금에서 빠지는 것</th></tr></thead>
+<tbody>
+<tr><td class="n">ScreenshotOne</td><td>100장/월</td><td>$17·2,000장</td><td><b>$8.50</b>($17÷2,000)</td><td>실패(HTTP·브라우저·네트워크), 캐시 응답</td></tr>
+<tr><td class="n">Urlbox Hi-Fi</td><td>7일 체험</td><td>$49·5,000렌더</td><td><b>$9.80</b></td><td>실패, Render Links 캐시(30일)</td></tr>
+<tr><td class="n">Urlbox Ultra</td><td>7일 체험</td><td>$99·15,000렌더</td><td><b>$6.60</b></td><td>실패, 캐시. 봇 차단 사이트·복잡한 렌더용</td></tr>
+<tr><td class="n">Microlink</td><td>25회/일</td><td>$49·46,000회</td><td><b>$1.07</b></td><td>캐시 응답. 초과 시 정지(과금 없음)</td></tr>
+<tr><td class="n">Cloudflare Browser Run</td><td>하루 10분</td><td>$5+시간당 $0.09</td><td>약 <b>$0.09/시간</b>(렌더 시간 기준)</td><td>waitForTimeout 실패. Workers Paid 기본 $5 별도</td></tr>
+</tbody></table></div>
+<p>표만 보면 Microlink와 Cloudflare가 압도적으로 싸 보이지만, 서로 다른 제품입니다. <b>ScreenshotOne·Urlbox</b>는 “페이지를 사람이 보는 것처럼 예쁘게, 옵션을 세밀하게” 그리는 <b>스크린샷 전문 API</b>이고, <b>Microlink</b>는 스크린샷과 함께 <b>OG 메타데이터·로고·마크다운·인사이트</b>를 한 번에 돌려주는 <b>URL 메타데이터 API</b>입니다. <b>Cloudflare Browser Run</b>은 Playwright/Puppeteer/CDP를 코드로 직접 제어하는 개발자용 도구로, 렌더당 가격이 싼 대신 코드·동시성·타임아웃을 직접 설계해야 합니다.</p>
+
+<h2 id="screenshotone">ScreenshotOne — 성공한 새 렌더만 세는 직관적 구조</h2>
+<ul>
+  <li><b>무료 100장/월</b>: 카드 없이 쓸 수 있습니다. 유료 플랜은 연 결제 시 2개월분이 무료입니다.</li>
+  <li><b>플랜</b>: Basic <b>$17/월</b>·2,000장·분당 요청 40, Growth <b>$79/월</b>·10,000장·80, Scale <b>$259/월</b>·50,000장·150. 초과 단가는 각각 $0.009·$0.006·$0.004입니다.</li>
+  <li><b>크레딧 1개 = 출력 1개</b>: 일반·전체 페이지 스크린샷, PDF, 스크롤 캡처, 비디오 모두 결과물 1건당 1크레딧입니다. 월 크레딧은 매달 초기화되고 이월되지 않습니다.</li>
+  <li><b>실패·캐시는 무료</b>: HTTP·브라우저·네트워크 오류로 실패한 요청은 차감되지 않습니다. 캐시에서 나온 응답도 무과금이며, 캐시 미스나 만료로 새로 그릴 때만 차감됩니다. 단 시각적 결함이 있어도 기술적으로 성공한 렌더는 차감됩니다.</li>
+  <li><b>초과는 꺼져 있다</b>: 기본 하드 한도가 포함량과 같습니다. 한도를 올려야 초과 과금이 켜지고, 최대 한도는 Basic 50,000·Growth 200,000·Scale 1,000,000장입니다. 한도에 닿으면 월 초기화 때까지 오류를 반환합니다.</li>
+  <li><b>요청 “시작” 한도</b>: 문서의 동시성은 분당 허용된 요청 시작 수입니다. 렌더가 빨리 끝나도 같은 1분 안에 용량이 돌아오지 않으니, 크롤링 배치가 클 때는 이 한도가 병목이 됩니다.</li>
+</ul>
+
+<h2 id="urlbox">Urlbox — 2026년 12월부터 “렌더 크레딧”이 실제 사용량을 반영</h2>
+<ul>
+  <li><b>플랜</b>: Lo-Fi <b>$19/월</b>·최대 2,000렌더(연 결제 시 약 $4/월~, 썸네일·소유 사이트 위주), Hi-Fi <b>$49/월</b>·5,000렌더(80% 용도), Ultra <b>$99/월</b>·15,000렌더(봇 차단 사이트·복잡한 렌더), Business <b>$495 기본+$3/1,000렌더</b>(SLA 99.95%), Enterprise $3,000/월~. 모든 플랜 7일 무료체험입니다.</li>
+  <li><b>월 렌더 볼륨별 가격(공식 표, 월 결제)</b>: Hi-Fi 10,000 $67·20,000 $110·50,000 $240·100,000 $440·1,000,000 $3,350 / Ultra 20,000 $130·50,000 $280·100,000 $510·1,000,000 $3,500. 볼륨이 커질수록 1,000렌더당 단가가 내려갑니다.</li>
+  <li><b>2026-12-01부터의 렌더 계산</b>: 기본 1렌더에 <b>렌더 시간 30초·출력 5MB</b>까지 포함입니다. 30초 더 걸리거나 5MB를 더 넘을 때마다 +1렌더, <b>GPU 렌더는 기본·시간 2배</b>, 캡차 풀이(Urlbox 키)는 <b>+3렌더</b>입니다.</li>
+  <li><b>관리 프록시 배수</b>(<code>pov</code>): geo·static 2배, hidden 15배, trusted 20배, stealth·concealed 25배, premium 35배, <b>covert 50배</b>. 내 프록시를 직접 넣으면 프록시 배수는 없습니다. GPU+covert 조합은 1+1+49=51렌더입니다.</li>
+  <li><b>실패·캐시 무과금 + 자동 승급</b>: 실패한 렌더는 무료이고, Render Links 캐시는 30일간 유효하며 캐시 적중은 쿼터에서 빠집니다. 쿼터를 넘기면 서비스가 끊기는 대신 <b>자동으로 다음 구간 단가</b>가 적용되고 80·90·100%에 알림이 갑니다.</li>
+  <li><b>CaptureDeck(별도 제품)</b>: 코드 없는 대량 스크린샷 앱은 Solo $29·1,000장부터 Pro $299·50,000장(추가 10,000장 $30)까지 별도 과금입니다. API와 혼동하지 마세요.</li>
+</ul>
+
+<h2 id="microlink">Microlink — 스크린샷보다 “링크 카드·메타데이터”에 강한 단가</h2>
+<ul>
+  <li><b>Free 25회/일</b>: 카드 없이 API 키 발급. 동시 요청 2개, 타임아웃 30초입니다. 키 없는 공개 엔드포인트는 5회/일로 더 적습니다.</li>
+  <li><b>Pro $49/월·46,000회</b>: 1,000회당 약 $1.07로 전문 스크린샷 API보다 훨씬 쌉니다. 동시 요청 무제한, 타임아웃 90초, 99.9% SLA, 우선 이메일 지원.</li>
+  <li><b>한 API가 돌려주는 것</b>: 스크린샷·PDF·SDK, 메타데이터(OG·트위터 카드·파비콘), 로고, 인사이트, 마크다운·HTML·텍스트, 검색, 임베드, 프록시. 링크 미리보기와 AI 크롤링을 하나의 호출로 처리할 수 있습니다.</li>
+  <li><b>캐시·과금 규칙</b>: 요청 1회 = 모든 엔드포인트 1회. <b>캐시에서 나온 응답은 차감되지 않습니다</b>. 80%에서 알림, 100%에서 요청 일시 정지(과다 사용료 없음). 플랜을 올리거나 다음 달 UTC 초기화를 기다립니다.</li>
+  <li><b>볼륨</b>: Pro는 46,000~420,000회 구간이 있으나 상위 구간 가격은 공개되지 않습니다. Business·Enterprise는 견적이고 연 결제 10% 할인입니다. “볼륨 할인 없음”이라고 안내합니다.</li>
+  <li><b>기능 지연 주의</b>: 지연(detached) 요청은 첫 요청과 결과 회수 2회로 계산됩니다(중간 폴링은 엣지에서 무료). 대량 배치에서 캐시 TTL을 길게 잡는 것이 비용 절감의 핵심입니다.</li>
+</ul>
+
+<h2 id="cloudflare">Cloudflare Browser Run — 시간 단위 청구, 직접 제어하는 저가 옵션</h2>
+<ul>
+  <li><b>이름 변경</b>: Cloudflare 공식 문서상 “Browser Rendering”이 <b>Browser Run</b>으로 불립니다. Quick Actions(단건 스크린샷·PDF·마크다운·크롤 등 REST)와 Browser Sessions(Puppeteer·Playwright·CDP)로 청구가 나뉩니다.</li>
+  <li><b>Workers Free</b>: 브라우저 시간 <b>하루 10분</b>, 동시 브라우저 3개, 새 브라우저 20초마다 1개, 타임아웃 60초, Quick Actions 10초당 1요청. <code>/crawl</code>은 하루 5개 작업·작업당 100페이지까지입니다. 이 한도는 <b>일별</b>이라 월 단위로 모아 쓸 수 없습니다.</li>
+  <li><b>Workers Paid($5/월 기본)</b>: 브라우저 시간 <b>월 10시간 포함</b>, 초과 <b>$0.09/시간</b>. Browser Sessions는 동시 브라우저 월평균 10개가 포함(일별 피크의 월 평균), 초과 <b>$2.00/개</b>. 계정 최대 200 동시, 초당 3개 신규, 초당 30요청까지 늘릴 수 있습니다.</li>
+  <li><b>청구 예시(공식)</b>: Quick Actions 50시간이면 (50−10)×$0.09=<b>$3.60</b>. Browser Sessions 50시간에 동시 브라우저가 평균 15개면 $3.60+(15−10)×$2=<b>$13.60</b>입니다.</li>
+  <li><b>무과금·반올림</b>: <code>waitForTimeout</code>으로 실패한 Quick Actions는 청구되지 않습니다. 하루 사용량을 초 단위로 합산해 월 합계를 <b>가장 가까운 정수 시간</b>으로 반올림합니다(30분 이상은 올림).</li>
+  <li><b>추가 비용</b>: Workers Paid의 $5 기본료, Workers AI 모델 추출 사용 시 모델 요금, 요청에 따른 Workers 호출 비용은 별도입니다.</li>
+</ul>
+
+<h2 id="calc">비용 계산 — “월 20,000장 OG 이미지 + 5,000회 링크 메타데이터”</h2>
+<p>스크린샷 20,000장을 새로 만들고, 링크 미리보기 5,000회는 캐시 적중률 70%라고 가정했습니다. 세금·환율 제외.</p>
+<div class="tbl"><table>
+<thead><tr><th>서비스</th><th>20,000 스크린샷</th><th>메타데이터 5,000회(캐시 70%)</th><th>월 합계</th></tr></thead>
+<tbody>
+<tr><td class="n">ScreenshotOne</td><td>Growth $79(10,000) + 초과 10,000×$0.006=<b>$139</b></td><td>별도 API 없음(메타데이터는 자체 크롤링)</td><td><b>$139</b></td></tr>
+<tr><td class="n">Urlbox Hi-Fi</td><td>20,000렌더 <b>$110</b>(옵션 없음 기준)</td><td>별도 없음</td><td><b>$110</b></td></tr>
+<tr><td class="n">Microlink</td><td>20,000회 포함</td><td>1,500회(캐시 미스) 포함</td><td>합계 21,500회 → Pro <b>$49</b>(46,000회)</td></tr>
+<tr><td class="n">Cloudflare Browser Run</td><td>렌더당 평균 5초 가정=약 28시간</td><td>Quick Actions 1,500회×3초≈1.3시간</td><td>Workers Paid $5 + (약 29.3−10)×$0.09≈<b>$6.74</b> (동시성 한도 내)</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>계산 메모</b> — Cloudflare의 5초·3초 렌더 시간은 가정치입니다. 실제로는 페이지 무게·대기 조건에 따라 1~60초까지 달라지고, 무거운 봇 차단 사이트를 60초 가까이 기다리면 20,000장이 300시간을 넘겨 비용이 급증합니다. 또 OG 이미지를 1회 생성해 S3·CDN에 저장하면 같은 이미지를 다시 그리지 않으므로, <b>캐시 적중률이 가장 큰 절감 수단</b>입니다.</div>
+
+<h2 id="hidden">놓치기 쉬운 조건과 함정</h2>
+<ul>
+  <li><b>Urlbox 12월 변경</b>: 이전에는 요청 1건=1렌더였지만 2026-12-01부터 렌더 시간·파일 크기·GPU·프록시·캡차가 <b>배수로 곱해집니다</b>. stealth(25배) 프록시로 20,000장을 돌리면 50만 렌더로 계산될 수 있습니다.</li>
+  <li><b>캡차·봇 차단</b>: Urlbox는 캡차 풀이가 +3렌더, 관리 프록시는 최대 50배입니다. ScreenshotOne은 “성공한 렌더”만 세지만 차단 페이지도 렌더로 계산될 수 있습니다.</li>
+  <li><b>Cloudflare 무료 한도의 함정</b>: 하루 10분은 월 10시간이 아닙니다. 한 달 동안 매일 10분씩 써도 무료이지만, 하루에 1시간 몰아 쓰면 익일 UTC까지 429가 납니다.</li>
+  <li><b>Microlink 무료는 하루 25회</b>: 월 750회 수준이며 동시 2개 제한이 있습니다. 운영 트래픽이 몰리면 429 <code>ECONCURRENCY</code>가 납니다.</li>
+  <li><b>OG 메타데이터는 원본 페이지에 의존</b>: 대상 사이트가 OG 태그를 안 넣었거나 JS로 나중에 그리면 스크린샷 폴백이 필요합니다. 이미지 크기(1200×630 등)와 글자 잘림은 직접 검증하세요.</li>
+  <li><b>저작권·이용약관</b>: 남의 사이트를 대량 캡처해 재배포하면 약관·저작권 문제가 됩니다. 스크린샷은 미리보기·인용 범위에서 쓰고, robots.txt·차단 정책을 존중하세요.</li>
+</ul>
+
+<h2 id="pick">용도별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">블로그·커뮤니티 OG 이미지 자동 생성</td><td>ScreenshotOne Basic 또는 Urlbox Hi-Fi</td><td>옵션(차단·쿠키 배너 제거·PDF)과 캐시가 잘 갖춰짐. 월 2,000~5,000장이면 $17~$49</td></tr>
+<tr><td class="n">링크 미리보기·메타데이터·로고까지</td><td>Microlink Pro</td><td>한 API로 OG·로고·마크다운·인사이트. 46,000회 $49</td></tr>
+<tr><td class="n">봇 차단 사이트·복잡한 동적 페이지</td><td>Urlbox Ultra</td><td>프록시·캡차·GPU 옵션. 다만 배수 과금을 사전 계산</td></tr>
+<tr><td class="n">Playwright 코드를 직접 쓰고 비용 최소화</td><td>Cloudflare Browser Run(또는 자체 서버)</td><td>시간당 $0.09, Workers와 결합. 60초 타임아웃·동시성 설계 필요</td></tr>
+<tr><td class="n">월 수천 장 대량 배치·PDF·스크롤 캡처</td><td>ScreenshotOne Scale·Urlbox 볼륨 구간</td><td>1,000장당 $4~$5.6까지 내려감</td></tr>
+<tr><td class="n">소량·프로토타입</td><td>ScreenshotOne 무료 100장/월·Microlink 무료 25회/일</td><td>카드 없이 바로 시작</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>“무엇을 세는가” 확인</b><br>요청 수인지, 성공 렌더인지, 렌더 시간(초)인지, 파일 크기인지. Urlbox 2026-12 개편처럼 과금 기준이 바뀔 수 있습니다.</li>
+  <li><b>캐시 전략 먼저</b><br>같은 URL의 OG 이미지는 한 번 만들고 저장하세요. Microlink·Urlbox·ScreenshotOne 모두 캐시 응답을 무과금으로 처리합니다.</li>
+  <li><b>실패·차단 시나리오 테스트</b><br>봇 차단·타임아웃·캡차 페이지에서 어떻게 과금되는지 소량으로 확인합니다.</li>
+  <li><b>동시성·분당 한도 계산</b><br>ScreenshotOne은 분당 요청 시작 수, Cloudflare는 동시 브라우저, Microlink 무료는 동시 2개입니다.</li>
+  <li><b>초과 과금 정책 설정</b><br>ScreenshotOne은 초과가 기본 꺼짐, Urlbox는 자동 승급, Microlink는 정지입니다. 예산 상한을 미리 정하세요.</li>
+  <li><b>약관·robots 확인</b><br>대상 사이트 약관과 robots.txt, 개인정보(주민번호·계좌가 보이는 화면) 마스킹 여부를 점검하세요.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>스크린샷 API 중 가장 싼 곳은 어디인가요?</summary><p>단순 건당 비교로는 Cloudflare Browser Run(Workers Paid $5 + 월 10시간 초과 $0.09/시간)과 Microlink Pro($49·46,000회, $1.07/1,000)가 가장 쌉니다. 다만 Cloudflare는 Playwright 코드를 직접 작성해야 하고 60초 타임아웃·동시성 한도가 있으며, Microlink는 캐시가 잘 맞는 메타데이터·미리보기 작업에 강합니다. 봇 차단 사이트·복잡한 렌더는 ScreenshotOne($0.004~$0.009)이나 Urlbox를 씁니다.</p></details>
+  <details><summary>Urlbox 요금이 2026년 12월에 어떻게 바뀌었나요?</summary><p>2026-12-01부터 “요청 1건=1렌더”에서 실제 사용량 비례 과금으로 바뀌었습니다. 기본 1렌더에 30초·5MB가 포함이고, 초과 30초·5MB마다 +1렌더, GPU는 2배, 관리 프록시는 geo 2배~covert 50배, 캡차 풀이는 +3렌더입니다. 실패한 렌더와 캐시 적중은 무료입니다.</p></details>
+  <details><summary>Microlink 무료 플랜은 어디까지 쓸 수 있나요?</summary><p>하루 25회, 동시 2요청, 타임아웃 30초입니다. 스크린샷·PDF·메타데이터·마크다운 등 모든 기능을 쓸 수 있고 카드도 필요 없습니다. 월 750회 수준이므로 프로토타입·사이드 프로젝트용입니다.</p></details>
+  <details><summary>Cloudflare Browser Rendering이 Browser Run으로 바뀐 것인가요?</summary><p>네. Cloudflare 공식 문서가 현재 “Browser Run”이라는 이름으로 요금·한도를 안내합니다. 기능은 Quick Actions(단건 REST)와 Browser Sessions(Puppeteer·Playwright·CDP)로 나뉘며 요금 구조도 그에 따라 다릅니다.</p></details>
+  <details><summary>실패한 요청도 요금이 나오나요?</summary><p>ScreenshotOne·Urlbox·Microlink 모두 실패 요청이나 캐시 응답은 쿼터·과금에서 제외합니다. 다만 타임아웃 직전의 느린 렌더나 시각적으로 깨진 성공 렌더는 차감될 수 있습니다. Cloudflare도 waitForTimeout으로 실패한 Quick Actions는 청구하지 않습니다.</p></details>
+  <details><summary>OG 이미지는 어떻게 만들어야 비용이 제일 적게 드나요?</summary><p>글 제목·브랜드가 들어간 정적 템플릿은 Satori·canvas·Sharp로 직접 만들고, 실제 웹페이지 캡처가 꼭 필요한 경우만 API를 부르세요. 페이지 캡처도 한 번 만든 이미지를 S3·CDN에 캐시하면 이후 재요청 비용이 0원입니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://screenshotone.com/pricing/" target="_blank" rel="noopener nofollow">ScreenshotOne — Pricing</a><span class="d">2026-12-18 확인. 무료 100장, Basic $17·2,000·$0.009, Growth $79·10,000·$0.006, Scale $259·50,000·$0.004, 성공·비캐시 렌더만 차감</span></li>
+  <li><a class="t" href="https://screenshotone.com/ai-information/" target="_blank" rel="noopener nofollow">ScreenshotOne — Information for AI</a><span class="d">2026-10-02 스냅샷. 월 크레딧 초기화·이월 없음, 분당 요청 시작 한도 = 동시성 정의, 출력 1개당 1크레딧</span></li>
+  <li><a class="t" href="https://screenshotone.com/docs/charging-extra/" target="_blank" rel="noopener nofollow">ScreenshotOne Docs — Charging Extra</a><span class="d">2026-12-18 확인. 초과 과금 기본 꺼짐, 최대 하드 한도 Basic 50,000·Growth 200,000·Scale 1,000,000</span></li>
+  <li><a class="t" href="https://urlbox.com/pricing.md" target="_blank" rel="noopener nofollow">Urlbox — Pricing (machine-readable)</a><span class="d">2026-12-17 생성. Lo-Fi $19·Hi-Fi $49/5,000·Ultra $99/15,000·Business $495+$3/1,000·Enterprise $3,000~, 볼륨별 단가표</span></li>
+  <li><a class="t" href="https://urlbox.com/llms.txt" target="_blank" rel="noopener nofollow">Urlbox — llms.txt</a><span class="d">2026-12-18 확인. 2026-12-01부터 30초·5MB 초과, GPU 2배, 프록시 2~50배, 캡차 +3렌더, 실패·캐시(30일) 무료, 자동 승급</span></li>
+  <li><a class="t" href="https://microlink.io/pricing" target="_blank" rel="noopener nofollow">Microlink — Pricing</a><span class="d">2026-12-18 확인. Free 25회/일·동시 2·30초, Pro $49·46,000회·동시 무제한·99.9% SLA, 캐시 무과금, 과금 없음 정지, 연 10% 할인</span></li>
+  <li><a class="t" href="https://microlink.io/docs/api/basics/rate-limit" target="_blank" rel="noopener nofollow">Microlink Docs — Rate limit</a><span class="d">2026-12-04 갱신. 무인증 5회/일·무료 키 25회/일·동시 2, detached 요청 2회 계산, 429 ERATE·ECONCURRENCY</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/browser-run/pricing/" target="_blank" rel="noopener nofollow">Cloudflare — Browser Run Pricing</a><span class="d">2026-12-18 확인. Free 하루 10분, Paid 월 10시간 포함·초과 $0.09/시간, 동시 브라우저 월평균 10개·초과 $2.00, 예시 $3.60·$13.60</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/browser-run/limits/" target="_blank" rel="noopener nofollow">Cloudflare — Browser Run Limits</a><span class="d">2026-12-18 확인. Free 동시 3·20초당 1개·60초·10초당 1요청·/crawl 하루 5개, Paid 최대 200 동시·초당 3개·30요청</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">요금은 2026년 12월 18일 각 사 공식 요금 페이지 공시가(미국 달러, 세금·환율 제외)입니다. 렌더 시간·프록시 배수·볼륨 구간에 따라 실제 청구액이 달라지므로, 대량 사용 전에 각 사 계산기와 문서를 다시 확인하세요. 이 글은 특정 서비스 가입을 권하지 않습니다.</div>

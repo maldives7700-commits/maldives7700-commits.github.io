@@ -1,0 +1,141 @@
+<p class="lead">“노트북에서 잠깐 GPU를 빌려 코드를 돌린다”는 목적은 같아도 <b>Google Colab</b>·<b>Lightning AI</b>·<b>Hugging Face Spaces</b>·<b>Kaggle</b>의 과금 구조는 서로 다릅니다. Colab은 <b>컴퓨트 유닛(CU)</b>을 사서 쓰고(Pro <b>$9.99/월·100 CU</b>, Pro+ <b>$49.99/월·600 CU</b>, 구매 CU는 90일 만료), Lightning AI는 <b>초 단위</b>로 GPU를 켜는 방식(T4 $0.55/h~H200 $4.50/h, Pro $50/월·연 $20/월)입니다. Hugging Face는 <b>ZeroGPU 무료 일일 할당</b>(비로그인 2분·무료 5분·PRO 40분)에 PRO $9/월을 더하는 구조이고, Kaggle은 <b>T4×2 무료 GPU 주 약 30시간</b>입니다. 무료로 오래 쓰는 목적이면 Kaggle·HF, 유료라도 시간당 단가를 통제하려면 Lightning, 노트북 UX와 관리형 환경이 중요하면 Colab이 기준선이 됩니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · Colab·Lightning AI·Hugging Face·Kaggle 공식 요금·문서 페이지와 2026년 12월 2차 확인 자료 대조(미국 달러, 세금·환율 제외)</dd></div>
+  <div><dt>Google Colab</dt><dd>무료 $0(제한적 T4·TPU, 세션 최대 12시간) · Pay As You Go <b>100 CU $9.99</b>·500 CU $49.99(1회 구매) · Pro <b>$9.99/월</b>(100 CU/월) · Pro+ <b>$49.99/월</b>(600 CU/월·백그라운드 실행 최대 24시간) · CU는 <b>90일 만료</b>, GPU별 시간당 CU 소모량은 <b>비공개</b></dd></div>
+  <div><dt>Lightning AI</dt><dd>Free $0(CPU Studio 1개 24/7·4시간마다 재시작, 50GB) · Pro <b>$50/월</b>(연 결제 $20/월, 연 240 크레딧) · Teams <b>$140/인/월</b>(연 $119, 연 600 크레딧) · GPU <b>초 단위</b> 과금, 크레딧은 12개월 만료, 10GB 초과 스토리지 $0.10/GB-월</dd></div>
+  <div><dt>Hugging Face</dt><dd>PRO <b>$9/월</b>(ZeroGPU 할당 8배·호스팅 10개·월 $2 추론 크레딧) · Team $20/인/월 · Spaces 하드웨어 CPU Basic 무료, ZeroGPU 무료, T4 Small <b>$0.40/h</b>(월 $288)부터 A100 Large $2.50/h · ZeroGPU 일일 할당 <b>무료 5분·PRO 40분</b>, 초과분 <b>10분당 $1</b></dd></div>
+  <div><dt>Kaggle</dt><dd>무료 · GPU <b>T4 ×2</b>(카드당 16GB) · 주 <b>약 30시간</b>(“수요에 따라 더 높을 수 있음”), 토요일 00:00 UTC 초기화 · TPU v5e-8 주 약 20시간 · 세션 최대 12시간(GPU)·9시간(TPU) · 휴대전화 인증 필요</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한눈에 비교 — 같은 “GPU 노트북”이지만 세는 단위가 다르다</h2>
+<div class="tbl"><table>
+<thead><tr><th>항목</th><th>Google Colab</th><th>Lightning AI</th><th>Hugging Face Spaces</th><th>Kaggle</th></tr></thead>
+<tbody>
+<tr><td class="n">무료 GPU</td><td>T4·TPU 제한적(대기열)</td><td>없음(CPU Studio 무료)</td><td>ZeroGPU <b>일 5분</b>(비로그인 2분)</td><td><b>T4×2 주 약 30시간</b></td></tr>
+<tr><td class="n">첫 유료 가격</td><td>Pro $9.99/월·100 CU</td><td>GPU 쓴 만큼(T4 $0.55/h)</td><td>PRO $9/월(ZeroGPU 40분/일)</td><td>유료 없음</td></tr>
+<tr><td class="n">과금 단위</td><td>컴퓨트 유닛(CU)</td><td>초 단위 + 월 크레딧</td><td>일일 GPU 분 + 하드웨어 시간</td><td>주간 GPU 시간</td></tr>
+<tr><td class="n">내구 저장소</td><td>Drive 연동(세션 VM은 휘발)</td><td>50GB 무료·200GB(Pro)·2TB(Teams)</td><td>프로젝트 저장소 + 유료 디스크</td><td>/kaggle/working 20GB 자동 저장</td></tr>
+<tr><td class="n">긴 실행</td><td>세션 12시간, Pro+ 백그라운드 24시간</td><td>Studio 상시, Job·대기열</td><td>Space가 켜져 있는 동안</td><td>세션 최대 12시간</td></tr>
+<tr><td class="n">주요 용도</td><td>학습·실험·교육</td><td>개발·학습·데모·추론</td><td>데모·포트폴리오·앱 공유</td><td>대회·무료 학습·데이터 탐색</td></tr>
+</tbody></table></div>
+<p>핵심 차이는 <b>“얼마를 내고 무엇을 받는가”</b>입니다. Colab은 CU를 사면 쓸 수 있는 GPU 종류는 넓어지지만 <b>시간당 몇 CU가 빠지는지 공개하지 않습니다</b>. Lightning AI는 시간당 달러가 공개돼 있어 <b>비용 예측이 쉬운 대신 쓸 때마다 돈이 나갑니다</b>. Hugging Face ZeroGPU는 데모 공유에 최적화된 <b>일일 분 단위 할당</b>이고, Kaggle은 <b>정해진 주간 시간</b>을 어떻게 쓰느냐가 관건입니다.</p>
+
+<h2 id="colab">Google Colab — CU를 사서 GPU를 고르는 구조</h2>
+<ul>
+  <li><b>무료 $0</b>: CPU, T4 GPU, TPU를 “사용 가능할 때” 제공합니다. 세션은 최대 12시간이고 한도는 비공개·가변적입니다. 간단한 실습과 소규모 노트북에 맞습니다.</li>
+  <li><b>Pay As You Go</b>: 100 CU <b>$9.99</b>, 500 CU <b>$49.99</b>를 1회 구매합니다. 구독 없이 빠른 GPU를 쓸 수 있고, 구매 시점에 현재 런타임이 유지되지 않을 수 있으니 학습 중간에는 충전하지 마세요.</li>
+  <li><b>Colab Pro $9.99/월</b>: 매달 100 CU, 더 빠른 GPU·고메모리 머신, 확장된 Gemini 한도. 100 CU를 한 번 사는 것과 같은 가격이지만 매달 자동으로 채워집니다.</li>
+  <li><b>Colab Pro+ $49.99/월</b>: 매달 <b>600 CU</b>(100 + 추가 500), 프리미엄 GPU 우선 접근, <b>백그라운드 실행</b>. 브라우저를 닫아도 셀이 실행 중이면 최대 <b>24시간</b> 계속되고 결과가 Drive에 저장됩니다. 유휴 상태가 되면 VM은 삭제됩니다.</li>
+  <li><b>Google AI 요금제와 합산</b>: Google AI Plus(월 50 CU)·AI Pro($19.99/월, 200 CU)·AI Ultra(최대 1,000~2,000 CU)에 CU가 포함돼 같은 잔액에 합산됩니다. 이미 AI Pro 구독 중이라면 Colab Pro를 따로 살 이유가 없습니다.</li>
+  <li><b>CU는 90일 만료</b>: Pay As You Go·구독 모두 90일 뒤 사라지고 환불·양도가 안 됩니다. 잔액이 이미 크면 추가 구매가 제한될 수 있습니다.</li>
+  <li><b>GPU별 소모량은 비공개</b>: Google은 GPU별 시간당 CU 표를 공개하지 않습니다. 2차 측정(Fastero, 2026-12-01·13 기준)은 <b>100 CU로 T4 약 93시간, L4 약 65시간, A100 40GB 약 19시간, H100 약 5.5시간</b>이라고 기록합니다. 시점·지역·수요에 따라 달라지는 값이므로 자기 계정에서 잔액 변화로 확인하는 편이 정확합니다.</li>
+  <li><b>H100·G4 제한</b>: 2026년 8월 이후 <b>H100과 G4(RTX Pro 6000)</b> 런타임은 Pro+ 사용자만 쓸 수 있다고 Colab 담당자가 안내했습니다(2차 보도). Pro로 H100을 노리는 계획이라면 피해야 합니다.</li>
+</ul>
+
+<h2 id="lightning">Lightning AI — 초 단위 과금과 무료 CPU Studio</h2>
+<ul>
+  <li><b>Free $0</b>: 카드 없이 CPU Studio 16GB <b>1개를 24/7</b> 무료로 쓸 수 있습니다. 단, <b>4시간마다 재시작</b>해야 합니다. 최대 2개 좌석, 동시 GPU 2개, 영구 스토리지 50GB, 인터럽티블(선점형) 최대 80% 할인 기능이 포함됩니다.</li>
+  <li><b>Pro $50/월</b>(연 결제 시 $20/월): 월 40크레딧(연 240), 5좌석, 동시 GPU 6개, 스토리지 200GB, <b>24/7 무료 Studio 1개</b>, 예약 머신·S3 버킷 연결. 크레딧은 1년 뒤 만료됩니다.</li>
+  <li><b>Teams $140/인/월</b>(연 $119): 월 50크레딧(연 600), 10좌석, 동시 GPU 12개, 스토리지 2TB, 풀노드·멀티노드 학습, 비용 한도·조직 비용 관리.</li>
+  <li><b>GPU 시간당 단가</b>(공식 요금 페이지, 2026-12-18 확인): T4 16GB <b>$0.55/h</b>, L4 24GB <b>$0.79/h</b>, L40S 48GB <b>$3.54/h</b>, RTX PRO 6000 96GB <b>$4.64/h</b>, H200 141GB <b>$4.50/h</b>. H100 80GB는 2차 확인(CloudArena, 2026-12-12)에서 <b>$5.45/h</b>이고, B200 180GB는 8-GPU 구성 탭에서 <b>$9.86/h</b>로 표시됩니다. 페이지가 GPU 수 탭별로 단가를 바꿔 보여 주므로 결제 전에 선택한 탭의 값을 확인하세요.</li>
+  <li><b>과금 세부</b>: Studio·Job은 <b>초 단위</b>로 청구되고, 스토리지는 드라이브·컨테이너 이미지 합계 <b>10GB까지 무료</b>, 초과분 $0.10/GB-월(일 단위 청구)입니다. 저장 한도는 Free 200GB·Pro 200GB·Teams 2TB(무료 구간은 10GB뿐)입니다.</li>
+  <li><b>무료 플랜의 크레딧</b>: 공식 비교표는 Free 플랜의 “Free credits”를 <b>Not included</b>로 표시합니다. 일부 2차 정리는 무료 플랜에 월 40크레딧이 있다고 적지만 공식 표와 다르므로, 무료 사용자는 “CPU Studio 1개 무료 + GPU는 종량”으로 보는 편이 안전합니다.</li>
+</ul>
+<div class="notebox"><b>Colab과의 비교</b> — 같은 T4 1시간을 쓴다면 Colab Pro의 체감 단가는 100 CU÷93시간 ≈ <b>$0.11/h</b>로 매우 저렴합니다(2차 측정 기준). 반대로 Lightning은 T4 <b>$0.55/h</b>로 비싸 보이지만 <b>즉시 할당·상시 Studio·예약 머신·팀 관리</b>가 포함됩니다. “가끔 쓰고 오래 돌린다”면 Colab, “짧게 자주 쓰고 대기 없이 바로 쓴다”면 Lightning입니다.</div>
+
+<h2 id="hf">Hugging Face Spaces — ZeroGPU와 데모 호스팅</h2>
+<ul>
+  <li><b>PRO $9/월</b>: 개인 저장소 10배·공개 2배, 월 <b>$2 추론 크레딧</b>, ZeroGPU 일일 할당 <b>8배</b>, 최고 대기열 우선순위, ZeroGPU Space 최대 <b>10개</b> 호스팅, Dev Mode(SSH·핫 리로드). Team은 인당 $20/월입니다.</li>
+  <li><b>ZeroGPU 일일 할당</b>: 비로그인 2분, 무료 계정 <b>5분</b>, PRO·Team 40분(확장 가능), Enterprise 60분. 첫 GPU 사용 시점부터 정확히 24시간 뒤 초기화됩니다. 할당이 남아 있을수록 대기열 우선순위도 높습니다.</li>
+  <li><b>초과 사용</b>: PRO·Team·Enterprise는 선불 크레딧으로 <b>$1/10분</b>에 이어서 쓸 수 있습니다.</li>
+  <li><b>ZeroGPU 크기</b>: 기본 <code>large</code>는 RTX Pro 6000 Blackwell <b>절반(48GB)</b>으로 할당 1배, <code>xlarge</code>는 <b>전체(96GB)</b>로 2배를 씁니다. 대기가 길어질 수 있으니 꼭 필요할 때만 xlarge를 요청하세요.</li>
+  <li><b>호스팅 한도</b>: 이메일 인증·계정 30일 이상인 무료 계정은 ZeroGPU Space 2개, PRO 10개, Team·Enterprise 50개입니다.</li>
+  <li><b>전용 하드웨어(시간당/월)</b>: CPU Basic 2 vCPU·16GB 무료, CPU Upgrade 8 vCPU·32GB $0.03/h(월 $22), T4 Small $0.40/h(월 $288), T4 Medium $0.60/h($432), A10G Small $1.00/h($720), A100 Large 80GB $2.50/h($1,800), RTX PRO 6000 1장 $2.75/h($1,980), 8× RTX PRO 6000 $22.00/h($15,840).</li>
+</ul>
+<p><b>Spaces의 강점은 “링크 하나로 보여 주는 데모”</b>입니다. ZeroGPU는 모델·Gradio 앱을 무료 사용자에게도 5분/일 열어 주므로 포트폴리오·체험용으로 유용하지만, <b>상시 API 서버로 쓰기에는 할당·대기열·수면 정책이 맞지 않습니다</b>. 상시 추론은 기존 <a href="serverless-gpu-pricing-2026.html">서버리스 GPU 가격 가이드</a>의 Modal·RunPod 같은 서비스를 보세요.</p>
+
+<h2 id="kaggle">Kaggle — 무료 T4×2와 주간 쿼터</h2>
+<ul>
+  <li><b>무료 GPU는 T4 ×2</b>: 2026년 9월 15일 NVIDIA Tesla P100이 퇴역하고, 이후 무료 GPU는 <b>GPU T4 ×2</b>(16GB 카드 2장)뿐입니다. 카드 2장은 합쳐진 32GB가 아니라 <b>별도 16GB 2장</b>이므로, 한 장에 안 들어가는 모델은 코드를 나눠야 합니다.</li>
+  <li><b>주간 쿼터</b>: Kaggle 문서는 “주당 최대 30시간, 수요와 자원에 따라 때때로 더 높음”이라고 설명합니다. T4×2로 1시간 써도 <b>쿼터는 1시간</b>만 차감됩니다. 토요일 00:00 UTC에 초기화됩니다.</li>
+  <li><b>TPU</b>: TPU v5e-8을 주 약 20시간, 세션당 최대 9시간 쓸 수 있습니다(신원 인증 필요).</li>
+  <li><b>세션·자원</b>: GPU 세션 최대 12시간, 4 CPU 코어·29GB RAM, 작업 폴더 <code>/kaggle/working</code> 20GB 자동 저장. 대화형 세션은 마지막 활동 후 60분 유휴 타임아웃이 있습니다.</li>
+  <li><b>휴대전화 인증 필수</b>: 인증하지 않으면 GPU와 인터넷 접근 옵션이 열리지 않습니다.</li>
+  <li><b>실사용 불만</b>: 2026년 11월 커뮤니티 조사에서는 “30시간이라고 안내하지만 실제로는 주 6시간 정도”라는 사용자 보고와 가속기 선택이 비활성화되는 사례가 제기됐습니다(2차·커뮤니티 주장). 쿼터가 핵심 일정에 걸린 작업은 Kaggle에만 의존하지 마세요.</li>
+</ul>
+
+<h2 id="calc">비용 계산 — “월 40시간 GPU”를 어디서 돌리면 얼마인가</h2>
+<p>Colab은 CU 소모량이 비공개라 2차 측정치(T4 100 CU≈93시간, L4≈65시간, A100 40GB≈19시간)로 환산했습니다. Lightning은 공개 시간당 단가 및 Pro 크레딧을 반영했습니다. Hugging Face는 ZeroGPU 일일 40분(PRO)을 월 30일로 채우면 20시간이므로 나머지는 T4 전용 하드웨어로 계산했습니다. 세금·환율 제외.</p>
+<div class="tbl"><table>
+<thead><tr><th>월 40시간 기준</th><th>Colab(Pro/Pro+)</th><th>Lightning AI</th><th>Hugging Face</th><th>Kaggle</th></tr></thead>
+<tbody>
+<tr><td class="n">T4급</td><td><b>Pro $9.99</b>(100 CU≈93h, 한 달 커버)</td><td>$0.55×40=<b>$22</b> + Pro $50(크레딧 40에서 차감)</td><td>PRO $9(ZeroGPU 20h) + T4 $0.40×20=<b>$17</b></td><td><b>$0</b>(주 30h 안이면 무료)</td></tr>
+<tr><td class="n">L4급</td><td>Pro <b>$9.99</b>(100 CU≈65h)</td><td>$0.79×40=<b>$31.60</b> + Pro $50</td><td>ZeroGPU(무료 한도) + L4 등 하드웨어는 별도 견적</td><td>L4는 일반 무료 대상 아님</td></tr>
+<tr><td class="n">A100 40GB</td><td>Pro+ <b>$49.99</b>(600 CU≈114h)</td><td>$2.19×40=<b>$87.60</b> + Pro $50</td><td>A100 Large $2.50×40=<b>$100</b> + PRO $9</td><td>일부 대회·관리자 한정</td></tr>
+<tr><td class="n">H100 80GB</td><td>Pro+ <b>$49.99</b>(600 CU≈66h, Pro+ 전용)</td><td>$5.45×40=<b>$218</b> + Pro $50</td><td>제공 하드웨어 표에 없음</td><td>없음</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>계산 메모</b> — Colab의 T4 93시간·L4 65시간·A100 19시간·H100 5.5시간은 2차 측정치이므로 <b>보장된 값이 아닙니다</b>. Pro $9.99로 100 CU를 다 쓰면 위 표처럼 시간당 체감 단가가 가장 낮지만, Pro+의 600 CU는 “진짜로 쓸 계획이 있을 때만” 이득입니다(90일 만료). Lightning Pro의 $50에는 40크레딧(≈$40~$50 상당)이 들어 있어 실제 구독료 부담은 차액으로 봐야 하지만, 무료 한도만 쓰려면 Free 플랜으로 충분합니다.</div>
+
+<h2 id="hidden">놓치기 쉬운 조건과 함정</h2>
+<ul>
+  <li><b>Colab CU 90일 만료·환불 불가</b>: 500 CU를 싸게 사 두어도 3개월 안에 쓰지 못하면 사라집니다. 학기 단위로 몰아 쓸 때만 큰 팩을 사세요.</li>
+  <li><b>Colab은 GPU를 “예약”해 주지 않습니다</b>: 유료라도 프리미엄 GPU는 이용 가능 여부에 따라 배정됩니다. 발표·시연 직전에는 미리 런타임을 확보해 두세요.</li>
+  <li><b>Kaggle은 켜 둔 시간이 전부 차감</b>: 노트북을 열어 둔 채 자리를 비우면 60분 유휴 타임아웃까지 쿼터가 줄어듭니다. 코드를 쓰거나 디버그할 때는 가속기를 끄세요.</li>
+  <li><b>Hugging Face ZeroGPU는 “24시간 주기”</b>: 매일 자정이 아니라 <b>첫 사용 시각</b> 기준 24시간 뒤에 초기화됩니다. 여러 Space를 쓸 때 계정 전체 할당이 공유됩니다.</li>
+  <li><b>Lightning Studio 재시작</b>: Free 플랜의 무료 CPU Studio는 4시간마다 재시작이 필요하고 A100·H100·H200 세션도 Free는 4시간 제한입니다.</li>
+  <li><b>저장소 비용</b>: 세션 VM에 저장한 데이터·모델 체크포인트는 휘발됩니다. Colab은 Drive, Lightning은 Drive(10GB 초과 유료), Kaggle은 20GB 작업 폴더, HF는 Space 저장소 한도를 확인하세요.</li>
+</ul>
+
+<h2 id="pick">용도별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">돈 없이 학습·대회·실습</td><td>Kaggle(+ Colab 무료)</td><td>T4×2 주 30시간·TPU 20시간 무료, P100은 퇴역했으니 코드가 T4에서 도는지 확인</td></tr>
+<tr><td class="n">노트북에서 LLM 미세조정·실험</td><td>Colab Pro / Pro+</td><td>CU로 GPU를 골라 쓰고 환경이 관리됨. H100은 Pro+ 전용</td></tr>
+<tr><td class="n">LLM 데모를 사람들에게 공유</td><td>Hugging Face Spaces + ZeroGPU</td><td>링크 하나로 공개, 무료 사용자도 일 5분 체험. PRO면 40분·우선순위</td></tr>
+<tr><td class="n">대기 없이 짧게 자주 GPU 사용</td><td>Lightning AI</td><td>초 단위 과금, 시간당 단가 공개, 무료 CPU Studio 24/7</td></tr>
+<tr><td class="n">팀·조직 공용 개발 환경</td><td>Lightning Teams 또는 Enterprise</td><td>좌석·동시 GPU·비용 한도·SSO. AWS/GCP 크레딧은 Enterprise만</td></tr>
+<tr><td class="n">휴대전화 인증 없이 바로 시작</td><td>Hugging Face 또는 Lightning Free</td><td>카드·전화 인증 없이 무료로 열 수 있음(Kaggle은 전화 인증 필요)</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>한 달에 GPU를 몇 시간 쓰는지 먼저 세기</b><br>Kaggle 주 30시간(월 약 130시간) 안이면 무료로 버틸 수 있습니다. 월 40시간이면 Colab Pro $9.99가 가장 쌉니다.</li>
+  <li><b>필요한 GPU 메모리·모델 크기 확인</b><br>Kaggle T4×2는 카드당 16GB입니다. 한 장에 안 들어가는 모델은 멀티 GPU 코드가 필요합니다.</li>
+  <li><b>Colab CU 잔액·만료일 확인</b><br>Pay As You Go CU는 90일 만료, 환불 불가입니다. 구매 직후 런타임이 바뀔 수 있으니 체크포인트를 먼저 저장하세요.</li>
+  <li><b>Lightning 단가 탭 확인</b><br>요금 페이지가 GPU 수(1·2·4·8장) 탭별로 달라 표시가 바뀝니다. 결제 전 선택한 구성의 시간당 단가를 캡처해 두세요.</li>
+  <li><b>Hugging Face ZeroGPU 할당 계산</b><br>무료 5분/일·PRO 40분/일이며 xlarge는 2배입니다. 데모가 하루에 몇 번 열릴지 예상해 초과 크레딧을 잡으세요.</li>
+  <li><b>저장·백업 경로 설계</b><br>VM이 사라지면 체크포인트도 사라집니다. Drive·허브·작업 폴더 중 어디에 무엇을 남길지 정하세요.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>무료로 GPU를 가장 오래 쓸 수 있는 곳은 어디인가요?</summary><p>Kaggle의 T4×2 주 약 30시간(월 환산 약 130시간)이 가장 많고, TPU v5e-8도 주 약 20시간 따로 있습니다. Hugging Face ZeroGPU는 무료 계정 일 5분(월 약 2.5시간)이고, Colab 무료는 한도가 공개되지 않은 가변 조건입니다. 단 Kaggle은 전화 인증이 필요하고 실제 체감 시간이 안내보다 짧다는 사용자 보고가 있습니다.</p></details>
+  <details><summary>Colab Pro에서 H100을 쓸 수 있나요?</summary><p>현재 Colab 요금·보도 기준으로 H100과 G4(RTX Pro 6000)는 2026년 8월 이후 Pro+ 사용자 전용입니다. Pro는 더 빠른 GPU와 고메모리 머신을 주지만 H100은 보장되지 않습니다.</p></details>
+  <details><summary>Colab 컴퓨트 유닛 100개로 GPU를 몇 시간 쓰나요?</summary><p>Google은 GPU별 시간당 CU 소모량을 공개하지 않습니다. 2차 측정(2026년 12월)은 T4 약 93시간, L4 약 65시간, A100 40GB 약 19시간, H100 약 5.5시간이라고 기록합니다. 내 계정의 리소스 모니터에서 잔액 변화를 직접 확인하는 것이 정확합니다.</p></details>
+  <details><summary>Lightning AI 무료 플랜으로 GPU를 쓸 수 있나요?</summary><p>무료 플랜은 CPU Studio 1개를 24/7(4시간마다 재시작) 쓸 수 있고, GPU는 종량제(T4 $0.55/h부터)로 켜서 쓸 수 있습니다. 공식 비교표상 Free 플랜에는 무료 크레딧이 포함되지 않습니다.</p></details>
+  <details><summary>Hugging Face ZeroGPU와 전용 GPU 하드웨어는 무엇이 다른가요?</summary><p>ZeroGPU는 여러 Space가 RTX Pro 6000 Blackwell을 나눠 쓰는 무료 공유 자원으로, 사용자 계정 기준 일일 할당(무료 5분·PRO 40분)이 있습니다. 전용 하드웨어는 Space에 T4·A10G·A100 등을 상시 붙이는 유료 옵션으로 T4 Small $0.40/h부터입니다.</p></details>
+  <details><summary>Kaggle GPU 시간은 어떻게 세나요?</summary><p>GPU 세션이 열려 있는 동안 쿼터가 차감됩니다(셀 실행 중이 아니어도 포함). T4×2로 1시간을 써도 2시간이 아니라 1시간이 차감되고, 토요일 00:00 UTC에 초기화됩니다. <code>kaggle quota</code>로 남은 시간을 확인할 수 있습니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://colab.research.google.com/signup" target="_blank" rel="noopener nofollow">Google Colab — Plans &amp; FAQ(가격 페이지)</a><span class="d">2026-12-18 확인. Pay As You Go 100 CU $9.99·500 CU $49.99, Pro $9.99/월·100 CU, Pro+ $49.99/월·600 CU, CU 90일 만료, 백그라운드 최대 24시간</span></li>
+  <li><a class="t" href="https://lightning.ai/pricing" target="_blank" rel="noopener nofollow">Lightning AI — Pricing</a><span class="d">2026-12-18 확인. Free·Pro $50/월(연 $20)·Teams $140(연 $119), 크레딧 240/600 연간, GPU 시간당 T4 $0.55~H200 $4.50, 스토리지 10GB 무료·$0.10/GB-월</span></li>
+  <li><a class="t" href="https://lightning.ai/docs/platform/overview/faq/billing" target="_blank" rel="noopener nofollow">Lightning AI Docs — Billing</a><span class="d">2026-12-18 확인. 1크레딧=1달러, 초 단위 과금, 유료 크레딧 1년 만료, 스토리지 10GB 무료</span></li>
+  <li><a class="t" href="https://huggingface.co/pricing" target="_blank" rel="noopener nofollow">Hugging Face — Pricing</a><span class="d">2026-12-18 확인. PRO $9/월·Team $20/인/월, Spaces 하드웨어 CPU Basic 무료·T4 $0.40/h·A100 $2.50/h·RTX PRO 6000 $2.75/h</span></li>
+  <li><a class="t" href="https://huggingface.co/docs/hub/spaces-zerogpu" target="_blank" rel="noopener nofollow">Hugging Face Docs — Spaces ZeroGPU</a><span class="d">2026-12-18 확인. 일일 할당 비로그인 2분·무료 5분·PRO 40분·Enterprise 60분, 초과 $1/10분, large 48GB·xlarge 96GB(2배), 호스팅 2/10/50개</span></li>
+  <li><a class="t" href="https://www.kaggle.com/docs/efficient-gpu-usage" target="_blank" rel="noopener nofollow">Kaggle Docs — Efficient GPU Usage</a><span class="d">2026-12-18 확인. P100 무료 안내(문서 일부 구버전), 주간 GPU 쿼터 “30시간 또는 수요에 따라 더 높음”, 세션 중 쿼터 차감, 60분 유휴 타임아웃</span></li>
+  <li><a class="t" href="https://www.kaggle.com/docs/tpu" target="_blank" rel="noopener nofollow">Kaggle Docs — TPUs</a><span class="d">2026-12-18 확인. 주 약 20시간 TPU, 세션당 최대 9시간</span></li>
+  <li><a class="t" href="https://fastero.com/blog/colab-compute-units" target="_blank" rel="noopener nofollow">Fastero — Colab Compute Units(2차)</a><span class="d">2026-12-13 갱신. 100 CU 실측 T4 약 93h·L4 65h·A100 40GB 19h·H100 5.5h, H100·G4 Pro+ 전용 보도, Google AI 요금제 CU 합산</span></li>
+  <li><a class="t" href="https://fastero.com/blog/kaggle-gpu" target="_blank" rel="noopener nofollow">Fastero — Kaggle GPU(2차)</a><span class="d">2026-12-13 갱신. 2026-09-15 P100 퇴역·T4×2, TPU v5e-8, 토요일 00:00 UTC 초기화, 12시간 세션, 전화 인증</span></li>
+  <li><a class="t" href="https://cloudarena.dev/lightning-ai-pricing/" target="_blank" rel="noopener nofollow">CloudArena — Lightning AI pricing(2차)</a><span class="d">2026-12-12 확인. 1-GPU 탭 기준 H100 $5.45/h, A100 40GB $2.19/h 등 교차 확인</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">요금은 2026년 12월 18일 각 사 공식 가격 페이지 공시가(미국 달러, 세금·환율 제외)입니다. Colab CU의 GPU별 소모량과 Kaggle 실사용 쿼터는 공식 표가 없거나 변동이 있으므로, 2차 측정치를 참고값으로만 쓰고 결제·계획 전에 자기 계정에서 확인하세요. 이 글은 특정 서비스 가입을 권하지 않습니다.</div>
