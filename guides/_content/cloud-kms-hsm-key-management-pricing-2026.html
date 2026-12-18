@@ -1,0 +1,117 @@
+<p class="lead">클라우드 <b>KMS(키 관리 서비스)</b>와 <b>HSM(하드웨어 보안 모듈)</b>은 “키를 몇 개 두느냐”보다 <b>“키 버전·요청·시간당 단가”</b>가 청구서를 가릅니다. 2026년 12월 공식 가격 기준으로 <b>AWS KMS</b>는 고객 관리 키 <b>$1/월</b> + 대칭·RSA 2048 요청 <b>$0.03/1만 건</b>(월 2만 건 무료), <b>AWS CloudHSM</b>은 HSM당 <b>$1.60/시간</b>(월 약 $1,152). <b>Google Cloud KMS</b>는 소프트웨어 키 버전 <b>$0.06/월</b>·HSM 키 버전 <b>$1.00/월</b> + 연산 <b>$0.03/1만 건</b>, <b>Azure Key Vault</b>는 소프트웨어 키도 요청 <b>$0.03/1만 건</b>·HSM 키 <b>$1/월</b>·Managed HSM <b>$3.20/시간</b>입니다. <b>HCP Vault Dedicated</b>는 가장 작은 개발 클러스터가 <b>$0.61644/시간</b>(월 약 $450)부터입니다. 키 100개·월 1,000만 요청 시나리오로 비교했습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · AWS KMS·CloudHSM 가격 페이지와 보안 블로그, Google Cloud KMS 가격 페이지, Azure Key Vault 가격·Retail Prices API 조회, HCP Vault Dedicated 문서와 2026년 11월 2차 대조 (미국 달러, 세금 제외)</dd></div>
+  <div><dt>AWS</dt><dd><b>KMS</b>: 고객 관리 키 <b>$1/월</b>(시간 비례, 대칭·비대칭·HMAC·멀티리전·가져온 키·CloudHSM/XKS 키 모두 동일) · 자동·수동 회전은 첫 2회까지 각 +$1/월(캡) · <b>대칭·RSA 2048 요청 $0.03/1만 건</b> · 기타 비대칭 $0.15/1만 건 · <b>월 2만 요청 무료</b>(비대칭 서명·Encrypt/Decrypt·GenerateDataKeyPair 제외) · <b>CloudHSM $1.60/시간/HSM</b>(월 약 $1,152~$1,168)</dd></div>
+  <div><dt>Google Cloud</dt><dd>활성 키 버전: <b>소프트웨어 $0.06/월</b>($0.000082192/시간) · <b>HSM $1.00/월</b>($0.001369863/시간) · 외부(EXTERNAL) $3.00/월($0.004109589/시간) · HSM RSA 3072/4096·EC는 월 2,000개월까지 $0.003424658/시간 · 연산 <b>$0.03/1만 건</b>(HSM 고급 키 연산은 $0.15/1만 건) · Admin·회전·파괴된 버전 무료 · Autokey 키 월 100 버전·1만 연산 무료 · 단일 테넌트 Cloud HSM <b>$4.7945/시간</b>(키 버전 15,000개 포함, 연산 무료)</dd></div>
+  <div><dt>Azure</dt><dd>Key Vault Standard/Premium: 시크릿·소프트웨어 키(RSA 2048) 연산 <b>$0.03/1만 건</b> · 고급 키(RSA 3072/4096·ECC) <b>$0.15/1만 건</b> · 인증서 갱신 $3/건 · 자동 키 회전 $1/회 · <b>HSM 보호 RSA 2048 키 $1/월</b>+연산(최근 30일 내 사용한 키·버전만) · 고급 HSM 키 $5/월(첫 250개)부터 · <b>Managed HSM Standard B1 $3.20/시간</b> · Dedicated HSM $4.85/시간</dd></div>
+  <div><dt>HashiCorp</dt><dd><b>HCP Vault Dedicated</b> 종량제: Development extra-small <b>$0.61644/시간</b>(월 730시간 약 $450) · Essentials small $1.57799/시간 + 클라이언트당 $72.92/월 · Essentials·Standard는 클라이언트 수 별도 · HCP Vault Secrets는 2025-06-30 판매 종료·<b>2026-07-01 서비스 종료</b> · Vault Community Edition은 자가 호스팅 무료(BSL 1.1)</dd></div>
+  <div><dt>주의</dt><dd>KMS 요청은 애플리케이션이 아니라 <b>API 호출 수</b> 기준입니다. 데이터키(DEK)를 로컬에 캐시하는 봉투 암호화를 쓰면 호출이 수백 배 줄어듭니다. 암호화한 데이터 자체의 스토리지·트래픽 비용은 별도입니다</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한눈에 비교 — 키 보관·요청·HSM 시간당 단가</h2>
+<div class="tbl"><table>
+<thead><tr><th>항목</th><th>AWS KMS</th><th>Google Cloud KMS</th><th>Azure Key Vault</th><th>HCP Vault Dedicated</th></tr></thead>
+<tbody>
+<tr><td class="n">소프트웨어 키 보관</td><td><b>$1/월/키</b></td><td><b>$0.06/월/버전</b></td><td>없음(요청 과금만)</td><td>클러스터 시간 과금</td></tr>
+<tr><td class="n">HSM 키 보관</td><td>KMS 키 $1/월 + CloudHSM $1.60/시간</td><td><b>$1.00/월/버전</b>(고급 키 별도)</td><td><b>$1/월/키</b>(RSA 2048, 30일 내 사용분)</td><td>Essentials부터 HSM 백업·봉인 지원</td></tr>
+<tr><td class="n">대칭 연산</td><td>$0.03/1만 건</td><td>$0.03/1만 건</td><td>$0.03/1만 건</td><td>클라이언트·클러스터 요금에 포함</td></tr>
+<tr><td class="n">무료 한도</td><td>월 2만 요청</td><td>Autokey 100버전·1만 연산/월</td><td>없음</td><td>없음($500 체험 크레딧)</td></tr>
+<tr><td class="n">전용 HSM</td><td>CloudHSM $1.60/시간</td><td>단일 테넌트 $4.7945/시간</td><td>Managed HSM $3.20/시간</td><td>—</td></tr>
+<tr><td class="n">첫 진입 비용</td><td>$0(프리티어 요청) + 키 $1</td><td>$0.06/키 버전(무료 티어)</td><td>요청당 과금, 키 보관 무료</td><td>약 $450/월~</td></tr>
+</tbody></table></div>
+<p>정리하면 <b>소프트웨어 키만 쓰는 작은 규모에서는 Azure Key Vault(요청 과금만)나 Cloud KMS($0.06/버전)가 가장 가볍고, AWS KMS는 키가 많을수록 $1/키/월이 쌓입니다.</b> 반대로 AWS·GCP는 월 2만 건/1만 건 무료 연산이 있어 저트래픽 서비스는 사실상 0원에 가깝습니다. HSM이 요구되는 규제 산업이 아니면 전용 HSM은 월 $2,300~$3,500부터 시작하므로, KMS 기본 HSM 백업으로 충분한지 먼저 확인하세요.</p>
+
+<h2 id="aws">AWS KMS·CloudHSM — 키 $1/월, 요청 $0.03/1만 건</h2>
+<ul>
+  <li><b>키 보관</b>: 고객 관리 KMS 키는 <b>$1/월</b>(시간 단위 비례)입니다. 대칭·비대칭·HMAC·멀티리전(원본·복제본 각각)·가져온 키·CloudHSM/XKS 커스텀 키 저장소의 KMS 키 모두 같습니다. AWS 관리형 키·AWS 소유 키는 생성·보관 무료지만 요청은 과금됩니다.</li>
+  <li><b>회전</b>: 자동·수동 회전은 <b>첫 번째와 두 번째 회전에만 각 +$1/월</b>이 붙고, 세 번째부터는 추가 요금이 없습니다.</li>
+  <li><b>요청</b>: 대칭 암호화·RSA 2048 연산은 <b>$0.03/1만 건</b>입니다. ECC 서명 등 기타 비대칭은 $0.15/1만 건, ECC GenerateDataKeyPair는 $0.10/1만 건, RSA GenerateDataKeyPair는 $12/1만 건입니다(CloudBurn 정리). <b>월 2만 요청</b>은 모든 리전 합산으로 무료이며, 비대칭 키 서명·검증·암호화·복호화·공개키 조회와 GenerateDataKeyPair 요청은 무료 한도에서 제외됩니다.</li>
+  <li><b>공식 예시</b>: 1TB S3(10,000개 파일 암호화, 200만 회 복호화) 기준 — 키 $1 + (2,010,000−20,000)×$0.03/10,000 = <b>$6.97/월</b>. ECC 256 키로 10만 파일 서명은 키 $1 + 10만×$0.15/10,000 = <b>$2.50/월</b>입니다.</li>
+  <li><b>CloudHSM</b>: <b>HSM 인스턴스당 $1.60/시간</b>(31일 2대 = $2,380.80). 고가용성을 위해 보통 2대를 띄우므로 월 <b>$2,304</b> 안팎입니다. AWS 보안 블로그의 손익분기 분석에 따르면 월 5억 건 미만 연산은 KMS가 35~99% 저렴하고, 5억~10억 건은 비슷하며, 10억 건을 넘으면 CloudHSM이 유리할 수 있습니다. 다만 대부분의 AWS 서비스가 데이터키를 로컬에 캐시해 실제 KMS 호출은 훨씬 적습니다.</li>
+  <li><b>요청 한도</b>: 리전·계정에 따라 기본 초당 10,000~100,000 TPS이고, 한도 증액을 요청할 수 있습니다. CloudHSM은 처리량을 위해 인스턴스를 직접 추가해야 합니다.</li>
+</ul>
+
+<h2 id="gcp">Google Cloud KMS — 키 버전 $0.06(소프트웨어)·$1.00(HSM)</h2>
+<ul>
+  <li><b>과금 축</b>: 활성 키 버전 수 × 보호 수준 + 암호화 연산 수입니다. 버전이 Enabled·Disabled·파괴 예정이면 활성으로 보고, 월 사용 시간에 비례해 청구합니다(반올림 없음). Admin 작업·회전·파괴된 버전은 무료입니다.</li>
+  <li><b>키 버전 단가</b>: 소프트웨어 보호(대칭 AES-256·HMAC·비대칭 모두) <b>$0.06/월</b>($0.000082192/시간). HSM 보호 대칭·RSA 2048 <b>$1.00/월</b>($0.001369863/시간). HSM의 RSA 3072/4096·EC 키는 계정당 월 2,000개월까지 $0.003424658/시간(약 $2.50/월), 그 이상은 $0.001369863/시간입니다. 외부 키(EXTERNAL·EXTERNAL_VPC)는 $3.00/월 수준입니다.</li>
+  <li><b>연산</b>: 암호화·복호화·서명·검증·랜덤 바이트는 보호 수준과 무관하게 소프트웨어·HSM 모두 <b>$0.03/1만 건</b>입니다. HSM 고급 키(RSA 3072/4096·EC) 연산은 공식 표에 <b>$0.15/1만 건</b>으로 따로 적혀 있습니다.</li>
+  <li><b>무료 티어</b>: Cloud KMS Autokey로 만든 키에 한해 활성 버전 월 100개·암호화 연산 월 1만 건·회전이 무료입니다. 수동으로 만든 키는 무료 한도가 적용되지 않습니다.</li>
+  <li><b>단일 테넌트 Cloud HSM</b>: 시간당 <b>$4.794520548</b>(약 $3,500/월)이고 전용 클러스터에 키 버전 15,000개가 포함되며, 초과분만 $0.001369863/시간, <b>연산 요금은 없습니다</b>. 사용하지 않아도 프로비저닝한 만큼 청구됩니다.</li>
+  <li><b>공식 예시</b>: 소프트웨어 키 100개×버전 5개=500버전 → $30.00 + 대칭 연산 10만 $0.30 + 공개키 조회 1만 $0.03 + 비대칭 서명 5만 $0.15 = <b>$30.48/월</b>입니다.</li>
+</ul>
+
+<h2 id="azure">Azure Key Vault — 소프트웨어 키는 요청 과금만, HSM 키 $1/월</h2>
+<ul>
+  <li><b>Vault(Standard/Premium)</b>: 시크릿·소프트웨어 키(RSA 2048) 연산 <b>$0.03/1만 건</b>, 고급 키(RSA 3072/4096·ECC) <b>$0.15/1만 건</b>입니다. 소프트웨어 키에는 키당 월 보관료가 없어, 키를 많이 두고 호출이 적으면 유리합니다.</li>
+  <li><b>HSM 보호 키(Premium)</b>: RSA 2048 키 <b>$1/월</b> + 연산 $0.03/1만 건. 최근 30일 안에 한 번 이상 사용한 키만 과금하고, 같은 키의 이전 버전도 각각 1개 키로 셉니다. 고급 HSM 키는 첫 250개 $5/월, 이후 구간별로 $2.50·$0.90·$0.40까지 내려갑니다.</li>
+  <li><b>기타 요금</b>: 자동 키 회전 $1/회(스케줄 회전), 인증서 갱신 $3/건, 시크릿 저장에는 별도 월 보관료가 없습니다. 인증서·시크릿·키 연산은 모두 합산해 1만 건 단위로 청구합니다.</li>
+  <li><b>Managed HSM</b>: Standard B1 풀 <b>$3.20/시간</b>(월 약 $2,336), Dedicated HSM $4.85/시간(월 약 $3,541)입니다. 전용 HSM 풀은 FIPS 140-2 Level 3 등 규제 요구가 있을 때 검토합니다.</li>
+  <li><b>무료 한도 없음</b>: Key Vault는 무료 등급이 없고, 과금은 “인증된 REST API 호출 1건 = 연산 1건”입니다. 목록 조회·생성·가져오기·백업·복원·서명·검증·암호화·복호화가 모두 포함됩니다.</li>
+</ul>
+
+<h2 id="vault">HCP Vault Dedicated·자가 호스팅 — 시크릿 관리 플랫폼 요금</h2>
+<ul>
+  <li><b>HCP Vault Dedicated</b>: AWS·Azure에 배포되는 관리형 Vault Enterprise입니다. 종량제로 Development(단일 노드, 클라이언트 25명 한도, SLA 없음) extra-small이 <b>$0.61644/시간</b>(월 730시간 약 $450)입니다. Essentials small은 $1.57799/시간에 <b>클라이언트당 $72.92/월</b>이 붙습니다. 연 계약이 더 저렴할 수 있습니다.</li>
+  <li><b>HCP Vault Secrets 종료</b>: 2025-06-30 판매를 중단하고 <b>2026-07-01</b> 서비스가 종료되어 앱 데이터가 삭제됐습니다. IBM은 기존 고객에게 HCP Vault Dedicated 또는 Vault Community를 안내합니다.</li>
+  <li><b>Vault Community Edition</b>: 자가 호스팅은 무료(BSL 1.1)입니다. IBM 인수는 2025-02-27 완료됐고 Vault 2.0이 2026-04-14 GA, 2.2.2가 2026-11-12 공개됐습니다. 서버·백업·업그레이드·가용성 설계는 직접 해야 합니다.</li>
+  <li><b>KMS와의 차이</b>: Vault는 동적 DB 자격증명·PKI·Transit 암호화 같은 시크릿 관리 플랫폼이고, 클라우드 KMS는 “암호화 키 보관·서명” API입니다. 시크릿 값만 필요하면 AWS Secrets Manager($0.40/시크릿·월 + $0.05/1만 호출)나 Parameter Store(표준 무료) 같은 전용 저장소가 더 쌉니다.</li>
+</ul>
+
+<h2 id="cost">월 100키·1,000만 요청 시나리오 비용</h2>
+<p>대칭 AES 키 100개, 월 암호화·복호화 요청 1,000만 건, 소프트웨어 보호 키 기준(미국 달러, 세금 제외).</p>
+<div class="tbl"><table>
+<thead><tr><th>서비스</th><th>키 보관</th><th>요청 1,000만 건</th><th>월 합계</th></tr></thead>
+<tbody>
+<tr><td class="n">AWS KMS(대칭, 무료 2만 건)</td><td>100×$1 = $100</td><td>(10,000,000−20,000)÷10,000×$0.03 = $29.94</td><td><b>$129.94</b></td></tr>
+<tr><td class="n">Google Cloud KMS 소프트웨어</td><td>100×$0.06 = $6</td><td>1,000×$0.03 = $30.00</td><td><b>$36.00</b></td></tr>
+<tr><td class="n">Google Cloud KMS HSM(대칭)</td><td>100×$1.00 = $100</td><td>$30.00</td><td><b>$130.00</b></td></tr>
+<tr><td class="n">Azure Key Vault 소프트웨어</td><td>$0</td><td>1,000×$0.03 = $30.00</td><td><b>$30.00</b></td></tr>
+<tr><td class="n">Azure Key Vault HSM(RSA 2048)</td><td>100×$1 = $100</td><td>$30.00</td><td><b>$130.00</b></td></tr>
+<tr><td class="n">HCP Vault Dedicated(XS 개발)</td><td>클러스터 약 $450</td><td>포함</td><td><b>약 $450</b></td></tr>
+<tr><td class="n">AWS CloudHSM(2대)</td><td>2×$1.60×730h = $2,336</td><td>포함</td><td><b>약 $2,336</b></td></tr>
+<tr><td class="n">Azure Managed HSM B1</td><td>$3.20×730h = $2,336</td><td>별도 $0.03/1만</td><td><b>약 $2,366</b></td></tr>
+</tbody></table></div>
+<div class="notebox"><b>해석</b> — 소프트웨어 키 100개·월 1,000만 요청이면 Azure Key Vault($30)와 GCP Cloud KMS($36)가 가장 저렴하고, AWS KMS는 키 보관료($100) 때문에 $130입니다. HSM 보호 키로 올려도 GCP·Azure는 키당 $1이라 $130 수준입니다. 전용 HSM(CloudHSM·Managed HSM·단일 테넌트 Cloud HSM)은 월 $2,300~$3,500으로, 월 5억 건 이상이 아니면 대부분 KMS의 기본 HSM 백업으로 충분합니다.</div>
+
+<h2 id="save">비용 절감·설계 체크리스트</h2>
+<ol class="steps">
+  <li><b>봉투 암호화로 KMS 호출을 줄입니다</b><br>데이터키(DEK)를 생성해 로컬·서비스 메모리에 캐시하고, 큰 데이터는 DEK로 암호화합니다. KMS는 DEK를 만들 때만 호출하므로 요청료가 수백 배 줄어듭니다.</li>
+  <li><b>키 개수를 설계 단계에서 줄입니다</b><br>AWS KMS는 키당 $1/월, GCP는 버전당 $0.06~$1/월입니다. 테이블·테넌트마다 키를 하나씩 만들면 보관료가 급증합니다. 멀티테넌트는 “테넌트별 키” 요구가 있는지 먼저 확인하세요.</li>
+  <li><b>키 회전은 자동으로, 버전은 정리합니다</b><br>GCP는 비활성·파괴 버전이 활성으로 과금되고, Azure HSM 키는 모든 이전 버전을 각각 과금합니다. AWS KMS 회전은 첫 2회만 추가 $1입니다.</li>
+  <li><b>무료 한도를 활용합니다</b><br>AWS 월 2만 요청, GCP Autokey 월 100버전·1만 연산. 개발·테스트 환경은 Autokey 키로 만들면 비용이 거의 없습니다.</li>
+  <li><b>비대칭·서명 연산 단가를 확인합니다</b><br>AWS의 RSA 2048 요청은 $0.03이지만 기타 비대칭은 $0.15/1만 건이고, GCP HSM 고급 키는 $0.15/1만 건, Azure 고급 키도 $0.15/1만 건입니다. 서명 호출이 많으면 배치·캐시·대칭 MAC 대안을 검토합니다.</li>
+  <li><b>HSM은 “전용 장비가 필요한가”부터</b><br>FIPS 140-2 Level 3·전용 파티션·외부 키 저장소(XKS) 요구가 아니라면 일반 KMS의 HSM 백업으로 충분한 경우가 많습니다. CloudHSM은 고가용성용 2대가 기본입니다.</li>
+  <li><b>리전·크로스 계정 요금</b><br>멀티리전 키는 원본·복제본 각각 $1/월이고, 다른 계정에서 호출하면 요청한 계정에 요금이 붙습니다. 리전 이전·감사 로그(CloudTrail·Cloud Audit Logs) 비용도 함께 봅니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>AWS KMS에서 키 100개·월 1,000만 요청이면 얼마인가요?</summary><p>키 보관 100×$1=$100, 요청은 무료 2만 건을 빼고 (1,000만−2만)÷1만×$0.03=$29.94로 합계 <b>$129.94</b>입니다. 같은 조건에서 GCP Cloud KMS 소프트웨어는 $36, Azure Key Vault 소프트웨어는 $30입니다.</p></details>
+  <details><summary>AWS CloudHSM은 언제 KMS보다 싼가요?</summary><p>AWS 보안 블로그 기준 월 5억 건 미만 연산은 KMS가 35~99% 저렴하고, 5억~10억 건은 비슷하며, 10억 건을 넘으면 CloudHSM이 유리할 수 있습니다. CloudHSM은 HSM당 $1.60/시간(월 약 $1,152)이고 고가용성으로 보통 2대를 씁니다.</p></details>
+  <details><summary>GCP Cloud KMS 무료 한도는 어떻게 적용되나요?</summary><p>Cloud KMS Autokey로 만든 키에 한해 활성 키 버전 월 100개, 암호화 연산 월 1만 건, 회전이 무료입니다. 수동으로 만든 키는 무료 한도가 없어 버전당 소프트웨어 $0.06/월·HSM $1.00/월이 붙습니다.</p></details>
+  <details><summary>Azure Key Vault 소프트웨어 키는 보관료가 없나요?</summary><p>가격표에 소프트웨어 키의 키당 월 보관료가 없고, 모든 연산이 $0.03/1만 건(고급 키 $0.15/1만 건)으로 청구됩니다. HSM 보호 키(Premium)만 RSA 2048 기준 $1/월이 붙고, 최근 30일 내 사용한 키·버전만 셉니다.</p></details>
+  <details><summary>HCP Vault Secrets는 아직 쓸 수 있나요?</summary><p>아니요. 2025-06-30 판매를 중단하고 2026-07-01 서비스가 종료되어 앱 데이터가 삭제됐습니다. 이후에는 HCP Vault Dedicated(개발 extra-small $0.61644/시간~)나 자가 호스팅 Vault Community Edition을 씁니다.</p></details>
+  <details><summary>KMS 요청이 예상보다 많을 때 가장 큰 절감법은?</summary><p>봉투 암호화로 데이터키를 캐시하는 것입니다. 대부분의 AWS 서비스도 DEK를 로컬에 캐시합니다. 애플리케이션이 매 요청마다 KMS를 직접 호출하고 있다면 그 부분부터 줄이는 것이 키 보관료보다 효과가 큽니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://aws.amazon.com/kms/pricing/" target="_blank" rel="noopener noreferrer">AWS — Key Management Service Pricing</a><span class="d">2026-12-18 확인. 키 $1/월, 회전 첫 2회 +$1, 월 2만 요청 무료(비대칭·DataKeyPair 제외), 대칭 $0.03/1만, ECC 서명 $0.15/1만, S3 예시 $6.97/월, CloudHSM 2대 $2,380.80/31일</span></li>
+  <li><a class="t" href="https://aws.amazon.com/blogs/security/aws-kms-or-aws-cloudhsm-choose-the-right-key-management-solution/" target="_blank" rel="noopener noreferrer">AWS Security Blog — AWS KMS or AWS CloudHSM(2026-07-28)</a><span class="d">KMS $1/키+$0.03/1만 요청, CloudHSM $1.60/HSM·시간(월 약 $1,152), 5억/10억 건 손익분기, 기본 TPS 1만~10만, DEK 로컬 캐시</span></li>
+  <li><a class="t" href="https://cloud.google.com/kms/pricing" target="_blank" rel="noopener noreferrer">Google Cloud — Cloud KMS pricing</a><span class="d">2026-12-18 확인. 소프트웨어 $0.000082192/시간($0.06/월), HSM $0.001369863/시간($1/월), HSM 고급 키 $0.003424658/시간, 외부 키 $0.004109589/시간, 연산 $0.03/1만(HSM 고급 $0.15/1만), Autokey 무료 100버전·1만 연산, 단일 테넌트 $4.7945/시간</span></li>
+  <li><a class="t" href="https://azure.microsoft.com/en-us/pricing/details/key-vault/" target="_blank" rel="noopener noreferrer">Microsoft Azure — Key Vault pricing</a><span class="d">2026-12-18 확인. 시크릿·소프트웨어 키 연산(Standard·Premium), HSM 키 월 과금(30일 내 사용분·버전별), Managed HSM Standard B1, 인증서 갱신·자동 회전</span></li>
+  <li><a class="t" href="https://comparecloudservices.com/providers/microsoft-azure/services/key-vault/pricing" target="_blank" rel="noopener noreferrer">CompareCloudServices — Azure Key Vault list prices(2026-12-18 조회)</a><span class="d">Operations $0.03/1만, Advanced Key Operations $0.15/1만, Automated Key Rotation $1/회, Managed HSM Standard B1 $3.20/시간, Dedicated HSM $4.85/시간</span></li>
+  <li><a class="t" href="https://techiarvind.com/blog/secrets-management-tools-compared/" target="_blank" rel="noopener noreferrer">Techi Arvind — Secrets management tools compared(2차, 2026-11-13)</a><span class="d">HCP Vault Dedicated $0.61644/시간(XS 개발)·$1.57799/시간(small Essentials)·클라이언트 $72.92/월, HCP Vault Secrets 2026-07-01 EOL, Vault 2.0 GA 2026-04-14·CE 2.2.2 2026-11-12, AWS Secrets Manager $0.40/시크릿·$0.05/1만 호출, Azure $3.20/시간·$4.85/시간</span></li>
+  <li><a class="t" href="https://developer.hashicorp.com/vault/cloud/get-started/deployment-considerations/tiers-and-features" target="_blank" rel="noopener noreferrer">HashiCorp Developer — HCP Vault Dedicated tiers and features(2026-08-24)</a><span class="d">Development·Essentials·Standard 시간 기반 + Essentials·Standard 클라이언트당 과금, 월 단위 클라이언트 집계, Development 25클라이언트·SLA 없음</span></li>
+  <li><a class="t" href="https://docs.cloud.google.com/kms/docs/key-management-service" target="_blank" rel="noopener noreferrer">Google Cloud Docs — Cloud Key Management Service overview(2026-12-10)</a><span class="d">소프트웨어·HSM 키 버전 월 단가 범위(HSM $1.00~$2.50), 서비스 연동 범위</span></li>
+  <li><a class="t" href="https://cloudburn.io/tools/aws-kms-pricing-calculator" target="_blank" rel="noopener noreferrer">CloudBurn — AWS KMS Pricing Calculator(2차, 2026-10-15 가격 데이터)</a><span class="d">요청 티어: 대칭·RSA 2048 $0.03, 기타 비대칭 $0.15, ECC GenerateDataKeyPair $0.10, RSA GenerateDataKeyPair $12/1만 건, CloudHSM 1대 월 약 $1,168</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">이 글의 요금·과금 규칙은 2026년 12월 18일 AWS·Google Cloud·Microsoft Azure 공식 가격 페이지와 HashiCorp 문서, 2026년 10~11월 2차 정리를 대조한 값(미국 달러, 세금 제외)입니다. 월 비용 예시는 공개 단가로 산출한 추정치이며 리전·환율·약정에 따라 달라집니다. 요금은 자주 바뀌므로 도입 전 각 사 공식 페이지와 계산기에서 확인하세요. 이 글은 특정 서비스 가입을 권하지 않습니다.</div>

@@ -1,0 +1,123 @@
+<p class="lead">해외 SaaS·글로벌 쇼핑몰이 미국 판매세(Sales Tax)·EU 부가세(VAT)를 자동 계산하고 신고하려 할 때 붙는 <b>세금 계산 API</b>는 과금 축이 서로 다릅니다. 2026년 12월 공식 가격 기준으로 <b>Stripe Tax Basic</b>은 노코드 거래액 <b>0.5%</b> 또는 API 거래당 <b>$0.50</b>(계산 API 10회 포함), <b>Stripe Tax Complete</b>는 월 <b>$90~$1,500</b> 구독입니다. <b>TaxJar</b>는 Starter 월 <b>$39</b>(200건)·Professional 월 <b>$99</b>(200건)부터이고, <b>Avalara Core Compliance</b>는 주당 <b>$79/월</b>(3개 주 최소), <b>Anrok Starter</b>는 마켓당 <b>$100/월</b>입니다. “월 1,000건·10개 주 등록·연 40회 신고” 시나리오로 비용을 계산했습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · Stripe Tax 가격 페이지·도움말, TaxJar 가격·도움말, Avalara·Anrok·Sphere 가격에 대한 2026년 10~12월 2차 정리 대조 (미국 달러, 세금 제외)</dd></div>
+  <div><dt>Stripe Tax Basic</dt><dd>종량제, 월 구독료 없음 · 노코드(Billing·Checkout·Invoicing·Payment Links): 등록된 관할지 거래액의 <b>0.5%</b>(세액 포함 금액 기준) · API: Transactions API <b>$0.50/호출</b>(계산 API 10회 포함, 초과 $0.05/회), Calculations API 단독 <b>$0.05/호출</b> · 신고·등록은 미포함</dd></div>
+  <div><dt>Stripe Tax Complete</dt><dd>1년 계약·월 납부: <b>$90</b>/200거래·계산 2,000·등록 2·신고 4 / <b>$430</b>/1,000거래·계산 10,000·등록 4·신고 12 / <b>$1,000</b>/2,500거래·계산 25,000·등록 6·신고 20 / <b>$1,500</b>/5,000거래·계산 50,000·등록 10·신고 32. 초과 거래 $0.50·$0.48·$0.46·$0.35, 초과 계산 $0.05($0.04)</dd></div>
+  <div><dt>TaxJar</dt><dd>Starter <b>$39</b>(200건)·$59(500)·<b>$99</b>(1,000)·$429(10K)·$2,799(100K) / Professional <b>$99</b>(200)·$249(500)·<b>$499</b>(1,000)·$1,999(10K)·$4,599(100K) · Starter는 가져온 거래 기준, Professional은 API 계산 포함(호출 10회=주문 1건 환산) · AutoFile: Starter 연 2건·추가 $50/신고, Professional 연 4건·추가 $55/신고 · 연 결제 10% 이상 할인</dd></div>
+  <div><dt>Avalara·Anrok</dt><dd><b>Avalara Core Compliance</b>: 주당 <b>$79/월</b>($799/년), 3개 주 최소, 매출 $50M 미만, 계산·면세증명·신고 포함(신고 건별 수수료 없음) · <b>Avalara SST Services</b>: 주당 $69/월, 최소 없음 · <b>Anrok Starter</b>: 마켓당 <b>$100/월</b> 정액, 모니터링·계산·신고·면세증명·물리적 넥서스 포함(고거래량 추가 수수료 있으나 비공개)</dd></div>
+  <div><dt>주의</dt><dd>세금 계산과 <b>등록(registration)·신고(filing)</b>은 별개입니다. Stripe Basic·TaxJar·API 중심 플랜은 계산만 하고 신고는 따로 비용이 붙습니다. 플랜을 고를 때 “등록한 주가 몇 개인가, 한 달 거래가 몇 건인가” 중 어느 쪽이 더 빨리 크는지를 먼저 봅니다</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한눈에 비교 — 과금 축이 넷으로 갈립니다</h2>
+<div class="tbl"><table>
+<thead><tr><th>서비스</th><th>과금 축</th><th>표준 단가</th><th>신고 포함?</th><th>최소 월 비용</th></tr></thead>
+<tbody>
+<tr><td class="n">Stripe Tax Basic</td><td>거래액 % 또는 API 거래 수</td><td>노코드 <b>0.5%</b> / API <b>$0.50</b>/거래</td><td>아니요</td><td>$0(등록 관할지 거래가 없으면 0)</td></tr>
+<tr><td class="n">Stripe Tax Complete</td><td>월 구독 + 거래·계산·신고 한도</td><td><b>$90~$1,500/월</b></td><td>예(한도 내)</td><td>$90/월</td></tr>
+<tr><td class="n">TaxJar</td><td>주문 구독 + 반환별 신고</td><td>Starter $39~ · Professional $99~</td><td>AutoFile 별도($50~$55/신고)</td><td>$39/월</td></tr>
+<tr><td class="n">Avalara</td><td>등록 주 수 × 월</td><td><b>$79</b>/주/월(3개 주 최소)</td><td>예(수수료 없음)</td><td>$237/월</td></tr>
+<tr><td class="n">Anrok</td><td>마켓 수 × 월</td><td><b>$100</b>/마켓/월</td><td>예</td><td>$100/월</td></tr>
+</tbody></table></div>
+<p>정리하면 <b>Stripe로 결제·구독을 받고 있다면 Stripe Tax가 가장 자연스럽고</b>(결제 데이터와 바로 연결, 등록 관할지에서만 과금), <b>여러 주에 등록하고 신고가 잦아지면 고정 과금인 Avalara·Anrok이 유리</b>해질 수 있습니다. TaxJar는 주문 구독은 싸지만 신고를 건별로 붙이기 때문에 “주가 많아질수록” 불리해집니다.</p>
+
+<h2 id="stripe">Stripe Tax — 0.5% vs $0.50/거래, 평균 거래금액이 갈림길</h2>
+<ul>
+  <li><b>Tax Basic 노코드(0.5%)</b>: Stripe Billing·Checkout·Invoicing·Payment Links에서 계산·징수하면 <b>등록된 관할지의 거래액 0.5%</b>입니다(세액 포함 금액). 평균 거래가 $50이면 $0.25/건, $100이면 $0.50/건으로 API 단가와 같아지고, $500이면 $2.50/건으로 API보다 5배 비쌉니다. B2B SaaS처럼 건당 금액이 클수록 API 방식을 검토합니다.</li>
+  <li><b>Tax Basic API</b>: Transactions API <b>$0.50/호출</b>에 Calculations API 10회가 포함되고 초과 시 $0.05/회입니다. Calculations API만 쓰면 호출당 $0.05입니다. 등록하지 않은 관할지의 계산은 과금되지 않습니다.</li>
+  <li><b>Tax Complete</b>: 1년 계약·월 납부로 4개 티어입니다. $90 — 월 200거래·계산 2,000·등록 2건/년·신고 4건/년. $430 — 1,000거래·계산 10,000·등록 4·신고 12. $1,000 — 2,500거래·계산 25,000·등록 6·신고 20. $1,500 — 5,000거래·계산 50,000·등록 10·신고 32. 초과 거래는 티어별 $0.50·$0.48·$0.46·$0.35, 초과 계산은 $0.05($0.04)입니다.</li>
+  <li><b>신고 한도</b>: 월 1,000건 규모라면 $430 티어가 월 1,000거래와 연 12회 신고를 포함합니다. 주별·월별 신고로 40회가 필요하면 초과 신고 비용과 미국 외 등록·신고 수수료를 Stripe에 확인해야 합니다. 가격 페이지에는 “미국 외 등록·신고는 별도”라고만 적혀 있습니다.</li>
+  <li><b>어디까지</b>: Stripe Tax는 100개 이상 국가의 세금 계산·징수와 미국 주 등록 대행(Complete)을 제공합니다. 한국 부가세 신고·전자세금계산서는 별도 체계이므로 <a href="korea-tax-invoice-api-comparison-2026.html">한국 세금계산서 API 가이드</a>를 참고하세요.</li>
+</ul>
+
+<h2 id="taxjar">TaxJar — 주문 구독은 싸지만 신고는 건별</h2>
+<ul>
+  <li><b>Starter</b>: 월 $39(200건)·$59(500)·<b>$99(1,000건)</b>·$429(10K)·$2,799(100K). 가져온 거래(쇼핑몰·빌링 임포트) 기준이고 API 세금 계산은 포함되지 않습니다. AutoFile 신고 크레딧은 연 2건, 추가 신고는 <b>$50/건</b>입니다.</li>
+  <li><b>Professional</b>: 월 $99(200건)·$249(500)·<b>$499(1,000건)</b>·$1,999(10K)·$4,599(100K). API 세금 계산·세율 조회가 포함되고, 호출 10회를 주문 1건으로 환산해 한도에 더합니다. AutoFile 연 4건 포함, 추가 <b>$55/건</b>입니다.</li>
+  <li><b>신고 비용이 커지는 구조</b>: 1,000건 플랜에서 5개 주를 분기 신고하면 연 20건입니다. Starter는 20−2=18건×$50=$900, Professional은 20−4=16건×$55=$880이 구독료에 더해집니다. 월 신고 주가 늘면 신고 대행료만 수백만 원이 됩니다.</li>
+  <li><b>초과 시 Flex 요금</b>: 한도를 넘으면 차단하지 않고 실제 사용한 상위 티어와의 차액을 내는 방식입니다. 다만 API 계산 호출이 많은 달은 주문 수보다 먼저 티어 상한을 넘을 수 있습니다.</li>
+  <li><b>가격 변동</b>: 2026년 초 Starter가 $19에서 $39로 인상됐고 자동화 신고 수수료도 $30→$35(소형 티어)에서 현재 $50~$55로 올랐습니다. 연 결제는 10% 이상 할인됩니다.</li>
+</ul>
+
+<h2 id="avalara">Avalara — 주당 $79 정액, 거래량과 무관</h2>
+<ul>
+  <li><b>Core Compliance</b>: 주당 <b>$79/월</b>($799/년), <b>3개 주 최소</b>, 연 매출 $50M 미만 조건입니다. 계산·면세증명 관리·관리형 신고(건별 수수료 없음)·넥서스 모니터링이 포함됩니다.</li>
+  <li><b>SST Services</b>: 주당 <b>$69/월</b>($699/년), 최소 주 수 없음. Streamlined Sales Tax(SST) 가입 주(최대 25개)에서 자격을 갖춘 자발적 판매자는 계산·신고가 주 정부 지원으로 무료가 될 수 있습니다(자격 심사 필요).</li>
+  <li><b>장점</b>: 10개 주면 $790/월로 1,000건이든 10,000건이든 같습니다. 신고 빈도가 높을수록 유리해집니다. 반대로 30개 주면 $2,370/월로 부담이 커집니다.</li>
+  <li><b>주의</b>: 공개 가격은 매출 $50M 미만까지이고, 두 플랜 모두 모든 주 합산 미국 거래 <b>200,000건</b> 상한이 있습니다(기간은 가격 페이지 미표기). 별도 등록 수수료(1개 사업장당 $403 수준, 2차 정리)가 붙고, <b>AvaTax API만 단독 구매하는 공개 가격은 없습니다</b>(영업 견적).</li>
+</ul>
+
+<h2 id="anrok">Anrok — 마켓당 $100, 소프트웨어 SaaS에 맞춘 과금</h2>
+<ul>
+  <li><b>Starter</b>: <b>$100/마켓/월</b> 정액입니다. 마켓은 신고·등록하는 관할지 단위로, 미국 주 1개, EU One Stop Shop(OSS) 1개, 캐나다는 여러 개로 셀 수 있습니다. 모니터링·실시간 계산·신고·납부·면세증명·물리적 넥서스 추적이 포함됩니다.</li>
+  <li><b>전자상거래 옵션</b>: 일부 가격 정리에서 마켓당 $50 옵션이 언급되지만, 소프트웨어 판매자는 $100 단가를 기준으로 잡습니다(2차). 마켓 10개 이상은 거래량 기반 맞춤 견적입니다.</li>
+  <li><b>주의</b>: Starter도 고거래량에는 제3자 수수료 명목의 추가 비용이 붙을 수 있다고 FAQ에 적혀 있지만 <b>기준·요율은 비공개</b>입니다. 월 1만 건 이상이면 계약 전에 서면으로 확인해야 합니다.</li>
+  <li><b>유사 서비스</b>: Sphere는 지역(region)당 $100/월(10개 지역 미만) 구조이고 5만 건 초과 시 추가 수수료가 붙습니다(2차, 요율 비공개).</li>
+</ul>
+
+<h2 id="cost">월 1,000거래·10개 주 등록·연 40회 신고 시나리오</h2>
+<p>평균 거래액 $100, 미국 10개 주 등록, 40건의 신고(주로 월·분기)를 가정한 단순 계산입니다. 세금 계산만 필요하고 신고를 직접 하면 결과가 달라집니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>서비스</th><th>계산·구독</th><th>신고</th><th>월 환산 합계</th></tr></thead>
+<tbody>
+<tr><td class="n">Stripe Tax Basic(노코드 0.5%)</td><td>$100,000×0.5% = $500</td><td>—(직접 신고)</td><td><b>$500</b></td></tr>
+<tr><td class="n">Stripe Tax Basic(API $0.50)</td><td>1,000×$0.50 = $500</td><td>—(직접 신고)</td><td><b>$500</b></td></tr>
+<tr><td class="n">Stripe Tax Complete $430</td><td>1,000거래·계산 1만·신고 12 포함</td><td>추가 28건은 별도 수수료(비공개)</td><td><b>$430+</b></td></tr>
+<tr><td class="n">TaxJar Professional($499)</td><td>$499</td><td>40−4=36건×$55=$1,980</td><td><b>$2,479</b></td></tr>
+<tr><td class="n">TaxJar Starter($99)</td><td>$99(API 계산 미포함)</td><td>40−2=38건×$50=$1,900</td><td><b>$1,999</b>(계산 별도)</td></tr>
+<tr><td class="n">Avalara Core Compliance</td><td>10개 주×$79 = $790</td><td>신고 포함(건별 수수료 없음)</td><td><b>$790</b></td></tr>
+<tr><td class="n">Anrok Starter</td><td>10마켓×$100 = $1,000</td><td>신고 포함</td><td><b>$1,000</b></td></tr>
+</tbody></table></div>
+<div class="notebox"><b>해석</b> — 거래가 1,000건·10개 주면 <b>Stripe Tax Complete($430 + 추가 신고)</b>가 가장 낮고, 주 수가 많아질수록 신고 고정비가 없는 Stripe·Anrok이 유리해집니다. Avalara($790)는 거래가 1만 건으로 늘어도 같지만 30개 주면 $2,370이 됩니다. TaxJar는 Professional 구독($499)에 신고 건당 $55가 붙어 40회 신고 시 $2,479로 가장 비쌉니다. <b>신고를 직접 한다면</b> Stripe Tax Basic($500)만으로 충분합니다.</div>
+
+<h2 id="pick">상황별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">Stripe로 결제·구독 수취 중</td><td>Stripe Tax Basic → Complete</td><td>결제 데이터 연동, 등록 관할지만 과금, Complete는 신고 포함</td></tr>
+<tr><td class="n">거래당 금액이 큰 B2B SaaS</td><td>Stripe Tax Basic API</td><td>0.5% 대신 $0.50/거래, 평균 $100 초과면 유리</td></tr>
+<tr><td class="n">여러 주 등록·신고 대행이 필요, 거래량 큼</td><td>Avalara Core Compliance</td><td>주당 $79 정액, 신고 수수료 없음</td></tr>
+<tr><td class="n">미국 외 EU·캐나다까지, 소프트웨어 과세 특화</td><td>Anrok</td><td>마켓당 $100, 계산·신고·면세증명 포함</td></tr>
+<tr><td class="n">쇼핑몰 주문 임포트·간단한 신고</td><td>TaxJar Starter</td><td>$39~ 구독, AutoFile $50/건</td></tr>
+<tr><td class="n">한국 부가세·세금계산서</td><td><a href="korea-tax-invoice-api-comparison-2026.html">한국 세금계산서 API 가이드</a></td><td>홈택스·팝빌·바로빌·코드에프 비교</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>등록 관할지와 넥서스를 확정합니다</b><br>미국은 주별 경제적 넥서스(거래액·건수) 기준, EU는 OSS/IOSS 제도에 따라 달라집니다. 등록하지 않은 곳은 계산·징수 의무가 없으므로 불필요한 주 등록은 비용만 늘립니다.</li>
+  <li><b>평균 거래금액으로 Stripe Basic 방식을 고릅니다</b><br>평균 $100 이하면 노코드 0.5%, $100을 넘으면 API $0.50가 쌉니다. B2B 고가 인보이스는 API·정액 요금이 유리합니다.</li>
+  <li><b>신고 횟수를 연 단위로 계산합니다</b><br>주 1개라도 월 신고면 연 12회, 10개 주 분기 신고면 40회입니다. TaxJar AutoFile의 건당 $50~$55를 반드시 곱해서 비교합니다.</li>
+  <li><b>한도·초과 요금을 확인합니다</b><br>Avalara의 합산 200,000건 상한 기간, Anrok·Sphere의 고거래량 추가 수수료, Stripe Complete의 초과 거래·신고 수수료는 공개되지 않았거나 조건부이므로 계약 전에 서면으로 받습니다.</li>
+  <li><b>면세증명·예외 상품</b>: SaaS 면세 주, 디지털 상품 과세 구분, B2B 면세증명서 관리는 도구마다 지원 범위가 다릅니다. Anrok·Avalara는 면세증명 관리를 포함합니다.</li>
+  <li><b>가격 인상 이력</b>: TaxJar는 2026년에 가격을 크게 올렸습니다. 1~2년 계약보다 월 단위로 시작해 실제 신고 비용을 확인한 뒤 연 계약을 검토합니다.</li>
+  <li><b>회계·세무 전문가 확인</b>: 이 글은 가격 비교이며, 실제 등록·신고 의무는 관할 세무 전문가와 확인해야 합니다. 도구가 계산한 세액의 최종 책임은 사업자에게 있습니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>Stripe Tax Basic과 Complete의 차이는?</summary><p>Basic은 계산·징수만 하는 종량제(노코드 0.5% 또는 API 거래당 $0.50)이고 등록·신고는 포함되지 않습니다. Complete는 1년 계약 구독($90~$1,500/월)으로 거래·계산·등록·신고 한도가 포함됩니다.</p></details>
+  <details><summary>Stripe Tax는 언제 과금되나요?</summary><p>세금 책임이 있고 등록된 관할지에서 거래한 경우에만 과금됩니다. 등록하지 않은 주에서 계산만 하면 요금이 없습니다. 계산 API는 호출당 $0.05이고, Transactions API $0.50에는 계산 호출 10회가 포함됩니다.</p></details>
+  <details><summary>TaxJar가 싸 보이는데 실제로도 싼가요?</summary><p>구독료는 싸지만 신고(autoFile)가 별도입니다. Starter는 연 2건, Professional은 연 4건을 넘으면 신고당 $50~$55가 붙습니다. 40회 신고 기준 Professional은 $499+$1,980=$2,479/월이 됩니다.</p></details>
+  <details><summary>Avalara 최소 비용은 얼마인가요?</summary><p>Core Compliance는 주당 $79/월에 3개 주 최소라 월 $237부터입니다. 매출 $50M 미만 조건이고, 신고는 건별 수수료 없이 포함됩니다. SST Services는 주당 $69/월에 최소가 없습니다.</p></details>
+  <details><summary>Anrok의 마켓은 무엇인가요?</summary><p>등록·신고하는 관할지 단위입니다. 미국 주 1개, EU OSS 1개가 각각 1마켓이고 캐나다는 여러 개로 셀 수 있습니다. Starter는 마켓당 $100/월이고, 거래량이 크면 별도 추가 수수료가 붙을 수 있습니다.</p></details>
+  <details><summary>한국 사업자도 Stripe Tax를 쓸 수 있나요?</summary><p>Stripe Tax는 Stripe 결제를 쓰는 사업자의 글로벌 세금 계산·징수 기능입니다. 다만 Stripe는 한국 사업자의 국내 가입이 제한된 이력이 있어 <a href="stripe-korea-payments-guide-2026.html">Stripe 한국 가이드</a>로 가입 가능 여부와 대안(MoR·국내 PG)을 먼저 확인해야 합니다. 한국 부가세·전자세금계산서는 별도입니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://stripe.com/tax/pricing" target="_blank" rel="noopener noreferrer">Stripe — Tax Pricing</a><span class="d">2026-12-18 확인. Tax Basic 0.5%(노코드)·$0.50/거래 API(계산 10회 포함, 초과 $0.05), Tax Complete $90/$430/$1,000/$1,500, 1년 계약</span></li>
+  <li><a class="t" href="https://support.stripe.com/questions/understanding-stripe-tax-pricing" target="_blank" rel="noopener noreferrer">Stripe Support — Understanding Stripe Tax pricing</a><span class="d">2026-12-18 확인. 티어별 거래·계산·등록·신고 한도($90: 200거래·2,000계산·등록 2·신고 4 → $1,500: 5,000거래·50,000계산·등록 10·신고 32), 초과 단가, 등록된 관할지만 과금</span></li>
+  <li><a class="t" href="https://www.taxjar.com/pricing" target="_blank" rel="noopener noreferrer">TaxJar — Pricing</a><span class="d">2026-12-18 확인. Starter $39(200)·Professional $99(200), AutoFile 크레딧 2/4건·추가 $50/$55</span></li>
+  <li><a class="t" href="https://support.taxjar.com/article/139-how-much-does-taxjar-cost" target="_blank" rel="noopener noreferrer">TaxJar Support — How much does TaxJar cost?(2026-10-15 갱신)</a><span class="d">전체 주문 티어 표(Starter $39~$19,999, Professional $99~$49,999), Professional API 계산 10회=주문 1건, 연 할인 10% 이상, Flex 초과 과금</span></li>
+  <li><a class="t" href="https://badilhost.com/cloud-tax-compliance-apis-for-startups-compared-on-cost/" target="_blank" rel="noopener noreferrer">BadilHost — Tax Compliance API Costs: Stripe Tax vs TaxJar vs Avalara vs Anrok vs Sphere(2차, 2026-12-11)</a><span class="d">Avalara Core $79/주·3개 주 최소·$50M 미만·SST $69/주·합산 20만 거래 상한, Anrok $100/마켓·전자상거래 $50, Sphere $100/지역, 40회 신고 시나리오</span></li>
+  <li><a class="t" href="https://beancount.io/blog/2026/10/21/sales-tax-software-compared-avalara-taxjar-stripe-tax-anrok-guide" target="_blank" rel="noopener noreferrer">Beancount — Sales Tax Software Compared(2차, 2026-10-21)</a><span class="d">TaxJar Starter 2026년 $19→$39 인상, 자동 신고 수수료 $30→$35→현행 $50~$55</span></li>
+  <li><a class="t" href="https://caluen.com/guides/compliance/best-tax-compliance-software/" target="_blank" rel="noopener noreferrer">Caluen — Best Tax Compliance Software 2026(2차, 2026-12-09)</a><span class="d">Stripe Tax Basic 0.5%·$0.50/API 거래, 무료 반복 수수료 없음, 100개 이상 국가</span></li>
+  <li><a class="t" href="https://stripe.com/pricing" target="_blank" rel="noopener noreferrer">Stripe — Pricing(Tax)</a><span class="d">2026-12-18 확인. Tax Basic 0.5% per transaction(no-code), Tax Complete $90/월부터, 결제 수수료 별도</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">이 글의 요금은 2026년 12월 18일 Stripe·TaxJar 공식 가격·도움말 페이지와 2026년 10~12월 2차 정리에서 확인한 값(미국 달러, 세금 제외)입니다. Avalara·Anrok·Sphere의 세부 조건 중 일부는 공식 가격 페이지에 직접 표시되지 않아 2차 정리를 인용했으며 본문에 표시했습니다. 월 비용 표는 명시한 가정으로 산출한 추정치이고, 실제 세금 의무·신고는 관할 세무 전문가와 확인하세요. 이 글은 특정 서비스 가입을 권하지 않습니다.</div>

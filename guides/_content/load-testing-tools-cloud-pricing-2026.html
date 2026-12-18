@@ -1,0 +1,121 @@
+<p class="lead"><b>부하 테스트(Load Testing)</b> 도구는 대부분 오픈소스로 무료지만, 결과를 저장·시각화하고 여러 지역에서 동시에 부하를 주는 <b>관리형 클라우드</b>에서 요금이 나옵니다. 2026년 12월 현재 <b>Grafana Cloud k6</b>는 월 <b>500 VUh</b>까지 무료이고 Pro는 플랫폼비 <b>$19/월</b>(500 VUh 포함)에 초과분 <b>VUh당 $0.15</b>(브라우저 VU는 10배), <b>Artillery Cloud</b>는 무료 30보고서·Team <b>$199/월</b>, <b>Gatling Enterprise</b>는 Basic <b>€89/월</b>(연 결제·1시간·1제너레이터·6만 VU)·Team €356/월, <b>Locust</b>는 MIT 오픈소스로 무료입니다. 단위가 <b>VUh·보고서·제너레이터 분</b>으로 제각각이라 같은 시나리오의 월 비용을 도구별로 환산했습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · Grafana 가격·k6 계산기 문서, Artillery·Gatling 공식 가격 페이지와 2026년 8~12월 2차 대조 (미국 달러·유로, 세금 제외)</dd></div>
+  <div><dt>Grafana Cloud k6</dt><dd>Free <b>$0</b>: 월 500 VUh · Pro: 플랫폼비 <b>$19/월</b>(500 VUh 포함) + 초과 <b>$0.15/VUh</b>(볼륨 할인 자동) · Enterprise: 연 최소 $25,000 약정, 최대 동시 100만 VU · 오픈소스 k6는 무료(AGPL-3.0)로 자체 실행</dd></div>
+  <div><dt>Artillery</dt><dd>오픈소스 무료(MPL-2.0) · Cloud Free $0: 월 30보고서·2명·테스트 30분·워커 5 · Team <b>$199/월</b>: 1,000보고서·8명·25워커·2시간 · Business <b>$499/월</b>: 2,500보고서·무제한 · Enterprise 애드온 <b>$1,199/월~</b> · 연 결제 20% 할인</dd></div>
+  <div><dt>Gatling</dt><dd>Community Edition 무료(Apache 2.0) · Enterprise Basic <b>€89/월</b>(연 €1,068, 월 €99): 6만 VU·테스트 1시간·부하발생기 1대·좌석 2 · Team <b>€356/월</b>(연 €4,272, 월 €396): 18만 VU·5시간·3대·10좌석 · Enterprise 견적. 1크레딧 = 부하발생기 1대에서 1분 테스트</dd></div>
+  <div><dt>Locust · JMeter</dt><dd>Locust <b>MIT 무료</b>(Python, master/worker 분산 무료, OpenTelemetry 내장) · Apache JMeter <b>Apache 2.0 무료</b>. 비용은 직접 띄우는 워커 서버뿐</dd></div>
+  <div><dt>주의</dt><dd>세 도구의 과금 단위는 서로 바꿀 수 없습니다. k6는 최대 VU×분(60으로 나눔), Artillery는 보고서 수, Gatling은 부하발생기 분(크레딧)입니다. 볼륨 할인·연 결제 할인은 표시 단가를 낮추므로 실제 견적은 계산기·견적으로 확인하세요</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한눈에 비교 — 무료로 어디까지, 첫 유료는 얼마</h2>
+<div class="tbl"><table>
+<thead><tr><th>도구</th><th>오픈소스</th><th>관리형 무료</th><th>첫 유료 플랜</th><th>과금 단위</th></tr></thead>
+<tbody>
+<tr><td class="n">Grafana k6</td><td>무료(AGPL-3.0), 로컬 실행</td><td>월 500 VUh</td><td><b>$19/월</b> Pro(500 VUh 포함) + $0.15/VUh</td><td>가상 사용자 시간(VUh), 브라우저 VU 10배</td></tr>
+<tr><td class="n">Artillery</td><td>무료(MPL-2.0)</td><td>월 30보고서·30분 테스트</td><td><b>$199/월</b> Team(1,000보고서)</td><td>클라우드에 보낸 테스트 보고서 수</td></tr>
+<tr><td class="n">Gatling</td><td>무료(Apache 2.0)</td><td>없음(Community 로컬)</td><td><b>€89/월</b>(연 결제) Basic, 1시간·1제너레이터·6만 VU</td><td>크레딧 = 제너레이터 1대 × 1분</td></tr>
+<tr><td class="n">Locust</td><td>무료(MIT)</td><td>없음(직접 호스팅)</td><td>호스팅 비용만</td><td>워커 서버</td></tr>
+<tr><td class="n">Apache JMeter</td><td>무료(Apache 2.0)</td><td>없음(직접 호스팅)</td><td>호스팅 비용만</td><td>워커 서버</td></tr>
+</tbody></table></div>
+<p>부하 테스트를 <b>가끔</b> 한다면 오픈소스 k6·Locust를 로컬·CI에서 돌리는 것으로 충분하고 비용은 0원입니다. 팀이 결과를 매번 모아 보고, CI에서 주기적으로 돌리며, 여러 지역에서 실제 부하를 주려 할 때 관리형 요금이 발생합니다. 그중 첫 진입점이 가장 낮은 도구는 <b>Grafana Cloud k6 Pro($19/월)</b>입니다.</p>
+
+<h2 id="k6">Grafana Cloud k6 — VUh 계산법이 비용을 결정</h2>
+<ul>
+  <li><b>VUh 공식</b>: VUh = <b>(최대 VU × 테스트 분) ÷ 60</b>. 예를 들어 50 VU를 10분 돌리면 8.33 VUh, 최소 과금은 테스트당 1 VUh(프로토콜·브라우저 혼합은 2 VUh)입니다. <b>브라우저 VU는 10배</b>로 계산해 브라우저 VU 10개×30분은 50 VUh가 됩니다.</li>
+  <li><b>최대 VU 기준</b>: 0→1,000 VU까지 10분 램프업하고 10분 유지하면 “최대 1,000 VU × 20분”으로 잡힙니다. 램프업 구간이 길어도 비용이 줄지 않습니다.</li>
+  <li><b>볼륨 할인(Fractional VUH v2)</b>: 2,000 VU×60분 = 2,000 VUh이지만 구간별 할인으로 <b>1,019.85 VUh</b>이 됩니다. 로컬 k6 CLI로 돌리고 결과만 클라우드로 스트리밍하면 v2 기준 25% 조정이 적용됩니다. 오래된 구독은 Full VUh·v1일 수 있으니 청구서 기준을 확인하세요.</li>
+  <li><b>요금</b>: Free 500 VUh/월(카드 불필요). Pro는 플랫폼비 $19/월에 500 VUh가 포함되고 초과분 <b>$0.15/VUh</b>부터 볼륨에 따라 내려갑니다. Enterprise는 연 최소 <b>$25,000</b> 약정, 최대 100만 동시 VU, 공용·연방·고객 VPC(BYOC) 배포를 제공합니다.</li>
+  <li><b>월 시나리오(계산)</b>: 주 1회 100 VU×20분 = 33.33 VUh×4주 = <b>133.3 VUh</b> → Free(500 VUh) 안에 들어옵니다. 매일 밤 200 VU×10분 = 33.3 VUh×30일 = <b>1,000 VUh</b> → Pro $19 + 500×$0.15 = <b>$94/월</b>. 여기에 릴리스 전 1,000 VU×20분 테스트 4회(333.3 VUh×4=1,333 VUh)를 더하면 2,333 VUh → $19 + 1,833×$0.15 ≈ <b>$294/월</b>(볼륨 할인 전).</li>
+  <li><b>공식 계산기</b>: gc-k6-calculator.grafana.com에서 최대 VU·분·VU 유형(프로토콜/브라우저)·실행 위치(클라우드/프라이빗 부하존)를 넣어 과금과 동일한 방법으로 미리 계산할 수 있습니다.</li>
+</ul>
+
+<h2 id="artillery">Artillery — 보고서 수로 과금, 무료는 월 30회</h2>
+<ul>
+  <li><b>플랜</b>: Free $0 — 월 30보고서, 2명, 테스트 30분, 워커 5대/테스트, 보관 1개월. Team <b>$199/월</b> — 1,000보고서, 8명, 25워커, 테스트 2시간, 보관 6개월, 이메일 지원. Business <b>$499/월</b> — 2,500보고서, 팀원·워커 무제한, 18개월 보관. Enterprise 애드온(SSO·감사로그·SLA)은 <b>$1,199/월</b>부터. 연 결제 시 20% 할인.</li>
+  <li><b>과금 규칙</b>: 클라우드에 기록된 <b>테스트 보고서 1건</b>이 단위입니다. 부하 테스트와 E2E 테스트가 모두 포함되고, 조기 중지·삭제된 보고서도 한도에 포함됩니다.</li>
+  <li><b>무료의 현실</b>: 매일 밤 테스트 1회면 30보고서/월을 딱 채웁니다. 낮에 E2E·릴리스 전 부하 테스트를 더하면 Team으로 넘어가야 합니다. 다만 Team $199는 k6 Pro($94/월, 월 1,000 VUh)보다 비싸므로, k6 VUh가 적은 소규모 팀에는 부담이 될 수 있습니다.</li>
+  <li><b>강점</b>: Playwright 엔진으로 기존 E2E 테스트를 브라우저 부하 테스트로 재사용할 수 있고, 분산 부하는 AWS·Azure 워커로 돌립니다. BYOC(고객 AWS 계정에 배포)도 지원합니다.</li>
+</ul>
+
+<h2 id="gatling">Gatling — 부하발생기 “분(크레딧)” 단위, 연 결제가 기본</h2>
+<ul>
+  <li><b>플랜</b>: Community Edition 무료(Apache 2.0, Java·Kotlin·Scala·JavaScript·TypeScript). Enterprise Basic <b>€89/월</b>(연 €1,068 선불) 또는 월 €99 — 최대 <b>6만 VU</b>, 테스트 <b>1시간</b>, 부하발생기 1대, 좌석 2. Team <b>€356/월</b>(연 €4,272) 또는 월 €396 — 최대 18만 VU, 테스트 <b>5시간</b>, 부하발생기 3대, 좌석 10, 분산 테스트. Enterprise는 견적.</li>
+  <li><b>크레딧</b>: 1크레딧 = 부하발생기 1대에서 1분 테스트(퍼블릭·프라이빗 제너레이터 모두 동일). Basic의 1시간은 60크레딧, Team의 5시간은 300크레딧입니다.</li>
+  <li><b>월 시나리오(계산)</b>: 매일 밤 10분 테스트면 월 300크레딧이 필요해 Basic(60분)으로는 부족하고 Team(5시간)이 최소입니다. 반면 주 1회 30분이면 월 120분으로 Team이 필요합니다. 크레딧을 다 쓰면 계정이 막히지는 않지만 추가 구매 없이는 더 테스트할 수 없습니다.</li>
+  <li><b>비교</b>: k6 1,000 VUh(매일 밤 200 VU×10분)와 같이 볼 때 Gatling은 “VU 수”가 아니라 “제너레이터 시간”으로 과금하므로, 200 VU를 1대에서 돌려도 10분이면 10크레딧입니다. 대규모 VU를 적은 시간에 돌리면 Gatling이 유리하고, 소규모 VU를 오래 돌리면 k6가 유리합니다.</li>
+  <li><b>비용 통제</b>: Gatling은 쿼터·중지 기준·사용량 대시보드를 제공해 폭주하는 테스트를 막습니다. 연 계약 견적에서 볼륨 할인을 요청할 수 있습니다.</li>
+</ul>
+
+<h2 id="oss">Locust·JMeter·k6 오픈소스 — 무료지만 운영은 내 몫</h2>
+<ul>
+  <li><b>Locust</b>: Python으로 사용자 시나리오를 쓰고 master/worker 분산이 무료 기능입니다. OpenTelemetry 내보내기가 내장돼 있고, 공식 예시가 gRPC·Socket.IO·MQTT·OpenAI 엔드포인트를 다룹니다. HTTP 외 프로토콜 클라이언트는 직접 붙여야 하고, Python GIL 때문에 워커당 코어 1개씩 잡습니다. 공식 호스팅 대시보드는 없습니다.</li>
+  <li><b>Apache JMeter</b>: Apache 2.0 무료, GUI로 시나리오를 만들고 CLI로 실행합니다. 대규모 분산은 직접 컨트롤러·워커를 띄워야 합니다.</li>
+  <li><b>k6 오픈소스</b>: 같은 k6 스크립트를 로컬·CI에서 무료로 실행하고, 결과를 Grafana Cloud로 보내지 않으면 클라우드 비용도 없습니다. 무료 플랜 대신 Self-managed Observability로 결과만 직접 보관할 수도 있습니다.</li>
+  <li><b>숨은 비용</b>: 워커 서버·네트워크 이그레스·결과 저장소·대시보드 운영 인력입니다. 주 1회 소규모 테스트면 한 대의 소형 VM으로 충분하지만, 매일 밤 수천 VU를 여러 지역에서 돌리면 관리형이 더 싸질 수 있습니다.</li>
+</ul>
+
+<h2 id="cost">같은 시나리오를 도구별로 계산 — 매일 밤 200 VU×10분</h2>
+<p>가정: 한 달 30회, 프로토콜 VU 200개, 10분, 단일 지역, 결과 보관 필요. 볼륨 할인·세금 제외.</p>
+<div class="tbl"><table>
+<thead><tr><th>도구</th><th>월 사용량</th><th>월 비용</th><th>비고</th></tr></thead>
+<tbody>
+<tr><td class="n">Grafana Cloud k6 Pro</td><td>1,000 VUh</td><td><b>$94</b> ($19 + 500×$0.15)</td><td>Free 500 VUh는 초과</td></tr>
+<tr><td class="n">Artillery Cloud Team</td><td>30보고서</td><td><b>$199</b></td><td>Free(30보고서)로도 가능하지만 30분 한도·보관 1개월</td></tr>
+<tr><td class="n">Gatling Enterprise Team</td><td>300크레딧(10분×30일)</td><td><b>€356</b>(연 결제)</td><td>Basic은 60크레딧으로 부족</td></tr>
+<tr><td class="n">Locust / JMeter / k6 OSS</td><td>직접 호스팅</td><td><b>0원</b> + 워커 서버·운영</td><td>결과 저장·대시보드는 별도</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>손익분기</b> — 소규모·저빈도(VUh 월 500 이하, 보고서 30 이하)면 <b>k6 Free</b> 또는 오픈소스가 0원입니다. 매일 밤 200 VU 수준이면 k6 Pro $94가 가장 저렴하고, Artillery는 보고서 수가 적어도 $199, Gatling은 크레딧 단위 때문에 Team €356부터입니다. 반대로 한 번에 수천~수만 VU를 몰아서 돌리는 릴리스 테스트는 Gatling의 “제너레이터 시간” 과금이 유리할 수 있습니다.</div>
+
+<h2 id="pick">상황별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">개발자 1~2명, 가끔 API 부하 테스트</td><td>k6 오픈소스 + Free 500 VUh</td><td>0원, JS 스크립트, Grafana 대시보드</td></tr>
+<tr><td class="n">Python 팀, 사내 프로토콜(gRPC·MQTT)</td><td>Locust</td><td>MIT 무료, 임의 Python 클라이언트, OTel</td></tr>
+<tr><td class="n">CI에 매일 밤 부하 테스트, 저비용</td><td>Grafana Cloud k6 Pro $19~</td><td>VUh 종량, 볼륨 할인, 브라우저 VU 지원</td></tr>
+<tr><td class="n">Playwright E2E를 브라우저 부하로 재사용</td><td>Artillery Cloud</td><td>Playwright 엔진, E2E 보고서 포함</td></tr>
+<tr><td class="n">수만 VU를 짧게 몰아서 릴리스 검증</td><td>Gatling Enterprise</td><td>제너레이터 분 단위, 최대 18만 VU·3대 분산</td></tr>
+<tr><td class="n">보안·규제로 외부 클라우드 사용 불가</td><td>k6 OSS·Locust·Gatling Community</td><td>사내망에서 무료 실행</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>과금 단위를 자기 시나리오로 환산합니다</b><br>k6는 최대 VU×분÷60(브라우저 10배), Artillery는 보고서 수, Gatling은 제너레이터×분입니다. 스크립트 이름이 아니라 “한 달에 몇 VUh·몇 보고서·몇 크레딧인가”로 비교합니다.</li>
+  <li><b>무료 한도를 먼저 소진해 봅니다</b><br>k6 Free 500 VUh는 100 VU×20분 주 4회(133 VUh)를 한 달 커버합니다. Artillery Free 30보고서는 매일 1회 수준입니다.</li>
+  <li><b>린 포인트를 확인합니다</b><br>Artillery Free는 테스트 30분·워커 5대, k6는 브라우저 VU 10배, Gatling Basic은 1시간·6만 VU·1대입니다. VU 수보다 시간·워커·지역 제한이 먼저 걸리는 경우가 많습니다.</li>
+  <li><b>부하 발생 위치와 이그레스</b><br>클라우드 부하발생기에서 내 서비스로 트래픽이 나가면 이그레스·방화벽 허용·요금이 발생합니다. 프라이빗 부하존(사내 에이전트)을 지원하는지 확인합니다.</li>
+  <li><b>결과 보관 기간</b><br>Artillery 보관은 무료 1개월·Team 6개월·Business 18개월, Grafana Cloud k6 Pro는 k6 성능 테스트 30일 보관입니다. 감사·릴리스 기록이 필요하면 별도 저장을 계획합니다.</li>
+  <li><b>CI 통합과 중지 기준</b><br>SLO 초과 시 빌드 실패·자동 중지(Gatling stop criteria, Artillery force early stop, k6 thresholds)를 걸어 폭주 비용을 막습니다.</li>
+  <li><b>대상 서비스 약관·부하 협의</b><br>외부 서비스·결제사·클라우드 제공자에 부하를 주기 전에 사전 협의와 허용 범위를 확인합니다. 자기 서비스라도 운영 시간·트래픽 한도를 지켜야 합니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>k6 VUh는 어떻게 계산하나요?</summary><p>(최대 VU × 테스트 분) ÷ 60입니다. 50 VU×10분은 8.33 VUh, 최소 과금은 테스트당 1 VUh입니다. 브라우저 VU는 10배를 곱해, 브라우저 VU 10개×30분은 50 VUh입니다. 테스트 도중 CPU 점유 등으로 인한 가중은 없습니다.</p></details>
+  <details><summary>매일 밤 200 VU×10분이면 어느 도구가 가장 싼가요?</summary><p>월 1,000 VUh가 되어 Grafana Cloud k6 Pro $19 + 500×$0.15 = $94입니다. Artillery Cloud Team은 $199(1,000보고서), Gatling Enterprise Team은 €356(300크레딧)이라 k6가 가장 저렴합니다. 단, 결과 저장·대시보드를 직접 운영하면 오픈소스 Locust·k6도 비용 0원입니다.</p></details>
+  <details><summary>Gatling Basic €89로 매일 밤 테스트할 수 있나요?</summary><p>아니요. Basic은 테스트 시간 1시간(60크레딧)이라 매일 밤 10분(월 300크레딧)에는 부족합니다. Team(5시간=300크레딧, 부하발생기 3대)이 최소입니다. 크레딧이 떨어져도 계정이 막히지는 않지만 추가 구매 없이는 더 테스트할 수 없습니다.</p></details>
+  <details><summary>Artillery 무료 플랜은 어디까지 되나요?</summary><p>월 30보고서, 팀원 2명, 테스트당 최대 30분, 워커 5대, 보고서 보관 1개월입니다. 매일 밤 1회면 30보고서를 딱 채우므로, E2E 테스트까지 클라우드에 올리면 Team($199/월)으로 넘어가야 합니다.</p></details>
+  <details><summary>오픈소스 도구는 진짜 무료인가요?</summary><p>소프트웨어 사용료는 0원입니다. k6는 AGPL-3.0, Artillery는 MPL-2.0, Gatling Community는 Apache 2.0, Locust는 MIT, JMeter는 Apache 2.0입니다. 대신 워커 서버·이그레스·결과 저장·대시보드 운영 비용은 직접 부담합니다.</p></details>
+  <details><summary>브라우저 부하 테스트는 왜 비싼가요?</summary><p>브라우저 VU는 실제 브라우저를 띄워 메모리·CPU를 많이 쓰므로 k6는 표준 VU의 10배(VUh)로 청구합니다. Artillery는 Playwright 엔진으로 E2E 보고서와 같은 요금 구조를, Gatling도 부하발생기 자원을 셉니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://grafana.com/pricing/?pg=k6-cloud" target="_blank" rel="noopener noreferrer">Grafana — Pricing (Performance Testing, k6)</a><span class="d">2026-12-18 확인. Free 월 500 VUh, Pro $19/월부터 + VUh당 $0.15(볼륨 할인), Enterprise 연 최소 $25,000·동시 100만 VU</span></li>
+  <li><a class="t" href="https://grafana.com/docs/grafana-cloud/platform/pricing-and-usage/performance-testing/calculator/" target="_blank" rel="noopener noreferrer">Grafana Docs — Cloud k6 calculator(2026-02-23 갱신)</a><span class="d">VUh = 최대 VU×분÷60, 브라우저 VU 10배, 50 VU×10분=8.33 VUh, 2,000 VU×60분=1,019.85 VUh(볼륨 조정), 계산기 입력 항목</span></li>
+  <li><a class="t" href="https://loadtester.org/grafana-cloud-k6-alternative" target="_blank" rel="noopener noreferrer">LoadTester — Grafana Cloud k6 Alternative(2차, 2026-10-27)</a><span class="d">최소 1 VUh(혼합 2 VUh), 로컬 실행 25% 조정(Fractional VUH v2), 매일 밤 200 VU×10분 $94·1,000 VU 테스트 포함 $294 계산</span></li>
+  <li><a class="t" href="https://www.artillery.io/pricing" target="_blank" rel="noopener noreferrer">Artillery — Pricing</a><span class="d">2026-12-18 확인. Free 30보고서·30분·워커 5·2명, Team $199(1,000보고서·25워커·2시간), Business $499(2,500보고서·무제한), Enterprise $1,199/월~, 연 20% 할인, 보고서 수 과금</span></li>
+  <li><a class="t" href="https://gatling.io/pricing" target="_blank" rel="noopener noreferrer">Gatling — Pricing</a><span class="d">2026-12-18 확인. Basic €89/월(연 €1,068)·월 €99: 6만 VU·1시간·1제너레이터·2좌석, Team €356/월(연 €4,272)·월 €396: 18만 VU·5시간·3대·10좌석, 1크레딧=1분×1제너레이터, Community 무료</span></li>
+  <li><a class="t" href="https://gatling.io/blog/load-testing-tools" target="_blank" rel="noopener noreferrer">Gatling — 10 best load testing tools(2026-11-26)</a><span class="d">Locust MIT 무료·master/worker 무료·OTel 내장·GIL 제약, Artillery MPL-2.0·Playwright 엔진, Gatling Community Apache 2.0</span></li>
+  <li><a class="t" href="https://loadtester.org/load-testing-tool-pricing" target="_blank" rel="noopener noreferrer">LoadTester — Load Testing Tool Pricing 2026(2차, 2026-12-03)</a><span class="d">Gatling Basic €99 월 결제·연 €89, Artillery Team $199·보고서 1,000, 도구별 플랜 비교</span></li>
+  <li><a class="t" href="https://devshot.co/reviews/best-load-testing-tools" target="_blank" rel="noopener noreferrer">Devshot — Best Load Testing Tools 2026(2차, 2026-09-23 갱신)</a><span class="d">JMeter·Locust·k6 OSS·Gatling Community 무료, Grafana Cloud k6 Pro $19·$0.15/VUh, Artillery·Gatling 요금 대조</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">이 글의 요금·과금 규칙은 2026년 12월 18일 Grafana Labs·Artillery·Gatling 공식 가격·문서 페이지와 2026년 8~12월 2차 정리를 대조한 값(미국 달러·유로, 세금 제외)입니다. 월 비용 예시는 공개 단가로 산출한 추정치이며 볼륨 할인·연 결제 할인·환율에 따라 달라집니다. 가격은 자주 바뀌므로 도입 전 각 사 공식 페이지와 계산기에서 확인하세요. 이 글은 특정 서비스 가입을 권하지 않습니다.</div>

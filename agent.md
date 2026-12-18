@@ -242,6 +242,16 @@
 | 177 | AI·개발 | 프롬프트 버전 관리·실험·비개발자 배포 플랫폼 비교 (2026년 12월) — PromptLayer·Agenta·Vellum·Humanloop 현황과 요금 | https://maldives7700-commits.github.io/guides/prompt-management-versioning-platform-pricing-2026.html |
 | 178 | 업무·생산성 | 한국 퍼포먼스 마케팅 광고 매체 과금·세금계산서·부가세 구조 (2026년 12월) — 네이버 파워링크·카카오모먼트·Google Ads·Meta | https://maldives7700-commits.github.io/guides/korea-performance-marketing-ad-fees-vat-2026.html |
 | 179 | 지원사업 | 한국 스타트업 투자·법인등기 비용·기한 체크리스트 (2026년 12월) — 유상증자·임원 변경·SAFE 조건부지분인수계약 | https://maldives7700-commits.github.io/guides/korea-startup-investment-corporate-registration-cost-2026.html |
+| 180 | AI·개발 | 멀티모달 비전(VLM) 이미지·영상 입력 토큰 과금 비교 (2026년 12월) — OpenAI·Claude·Gemini 해상도별 단가 | https://maldives7700-commits.github.io/guides/vision-llm-image-video-token-pricing-2026.html |
+| 181 | AI·개발 | AI 검색·SERP API 단가 비교 (2026년 12월) — Perplexity Sonar·Search API·SerpApi·Serper·DataForSEO 검색당 요금 | https://maldives7700-commits.github.io/guides/serp-answer-engine-api-pricing-2026.html |
+| 182 | 웹 개발 | 부하 테스트 도구·클라우드 요금 비교 (2026년 12월) — Grafana Cloud k6·Locust·Artillery·Gatling VUh·분·보고서 단가 | https://maldives7700-commits.github.io/guides/load-testing-tools-cloud-pricing-2026.html |
+| 183 | 웹 개발 | 클라우드 KMS·암호화 키·HSM 요금 비교 (2026년 12월) — AWS KMS·GCP Cloud KMS·Azure Key Vault·HCP Vault Dedicated | https://maldives7700-commits.github.io/guides/cloud-kms-hsm-key-management-pricing-2026.html |
+| 184 | 웹 개발 | 엣지 서버리스 런타임 요금 비교 (2026년 12월) — Cloudflare Workers·Deno Deploy·Fastly Compute·Vercel Fluid Compute | https://maldives7700-commits.github.io/guides/edge-serverless-runtime-pricing-2026.html |
+| 185 | 웹 개발 | 오픈 테이블 포맷·데이터 레이크하우스 요금 비교 (2026년 12월) — Apache Iceberg·Delta Lake·AWS S3 Tables·Cloudflare Basin Catalog | https://maldives7700-commits.github.io/guides/open-table-format-lakehouse-pricing-2026.html |
+| 186 | 웹 개발 | 글로벌 SaaS 자동 세금 계산(Sales Tax/VAT) API 비교 (2026년 12월) — Stripe Tax·TaxJar·Avalara·Anrok 요금 | https://maldives7700-commits.github.io/guides/sales-tax-vat-api-pricing-2026.html |
+| 187 | 업무·생산성 | 인앱 온보딩·제품 투어·NPS 설문 SaaS 비교 (2026년 12월) — Pendo·Appcues·Userpilot·PostHog Surveys 요금 | https://maldives7700-commits.github.io/guides/in-app-onboarding-product-tour-nps-saas-2026.html |
+| 188 | 업무·생산성 | 한국 2026~2027 최저임금·주휴수당·4대보험·퇴직금(IRP) 인건비 실무 계산 (2026년 12월 기준) | https://maldives7700-commits.github.io/guides/korea-labor-cost-minimum-wage-weekly-allowance-insurance-severance-2027.html |
+| 189 | 업무·생산성 | 한국 구독 서비스 다크패턴 규제·전자상거래법 중도해지·자동결제 고지 체크리스트 (2026년 12월 기준) | https://maldives7700-commits.github.io/guides/korea-subscription-dark-pattern-auto-renewal-cancellation-checklist-2026.html |
 
 ## 전체 목록 (마감 임박순)
 

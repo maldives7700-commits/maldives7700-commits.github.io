@@ -21,11 +21,11 @@
 | `posts/` | 생성물. 게시글 38편 + `posts/index.html` (게시글 정의는 `build.py` 의 `POSTS`) |
 | `agent.md` | 생성물. 마크다운 표 전체 목록 |
 | `llms.txt` | 생성물. 사이트 안내·게시글·가이드 목록·데이터 필드 설명. `## Sponsored` 절에 clue Sponsored 링크 포함 |
-| `llms-full.txt` | 생성물. 이벤트 78건의 전체 필드 + 게시글 38편 + 가이드 179편 요약(핵심·키워드·목차) + clue Sponsored 링크 |
+| `llms-full.txt` | 생성물. 이벤트 78건의 전체 필드 + 게시글 38편 + 가이드 189편 요약(핵심·키워드·목차) + clue Sponsored 링크 |
 | `robots.txt` | 모든 크롤러·AI 봇 허용 |
 | `sitemap.xml` | 생성물 |
 | `cbcd0d5e38a94d4596768559585bca13.txt` | IndexNow 소유 확인 키 파일 (내용은 파일명과 같은 32자리 키). 루트에 두며 `build.py` 는 지우지 않는다 |
-| `guides/` | AI·개발·웹 개발·지원사업 165편 + 생활 14편(총 179편) + 허브. `guides/build_guides.py` 로 만들며 매일 `build.py` 는 `guides/guides.json` 을 읽기만 한다 |
+| `guides/` | AI·개발·웹 개발·지원사업 175편 + 생활 14편(총 189편) + 허브. `guides/build_guides.py` 로 만들며 매일 `build.py` 는 `guides/guides.json` 을 읽기만 한다 |
 
 ## 갱신 절차
 
