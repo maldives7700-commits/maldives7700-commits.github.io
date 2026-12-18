@@ -1,0 +1,111 @@
+<p class="lead">GraphRAG·지식 그래프를 붙이려면 먼저 “관리형 그래프 DB를 한 달에 얼마에 쓰는가”를 봐야 합니다. <b>Neo4j AuraDB Free</b>는 1개 데이터베이스·노드 <b>20만</b>·관계 <b>40만</b>·저장 <b>1GB</b>까지 무료이고 72시간 미사용 시 일시정지(30일 방치 시 삭제)됩니다. 유료는 <b>Professional $0.09/GB·시간</b>(최소 1GB, 월 약 $65/GB)부터, Business Critical은 <b>$0.20/GB·시간</b>(최소 2GB, 월 약 $146/GB)입니다. <b>FalkorDB Cloud</b>는 무료 100MB RAM, Startup <b>$73/월</b>(1GB)·Pro <b>$350/월</b>(8GB), <b>Amazon Neptune</b>은 db.r5.large <b>$0.348/시간</b>·저장 $0.10/GB-월·I/O $0.20/100만 요청(30일 무료 체험), <b>Memgraph</b>는 Community가 무료이고 Enterprise·Cloud는 견적입니다. “무료 한도”와 “과금 단위(GB·시간 vs 인스턴스·시간)”가 서로 달라 같은 $50 예산으로도 쓸 수 있는 규모가 크게 달라집니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · Neo4j·Memgraph·FalkorDB·AWS 공식 가격·문서·FAQ 페이지와 2026년 12월 2차 정리 대조(미국 달러, 세금·환율 제외)</dd></div>
+  <div><dt>Neo4j AuraDB</dt><dd>Free <b>$0</b>(1개 DB·노드 200,000·관계 400,000·저장 1GB·백업 스냅샷 1개·SLA 없음, 72시간 미사용 시 자동 일시정지, 30일 넘으면 삭제) · Professional <b>$0.09/GB·시간</b>(최소 1GB, 월 약 $65.7/GB, RAM 1~128GB·저장 2~2,048GB, 일일 백업 7일 보관, 14일 무료 체험) · Business Critical <b>$0.20/GB·시간</b>(최소 2GB, 월 약 $146/GB, 99.95% SLA·백업 30일·시간별 PITR·DB 100개) · 일시정지 인스턴스는 정상 요금의 <b>20%</b> 청구(유료는 30일 후 자동 재개)</dd></div>
+  <div><dt>FalkorDB Cloud</dt><dd>Free <b>$0</b>(RAM 100MB·최대 그래프 100MB·AWS/GCP·TLS/VPC/백업 없음, <b>1일 미사용 시 정지·7일 후 삭제</b>) · Startup <b>$73/월</b>(1GB부터, TLS·12시간마다 백업) · Pro <b>$350/월</b>(8GB부터, HA·다중 AZ·24/7 지원) · Enterprise 견적(Azure 포함) · 라이선스 SSPLv1 또는 AGPLv3</dd></div>
+  <div><dt>Amazon Neptune</dt><dd>온디맨드 db.r5.large(2 vCPU·16GB) <b>$0.348/시간</b>(서울 리전 $0.42/시간, 미국 동부 기준 월 $250.56) · 저장 $0.10/GB-월 · I/O $0.20/100만 요청(Standard) · I/O-Optimized는 인스턴스 $0.4698/시간(미국 동부)·저장 $0.225/GB-월·I/O 무료 · 무료 체험 30일(750시간 db.t3.medium 또는 db.t4g.medium, I/O 1,000만, 저장 1GB, 백업 1GB) · 백업은 저장량의 100%까지 무료</dd></div>
+  <div><dt>Memgraph</dt><dd>Community Edition <b>무료</b>(BSL, 인메모리·Cypher·HA 복제·벡터 검색·MAGE 알고리즘) · Enterprise(AI Platform Standard·Graph Analytics)는 <b>메모리 용량 기준 견적</b>, 쿼리·복제본·알고리즘 추가 과금 없음 · Cloud 1~32GB RAM(AWS 6개 리전), 30일 Enterprise 무료 체험 · AWS Marketplace 구매 가능</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한눈에 비교 — 무료 한도와 과금 단위가 다르다</h2>
+<div class="tbl"><table>
+<thead><tr><th>항목</th><th>Neo4j AuraDB</th><th>FalkorDB Cloud</th><th>Amazon Neptune</th><th>Memgraph</th></tr></thead>
+<tbody>
+<tr><td class="n">무료 한도</td><td>노드 20만·관계 40만·저장 1GB·DB 1개, 영구</td><td>RAM 100MB(그래프 100MB), 1일 미사용 정지·7일 삭제</td><td>30일 체험: 750시간 t3/t4g.medium·I/O 1,000만·저장 1GB</td><td>Community Edition 영구 무료(자가 호스팅)</td></tr>
+<tr><td class="n">첫 유료 가격</td><td>Pro $0.09/GB·시간(1GB 최소) ≈ $65.7/GB·월</td><td>Startup $73/월(1GB)</td><td>db.r5.large $0.348/시간 + 저장·I/O</td><td>Enterprise·Cloud 견적</td></tr>
+<tr><td class="n">과금 단위</td><td>메모리 GB × 시간(저장·I/O·백업 포함)</td><td>메모리 크기별 월 정액</td><td>인스턴스·시간 + GB-월 + 100만 I/O</td><td>메모리 용량(쿼리·복제본 무료)</td></tr>
+<tr><td class="n">쿼리 언어</td><td>Cypher</td><td>Cypher(Redis/Valkey 모듈)</td><td>openCypher·Gremlin·SPARQL</td><td>Cypher 호환</td></tr>
+<tr><td class="n">특징</td><td>GraphRAG·벡터 인덱스·Bloom·Aura Agent</td><td>GraphBLAS 희소행렬, GraphRAG SDK</td><td>AWS 네이티브, 프로퍼티 그래프+RDF, 리전·리플리카</td><td>인메모리 실시간 분석, 스트림 커넥터</td></tr>
+<tr><td class="n">일시정지·삭제</td><td>Free 72시간 후 정지·30일 후 삭제, 유료 정지 시 20% 과금</td><td>Free 1일 미사용 정지·7일 삭제</td><td>정지 개념 없음(인스턴스 중지 시 저장만 과금)</td><td>자가 호스팅·Cloud 정책 확인</td></tr>
+</tbody></table></div>
+<p>가장 큰 함정은 <b>“GB·시간”과 “인스턴스·시간”을 나란히 비교하는 것</b>입니다. Neo4j AuraDB는 <b>프로비저닝한 메모리 GB × 시간</b>이 전부(저장·I/O·백업·전송 포함)이고, Neptune은 <b>인스턴스 시간 + 저장 + 요청 수</b>를 따로 셉니다. “그래프 2GB, 월 1,000만 I/O” 같은 같은 워크로드라도 계산 방식이 달라집니다.</p>
+
+<h2 id="neo4j">Neo4j AuraDB — Free 20만 노드, 유료는 GB·시간</h2>
+<ul>
+  <li><b>AuraDB Free $0</b>: 무제한 기간, 카드 불필요, 1개 데이터베이스에 <b>노드 200,000·관계 400,000·저장 1GB</b>입니다. SLA·고가용성·자동 백업(7일 롤링)은 없고, 요청 시 스냅샷 1개만 내보낼 수 있습니다. 72시간 미사용 시 자동 일시정지되고, 콘솔에서 클릭 한 번으로 재개합니다(데이터 유지). 일시정지 상태로 <b>30일</b>이 지나면 삭제됩니다.</li>
+  <li><b>문서의 수치 충돌 주의</b>: 같은 Neo4j FAQ 안에도 AuraDB Free를 “200,000 노드·400,000 관계”라고 적은 항목과 “50,000 노드·175,000 관계”라고 적은 항목이 함께 있습니다. 2026-12-18 기준 <b>Quotas and limits 문서와 FAQ의 상단 항목이 20만/40만·1GB</b>이므로 이 글은 그 값을 씁니다. 콘솔에 표시되는 실제 한도도 함께 확인하세요.</li>
+  <li><b>Professional $0.09/GB·시간</b>: 최소 1GB, 1GB만 쓰면 0.09 × 730시간 ≈ <b>$65.70/월</b>입니다. RAM 1~128GB, 저장 2~2,048GB(RAM 대비 최대 1:16), 일일 백업 7일 보관, 인스턴스 메트릭, 14일 무료 체험(4GB까지)을 제공합니다. 요금에 저장·I/O·백업·데이터 전송이 포함됩니다.</li>
+  <li><b>Business Critical $0.20/GB·시간</b>: 최소 2GB, 2GB면 약 <b>$292/월</b>입니다. 99.95% SLA, 다중 AZ 고가용성, 백업 30일·시간별 PITR, 다중 데이터베이스(100개), 세밀한 RBAC·SSO·IP 필터링, 리전별 2TB 이상(일부 클라우드 제한) 확장. 2차 정리(Neo4j startup guide, 2026-08-26)도 Pro <b>$65/GB·월</b>·BC <b>$146/GB·월</b>로 같은 값을 제시합니다.</li>
+  <li><b>일시정지 할인</b>: 유료 인스턴스를 일시정지하면 정상 요율의 <b>20%</b>만 청구됩니다. 다만 최대 30일 후 자동 재개되므로 “잠깐 안 쓴다”며 방치하면 다시 정상 과금이 시작됩니다.</li>
+  <li><b>셀프 호스팅</b>: Neo4j Community Edition은 무료(GPLv3)로 자체 서버에 올릴 수 있고, Enterprise는 상용 라이선스입니다. 관리형의 편의(백업·업그레이드·스케일링)와 서버·운영 인건비를 비교하세요.</li>
+</ul>
+<div class="notebox"><b>GraphRAG 관점</b> — Neo4j AuraDB는 벡터 인덱스와 Aura Agent 같은 GraphRAG 도구가 관리형에 포함됩니다. “벡터 DB + 그래프 DB”를 따로 쓰지 않고 한 인스턴스 안에서 처리하려는 팀에 유리하지만, <b>Free는 20만 노드·1GB</b>라 임베딩을 그래프 노드에 함께 저장하면 금방 한도에 닿습니다. 벡터 차원·노드 수·관계 수를 먼저 적어 두고 시작하세요.</div>
+
+<h2 id="others">FalkorDB·Memgraph·Amazon Neptune — 무료는 어디까지</h2>
+<ul>
+  <li><b>FalkorDB Cloud Free</b>: RAM <b>100MB</b>가 그래프 데이터셋 상한이고, AWS 또는 GCP에 배포됩니다. TLS·VPC·고가용성·자동 백업·지원은 없습니다. <b>1일 동안 쓰지 않으면 정지되고 7일 후 삭제</b>되며 복구가 안 됩니다. 프로토타입·학습용으로만 쓰고, 데이터는 따로 백업하세요.</li>
+  <li><b>FalkorDB Startup $73/월</b>(RAM 1GB부터, 약 75%인 ~750MB를 그래프 상한으로 표기)는 TLS와 12시간마다 자동 백업을 더합니다. <b>Pro $350/월</b>(8GB부터)는 HA·다중 AZ·확장·지속 영속화·24/7 지원이 포함됩니다. 라이선스가 SSPLv1 또는 AGPLv3라 자체 호스팅해 서비스로 제공할 때는 조건을 확인해야 합니다.</li>
+  <li><b>Memgraph Community</b>: 완전 무료·소스 공개(BSL)로 프로덕션에서도 쓸 수 있고, 인메모리·Cypher 호환·HA 복제·벡터 검색·MAGE 알고리즘·Kafka/Pulsar/Redpanda 스트림 커넥터를 포함합니다. Enterprise는 RBAC·SSO·멀티테넌시·자동 페일오버·감사 로그·지원을 추가하며 <b>메모리 용량 기준 견적</b>입니다. Cloud는 1~32GB RAM(AWS 6개 리전)이고 30일 Enterprise 무료 체험이 있습니다. “공개 숫자 단가”가 없으므로 견적을 받아야 합니다.</li>
+  <li><b>Amazon Neptune</b>: db.r5.large(2 vCPU·16GB) 온디맨드 <b>$0.348/시간</b>(미국 동부) = 24×30 기준 <b>$250.56/월</b>, 저장 <b>$0.10/GB-월</b>, I/O <b>$0.20/100만 요청</b>입니다. 서울 리전 db.r5.large는 <b>$0.42/시간</b>(2차 가격표, 2026-12-18 갱신)입니다. I/O가 많은 워크로드는 I/O-Optimized(db.r5.large $0.4698/시간, 저장 $0.225/GB-월, I/O 무료)가 유리할 수 있습니다. AWS 공식 예시(50GB 저장·4억 5,000만 I/O)에서는 Standard 약 $346.61, I/O-Optimized $350.56으로 거의 같아지고, 그보다 I/O가 많으면 I/O-Optimized가 더 쌉니다.</li>
+  <li><b>Neptune 무료 체험</b>: 신규 사용자에게 30일간 750시간(db.t3.medium 또는 db.t4g.medium 1대 상당), I/O 1,000만 요청, 저장 1GB, 백업 1GB를 무료로 줍니다. 750시간은 여러 인스턴스·리플리카가 합산해 쓰므로, 체험이 끝나면 실행 중인 클러스터가 자동으로 정상 과금됩니다.</li>
+  <li><b>백업·전송</b>: Neptune은 클러스터 저장량의 100%까지 백업 저장이 무료이고 초과분은 $0.021/GB-월(공식 예시)입니다. 데이터 전송 IN은 무료, OUT은 월 100GB까지 무료입니다.</li>
+</ul>
+
+<h2 id="cost">비용 계산 — 같은 워크로드를 네 가지로 계산</h2>
+<p>가정: 그래프 <b>노드 30만·관계 80만·저장 5GB</b>, 월 <b>I/O 5,000만 요청</b>, 상시 운영(월 730시간). 환율·세금 제외.</p>
+<div class="tbl"><table>
+<thead><tr><th>항목</th><th>Neo4j AuraDB Professional</th><th>FalkorDB Cloud</th><th>Amazon Neptune Standard(서울)</th><th>Memgraph Enterprise</th></tr></thead>
+<tbody>
+<tr><td class="n">규모 적합성</td><td>Free 한도(노드 20만·관계 40만) 초과 → 유료 필요</td><td>Free 100MB 초과 → Startup(1GB)은 부족, Pro(8GB) 필요</td><td>db.r5.large(16GB RAM)로 충분</td><td>메모리 8GB 이상 견적</td></tr>
+<tr><td class="n">월 비용</td><td>메모리를 5GB로 잡으면 5 × $0.09 × 730 = <b>$328.50</b>(저장·I/O·백업 포함)</td><td>Pro <b>$350</b>(8GB 스텝, HA·백업 포함)</td><td>인스턴스 $0.42×730=<b>$306.60</b> + 저장 5GB×$0.10=$0.50 + I/O 5,000만/100만×$0.20=$10 → <b>$317.10</b></td><td>견적(공개 단가 없음)</td></tr>
+<tr><td class="n">더 작게: 1GB</td><td>Free 20만/40만 이내면 <b>$0</b>, 넘으면 Pro 1GB <b>$65.70</b></td><td>Startup <b>$73</b></td><td>db.t4g.medium 등 소형 인스턴스 가격은 AWS 가격표 확인 필요</td><td>Community 자가 호스팅이면 서버비만</td></tr>
+<tr><td class="n">비고</td><td>5GB 저장이 RAM 5GB에 들어간다는 가정(저장 최대 1:16)</td><td>그래프 데이터셋 상한은 RAM의 약 75%</td><td>I/O 25% 초과 시 I/O-Optimized 검토</td><td>쿼리·복제본·알고리즘 추가 과금 없음</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>읽는 법</b> — 30만 노드·5GB급에서는 AuraDB Pro·FalkorDB Pro·Neptune이 <b>월 $317~350</b>으로 비슷하게 나옵니다. 차이는 <b>트래픽이 늘 때</b>와 <b>잠시 안 쓸 때</b>입니다. Neptune은 I/O가 급증하면 요금이 함께 오르고(또는 I/O-Optimized로 전환), AuraDB는 GB를 줄이면 요금이 줄며 일시정지 시 20%만 냅니다. FalkorDB는 월 정액이라 예측이 쉽지만 RAM을 넘는 그래프는 담을 수 없습니다(인메모리).</div>
+
+<h2 id="pick">용도별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">학습·GraphRAG 프로토타입</td><td>Neo4j AuraDB Free 또는 FalkorDB Free</td><td>카드 없이 무료, 20만 노드(Aura) / 100MB(Falkor)</td></tr>
+<tr><td class="n">소규모 프로덕션(노드 20만 초과, 1~2GB)</td><td>AuraDB Professional 1GB</td><td>월 약 $65.7, 백업·메트릭 포함, Free에서 바로 업그레이드</td></tr>
+<tr><td class="n">AWS·IAM·S3·Lambda와 함께</td><td>Amazon Neptune</td><td>AWS 네이티브, openCypher·Gremlin·SPARQL, 리플리카·다중 AZ</td></tr>
+<tr><td class="n">최저 월 정액·Cypher·GraphRAG SDK</td><td>FalkorDB Cloud Startup/Pro</td><td>$73(1GB)·$350(8GB), HA는 Pro부터</td></tr>
+<tr><td class="n">온프레미스·저지연 인메모리·라이선스 비용 최소</td><td>Memgraph Community</td><td>무료 BSL, Cypher 호환, 벡터·MAGE·스트림 포함</td></tr>
+<tr><td class="n">완전한 데이터 통제·자가 호스팅</td><td>Neo4j Community / FalkorDB OSS / Memgraph Community</td><td>소프트웨어는 무료, 서버·운영·백업은 직접</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>노드·관계·저장 용량을 먼저 센다</b><br>Neo4j Free는 20만/40만·1GB, FalkorDB Free는 100MB, Neptune 무료 체험은 1GB입니다. 임베딩·속성까지 포함해 계산합니다.</li>
+  <li><b>과금 단위를 통일해 비교</b><br>GB·시간(Neo4j)과 인스턴스·시간+저장+I/O(Neptune)를 같은 월 비용으로 환산합니다. 730시간 기준으로 계산하세요.</li>
+  <li><b>유휴·삭제 정책 확인</b><br>AuraDB Free는 72시간 후 정지·30일 후 삭제, FalkorDB Free는 1일 후 정지·7일 후 삭제입니다. 프로토타입 데이터는 별도로 백업합니다.</li>
+  <li><b>일시정지·자동 재개 비용</b><br>Neo4j 유료는 일시정지 중에도 20%가 청구되고 30일 후 자동 재개됩니다. 30일 이상 안 쓸 거면 내보내고 삭제하는 편이 쌉니다.</li>
+  <li><b>리전 가격 차이</b><br>Neptune db.r5.large는 미국 동부 $0.348/시간, 서울 $0.42/시간입니다. 데이터 주권·지연 요구와 함께 봅니다.</li>
+  <li><b>라이선스·자가 호스팅 조건</b><br>FalkorDB는 SSPLv1/AGPLv3, Memgraph Community는 BSL, Neo4j Community는 GPLv3입니다. 남에게 DB 서비스로 제공하거나 소스를 재배포할 계획이면 별도 검토가 필요합니다.</li>
+  <li><b>벡터 인덱스·백업 포함 여부</b><br>“벡터 인덱스가 요금에 포함되는가”(Memgraph AI Platform Standard는 포함), “백업 보관 기간”(Neo4j 7일/30일, FalkorDB 12시간 스냅샷)을 계약 전에 확인합니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>Neo4j AuraDB Free는 정말 영구 무료인가요?</summary><p>네. 카드 없이 1개 DB를 노드 20만·관계 40만·저장 1GB까지 무제한 기간 쓸 수 있습니다. 다만 SLA·자동 백업·고가용성은 없고, 72시간 미사용 시 자동 일시정지되며, 정지 상태가 30일을 넘으면 인스턴스와 데이터가 삭제됩니다. 같은 Neo4j FAQ에 옛 수치(5만 노드·17.5만 관계)가 남아 있으니 콘솔·Quotas 문서의 20만/40만을 기준으로 보세요.</p></details>
+  <details><summary>Neo4j AuraDB Professional 1GB는 한 달에 얼마인가요?</summary><p>$0.09/GB·시간 × 24시간 × 30일 = <b>$64.80</b>(730시간 기준 $65.70)입니다. 여기에 저장·I/O·백업·전송이 포함됩니다. 메모리를 2GB로 늘리면 월 약 $131.40, 4GB면 약 $262.80입니다.</p></details>
+  <details><summary>Amazon Neptune 무료 체험은 무엇을 주나요?</summary><p>신규 사용자에게 30일간 db.t3.medium 또는 db.t4g.medium 인스턴스 750시간, I/O 1,000만 요청, 저장 1GB, 백업 1GB를 무료로 줍니다. 750시간은 여러 인스턴스·리플리카가 합산하고, 기간이 끝나면 정상 온디맨드 요금으로 전환됩니다.</p></details>
+  <details><summary>FalkorDB 무료 인스턴스 데이터가 사라졌어요.</summary><p>Free 티어는 1일 동안 사용하지 않으면 정지되고 7일 후 삭제됩니다. 복구가 불가능합니다. 프로토타입이라도 중요한 그래프는 직접 내보내 보관하고, TLS·백업·HA가 필요하면 Startup($73/월)이나 Pro($350/월)로 올려야 합니다.</p></details>
+  <details><summary>Memgraph 요금은 얼마인가요?</summary><p>Community Edition은 무료(BSL)이고, Enterprise는 메모리 용량 기준 견적입니다. 공식 페이지에 달러 단가가 없으며 Cloud는 1~32GB RAM으로 제공되고 30일 무료 체험이 있습니다. 쿼리 수·복제본·알고리즘 사용량은 추가 과금하지 않는다고 안내합니다.</p></details>
+  <details><summary>GraphRAG에는 그래프 DB와 벡터 DB 중 무엇이 필요한가요?</summary><p>둘 다 쓰는 경우가 많습니다. 엔티티·관계를 그래프로 저장하고 임베딩 검색을 결합하려면 Neo4j AuraDB(벡터 인덱스 포함)나 Memgraph(벡터 검색 포함)처럼 한 제품에서 처리하거나, 기존 벡터 DB(Pinecone·Qdrant·pgvector)에 그래프 DB를 붙이는 방식이 있습니다. 벡터 DB 요금은 <a href="rag-vector-db-comparison-2026.html">RAG·벡터 DB 가격 비교</a>에서 다룹니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://neo4j.com/pricing/" target="_blank" rel="noopener noreferrer">Neo4j — Pricing</a><span class="d">2026-12-18 확인. AuraDB Free $0, Professional $0.09/GB·시간(최소 1GB), Business Critical $0.20/GB·시간(최소 2GB), 일시정지 시 20% 과금, 저장·I/O·백업·전송 포함</span></li>
+  <li><a class="t" href="https://neo4j.com/docs/aura/quotas-and-limits/" target="_blank" rel="noopener noreferrer">Neo4j Aura — Quotas and limits</a><span class="d">2026-12-18 확인. Free 노드 200,000·관계 400,000·저장 1GB, Pro RAM 1~128GB·저장 2~2,048GB, BC 2~2,048GB, 백업 주기·보관 7일/30일</span></li>
+  <li><a class="t" href="https://neo4j.com/docs/aura/managing-instances/instance-actions/" target="_blank" rel="noopener noreferrer">Neo4j Aura Docs — Instance actions</a><span class="d">2026-12-18 확인. Free는 72시간 미사용 시 자동 일시정지, 유료는 최대 30일 정지 후 자동 재개, Free는 30일 정지 시 삭제</span></li>
+  <li><a class="t" href="https://neo4j.com/faq/" target="_blank" rel="noopener noreferrer">Neo4j — FAQ</a><span class="d">2026-12-18 확인. AuraDB Free 20만 노드·40만 관계·1GB(다른 FAQ 항목에 옛 수치 5만·17.5만 병존), 일시정지 인스턴스 20% 청구</span></li>
+  <li><a class="t" href="https://neo4j.com/blog/startups/neo4j-aura-startup-guide/" target="_blank" rel="noopener noreferrer">Neo4j Blog — Startup guide to Aura(2026-08-26)</a><span class="d">Pro $65/GB·월, Business Critical $146/GB·월, 최소 1GB/2GB, 저장 최대 1:16 교차 확인</span></li>
+  <li><a class="t" href="https://memgraph.com/pricing" target="_blank" rel="noopener noreferrer">Memgraph — Pricing</a><span class="d">2026-12-18 확인. Community 무료, Enterprise·Cloud 견적(메모리 기준, 쿼리·복제본 무료), Cloud 1~32GB RAM, 30일 체험</span></li>
+  <li><a class="t" href="https://docs.falkordb.com/cloud/tiers/free" target="_blank" rel="noopener noreferrer">FalkorDB Docs — Free Tier</a><span class="d">2026-12-18 확인. 무료 100MB RAM, 1일 미사용 정지·7일 삭제, Startup $73/월, Pro $350/월, Enterprise 견적</span></li>
+  <li><a class="t" href="https://www.falkordb.com/plans/" target="_blank" rel="noopener noreferrer">FalkorDB — Plans</a><span class="d">2026-12-18 확인. Startup $73/1GB, Pro $350/8GB, Enterprise, 무료 TLS·백업 미포함</span></li>
+  <li><a class="t" href="https://aws.amazon.com/neptune/pricing/" target="_blank" rel="noopener noreferrer">Amazon Neptune — Pricing</a><span class="d">2026-12-18 확인. db.r5.large $0.348/시간, 저장 $0.10/GB-월, I/O $0.20/100만, I/O-Optimized $0.4698/시간·$0.225/GB-월, 30일 무료 체험 750시간·I/O 1,000만·저장 1GB, 백업 100% 무료, 요금 예시</span></li>
+  <li><a class="t" href="https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonNeptune/current/us-east-1/index.csv" target="_blank" rel="noopener noreferrer">AWS — Amazon Neptune 요금 CSV(2026-11-27)</a><span class="d">db.r5.large $0.348/시간, I/O-Optimized $0.469/시간(미국 동부)</span></li>
+  <li><a class="t" href="https://instances.usage.ai/aws/neptune/db.r5.large" target="_blank" rel="noopener noreferrer">Usage AI — Neptune db.r5.large 리전 가격(2차)</a><span class="d">2026-12-18 갱신. 서울(ap-northeast-2) $0.42/시간, 미국 동부 $0.348/시간</span></li>
+  <li><a class="t" href="https://resources.rework.com/tools/ai-data-infra/best-knowledge-graph-databases-2026" target="_blank" rel="noopener noreferrer">Rework — Best Knowledge Graph Databases 2026(2차)</a><span class="d">2026-12-07. 벤더 가격 페이지 대조: Neptune·FalkorDB·Memgraph·Neo4j 요금 단위 정리</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">요금은 2026년 12월 18일 Neo4j·Memgraph·FalkorDB·AWS 공식 가격·문서·FAQ 페이지 공시가(미국 달러, 세금·환율 제외)입니다. 관리형 DB 요금은 리전·약정·환율·프로모션에 따라 달라지고, 무료 티어 한도·삭제 정책은 예고 없이 바뀔 수 있습니다. 도입·결제 전 공식 페이지와 콘솔에서 최신 조건을 확인하세요. 이 글은 특정 제품 가입을 권하지 않습니다.</div>

@@ -232,6 +232,16 @@
 | 167 | 업무·생산성 | 한국 HR·근태·경비·법인카드 SaaS 비교 (2026년 12월) — 플렉스·시프티·스팬딧·비즈플레이·고위드 | https://maldives7700-commits.github.io/guides/korea-hr-attendance-expense-corporate-card-saas-2026.html |
 | 168 | AI·개발 | 한국 AI 기본법(2026-01-22 시행) 컴플라이언스 체크리스트 — 고영향 AI·생성형 AI 표시 의무·개인정보보호법 | https://maldives7700-commits.github.io/guides/korea-ai-framework-act-compliance-checklist-2026.html |
 | 169 | 공공데이터 | 한국 B2B·핀테크용 기업신용·등기부등본·공시지가·차량 데이터 API 비교 (2026년 12월) — 공공데이터포털·인터넷등기소·CODEF·NICE·KCB | https://maldives7700-commits.github.io/guides/korea-b2b-fintech-corporate-data-api-pricing-2026.html |
+| 170 | AI·개발 | 그래프 DB·GraphRAG 요금 비교 (2026년 12월) — Neo4j Aura·Memgraph·FalkorDB·Amazon Neptune 무료 한도와 단가 | https://maldives7700-commits.github.io/guides/graph-database-graphrag-pricing-2026.html |
+| 171 | 웹 개발 | 시계열 DB 요금 비교 (2026년 12월) — Tiger Cloud(Timescale)·InfluxDB Cloud Serverless·QuestDB 무료 한도와 비용 | https://maldives7700-commits.github.io/guides/time-series-database-pricing-2026.html |
+| 172 | AI·개발 | 화자 분리·회의록 STT API 비교 (2026년 12월) — AssemblyAI·Gladia·Speechmatics·Rev AI 분당 단가와 실시간·배치 | https://maldives7700-commits.github.io/guides/meeting-diarization-stt-api-pricing-2026.html |
+| 173 | 웹 개발 | 모노레포 원격 빌드 캐시 비교 (2026년 12월) — Turborepo Remote Cache·Nx Cloud·BuildBuddy 무료 한도와 과금 | https://maldives7700-commits.github.io/guides/monorepo-remote-build-cache-pricing-2026.html |
+| 174 | 웹 개발 | 이메일 템플릿·트랜잭션 디자인·마케팅 자동화 비교 (2026년 12월) — React Email·MJML·Customer.io·Loops·Braze | https://maldives7700-commits.github.io/guides/email-template-lifecycle-marketing-pricing-2026.html |
+| 175 | 웹 개발 | 한국 1원 계좌점유인증·예금주조회·실명확인 API 비교 (2026년 12월) — 팝빌·쿠콘·CODEF·금융결제원 오픈뱅킹 | https://maldives7700-commits.github.io/guides/korea-account-verification-1won-api-pricing-2026.html |
+| 176 | 웹 개발 | SFTP·매니지드 파일 전송·보안 파일 교환 비교 (2026년 12월) — AWS Transfer Family·SFTPGo·Files.com 요금 | https://maldives7700-commits.github.io/guides/managed-sftp-file-transfer-pricing-2026.html |
+| 177 | AI·개발 | 프롬프트 버전 관리·실험·비개발자 배포 플랫폼 비교 (2026년 12월) — PromptLayer·Agenta·Vellum·Humanloop 현황과 요금 | https://maldives7700-commits.github.io/guides/prompt-management-versioning-platform-pricing-2026.html |
+| 178 | 업무·생산성 | 한국 퍼포먼스 마케팅 광고 매체 과금·세금계산서·부가세 구조 (2026년 12월) — 네이버 파워링크·카카오모먼트·Google Ads·Meta | https://maldives7700-commits.github.io/guides/korea-performance-marketing-ad-fees-vat-2026.html |
+| 179 | 지원사업 | 한국 스타트업 투자·법인등기 비용·기한 체크리스트 (2026년 12월) — 유상증자·임원 변경·SAFE 조건부지분인수계약 | https://maldives7700-commits.github.io/guides/korea-startup-investment-corporate-registration-cost-2026.html |
 
 ## 전체 목록 (마감 임박순)
 

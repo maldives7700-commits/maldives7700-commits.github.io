@@ -1,0 +1,121 @@
+<p class="lead">센서·메트릭·IoT·금융 틱 데이터를 담는 <b>시계열 DB</b>는 “무료 티어가 있는가”보다 <b>“무엇으로 과금하는가”</b>가 비용을 가릅니다. <b>Tiger Cloud(구 Timescale Cloud)</b>는 영구 무료 티어가 없고 30일 체험($1,000 크레딧) 뒤 <b>Performance 컴퓨트 $30/월부터 + 저장 $0.177/GiB-월</b>(5배 압축 가정 유효 단가), Scale <b>$36/월 + $0.212/GiB-월</b>입니다. <b>InfluxDB Cloud Serverless</b>는 무료 플랜(쓰기 5MB/5분·보관 30일·버킷 2개) 뒤 <b>쓰기 $0.0025/MB·쿼리 $0.012/100회·저장 $0.002/GB-시간·전송 $0.09/GB</b>이고 새 유료 계정에 $250 크레딧을 줍니다. <b>QuestDB</b>는 오픈소스가 무료이고 Cloud·Enterprise 가격은 공개되지 않아 견적·프라이빗 오퍼입니다(2차 자료는 Cloud 약 $272/월). PostgreSQL 확장(TimescaleDB)을 직접 운영하면 소프트웨어는 무료입니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · Tiger Data·InfluxData·QuestDB 공식 가격·문서 페이지와 2026년 12월 2차 정리 대조(미국 달러, 세금·환율 제외)</dd></div>
+  <div><dt>Tiger Cloud (TimescaleDB)</dt><dd>Performance <b>컴퓨트 $30/월부터</b> + 저장 <b>$0.177/GiB-월</b>(최대 4개 서비스·서비스당 8 CPU/32GB·16TB·HA 리플리카 1개·PITR 3일) · Scale <b>$36/월부터</b> + 저장 <b>$0.212/GiB-월</b>(무제한 서비스·32 CPU/128GB·64TB·읽기 리플리카·PITR 14일·티어 저장 $0.021/GiB-월) · Enterprise 견적 · <b>30일 체험($1,000 크레딧)</b>, Standard는 시간 단위·Fluid는 분 단위 과금, 월말 후불</dd></div>
+  <div><dt>InfluxDB Cloud Serverless</dt><dd>Free 플랜 <b>$0</b>(쓰기 5MB/5분·쿼리 300MB/5분·보관 30일·버킷 2개·알림 규칙 2개) · 사용량 과금 <b>쓰기 $0.0025/MB·쿼리 $0.012/100회·저장 $0.002/GB-시간·전송 $0.09/GB</b>(최소 약정 없음, 쓰기 300MB/5분·쿼리 3,000MB/5분·보관 무제한) · 새 유료 계정 첫 30일에 <b>$250 크레딧</b> · InfluxDB 3 Core 오픈소스 무료, Enterprise 30일 체험·CPU 구성별 견적</dd></div>
+  <div><dt>QuestDB</dt><dd>Open Source <b>무료</b>(단일 인스턴스·복제/페일오버 없음·수동 백업·커뮤니티 지원) · Enterprise <b>견적·프라이빗 오퍼</b>(HA·자동 페일오버·RBAC·TLS·SSO·Parquet 객체 저장소 레이크하우스·PITR·BYOC) · Cloud 단가는 공식 비공개, 2차 자료 약 <b>$272/월</b> · AWS Marketplace Enterprise 목록가는 자리표시자이며 실제 가격은 프라이빗 오퍼</dd></div>
+  <div><dt>참고</dt><dd>Prometheus·VictoriaMetrics·TimescaleDB·InfluxDB 3 Core·QuestDB OSS 모두 자가 호스팅 소프트웨어는 무료 — 서버·스토리지·운영 인건비가 실제 비용. 로그·메트릭 스토리지 비용 최적화는 <a href="logging-metrics-storage-cost-optimization-2026.html">별도 가이드</a>에서 다룹니다.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한눈에 비교 — 무료 한도와 과금 축이 다르다</h2>
+<div class="tbl"><table>
+<thead><tr><th>항목</th><th>Tiger Cloud (TimescaleDB)</th><th>InfluxDB Cloud Serverless</th><th>QuestDB</th></tr></thead>
+<tbody>
+<tr><td class="n">영구 무료 티어</td><td><b>없음</b>(30일 체험 $1,000 크레딧)</td><td>있음: 쓰기 5MB/5분·보관 30일·버킷 2개</td><td>Open Source 자가 호스팅 무료(관리형 무료 없음)</td></tr>
+<tr><td class="n">첫 유료 가격</td><td>Performance $30/월 + $0.177/GiB-월</td><td>쓰기 $0.0025/MB, 저장 $0.002/GB-시간</td><td>Enterprise·Cloud 견적</td></tr>
+<tr><td class="n">과금 축</td><td>컴퓨트(시간/분) + 평균 GiB 저장(+옵션)</td><td>쓰기 MB + 쿼리 횟수 + GB-시간 + 전송 GB</td><td>계약(2차: 약 $272/월~)</td></tr>
+<tr><td class="n">보관 기간</td><td>무제한(티어 저장 별도)</td><td>무료 30일, 유료 무제한</td><td>TTL·다운샘플링 직접 설정</td></tr>
+<tr><td class="n">쿼리 언어</td><td>SQL(PostgreSQL)</td><td>Flux·InfluxQL·SQL</td><td>SQL(SAMPLE BY 등 시계열 확장)</td></tr>
+<tr><td class="n">잘 맞는 곳</td><td>관계형 데이터와 시계열을 SQL 하나로</td><td>볼륨이 작거나 변동이 큰 초기 워크로드</td><td>초당 수백만 이벤트·고속 SQL·단일 노드</td></tr>
+</tbody></table></div>
+<p>세 제품은 같은 “시계열 DB”여도 <b>비용을 움직이는 변수</b>가 다릅니다. Tiger Cloud는 <b>CPU·메모리 크기와 압축 후 저장 용량</b>, InfluxDB Serverless는 <b>쓰기량·쿼리 빈도·보관 기간</b>, QuestDB는 <b>계약 규모</b>입니다. 대시보드가 자주 새로고침되는 서비스라면 InfluxDB의 쿼리 과금이, 장기 보관 데이터가 많다면 Tiger의 저장비가 먼저 늘어납니다.</p>
+
+<h2 id="tiger">Tiger Cloud — PostgreSQL 위의 시계열, 컴퓨트+저장 분리</h2>
+<ul>
+  <li><b>이름</b>: TimescaleDB는 그대로이고, 회사명이 2025년 6월 Tiger Data로 바뀌었으며 관리형 서비스가 <b>Tiger Cloud</b>입니다. 2026년 12월 현재 페이지에는 기존 “Standard” 서비스와 분 단위 과금·브랜칭이 들어간 “Fluid” 서비스(Public Preview, AWS us-east-1만, SLA 없음)가 함께 소개됩니다.</li>
+  <li><b>Performance</b>: 컴퓨트 <b>$30/월부터</b>, 저장 <b>$0.177/GiB-월</b>. 서비스 최대 4개, 서비스당 8 CPU·32GB 메모리, 16TB 저장, 5K IOPS, HA 리플리카 1개, PITR 3일, 이메일 지원(9–5 ET).</li>
+  <li><b>Scale</b>: 컴퓨트 <b>$36/월부터</b>, 저장 <b>$0.212/GiB-월</b>. 서비스 무제한, 서비스당 32 CPU·128GB, 64TB 저장, 40K IOPS, 읽기 리플리카, 다중 노드 HA, PITR 14일, 무제한 티어 저장 <b>$0.021/GiB-월</b>, SOC 2 보고서, VPC·Transit Gateway.</li>
+  <li><b>Fluid(미리보기)</b>: Performance에서 컴퓨트 $39/월·저장 $0.16/GiB-월, Scale에서 $47/월·$0.19/GiB-월. 분 단위 과금, 서비스당 브랜치 4개(브랜치는 부모 저장을 공유하고 변경분만 과금). 공개 미리보기 조건(AWS us-east-1, 3일 PITR, SLA 없음)을 감안해야 합니다.</li>
+  <li><b>저장 단가의 의미</b>: Tiger Data는 저장 단가를 <b>5배 압축(평균 고객 기준)을 가정한 유효 단가</b>라고 명시합니다. 원본 100GiB를 그대로 저장하면 100GiB가 아니라 <b>압축된 크기에 대한 평균 GiB</b>로 청구되고, 압축률이 낮은 데이터(고카디널리티·랜덤 값)라면 표시 단가보다 비싸질 수 있습니다. 또 하나, 서비스마다 TimescaleDB 바이너리가 들어가 저장에 최대 900MB가 더해져 월 $0.80 미만이 추가된다고 문서가 안내합니다.</li>
+  <li><b>과금·청구</b>: Standard는 컴퓨트·저장 모두 <b>시간 단위</b>(시작한 시간은 최고 설정 기준 전액), Fluid는 <b>분 단위</b>. 매달 말일 후불 청구이며 서비스별로 항목이 나옵니다. 컴퓨트 가격은 리전마다 다르고 저장은 전 리전 동일합니다. <b>쓰지 않는 유료 서비스도 계속 과금</b>되므로 일시정지·삭제하라고 안내합니다.</li>
+  <li><b>무료·체험</b>: 공식 문서는 “$1,000 크레딧, 30일 무료 체험”을 안내합니다. 30일 뒤 자동 유료 전환이 아니더라도, 서비스를 남겨 두면 과금됩니다. 카드 없이 Performance로 시작할 수 있다고 적혀 있지만 “영구 무료 티어”는 아닙니다.</li>
+  <li><b>셀프 호스팅</b>: 오픈소스 TimescaleDB는 무료이고, 엔터프라이즈 기능·지원은 Enterprise 라이선스입니다.</li>
+</ul>
+
+<h2 id="influx">InfluxDB Cloud Serverless — 무료 플랜 뒤 4개 축 종량</h2>
+<ul>
+  <li><b>Free 플랜</b>: <b>쓰기 5MB/5분, 쿼리 300MB/5분, 보관 30일, 버킷 2개, 알림 규칙 2개, 조직 1개</b>입니다. 속도 제한이 있어 학습·프로토타입용 성격이 강하고, 30일 뒤 데이터가 사라지는 보관 정책을 업무에 쓸 수 있는지 먼저 확인해야 합니다.</li>
+  <li><b>사용량 과금 4축</b>: ① 데이터 쓰기(Data In) <b>$0.0025/MB</b> ② 쿼리 횟수 <b>$0.012/100회</b> ③ 저장 <b>$0.002/GB-시간</b> ④ 데이터 전송(Data Out) <b>$0.09/GB</b>. 최소 약정·장기 계약이 없습니다.</li>
+  <li><b>유료 한도</b>: 쓰기 300MB/5분, 쿼리 3,000MB/5분, 보관 무제한, 버킷 무제한, 알림 규칙 무제한, 조직 3개. 새 유료 계정은 <b>$250 크레딧</b>을 첫 30일 사용분에 적용합니다. 연간 약정은 별도 할인 견적입니다.</li>
+  <li><b>비용 계산 예시(직접 산출)</b>: 100GB를 한 달(730시간) 보관하면 저장만 100 × 730 × $0.002 = <b>$146/월</b>입니다. 여기에 쓰기 50GB(51,200MB × $0.0025 = $128), 쿼리 100만 회(10,000 × $0.012 = $120), 전송 20GB($1.80)를 더하면 약 <b>$395.80/월</b>입니다. 보관 기간을 30일로 줄이면 저장비가 크게 줄지만, 무료 플랜은 그 30일 상한이 고정입니다.</li>
+  <li><b>전용·고용량</b>: InfluxDB 3 Cloud는 전용 컴퓨트·스토리지·백업·고객 관리 키를 제공하고 월 유연 계약에서 차감하는 방식(가격은 영업 문의)입니다. InfluxDB 3 Enterprise는 CPU 구성 기준 견적, 30일 무료 체험입니다. InfluxDB 3 Core는 오픈소스 무료(라이선스 키 불필요)입니다.</li>
+  <li><b>주의</b>: 저장 단가는 “GB-시간”이라 보관 용량 × 시간이 그대로 곱해집니다. 카디널리티가 높은 태그(사용자 ID·요청 ID 등)를 쓰면 시리즈 수가 폭증해 저장·쿼리 모두 비싸지므로, 태그 설계를 먼저 점검하세요.</li>
+</ul>
+<div class="notebox"><b>Tiger Cloud와 비교</b> — 같은 “100GB 저장·쓰기 50GB·쿼리 100만 회”라면 InfluxDB Serverless는 약 $396/월이고, Tiger Cloud Performance는 최소 컴퓨트 $30 + 저장(압축 후 100GiB 기준) $17.70 = <b>$47.70/월</b>입니다(컴퓨트는 실제 CPU·메모리 설정에 따라 올라가고 $30은 시작가). 반대로 쓰기가 적고 보관이 짧으며 서버를 띄우고 싶지 않다면 InfluxDB 무료·종량이 진입 장벽이 낮습니다.</div>
+
+<h2 id="questdb">QuestDB — 오픈소스 무료, 관리형은 견적</h2>
+<ul>
+  <li><b>Open Source</b>: 무료. 단일 인스턴스이고 복제·페일오버·TLS·RBAC·SSO가 없으며, 인증은 기본 인증(암호화되지 않은 전송 위)이고 백업은 수동입니다. 평가·프로토타입·파일럿에 맞는 에디션입니다.</li>
+  <li><b>Enterprise</b>: 복제·자동 페일오버·다중 AZ, RBAC(컬럼 수준), TLS, SSO(OAuth 2.0/OIDC·Entra ID), 감사 로그, 증분 스냅샷·PITR, S3/Azure Blob/GCS의 Parquet·Iceberg 레이크하우스 티어링, SLA 지원. <b>가격은 공개되지 않고 견적·프라이빗 오퍼</b>입니다. AWS Marketplace에는 QuestDB Enterprise(r6a.2xlarge 권장) 목록이 있지만, 페이지가 “공개 목록가는 자리표시자이며 실제 가격이 아니다. 가격은 프라이빗 오퍼로 제공된다”고 명시합니다. 또한 사용량 차원은 인스턴스 시간($2.283/시간)으로 표시되지만 이는 실제 계약가가 아닙니다.</li>
+  <li><b>Cloud·BYOC</b>: QuestDB는 자사 Cloud 가격표를 공개하지 않습니다. 2차 정리(Serplark, 2026-12-04)는 “Cloud는 약 $272/월부터(제3자 보도 기준)”라고 적지만 공식 확인이 아닙니다. BYOC(Bring Your Own Cloud)는 AWS·Azure 자기 계정에 QuestDB 팀이 배포·운영하고, 기존 클라우드 약정을 쓸 수 있다고만 안내합니다.</li>
+  <li><b>언제 고를까</b>: 초당 수백만 이벤트, SQL로 시계열 분석, 단일 노드 고성능이 핵심이고 운영 인력이 있으면 OSS로 시작해 필요할 때 Enterprise 견적을 받는 경로가 현실적입니다. “관리형을 바로 쓰고 싶다”면 견적 리드타임을 일정에 넣어야 합니다.</li>
+</ul>
+
+<h2 id="cost">비용 계산 — 월 워크로드 예시</h2>
+<p>가정: <b>저장 100GB 상시, 월 쓰기 50GB, 월 쿼리 100만 회, 월 전송 20GB</b>. 환율·세금 제외. Tiger Cloud 저장은 “압축 후 100GiB”로 가정했습니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>제품</th><th>계산</th><th>월 비용</th></tr></thead>
+<tbody>
+<tr><td class="n">InfluxDB Cloud Serverless</td><td>쓰기 51,200MB×$0.0025=$128 + 쿼리 10,000×$0.012=$120 + 저장 100GB×730h×$0.002=$146 + 전송 20GB×$0.09=$1.80</td><td><b>약 $395.80</b></td></tr>
+<tr><td class="n">Tiger Cloud Performance</td><td>컴퓨트 최소 $30(시작가, 리전·설정에 따라 증가) + 저장 100GiB×$0.177=$17.70</td><td><b>약 $47.70~</b>(컴퓨트 실제 설정에 따라 상승)</td></tr>
+<tr><td class="n">Tiger Cloud Scale</td><td>컴퓨트 최소 $36 + 저장 100GiB×$0.212=$21.20</td><td><b>약 $57.20~</b></td></tr>
+<tr><td class="n">QuestDB Open Source</td><td>소프트웨어 $0 + 자체 서버·스토리지·운영 인건비</td><td>인프라비만(예: VM·디스크)</td></tr>
+<tr><td class="n">QuestDB Cloud·Enterprise</td><td>공식 단가 비공개(2차 보도 약 $272/월~)</td><td>견적</td></tr>
+<tr><td class="n">InfluxDB Cloud Serverless Free</td><td>쓰기 5MB/5분·보관 30일·버킷 2개 한도 내</td><td><b>$0</b>(일정 규모 넘으면 유료 전환 필요)</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>계산할 때 주의</b> — Tiger Cloud의 $30/월은 “컴퓨트 시작가”이고, 실제로는 고른 CPU·메모리 설정을 <b>시간 단위</b>로 계산합니다(예: 2 CPU 375시간 + 4 CPU 125시간). 저장은 <b>평균 GiB</b> 기준이고 압축 후 크기입니다. InfluxDB는 쿼리 횟수와 전송량이 붙으므로 “대시보드를 1분마다 새로고침” 같은 습관이 요금에 그대로 반영됩니다.</div>
+
+<h2 id="pick">용도별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">PostgreSQL·관계형 데이터와 시계열을 함께 SQL로</td><td>Tiger Cloud(또는 자가 호스팅 TimescaleDB)</td><td>Postgres 생태계·조인·확장 기능, 컴퓨트+저장 분리</td></tr>
+<tr><td class="n">소규모·간헐적 데이터, 서버 관리 없이 시작</td><td>InfluxDB Cloud Serverless Free → 사용량 과금</td><td>무료 플랜 존재, 최소 약정 없음, $250 크레딧</td></tr>
+<tr><td class="n">초당 수백만 이벤트·고속 SQL·단일 노드</td><td>QuestDB Open Source</td><td>무료, 시계열 SQL 확장, 높은 수집 처리량</td></tr>
+<tr><td class="n">HA·RBAC·TLS·레이크하우스·SLA 필요</td><td>QuestDB Enterprise 또는 Tiger Cloud Scale·Enterprise</td><td>QuestDB는 견적, Tiger는 공개 단가+옵션</td></tr>
+<tr><td class="n">이미 Prometheus·Grafana 생태계</td><td>VictoriaMetrics·Prometheus 자가 호스팅 또는 VictoriaMetrics Cloud</td><td>메트릭 특화, 기존 대시보드·알림 연동</td></tr>
+<tr><td class="n">로그·메트릭 비용 자체를 줄이려는 경우</td><td>ClickHouse Cloud·Loki·Axiom 등</td><td><a href="logging-metrics-storage-cost-optimization-2026.html">로그·메트릭 스토리지 비용 절감 가이드</a> 참고</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>보관 기간을 먼저 정한다</b><br>InfluxDB 무료는 30일 상한이고, Tiger Cloud는 보관이 무제한이지만 저장 용량이 비용입니다. 규제·분석 요구에 맞춰 원본·다운샘플·콜드 티어를 나눕니다.</li>
+  <li><b>쓰기·쿼리·저장 단가를 자기 데이터로 계산</b><br>InfluxDB는 4축, Tiger는 컴퓨트+저장입니다. 지난달 실제 쓰기 MB·쿼리 수·평균 저장 GB를 넣어 비교합니다.</li>
+  <li><b>압축률·카디널리티 확인</b><br>Tiger 저장 단가는 5배 압축 가정 유효 단가이고, InfluxDB는 시리즈(카디널리티)가 저장·쿼리에 영향을 줍니다. 본인 데이터로 샘플 적재해 봅니다.</li>
+  <li><b>컴퓨트 최소 사양·리전 확인</b><br>Tiger 컴퓨트 가격은 리전마다 다르고, $30은 시작가입니다. Fluid 미리보기는 AWS us-east-1·SLA 없음 조건입니다.</li>
+  <li><b>유휴 서비스·체험 종료 처리</b><br>Tiger Cloud는 유휴 서비스도 과금됩니다. 30일 체험 후 쓰지 않을 서비스는 삭제합니다.</li>
+  <li><b>QuestDB는 견적 리드타임 확보</b><br>Enterprise·Cloud 공개 단가가 없습니다. 도입 일정에 견적·계약 기간을 넣고, OSS로 먼저 검증합니다.</li>
+  <li><b>라이선스·지원 범위 확인</b><br>TimescaleDB·InfluxDB 3 Core·QuestDB OSS의 오픈소스 라이선스와 엔터프라이즈 기능 경계를 확인합니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>Tiger Cloud 무료 플랜이 있나요?</summary><p>영구 무료 플랜은 없습니다. 공식 문서는 <b>$1,000 크레딧, 30일 무료 체험</b>을 안내합니다. 체험 후 Performance는 컴퓨트 $30/월부터 + 저장 $0.177/GiB-월, Scale은 $36/월부터 + $0.212/GiB-월입니다. 오픈소스 TimescaleDB를 직접 설치하면 소프트웨어 비용은 무료입니다.</p></details>
+  <details><summary>InfluxDB Cloud Serverless는 얼마나 무료로 쓸 수 있나요?</summary><p>Free 플랜은 쓰기 5MB/5분, 쿼리 300MB/5분, 보관 30일, 버킷 2개, 알림 규칙 2개, 조직 1개 한도 내에서 무료입니다. 유료로 올리면 쓰기 $0.0025/MB·쿼리 $0.012/100회·저장 $0.002/GB-시간·전송 $0.09/GB 과금이고 새 유료 계정은 첫 30일에 $250 크레딧을 받습니다.</p></details>
+  <details><summary>QuestDB Cloud 가격은 얼마인가요?</summary><p>QuestDB는 Cloud·Enterprise 가격을 공개하지 않고 견적·프라이빗 오퍼로 판매합니다. AWS Marketplace 목록의 시간당 금액은 자리표시자라고 명시되어 있습니다. 2차 자료의 “약 $272/월”은 공식 확인이 아니므로 견적을 받아 비교하세요. Open Source는 무료입니다.</p></details>
+  <details><summary>저장 100GB면 InfluxDB와 Tiger Cloud 중 어디가 싸나요?</summary><p>단순 저장만 보면 Tiger Cloud Performance가 100GiB × $0.177 = $17.70/월(+컴퓨트 $30~)로 저렴하고, InfluxDB Serverless는 100GB × 730시간 × $0.002 = $146/월입니다. 다만 InfluxDB는 소량·간헐적 사용이면 무료 플랜이나 수달러로 끝날 수 있으므로, 실제 쓰기·쿼리·보관 기간을 넣어 계산해야 합니다.</p></details>
+  <details><summary>Tiger Cloud 저장 단가 $0.177은 왜 “유효 단가”라고 하나요?</summary><p>5배 압축을 가정한 유효 단가이기 때문입니다. 실제 청구는 압축 후 평균 GiB 기준이라, 데이터 압축률이 5배보다 낮으면 같은 원본 데이터라도 저장비가 더 나옵니다. 서비스마다 TimescaleDB 바이너리 저장분(최대 900MB, 월 $0.80 미만)도 더해집니다.</p></details>
+  <details><summary>로그·메트릭도 시계열 DB로 보관하면 되나요?</summary><p>가능하지만 로그는 텍스트 검색·보존 정책이 중요해 ClickHouse·Loki·Axiom 같은 로그 전문 저장소가 더 맞는 경우가 많습니다. 이 사이트의 <a href="logging-metrics-storage-cost-optimization-2026.html">로그·메트릭 스토리지 비용 절감 가이드</a>에서 단가와 1TB 계산을 비교합니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.tigerdata.com/pricing" target="_blank" rel="noopener noreferrer">Tiger Data — Pricing</a><span class="d">2026-12-18 확인. Performance 컴퓨트 $30/월·저장 $0.177/GiB-월, Scale $36/월·$0.212/GiB-월, Enterprise 견적, Fluid 미리보기 $39/$47·$0.16/$0.19, 5배 압축 가정 유효 단가, 티어 저장 $0.021/GiB-월</span></li>
+  <li><a class="t" href="https://www.tigerdata.com/docs/deploy/tiger-cloud/tiger-cloud-aws/pricing-and-account-management" target="_blank" rel="noopener noreferrer">Tiger Data Docs — Billing and pricing plans</a><span class="d">2026-12-18 확인. $1,000 크레딧 30일 무료 체험, Standard 시간 단위·Fluid 분 단위, 월말 후불, 평균 GiB 저장, 리전별 컴퓨트 가격 차이, 유휴 서비스 과금, 바이너리 저장 최대 900MB</span></li>
+  <li><a class="t" href="https://www.influxdata.com/influxdb-pricing/" target="_blank" rel="noopener noreferrer">InfluxData — InfluxDB Pricing</a><span class="d">2026-12-18 확인. Cloud Serverless 쓰기 $0.0025/MB·쿼리 $0.012/100회·저장 $0.002/GB-시간·전송 $0.09/GB, $250 크레딧(첫 30일), InfluxDB 3 Core 오픈소스 무료, Enterprise 30일 체험</span></li>
+  <li><a class="t" href="https://www.influxdata.com/influxdb-cloud-pricing/" target="_blank" rel="noopener noreferrer">InfluxData — InfluxDB Cloud Pricing</a><span class="d">2026-12-18 확인. Free 플랜 쓰기 5MB/5분·쿼리 300MB/5분·보관 30일·버킷 2개·알림 2개·조직 1개, 유료 쓰기 300MB/5분·쿼리 3,000MB/5분·보관 무제한·조직 3개</span></li>
+  <li><a class="t" href="https://questdb.com/enterprise/" target="_blank" rel="noopener noreferrer">QuestDB — Enterprise</a><span class="d">2026-12-18 확인. Open Source 단일 인스턴스·복제/페일오버 없음·수동 백업, Enterprise HA·RBAC·TLS·SSO·레이크하우스·PITR·BYOC, 가격 견적</span></li>
+  <li><a class="t" href="https://aws.amazon.com/marketplace/pp/prodview-6zl4v3a4dq27g" target="_blank" rel="noopener noreferrer">AWS Marketplace — QuestDB Enterprise</a><span class="d">2026-12-18 확인. 프라이빗 오퍼 판매, 공개 목록가는 자리표시자, r6a.2xlarge 차원 표시 $2.283/시간(계약가 아님)</span></li>
+  <li><a class="t" href="https://questdb.com/byoc/" target="_blank" rel="noopener noreferrer">QuestDB — Bring Your Own Cloud</a><span class="d">2026-12-18 확인. AWS·Azure 자기 계정 배포, 커밋 약정 사용, “coming soon” 표기</span></li>
+  <li><a class="t" href="https://www.serplark.com/blog/best-ai-time-series-databases/" target="_blank" rel="noopener noreferrer">Serplark — Best AI Time Series Databases 2026(2차)</a><span class="d">2026-12-04. QuestDB Cloud 약 $272/월은 제3자 보도, Open Source·Enterprise 견적 구조 교차 확인</span></li>
+  <li><a class="t" href="https://techloghub.com/compare/timescaledb-vs-influxdb" target="_blank" rel="noopener noreferrer">TechLogHub — TimescaleDB vs InfluxDB(2차)</a><span class="d">2026-11-15. Tiger Cloud $30/$36·$0.177/$0.212, InfluxDB 100GB 저장 약 $146/월 산술, InfluxDB 4축 단가 교차 확인</span></li>
+  <li><a class="t" href="https://stackforinsights.com/influxdb-vs-timescaledb" target="_blank" rel="noopener noreferrer">StackForInsights — InfluxDB vs TimescaleDB(2차)</a><span class="d">2026-12-11. 양사 공개 단가·통화 표기·견적 항목 재확인</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">요금은 2026년 12월 18일 Tiger Data·InfluxData·QuestDB 공식 페이지 공시가(미국 달러, 세금·환율 제외)와 2차 정리입니다. 관리형 DB 요금은 리전·약정·압축률·사용 패턴에 따라 달라지고, QuestDB Cloud·Enterprise의 “약 $272/월”은 공식 단가가 아닌 2차 보도입니다. 도입·결제 전 공식 페이지에서 최신 조건과 견적을 확인하세요.</div>

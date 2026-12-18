@@ -1,0 +1,115 @@
+<p class="lead">모노레포에서 “한 번 빌드한 결과를 팀·CI가 같이 쓰는” <b>원격 빌드 캐시</b>는 도구마다 무료 한도와 과금 단위가 완전히 다릅니다. <b>Turborepo Remote Cache</b>는 <b>Vercel Remote Cache</b>로 모든 Vercel 플랜에서 무료이고, 공정사용 업로드 한도가 Hobby <b>100GB/월</b>·Pro <b>1TB/월</b>·Enterprise <b>4TB/월</b>, 아티팩트는 <b>7일</b> 뒤 자동 만료됩니다. <b>Nx Cloud</b>는 무료 Hobby <b>50,000크레딧/월</b>(활성 기여자 5명·동시 CI 연결 10개), Team <b>$29/월</b>(사용 크레딧 $29 포함, 기여자 6명째부터 $19, 추가 크레딧 10,000당 $5.50), 새 CI Plan(베타)은 <b>$30 사용량까지 무료</b> 뒤 $99/월부터 분 단위 과금입니다. <b>BuildBuddy</b>는 Bazel 대상으로 Personal <b>무료</b>(캐시 전송 100GB·최대 80코어·10명), Team은 100GB 초과분 종량(단가 비공개), Enterprise 견적입니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · Vercel Remote Cache 문서·Nx Cloud 요금·문서·BuildBuddy 요금 페이지와 2026년 8~12월 2차 정리 대조(미국 달러, 세금 제외)</dd></div>
+  <div><dt>Turborepo · Vercel Remote Cache</dt><dd><b>모든 플랜 무료</b>(공정사용) · 업로드 한도 Hobby <b>100GB/월</b>·Pro <b>1TB/월</b>·Enterprise <b>4TB/월</b> · 아티팩트 요청 Hobby 100/분·Pro·Enterprise 10,000/분 · 아티팩트 <b>7일 후 자동 만료</b> · 아티팩트 개수·용량·절약 시간은 별도 과금 없음 · <code>turbo link</code> 또는 TURBO_TOKEN·TURBO_TEAM · Remote Cache SDK로 Nx·Rush 등 다른 빌드 도구도 사용 가능</dd></div>
+  <div><dt>Nx Cloud</dt><dd>Hobby <b>무료</b>(50,000크레딧/월·활성 기여자 5명·동시 CI 연결 10개) · Team <b>$29/월</b>(사용 크레딧 $29 포함, 기여자 6명째부터 <b>$19/명/월</b>, 추가 크레딧 <b>10,000당 $5.50</b>, 추가 동시 연결 <b>$2.25</b>) · CI Plan(퍼블릭 베타) <b>$30 사용량까지 무료</b>, 이후 <b>$99/월부터</b>(베타 중 기본료 $0), 워커 분당 Linux AMD64 Small $0.0020·Medium $0.0040·Large $0.0080·XL $0.0160, ARM64 Medium $0.0025·Large $0.0050·XL $0.0100 · 동시 워커 25개 포함, 워커 팩 50개 $75·75개 $150·100개 $225/월</dd></div>
+  <div><dt>BuildBuddy</dt><dd>Personal <b>무료</b>(사용자 10명·빌드 무제한·캐시 전송 <b>100GB</b>·원격 빌드 최대 <b>80코어</b>·Mac 코어 $45/코어) · Team <b>종량</b>(100GB 초과 캐시 전송 <b>$X/GB</b> — 공개 페이지에 단가 미표기, 원격 빌드 최대 800코어) · Enterprise 견적(SSO/SAML·무제한 코어·격리 인프라·전담 지원) · Bazel 전용</dd></div>
+  <div><dt>참고</dt><dd>CI 실행 자체(러너 분·E2E 테스트)는 <a href="ci-build-acceleration-e2e-test-cloud-2026.html">CI 빌드 가속·E2E 테스트 클라우드 가이드</a>, GitHub Actions 무료 분은 <a href="github-actions-free-minutes-cache-2026.html">GitHub Actions 가이드</a>에서 다룹니다.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한눈에 비교 — “무엇을 세는가”가 다르다</h2>
+<div class="tbl"><table>
+<thead><tr><th>항목</th><th>Turborepo · Vercel Remote Cache</th><th>Nx Cloud</th><th>BuildBuddy</th></tr></thead>
+<tbody>
+<tr><td class="n">무료 한도</td><td>모든 Vercel 플랜 무료(공정사용): Hobby 100GB 업로드/월</td><td>Hobby: 50,000크레딧/월·기여자 5명·동시 연결 10개</td><td>Personal: 캐시 전송 100GB·80코어·10명</td></tr>
+<tr><td class="n">첫 유료</td><td>Vercel Pro $20/사용자·월(1TB 업로드)부터</td><td>Team $29/월(+크레딧·기여자 추가), CI Plan $30 사용량까지 무료</td><td>Team 종량($X/GB, 비공개)</td></tr>
+<tr><td class="n">과금 단위</td><td>월 업로드 GB(공정사용)</td><td>크레딧(파이프라인 1회 500)·워커 분·기여자</td><td>GB 캐시 전송·원격 실행 코어</td></tr>
+<tr><td class="n">캐시 보관</td><td>7일 자동 만료</td><td>플랜·크레딧 정책에 따름</td><td>플랜 정책에 따름</td></tr>
+<tr><td class="n">대상 생태계</td><td>JS/TS(Turborepo), SDK로 Nx·Rush 등</td><td>JS/TS(Nx), 원격 캐시+분산 실행</td><td>Bazel(원격 캐시·원격 실행)</td></tr>
+<tr><td class="n">자가 호스팅</td><td>오픈소스 원격 캐시 서버·Remote Cache API</td><td>Enterprise(셀프 호스팅·단일 테넌트)</td><td>Enterprise(격리 인프라)</td></tr>
+</tbody></table></div>
+<p>가장 실무적인 구분은 <b>“빌드 도구가 무엇인가”</b>입니다. Turborepo·Nx를 쓰는 JS/TS 모노레포라면 Vercel Remote Cache(무료)와 Nx Cloud(크레딧)를 비교하고, Bazel을 쓴다면 BuildBuddy가 사실상 전용입니다. 한편 <b>Vercel Remote Cache는 캐시만</b> 제공하고, <b>Nx Cloud CI Plan은 빌드 파이프라인 실행까지</b> 맡는(러너·분산 실행 포함) 제품이라 비교 대상이 조금 다릅니다.</p>
+
+<h2 id="turborepo">Turborepo Remote Cache — Vercel 전 플랜 무료, 7일 만료</h2>
+<ul>
+  <li><b>무료 범위</b>: Vercel 문서는 “Remote Cache는 <b>모든 플랜에서 무료</b>(공정사용 지침 적용)”라고 적고, Turborepo 문서도 “관리형 제공자(Vercel)와 함께 무료로 쓸 수 있고 <b>Vercel에 호스팅하지 않아도</b> 된다”고 안내합니다. 캐시 자체에 별도 구독료는 없습니다.</li>
+  <li><b>공정사용 한도</b>: <b>업로드</b> Hobby 100GB/월, Pro 1TB/월, Enterprise 4TB/월. 아티팩트 <b>요청</b>은 Hobby 100/분, Pro·Enterprise 10,000/분입니다. 아티팩트 개수·총용량·절약 시간은 과금하지 않습니다. 이 한도는 “하드 쿼터”가 아닌 공정사용 기준이라 초과 시 Vercel이 연락하는 방식입니다(2차 정리).</li>
+  <li><b>7일 만료</b>: 업로드된 아티팩트는 <b>7일 뒤 자동 만료</b>됩니다. 오래된 브랜치의 캐시는 사라지므로, 장기간 유지되는 릴리스 브랜치·주간 빌드는 첫 빌드가 매번 콜드 스타트일 수 있습니다. 팀 소유자는 대시보드에서 <b>Remote Cache 전체를 비울 수</b> 있습니다(모든 네임스페이스 삭제).</li>
+  <li><b>캐시 정책·격리</b>: Vercel은 빌드 출처에 따라 <b>Repository shared(기본 브랜치·검증된 푸시만 업로드)</b>, <b>Branch</b>(브랜치·포크·PR은 자기 브랜치 네임스페이스에만 업로드), <b>CLI production/preview</b> 네임스페이스로 나눠 저장합니다. 포크 PR이 다른 브랜치 캐시를 덮어쓰지 못하게 격리하는 구조입니다. 업로드 권한이 없는 토큰은 업로드 요청에 202를 받고 아티팩트가 버려집니다(에러 없이 빌드 계속).</li>
+  <li><b>설정</b>: 모노레포 루트에서 <code>npx turbo link</code>로 팀·원격 캐시를 연결하거나, CI에서 <code>TURBO_TOKEN</code>·<code>TURBO_TEAM</code> 환경변수를 씁니다. Vercel Build 안에서는 자동 활성화됩니다. Vercel Pro·Enterprise는 팀 소유자(Owner)만 Remote Caching을 켜고 끌 수 있습니다.</li>
+  <li><b>다른 빌드 도구·셀프 호스팅</b>: Remote Cache SDK로 Nx·Rush 같은 다른 모노레포 도구도 Vercel Remote Cache를 쓸 수 있고, 오픈소스 원격 캐시 서버를 직접 운영하는 선택지도 있습니다(Turborepo 문서의 managed providers 항목). 폐쇄망·강한 데이터 통제가 필요하면 이 경로를 검토합니다.</li>
+  <li><b>보안 주의</b>: Turborepo는 로그도 아티팩트로 저장합니다. 콘솔에 시크릿·토큰을 출력하면 원격 캐시에 그대로 올라가므로, 환경변수 취급과 캐시 출력 설정을 먼저 점검하세요. Vercel 문서도 “캐싱을 올바르게 먼저 하고 환경변수 처리를 확인하라”고 강조합니다.</li>
+</ul>
+
+<h2 id="nx">Nx Cloud — 크레딧 기반 원격 캐시와 새 CI Plan</h2>
+<ul>
+  <li><b>Hobby 무료</b>: 월 <b>50,000크레딧</b>, 활성 기여자 <b>5명</b>, 동시 CI 연결 <b>10개</b>. 2차 정리(LeanOps, 2026-11-28)에 따르면 <b>CI 파이프라인 실행 1회 = 500크레딧</b>이라 50,000크레딧은 대략 <b>월 100회 CI 실행</b>에 해당합니다. 작은 사이드 프로젝트에는 맞지만, 바쁜 팀은 일주일이면 소진될 수 있습니다.</li>
+  <li><b>Team $29/월</b>(2차·과거 요금 페이지 기준): 사용 크레딧 $29 포함, 활성 기여자가 5명을 넘으면 <b>1명당 $19/월</b>, 추가 크레딧 <b>10,000당 $5.50</b>, 추가 동시 연결 <b>$2.25</b>. “활성 기여자”는 해당 청구 기간에 CI 실행의 커밋을 만든 사람입니다. 리뷰만 한 사람은 잡히지 않습니다.</li>
+  <li><b>Nx Cloud CI Plan(퍼블릭 베타)</b>: 요금 페이지 2026-12-18 기준으로 “<b>$30 사용량까지 무료</b>”, 초과 시 “Pay as you go <b>$99/월부터</b>”, 문서에는 “$99/월 시작, <b>베타 중 $0 기본료</b>”로 적혀 있습니다. 팀원 수 제한 없이 <b>워커 분(worker minute)</b> 단위로 과금합니다.</li>
+  <li><b>CI Plan 단가(문서, 2026-12-11)</b>: Linux AMD64 컴퓨트 Small $0.0020/분·Medium $0.0040·Large $0.0080·XL $0.0160, ARM64 Medium $0.0025·Large $0.0050·XL $0.0100. 여기에 파이프라인이 <b>2개 이상 워커</b>를 쓰면 Distribution(AMD64 $0.0003~$0.0024), 원격 캐시·Ultracache를 쓰면 Caching(AMD64 $0.0002~$0.0016)이 모든 워커 분에 붙습니다. <b>태스크가 50개 미만인 파이프라인은 컴퓨트만</b> 내고 Distribution·Caching은 붙지 않습니다.</li>
+  <li><b>워커·AI 크레딧</b>: 동시 워커 25개가 포함되고, 워커 팩으로 50개 $75/월·75개 $150/월·100개 $225/월까지 늘립니다. Self-Healing CI(AI 수정 제안)는 10,000크레딧당 $5.50입니다.</li>
+  <li><b>캐시 히트의 경제성</b>: Nx 요금 페이지는 “캐시 히트 1회는 Medium 워커에서 5분짜리 태스크를 실행하는 비용의 <b>약 1/200</b>”이라고 설명합니다. 캐시 키(Nx hash) 설계와 <b>Nx Replay(원격 캐시)</b> 적중률이 곧 청구서입니다.</li>
+  <li><b>Enterprise·자가 호스팅</b>: 셀프 호스팅·단일 테넌트·SSO는 Enterprise(견적)에서 제공합니다. Nx는 오픈소스 빌드 시스템이고, Nx Cloud는 별도 유료 클라우드 서비스입니다.</li>
+</ul>
+<div class="notebox"><b>Vercel Remote Cache와 비교</b> — 순수 원격 캐시만 필요하고 JS/TS 모노레포를 Vercel 또는 다른 CI에서 돌린다면 Vercel Remote Cache가 <b>무료</b>일 수 있습니다. 반대로 <b>분산 실행(여러 머신에 태스크 분배)·CI 파이프라인 자체를 맡기고 싶다면</b> Nx Cloud CI Plan이 비교 대상입니다. Nx Cloud 원격 캐시만 쓰고 “엔터프라이즈 대시보드·자가 호스팅”이 필요하면 Enterprise 견적을 받습니다.</div>
+
+<h2 id="buildbuddy">BuildBuddy — Bazel 팀의 무료 100GB와 종량 Team</h2>
+<ul>
+  <li><b>Personal 무료</b>: 사용자 <b>10명</b>, 빌드 무제한, <b>캐시 전송 100GB</b>, 원격 빌드 최대 <b>80코어</b>(Linux), 커뮤니티 지원. Bazel 원격 캐시·원격 실행·빌드/테스트 결과 UI를 모두 포함합니다.</li>
+  <li><b>Team 종량</b>: 캐시 전송 <b>100GB 초과분에 대해 $X/GB</b> 과금이라고 페이지에 표시되지만 <b>숫자 단가는 공개되지 않습니다</b>(“$X” 그대로). 원격 빌드 최대 800코어, 이메일 지원, 사용자 무제한입니다. BuildBuddy는 “한도를 넘겨도 일시적으로는 막지 않고 초과 시 연락해 업그레이드를 안내한다”고 적습니다.</li>
+  <li><b>Enterprise</b>: 견적. SSO/SAML, 무제한 원격 실행 코어, 격리 인프라, 전담 지원 엔지니어·SLA, 인보이스 결제.</li>
+  <li><b>Mac 코어</b>: Personal·Team 비교표에 Mac 코어 <b>$45/코어</b>가 표시됩니다(원격 실행용 macOS 머신). Linux만 쓰면 이 비용은 없습니다.</li>
+  <li><b>제약</b>: BuildBuddy는 <b>Bazel 전용</b>입니다. JS/TS 모노레포(Pnpm·Turborepo·Nx)에는 맞지 않고, JVM·C++·Go 등 Bazel을 쓰는 조직이 대상입니다.</li>
+</ul>
+
+<h2 id="cost">비용 계산 — 팀 규모·CI 횟수별</h2>
+<div class="tbl"><table>
+<thead><tr><th>시나리오</th><th>Turborepo · Vercel</th><th>Nx Cloud</th><th>BuildBuddy</th></tr></thead>
+<tbody>
+<tr><td class="n">개인 프로젝트: 월 40회 CI·업로드 20GB</td><td>Vercel Hobby: 무료(100GB 한도 내)</td><td>Hobby: 40×500=20,000크레딧 → 무료 한도 내</td><td>Personal: 100GB 내 무료</td></tr>
+<tr><td class="n">10명 팀: 월 300회 CI·업로드 150GB</td><td>Vercel Hobby(100GB)면 한도 초과 → Pro 1TB(플랜 요금 별도). 캐시 추가 요금 없음</td><td>300×500=150,000크레딧 → Hobby(50,000) 초과. Team $29 + 기여자 5명 초과 $19×5=$95 + 추가 크레딧 100,000×$0.00055=$55 → <b>약 $179/월</b>(추가 동시 연결·사용 크레딧 상계 전 계산은 2차 단가 기준)</td><td>Bazel 팀: 100GB 무료, 50GB 초과 Team 종량($X/GB, 견적)</td></tr>
+<tr><td class="n">Nx Cloud CI Plan: 월 1,000 워커분(Medium AMD64)·파이프라인 50태스크+</td><td>—</td><td>컴퓨트 1,000×$0.004=$4.00 + Distribution 1,000×$0.0006=$0.60 + Caching 1,000×$0.0004=$0.40 = <b>$5.00</b>(사용량 $30 무료 한도 내)</td><td>—</td></tr>
+<tr><td class="n">Nx Cloud CI Plan: 월 10,000 워커분(Medium)</td><td>—</td><td>컴퓨트 $40 + Distribution $6 + Caching $4 = <b>$50/월</b>(무료 $30 초과분 $20)</td><td>—</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>읽는 법</b> — Nx Cloud Hobby는 “CI 실행 100회”가 대략의 상한이라 300회 팀은 Team 또는 CI Plan으로 넘어갑니다. CI Plan은 “벽시계 분”이 아니라 <b>워커가 돈 분</b>의 합이라 병렬화를 많이 할수록 과금 분이 늘어납니다. 반대로 캐시 적중률이 높아 실행 시간이 줄면 워커 분과 청구액이 함께 줄어드는 구조입니다. Turborepo는 캐시 요금 자체가 $0이므로, 비용은 Vercel 플랜(업로드 한도)에서 나옵니다.</div>
+
+<h2 id="pick">용도별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">JS/TS 모노레포, 예산 0원, CI는 다른 곳</td><td>Turborepo + Vercel Remote Cache</td><td>모든 Vercel 플랜 무료(공정사용), Vercel 호스팅 불필요</td></tr>
+<tr><td class="n">JS/TS 모노레포, CI 실행·분산 실행까지 맡김</td><td>Nx Cloud(CI Plan 베타)</td><td>워커 분 과금, $30 사용량 무료, 25 워커 포함</td></tr>
+<tr><td class="n">Nx 워크스페이스, 원격 캐시만</td><td>Nx Cloud Hobby → Team</td><td>50,000크레딧 무료, 기여자 5명 이후 유료</td></tr>
+<tr><td class="n">Bazel·C++·JVM·Go, 원격 캐시+원격 실행</td><td>BuildBuddy Personal → Team</td><td>무료 100GB·80코어, Bazel 전용</td></tr>
+<tr><td class="n">폐쇄망·시크릿 통제·자체 서버</td><td>오픈소스 원격 캐시 서버(Turborepo Remote Cache API)·Nx Enterprise 셀프 호스팅</td><td>외부 업로드 없이 사내에서 운영</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>CI 실행 횟수·워커 분을 센다</b><br>Nx Cloud는 파이프라인 1회 500크레딧(2차 기준) 또는 워커 분 단가입니다. 지난달 CI 실행 수·평균 실행 시간을 넣어 무료 한도 안에 드는지 계산합니다.</li>
+  <li><b>업로드 GB 확인</b><br>Vercel Remote Cache의 공정사용 한도는 <b>업로드</b> 기준(100GB/1TB/4TB)입니다. 빌드 산출물·로그가 큰 모노레포는 월 업로드량을 먼저 측정합니다.</li>
+  <li><b>캐시 만료·보관 정책</b><br>Vercel은 7일 후 아티팩트를 자동 만료합니다. 장기 브랜치 정책이 있으면 만료 뒤 첫 빌드 비용을 고려합니다.</li>
+  <li><b>포크·PR 격리와 시크릿</b><br>Vercel Remote Cache는 브랜치·포크별 네임스페이스로 격리하고 권한 없는 토큰의 업로드를 버립니다. 그래도 로그에 시크릿이 찍히지 않도록 출력을 점검합니다.</li>
+  <li><b>로컬 캐시·태스크 출력 정리</b><br>캐시 키가 자주 바뀌면 적중률이 떨어집니다. <code>turbo.json</code> outputs에서 불필요한 대용량 폴더(예: <code>.next/cache</code>)를 제외하고, 재현 가능한 빌드 설정을 먼저 맞춥니다.</li>
+  <li><b>벤더 단가 공개 여부</b><br>BuildBuddy Team의 GB 단가는 공개되어 있지 않고, Nx Cloud 요금제도 2026년에 CI 중심으로 개편됐습니다. 결제 전 견적·현재 요금 페이지를 확인하고, 비용 상한(스펜드 리밋)을 설정합니다.</li>
+  <li><b>자가 호스팅 검토</b><br>외부로 소스·아티팩트를 보낼 수 없다면 오픈소스 원격 캐시 서버나 Nx Enterprise 셀프 호스팅을 검토합니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>Turborepo Remote Cache는 정말 무료인가요?</summary><p>Vercel Remote Cache는 모든 Vercel 플랜에서 무료이고, Vercel에 호스팅하지 않아도 쓸 수 있습니다. 다만 공정사용 업로드 한도가 Hobby 100GB/월, Pro 1TB/월, Enterprise 4TB/월이고 아티팩트는 7일 뒤 만료됩니다. 한도는 하드 쿼터라기보다 공정사용 기준입니다.</p></details>
+  <details><summary>Nx Cloud 무료 Hobby로 CI를 몇 번 돌릴 수 있나요?</summary><p>Hobby는 월 50,000크레딧·활성 기여자 5명·동시 CI 연결 10개입니다. 2차 정리(2026-11) 기준 CI 파이프라인 실행 1회가 500크레딧이라 대략 월 100회입니다. Nx Agents를 쓰면 Medium(2 vCPU) 기준 분당 10크레딧이 추가됩니다.</p></details>
+  <details><summary>Nx Cloud CI Plan의 요금은 어떻게 계산되나요?</summary><p>$30 사용량까지 무료이고 이후 $99/월부터(베타 중 기본료 $0)입니다. 워커 분 단위로 컴퓨트(Medium AMD64 $0.0040/분) + 2개 이상 워커를 쓰는 파이프라인의 Distribution + 원격 캐시를 쓰는 파이프라인의 Caching이 붙습니다. 태스크가 50개 미만인 파이프라인은 컴퓨트만 냅니다.</p></details>
+  <details><summary>BuildBuddy Team 요금은 얼마인가요?</summary><p>공식 페이지에 “100GB 초과 캐시 전송 $X/GB”로만 표시되어 숫자 단가가 공개되어 있지 않습니다. Personal은 무료(100GB·80코어·10명), Team은 100GB 초과분 종량(최대 800코어), Enterprise는 견적입니다. 결제 전 영업에 단가를 확인하세요.</p></details>
+  <details><summary>Vercel Remote Cache를 Nx·Rush에서도 쓸 수 있나요?</summary><p>네. Vercel Remote Cache는 Remote Cache SDK를 제공하고 Nx·Rush 등 다른 모노레포 도구용 플러그인·예시를 안내합니다. 다만 Turborepo만큼 자동 설정되는 것은 아니고 수동 구성이 필요합니다.</p></details>
+  <details><summary>캐시에 시크릿이 올라갈까요?</summary><p>Turborepo는 로그도 아티팩트로 저장하므로 빌드 콘솔에 토큰·키를 출력하면 원격 캐시에 저장될 수 있습니다. Vercel 문서도 환경변수 처리와 캐싱 설정을 먼저 점검하라고 강조합니다. 포크 PR은 자기 브랜치 네임스페이스에만 업로드하도록 격리됩니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://vercel.com/docs/monorepos/remote-caching" target="_blank" rel="noopener noreferrer">Vercel Docs — Remote Caching(2026-12-14 갱신)</a><span class="d">2026-12-18 확인. 모든 플랜 무료(공정사용), Hobby 100GB·Pro 1TB·Enterprise 4TB 업로드/월, 요청 100/10,000/분, 7일 자동 만료, 캐시 네임스페이스·격리, <code>turbo link</code>, Remote Cache SDK(Nx·Rush)</span></li>
+  <li><a class="t" href="https://turborepo.dev/docs/core-concepts/remote-caching" target="_blank" rel="noopener noreferrer">Turborepo Docs — Remote Caching</a><span class="d">2026-12-18 확인. Vercel Remote Cache는 Vercel 호스팅 여부와 무관하게 무료, 관리형 제공자</span></li>
+  <li><a class="t" href="https://nx.dev/pricing" target="_blank" rel="noopener noreferrer">Nx — Pricing</a><span class="d">2026-12-18 확인. Nx Cloud CI 무료 $30 사용량, Pay as you go $99/월부터, 베타 중 기본료 $0, 워커 분 단가(AMD64 Small $0.0020~XL $0.0160, ARM64 Medium $0.0025~XL $0.0100), Distribution·Caching, 50태스크 미만 면제, 25 워커 포함·워커 팩 $75/$150/$225</span></li>
+  <li><a class="t" href="https://nx.dev/docs/kb/ci-plan-usage" target="_blank" rel="noopener noreferrer">Nx Docs — CI Plan Usage and Rates(2026-12-11)</a><span class="d">$99/월 시작·베타 $0, 컴퓨트·Distribution·Caching 단가표, Self-Healing CI $5.50/10,000크레딧, 25 워커 포함</span></li>
+  <li><a class="t" href="https://www.buildbuddy.io/pricing/" target="_blank" rel="noopener noreferrer">BuildBuddy — Pricing</a><span class="d">2026-12-18 확인. Personal 무료 100GB·80코어·10명, Team 종량 $X/GB(100GB 초과)·800코어, Enterprise 견적, Mac 코어 $45/코어, 하드 리밋 없음</span></li>
+  <li><a class="t" href="https://leanopstech.com/blog/nx-vs-turborepo/" target="_blank" rel="noopener noreferrer">LeanOps — Nx vs Turborepo: Which One Makes CI Cheaper?(2차)</a><span class="d">2026-08-21·2026-11-28 갱신. Nx Cloud Hobby 50,000크레딧·5명·동시 10, Team $29·기여자 $19·10,000크레딧 $5.50, CI 실행 500크레딧, Nx Agents 10크레딧/분(Medium), Vercel 공정사용 한도 교차 확인</span></li>
+  <li><a class="t" href="https://www.edutrion.com/blog/best-build-caching-tools-for-ci-pipelines" target="_blank" rel="noopener noreferrer">Edutrion — Best Build Caching Tools for CI Pipelines in 2026(2차)</a><span class="d">2026-12-05. Turborepo·Nx Cloud·BuildBuddy 무료 플랜·시작 가격 교차 확인</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">요금·한도는 2026년 12월 18일 Vercel·Nx·BuildBuddy 공식 문서·가격 페이지와 2차 정리 기준(미국 달러, 세금 제외)입니다. Nx Cloud 요금제는 2026년에 CI 중심으로 개편됐고, BuildBuddy Team의 GB 단가는 비공개입니다. 캐시 정책·공정사용 한도·플랜은 바뀔 수 있으므로 결제 전 최신 조건을 확인하세요.</div>
