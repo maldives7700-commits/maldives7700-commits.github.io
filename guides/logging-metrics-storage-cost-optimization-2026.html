@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로그·메트릭 스토리지 비용 절감 실전 (2026년 12월) — ClickHouse Cloud·Grafana Loki·VictoriaMetrics·Axiom 단가와 1TB 계산</title>
+<meta name="description" content="Axiom은 월 1TB 적재까지 무료·플랫폼 $25·압축 95%, Grafana Cloud Logs는 처리 $0.05+쓰기 $0.40/GB·메트릭 $6.50/1,000 시리즈, ClickHouse Cloud는 컴퓨트 $0.2181/시간·저장 $25.30/TB, VictoriaMetrics Cloud는 $200/월 티어(메트릭 50만 시리즈)·저장 $0.511/GB입니다. 1TB 로그·10만 시리즈 비용과 절감법을 계산했습니다.">
+<meta name="keywords" content="로그 비용 절감, 메트릭 저장 비용, ClickHouse Cloud 요금, Grafana Cloud 가격, Grafana Loki 가격, VictoriaMetrics 가격, Axiom 가격, 로그 저장 단가, 카디널리티 절감, 관측성 비용 최적화">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta property="og:type" content="article">
+<meta property="og:title" content="로그·메트릭 스토리지 비용 절감 실전 (2026년 12월) — ClickHouse Cloud·Grafana Loki·VictoriaMetrics·Axiom 단가와 1TB 계산">
+<meta property="og:description" content="Axiom은 월 1TB 적재까지 무료·플랫폼 $25·압축 95%, Grafana Cloud Logs는 처리 $0.05+쓰기 $0.40/GB·메트릭 $6.50/1,000 시리즈, ClickHouse Cloud는 컴퓨트 $0.2181/시간·저장 $25.30/TB, VictoriaMetrics Cloud는 $200/월 티어(메트릭 50만 시리즈)·저장 $0.511/GB입니다. 1TB 로그·10만 시리즈 비용과 절감법을 계산했습니다.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/logging-metrics-storage-cost-optimization-2026.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/logging-metrics-storage-cost-optimization-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"로그·메트릭 스토리지 비용 절감 실전 (2026년 12월) — ClickHouse Cloud·Grafana Loki·VictoriaMetrics·Axiom 단가와 1TB 계산","item":"https://maldives7700-commits.github.io/guides/logging-metrics-storage-cost-optimization-2026.html"}]},{"@type":"Article","headline":"로그·메트릭 스토리지 비용 절감 실전 (2026년 12월) — ClickHouse Cloud·Grafana Loki·VictoriaMetrics·Axiom 단가와 1TB 계산","description":"Axiom은 월 1TB 적재까지 무료·플랫폼 $25·압축 95%, Grafana Cloud Logs는 처리 $0.05+쓰기 $0.40/GB·메트릭 $6.50/1,000 시리즈, ClickHouse Cloud는 컴퓨트 $0.2181/시간·저장 $25.30/TB, VictoriaMetrics Cloud는 $200/월 티어(메트릭 50만 시리즈)·저장 $0.511/GB입니다. 1TB 로그·10만 시리즈 비용과 절감법을 계산했습니다.","url":"https://maldives7700-commits.github.io/guides/logging-metrics-storage-cost-optimization-2026.html","datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"ko","isAccessibleForFree":true,"articleSection":"웹 개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/logging-metrics-storage-cost-optimization-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"월 1TB 로그를 가장 싸게 보관하려면?","acceptedAnswer":{"@type":"Answer","text":"질의가 적으면 Axiom(플랫폼 $25 + 초과 적재 약 $3 + 무료 저장 100GB)이 약 $28~$90 수준으로 가장 쌉니다. 직접 파이프라인을 만들 수 있으면 ClickHouse Cloud Basic(6시간 활성) 약 $44, 관리형 로그 티어가 편하면 VictoriaMetrics VictoriaLogs 약 $251, Grafana Cloud Logs는 약 $457입니다."}},{"@type":"Question","name":"Axiom의 1TB 무료는 정말 매달 무료인가요?","acceptedAnswer":{"@type":"Answer","text":"네. Axiom Cloud의 항상 무료 한도는 적재 1TB/월·질의 100GB-시간·저장 100GB이고 플랫폼료 $25/월이 따로 있습니다. Personal은 적재 500GB/월·저장 25GB·30일 보관으로 완전 무료입니다. 질의가 많으면 GB-시간 초과분이 붙습니다."}},{"@type":"Question","name":"Grafana Cloud 로그 단가는 왜 세 개인가요?","acceptedAnswer":{"@type":"Answer","text":"처리(process) $0.050/GB는 인입 데이터, 쓰기(write) $0.400/GB는 저장된 데이터, 보관(retain) $0.100/GB는 30일을 넘겨 유지하는 데이터에 붙습니다. 30일 보관이면 처리+쓰기 $0.45/GB이고, 60일이면 보관료 $0.10/GB가 추가됩니다."}},{"@type":"Question","name":"ClickHouse Cloud 1TB 저장이 월 $25.30인가요?","acceptedAnswer":{"@type":"Answer","text":"아니요. $25.30은 압축된 1TB당 월 저장료입니다. 분석 데이터가 약 10배 압축되므로 원본 1TB는 약 100GB로 청구되어 월 $2.53 수준입니다. 여기에 컴퓨트 시간($0.2181/유닛-시간)과 백업이 더해집니다."}},{"@type":"Question","name":"VictoriaMetrics Cloud가 Grafana보다 싼 이유는?","acceptedAnswer":{"@type":"Answer","text":"과금 축이 다릅니다. VictoriaMetrics는 용량 티어 고정 요금($200에 50만 시리즈)이고, Grafana Cloud Pro는 활성 시리즈 1,000개당 $6.50을 매깁니다. 10만 시리즈면 Grafana $604 vs VictoriaMetrics $200입니다. 대신 Grafana의 통합 대시보드·알림·Loki·볼륨 할인을 포기해야 합니다."}},{"@type":"Question","name":"셀프 호스팅은 얼마나 드나요?","acceptedAnswer":{"@type":"Answer","text":"VictoriaMetrics·Loki·ClickHouse는 오픈소스로 라이선스 0원이고, 서버·오브젝트 스토리지·운영 인력이 비용입니다. 예컨대 압축 100GB를 S3 Standard($0.023/GB-월)에 두면 월 $2.30 수준이지만, 고가용성·백업·업그레이드·장애 대응을 직접 해야 합니다."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>웹 개발</span></nav>
+<header class="post">
+<p class="kicker">LOGGING &amp; METRICS STORAGE COST OPTIMIZATION · 2026</p>
+<h1>로그·메트릭 스토리지 비용 절감 실전 (2026년 12월) — ClickHouse Cloud·Grafana Loki·VictoriaMetrics·Axiom 단가와 1TB 계산</h1>
+<p class="postmeta"><b>2026-12-18 확인</b> · 읽는 시간 약 12분 · 공식 출처 9곳 대조</p>
+<p class="postmeta">웹 개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">로그·메트릭 저장비는 <b>"적재(ingest)·저장(storage)·질의(query)·이그레스"</b> 중 무엇을 세느냐에 따라 10배 이상 차이 납니다. <b>Axiom</b>은 <b>데이터 적재 GB</b>와 질의 GB-시간을 과금해, 월 <b>1TB까지 적재가 무료</b>(Axiom Cloud 플랫폼료 $25)이고 1,000GB 초과분은 <b>$0.12/GB</b>부터입니다. <b>Grafana Cloud Logs</b>는 <b>처리 $0.050/GB + 쓰기 $0.400/GB + 보관 $0.100/GB</b>(30일 초과)로 1TB면 기본 $450 안팎이고, 메트릭은 <b>1,000 시리즈당 $6.50</b>입니다. <b>ClickHouse Cloud</b>는 <b>컴퓨트 유닛-시간 $0.2181(Basic)</b> + <b>저장 TB당 $25.30</b>으로 10배 압축 가정 시 1TB 원본이 저장료 월 $2.53 수준입니다. <b>VictoriaMetrics Cloud</b>는 <b>월 $200부터</b> 용량 티어(메트릭 50만 시리즈·VictoriaLogs 0.8MB/s)에 저장 $0.511/GB·이그레스 $0.09/GB입니다. 2026년 12월 공식 요금표 기준으로 1TB 로그와 10만 시리즈 메트릭 비용을 계산했습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · ClickHouse·Grafana·VictoriaMetrics·Axiom 공식 요금·문서 확인</dd></div>
+  <div><dt>ClickHouse Cloud</dt><dd>컴퓨트 유닛(8GiB RAM·2 vCPU)·시간당: Basic <b>$0.2181</b>·Scale <b>$0.2985</b>·Enterprise <b>$0.3903</b> · 저장 <b>$25.30/TB-월</b>(압축 크기 기준·백업 동일) · 퍼블릭 이그레스 $0.1152/GB·리전 간 $0.0312/GB · 유휴 시 컴퓨트 0으로 스케일 · <b>$300 크레딧·30일</b> 체험 · Basic은 1레플리카·최대 1TB, Scale은 무제한 저장·1+ 레플리카 · 분석 데이터 약 <b>10배 압축</b></dd></div>
+  <div><dt>Grafana Cloud</dt><dd>Free: 로그 <b>50GB/월</b>·메트릭 1만 시리즈·보관 14일 · Pro 플랫폼료 <b>$19/월</b>(제품별): 로그 50GB 포함 후 <b>처리 $0.050/GB + 쓰기 $0.400/GB + 보관 $0.100/GB</b>(30일 초과), 보관 30일 · 메트릭 <b>1,000 시리즈당 $6.50</b>(1만 시리즈 포함·보관 13개월) · 메트릭은 청구 기간 95백분위의 <code>max(활성 시리즈, 총 DPM ÷ 포함 DPM)</code> · 로그는 쓰기량의 100배 초과 조회분 과금 · 2026-12-01부터 6단계 볼륨 할인 · 10만 시리즈면 $19 + 90×$6.50 = <b>$604/월</b>(할인 전)</dd></div>
+  <div><dt>VictoriaMetrics Cloud</dt><dd>최소 티어 <b>월 $200부터</b>(문서 표기 ~$190) · VictoriaMetrics 초기 티어: 활성 시리즈 <b>50만</b>·16.6k datapoints/sec·일일 읽기 170GB · VictoriaLogs 초기 티어: <b>800 logs/sec·0.8MB/s</b>·신규 스트림 50/24시간 · 저장 <b>$0.511/GB-월</b> · 이그레스 <b>$0.09/GB</b> · API 호출 추가 요금 없음 · 30일 무료 체험</dd></div>
+  <div><dt>Axiom</dt><dd>Personal 무료: 적재 500GB/월·질의 10GB-시간·저장 25GB·보관 30일 · Axiom Cloud <b>월 $25 플랫폼료</b> + 사용량 · 항상 무료 한도: 적재 <b>1TB</b>·질의 100GB-시간·저장 100GB · 적재: 1,000GB까지 무료, 1,000~99,999GB <b>$0.12/GB</b>, 10만~49.9만GB $0.10, 50만~99.9만GB $0.085, 100만~499.9만GB $0.07, 500만GB+ $0.06 · 질의: 100GB-시간까지 무료, 100~499 <b>$0.20/GB-시간</b>, 500~4,999 $0.16, 이후 $0.12·$0.10·$0.08 · 저장(압축): 자주 $0.03/GB-월, 60일 후 $0.0163, 120일 후 $0.00522 · 기본 압축률 95%(원본 100GB→저장 약 5GB)</dd></div>
+</dl></div>
+
+<nav class="toc"><p>이 글의 목차</p><ol>
+<li><a href="#summary">한눈에 비교 — 무엇을 세는가</a></li>
+<li><a href="#clickhouse">ClickHouse Cloud — 컴퓨트 $0.2181/시간 + 저장 $25.30/TB</a></li>
+<li><a href="#grafana">Grafana Cloud — 로그 $0.45/GB, 메트릭 $6.50/1,000 시리즈</a></li>
+<li><a href="#victoriametrics">VictoriaMetrics Cloud — 월 $200 티어에 메트릭 50만 시리즈</a></li>
+<li><a href="#axiom">Axiom — 월 1TB 적재까지 무료, 압축 95%로 저장비 절감</a></li>
+<li><a href="#calc">월 1TB 로그·10만 메트릭 시리즈 비용 계산</a></li>
+<li><a href="#choose">상황별 선택</a></li>
+<li><a href="#check">비용을 줄이는 실전 체크리스트</a></li>
+<li><a href="#faq">자주 묻는 질문</a></li>
+<li><a href="#src">확인한 공식 출처</a></li>
+</ol></nav>
+
+<h2 id="summary">한눈에 비교 — 무엇을 세는가</h2>
+<div class="tbl"><table>
+<thead><tr><th>서비스</th><th>적재 과금</th><th>저장 과금</th><th>질의 과금</th><th>무료 한도</th></tr></thead>
+<tbody>
+<tr><td class="n">Axiom</td><td>GB 적재(1,000GB까지 무료)</td><td>압축 GB·보관 등급별</td><td>GB-시간</td><td>월 500GB·25GB·30일(Personal)</td></tr>
+<tr><td class="n">Grafana Cloud Logs</td><td>처리 $0.05 + 쓰기 $0.40/GB</td><td>30일 초과 $0.10/GB</td><td>쓰기량 100배 초과 조회분</td><td>월 50GB·14일</td></tr>
+<tr><td class="n">Grafana Cloud Metrics</td><td>활성 시리즈·DPM</td><td>시리즈별(13개월 포함)</td><td>공정 사용 초과 MQU</td><td>1만 시리즈·14일</td></tr>
+<tr><td class="n">ClickHouse Cloud</td><td>컴퓨트 유닛-시간(적재 시)</td><td>압축 TB·월</td><td>컴퓨트 유닛-시간</td><td>$300·30일 체험</td></tr>
+<tr><td class="n">VictoriaMetrics Cloud</td><td>용량 티어(시리즈·로그/초)</td><td>$0.511/GB-월</td><td>티어에 포함</td><td>30일 체험</td></tr>
+</tbody></table></div>
+<p>가장 큰 실수는 <b>"GB당 단가"만 비교</b>하는 것입니다. Grafana Cloud Logs는 같은 1GB에 처리($0.05)+쓰기($0.40)가 붙어 $0.45/GB이고 30일 넘게 보관하면 $0.10/GB가 더 붙습니다. Axiom은 1,000GB까지 적재가 무료이지만 <b>질의 GB-시간</b>과 <b>압축 저장</b>이 별도이며, 보관 기간이 길어질수록 저장이 누적됩니다. ClickHouse Cloud는 저장이 가장 싸 보이지만 <b>적재 파이프라인·스키마·보존 정책·대시보드</b>를 직접 만들어야 하고, 컴퓨트는 시간당 과금됩니다.</p>
+
+<h2 id="clickhouse">ClickHouse Cloud — 컴퓨트 $0.2181/시간 + 저장 $25.30/TB</h2>
+<ul>
+  <li><b>요금</b>: 컴퓨트 1유닛=8GiB RAM·2 vCPU, 시간당 Basic $0.2181·Scale $0.2985·Enterprise $0.3903(리전·클라우드별 차이). 저장은 압축 크기 기준으로 <b>모든 플랜 동일 $25.30/TB-월</b>(AWS us-east-1), 백업도 같은 단가입니다. 퍼블릭 이그레스 $0.1152/GB, 리전 간 $0.0312/GB, 인그레스 무료.</li>
+  <li><b>플랜 차이</b>: Basic은 1레플리카·8~12GiB·최대 1TB 저장, Scale은 무제한 저장·1+ 레플리카·컴퓨트-컴퓨트 분리·오토스케일·프라이빗 연결. 유휴 시 컴퓨트가 0으로 스케일해 저장비만 나옵니다.</li>
+  <li><b>압축</b>: 분석 데이터가 보통 <b>약 10배</b> 압축되어 1TB 원본이 약 100GB로 청구됩니다. 공식 예시(Basic, 500GB 압축+백업, 하루 6시간 활성)는 <b>월 $66.52</b>, 24시간 활성이면 $186.27, Scale 2레플리카 8GiB·1TB 항상 켜짐은 <b>$499.38</b>입니다.</li>
+  <li><b>역할</b>: 로그 전용 SaaS라기보다 <b>로그·메트릭·이벤트를 한 엔진에 넣는 분석 DB</b>입니다. 적재는 Kafka·ClickPipes·OTel Collector 등으로 직접 붙이고, 보존(TTL)·구체화 뷰·다운샘플링을 직접 설계합니다. ClickPipes는 커넥터 유형별 추가 요금(스트리밍 $0.04/GB + 컴퓨트 유닛-시간 $0.20, 2차)이 있습니다.</li>
+</ul>
+
+<h2 id="grafana">Grafana Cloud — 로그 $0.45/GB, 메트릭 $6.50/1,000 시리즈</h2>
+<ul>
+  <li><b>Logs</b>: Pro 플랫폼료 $19/월에 50GB 적재 포함(보관 30일). 초과분은 <b>처리 $0.050/GB + 쓰기 $0.400/GB</b>, 30일을 넘겨 보관하면 <b>$0.100/GB</b>(30일 단위). 쓰기량의 100배를 넘는 조회량은 별도 과금합니다. Free는 50GB/월·14일 보관입니다.</li>
+  <li><b>Metrics</b>: Pro $19/월에 1만 활성 시리즈 포함·13개월 보관, 추가 <b>$6.50/1,000 시리즈</b>. 2026-12-01부터 6단계 볼륨 할인(예: 300만 시리즈에서 실효 $4.96/1,000)이 자동 적용됩니다. 청구 시리즈는 기간 95백분위의 <code>max(활성 시리즈, 총 DPM ÷ 포함 DPM)</code>이고, 기본 포함 DPM은 1시리즈당 1DPM(60초 스크랩)입니다. 15초 스크랩(4DPM)으로 보내면 시리즈 수가 같아도 청구량이 최대 4배가 됩니다.</li>
+  <li><b>비용 예시</b>: 10만 활성 시리즈 = $19 + 9만/1,000×$6.50 = <b>$604/월</b>(할인 전). 50만 시리즈면 단순 계산 $3,204/월이지만 볼륨 할인으로 실효 단가는 내려갑니다(2차 계산 $6.50 기준 예시).</li>
+  <li><b>절감 기능</b>: Adaptive Metrics가 사용하지 않는 시리즈를 집계·제거하고(공식 예시 최대 20%~80% 절감), Adaptive Logs가 불필요한 로그를 드롭합니다. 다만 <b>처리 GB</b>는 드롭 전 인입량 기준으로 청구된다는 점을 기억하세요.</li>
+</ul>
+
+<h2 id="victoriametrics">VictoriaMetrics Cloud — 월 $200 티어에 메트릭 50만 시리즈</h2>
+<ul>
+  <li><b>요금 구조</b>: 컴퓨트(용량 티어) 고정 + 저장 $0.511/GB-월 + 이그레스 $0.09/GB(AWS 동일). API 호출 추가 요금 없음. 최소 티어는 월 $200(문서 ~$190 표기)부터이고 30일 무료 체험 후 AWS Marketplace·카드 결제가 됩니다.</li>
+  <li><b>초기 티어 한도</b>: VictoriaMetrics(메트릭) 활성 시리즈 <b>50만</b>·16.6k datapoints/sec·일일 읽기 170GB. VictoriaLogs(로그) <b>800 logs/sec·0.8MB/s</b>·신규 스트림 50/24시간·읽기 4.6GB/sec. VictoriaTraces도 같은 초기 티어가 있습니다.</li>
+  <li><b>비교</b>: 10만~50만 활성 시리즈면 Grafana Cloud Pro의 시리즈 요금($604~$3,204/월)보다 VictoriaMetrics Cloud $200/월 티어가 훨씬 저렴합니다. 반대로 로그 적재가 월 1TB를 넘거나(초기 0.8MB/s ≈ 월 2TB 상한) 보관·질의가 많으면 상위 티어·저장 비용이 붙습니다.</li>
+  <li><b>셀프 호스팅</b>: VictoriaMetrics·VictoriaLogs·VictoriaTraces는 오픈소스로 무료이며, 오브젝트 스토리지·서버만 내면 됩니다. 관리형 티어보다 싸지만 운영 인력이 필요합니다.</li>
+</ul>
+
+<h2 id="axiom">Axiom — 월 1TB 적재까지 무료, 압축 95%로 저장비 절감</h2>
+<ul>
+  <li><b>무료</b>: Personal은 적재 500GB/월·질의 10GB-시간·저장 25GB·보관 30일. Axiom Cloud는 플랫폼료 $25/월에 <b>적재 1TB·질의 100GB-시간·저장 100GB</b>가 항상 무료 포함됩니다.</li>
+  <li><b>적재 요금</b>: 1,000GB까지 무료, 그 위로 누진 구간 $0.12/GB(1,000~99,999GB) → $0.10(10만~49.9만GB) → $0.085(50만~99.9만GB) → $0.07(100만~499.9만GB) → $0.06(500만GB+). 예: 15만GB 적재 시 99,000GB×$0.12 + 50,000GB×$0.10 = $16,880(공식 예시).</li>
+  <li><b>질의 요금</b>: 100GB-시간까지 무료, 100~499GB-시간 $0.20/GB-시간, 500~4,999 $0.16, 5,000~49,999 $0.12, 50,000~2,499,999 $0.10, 250만+ $0.08. 공식 기준 작업량은 적재 1GB당 저부하 0.01GB-시간(보관·감사), 보통 0.40GB-시간(로그 관리·관측), 고부하 2.00GB-시간(플랫폼)입니다.</li>
+  <li><b>저장</b>: 압축 데이터 기준, 자주 쓰는 데이터 $0.03/GB-월(0~60일), 60~120일 $0.0163, 120일~ $0.00522. 기본 압축률 95%로 100GB 원본이 약 5GB로 저장됩니다. 60일 넘게 접근하지 않으면 자동으로 저렴한 등급으로 이동합니다.</li>
+  <li><b>선구매 할인</b>: 연 단위 컴퓨트 크레딧을 12·24·36개월 선구매하면 크레딧당 $1.00→$0.60(40% 할인)까지 내려갑니다.</li>
+</ul>
+
+<h2 id="calc">월 1TB 로그·10만 메트릭 시리즈 비용 계산</h2>
+<p>로그는 월 <b>1TB(1,024GB) 원본 적재, 30일 보관</b>을 가정했습니다. 저장 단가는 압축률에 따라 달라지므로 서비스별 공식 압축 가정(ClickHouse 10배·Axiom 95%)을 표시했습니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>서비스</th><th>계산</th><th>월 비용</th></tr></thead>
+<tbody>
+<tr><td class="n">Axiom (로그)</td><td>$25 플랫폼 + 적재 1,024GB 중 24GB×$0.12=$2.88 + 저장 51GB(100GB 무료) + 보통 부하 질의 410GB-시간 중 310×$0.20=$62</td><td><b>약 $90</b> (질의 저부하면 $28)</td></tr>
+<tr><td class="n">Grafana Cloud Logs</td><td>50GB 포함 → 974GB×($0.05+$0.40)=$438.30 + $19 플랫폼 (30일 보관)</td><td><b>약 $457</b> (90일이면 +약 $100)</td></tr>
+<tr><td class="n">ClickHouse Cloud Basic (자가 적재)</td><td>저장 100GB 압축×$25.30/TB=$2.53 + 백업 $2.53 + 하루 6시간 컴퓨트 180h×$0.2181=$39.26</td><td><b>약 $44</b> (24시간이면 약 $162)</td></tr>
+<tr><td class="n">VictoriaMetrics Cloud VictoriaLogs</td><td>초기 티어 $200 (0.8MB/s ≈ 월 2TB 적재)·저장 $0.511/GB×(압축 100GB)=약 $51</td><td><b>약 $251</b> + 이그레스</td></tr>
+</tbody></table></div>
+<div class="tbl"><table>
+<thead><tr><th>메트릭 10만 활성 시리즈(60초 스크랩)</th><th>월 비용</th></tr></thead>
+<tbody>
+<tr><td class="n">Grafana Cloud Pro</td><td>$19 + 90×$6.50 = <b>$604</b> (볼륨 할인 전)</td></tr>
+<tr><td class="n">VictoriaMetrics Cloud 초기 티어</td><td><b>$200</b> (50만 시리즈까지 포함)</td></tr>
+<tr><td class="n">ClickHouse Cloud(Basic, 6시간 활성)</td><td>약 <b>$44</b> + 메트릭 스키마·질의 직접 설계</td></tr>
+<tr><td class="n">셀프 호스팅 VictoriaMetrics·Prometheus</td><td>라이선스 $0 + 서버·스토리지</td></tr>
+</tbody></table></div>
+<p>결론은 용도에 따라 갈립니다. <b>로그</b>를 적게·짧게 보관하면 Axiom(약 $90)이 압도적으로 싸고, 장기 보관·질의가 많으면 ClickHouse Cloud(자가 적재)나 오브젝트 스토리지 기반 셀프 호스팅이 유리합니다. <b>메트릭</b> 10만 시리즈는 VictoriaMetrics Cloud $200이 Grafana Pro $604보다 싸지만, 대시보드·알림·PromQL·Loki 로그를 한 화면에서 쓰는 편의성은 Grafana Cloud가 강합니다.</p>
+
+<h2 id="choose">상황별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">월 로그 1TB 이하·간단한 시작</td><td>Axiom</td><td>1TB 적재 무료·$25 플랫폼·95% 압축. 질의 비용 주의</td></tr>
+<tr><td class="n">Grafana 대시보드·알림·Loki 통합</td><td>Grafana Cloud Pro</td><td>로그·메트릭·트레이스 한 화면. 시리즈·GB 단가 높음</td></tr>
+<tr><td class="n">메트릭 시리즈가 10만~50만</td><td>VictoriaMetrics Cloud</td><td>$200 티어에 50만 시리즈·저장 $0.511/GB</td></tr>
+<tr><td class="n">로그·이벤트 대량 분석, 엔지니어 있음</td><td>ClickHouse Cloud</td><td>압축 10배·저장 $25.30/TB·컴퓨트 $0.2181/h. 파이프라인 자체 구축</td></tr>
+<tr><td class="n">최저 비용·데이터 통제</td><td>셀프 호스팅 VictoriaMetrics/Loki/ClickHouse + 오브젝트 스토리지</td><td>라이선스 0원, 저장은 S3·R2 요금</td></tr>
+<tr><td class="n">장기 보관(90일~1년) 필요</td><td>오브젝트 스토리지 티어(ClickHouse·Axiom Archive) 또는 다운샘플링</td><td>보관 등급별 단가 $0.00522~$0.03/GB</td></tr>
+</tbody></table></div>
+
+<h2 id="check">비용을 줄이는 실전 체크리스트</h2>
+<ol class="steps">
+  <li><b>적재 전에 버린다</b>debug·health check·정적 자산 요청 로그를 수집 단계(OTel Collector·Fluent Bit)에서 드롭하세요. 적재 GB가 줄면 저장·질의도 함께 줄어 가장 효과가 큽니다.</li>
+  <li><b>카디널리티를 지킨다</b>메트릭 라벨에 사용자 ID·URL·주문번호를 넣으면 시리즈가 폭증합니다. 경로 템플릿(<code>/users/:id</code>)·상태코드 그룹화로 정규화하고, Grafana는 Adaptive Metrics를 켜세요.</li>
+  <li><b>스크랩 간격과 포함 DPM</b>Grafana Cloud Pro는 1시리즈당 1DPM(60초)이 포함이고 15초 스크랩은 4DPM으로 청구됩니다. 꼭 필요한 지표만 짧게 긁으세요.</li>
+  <li><b>보관 기간을 계층화한다</b>7~14일은 핫 스토리지, 30~90일은 저렴한 등급(Axiom Infrequent/Archive, ClickHouse TTL, 오브젝트 스토리지)으로 내리고, 오래된 로그는 다운샘플·요약 지표로 대체하세요.</li>
+  <li><b>질의 비용을 본다</b>Axiom은 GB-시간, Grafana Logs는 쓰기량 100배 초과 조회분이 과금됩니다. 대시보드 자동 새로고침 주기·전체 스캔 쿼리를 점검하세요.</li>
+  <li><b>이그레스·백업·약정 확인</b>ClickHouse는 퍼블릭 이그레스 $0.1152/GB·백업 $25.30/TB, VictoriaMetrics는 $0.09/GB입니다. 사용량이 예측되면 Axiom 컴퓨트 크레딧 선구매(최대 40%↓)·Grafana 볼륨 할인(6단계)을 검토하세요.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>월 1TB 로그를 가장 싸게 보관하려면?</summary><p>질의가 적으면 Axiom(플랫폼 $25 + 초과 적재 약 $3 + 무료 저장 100GB)이 약 $28~$90 수준으로 가장 쌉니다. 직접 파이프라인을 만들 수 있으면 ClickHouse Cloud Basic(6시간 활성) 약 $44, 관리형 로그 티어가 편하면 VictoriaMetrics VictoriaLogs 약 $251, Grafana Cloud Logs는 약 $457입니다.</p></details>
+  <details><summary>Axiom의 1TB 무료는 정말 매달 무료인가요?</summary><p>네. Axiom Cloud의 항상 무료 한도는 적재 1TB/월·질의 100GB-시간·저장 100GB이고 플랫폼료 $25/월이 따로 있습니다. Personal은 적재 500GB/월·저장 25GB·30일 보관으로 완전 무료입니다. 질의가 많으면 GB-시간 초과분이 붙습니다.</p></details>
+  <details><summary>Grafana Cloud 로그 단가는 왜 세 개인가요?</summary><p>처리(process) $0.050/GB는 인입 데이터, 쓰기(write) $0.400/GB는 저장된 데이터, 보관(retain) $0.100/GB는 30일을 넘겨 유지하는 데이터에 붙습니다. 30일 보관이면 처리+쓰기 $0.45/GB이고, 60일이면 보관료 $0.10/GB가 추가됩니다.</p></details>
+  <details><summary>ClickHouse Cloud 1TB 저장이 월 $25.30인가요?</summary><p>아니요. $25.30은 <b>압축된 1TB당</b> 월 저장료입니다. 분석 데이터가 약 10배 압축되므로 원본 1TB는 약 100GB로 청구되어 월 $2.53 수준입니다. 여기에 컴퓨트 시간($0.2181/유닛-시간)과 백업이 더해집니다.</p></details>
+  <details><summary>VictoriaMetrics Cloud가 Grafana보다 싼 이유는?</summary><p>과금 축이 다릅니다. VictoriaMetrics는 용량 티어 고정 요금($200에 50만 시리즈)이고, Grafana Cloud Pro는 활성 시리즈 1,000개당 $6.50을 매깁니다. 10만 시리즈면 Grafana $604 vs VictoriaMetrics $200입니다. 대신 Grafana의 통합 대시보드·알림·Loki·볼륨 할인을 포기해야 합니다.</p></details>
+  <details><summary>셀프 호스팅은 얼마나 드나요?</summary><p>VictoriaMetrics·Loki·ClickHouse는 오픈소스로 라이선스 0원이고, 서버·오브젝트 스토리지·운영 인력이 비용입니다. 예컨대 압축 100GB를 S3 Standard($0.023/GB-월)에 두면 월 $2.30 수준이지만, 고가용성·백업·업그레이드·장애 대응을 직접 해야 합니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://clickhouse.com/pricing" target="_blank" rel="noopener nofollow">ClickHouse — Pricing</a><span class="d">2026-12-18 확인. Basic $0.2181·Scale $0.2985·Enterprise $0.3903/유닛-시간, 저장 $25.30/TB-월, 이그레스 $0.1152/GB·리전 간 $0.0312/GB, $300·30일 크레딧, 1유닛=8GiB/2vCPU, 10배 압축·유휴 시 0 스케일</span></li>
+  <li><a class="t" href="https://clickhouse.com/docs/products/cloud/reference/billing/billing-overview" target="_blank" rel="noopener nofollow">ClickHouse Docs — Pricing/Billing overview</a><span class="d">2026-12-18 확인. Basic 예시 500GB 압축+백업 6시간 활성 $66.52·24시간 $186.27, Scale 2레플리카 1TB $499.38, 백업 저장 단가 동일, 컴퓨트 분당·8GiB 단위 과금</span></li>
+  <li><a class="t" href="https://grafana.com/pricing/" target="_blank" rel="noopener nofollow">Grafana — Pricing</a><span class="d">2026-12-18 확인. Free 로그 50GB·메트릭 1만 시리즈·14일, Pro $19/월 플랫폼: 로그 처리 $0.050/GB·쓰기 $0.400/GB·보관 $0.100/GB, 메트릭 $6.50/1,000 시리즈·13개월, 볼륨 할인</span></li>
+  <li><a class="t" href="https://grafana.com/docs/grafana-cloud/platform/pricing-and-usage/" target="_blank" rel="noopener nofollow">Grafana Cloud Docs — Pricing and usage</a><span class="d">2026-12-18 확인. 제품별 과금 단위(MAU·시리즈·GB), 로그 100배 초과 조회 과금, 보관 30일 단위 추가, 95백분위·max(시리즈, DPM) 규칙</span></li>
+  <li><a class="t" href="https://grafana.com/docs/grafana-cloud/platform/pricing-and-usage/volume-discounts/" target="_blank" rel="noopener nofollow">Grafana Cloud Docs — Volume discounts</a><span class="d">2026-12-18 확인. 2026-12-01부터 6단계 자동 볼륨 할인, 300만 시리즈 실효 $4.96/1,000 예시</span></li>
+  <li><a class="t" href="https://docs.victoriametrics.com/victoriametrics-cloud/billing/" target="_blank" rel="noopener nofollow">VictoriaMetrics Cloud — Billing docs</a><span class="d">2026-12-18 확인. 컴퓨트 티어+저장+이그레스 $0.09/GB, 최소 $190/월부터, 시간 누적·월 청구</span></li>
+  <li><a class="t" href="https://victoriametrics.com/products/cloud/" target="_blank" rel="noopener nofollow">VictoriaMetrics Cloud — Pricing</a><span class="d">2026-12-18 확인. $200/월 초기 티어(메트릭 50만 시리즈·16.6k dps·170GB 일일 읽기), VictoriaLogs 800 logs/sec·0.8MB/s·50 스트림/24h, 저장 $0.511/GB-월, API 추가 요금 없음, 30일 체험</span></li>
+  <li><a class="t" href="https://axiom.co/pricing" target="_blank" rel="noopener nofollow">Axiom — Pricing</a><span class="d">2026-12-18 확인. Personal 무료 500GB·10GB-시간·25GB·30일, Cloud $25/월 플랫폼+사용량, 항상 무료 1TB·100GB-시간·100GB, 적재 $0.12→$0.06/GB, 질의 $0.20→$0.08/GB-시간, 저장 $0.03·$0.0163·$0.00522/GB-월, 95% 압축, 선구매 최대 40% 할인</span></li>
+  <li><a class="t" href="https://axiom.co/pricing/llms.txt" target="_blank" rel="noopener nofollow">Axiom — llms.txt 요금표</a><span class="d">2026-12-18 확인. 적재·질의 티어 구간, 저장 등급(0~60일·60~120일·120일+), 질의 작업량 기준(0.01·0.40·2.00 GB-시간/GB), 압축률 95%, 컴퓨트 크레딧 $1·선구매 단가표</span></li>
+</ul>
+
+<h2 id="related">함께 보면 좋은 가이드</h2><div class="gcards">
+<a class="gcard" href="observability-free-tier-2026.html"><span class="gcat">웹 개발</span><span class="gt">에러 추적·로그·모니터링 무료 티어 비교 (2026년 12월) — Sentry·Grafana·Axiom·Cloudflare</span><span class="gd">Sentry 무료는 오류 5,000건·사용자 1명·업타임 모니터 1개, Grafana Cloud는 메트릭 1만 시리즈에 로그·트레이스 각 …</span></a>
+<a class="gcard" href="object-storage-egress-pricing-2026.html"><span class="gcat">웹 개발</span><span class="gt">오브젝트 스토리지·이그레스 요금 비교 (2026년 12월) — S3·R2·Backblaze B2·Bunny Storage·Cloudflare Images</span><span class="gd">S3 Standard는 $0.023/GB·월에 이그레스 $0.09/GB(월 100GB 무료), R2는 무료 10GB·이그레스 0원이지만 2…</span></a>
+<a class="gcard" href="opentelemetry-tracing-metrics-pricing-2026.html"><span class="gcat">웹 개발</span><span class="gt">OpenTelemetry·분산 트레이싱·메트릭 수집기 비교 (2026년 12월) — OTel Collector·Honeycomb·Datadog·Better Stack 무료 한도</span><span class="gd">Honeycomb 무료는 월 2,000만 이벤트·1억 메트릭 포인트(Pro $150/월부터 5,000만), Datadog 무료는 호스트 5…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 95편(AI API 요금·GPU·게이트웨이·RAG·임베딩·생성 AI API·결제·인증·세금계산서·이메일·무료 클라우드·컨테이너·스토리지·워크플로우·엣지 SQL·검색·음성 API·브라우저 자동화·음성 에이전트·파인튜닝·AI 메모리·문서 파싱·MoR 결제·OpenTelemetry·IaC·봇 방어·앱스토어 수수료·LLM 추론 엔진·쿠버네티스·웹훅·API 문서 포털·LLM 평가·모바일 OTA·인증 SaaS·알림 인프라·기능 플래그·웹 분석·헤드리스 CMS·BaaS·업타임 모니터링·HTML→PDF·이메일 인증·생성형 AI 약관·런칭 법무·원격 MCP 인증·Core Web Vitals·폼·대기열·AI 코드 리뷰·SAST·번역 API·지도 API·동영상·이미지 CDN·셀프 호스팅 PaaS·실시간 협업·세션 리플레이·고객지원 챗봇·1인 사업자 세무·정책자금·에이전트 샌드박스·주거지 프록시·ETL/ELT·BI 대시보드·API 게이트웨이·GraphQL/tRPC·CI 가속·E2E 테스트·이커머스 수수료·오픈뱅킹·정기결제·ISMS-P·CSAP·PIA·온디바이스 AI·로그·메트릭 비용)과 생활 14편</span></li></ul>
+
+<div class="disclaimer">관측성 요금·무료 한도·볼륨 할인은 각 사 정책에 따라 바뀝니다. 이 글은 2026년 12월 18일 ClickHouse·Grafana·VictoriaMetrics·Axiom 공식 요금·문서를 기준으로 했고, 1TB·10만 시리즈 비용 계산은 압축률·질의량·활성 시간 가정에 따른 산술 예시입니다. 실제 청구액은 데이터 특성·리전·계약에 따라 달라지므로 각 사 계산기와 사용량 데이터로 확인하세요.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-18 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

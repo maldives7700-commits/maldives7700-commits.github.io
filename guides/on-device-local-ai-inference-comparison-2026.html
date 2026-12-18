@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>온디바이스·로컬 AI 추론 비교 (2026년 12월) — Apple MLX·WebGPU/Transformers.js·llama.cpp·ONNX Runtime·ExecuTorch·LiteRT</title>
+<meta name="description" content="MLX v0.33.0(MIT)와 llama.cpp(MIT)는 애플 실리콘·데스크톱, Transformers.js v4(Apache 2.0)+ONNX Runtime Web은 브라우저 WebGPU(~85% 지원), ONNX Runtime(MIT)·ExecuTorch(BSD)·LiteRT(Apache 2.0)는 모바일·엣지입니다. Foundation Models 프레임워크·Private Cloud Compute(32K)·MLXLanguageModel 공개와 8B/30B/70B 4비트 메모리 계산을 정리했습니다.">
+<meta name="keywords" content="온디바이스 AI, 로컬 LLM 비교, Apple MLX, llama.cpp, Transformers.js, WebGPU LLM, ONNX Runtime, ExecuTorch, LiteRT, Foundation Models, Private Cloud Compute, 로컬 추론 메모리">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta property="og:type" content="article">
+<meta property="og:title" content="온디바이스·로컬 AI 추론 비교 (2026년 12월) — Apple MLX·WebGPU/Transformers.js·llama.cpp·ONNX Runtime·ExecuTorch·LiteRT">
+<meta property="og:description" content="MLX v0.33.0(MIT)와 llama.cpp(MIT)는 애플 실리콘·데스크톱, Transformers.js v4(Apache 2.0)+ONNX Runtime Web은 브라우저 WebGPU(~85% 지원), ONNX Runtime(MIT)·ExecuTorch(BSD)·LiteRT(Apache 2.0)는 모바일·엣지입니다. Foundation Models 프레임워크·Private Cloud Compute(32K)·MLXLanguageModel 공개와 8B/30B/70B 4비트 메모리 계산을 정리했습니다.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/on-device-local-ai-inference-comparison-2026.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/on-device-local-ai-inference-comparison-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"온디바이스·로컬 AI 추론 비교 (2026년 12월) — Apple MLX·WebGPU/Transformers.js·llama.cpp·ONNX Runtime·ExecuTorch·LiteRT","item":"https://maldives7700-commits.github.io/guides/on-device-local-ai-inference-comparison-2026.html"}]},{"@type":"Article","headline":"온디바이스·로컬 AI 추론 비교 (2026년 12월) — Apple MLX·WebGPU/Transformers.js·llama.cpp·ONNX Runtime·ExecuTorch·LiteRT","description":"MLX v0.33.0(MIT)와 llama.cpp(MIT)는 애플 실리콘·데스크톱, Transformers.js v4(Apache 2.0)+ONNX Runtime Web은 브라우저 WebGPU(~85% 지원), ONNX Runtime(MIT)·ExecuTorch(BSD)·LiteRT(Apache 2.0)는 모바일·엣지입니다. Foundation Models 프레임워크·Private Cloud Compute(32K)·MLXLanguageModel 공개와 8B/30B/70B 4비트 메모리 계산을 정리했습니다.","url":"https://maldives7700-commits.github.io/guides/on-device-local-ai-inference-comparison-2026.html","datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"ko","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/on-device-local-ai-inference-comparison-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Apple MLX와 llama.cpp 중 무엇이 빠른가요?","acceptedAnswer":{"@type":"Answer","text":"M5 Max 128GB 측정(2차)에서는 Qwen3 8B 4비트·30B-A3B에서 MLX-LM 디코드가 2~11% 빨랐고, 512토큰 이상 프리필은 MLX가 최대 101% 빨랐습니다. 반대로 콜드 스타트(첫 출력까지)는 llama.cpp가 약 1.5배 빨랐습니다. 포맷(MLX 4비트 vs GGUF Q4_K_M)이 달라 완전히 같은 조건은 아닙니다."}},{"@type":"Question","name":"브라우저에서 진짜로 LLM을 돌릴 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"가능합니다. Transformers.js v4의 WebGPU 런타임으로 1B~3B q4 모델을 브라우저에서 100% 로컬로 실행할 수 있습니다. 다만 2026년 3월 기준 WebGPU 지원률이 약 85%이고 Firefox·Safari는 버전·플래그에 따라 달라 WASM 폴백이 필요합니다."}},{"@type":"Question","name":"8B 모델 4비트는 얼마나 메모리가 필요한가요?","acceptedAnswer":{"@type":"Answer","text":"가중치가 약 4GB(MLX 4비트 4.29GiB·GGUF Q4_K_M 4.68GiB)이고 여기에 KV 캐시·활성값·런타임 오버헤드가 붙습니다. 8GB 통합 메모리 기기에서는 짧은 컨텍스트만 가능하고 16GB 이상을 권합니다."}},{"@type":"Question","name":"애플 Private Cloud Compute는 무료인가요?","acceptedAnswer":{"@type":"Answer","text":"WWDC26 기준 첫 다운로드 200만 건 미만 개발자에게는 클라우드 API 비용 없이 제공되고, iCloud+ 구독자는 한도가 더 높습니다. PCC는 32K 컨텍스트와 추론(reasoning)을 제공하는 서버 모델이지만 프롬프트를 저장하지 않는 프라이버시 구조를 내세웁니다."}},{"@type":"Question","name":"모바일에서 ONNX Runtime·ExecuTorch·LiteRT 중 무엇을 골라야 하나요?","acceptedAnswer":{"@type":"Answer","text":"모델 원본 프레임워크가 PyTorch면 ExecuTorch, TensorFlow/Keras·Android 최적화면 LiteRT, 여러 프레임워크 모델을 한 런타임으로 모아야 하면 ONNX Runtime입니다. 어느 쪽이든 타깃 기기·칩셋·백엔드에서 실측해야 합니다."}},{"@type":"Question","name":"로컬 AI가 API보다 싼가요?","acceptedAnswer":{"@type":"Answer","text":"토큰 단가만 보면 대개 API가 훨씬 쌉니다. ₩2,690,000 MacBook Pro를 경량 API 월 $7 상당 사용량으로 회수하려면 20년 이상 걸립니다. 로컬 AI의 가치는 데이터 비반출·오프라인·무제한 사용·커스텀 모델 배포에 있습니다."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>AI·개발</span></nav>
+<header class="post">
+<p class="kicker">ON-DEVICE &amp; LOCAL AI INFERENCE · 2026</p>
+<h1>온디바이스·로컬 AI 추론 비교 (2026년 12월) — Apple MLX·WebGPU/Transformers.js·llama.cpp·ONNX Runtime·ExecuTorch·LiteRT</h1>
+<p class="postmeta"><b>2026-12-18 확인</b> · 읽는 시간 약 13분 · 공식 출처 15곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">"내 기기에서 직접 AI를 돌린다"는 선택은 <b>기기(맥·폰·브라우저)</b>와 <b>런타임</b>에 따라 갈립니다. 애플 실리콘 맥에서는 <b>MLX</b>(v0.33.0, 2026-12-18)와 <b>llama.cpp</b>(MIT, v1.0.0)가 양대 축이고, 브라우저에서는 <b>Transformers.js v4</b>(Apache 2.0)의 <b>WebGPU</b> 런타임이 <b>ONNX Runtime Web</b>을 엔진으로 씁니다. 모바일·임베디드는 <b>ONNX Runtime</b>(MIT)·<b>ExecuTorch</b>(BSD, PyTorch 계열)·<b>LiteRT</b>(Apache 2.0, 구 TensorFlow Lite)가 경쟁합니다. 애플은 WWDC26에서 <b>Foundation Models 프레임워크</b>를 오픈소스화하고 온디바이스 모델·Private Cloud Compute(32K 컨텍스트·추론)·<b>MLXLanguageModel</b> 연동을 공개했습니다. 2026년 12월 공식 문서와 공개 벤치마크(2차)로 실행별 메모리·속도·선택 기준을 정리했습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · Apple MLX 릴리스·Apple ML Research·Hugging Face·ONNX Runtime·LiteRT·ExecuTorch·llama.cpp 공식 문서 확인, 토큰 처리량 벤치마크는 2026년 공개 2차 자료 병기</dd></div>
+  <div><dt>Apple MLX</dt><dd>Apple silicon 통합 메모리·Metal 최적화 배열 프레임워크(오픈소스) · <b>v0.33.0</b>(2026-12-18) · <code>mlx-lm</code>으로 Hugging Face 모델 로드·CLI·Python API · Mac Studio M5 Ultra 512GB에서 Qwen 3.8 27B 디코드 <b>19.69 tok/s</b>·Mistral Medium 3.5 128B 7.70 tok/s·Muse Spark Open 816B(4비트 약 493GB)은 4대 M5 Ultra 텐서 병렬로 36.73 tok/s(Apple ML Research, 2026-10-15)</dd></div>
+  <div><dt>WebGPU / Transformers.js v4</dt><dd>v4 2026-02-09 NPM 공개, Apache 2.0 · C++로 재작성한 <b>WebGPU 런타임</b>을 ONNX Runtime 팀과 개발 · 브라우저·Node·Bun·Deno에서 동일 코드 · <code>device: "webgpu"</code>, dtype fp32(WebGPU 기본)/q8(WASM 기본)/q4/q4f16 · 2026년 3월 WebGPU 전 세계 지원 약 <b>85%</b>(caniuse) · Firefox 플래그, Safari 버전별, 미지원 시 WASM(CPU) 폴백</dd></div>
+  <div><dt>ONNX Runtime</dt><dd>MIT · 실행 프로바이더(EP): CPU/WASM, <b>WebGPU</b>, XNNPACK, Android NNAPI, iOS Core ML, Qualcomm QNN 등 · <code>onnxruntime-web/webgpu</code>로 브라우저 GPU 사용, IO 바인딩으로 GPU 메모리에 텐서 유지, 커스텀 축소 빌드 가능</dd></div>
+  <div><dt>llama.cpp</dt><dd>MIT · v1.0.0 · <code>llama-server</code> OpenAI 호환 REST API · GGUF 포맷 · Metal·CUDA·Vulkan·CPU · M5 Max 128GB에서 Qwen3 8B 4비트 디코드 97~98 tok/s, Qwen3 30B-A3B 147~150 tok/s(2차), 콜드 스타트는 MLX보다 약 1.5배 빠름</dd></div>
+  <div><dt>ExecuTorch · LiteRT</dt><dd>ExecuTorch <b>BSD</b>(PyTorch 공식 엣지 솔루션, <code>torch.export</code>, 백엔드 XNNPACK·Core ML·MPS·Vulkan·Qualcomm·MediaTek 등) · LiteRT <b>Apache 2.0</b>(구 TensorFlow Lite, CPU XNNPack·GPU ML Drift·NPU, LLM용 <code>.litertlm</code>·LiteRT-LM)</dd></div>
+  <div><dt>Apple Foundation Models</dt><dd>WWDC26(2026-06-08): 프레임워크 오픈소스화, 온디바이스 시스템 모델 재설계·이미지 입력, <b>PrivateCloudComputeLanguageModel</b>(32K 컨텍스트·reasoning), <code>LanguageModel</code> 프로토콜로 로컬·서버 모델 통합, <b>CoreAILanguageModel·MLXLanguageModel</b> 오픈소스 공개, macOS 27 <code>fm</code> CLI·Python SDK · PCC는 첫 다운로드 200만 건 미만 개발자에게 클라우드 API 비용 없음</dd></div>
+</dl></div>
+
+<nav class="toc"><p>이 글의 목차</p><ol>
+<li><a href="#summary">한눈에 비교 — 플랫폼별 추천 런타임</a></li>
+<li><a href="#mlx">Apple MLX — M5 세대에서 디코드·프리필 모두 강세, 콜드 스타트는 llama.cpp</a></li>
+<li><a href="#webgpu">WebGPU·Transformers.js v4 — 브라우저에서 100% 로컬 추론</a></li>
+<li><a href="#llamacpp">llama.cpp — GGUF·MIT, 거의 모든 하드웨어에서 도는 기본값</a></li>
+<li><a href="#mobile">ONNX Runtime·ExecuTorch·LiteRT — 모바일·엣지 3파전</a></li>
+<li><a href="#memory">모델 메모리 계산 — 4비트가 기준선</a></li>
+<li><a href="#cost">비용 계산 — 하드웨어 vs 클라우드 API</a></li>
+<li><a href="#choose">상황별 선택</a></li>
+<li><a href="#check">도입 전 체크리스트</a></li>
+<li><a href="#faq">자주 묻는 질문</a></li>
+<li><a href="#src">확인한 공식 출처</a></li>
+</ol></nav>
+
+<h2 id="summary">한눈에 비교 — 플랫폼별 추천 런타임</h2>
+<div class="tbl"><table>
+<thead><tr><th>플랫폼·상황</th><th>런타임</th><th>라이선스</th><th>모델 포맷</th><th>가속</th></tr></thead>
+<tbody>
+<tr><td class="n">Mac·iPhone(애플 앱)</td><td>MLX / Foundation Models</td><td>MLX 오픈소스(MIT)·Foundation Models 오픈소스</td><td>MLX(Hugging Face), 시스템 모델</td><td>Metal GPU·Neural Accelerator·ANE</td></tr>
+<tr><td class="n">브라우저(웹앱)</td><td>Transformers.js v4(ONNX Runtime Web)</td><td>Apache 2.0</td><td>ONNX(웹 로드)</td><td>WebGPU, 폴백 WASM</td></tr>
+<tr><td class="n">데스크톱 GPU·CPU, 서버</td><td>llama.cpp</td><td>MIT</td><td>GGUF</td><td>Metal·CUDA·Vulkan·CPU</td></tr>
+<tr><td class="n">Android·iOS·데스크톱 혼합</td><td>ONNX Runtime</td><td>MIT</td><td>ONNX</td><td>XNNPACK·NNAPI·Core ML·WebGPU·QNN</td></tr>
+<tr><td class="n">PyTorch 모바일·임베디드</td><td>ExecuTorch</td><td>BSD</td><td>Exported PyTorch Program</td><td>XNNPACK·Core ML·MPS·Vulkan·Qualcomm·MediaTek</td></tr>
+<tr><td class="n">Android·Google 엣지 생태계</td><td>LiteRT</td><td>Apache 2.0</td><td>.tflite·.litertlm</td><td>CPU XNNPack·GPU ML Drift·NPU</td></tr>
+</tbody></table></div>
+<p>모든 런타임이 <b>무료 오픈소스</b>이므로 비용은 소프트웨어가 아니라 <b>하드웨어·전기·사람 시간·모델 라이선스</b>에서 발생합니다. 속도는 "런타임 이름"보다 <b>모델 크기·양자화 비트 수·메모리 대역폭·컨텍스트 길이·열 스로틀링</b>이 좌우합니다. 아래 벤치마크는 특정 기기·버전·포맷 측정값이므로 내 기기에서 다시 재야 합니다.</p>
+
+<h2 id="mlx">Apple MLX — M5 세대에서 디코드·프리필 모두 강세, 콜드 스타트는 llama.cpp</h2>
+<ul>
+  <li><b>구조</b>: 애플 실리콘의 <b>통합 메모리</b>를 직접 쓰므로 128GB·512GB 맥에서는 GPU에 모델이 통째로 올라갑니다. M5 세대 GPU에는 행렬 곱 전용 <b>Neural Accelerator</b>가 있어 프리필(TTFT)이 크게 빨라졌습니다(Apple ML Research).</li>
+  <li><b>Apple ML Research 측정(2026-10-15, 2차)</b>: Mac Studio M5 Ultra 512GB에서 Qwen 3.8 27B(8,192 컨텍스트) 디코드 19.69 tok/s, Mistral Medium 3.5 128B 7.70 tok/s, TTFT는 각각 4.1초·24.6초였습니다. M3 Ultra 대비 TTFT 최대 4.6배, 생성 속도 1.6배(메모리 대역폭 1.2TB/s vs 819GB/s). 816B Muse Spark Open은 4비트로 약 493GB가 필요해 한 기기에 담기지 않고, Thunderbolt 5 RDMA로 4대 M5 Ultra 텐서 병렬 시 36.73 tok/s를 기록했습니다.</li>
+  <li><b>MLX-LM vs llama.cpp(M5 Max 128GB, 2차)</b>: Qwen3 8B 4비트에서 MLX 108~110 tok/s vs llama.cpp 97~98 tok/s(+9~11%), Qwen3 30B-A3B에서 MLX 147~150 vs 147~150(거의 동률~+6%). 프리필은 512토큰 이상에서 MLX가 우세하고 8,192토큰에서 최대 +101%였습니다. 반면 <b>콜드 스타트(첫 출력까지)</b>는 llama.cpp가 약 1.5배 빨랐습니다. 두 측정은 MLX 4비트(4.50비트/파라미터)와 GGUF Q4_K_M(4.86~4.91비트/파라미터)으로 포맷이 달라 완전히 동일 조건은 아닙니다.</li>
+  <li><b>Ollama 변화(2차)</b>: M3 Max 64GB에서 Ollama 0.18(GGUF) 37.0 tok/s → Ollama 0.19(네이티브 MLX) 90.5 tok/s로 2.4배 빨라졌다는 측정이 있습니다. Ollama·LM Studio 같은 래퍼도 내부 백엔드가 MLX인지 GGUF인지에 따라 속도가 크게 달라집니다.</li>
+  <li><b>애플 앱 연동</b>: WWDC26에서 Foundation Models 프레임워크가 <b>MLXLanguageModel</b>과 <b>CoreAILanguageModel</b>을 오픈소스로 공개했습니다. 같은 <code>LanguageModel</code> 프로토콜로 온디바이스 시스템 모델·MLX 모델·Private Cloud Compute·Claude/Gemini 서버 모델을 바꿔 끼울 수 있습니다.</li>
+</ul>
+
+<h2 id="webgpu">WebGPU·Transformers.js v4 — 브라우저에서 100% 로컬 추론</h2>
+<ul>
+  <li><b>Transformers.js v4</b>: 2026년 2월 NPM(<code>@huggingface/transformers</code>) 공개, Apache 2.0. 가장 큰 변화는 ONNX Runtime 팀과 함께 <b>C++로 다시 쓴 WebGPU 런타임</b>입니다. 같은 코드가 브라우저·Node·Bun·Deno·데스크톱 앱에서 돌아갑니다.</li>
+  <li><b>사용법</b>: <code>pipeline("text-generation", "onnx-community/Llama-3.2-1B-Instruct-q4f16", { device: "webgpu", dtype: "q4f16" })</code>처럼 <code>device</code>와 <code>dtype</code>만 지정하면 됩니다. WebGPU 기본 dtype은 <code>fp32</code>, WASM 기본은 <code>q8</code>, 가장 작은 다운로드는 <code>q4</code>입니다. 모델마다 지원 quantization이 다르니 저장소에서 확인하세요.</li>
+  <li><b>지원률 함정</b>: Hugging Face 문서는 2026년 3월 기준 전 세계 WebGPU 지원률을 약 <b>85%</b>로 적고, Firefox는 <code>dom.webgpu.enabled</code> 플래그, Safari는 버전별 부분 지원, 구형 Chromium은 <code>enable-unsafe-webgpu</code> 플래그가 필요하다고 안내합니다. WebGPU를 못 쓰면 <b>WASM(CPU)으로 폴백</b>되어 "돌아가지만 느린" 상태가 됩니다. 브라우저별 기능 감지 후 WASM으로 자동 폴백하는 코드가 필수입니다.</li>
+  <li><b>ONNX Runtime Web</b>: <code>onnxruntime-web/webgpu</code>로 가져와 <code>executionProviders: ['webgpu']</code>를 지정합니다. 입력·출력 텐서를 GPU에 유지하는 <b>IO 바인딩</b>과 정적 shape의 그래프 캡처로 transformer 반복 호출을 빠르게 할 수 있습니다. 아주 가벼운 모델은 기본 WASM EP가 바이너리 크기에서 유리합니다.</li>
+  <li><b>용도</b>: 임베딩·텍스트 분류·요약·소형 LLM(1B~3B q4) 데모에 적합하고, 개인정보가 서버로 나가지 않는다는 점이 강점입니다. 첫 로드에 모델 가중치(수백 MB~수 GB)를 내려받아야 하므로 캐시·진행률 UI·용량 안내가 필요합니다.</li>
+</ul>
+
+<h2 id="llamacpp">llama.cpp — GGUF·MIT, 거의 모든 하드웨어에서 도는 기본값</h2>
+<ul>
+  <li><b>특징</b>: C/C++로 작성된 MIT 라이선스 런타임으로 Metal·CUDA·Vulkan·CPU를 지원하고, <code>llama-server</code>로 OpenAI 호환 REST API를 띄웁니다. v1.0.0이 나와 GGUF 생태계의 사실상 표준이 됐습니다.</li>
+  <li><b>속도·메모리(2차)</b>: M5 Max 128GB에서 Qwen3 8B 4비트 97~98 tok/s·Qwen3 30B-A3B 147~150 tok/s, M3 Max에서 Ollama 0.19(MLX 백엔드)와 비교하면 이전 GGUF 백엔드(37 tok/s)보다 크게 빨라졌습니다. M1 Max 64GB에서 16비트 83 tok/s → 4비트 199 tok/s로 약 2.4배 빨라졌다는 측정도 있습니다.</li>
+  <li><b>강점</b>: 모델 포맷(GGUF)이 단순하고 양자화 종류(Q4_K_M·Q5_K_M·Q8_0 등)가 많으며, CPU-only·구형 GPU·Windows·Linux에서도 동작합니다. 콜드 스타트가 MLX보다 빠릅니다.</li>
+  <li><b>주의</b>: GGUF Q4_K_M은 혼합 정밀도(일부 텐서 6비트 등)로 MLX 4비트보다 파일이 8~9% 크고, 같은 비트폭이라도 정확도 특성이 다릅니다. 속도만 비교하지 말고 품질 평가를 함께 하세요.</li>
+</ul>
+
+<h2 id="mobile">ONNX Runtime·ExecuTorch·LiteRT — 모바일·엣지 3파전</h2>
+<ul>
+  <li><b>ONNX Runtime</b>: 하나의 ONNX 포맷으로 PyTorch·TensorFlow 등 여러 프레임워크 모델을 받아 Android·iOS·Windows·Mac·Linux·웹에서 돌립니다. 실행 프로바이더가 XNNPACK(CPU), NNAPI, Core ML, QNN, WebGPU 등으로 나뉩니다. 포터빌리티가 강점이고, ONNX 변환 시 동적 shape·연산자·브로드캐스팅에서 수치 동치 문제가 생길 수 있습니다.</li>
+  <li><b>ExecuTorch</b>: PyTorch의 현재 엣지 솔루션(BSD 라이선스). <code>torch.export</code>로 모델을 내보내고 XNNPACK·Core ML·MPS·Vulkan·Qualcomm·MediaTek·Arm Ethos-U 등 백엔드로 가속합니다. PyTorch가 주 프레임워크면 자연스럽지만 백엔드·연산자 지원이 모델마다 달라 변환이 필요합니다.</li>
+  <li><b>LiteRT</b>: 구 TensorFlow Lite의 후속, Apache 2.0. CPU XNNPack·GPU ML Drift·NPU를 쓰고, LLM은 <code>.litertlm</code>(LiteRT-LM)으로 배포합니다. TensorFlow/Keras·Android 생태계에 가장 매끄럽습니다.</li>
+  <li><b>성능은 하드웨어·모델 의존(2차)</b>: Snapdragon 8 Gen 3에서 MobileNetV3-Small(GPU) LiteRT 2.1ms·ExecuTorch 3.4ms·ONNX Runtime 3.0ms였고, Gemma 2B는 ExecuTorch만 CPU 2.3초/토큰으로 돌았다는 측정이 있습니다. "GPU·NPU 지원" 표시가 있어도 그래프가 쪼개져 CPU로 폴백하는 경우가 흔하므로 타깃 기기 실측이 필요합니다.</li>
+</ul>
+
+<h2 id="memory">모델 메모리 계산 — 4비트가 기준선</h2>
+<div class="tbl"><table>
+<thead><tr><th>모델 크기</th><th>16비트(FP16/BF16)</th><th>8비트</th><th>4비트</th><th>실제 예시</th></tr></thead>
+<tbody>
+<tr><td class="n">8B 밀집</td><td>약 16GB</td><td>약 8GB</td><td><b>약 4GB</b></td><td>Qwen3 8B MLX 4비트 4.29GiB·GGUF Q4_K_M 4.68GiB(2차)</td></tr>
+<tr><td class="n">30B MoE(활성 3.3B)</td><td>약 61GB</td><td>약 31GB</td><td><b>약 16GB</b></td><td>Qwen3 30B-A3B MLX 4비트 16.00GiB·Q4_K_M 17.28GiB(2차)</td></tr>
+<tr><td class="n">70B 밀집</td><td>약 140GB</td><td>약 70GB</td><td><b>약 40GB</b></td><td>—</td></tr>
+<tr><td class="n">128B 밀집</td><td>약 256GB</td><td>약 128GB</td><td>약 64GB</td><td>Mistral Medium 3.5 FP8 128B, 65K 컨텍스트에서 약 158GB 사용(Apple ML Research)</td></tr>
+</tbody></table></div>
+<p>계산식은 <b>가중치 GB ≈ 파라미터 수 × 비트 ÷ 8</b>이고, 여기에 KV 캐시·활성값·런타임 오버헤드가 더해집니다. 컨텍스트가 길수록 KV 캐시가 커지므로, 8B 4비트(4GB)라도 32K~64K 컨텍스트에서는 수 GB가 더 필요합니다. 맥은 메모리를 GPU와 공유하므로 <b>"통합 메모리 − OS·앱 사용량"</b>이 실질 상한입니다. 128GB 맥이면 100B급 4비트 모델까지, 64GB면 70B 4비트가 간신히 들어가는 정도로 보면 됩니다.</p>
+
+<h2 id="cost">비용 계산 — 하드웨어 vs 클라우드 API</h2>
+<div class="tbl"><table>
+<thead><tr><th>애플 기기(Apple KR, 2026-12-18 기준)</th><th>가격</th><th>통합 메모리</th></tr></thead>
+<tbody>
+<tr><td class="n">MacBook Air</td><td>₩2,190,000부터</td><td>모델별</td></tr>
+<tr><td class="n">MacBook Pro 14(M5)</td><td><b>₩2,690,000부터</b>(1TB)</td><td>M5 기본</td></tr>
+<tr><td class="n">MacBook Pro 14(M5 Pro)</td><td>₩3,490,000부터</td><td>최대 64GB·307GB/s</td></tr>
+<tr><td class="n">MacBook Pro 14(M5 Max)</td><td>₩5,790,000부터</td><td>최대 128GB·614GB/s</td></tr>
+<tr><td class="n">Mac Studio</td><td>₩4,290,000부터</td><td>최대 512GB(M5 Ultra)</td></tr>
+</tbody></table></div>
+<p>예를 들어 경량 API 단가($0.10 입력/$0.50 출력 per 100만 토큰 — <a href="ai-model-api-pricing-2026.html">AI 모델·API 요금 가이드</a> 기준)로 월 3,000만 토큰(입력 2,000만·출력 1,000만)을 쓰면 API 비용은 약 <b>월 $7</b>(약 9,450원)입니다. ₩2,690,000짜리 MacBook Pro 14는 환율 1,350원 기준 약 $1,993이므로 이를 API 비용으로 회수하려면 <b>약 285개월(23년 이상)</b>이 걸립니다. 전기료(60W × 8시간 × 30일 = 14.4kWh, 200원/kWh 가정 시 월 약 2,880원)를 넣어도 결론은 같습니다.</p>
+<p>따라서 온디바이스의 가치는 "토큰 단가 절감"이 아니라 ① <b>데이터가 기기를 떠나지 않음</b>(개인정보·의료·사내 문서), ② <b>오프라인 동작·네트워크 지연 없음</b>, ③ <b>API 요금이 사용량에 비례하지 않음</b>, ④ <b>커스텀 파인튜닝 모델을 자유롭게 배포</b>할 수 있음에 있습니다. 반대로 최신 최상위 모델의 품질이 필요하거나 사용량이 적으면 클라우드 API가 압도적으로 싸고 품질도 높습니다.</p>
+
+<h2 id="choose">상황별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">Mac에서 가장 빠른 로컬 LLM</td><td>MLX + mlx-lm</td><td>M5 Neural Accelerator·통합 메모리. 프리필·디코드 모두 우세</td></tr>
+<tr><td class="n">맥에서 빠른 첫 응답·다양한 GGUF</td><td>llama.cpp</td><td>콜드 스타트 ~1.5배 빠름, GGUF 양자화 풍부</td></tr>
+<tr><td class="n">설치 없이 브라우저에서 체험</td><td>Transformers.js v4 + WebGPU</td><td>100% 로컬·정적 호스팅만으로 배포. WASM 폴백 필요</td></tr>
+<tr><td class="n">iPhone·Mac 앱에 시스템 AI 연결</td><td>Foundation Models 프레임워크</td><td>온디바이스 시스템 모델·PCC·MLX 모델을 같은 API로</td></tr>
+<tr><td class="n">Android·iOS 크로스플랫폼 앱</td><td>ONNX Runtime</td><td>하나의 ONNX 포맷·NNAPI/Core ML/XNNPACK</td></tr>
+<tr><td class="n">PyTorch 모델을 모바일로</td><td>ExecuTorch</td><td>torch.export·PyTorch 공식 엣지 경로</td></tr>
+<tr><td class="n">TensorFlow/Keras·Android 최적화</td><td>LiteRT</td><td>XNNPack·ML Drift GPU·NPU·.litertlm</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>메모리 예산부터</b>파라미터 × 비트 ÷ 8 + KV 캐시 + 앱·OS 사용량을 합산해 기기 통합 메모리 안에 들어가는지 확인하세요. 30B MoE 4비트는 16GB, 70B 4비트는 40GB가 기준선입니다.</li>
+  <li><b>양자화는 속도와 품질의 교환</b>4비트는 16비트보다 2.4배 빠르지만 같은 "4비트"라도 MLX 4비트·Q4_K_M 등 포맷에 따라 정확도가 다릅니다. 내 작업 데이터로 품질 평가를 함께 하세요.</li>
+  <li><b>WebGPU 지원 감지·폴백</b>브라우저 지원률이 약 85%이므로 WebGPU 실패 시 WASM으로 폴백하고, 모델 다운로드 용량·캐시·진행률 안내를 넣으세요.</li>
+  <li><b>컨텍스트와 열</b>긴 컨텍스트는 KV 캐시로 메모리를 많이 쓰고, 지속 실행 시 발열 스로틀링으로 토큰/초가 떨어집니다. 짧은 벤치마크만 믿지 말고 30분 지속 부하를 측정하세요.</li>
+  <li><b>모델 라이선스 확인</b>런타임은 무료여도 모델 가중치 라이선스(상업 이용·배포 조건)는 별개입니다. 한국어 모델 라이선스는 <a href="korean-llm-local-ai-guide.html">한국어 LLM·로컬 LLM 가이드</a>를 참고하세요.</li>
+  <li><b>정확한 비교는 같은 조건에서</b>런타임·양자화·컨텍스트·배치 크기·소프트웨어 버전을 고정하고, 콜드 스타트·첫 토큰(TTFT)·디코드 tok/s·피크 메모리·전력을 함께 기록하세요.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>Apple MLX와 llama.cpp 중 무엇이 빠른가요?</summary><p>M5 Max 128GB 측정(2차)에서는 Qwen3 8B 4비트·30B-A3B에서 MLX-LM 디코드가 2~11% 빨랐고, 512토큰 이상 프리필은 MLX가 최대 101% 빨랐습니다. 반대로 콜드 스타트(첫 출력까지)는 llama.cpp가 약 1.5배 빨랐습니다. 포맷(MLX 4비트 vs GGUF Q4_K_M)이 달라 완전히 같은 조건은 아닙니다.</p></details>
+  <details><summary>브라우저에서 진짜로 LLM을 돌릴 수 있나요?</summary><p>가능합니다. Transformers.js v4의 WebGPU 런타임으로 1B~3B q4 모델을 브라우저에서 100% 로컬로 실행할 수 있습니다. 다만 2026년 3월 기준 WebGPU 지원률이 약 85%이고 Firefox·Safari는 버전·플래그에 따라 달라 WASM 폴백이 필요합니다.</p></details>
+  <details><summary>8B 모델 4비트는 얼마나 메모리가 필요한가요?</summary><p>가중치가 약 4GB(MLX 4비트 4.29GiB·GGUF Q4_K_M 4.68GiB)이고 여기에 KV 캐시·활성값·런타임 오버헤드가 붙습니다. 8GB 통합 메모리 기기에서는 짧은 컨텍스트만 가능하고 16GB 이상을 권합니다.</p></details>
+  <details><summary>애플 Private Cloud Compute는 무료인가요?</summary><p>WWDC26 기준 첫 다운로드 200만 건 미만 개발자에게는 클라우드 API 비용 없이 제공되고, iCloud+ 구독자는 한도가 더 높습니다. PCC는 32K 컨텍스트와 추론(reasoning)을 제공하는 서버 모델이지만 프롬프트를 저장하지 않는 프라이버시 구조를 내세웁니다.</p></details>
+  <details><summary>모바일에서 ONNX Runtime·ExecuTorch·LiteRT 중 무엇을 골라야 하나요?</summary><p>모델 원본 프레임워크가 PyTorch면 ExecuTorch, TensorFlow/Keras·Android 최적화면 LiteRT, 여러 프레임워크 모델을 한 런타임으로 모아야 하면 ONNX Runtime입니다. 어느 쪽이든 타깃 기기·칩셋·백엔드에서 실측해야 합니다.</p></details>
+  <details><summary>로컬 AI가 API보다 싼가요?</summary><p>토큰 단가만 보면 대개 API가 훨씬 쌉니다. ₩2,690,000 MacBook Pro를 경량 API 월 $7 상당 사용량으로 회수하려면 20년 이상 걸립니다. 로컬 AI의 가치는 데이터 비반출·오프라인·무제한 사용·커스텀 모델 배포에 있습니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://github.com/ml-explore/mlx/releases/tag/v0.33.0" target="_blank" rel="noopener nofollow">MLX — v0.33.0 release (2026-12-18)</a><span class="d">2026-12-18 확인. Int8 NAX 경로, Ubuntu 22.04·macOS 14·Python 3.10 사전 빌드 제거</span></li>
+  <li><a class="t" href="https://machinelearning.apple.com/research/mlx-distributed-inference" target="_blank" rel="noopener nofollow">Apple Machine Learning Research — MLX distributed inference (2026-10-15)</a><span class="d">2026-12-18 확인. Mac Studio M5 Ultra 512GB: Qwen 3.8 27B 19.69 tok/s·Mistral Medium 3.5 128B 7.70 tok/s·TTFT M3 대비 최대 4.6배, 메모리 대역폭 1.2TB/s, Muse Spark Open 816B 4비트 약 493GB·4대 M5 Ultra 36.73 tok/s, Thunderbolt 5 RDMA(jaccl)</span></li>
+  <li><a class="t" href="https://developer.apple.com/videos/play/wwdc2026/241/" target="_blank" rel="noopener nofollow">Apple Developer — What's new in the Foundation Models framework (WWDC26)</a><span class="d">2026-06-08. 프레임워크 오픈소스화, 온디바이스 모델 재설계·비전, PrivateCloudComputeLanguageModel(32K·reasoning), CoreAILanguageModel·MLXLanguageModel 오픈소스, LanguageModel 프로토콜, PCC 첫 다운로드 200만 건 미만 무료, fm CLI·Python SDK</span></li>
+  <li><a class="t" href="https://developer.apple.com/foundation-models-framework/" target="_blank" rel="noopener nofollow">Apple Developer — Foundation Models framework</a><span class="d">2026-12-18 확인. 온디바이스·Private Cloud Compute·서버 모델을 같은 Swift API로, guided generation·tool calling·image understanding·Dynamic Profiles</span></li>
+  <li><a class="t" href="https://huggingface.co/blog/transformersjs-v4" target="_blank" rel="noopener nofollow">Hugging Face — Transformers.js v4 (2026-02-09)</a><span class="d">Apache 2.0, C++ WebGPU 런타임(ONNX Runtime 협업), 브라우저·Node·Bun·Deno, ONNX Runtime Contrib 연산자로 LLM 최적화, BERT 임베딩 약 4배 속도</span></li>
+  <li><a class="t" href="https://huggingface.co/docs/transformers.js/guides/webgpu" target="_blank" rel="noopener nofollow">Hugging Face — Running models on WebGPU</a><span class="d">2026-12-18 확인. 2026년 3월 WebGPU 지원 약 85%, Firefox 플래그·Safari 버전별, device: 'webgpu', ONNX Runtime Web 협업, 예제(임베딩·Whisper)</span></li>
+  <li><a class="t" href="https://onnxruntime.ai/docs/tutorials/web/ep-webgpu.html" target="_blank" rel="noopener nofollow">ONNX Runtime — WebGPU execution provider</a><span class="d">2026-12-18 확인. onnxruntime-web/webgpu, executionProviders: ['webgpu'], 가벼운 모델은 WASM 권장, IO 바인딩·그래프 캡처</span></li>
+  <li><a class="t" href="https://github.com/ggml-org/llama.cpp" target="_blank" rel="noopener nofollow">llama.cpp — GitHub</a><span class="d">2026-12-18 확인. MIT 라이선스, v1.0.0, llama-server REST API, Metal·CUDA·Vulkan·CPU, GGUF</span></li>
+  <li><a class="t" href="https://github.com/pytorch/executorch/blob/main/LICENSE" target="_blank" rel="noopener nofollow">ExecuTorch — LICENSE (BSD)</a><span class="d">2026-12-18 확인. BSD 라이선스(Meta·Arm·Qualcomm·Apple·MediaTek·NXP·Samsung·Intel 저작권 표시)</span></li>
+  <li><a class="t" href="https://github.com/google-ai-edge/LiteRT/" target="_blank" rel="noopener nofollow">LiteRT — GitHub (구 TensorFlow Lite)</a><span class="d">2026-12-18 확인. Apache 2.0, CPU XNNPack·GPU ML Drift·NPU, LiteRT Torch Converter·.litertlm, LiteRT-LM</span></li>
+  <li><a class="t" href="https://www.apple.com/kr/newsroom/2026/03/apple-introduces-macbook-pro-with-all-new-m5-pro-and-m5-max/" target="_blank" rel="noopener nofollow">Apple Newsroom (KR) — M5 Pro·M5 Max MacBook Pro (2026-03-03)</a><span class="d">2026-12-18 확인. M5 Pro 최대 64GB·307GB/s, M5 Max 최대 128GB·614GB/s, 가격: M5 14 ₩2,690,000~·M5 Pro 14 ₩3,490,000~·M5 Max 14 ₩5,790,000~</span></li>
+  <li><a class="t" href="https://www.apple.com/kr/shop/buy-mac" target="_blank" rel="noopener nofollow">Apple (KR) — Mac 쇼핑하기</a><span class="d">2026-12-18 확인. MacBook Air ₩2,190,000~, MacBook Pro 14 ₩3,290,000~, Mac Studio ₩4,290,000~ (구성별 변동)</span></li>
+  <li><a class="t" href="https://github.com/BillyMRX1/apple-silicon-llm-bench" target="_blank" rel="noopener nofollow">apple-silicon-llm-bench — MLX-LM vs llama.cpp (2차)</a><span class="d">M5 Max 128GB·macOS 27.2. Qwen3 8B·30B-A3B 4비트/ Q4_K_M, 디코드 MLX +1.9~11.5%, 프리필 8K에서 +101%, 콜드 스타트 llama.cpp 약 1.5배, 포맷 비트 차이 명시</span></li>
+  <li><a class="t" href="https://hiesch.eu/beyond-tokens-per-second.pdf" target="_blank" rel="noopener nofollow">Hiesch — Apple silicon 8 inference backends (2차, 2026-04)</a><span class="d">M3 Max 64GB. MLX 4비트 93.6 tok/s·Ollama 0.19(MLX) 90.5·Ollama 0.18(GGUF) 37.0·vllm-mlx 105.9·oMLX 66.7(454MB RSS)</span></li>
+  <li><a class="t" href="https://dev.to/vanditlion/what-i-learned-benchmarking-llm-serving-on-a-0-laptop-l91" target="_blank" rel="noopener nofollow">DEV — $0 laptop LLM serving benchmark (2차, 2026-12)</a><span class="d">Qwen2.5-1.5B: llama.cpp 16비트 83→4비트 199 tok/s, MLX 78→201 tok/s, 4비트 2.4배, Q4_K_M vs MLX 4비트 정확도 차이</span></li>
+  <li><a class="t" href="https://rottenwifi.com/edge-ai-runtimes-compared-litert-vs-onnx-runtime-vs-executorch/" target="_blank" rel="noopener nofollow">RottenWiFi — LiteRT vs ONNX Runtime vs ExecuTorch (2차, 2026-09)</a><span class="d">런타임·포맷·가속 백엔드·전환 위험 비교(추천 출발점), GPU/NPU 지원과 실제 가속은 별개, 축소 빌드·열·지속 부하 측정 권고</span></li>
+</ul>
+
+<h2 id="related">함께 보면 좋은 가이드</h2><div class="gcards">
+<a class="gcard" href="ai-model-api-pricing-2026.html"><span class="gcat">AI·개발</span><span class="gt">AI 모델·API 요금 비교 (2026년 12월) — Claude·GPT·Gemini·오픈 웨이트 단가와 실제 비용</span><span class="gd">2026년 12월 18일 공식 요금 페이지 기준. Claude Fable 5.2 $8/$40, GPT-6.3 Astra $8/$40, Ge…</span></a>
+<a class="gcard" href="korean-llm-local-ai-guide.html"><span class="gcat">AI·개발</span><span class="gt">한국어 LLM·로컬 LLM 실행 가이드 — K-EXAONE 2.0·A.X K2·Solar Open 2 라이선스와 VRAM 계산</span><span class="gd">K-EXAONE 2.0 750B와 A.X K2 688B가 Apache 2.0으로, Motif 3가 MIT로 공개됐습니다. 같은 LG 계열도…</span></a>
+<a class="gcard" href="llm-inference-engine-comparison-2026.html"><span class="gcat">AI·개발</span><span class="gt">LLM 추론 엔진 비교 (2026년 12월) — vLLM·SGLang·TensorRT-LLM·Ollama·llama.cpp 처리량·메모리·라이선스</span><span class="gd">vLLM v0.34.0·SGLang v1.0.0·TensorRT-LLM v1.3.0·Ollama v0.40.19·llama.cpp v1.1…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 95편(AI API 요금·GPU·게이트웨이·RAG·임베딩·생성 AI API·결제·인증·세금계산서·이메일·무료 클라우드·컨테이너·스토리지·워크플로우·엣지 SQL·검색·음성 API·브라우저 자동화·음성 에이전트·파인튜닝·AI 메모리·문서 파싱·MoR 결제·OpenTelemetry·IaC·봇 방어·앱스토어 수수료·LLM 추론 엔진·쿠버네티스·웹훅·API 문서 포털·LLM 평가·모바일 OTA·인증 SaaS·알림 인프라·기능 플래그·웹 분석·헤드리스 CMS·BaaS·업타임 모니터링·HTML→PDF·이메일 인증·생성형 AI 약관·런칭 법무·원격 MCP 인증·Core Web Vitals·폼·대기열·AI 코드 리뷰·SAST·번역 API·지도 API·동영상·이미지 CDN·셀프 호스팅 PaaS·실시간 협업·세션 리플레이·고객지원 챗봇·1인 사업자 세무·정책자금·에이전트 샌드박스·주거지 프록시·ETL/ELT·BI 대시보드·API 게이트웨이·GraphQL/tRPC·CI 가속·E2E 테스트·이커머스 수수료·오픈뱅킹·정기결제·ISMS-P·CSAP·PIA·온디바이스 AI·로그·메트릭 비용)과 생활 14편</span></li></ul>
+
+<div class="disclaimer">런타임 버전·성능·가격은 빠르게 바뀝니다. 이 글은 2026년 12월 18일 MLX·Apple ML Research·Hugging Face·ONNX Runtime·llama.cpp·LiteRT·ExecuTorch·Apple 공식 자료를 기준으로 했고, 토큰 처리량·비교 수치는 2026년 공개 2차 벤치마크를 기기·버전·양자화와 함께 병기했습니다. 벤치마크는 특정 기기·조건의 측정값이므로 도입 전 내 기기와 모델로 직접 측정하세요.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-18 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

@@ -162,6 +162,16 @@
 | 97 | 업무·생산성 | 1인 개발자·소상공인 세무·간편장부·원천세 실무 비교 (2026년 12월) — 홈택스 직접 vs SSEM·삼쩜삼·자비스 요금 | https://maldives7700-commits.github.io/guides/solo-developer-small-business-tax-bookkeeping-2026.html |
 | 98 | 지원사업 | 한국 정책자금·기술보증·소상공인 지원대출 비교 (2026~2027) — 소진공·중진공·신보·기보·지역신보 조건·금리·한도 | https://maldives7700-commits.github.io/guides/korea-policy-funds-guarantee-loans-2026-2027.html |
 | 99 | AI·개발 | AI 에이전트 샌드박스·격리 비교 (2026년 12월) — E2B·Modal Sandbox·Daytona·Docker Sandboxes 무료 한도와 프롬프트 인젝션 방어 | https://maldives7700-commits.github.io/guides/ai-agent-sandbox-isolation-security-comparison-2026.html |
+| 100 | 웹 개발 | 웹 스크래핑·주거지 프록시·안티봇 API 단가 비교 (2026년 12월) — Bright Data·Oxylabs·Decodo·ScrapingBee·ZenRows·Zyte | https://maldives7700-commits.github.io/guides/residential-proxy-antibot-scraping-api-pricing-2026.html |
+| 101 | 웹 개발 | 데이터 파이프라인·ETL/ELT 도구 무료 한도·과금 비교 (2026년 12월) — Airbyte Cloud·Fivetran·dlt·Estuary Flow | https://maldives7700-commits.github.io/guides/etl-elt-pipeline-pricing-comparison-2026.html |
+| 102 | 업무·생산성 | 오픈소스·SaaS BI 대시보드 도구 비교 (2026년 12월) — Metabase·Apache Superset·Preset·Lightdash·Google Data Studio | https://maldives7700-commits.github.io/guides/open-source-bi-dashboard-tools-comparison-2026.html |
+| 103 | 웹 개발 | API 게이트웨이·GraphQL/tRPC 비교 (2026년 12월) — Kong Konnect·Apache APISIX·Hasura·Apollo GraphOS와 tRPC 선택 기준 | https://maldives7700-commits.github.io/guides/api-gateway-graphql-trpc-comparison-2026.html |
+| 104 | 웹 개발 | CI/CD 빌드 가속·E2E 테스트 클라우드 비교 (2026년 12월) — Depot·Blacksmith·Namespace·BuildJet 종료·Cypress Cloud·Currents·Argos | https://maldives7700-commits.github.io/guides/ci-build-acceleration-e2e-test-cloud-2026.html |
+| 105 | 업무·생산성 | 한국 이커머스 플랫폼 수수료·정산 비교 (2026년 12월) — 스마트스토어·쿠팡 마켓플레이스·카페24·아임웹·식스샵 | https://maldives7700-commits.github.io/guides/korea-ecommerce-platform-fees-comparison-2026.html |
+| 106 | 웹 개발 | 한국 오픈뱅킹·정기결제·간편결제 API 비교 (2026년 12월) — 금융결제원 오픈뱅킹·포트원 V2·카카오페이·네이버페이 | https://maldives7700-commits.github.io/guides/korea-openbanking-recurring-payment-api-2026.html |
+| 107 | 웹 개발 | ISMS-P·CSAP·개인정보 영향평가 실무 가이드 (2026년 12월) — 국내 SaaS·공공 클라우드 보안 인증 기간·비용·준비 | https://maldives7700-commits.github.io/guides/korea-security-certification-isms-p-csap-pia-guide-2026.html |
+| 108 | AI·개발 | 온디바이스·로컬 AI 추론 비교 (2026년 12월) — Apple MLX·WebGPU/Transformers.js·llama.cpp·ONNX Runtime·ExecuTorch·LiteRT | https://maldives7700-commits.github.io/guides/on-device-local-ai-inference-comparison-2026.html |
+| 109 | 웹 개발 | 로그·메트릭 스토리지 비용 절감 실전 (2026년 12월) — ClickHouse Cloud·Grafana Loki·VictoriaMetrics·Axiom 단가와 1TB 계산 | https://maldives7700-commits.github.io/guides/logging-metrics-storage-cost-optimization-2026.html |
 
 ## 전체 목록 (마감 임박순)
 

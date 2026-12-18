@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API 게이트웨이·GraphQL/tRPC 비교 (2026년 12월) — Kong Konnect·Apache APISIX·Hasura·Apollo GraphOS와 tRPC 선택 기준</title>
+<meta name="description" content="Kong Konnect Plus는 월 $25부터 + 요청 100만 건 포함·추가 100만 건당 $200(최대 1,000만 건), API7 Cloud는 $2/100만 호출+게이트웨이 그룹 $250+서비스 $10, Hasura DDN은 활성 모델당 $5(Base)·$30(Advanced), Apollo GraphOS는 100만 요청당 $5부터(구간별 $3까지), tRPC는 MIT 무료입니다. 월 5,000만 요청 비용을 계산했습니다.">
+<meta name="keywords" content="API 게이트웨이 비교, Kong Konnect 가격, API7 가격, Apache APISIX, Hasura DDN 요금, Apollo GraphOS 가격, GraphQL 가격, tRPC, API 관리 비용, 레이트리밋 게이트웨이">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta property="og:type" content="article">
+<meta property="og:title" content="API 게이트웨이·GraphQL/tRPC 비교 (2026년 12월) — Kong Konnect·Apache APISIX·Hasura·Apollo GraphOS와 tRPC 선택 기준">
+<meta property="og:description" content="Kong Konnect Plus는 월 $25부터 + 요청 100만 건 포함·추가 100만 건당 $200(최대 1,000만 건), API7 Cloud는 $2/100만 호출+게이트웨이 그룹 $250+서비스 $10, Hasura DDN은 활성 모델당 $5(Base)·$30(Advanced), Apollo GraphOS는 100만 요청당 $5부터(구간별 $3까지), tRPC는 MIT 무료입니다. 월 5,000만 요청 비용을 계산했습니다.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/api-gateway-graphql-trpc-comparison-2026.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/api-gateway-graphql-trpc-comparison-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"API 게이트웨이·GraphQL/tRPC 비교 (2026년 12월) — Kong Konnect·Apache APISIX·Hasura·Apollo GraphOS와 tRPC 선택 기준","item":"https://maldives7700-commits.github.io/guides/api-gateway-graphql-trpc-comparison-2026.html"}]},{"@type":"Article","headline":"API 게이트웨이·GraphQL/tRPC 비교 (2026년 12월) — Kong Konnect·Apache APISIX·Hasura·Apollo GraphOS와 tRPC 선택 기준","description":"Kong Konnect Plus는 월 $25부터 + 요청 100만 건 포함·추가 100만 건당 $200(최대 1,000만 건), API7 Cloud는 $2/100만 호출+게이트웨이 그룹 $250+서비스 $10, Hasura DDN은 활성 모델당 $5(Base)·$30(Advanced), Apollo GraphOS는 100만 요청당 $5부터(구간별 $3까지), tRPC는 MIT 무료입니다. 월 5,000만 요청 비용을 계산했습니다.","url":"https://maldives7700-commits.github.io/guides/api-gateway-graphql-trpc-comparison-2026.html","datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"ko","isAccessibleForFree":true,"articleSection":"웹 개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/api-gateway-graphql-trpc-comparison-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Kong Konnect Plus로 5,000만 요청을 처리할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"Plus는 월 1,000만 API 요청이 상한입니다. 그 이상은 Enterprise 견적으로 넘어가야 합니다. Plus에서 1,000만 건이면 서버리스 CP $25 + 초과 900만 건 $1,800 + API·분석 항목이 더해져 약 $2,125입니다."}},{"@type":"Question","name":"API7 Cloud의 $2는 요청 100만 건당인가요?","acceptedAnswer":{"@type":"Answer","text":"네. API 호출 100만 건당 $2이고, 별도로 게이트웨이 그룹당 월 $250, 서비스당 월 $10이 붙습니다. 8개 서비스·그룹 1개 기준 5,000만 호출은 $100+$250+$80=$430입니다."}},{"@type":"Question","name":"Hasura DDN \"활성 모델\"은 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"메타데이터의 모델·커맨드 중 한 달에 1,000회 넘게 조회된 것입니다. 한 번이라도 더 조회되면 그 달 모델 1개로 과금되고, 1,000회 이하 모델은 세지 않습니다. API 요청 수는 무제한입니다."}},{"@type":"Question","name":"Apollo GraphOS Developer 요금은 정액인가요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 월 $5/100만 요청부터 시작하는 종량제이고, 1~100만 요청은 100만으로 올려 청구합니다. 성능 애드온(캐싱·분산 쿼리·APQ)과 구독 업데이트 이벤트는 별도 과금입니다."}},{"@type":"Question","name":"tRPC와 GraphQL 중 무엇을 골라야 하나요?","acceptedAnswer":{"@type":"Answer","text":"자사 TypeScript 프런트엔드만 소비하고 같은 팀이 관리하면 tRPC가 코드·비용·복잡도 모두 가장 가볍습니다. 외부 소비자·멀티 언어·연합 그래프·스키마 거버넌스가 필요하면 GraphQL(Apollo·Hasura)이 맞습니다."}},{"@type":"Question","name":"Kong·APISIX·Hasura를 함께 쓸 수도 있나요?","acceptedAnswer":{"@type":"Answer","text":"가능합니다. 예컨대 앞단은 APISIX(레이트리밋·인증), 뒤는 Hasura(GraphQL)나 내부 REST/GraphQL 서버로 두고, 멀티클라우드 관리가 필요하면 Kong Konnect를 추가하는 조합입니다. 다만 과금 축이 겹치므로 각 계층의 비용을 합산해 비교하세요."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>웹 개발</span></nav>
+<header class="post">
+<p class="kicker">API GATEWAY &amp; GRAPHQL / tRPC · 2026</p>
+<h1>API 게이트웨이·GraphQL/tRPC 비교 (2026년 12월) — Kong Konnect·Apache APISIX·Hasura·Apollo GraphOS와 tRPC 선택 기준</h1>
+<p class="postmeta"><b>2026-12-18 확인</b> · 읽는 시간 약 12분 · 공식 출처 9곳 대조</p>
+<p class="postmeta">웹 개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">API 앞단을 무엇으로 둘지는 <b>"요청 수로 과금하는가, 모델 수로 과금하는가, 라이선스가 없는가"</b>에서 갈립니다. <b>Kong Konnect</b>는 Plus가 <b>월 $25부터 + 사용량</b>(서버리스 컨트롤 플레인 $25, 하이브리드 $200, 전용 클라우드 게이트웨이 $500 + 대역폭 $0.15/GB, 요청 100만 건 포함 후 추가 100만 건당 $200·최대 1,000만 건)이고, <b>Apache APISIX</b>는 Apache 2.0 무료이며 관리형 <b>API7 Cloud</b>는 <b>API 100만 호출당 $2 + 게이트웨이 그룹 $250/월 + 서비스당 $10/월</b>입니다. GraphQL은 <b>Hasura DDN</b>이 <b>활성 모델당 월 $5(Base)·$30(Advanced)</b>, <b>Apollo GraphOS</b>가 <b>100만 요청당 $5부터</b>입니다. TypeScript 모노레포라면 <b>tRPC</b>가 무료(MIT)입니다. 2026년 12월 공식 요금표 기준으로 월 5,000만 요청 비용을 계산했습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · Kong·API7·Hasura·Apollo 공식 요금·문서 확인, Hasura 최근 가격 페이지 개편은 2026-12-14 2차 추적 병기</dd></div>
+  <div><dt>Kong Konnect (Plus)</dt><dd><b>월 $25부터 + 사용량</b> · 서버리스 게이트웨이 CP $25/월(최대 5, SLA 없음) · 하이브리드 CP $200/월(최대 2) · 전용 클라우드 CP $500/월 + $0.15/GB(최대 2) · API 요청 100만 건 포함 후 <b>추가 100만 건당 $200/월</b>(Plus 상한 1,000만 건/월) · 개발자 포털 1개 포함·추가 $200/월 · 공개 API 2개 포함→10개까지 개당 $20, 이후 $10·최대 20개 · 분석 100만 건 초과 100만 건당 $20 · 30일 무료 체험 · Enterprise 맞춤</dd></div>
+  <div><dt>Apache APISIX / API7</dt><dd>APISIX <b>Apache 2.0 무료</b>(etcd 기반) · API7 Cloud Standard <b>$2/100만 API 호출 + $250/게이트웨이 그룹/월 + $10/서비스/월</b>(기본 리전 외 $200/월) · API7 Enterprise CPU 코어당 연 라이선스·견적 · AISIX Cloud Developer $0(10만 recorded requests·프로덕션 유료), Team $149/월(100만 요청·25명·환경 3), 이후 100만당 $100</dd></div>
+  <div><dt>Hasura DDN</dt><dd>DDN Base <b>모델당 월 $5부터</b> · DDN Advanced <b>모델당 월 $30부터</b> · 활성 모델 = 월 1,000회 초과 조회되는 모델/커맨드 · 요청·동시 사용자 무제한 · 커넥터 호스팅 $0.075/vCPU시간 + $0.0075/GiB시간 · 2026년 12월 초 DDN Free($0) 항목이 페이지에서 사라졌다는 2차 추적 · 구 v2 엔진: Cloud Free 프로젝트 3·월 300만 요청, Professional Postgres 시간당 $1.50·타 DB $3.00·데이터 통과 $0.13/GB</dd></div>
+  <div><dt>Apollo GraphOS</dt><dd>Free 개발자 3명·보존 1일·라우터 분당 60요청 · Developer <b>100만 요청당 $5부터</b>(개발자 10명·보존 7일·$50 사용 크레딧) · Standard·Enterprise 맞춤 · 구간: 첫 2억 5,000만 $5.00, 다음 7억 5,000만 $4.25, 다음 40억 $3.50, 50억 초과 $3.00(100만 요청당) · 성능 애드온 +$2.00→$0.50 · 구독 업데이트 이벤트 $2.00→$0.50/100만 · 1~100만 요청은 100만으로 올림 청구</dd></div>
+  <div><dt>tRPC</dt><dd>오픈소스 MIT 무료 · TypeScript 서버·클라이언트 타입 공유 · 코드 생성·스키마 파일 없음</dd></div>
+</dl></div>
+
+<nav class="toc"><p>이 글의 목차</p><ol>
+<li><a href="#summary">한눈에 비교 — 과금 축과 최소 비용</a></li>
+<li><a href="#kong">Kong Konnect — Plus $25 + 요청 100만 건당 $200, 1,000만 건 상한</a></li>
+<li><a href="#apisix">Apache APISIX·API7 — 오픈소스 무료, API7 Cloud $2/100만 호출</a></li>
+<li><a href="#hasura">Hasura DDN — 활성 모델당 $5/$30, 요청은 무제한</a></li>
+<li><a href="#apollo">Apollo GraphOS — 100만 요청당 $5, 연 50억 넘으면 $3</a></li>
+<li><a href="#trpc">tRPC — TypeScript 모노레포의 무료 선택지</a></li>
+<li><a href="#calc">월 5,000만 요청·서비스 8개·컨트롤 플레인 1개 비용</a></li>
+<li><a href="#choose">상황별 선택</a></li>
+<li><a href="#check">도입 전 체크리스트</a></li>
+<li><a href="#faq">자주 묻는 질문</a></li>
+<li><a href="#src">확인한 공식 출처</a></li>
+</ol></nav>
+
+<h2 id="summary">한눈에 비교 — 과금 축과 최소 비용</h2>
+<div class="tbl"><table>
+<thead><tr><th>제품</th><th>과금 축</th><th>무료/체험</th><th>유료 시작</th><th>요청당 비용(대략)</th></tr></thead>
+<tbody>
+<tr><td class="n">Kong Konnect Plus</td><td>컨트롤 플레인 + 요청 + API 수</td><td>30일 체험</td><td>$25/월(서버리스 CP)</td><td>첫 100만 포함 후 $200/100만</td></tr>
+<tr><td class="n">Apache APISIX</td><td>없음(셀프 호스팅)</td><td>무료 오픈소스</td><td>—</td><td>라이선스 0원 + 서버</td></tr>
+<tr><td class="n">API7 Cloud</td><td>호출 + 게이트웨이 그룹 + 서비스</td><td>Standard PAYG</td><td>$250/그룹 + $10/서비스 + $2/100만</td><td>$2/100만</td></tr>
+<tr><td class="n">Hasura DDN</td><td>활성 모델 수</td><td>공식 문서엔 DDN Free·체험 표기, 2차 추적은 Free 삭제</td><td>$5/활성 모델/월</td><td>요청 무제한(모델 수 기준)</td></tr>
+<tr><td class="n">Apollo GraphOS</td><td>GraphQL 요청·이벤트</td><td>Free(개발자 3·분당 60요청)</td><td>Developer $5/100만 요청</td><td>$5→$3/100만(구간)</td></tr>
+<tr><td class="n">tRPC</td><td>없음</td><td>MIT 무료</td><td>—</td><td>0원</td></tr>
+</tbody></table></div>
+<p>Kong Konnect Plus는 <b>요청 단가가 사실상 100만 건당 $200</b>이라 소량·멀티클라우드에는 간편하지만, 1,000만 건에서 멈추고 그 이상은 Enterprise 견적으로 넘어갑니다. API7 Cloud는 고정비($250+$10×서비스)가 있지만 호출 단가가 $2/100만으로 100배 낮아 <b>수백만 건 이상에서 유리</b>합니다. Hasura는 호출량이 아니라 <b>자주 쓰이는 테이블(모델) 수</b>로 과금하므로 조회가 많은 서비스에서 비용 예측이 쉽고, Apollo·tRPC는 GraphQL/TypeScript API 계층의 선택지입니다.</p>
+
+<h2 id="kong">Kong Konnect — Plus $25 + 요청 100만 건당 $200, 1,000만 건 상한</h2>
+<ul>
+  <li><b>컨트롤 플레인</b>: 서버리스 게이트웨이 <b>$25/월</b>(최대 5개, SLA 없음), 하이브리드(자체 데이터 플레인) <b>$200/월</b>(최대 2개), 전용 클라우드 게이트웨이 <b>$500/월</b>(최대 2개, 고객의 AWS·GCP·Azure 리전) + 대역폭 <b>$0.15/GB</b>. SLA 99.99%는 전용 클라우드·Enterprise에 붙습니다.</li>
+  <li><b>요청·API·포털</b>: API 요청 100만 건 포함, 추가 100만 건당 <b>$200/월</b>, Plus 최대 1,000만 건/월. 개발자 포털 1개 포함(추가 $200/월, 최대 2개), 공개 API 2개 포함(추가 API는 10개까지 개당 $20/월, 그 이후 개당 $10/월, 최대 20개). 분석은 100만 건 초과분 100만 건당 $20/월.</li>
+  <li><b>AI Gateway</b>: 같은 Plus에서 AI 요청 100만 건 포함·추가 100만 건당 $200, 고유 LLM 모델 5개 포함·추가 모델당 $100/월. AI Gateway 유료 플러그인(시맨틱 캐시·가드레일·프롬프트 압축 등)은 Plus에서 애드온, Enterprise 포함입니다.</li>
+  <li><b>Enterprise</b>: 연 계약 맞춤, 다중 리전·SSO·RBAC·SCIM·감사 로그·전용 지원. 오픈소스 Kong Gateway는 별도 무료(Enterprise 기능 제외)로 셀프 호스팅할 수 있습니다.</li>
+</ul>
+
+<h2 id="apisix">Apache APISIX·API7 — 오픈소스 무료, API7 Cloud $2/100만 호출</h2>
+<ul>
+  <li><b>Apache APISIX</b>: Apache 2.0 무료, NGINX+etcd 기반. 라우트·플러그인을 재시작 없이 핫 리로드하고 100+ 플러그인을 제공합니다. 직접 운영하면 라이선스는 0원이지만 etcd 클러스터·업그레이드·모니터링을 운영해야 합니다.</li>
+  <li><b>API7 Cloud Standard</b>: <b>API 호출 100만 건당 $2</b>(0.01달러 단위 내림), <b>게이트웨이 그룹(클러스터)당 월 $250</b>, <b>서비스당 월 $10</b>, 기본 3개 리전(싱가포르·프랑크푸르트·버지니아) 외 추가 리전 월 $200. 99.95% 컨트롤 플레인 SLA. Premium은 맞춤(설계·아키텍처 리뷰·24/7 지원).</li>
+  <li><b>API7 Enterprise</b>: 온프레미스, 게이트웨이 CPU 코어당 연 라이선스, 견적 문의. <b>AISIX Cloud</b>(AI 게이트웨이 관리형)는 Developer $0·월 10만 recorded request(개발·테스트용, 프로덕션은 유료 라이선스), Team $149/월·100만 요청·25명·환경 3개, 초과 100만당 $100, Enterprise 1,000만 이상 맞춤입니다.</li>
+  <li><b>고객이 자주 겪는 함정</b>: etcd가 단일 장애점이 되기 쉽고, API7 Cloud의 게이트웨이 그룹·서비스 고정비가 작은 트래픽에서는 호출 단가보다 큽니다. 월 10만 호출이면 $0.2 + $250 + $10×서비스 수가 됩니다.</li>
+</ul>
+
+<h2 id="hasura">Hasura DDN — 활성 모델당 $5/$30, 요청은 무제한</h2>
+<ul>
+  <li><b>과금 단위</b>: <b>활성 모델(active model)</b>은 메타데이터의 모델·커맨드 중 한 달에 <b>1,000회 넘게 조회</b>되는 것입니다. 즉 표 1개·뷰 1개·커맨드 1개가 모델 1개로 세어지고, 300회 조회된 참조 테이블은 무료, 200만 회 조회된 주문 테이블은 1개로 셉니다. API 요청·동시 사용자는 모든 플랜에서 무제한이라 트래픽이 늘어도 요금이 변하지 않습니다.</li>
+  <li><b>플랜</b>: DDN Base <b>모델당 월 $5부터</b>(개발자 무제한·트레이스 30일·스키마 레지스트리·모델·필드 사용 통계), DDN Advanced <b>모델당 월 $30부터</b>(멀티 레포 CI/CD·연속 검증·팀 기반 접근 제어). Private DDN(고객 VPC·상세 보안)은 영업 견적입니다. 커넥터 호스팅은 선택으로 $0.075/vCPU시간 + $0.0075/GiB시간이 붙습니다.</li>
+  <li><b>2026년 12월 변동 주의</b>: 공식 DDN 문서에는 DDN Free($0·개발자 1명·관측 15분)와 Base·Advanced 30일 무료 체험이 남아 있지만, 2026년 12월 둘째 주 가격 페이지에서 DDN Free가 사라지고 Base·Advanced CTA가 "Contact sales"로 바뀌었다는 2차 추적(PricingSaaS, 12/14)이 있습니다. 신규 도입 전 영업 확인이 필요합니다.</li>
+  <li><b>구 v2(레거시)</b>: Cloud Free는 프로젝트 3개·커넥터 2개·월 300만 API 요청·100MB 데이터 통과, Professional은 Postgres 기준 <b>활성 시간당 $1.50</b>(MongoDB·Snowflake·BigQuery 등은 $3.00), 데이터 통과 $0.13/GB, 월 600만 요청까지. 새 프로젝트면 DDN으로 가는 것이 공식 방향입니다.</li>
+</ul>
+
+<h2 id="apollo">Apollo GraphOS — 100만 요청당 $5, 연 50억 넘으면 $3</h2>
+<ul>
+  <li><b>플랜</b>: Free(개발자 3명·보존 1일·셀프 호스팅 라우터 분당 60요청 제한), Developer(월 <b>100만 요청당 $5부터</b>·개발자 10명·보존 7일·$50 사용 크레딧·카드 필요), Standard(개발자 30명·보존 90일·SSO·맞춤 견적), Enterprise(무제한·보존 18개월·감사 로그·24/7 지원).</li>
+  <li><b>구간 요금</b>(표준 요청, 100만 요청당): 첫 2억 5,000만 $5.00, 다음 7억 5,000만 $4.25, 다음 40억 $3.50, 50억 초과 $3.00. 성능 애드온(응답 캐싱·분산 쿼리 플랜·APQ 캐싱)은 같은 구간에서 <b>+$2.00→+$0.50</b>이 붙습니다. 구독 업데이트 이벤트는 별도로 100만 건당 $2.00→$0.50입니다.</li>
+  <li><b>청구 규칙</b>: 1~100만 요청은 100만으로 올림 청구, 0건은 $0. 구간은 누진(graduated)이라 20억 요청이면 전체가 $3.50이 아니라 구간별 합산(실효 약 $3.97/100만)입니다.</li>
+  <li><b>포지션</b>: GraphQL 페더레이션·스키마 레지스트리·계약(contracts)·체크·인사이트가 핵심이면 GraphOS가 자연스럽고, 단일 GraphQL API면 Apollo Server·GraphQL Yoga(오픈소스) + 자체 게이트웨이가 더 쌀 수 있습니다.</li>
+</ul>
+
+<h2 id="trpc">tRPC — TypeScript 모노레포의 무료 선택지</h2>
+<ul>
+  <li><b>구조</b>: 서버 라우터 타입을 클라이언트가 그대로 추론해 <b>코드 생성·스키마 파일·게이트웨이 계층 없이</b> end-to-end 타입 안전성을 얻습니다. Next.js·Expo·Cloudflare Workers·Node 등 TypeScript 런타임에서 동작하며 MIT 라이선스 무료입니다.</li>
+  <li><b>맞는 곳</b>: 자사 프런트엔드와 백엔드를 같은 저장소·같은 팀이 관리하고, 외부 공개 API·멀티 언어 소비자·GraphQL 페더레이션이 필요 없을 때. 반대로 퍼블릭 API(SDK 배포)·모바일 네이티브·제3자 소비자가 있으면 OpenAPI/REST나 GraphQL이 적합합니다.</li>
+  <li><b>주의</b>: tRPC는 API 게이트웨이가 아니라 RPC 계층입니다. 레이트리밋·인증·로깅·WAF는 앞단 프록시나 플랫폼(Cloudflare·API Gateway 등)에서 처리해야 하며, 그 비용은 별도입니다(레이트리밋·봇 방어 가이드 참고).</li>
+</ul>
+
+<h2 id="calc">월 5,000만 요청·서비스 8개·컨트롤 플레인 1개 비용</h2>
+<div class="tbl"><table>
+<thead><tr><th>제품</th><th>계산</th><th>월 비용</th></tr></thead>
+<tbody>
+<tr><td class="n">Kong Konnect Plus</td><td>Plus 상한 1,000만 건. 5,000만 건 불가 → Enterprise 견적. 참고로 1,000만 건이면 $25(서버리스 CP) + 9×$200(요청) + 6×$20(API 8개) + 9×$20(분석) = $2,125</td><td><b>견적</b> (1,000만 건 약 $2,125)</td></tr>
+<tr><td class="n">API7 Cloud Standard</td><td>50×$2(호출) + $250(게이트웨이 그룹 1) + 8×$10(서비스)</td><td><b>$430</b></td></tr>
+<tr><td class="n">Apollo GraphOS Developer</td><td>50×$5(표준 요청). 성능 애드온 켜면 +50×$2=$100</td><td><b>$250</b> (애드온 시 $350)</td></tr>
+<tr><td class="n">Hasura DDN Base</td><td>활성 모델 8개 × $5 (요청 무제한)</td><td><b>$40</b> (Advanced $240)</td></tr>
+<tr><td class="n">APISIX·Kong OSS 셀프 호스팅</td><td>라이선스 $0 + 서버·etcd·운영 인력</td><td>인프라 월 $50~$200대 + 인력</td></tr>
+<tr><td class="n">tRPC</td><td>라이선스 $0 (RPC 계층)</td><td><b>$0</b></td></tr>
+</tbody></table></div>
+<p>트래픽이 크면 <b>Hasura DDN(모델 수 기준)</b>과 <b>API7 Cloud($2/100만)</b>가 압도적으로 싸고, Apollo GraphOS는 5,000만 요청까지 $250입니다. Kong Konnect Plus는 1,000만 건 상한과 $200/100만 요청 때문에 이 규모에서는 Enterprise 견적을 받아야 합니다. 반대로 100만 요청 이하·멀티클라우드 게이트웨이·개발자 포털·AI 게이트웨이를 한 플랫폼에서 관리하고 싶다면 Kong Plus $25 시작이 단순합니다. 트래픽 0에 가까운 초기에는 셀프 호스팅 APISIX·Kong OSS + tRPC(또는 단일 GraphQL 서버)가 0원에 가깝습니다.</p>
+
+<h2 id="choose">상황별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">TypeScript 모노레포 내부 API</td><td>tRPC</td><td>무료·타입 공유·코드 생성 없음. 공개 API가 생기면 REST/GraphQL로 분리</td></tr>
+<tr><td class="n">GraphQL·멀티 서비스 연합</td><td>Apollo GraphOS Developer</td><td>페더레이션·스키마 레지스트리·계약·체크. $5/100만</td></tr>
+<tr><td class="n">DB 테이블을 GraphQL로 즉시 노출</td><td>Hasura DDN</td><td>활성 모델당 $5, 요청 무제한. 12월 가격 페이지 변동 확인 필요</td></tr>
+<tr><td class="n">셀프 호스팅 레이트리밋·인증·라우팅</td><td>Apache APISIX(또는 Kong OSS)</td><td>Apache 2.0 무료, etcd 핫 리로드. 운영 인력 필요</td></tr>
+<tr><td class="n">관리형 게이트웨이·개발자 포털·AI Gateway 통합</td><td>Kong Konnect Plus</td><td>$25 시작, 포털·API 카탈로그·AI 플러그인. 1,000만 건 상한 주의</td></tr>
+<tr><td class="n">수백만~수억 호출, 관리형 저단가</td><td>API7 Cloud</td><td>$2/100만 + 그룹 $250 + 서비스 $10</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>과금 축을 내 트래픽으로 환산</b>Kong·Apollo는 요청 수, Hasura는 활성 모델 수, API7은 호출+그룹+서비스입니다. 월 요청 수와 자주 조회되는 테이블 수를 먼저 로그로 세세요.</li>
+  <li><b>상한(hard cap) 확인</b>Kong Plus는 요청 1,000만 건·API 20개·포털 2개가 상한이고 초과는 Enterprise입니다. 상한을 넘기기 전에 견적을 받아 두세요.</li>
+  <li><b>개발자 포털·분석·AI 기능은 별도 항목</b>Kong의 포털 $200/월, API $20/월, 분석 $20/100만, AI 모델 $100/월은 요청 요금과 따로 붙습니다.</li>
+  <li><b>Hasura 12월 가격 개편 확인</b>2차 추적상 DDN Free가 사라졌고 Base·Advanced도 영업 문의로 바뀌었습니다. 신규 도입이면 공식 가격 페이지와 견적을 함께 확인하세요.</li>
+  <li><b>셀프 호스팅 운영 비용</b>APISIX·Kong OSS는 라이선스 0원이지만 etcd·업그레이드·플러그인·보안 패치·관측성을 직접 맡습니다. 인력 시간을 월 비용으로 환산하세요.</li>
+  <li><b>API 보안은 앞단 공통 책임</b>레이트리밋·인증·WAF·봇 방어는 게이트웨이 플러그인만으로 끝나지 않습니다. 기존 인증 설계·레이트리밋 가이드와 함께 설계하세요.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>Kong Konnect Plus로 5,000만 요청을 처리할 수 있나요?</summary><p>Plus는 월 1,000만 API 요청이 상한입니다. 그 이상은 Enterprise 견적으로 넘어가야 합니다. Plus에서 1,000만 건이면 서버리스 CP $25 + 초과 900만 건 $1,800 + API·분석 항목이 더해져 약 $2,125입니다.</p></details>
+  <details><summary>API7 Cloud의 $2는 요청 100만 건당인가요?</summary><p>네. API 호출 100만 건당 $2이고, 별도로 게이트웨이 그룹당 월 $250, 서비스당 월 $10이 붙습니다. 8개 서비스·그룹 1개 기준 5,000만 호출은 $100+$250+$80=$430입니다.</p></details>
+  <details><summary>Hasura DDN "활성 모델"은 무엇인가요?</summary><p>메타데이터의 모델·커맨드 중 한 달에 1,000회 넘게 조회된 것입니다. 한 번이라도 더 조회되면 그 달 모델 1개로 과금되고, 1,000회 이하 모델은 세지 않습니다. API 요청 수는 무제한입니다.</p></details>
+  <details><summary>Apollo GraphOS Developer 요금은 정액인가요?</summary><p>아니요. 월 $5/100만 요청부터 시작하는 종량제이고, 1~100만 요청은 100만으로 올려 청구합니다. 성능 애드온(캐싱·분산 쿼리·APQ)과 구독 업데이트 이벤트는 별도 과금입니다.</p></details>
+  <details><summary>tRPC와 GraphQL 중 무엇을 골라야 하나요?</summary><p>자사 TypeScript 프런트엔드만 소비하고 같은 팀이 관리하면 tRPC가 코드·비용·복잡도 모두 가장 가볍습니다. 외부 소비자·멀티 언어·연합 그래프·스키마 거버넌스가 필요하면 GraphQL(Apollo·Hasura)이 맞습니다.</p></details>
+  <details><summary>Kong·APISIX·Hasura를 함께 쓸 수도 있나요?</summary><p>가능합니다. 예컨대 앞단은 APISIX(레이트리밋·인증), 뒤는 Hasura(GraphQL)나 내부 REST/GraphQL 서버로 두고, 멀티클라우드 관리가 필요하면 Kong Konnect를 추가하는 조합입니다. 다만 과금 축이 겹치므로 각 계층의 비용을 합산해 비교하세요.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://konghq.com/pricing" target="_blank" rel="noopener nofollow">Kong — Pricing (Konnect)</a><span class="d">2026-12-18 확인. Plus $25/월 + 사용량, 서버리스 CP $25·하이브리드 $200·전용 클라우드 $500 + $0.15/GB, 요청 100만 포함·추가 100만당 $200·최대 1,000만, 포털 1개·API 2개 포함·추가 단가, AI Gateway 요청·모델 단가, Enterprise 맞춤</span></li>
+  <li><a class="t" href="https://api7.ai/pricing" target="_blank" rel="noopener nofollow">API7.ai — Pricing</a><span class="d">2026-12-18 확인. API7 Cloud Standard: API 호출 100만당 $2, 게이트웨이 그룹 $250/월, 서비스 $10/월, 기본 3리전 외 $200/월, 99.95% SLA, Enterprise CPU 코어당 연 라이선스, AISIX Cloud Developer $0·Team $149</span></li>
+  <li><a class="t" href="https://wiki.licenseware.io/wiki/api7-ai-licensing/" target="_blank" rel="noopener nofollow">LICENSEWARE — API7.ai licensing (2차)</a><span class="d">2026-12-07. AISIX Cloud Developer 10만 recorded request·프로덕션 유료, Team $149·100만 요청·25명·환경 3·추가 100만당 $100, Enterprise 1,000만+</span></li>
+  <li><a class="t" href="https://hasura.io/docs/3.0/reference/pricing/" target="_blank" rel="noopener nofollow">Hasura DDN Docs — Plans and Pricing</a><span class="d">2026-12-18 확인. 모델·활성 모델(월 1,000회 초과) 정의, DDN Free·Base·Advanced 체험 설명, 요금 단위</span></li>
+  <li><a class="t" href="https://apigenerator.ai/blog/hasura-pricing" target="_blank" rel="noopener nofollow">APIGenerator — Hasura pricing (2차)</a><span class="d">2026-11-30 확인. DDN Base $5·Advanced $30/활성 모델, 요청·동시 사용자 무제한, 커넥터 호스팅 $0.075/vCPU시간 + $0.0075/GiB시간, 구 v2 Cloud Professional $1.50/$3.00/활성 시간·$0.13/GB</span></li>
+  <li><a class="t" href="https://pricingsaas.com/companies/hasura" target="_blank" rel="noopener nofollow">PricingSaaS — Hasura 가격 변화 추적 (2차)</a><span class="d">2026-12-14 확인. 2026-12-07 주차 DDN Free($0) 삭제·Base/Advanced CTA "Contact sales" 전환, 가격 $5/$30 유지</span></li>
+  <li><a class="t" href="https://www.apollographql.com/pricing" target="_blank" rel="noopener nofollow">Apollo GraphOS — Pricing</a><span class="d">2026-12-18 확인. Free(개발자 3·보존 1일·라우터 분당 60요청), Developer $5/100만 요청·개발자 10·보존 7일·$50 크레딧, Standard·Enterprise 맞춤, 구간별 $5.00→$3.00, 성능 애드온 +$2.00→$0.50, 구독 이벤트 $2.00→$0.50, 1~100만 올림 청구</span></li>
+  <li><a class="t" href="https://www.usagepricing.com/blueprint/apollo-graphql" target="_blank" rel="noopener nofollow">UsagePricing — Apollo GraphQL (2차)</a><span class="d">2026-11-30 확인. 누진 구간 해석, Standard 연 최소 커밋 선납, Developer 카드 후불·$50 크레딧</span></li>
+  <li><a class="t" href="https://trpc.io/" target="_blank" rel="noopener nofollow">tRPC — 공식 문서</a><span class="d">2026-12-18 확인. MIT 라이선스, TypeScript end-to-end 타입 안전 RPC, 코드 생성·스키마 파일 없음</span></li>
+</ul>
+
+<h2 id="related">함께 보면 좋은 가이드</h2><div class="gcards">
+<a class="gcard" href="auth-architecture-jwt-oauth2-passkey-2026.html"><span class="gcat">웹 개발</span><span class="gt">JWT·OAuth2·세션·패스키 인증 설계 체크리스트 (2026년 12월) — 토큰 수명·저장 위치·PKCE·WebAuthn</span><span class="gd">2026년 12월 RFC·OWASP·W3C 기준. 세션 ID는 최소 64비트 엔트로피(권장 128비트)에 __Host-·Secure·Htt…</span></a>
+<a class="gcard" href="llm-api-gateway-router-comparison-2026.html"><span class="gcat">AI·개발</span><span class="gt">LLM API 게이트웨이·라우터 비교 (2026년 12월) — LiteLLM·Portkey·Cloudflare AI Gateway·Vercel·Helicone·OpenRouter 수수료·폴백</span><span class="gd">LiteLLM은 MIT 오픈소스로 자가 호스팅 무료(Enterprise는 연간 견적), Cloudflare AI Gateway는 핵심 기능…</span></a>
+<a class="gcard" href="rate-limiting-bot-defense-waf-comparison-2026.html"><span class="gcat">웹 개발</span><span class="gt">Rate Limiting·봇 방어·WAF 실전 비교 (2026년 12월) — Cloudflare WAF·Upstash Ratelimit·Arcjet·Turnstile 무료 한도</span><span class="gd">Cloudflare 무료는 레이트리밋 규칙 1개(10초·IP)·커스텀 5개·Bot Fight Mode, Pro $20/월(연간)은 2개·최…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 95편(AI API 요금·GPU·게이트웨이·RAG·임베딩·생성 AI API·결제·인증·세금계산서·이메일·무료 클라우드·컨테이너·스토리지·워크플로우·엣지 SQL·검색·음성 API·브라우저 자동화·음성 에이전트·파인튜닝·AI 메모리·문서 파싱·MoR 결제·OpenTelemetry·IaC·봇 방어·앱스토어 수수료·LLM 추론 엔진·쿠버네티스·웹훅·API 문서 포털·LLM 평가·모바일 OTA·인증 SaaS·알림 인프라·기능 플래그·웹 분석·헤드리스 CMS·BaaS·업타임 모니터링·HTML→PDF·이메일 인증·생성형 AI 약관·런칭 법무·원격 MCP 인증·Core Web Vitals·폼·대기열·AI 코드 리뷰·SAST·번역 API·지도 API·동영상·이미지 CDN·셀프 호스팅 PaaS·실시간 협업·세션 리플레이·고객지원 챗봇·1인 사업자 세무·정책자금·에이전트 샌드박스·주거지 프록시·ETL/ELT·BI 대시보드·API 게이트웨이·GraphQL/tRPC·CI 가속·E2E 테스트·이커머스 수수료·오픈뱅킹·정기결제·ISMS-P·CSAP·PIA·온디바이스 AI·로그·메트릭 비용)과 생활 14편</span></li></ul>
+
+<div class="disclaimer">API 게이트웨이·GraphQL 플랫폼 요금과 플랜 한도는 각 사 정책에 따라 바뀝니다. 이 글은 2026년 12월 18일 Kong·API7·Hasura·Apollo 공식 요금·문서를 기준으로 했고, Hasura 최근 가격 페이지 개편과 구간별 세부 요금 일부는 2026년 11~12월 2차 정리를 병기했습니다. 커스텀 계약·Enterprise 할인·리전별 차이는 영업 견적으로 확정되므로, 도입 전 각 사 요금 계산기와 견적을 확인하세요.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-18 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

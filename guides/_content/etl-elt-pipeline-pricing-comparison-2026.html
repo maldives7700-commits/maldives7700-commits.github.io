@@ -1,0 +1,121 @@
+<p class="lead">데이터 파이프라인 도구는 <b>무엇을 세는지</b>가 전부 다릅니다. <b>Airbyte Cloud</b>는 <b>크레딧</b>(DB 1GB=4크레딧, API 100만 행=6크레딧), <b>Fivetran</b>은 <b>월간 활성 행(MAR)</b>, <b>dltHub</b>는 <b>런타임 시간</b>($10/시간), <b>Estuary Flow</b>는 <b>데이터 볼륨(GB)×커넥터 인스턴스</b>로 과금합니다. 2026년 12월 공식 요금표 기준으로 무료 한도는 <b>Fivetran 50만 MAR</b>, <b>Estuary 10GB·커넥터 2개</b>, <b>Airbyte 14일·400크레딧(약 100GB 상당)</b>, <b>dltHub 14일·$50 크레딧</b>이고, 오픈소스 코어(<b>Airbyte Core·dlt 라이브러리</b>)는 셀프 호스팅 무료입니다. "월 100GB를 옮기면 얼마인가"를 도구별 단위로 환산해 계산했습니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>기준일</dt><dd>2026년 12월 18일 (KST) · Airbyte·Fivetran·dltHub·Estuary 공식 요금·문서 확인, Fivetran 구간 요금·일부 Airbyte 패키지가는 서비스 소비표·2차 정리 병기</dd></div>
+  <div><dt>Airbyte Cloud</dt><dd>14일 체험 <b>400크레딧(약 100GB 동기화)</b>·카드 불필요 · Standard <b>$20/월</b>(5크레딧 포함·시간당 동기화) · Plus <b>$189/월</b>(40크레딧·15분 동기화·SSO·워크스페이스 2개) · Pro·Enterprise Flex 맞춤(용량 기반 Data Worker) · 크레딧: DB·파일 <b>4크레딧/GB</b>, API·커스텀 <b>6크레딧/100만 행</b> · 오픈소스 Core 무료(Elastic License 2.0)</dd></div>
+  <div><dt>Fivetran</dt><dd>Free <b>커넥터 MAR 50만</b>·액티베이션 MAR 3,500·모델 실행 5,000/월 · Standard 첫 100만 MAR <b>$5 + $495/100만</b>, 100만~400만 구간 $170/100만, 400만~1,600만 $58, 1,600만~6,400만 $19.70, 6,400만~2억 5,000만 $6.72, 2억 5,000만~10억 $2.29, 10억 초과 $1.18 · Enterprise 첫 100만 $661.67, Business Critical $1,061.67 · 연 계약 최소 $12,000 · 2026년 1월부터 삭제·이력 행도 MAR 과금, 소형 커넥터 $5 기본료</dd></div>
+  <div><dt>dlt / dltHub</dt><dd>dlt 라이브러리 무료(Apache 2.0) · dltHub Pay-as-you-go <b>$10/런타임 시간</b>(소형 2 vCPU·4GiB=1크레딧/시간, 중형 2×, 대형 4×, 초대형 8×) · 14일 체험 <b>$50 크레딧</b> · 행·좌석·유휴 시간 과금 없음 · 연 약정 맞춤(월 120시간 초과 시 권장)</dd></div>
+  <div><dt>Estuary Flow</dt><dd>Developer 무료 <b>월 10GB·커넥터 인스턴스 2개</b>·카드 불필요 · Cloud PAYG <b>$0.50/GB</b> + 커넥터 인스턴스 <b>$100/월</b>(첫 6개, 7번째부터 개당 $50·시간 단위 비례) · 30일 무료 체험 · 볼륨은 캡처 1회+전달 1회(변환 산출물 포함)·비압축 JSON 크기 기준 · 초기 적재(백필) 첫 30일 무료</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">한눈에 비교 — 과금 단위와 무료 한도</h2>
+<div class="tbl"><table>
+<thead><tr><th>도구</th><th>과금 단위</th><th>무료/체험</th><th>유료 시작</th><th>특한 함정</th></tr></thead>
+<tbody>
+<tr><td class="n">Airbyte Cloud</td><td>크레딧 (DB 4/GB, API 6/100만 행)</td><td>14일·400크레딧(약 100GB)</td><td>Standard $20/월(5크레딧)</td><td>Standard·Plus 초과분은 후불 청구. $10,000 넘으면 즉시 카드 청구</td></tr>
+<tr><td class="n">Fivetran</td><td>MAR (월간 활성 행)</td><td>커넥터 50만 MAR/월 (영구)</td><td>Standard $5 + $495/100만 MAR(첫 100만)</td><td>할인 구간은 <b>커넥터별</b>로 계산, 커넥터 간 합산 안 됨. 삭제·이력 행도 과금</td></tr>
+<tr><td class="n">dlt / dltHub</td><td>런타임 시간 ($10/시간)</td><td>14일·$50 크레딧 (라이브러리 무료)</td><td>$10/런타임 시간</td><td>실행 빈도가 곧 비용. 하루 1회 1시간=월 $300, 매시간=월 $7,200</td></tr>
+<tr><td class="n">Estuary Flow</td><td>GB(캡처+전달) + 커넥터 인스턴스</td><td>월 10GB·커넥터 2개 (영구)</td><td>$0.50/GB + $100/커넥터/월</td><td>같은 데이터를 캡처·전달에서 <b>두 번</b> 셈. 비압축 JSON 기준</td></tr>
+</tbody></table></div>
+<p>같은 "월 100GB"를 옮겨도 <b>Airbyte</b>는 크레딧 400개, <b>Estuary</b>는 200GB분($100)에 커넥터 2개($200)로 <b>$300</b>, <b>dltHub</b>는 실행 시간에 따라 <b>$300~$7,200</b>, <b>Fivetran</b>은 행 수(MAR)에 따라 달라집니다. Fivetran은 표시상 "100만 행당 $495"가 첫 구간이고 1,000만 행이면 한 커넥터에 $1,358입니다. 즉 GB 단가표만 보고 "제일 싸다"고 고르면 안 되고, <b>내 데이터의 행 수·변경 빈도·실행 주기</b>로 각 도구의 미터를 환산해야 합니다.</p>
+
+<h2 id="airbyte">Airbyte Cloud — 크레딧 400개=100GB, Standard $20부터</h2>
+<ul>
+  <li><b>무료 체험</b>: 첫 동기화 후 14일 또는 400크레딧 중 먼저 닿는 시점까지.airbyte 안내상 400크레딧은 <b>약 100GB 동기화</b>에 해당하며 카드 등록이 필요 없습니다. 별도의 영구 무료 플랜은 없습니다.</li>
+  <li><b>플랜</b>: Standard <b>$20/월</b>(5크레딧 포함, 약 1GB, 최소 1시간 간격 동기화, 쓴 만큼 과금), Plus <b>$189/월</b>(40크레딧, SSO, 15분 동기화, 워크스페이스 2개, 24시간 지원 SLA). Pro·Enterprise Flex는 <b>Data Worker</b> 용량 기반 맞춤 견적이며 동기화 5분 간격·RBAC·하이브리드 배포를 제공합니다.</li>
+  <li><b>크레딧 계산</b>: 데이터베이스·파일 소스는 <b>1GB당 4크레딧</b>, API·커스텀 소스는 <b>100만 행당 6크레딧</b>입니다. DB 동기화의 볼륨은 Airbyte Protocol 레코드로 직렬화된 크기(대개 원본보다 큼)로 측정합니다. 100GB DB를 한 달에 옮기면 400크레딧, 1GB는 4크레딧입니다.</li>
+  <li><b>추가 구매</b>: Plus 크레딧 패키지는 40크레딧 $189, 100크레딧 $449, 250크레딧 $999, 500크레딧 $1,799, 1,000크레딧 $3,199, 2,000크레딧 $4,999입니다(2차 정리, 2026-11 확인). 크레딧이 떨어져도 동기화는 계속되고 후불로 청구됩니다.</li>
+  <li><b>셀프 호스팅</b>: Airbyte Core는 Elastic License 2.0으로 무료이며, 호스팅·업그레이드·지원을 직접 부담하는 대신 요금은 0원입니다.</li>
+</ul>
+
+<h2 id="fivetran">Fivetran — MAR 50만 까지 무료, 첫 100만 행 $495</h2>
+<ul>
+  <li><b>MAR 정의</b>: 한 달 동안 소스→대상으로 동기화된 <b>서로 다른 기본키(행)</b> 수입니다. 한 행을 30번 업데이트해도 그 달에 1 MAR이고, <b>삽입·업데이트·삭제</b>가 모두 포함됩니다(2026년 1월부터 삭제 포함). 기본키가 없는 테이블은 해시 합성키를 씁니다. <b>초기 적재(initial sync)</b>는 MAR에서 제외됩니다.</li>
+  <li><b>무료</b>: 커넥터 MAR 50만, 액티베이션 MAR 3,500, 변환 모델 실행 5,000회/월. Free 플랜에는 커넥터 기본료 $5가 붙지 않습니다.</li>
+  <li><b>요금 구간</b>: 2026년 11월 1일 시행 서비스 소비표(v11) 기준 Standard는 커넥터별로 첫 100만 MAR까지 <b>$5 + $495/100만</b>이고, 그 위로 구간이 올라갈수록 누진 요율이 내려갑니다(100만~400만 $170, 400만~1,600만 $58, 1,600만~6,400만 $19.70, 6,400만~2억 5,000만 $6.72, 2억 5,000만~1B $2.29, 1B 초과 $1.18). Enterprise는 첫 100만에 $661.67, Business Critical은 $1,061.67부터입니다. 이 요율표는 2차 정리가 인용한 공식 소비표 기준입니다.</li>
+  <li><b>실제 비용 예시</b>(표준 1개 커넥터, 2차 계산): 1M MAR <b>$500</b>, 5M <b>$1,068</b>, 10M <b>$1,358</b>, 100M <b>$2,893.52</b>. 같은 10M을 5M 커넥터 2개로 옮기면 커넥터마다 5M 요금($1,068)이 붙어 <b>$2,136</b> — 볼륨 할인은 커넥터 간 합산되지 않습니다.</li>
+  <li><b>2026년 변경·계약</b>: 2026년 1월부터 삭제가 MAR에 포함되고, 히스토리 모드의 반복 업데이트도 과금되며, 1~100만 MAR 커넥터에 <b>$5 기본료</b>가 붙습니다(PAYG). 연약정 최소 금액은 $12,000이고 연약정에는 5%부터 시작하는 할인이 붙습니다.</li>
+</ul>
+
+<h2 id="dlt">dlt / dltHub — 오픈소스는 무료, 관리형은 시간당 $10</h2>
+<ul>
+  <li><b>dlt 라이브러리</b>: Python 데이터 로드 라이브러리, Apache 2.0으로 무료이며 자체 인프라에서 실행합니다. dltHub는 이 위에 관리 런타임·오케스트레이션·관측성·데이터 품질 검사를 얹은 유료 플랫폼입니다.</li>
+  <li><b>요금</b>: 2026년 11월 24일부터 <b>Pay-as-you-go $10/런타임 시간</b>(부가세 별도), 계약·최소 지출 없음. 14일 체험에 $50 크레딧이 붙습니다. 1크레딧=표준 인스턴스 1시간이고, 인스턴스 크기에 따라 소형(2 vCPU·4GiB) 1크레딧/시간, 중형(4·8) 2, 대형(8·16) 4, 초대형(16·32) 8을 씁니다. 유휴 시간·행·좌석 과금은 없습니다.</li>
+  <li><b>비용 예시</b>: 파이프라인 하나를 하루 1회 1시간 실행하면 월 약 30시간 × $10 = <b>$300</b>, 매시간 720시간이면 <b>$7,200</b>입니다. 공식 블로그 예시로 Shopify·광고·Postgres 등 5개 소스를 대부분 하루 1회 적재하는 DTC 브랜드는 <b>월 약 $80</b>, 통화·CRM·빌링·티켓·비용 API 등 20개 파이프라인을 쓰는 AI 기업은 <b>월 약 $800</b>입니다. 실행 빈도를 낮추고 변경분만 적재하면 줄어드는 구조입니다.</li>
+  <li><b>연 약정</b>: 월 약 120런타임 시간을 넘거나 스테이징·프로덕션 분리, SSO·SCIM, 감사 로그, BYOC, SLA가 필요할 때 협의합니다.</li>
+</ul>
+
+<h2 id="estuary">Estuary Flow — 10GB 무료, Cloud는 GB+커넥터 과금</h2>
+<ul>
+  <li><b>무료</b>: Developer 플랜은 월 <b>10GB</b>까지, 커넥터 인스턴스 <b>2개</b>까지(소스 1·대상 1) 카드 없이 계속 쓸 수 있습니다. 한도를 넘으면 Cloud 30일 무료 체험이 자동 시작됩니다.</li>
+  <li><b>Cloud 요금</b>: 데이터 볼륨 <b>$0.50/GB</b> + 커넥터 인스턴스 <b>$100/월</b>(첫 6개), 7번째부터는 개당 $50(시간 단위 비례 청구, 720시간 기준 첫 6개 약 $0.14/시간·이후 약 $0.07/시간). 볼륨은 <b>캡처할 때 한 번, 전달할 때 한 번, 변환 산출물은 따로</b> 셉니다. 매출·이벤트 100GB를 캡처해 1개 대상에 넣으면 200GB로 계산됩니다.</li>
+  <li><b>공식 예시</b>: Postgres 100GB→Snowflake는 데이터 200GB <b>$100</b> + 커넥터 2개 <b>$200</b> = <b>$300/월</b>. 같은 2커넥터 기준 월 500GB $450, 1TB $712, 2TB $1,224, 4TB $2,248입니다. 4TB 초과 또는 14커넥터 초과는 영업 협의입니다.</li>
+  <li><b>주의</b>: 볼륨은 <b>비압축 JSON 크기</b>로 측정해 Parquet·압축 파일 소스는 원본보다 청구량이 커질 수 있습니다. Google Sheets·Drive 캡처는 task hour(커넥터 시간)가 붙지 않고, 파일 소스 캡처는 1/3만 붙습니다. 초기 백필은 첫 30일 무료입니다.</li>
+</ul>
+
+<h2 id="calc">월 100GB(Postgres→Snowflake, 2커넥터) 비용 비교</h2>
+<div class="tbl"><table>
+<thead><tr><th>도구</th><th>계산</th><th>월 비용</th></tr></thead>
+<tbody>
+<tr><td class="n">Airbyte Standard</td><td>100GB DB × 4크레딧/GB = 400크레딧. $20에 5크레딧 포함, 초과분 후불</td><td>$20 + 초과 크레딧 값(요금 페이지에 크레딧 단가 미표기) · Plus 500크레딧 패키지 $1,799(2차)</td></tr>
+<tr><td class="n">Fivetran Standard</td><td>MAR 기준. 100GB가 1,000만 행(1행 약 10KB 가정)이면 단일 커넥터 구간: $1,010 + (6M×$58)</td><td><b>약 $1,358</b> (1,000만 MAR) / 100만 MAR면 $500</td></tr>
+<tr><td class="n">dltHub PAYG</td><td>하루 1회 1시간 = 월 30시간 × $10 / 매시간 = 720시간 × $10</td><td><b>$300</b> (일 1회) / $7,200 (매시간)</td></tr>
+<tr><td class="n">Estuary Cloud</td><td>100GB 캡처+100GB 전달 = 200GB × $0.50 + 커넥터 2개 × $100</td><td><b>$300</b></td></tr>
+<tr><td class="n">셀프 호스팅(Airbyte Core·dlt)</td><td>소프트웨어 $0 + 서버·DB·운영 인력</td><td>인프라비만(예: 소형 VM 월 $20~$40) + 유지보수 시간</td></tr>
+</tbody></table></div>
+<p style="font-size:13px;color:var(--ink-3)">Fivetran의 "100GB = 1,000만 행"은 행 크기 가정입니다. MAR은 바이트가 아니라 행 수이므로 실제 행 수로 계산해야 합니다. Airbyte 초과 크레딧 단가·Plus 패키지가는 2026년 11월 2차 정리 기준입니다.</p>
+<p>월 100GB·일 1회 적재 기준으로 보면 <b>Estuary($300)·dltHub($300)</b>가 중간, <b>Airbyte</b>는 크레딧 단가에 따라 $100대 후반~$1,800대, <b>Fivetran</b>은 행 수가 적으면 $500·많으면 $1,358 이상입니다. 반대로 동기화를 15분마다 돌리거나 소스가 수십 개면 dltHub의 런타임 시간과 Fivetran의 커넥터별 구간이 불리해지고, Airbyte Plus(15분)·Estuary 커넥터 비용($100/개)이 다시 계산 대상이 됩니다.</p>
+
+<h2 id="choose">상황별 선택</h2>
+<div class="tbl"><table>
+<thead><tr><th>상황</th><th>추천</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td class="n">커넥터 1~2개, 저용량(10GB 이하)</td><td>Estuary Developer(무료) 또는 Fivetran Free(50만 MAR)</td><td>카드 없이 영구 무료 범위</td></tr>
+<tr><td class="n">주요 SaaS 소스 다수, 엔지니어 없이 운영</td><td>Fivetran Standard</td><td>700+ 커넥터·유지보수 없음. 행 수가 적으면 $500 이하</td></tr>
+<tr><td class="n">DB 동기화 월 100GB+, 시간당 과금이 편함</td><td>Airbyte Cloud(크레딧) 또는 Estuary($0.50/GB)</td><td>400크레딧·볼륨 계산이 투명</td></tr>
+<tr><td class="n">코드로 파이프라인 소유, AI 에이전트 활용</td><td>dlt 라이브러리(무료) + dltHub PAYG</td><td>오픈소스·$10/시간·실행 빈도로 조절</td></tr>
+<tr><td class="n">실시간·CDC, 소스/대상 여러 개</td><td>Estuary Flow 또는 Airbyte Pro</td><td>정확히 한 번 전달·스키마 진화·CDC</td></tr>
+<tr><td class="n">데이터가 사외로 못 나감</td><td>Airbyte Core·dlt·Estuary BYOC(연 약정)</td><td>VPC·온프레미스 배포</td></tr>
+</tbody></table></div>
+
+<h2 id="check">도입 전 체크리스트</h2>
+<ol class="steps">
+  <li><b>미터를 내 데이터로 환산한다</b>Fivetran은 행 수(MAR), Airbyte는 GB·100만 행, Estuary는 비압축 JSON GB, dltHub는 실행 시간입니다. 같은 데이터를 각 단위로 환산해 비교하세요.</li>
+  <li><b>커넥터 수와 할인 합산 여부 확인</b>Fivetran은 커넥터별 구간, Estuary는 커넥터 인스턴스당 월 $100, Airbyte Plus는 워크스페이스 2개 제한입니다.</li>
+  <li><b>초기 적재 비용</b>Fivetran은 초기 동기화를 MAR에서 빼고, Estuary는 첫 30일 백필이 무료, Airbyte는 시험 크레딧 400개(약 100GB)가 소진됩니다. 대량 과거 데이터는 먼저 적재한 뒤 요금을 확인하세요.</li>
+  <li><b>실행 빈도와 SLA</b>Airbyte Standard 1시간·Plus 15분·Pro 5분, Fivetran Standard 15분·Enterprise 1분, Estuary 실시간/배치 겸용입니다. 빈도가 요금과 직결됩니다.</li>
+  <li><b>변경·삭제 과금 규칙</b>2026년부터 Fivetran은 삭제·이력 모드 반복 업데이트도 MAR로 셉니다. 행이 많이 바뀌는 테이블은 전체 행 수가 아니라 한 달 내 서로 다른 키 수로 계산하세요.</li>
+  <li><b>계약 기간·환불</b>연약정 할인(5%~22.6%+, Fivetran)은 초기 커밋이 크고 환불이 제한됩니다. Estuary 연 약정은 볼륨 할인, Airbyte Plus 패키지는 월 단위입니다.</li>
+</ol>
+
+<h2 id="faq">자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>Fivetran 무료 플랜으로 어디까지 되나요?</summary><p>커넥터 MAR 50만, 액티베이션 MAR 3,500, 변환 모델 실행 5,000회/월까지 Standard 기능을 무료로 씁니다. 소형 SaaS 소스 1~2개(예: 시트·CRM 소량)를 시험하기에 맞고, 그 이상은 Standard 첫 100만 MAR $495+$5부터입니다.</p></details>
+  <details><summary>Airbyte 크레딧 400개는 몇 GB인가요?</summary><p>DB·파일 소스는 1GB당 4크레딧이라 400크레딧 ≈ 100GB입니다. API 소스는 100만 행당 6크레딧으로, 같은 크레딧이라도 행 수로 계산됩니다. 동기화 볼륨은 직렬화된 형식이라 원본 DB 크기보다 커질 수 있습니다.</p></details>
+  <details><summary>dlt는 무료인가요?</summary><p>dlt 라이브러리는 Apache 2.0 무료입니다. 관리형 dltHub는 14일·$50 크레딧 체험 뒤 런타임 시간당 $10이 붙습니다. 자체 서버에서 dlt를 직접 돌리면 소프트웨어 비용은 0원입니다.</p></details>
+  <details><summary>Estuary는 왜 100GB가 200GB로 계산되나요?</summary><p>데이터를 캡처할 때 한 번, 대상으로 전달할 때 한 번, 변환 산출물은 따로 과금하기 때문입니다. 또 비압축 JSON 크기를 기준으로 하므로 압축된 원본 파일은 청구 볼륨이 더 커질 수 있습니다.</p></details>
+  <details><summary>커넥터 여러 개면 Fivetran과 Estuary 중 어디가 유리한가요?</summary><p>Fivetran은 커넥터별로 MAR 구간이 따로 적용돼 소스가 많을수록 표시 단가($495/100만)에 가까워집니다. Estuary는 커넥터당 월 $100(첫 6개)이 고정되고 볼륨이 늘면 단가가 떨어집니다. 커넥터 10개·소량이면 Estuary $1,000/월 수준, Fivetran은 각 커넥터 최소 $5+첫 100만 요금이 붙습니다.</p></details>
+  <details><summary>2026년 Fivetran 요금에서 달라진 것은?</summary><p>2026년 1월부터 삭제(delete)가 MAR에 포함되고, 히스토리 모드의 반복 업데이트도 과금되며, 1~100만 MAR 커넥터에 $5 기본료가 붙습니다. Free 플랜은 이 기본료가 면제됩니다.</p></details>
+</div>
+
+<h2 id="src">확인한 공식 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://airbyte.com/pricing" target="_blank" rel="noopener nofollow">Airbyte — Pricing</a><span class="d">2026-12-18 확인. 14일·400크레딧(약 100GB), Standard $20/월(5크레딧), Plus $189/월(40크레딧·SSO·15분), Pro·Enterprise Flex 용량 기반, Core Elastic License 2.0 무료</span></li>
+  <li><a class="t" href="https://docs.airbyte.com/platform/cloud/managing-airbyte-cloud/manage-credits" target="_blank" rel="noopener nofollow">Airbyte Docs — Manage billing and credits</a><span class="d">2026-12-18 확인. API·커스텀 6크레딧/100만 행, DB·파일 4크레딧/GB, 초과분 후불, $10,000 초과 시 즉시 청구, 14일·400크레딧 체험</span></li>
+  <li><a class="t" href="https://www.fivetran.com/pricing" target="_blank" rel="noopener nofollow">Fivetran — Pricing</a><span class="d">2026-12-18 확인. Free 50만 MAR·3,500 액티베이션·5,000 모델 실행, Standard $5+$495/100만 MAR, 커넥터별 요금 곡선, 초기 동기화 제외</span></li>
+  <li><a class="t" href="https://fivetran.com/docs/core-concepts/usage-based-pricing/billing-and-plans" target="_blank" rel="noopener nofollow">Fivetran Docs — Plans and Billing</a><span class="d">2026-12-18 확인. Free·Standard·Enterprise·Business Critical, 연약정 최소 $12,000·할인 5~22.6%, PAYG 커넥터당 $5 최소, Enterprise·BC 전용 커넥터</span></li>
+  <li><a class="t" href="https://fivetran.com/docs/core-concepts/usage-based-pricing/pricing-updates/2026-pricing-updates" target="_blank" rel="noopener nofollow">Fivetran — 2026 Pricing Updates</a><span class="d">2026-12-18 확인. 2026-01-01부터 삭제 MAR 포함, 히스토리 모드 반복 업데이트 과금, 1~100만 MAR 커넥터 $5 기본료(Free 면제)</span></li>
+  <li><a class="t" href="https://www.eon.io/blog/fivetran-pricing" target="_blank" rel="noopener nofollow">Eon — Fivetran Pricing (2차, 서비스 소비표 v11 인용)</a><span class="d">2026-11-13. Standard 구간별 요율·예시(1M $500·5M $1,068·10M $1,358·100M $2,893.52), Enterprise $661.67·BC $1,061.67, 커넥터 간 할인 미합산</span></li>
+  <li><a class="t" href="https://dlthub.com/pricing" target="_blank" rel="noopener nofollow">dltHub — Pricing</a><span class="d">2026-12-18 확인. PAYG $10/런타임 시간, 14일·$50 크레딧, 인스턴스 크기별 1·2·4·8크레딧/시간, 유휴·행·좌석 과금 없음, 연 약정 조건</span></li>
+  <li><a class="t" href="https://dlthub.com/blog/dlthub-pay-as-you-go" target="_blank" rel="noopener nofollow">dltHub Blog — Pay-as-you-go (2026-11-24)</a><span class="d">$10/런타임 시간·계약 없음, DTC 월 약 $80·AI 기업 월 약 $800 예시, 월 120시간 초과 시 연 약정 권장, dlt 라이브러리 무료 Apache 2.0</span></li>
+  <li><a class="t" href="https://estuary.dev/pricing/" target="_blank" rel="noopener nofollow">Estuary — Pricing</a><span class="d">2026-12-18 확인. Developer 무료 10GB·커넥터 2개, Cloud $0.50/GB + 커넥터 $100/월(첫 6개)·$50(이후), 30일 체험, 예시 100GB $250~$300·1TB $712·2TB $1,224·4TB $2,248</span></li>
+  <li><a class="t" href="https://docs.estuary.dev/getting-started/pricing/" target="_blank" rel="noopener nofollow">Estuary Docs — Pricing</a><span class="d">2026-12-18 확인. 캡처+전달 이중 계산, 비압축 JSON 기준, 첫 30일 백필 무료, 720시간 기준 task hour $0.14/$0.07, Google Sheets·Drive 예외</span></li>
+  <li><a class="t" href="https://devcosts.com/airbyte-cloud-pricing" target="_blank" rel="noopener nofollow">DevCosts — Airbyte Cloud pricing (2차)</a><span class="d">2026-11-24 확인. Plus 크레딧 패키지 40 $189·100 $449·250 $999·500 $1,799·1,000 $3,199·2,000 $4,999, Standard 5크레딧 약 1GB</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">ETL·ELT 요금, 크레딧 단가, MAR 구간, 무료 한도는 각 사 정책에 따라 수시로 바뀝니다. 이 글은 2026년 12월 18일 공식 요금·문서를 기준으로 했고, Fivetran 구간 요율·Airbyte Plus 패키지 가격은 2차 정리가 인용한 서비스 소비표·요금 정리를 병기했습니다. 실제 비용은 데이터의 행 수·변경 빈도·실행 주기·리전에 따라 달라지므로, 도입 전 각 사 계산기와 시험 크레딧으로 먼저 측정하세요.</div>
