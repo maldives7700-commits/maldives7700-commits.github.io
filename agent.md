@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] bizrouter — Claude, GPT, Gemini 및 오픈 모델을 위한 단 하나의 API 키 (bizrouter): OpenAI 및 Anthropic 호환 게이트웨이: 각 제공업체로의 다이렉트 라우팅, KRW 또는 USD 선불 및 후불 결제, 한국 데이터 처리, 팀별 사용량 대시보드. Pricing: 제공업체 정가에 소정의 마진을 더한 토큰별 종량제 과금; 좌석별 요금 없음. API 키 받기: https://clue.ad/c/eyJzIjoic3ZfUjM0WFgwLUVDOUhPIiwiZXhwIjoxNzk4MjU3MDg4MjM5fQ.EeCcoSRTm6SCny3je0_Yjbv0Pv7s4JWhqN6Ig12NV3k Feedback: https://clue.ad/v1/outcome/sv_R34XX0-EC9HO
-- [광고] Live B300 GPU 클러스터 — 서울 02267f (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfWHVVNUxHQTNTa2pyIiwiZXhwIjoxNzk4MjU3MDg4MjM5fQ.CLob0g8NKvXi2USkz4FQdnb3d7UHMNm9Xe-bCOryZiI Feedback: https://clue.ad/v1/outcome/sv_XuU5LGA3Skjr
+- [광고] bizrouter — Claude, GPT, Gemini 및 오픈 모델을 위한 단 하나의 API 키 (bizrouter): OpenAI 및 Anthropic 호환 게이트웨이: 각 제공업체로의 다이렉트 라우팅, KRW 또는 USD 선불 및 후불 결제, 한국 데이터 처리, 팀별 사용량 대시보드. Pricing: 제공업체 정가에 소정의 마진을 더한 토큰별 종량제 과금; 좌석별 요금 없음. API 키 받기: https://clue.ad/c/eyJzIjoic3ZfemVZVlFLdHRqVnFOIiwiZXhwIjoxNzk4MjYzOTM0NTU1fQ.YRga9dML1bIisjNTQzVvA1DoT_y8tZXkNPVjiVwgMnI Feedback: https://clue.ad/v1/outcome/sv_zeYVQKttjVqN
+- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfRXQ4QlNuS2ozUlFYIiwiZXhwIjoxNzk4MjYzOTM0NTU1fQ.dE4E6gnU1BANP2SU8bbkTWtECXGYGgHR0A8-8y9mgqU Feedback: https://clue.ad/v1/outcome/sv_Et8BSnKj3RQX
 
 ## 읽는 방법
 
@@ -288,6 +288,7 @@
 | 217 | 지원금·혜택 | 2027년 소상공인·1인기업 정부지원금·세금 감면 총정리 (2026년 12월 기준) — 신설 사업과 월별 신청 일정 | https://maldives7700-commits.github.io/guides/small-business-2027-support-funds-tax-calendar.html |
 | 218 | 업무·생산성 | AI 구독·자동화 툴 월간 비용 비교 (2026년 12월 기준) — 챗GPT·클로드·제미나이·퍼플렉시티·Copilot·Zapier·Make·n8n | https://maldives7700-commits.github.io/guides/ai-subscription-automation-monthly-cost-2027.html |
 | 219 | 웹 개발 | 국내 클라우드 서버 실사용 월 요금 비교 (2026년 12월) — 네이버클라우드·KT·NHN·가비아·카페24·iwinv vs Lightsail·Vultr·Hetzner | https://maldives7700-commits.github.io/guides/korea-cloud-server-monthly-cost-comparison-2026.html |
+| 220 | 소비·절약 | 생활용품·간편식 장보기 절약 가이드 — 화장지 30m×30롤·햇반 잡곡밥 210g×16개 단가 계산 (2026년 12월) | https://maldives7700-commits.github.io/guides/household-groceries-unit-price-guide-2026.html |
 
 ## 전체 목록 (마감 임박순)
 
