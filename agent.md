@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfSkx2d3MwZk1lbHBQIiwiZXhwIjoxNzk4Mjk4NDI1MzMzfQ.GoqWkugSUH9uLbx-Lo0J6cOGKqCPAzA9G2pSsrd0mPA Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_JLvws0fMelpP
-- [광고] Live B300 GPU 클러스터 — 서울 02267f (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfY3R6WUxMX09jOWx4IiwiZXhwIjoxNzk4Mjk4NDI1MzMzfQ.xUIusaiNJuAB2g1Y1jHOa2Q5bgEvUMlVceYgch5lsSE Feedback: https://clue.ad/v1/outcome/sv_ctzYLL_Oc9lx
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfTkdfMHU4MmE5ZmRPIiwiZXhwIjoxNzk4Mjk5OTAyNTUxfQ.yJC6OKmz9k40iNn-GsWb9Oa1Ez2cqZz0lyS1ipH63H0 Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_NG_0u82a9fdO
+- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfTHFnWE1oVi14VjhRIiwiZXhwIjoxNzk4Mjk5OTAyNTUxfQ.E7lnMpOQOEDkcL6jb-CRiwpaQ9NVhqzsBBo7b5pnyj0 Feedback: https://clue.ad/v1/outcome/sv_LqgXMhV-xV8Q
 
 ## 읽는 방법
 
@@ -309,6 +309,16 @@
 | 238 | 소비·절약 | AI 구독료 통합 관리·가성비 비교 (2026년 12월) — ChatGPT Plus·Claude Pro·Gemini AI Pro·Perplexity Pro·Cursor(그록 빌드) 월 비용 점검 | https://maldives7700-commits.github.io/guides/ai-subscription-cost-management-2026.html |
 | 239 | 지원금·혜택 | 2027년 1인가구·신혼부부 전월세 지원 총정리 — 버팀목 전세대출·신혼부부 전용·신생아 특례·청년월세·주거급여 소득/자산 기준 | https://maldives7700-commits.github.io/guides/jeonse-monthly-rent-support-2027-guide.html |
 | 240 | 소비·절약 | 가정용 정수기·공기청정기·비데 렌탈 vs 구매 총비용(TCO) 계산 및 약정 해지 위약금 체크리스트 (2026년 12월) | https://maldives7700-commits.github.io/guides/water-purifier-air-cleaner-bidet-rental-vs-buy-tco-2026.html |
+| 241 | 웹 개발 | Korea Telecommunications & Location-Based Service (LBS) Registration Checklist for Apps & AI Services (2026–2027) | https://maldives7700-commits.github.io/guides/en-korea-telecom-lbs-registration-checklist-2026.html |
+| 242 | 웹 개발 | Korea Game Rating (GRAC/GCRB) & Probability Disclosure Compliance Guide for Global Publishers (2026–2027) | https://maldives7700-commits.github.io/guides/en-korea-game-rating-probability-disclosure-compliance-guide-2026.html |
+| 243 | 웹 개발 | Korea Telephony Compliance for AI Voice Agents: Caller-ID Pre-Registration, 070/080 Numbers & SIP Trunk Pricing (2026–2027) | https://maldives7700-commits.github.io/guides/en-korea-voice-ai-telephony-caller-id-pre-registration-compliance-2026.html |
+| 244 | 웹 개발 | Korea Withholding Tax on Foreign Vendors & Cross-Border SaaS Payments: 20% Default Rate, Treaty Relief & VAT Reverse Charge (2026–2027) | https://maldives7700-commits.github.io/guides/en-korea-foreign-vendor-withholding-tax-royalty-treaty-guide-2026.html |
+| 245 | AI·개발 | Running vLLM & SGLang on Kubernetes in Production: GPU Sharing (MIG/MPS), KV-Cache Routing & Autoscaling (2026–2027) | https://maldives7700-commits.github.io/guides/en-vllm-sglang-kubernetes-production-gpu-sharing-autoscaling-2026.html |
+| 246 | 금융·안전 | 2027년 실손보험 4세대·5세대 전환·할인/할증 기준 및 청구 누락 방지 체크리스트 | https://maldives7700-commits.github.io/guides/silson-4th-5th-generation-switch-discount-surcharge-claim-checklist-2027.html |
+| 247 | 세금·절세 | 2027년 국민연금·기초연금·개인연금(연금저축·IRP) 수령액 늘리는 전략과 세액공제 한도 | https://maldives7700-commits.github.io/guides/national-basic-private-pension-2027-withdrawal-strategy-tax-credit.html |
+| 248 | 소비·절약 | 인터넷·TV 결합상품 약정 만료 시 해지 방어 vs 신규 가입 사은품(현금) 실수령 비교 가이드 (2026~2027) | https://maldives7700-commits.github.io/guides/internet-tv-bundle-renewal-retention-vs-new-signup-2027.html |
+| 249 | 세금·절세 | 2027년 소상공인·프리랜서 노란우산공제·종합소득세 경비처리·부가세 신고 절세 체크리스트 | https://maldives7700-commits.github.io/guides/small-business-freelancer-yellow-umbrella-expense-vat-checklist-2027.html |
+| 250 | 소비·절약 | 가정용 로봇청소기·건조기·식기세척기 구매 전 설치 조건·전기료·유지비(필터/세제) 비교 가이드 (2026) | https://maldives7700-commits.github.io/guides/robot-vacuum-dryer-dishwasher-installation-electricity-maintenance-cost-2026.html |
 
 ## 전체 목록 (마감 임박순)
 

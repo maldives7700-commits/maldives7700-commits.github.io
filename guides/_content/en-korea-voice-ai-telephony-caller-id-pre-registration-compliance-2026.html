@@ -1,0 +1,141 @@
+<p class="lead">Korea applies its ordinary telephony and anti-spam rules to AI voice agents — and two developments in 2026 make them sharper. First, the 2026-07-10 amendment to the notice on falsely displayed caller numbers (MSIT Notice No. 2026-48) adds express provisions on internet SMS caller-ID pre-registration, international-call identification notices and SMS identification codes, several of them effective <b>2027-01-01</b>. Second, the Korean telephony market now has domestic AI-voice CPaaS with published list prices, so the question is no longer only Twilio. As of December 2026, outbound to Korea is <b>$0.0552/min to landlines and $0.0524/min to mobiles on Twilio</b> (plus a $0.0040/min browser or SIP leg), while domestic SIP providers bundle minutes: Korea AI Telecom Business is ₩50,000/month including 3,000 inbound and 200 outbound minutes, then ₩31/min; KAT Cloud Business is ₩55,000/month including 3,000 inbound and 400 outbound minutes, then ₩33/min. This guide covers the caller-ID rules, advertising-call consent, the 2027 notice changes, and a like-for-like cost model.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 20, 2026 (KST) · Telecommunications Business Act Art. 84-2 (caller-ID spoofing ban), MSIT Notice No. 2026-48 (in force 2026-07-10, some clauses 2027-01-01), Network Act Art. 50 and Enforcement Decree Arts. 61–62 (advertising calls), Twilio Voice pricing page (South Korea, Dec 2026), Korea AI Telecom and KAT Cloud published list prices (2026-11-24/25), KT/LG U+/SK Broadband enterprise internet-phone tariffs</dd></div>
+  <div><dt>Caller-ID spoofing</dt><dd>Telecommunications Business Act Art. 84-2 · no displaying a number that is not yours or licensed to you · up to <b>3 years or ₩100M</b> for spoofing; providing a spoofing service/device also banned · carriers must block spoofed numbers</dd></div>
+  <div><dt>SMS caller-ID pre-registration</dt><dd>Since 2015-10-16 · register the sending number with your SMS provider before sending · documents: telecom subscription certificate (issued within 1–3 months), business registration, ID/employment certificate, power of attorney if a third party's number · approval usually <b>1–2 business days</b> · individual limit 3 mobile + 5 landline numbers; corporation 4 mobile + one per employee (examples)</dd></div>
+  <div><dt>Advertising calls (AI voice included)</dt><dd>Network Act Art. 50 · prior express consent; existing-customer 6-month exception for the same kind of goods; <b>no calls 21:00–08:00 KST</b> without separate night consent; disclose "advertising call", sender name and contact, and free opt-out at the start; provide a free opt-out (080 number or in-call refusal); confirm processing within <b>14 days</b>; re-confirm consent every <b>2 years</b> · fines up to <b>₩30M</b>; prohibited acts up to 1 year or ₩10M</dd></div>
+  <div><dt>Twilio (Korea, Dec 2026)</dt><dd>Programmable Voice outbound: landline <b>$0.0552/min</b>, mobile <b>$0.0524/min</b> · browser/app leg $0.0040/min · SIP interface $0.0040/min · Elastic SIP termination to Korea landline $0.0512/min, mobile $0.0484/min · billed per call rounded up to the whole minute</dd></div>
+  <div><dt>Korean SIP/070 providers</dt><dd>Korea AI Telecom Individual ₩5,000/mo (1 number, 500 inbound min, 50 outbound min; extra inbound ₩3.1/min, outbound ₩31/min); Business ₩50,000/mo (15 concurrent calls, 3,000 inbound, 200 outbound; extra ₩3.1 / ₩31 per min; +100 concurrent ₩100,000/mo) · KAT Cloud Personal ₩11,000/mo (500 inbound, 70 outbound; extra ₩3.3 / ₩33); Business ₩55,000/mo (10 lines, 3,000 inbound, 400 outbound; +100 lines ₩110,000/mo) · Telkit: number ₩7,700 per 30 days, inbound ₩13.2/min, mobile outbound ₩79.2/min, landline ₩16.5/min</dd></div>
+  <div><dt>Carrier enterprise internet phone</dt><dd>KT biz basic ₩2,200/mo, 1.5원/sec all calls, install ₩44,000 (waived with term) · LG U+ general ₩2,200/mo, 41.8원/3min, mobile 12.87원/10sec · SK Broadband wired line from ₩2,200–3,300/mo, 41.8원/3min, mobile 12.87원/10sec, install ₩11,000 · exchange-installed (IP-PBX) products have minimum channel units (e.g. SKB 30 channels = ₩66,000/mo)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="rules">1. Five rules that apply to every AI call into Korea</h2>
+<div class="tbl"><table>
+<thead><tr><th>Area</th><th>Rule</th><th>Basis</th></tr></thead>
+<tbody>
+<tr><td class="n">Caller ID</td><td>Do not display a number that is not your company's or licensed to you; no spoofing, including via a foreign SIP route made to look like a Korean caller</td><td>Telecommunications Business Act Art. 84-2</td></tr>
+<tr><td class="n">Advertising call consent</td><td>Express prior consent from the recipient; night hours (21:00–08:00 KST) need separate consent; existing-customer exception only in narrow cases</td><td>Network Act Art. 50(1), (3); Decree Art. 61</td></tr>
+<tr><td class="n">Disclosure at the start</td><td>Say that the call is advertising, the sender's name and contact, and the free opt-out method — in the opening seconds, in Korean</td><td>Network Act Art. 50(4), (6); Decree Annex 6</td></tr>
+<tr><td class="n">Free opt-out and honouring it</td><td>Provide a no-cost refusal channel (080 number and/or in-call refusal), record it, notify the result within 14 days, never call again; check the FTC do-not-call registry for telemarketing</td><td>Art. 50(2), (6)–(8); Decree Arts. 62-2, 62-3</td></tr>
+<tr><td class="n">SMS follow-up</td><td>Text messages need a pre-registered sender number; advertising texts need the same consent, night and opt-out rules</td><td>Art. 84-2; MSIT Notice 2026-48 Art. 10</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>Extraterritorial reach:</b> the Network Act applies to conduct abroad that affects the Korean market or Korean users (Art. 5-2). A Korea-based AI agent calling Korean numbers from a US or Singapore server is still covered, and KISA guidance applies the same advertising-text rules to overseas senders. Night hours are measured at the recipient's Korean local time, not your server's time zone.</div>
+
+<h2 id="callerid">2. Caller-ID rules for AI agents</h2>
+<h3>The ban and what it means in practice</h3>
+<ul>
+  <li><b>Art. 84-2(1):</b> no spoofing or otherwise falsely displaying the sender's number with intent to deceive for pecuniary gain or to cause harm (calls and texts). Penalty up to <b>3 years or ₩100M</b> (Art. 95-2).</li>
+  <li><b>Art. 84-2(2):</b> no providing, making or selling services or devices that can falsely display a caller number for profit.</li>
+  <li><b>Art. 84-2(3):</b> carriers must block or correct falsely displayed calls; calls originating abroad may carry an international-origin notice (or be blocked).</li>
+  <li><b>For AI agents:</b> call only from a number assigned to your service or one you have documented authority to use. Do not show the user's own 010 number unless you obtained approval (below). Avoid routing through a foreign carrier or SIP provider in a way that presents a Korean-looking caller ID; overseas-origin calls receive the international notice or are blocked by Korean carriers.</li>
+</ul>
+<h3>The 010-number exception — SK Telecom's "A." case</h3>
+<p>In December 2026, SK Telecom's AI service <b>A.</b> (에이닷올) launched a "make the call for me" feature that displays the <b>user's own 010 number</b> to the recipient. This is not a regulatory carve-out: SK Telecom applied to MSIT for a <b>caller-number change approval</b> under Art. 84-2 and the Notice on falsely displayed caller numbers, which allows a carrier to change the displayed number for a legitimate reason with MSIT approval (Notice Art. 3(1)6). The government said such approvals run only <b>1–2 per year</b> because the review is strict, and that other AI-agent operators (including Pickle and Meta's "Muse") can apply under the same criteria.</p>
+<ul>
+  <li><b>Application package:</b> application form; business registration or corporate registry; overall network and system diagram for caller-number changes; interconnection route and call-processing flowchart; user identity-verification procedure and method; other service-description materials (Notice Art. 3(2)). The carrier must process the change itself and may not delegate it (Art. 3(4)).</li>
+  <li><b>Safety features SK Telecom added:</b> the user confirms the recipient and content and approves each call; the AI states in the first sentence on whose request it is calling and that it is an AI; max 3 calls per recipient per day; no calls between 22:00 and 06:00; only SKT subscribers for now.</li>
+  <li><b>The default route for everyone else:</b> call from the service's own number (070 or a dedicated company number) and open with "I'm the AI assistant calling on behalf of OO."</li>
+</ul>
+
+<h2 id="sms">3. SMS caller-ID pre-registration and the 2027-01-01 notice changes</h2>
+<p>Internet SMS in Korea has required a <b>pre-registered sender number</b> since 2015-10-16 (Telecom Act Art. 84-2 and the MSIT notice). The messaging provider (문자중계사업자) must verify that the applicant owns the number or has the owner's prior consent. The 2026-07-10 amendment (Notice No. 2026-48) restates and tightens this in Art. 10, with the supplementary provision setting <b>2027-01-01</b> as the effective date for Art. 10 (pre-registration), Art. 9 (SMS identification code insertion/sharing), Art. 6 (international-call notice service), and several other clauses.</p>
+<div class="tbl"><table>
+<thead><tr><th>Step</th><th>What is needed</th></tr></thead>
+<tbody>
+<tr><td class="n">1. Know whose number it is</td><td>The owner's name on the telecom subscription certificate decides the document set — not the first digits of the number (a company-owned 010 is a "company number")</td></tr>
+<tr><td class="n">2. Prepare documents</td><td>Telecom service subscription certificate (usually issued within 1–3 months); business registration certificate; representative ID or employee employment certificate + ID (birth date only); power of attorney when using another person's or company's number</td></tr>
+<tr><td class="n">3. Apply through your SMS provider</td><td>Each provider (LG U+ enterprise messaging, SMS resellers, Alimtalk dealers) has its own portal; review takes about <b>1–2 business days</b> (up to 3 at some resellers)</td></tr>
+<tr><td class="n">4. Limits and reuse</td><td>Typical limits: individual 3 mobile + 5 landline; corporation 4 mobile + one per employee; a number cannot normally be registered on multiple accounts without internal review; remove numbers whose contract ended or owner changed</td></tr>
+<tr><td class="n">5. Keep evidence</td><td>Keep the registration approval and the owner's consent documents; providers must keep proof for 1 year after service ends (Notice Art. 10(6))</td></tr>
+</tbody></table></div>
+
+<h2 id="ads">4. Advertising calls: consent, night hours, opt-out</h2>
+<p>The Network Act Art. 50 applies to "any person" who sends commercial advertising through an electronic transmission medium, and KISA guidance treats both recorded ARS and live AI speech as covered. Whether a call is "advertising" is judged by its content: a booking confirmation or delivery notice is not advertising, but adding a promotion to a "happy call" or reminder turns the whole call into advertising.</p>
+<ol class="steps">
+  <li><b>Prior express consent.</b> Store the date, method and scope of consent. Exceptions: (a) a customer whose contact details you obtained in a transaction, for the same kind of goods/services, within <b>6 months</b> after the transaction ended (Decree Art. 61(1)); (b) a phone-sales operator under the Door-to-Door Sales Act who explains the source of the personal data <b>in a live human voice</b>. KISA reads that exception as excluding pre-recorded or machine voices — an AI voice agent should assume it does <b>not</b> qualify.</li>
+  <li><b>Night consent.</b> Calls between <b>21:00 and 08:00 KST</b> require consent separate from the general consent (email is the only exception). Measure time at the recipient in Korea.</li>
+  <li><b>Opening disclosure.</b> At the start of the call: that it is an advertising call, the sender's name, phone number or address, the opt-out and consent-withdrawal method, and that refusal is free (Decree Annex 6). Example: "안녕하세요, OO쇼핑 AI 상담원입니다. 본 전화는 OO쇼핑의 광고 전화입니다. 원하지 않으시면 무료 수신거부 080-XXXX-XXXX로 전화 주시거나 지금 '거부'라고 말씀해 주세요."</li>
+  <li><b>Free and easy opt-out.</b> A toll-free 080 number and/or in-call refusal; record the refusal and suppress the number from future campaigns. KISA treats a live human saying "tell me if you want to refuse" as sufficient notice of the method, but has not said whether AI speech qualifies — announcing an 080 number <b>and</b> capturing in-call refusal is the safe design.</li>
+  <li><b>Honour refusals and the do-not-call list.</b> Never call someone who refused or withdrew consent; for telemarketing (전화권유판매), check the FTC do-not-call registry (donotcall.go.kr).</li>
+  <li><b>Result notice and re-confirmation.</b> Notify the recipient of the result within <b>14 days</b> of a consent, refusal or withdrawal; re-confirm consent every <b>2 years</b>.</li>
+  <li><b>No prohibited tricks:</b> no blocking or evading opt-outs, auto-generated numbers, auto-registering contacts, hiding identity, or "ring and drop" calls (Art. 50(5)) — 1 year or ₩10M.</li>
+</ol>
+<div class="warnbox"><b>Penalties:</b> most Art. 50 violations carry fines up to <b>₩30M</b> (Network Act Art. 74/76). Caller-ID spoofing is a criminal offence (up to 3 years or ₩100M), and carriers must suspend the service of an offending line or messaging account (Notice Art. 12).</div>
+
+<h2 id="pricing">5. Numbers, SIP trunks and a like-for-like cost model</h2>
+<p>There are three ways to get a Korean caller ID: a carrier enterprise internet phone (070 number), a domestic cloud-SIP/API provider, or an overseas CPaaS (Twilio). Only the domestic options give you a fully Korean-managed route with 070 numbers; Twilio's Korean pricing is simple but has no published new 070 issuance on its Korea pricing page.</p>
+<div class="tbl"><table>
+<thead><tr><th>Provider / product</th><th>Monthly fixed</th><th>Included minutes</th><th>Inbound / outbound after bundle</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">Korea AI Telecom — Individual</td><td>₩5,000 (VAT incl.)</td><td>500 in, 50 out</td><td>₩3.1 / ₩31 per min (first tier to 10,000 min)</td><td>070 number issued immediately; extra number ₩1,900/mo</td></tr>
+<tr><td class="n">Korea AI Telecom — Business</td><td>₩50,000</td><td>3,000 in, 200 out</td><td>₩3.1 / ₩31 per min</td><td>15 concurrent calls; +100 concurrent ₩100,000/mo</td></tr>
+<tr><td class="n">KAT Cloud — Personal</td><td>₩11,000</td><td>500 in, 70 out</td><td>₩3.3 / ₩33 per min</td><td>1 number; extra ₩1,980/mo</td></tr>
+<tr><td class="n">KAT Cloud — Business</td><td>₩55,000</td><td>3,000 in, 400 out</td><td>₩3.3 / ₩33 per min</td><td>10 lines; +100 lines ₩110,000/mo</td></tr>
+<tr><td class="n">Telkit</td><td>₩7,700 per number / 30 days</td><td>None</td><td>Inbound ₩13.2; landline out ₩16.5; mobile out ₩79.2 per min</td><td>Rate shown for &lt; ₩100,000 monthly spend</td></tr>
+<tr><td class="n">Twilio Programmable Voice</td><td>Number fees separate</td><td>None</td><td>Inbound to browser/SIP $0.0040/min; out to Korea landline $0.0552, mobile $0.0524</td><td>Plus $0.0040/min browser/app or SIP leg; rounded up per minute</td></tr>
+<tr><td class="n">Twilio Elastic SIP Trunking</td><td>Trunk fee</td><td>None</td><td>Termination to Korea landline $0.0512, mobile $0.0484</td><td>BYOC/SIP leg $0.0040/min</td></tr>
+<tr><td class="n">KT biz / LG U+ / SKB enterprise internet phone</td><td>₩2,200–3,300 per line</td><td>Metered or fixed-bundle plans</td><td>41.8원/3min (≈₩13.9/min) landline; 12.87원/10sec (≈₩77.2/min) mobile; KT 1.5원/sec</td><td>IP-PBX/hybrid hardware; install ₩11,000–₩44,000; exchange products have minimum channels (e.g. 30)</td></tr>
+</tbody></table></div>
+<h3>Worked example: 1,000 outbound minutes a month to Korean mobiles</h3>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Calculation (VAT excluded for Twilio; Korean prices VAT included)</th><th>Monthly ≈</th></tr></thead>
+<tbody>
+<tr><td class="n">Korea AI Telecom Business</td><td>₩50,000 + 800 min × ₩31 = ₩50,000 + ₩24,800</td><td><b>₩74,800</b> (≈$55 at ₩1,350)</td></tr>
+<tr><td class="n">KAT Cloud Business</td><td>₩55,000 + 600 min × ₩33 = ₩55,000 + ₩19,800</td><td><b>₩74,800</b> (≈$55)</td></tr>
+<tr><td class="n">Telkit</td><td>₩7,700 + 1,000 × ₩79.2</td><td>₩86,900 (≈$64)</td></tr>
+<tr><td class="n">Twilio Programmable Voice (mobile)</td><td>1,000 × $0.0524 = $52.40; + browser/SIP leg 1,000 × $0.0040 = $4.00</td><td><b>$56.40</b> (≈₩76,100)</td></tr>
+<tr><td class="n">Twilio Elastic SIP (mobile)</td><td>1,000 × $0.0484 = $48.40; + SIP leg $4.00</td><td>$52.40 (≈₩70,700) + trunk fee</td></tr>
+<tr><td class="n">KT/LG/SKB carrier phone (mobile)</td><td>1,000 × ₩77.2 + ₩2,200–3,300 per line</td><td>≈₩79,400–80,500 + hardware</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>Read the bundle, not the headline per-minute rate:</b> Korean outbound after the bundle is ₩31–33/min (≈$0.023–0.024) — roughly half Twilio's list rate — but you pay ₩50,000–55,000 a month before the first outbound minute. At 1,000 minutes the options are nearly equal; at 5,000 minutes the Korean bundle costs about ₩199,000 (≈$147) vs Twilio's ≈$282, and at 200 minutes a Twilio pay-as-you-go account is cheaper. Add the one-off cost of caller-ID approval or number set-up, and note Twilio rounds every call up to a whole minute.</div>
+
+<h2 id="checklist">6. Compliance checklist before your first outbound campaign</h2>
+<ol class="steps">
+  <li><b>Decide the caller ID.</b> Use a service-owned 070 or company number; do not display the user's 010 without an MSIT caller-number-change approval.</li>
+  <li><b>Register SMS sender numbers</b> with your messaging provider for every number you will text from, and keep the subscription certificates and owner consents.</li>
+  <li><b>Classify each call script:</b> transactional notice vs advertising. Remove promotional lines from service calls unless you have advertising consent.</li>
+  <li><b>Collect and store consent</b> with date, method and scope; separate night-call consent (21:00–08:00 KST); set a 2-year re-confirmation job.</li>
+  <li><b>Write the opening disclosure</b> into the AI's first turn: advertising, sender name, contact, free opt-out, and that refusal is free.</li>
+  <li><b>Implement in-call refusal:</b> detect "거부", "그만", "연락하지 마세요" in Korean and suppress the number immediately; do not try to persuade.</li>
+  <li><b>Provide an 080 opt-out number</b> (or other zero-cost channel) and include it in the opening and in follow-up texts; honor do-not-call registrations for telemarketing.</li>
+  <li><b>Log and process opt-outs:</b> notify results within 14 days, keep a suppression list, and make sure retries or campaigns respect it.</li>
+  <li><b>Enforce the clock:</b> block outbound dials 21:00–08:00 KST unless night consent is on file; run the scheduler in KST.</li>
+  <li><b>Do not hide the route:</b> avoid foreign SIP termination that presents a Korean caller ID; check how the carrier marks international-origin calls.</li>
+  <li><b>Disclose the AI:</b> have the agent say in the first sentence that it is an AI assistant and on whose behalf it calls.</li>
+  <li><b>Keep evidence for 1 year+</b> (consent, opt-out, sender-number verification) and monitor the 2027-01-01 notice provisions.</li>
+</ol>
+
+<h2 id="faq">7. Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Can an AI voice agent legally make advertising calls to Korean numbers?</summary><p>Yes, if you have express prior consent (with a separate night consent for 21:00–08:00 KST), you open the call with the advertising disclosure and a free opt-out method, you honour refusals and the do-not-call registry, you notify the result within 14 days and re-confirm consent every 2 years. The "existing customer for 6 months" exception is narrow, and the live-voice telemarketer exception is unlikely to apply to recorded or AI speech.</p></details>
+  <details><summary>Can the agent display the user's own 010 number?</summary><p>Not without approval. SK Telecom displays the user's 010 number in its AI "A." service only after obtaining MSIT's caller-number-change approval under Art. 84-2 and the notice, a process the government says approves only 1–2 applications a year. Other AI providers may apply with network diagrams, caller-flow charts and identity-verification procedures. Until then, call from a service-owned number and identify the AI in the first sentence.</p></details>
+  <details><summary>What changed in the caller-ID notice on 2027-01-01?</summary><p>The amendment published 2026-07-10 (MSIT Notice No. 2026-48) sets 2027-01-01 as the start date for several clauses, including Art. 10 (internet SMS sender-number pre-registration), Art. 9 (SMS identification code insertion/sharing) and Art. 6 (international-call notice service). Pre-registration itself has been required since 2015, so treat this as a formalization and tightening, not a brand-new rule.</p></details>
+  <details><summary>Is Twilio or a Korean SIP provider cheaper?</summary><p>It depends on volume. At 1,000 outbound mobile minutes a month, Korea AI Telecom Business and KAT Cloud Business both cost about ₩74,800 (VAT included) and Twilio Programmable Voice about $56.40 including the browser/SIP leg — roughly ₩76,100. Above about 2,000–3,000 minutes the Korean bundle wins (₩31–33/min after the bundle vs $0.052+ per minute); below a few hundred minutes, Twilio's pay-as-you-go has no monthly floor. Twilio also rounds each call up to a whole minute.</p></details>
+  <details><summary>Do we need to register the 070 number for outbound calls, or only for SMS?</summary><p>Pre-registration with the messaging provider is specifically required for internet SMS. For voice, the obligation is not to spoof a caller ID — your SIP provider or carrier must be able to present a number actually assigned to you. Most Korean providers also check the number's ownership when you activate a 070 channel.</p></details>
+  <details><summary>What are the penalties?</summary><p>Caller-ID spoofing: up to 3 years or ₩100M. Most advertising-call violations (consent, night hours, disclosure, opt-out): fines up to ₩30M. Prohibited acts such as hiding identity or evading opt-outs: up to 1 year or ₩10M. Carriers must also suspend the offending line or SMS account.</p></details>
+  <details><summary>Does an inbound-only AI receptionist need advertising consent?</summary><p>No — Art. 50 governs outbound advertising. Inbound calls still need a lawful caller-ID presentation, and if the receptionist upsells or advertises during the call, the advertising rules can attach to the outbound part of the conversation. Recording calls for quality requires compliance with the Communications Secrets Protection Act notice rules.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.msit.go.kr/" target="_blank" rel="noopener">MSIT Notice No. 2026-48 — falsely displayed caller numbers (in force 2026-07-10, some clauses 2027-01-01)</a><span class="d">Caller-number change grounds and application documents, SMS pre-registration, international-call notice</span></li>
+  <li><a class="t" href="https://www.msit.go.kr/" target="_blank" rel="noopener">Full text of the notice (PDF)</a><span class="d">Art. 3 legitimate grounds, Art. 10 SMS pre-registration, Art. 12 service suspension, supplementary effective dates</span></li>
+  <li><a class="t" href="https://www.lguplus.com/" target="_blank" rel="noopener">LG U+ — how to pre-register a sender number (updated 2026-01-20)</a><span class="d">Documents for using another person's or company's number, portal steps</span></li>
+  <li><a class="t" href="https://www.fnnews.com/news/202612161108305655" target="_blank" rel="noopener">Financial News — SK Telecom's "A." AI calls showing the user's 010 number (2026-12-16)</a><span class="d">MSIT caller-number change approval, 1–2 approvals a year, safety features</span></li>
+  <li><a class="t" href="https://katcloud.kr/blog/korea-telecom-rules-ai-agent" target="_blank" rel="noopener">KAT Cloud — Korean telecom rules for AI voice agents (secondary, 2026-11-04)</a><span class="d">Summary of Art. 84-2, Network Act Art. 50 consents, night hours, opt-out, penalties</span></li>
+  <li><a class="t" href="https://www.twilio.com/en-us/voice/pricing/kr" target="_blank" rel="noopener">Twilio — Programmable Voice pricing, South Korea (Dec 2026)</a><span class="d">Outbound landline $0.0552/min, mobile $0.0524/min, browser/SIP $0.0040/min</span></li>
+  <li><a class="t" href="https://koreaaitel.com/blog/korea-sip-trunk-pricing" target="_blank" rel="noopener">Korea AI Telecom — Korean SIP trunk and concurrent-call pricing (2026-11-24)</a><span class="d">Korea AI Telecom/KAT Cloud Business plans, KT/LG U+/SKB enterprise phone rates</span></li>
+  <li><a class="t" href="https://koreaaitel.com/blog/korea-070-voice-api-comparison" target="_blank" rel="noopener">Korea AI Telecom — 070 voice API comparison: Korea AI Telecom vs KAT Cloud vs Twilio (2026-11-25)</a><span class="d">Individual plans, per-minute tiers, 070 issuance</span></li>
+  <li><a class="t" href="https://biz.skbroadband.com/" target="_blank" rel="noopener">SK Broadband — enterprise internet phone tariffs</a><span class="d">₩2,200–3,300/mo basic, 41.8원/3min, 12.87원/10sec, install ₩11,000</span></li>
+  <li><a class="t" href="https://www.msit.go.kr/" target="_blank" rel="noopener">SMS provider pre-registration guide (secondary)</a><span class="d">Document matrix by owner type, number limits, 1–2 day approval</span></li>
+  <li><a class="t" href="en-korea-alimtalk-sms-api-guide-2026.html">Companion guide — Korea SMS &amp; KakaoTalk Alimtalk API guide</a><span class="d">Provider pricing, template review, fallback SMS</span></li>
+  <li><a class="t" href="realtime-voice-agent-api-webrtc-2026.html">Companion guide (Korean) — real-time voice agent API and WebRTC pricing</a><span class="d">OpenAI Realtime, LiveKit, Daily, Twilio Media Streams</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language reference based on Korean statutes, MSIT/KISA guidance and published provider pricing checked on 2026-12-20 (KST). Korean list prices include VAT unless noted; Twilio prices exclude tax and change without notice. Compliance depends on the purpose and content of each call — this is general information, not legal advice. Check the current statutes and consult Korean counsel before launching an outbound AI calling campaign.</div>
