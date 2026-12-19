@@ -8,7 +8,7 @@
   <div><dt>Levers</dt><dd>GQA (8 KV heads instead of 64 = 8× smaller KV) · FP8 KV cache (<code>--kv-cache-dtype fp8</code>) halves bytes/token → 2× resident tokens · tensor parallelism splits KV heads across N GPUs (8 KV heads → TP 1/2/4/8) but does not change total KV · batching multiplies KV, not weights</dd></div>
   <div><dt>vLLM defaults (late 2026)</dt><dd><code>--gpu-memory-utilization</code>: <b>1.0</b> with the extensible KV cache (default on CUDA/ROCm), <b>0.92</b> elsewhere (older docs and many scripts use 0.9). <code>--block-size</code> 16 tokens. <code>--max-model-len auto</code> fits the largest length that fits in the remaining KV memory. Startup log: <code>GPU KV cache size: N tokens, Maximum concurrency for L tokens per request: X×</code></dd></div>
   <div><dt>vLLM budget equation</dt><dd>KV pool = (total VRAM × <code>gpu_memory_utilization</code>) − model weights − activations/CUDA graphs/non-torch memory. Raising <code>gpu_memory_utilization</code> grows the pool; lowering <code>max_model_len</code> only reduces what one request may need</dd></div>
-  <div><dt>Quick fit examples (approximate)</dt><dd>70B BF16 (141 GB) needs <b>≥2×80 GB</b> just for weights — TP=4 on 4×80 GB is the practical floor for real context · 70B FP8 (71 GB) on 1×80 GB leaves ~9 GB → ~28K tokens KV, or ~57K with FP8 KV · 70B 4-bit (~37 GB) on 1×80 GB leaves ~35 GB (at 0.9 util) → ~107K tokens BF16 KV · 8B BF16 (16 GB) on a 24 GB card (0.9 util) → ~42K tokens BF16 KV, ~84K with FP8 KV</dd></div>
+  <div><dt>Quick fit examples (approximate)</dt><dd>70B BF16 (141 GB) needs <b>≥2×80 GB</b> just for weights — TP=4 on 4×80 GB is the practical floor for real context · 70B FP8 (71 GB) on 1×80 GB leaves only ~9 GB at a full 1.0 budget (~1 GB at 0.9 util) → ~28K tokens KV at most; TP=2 is the practical option · 70B 4-bit (~37 GB) on 1×80 GB leaves ~35 GB (at 0.9 util) → ~107K tokens BF16 KV · 8B BF16 (16 GB) on a 24 GB card (0.9 util) → ~42K tokens BF16 KV, ~84K with FP8 KV</dd></div>
 </dl></div>
 
 {{TOC}}
@@ -71,9 +71,9 @@ head_dim = cfg.get("head_dim", cfg["hidden_size"] // cfg["num_attention_heads"])
 <thead><tr><th>Scenario (approximate, before overhead)</th><th>Weights per GPU</th><th>Free for KV</th><th>KV tokens (BF16 → FP8 KV)</th></tr></thead>
 <tbody>
 <tr><td class="n">70B FP8, 1×80 GB, util 0.9 (72 GB)</td><td>≈71 GB</td><td>≈1 GB</td><td>Starts only with tiny context — use TP=2 or lower precision</td></tr>
-<tr><td class="n">70B FP8, 2×80 GB, TP=2, util 0.9</td><td>≈35.3 GB</td><td>≈36 GB → minus activations</td><td>≈112K tokens → ≈224K tokens</td></tr>
+<tr><td class="n">70B FP8, 2×80 GB, TP=2, util 0.9</td><td>≈35.5 GB</td><td>≈36.5 GB per GPU → minus activations</td><td>≈223K tokens → ≈445K tokens</td></tr>
 <tr><td class="n">70B 4-bit (~37 GB), 1×80 GB, util 0.9</td><td>≈37 GB</td><td>≈35 GB (before overhead)</td><td>≈107K tokens → ≈214K tokens</td></tr>
-<tr><td class="n">70B BF16, 4×80 GB, TP=4, util 0.9</td><td>≈35.3 GB</td><td>≈36 GB per GPU ×4</td><td>≈107K tokens per GPU pool (total 428K) → doubled with FP8 KV</td></tr>
+<tr><td class="n">70B BF16, 4×80 GB, TP=4, util 0.9</td><td>≈35.3 GB</td><td>≈36.7 GB per GPU (total ≈147 GB)</td><td>≈449K tokens → ≈897K tokens</td></tr>
 <tr><td class="n">8B BF16, 1×24 GB (RTX 4090), util 0.9</td><td>≈16 GB</td><td>≈5.5 GB</td><td>≈42K tokens → ≈84K tokens</td></tr>
 <tr><td class="n">8B BF16, 1×48 GB (L40S), util 0.9</td><td>≈16 GB</td><td>≈27 GB</td><td>≈210K tokens → ≈420K tokens</td></tr>
 </tbody></table></div>
