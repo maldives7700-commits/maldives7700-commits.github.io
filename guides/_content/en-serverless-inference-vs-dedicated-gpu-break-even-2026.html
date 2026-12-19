@@ -1,0 +1,153 @@
+<p class="lead">"Should we self-host our LLM or keep calling an API?" is really three questions stacked together. First: <b>serverless GPU vs a dedicated GPU box</b> — which is cheaper at your duty cycle? Second: <b>self-hosted GPU vs per-token API</b> — which is cheaper per million tokens at your throughput? Third: <b>which constraints (memory, latency, residency, ops)</b> override the math? This guide gives the break-even formulas and a worked calculator using official rates checked on December 18–19, 2026: Modal H100 at <b>$4.29/hr</b>, RunPod Serverless H100 PRO at <b>$5.89/hr</b>, RunPod Secure Pod at <b>$4.39/hr</b>, Lambda 8×H100 at <b>$4.59/GPU-hr</b>, and Seoul-region H100 at <b>₩5,520/hr</b> (Ellis). Every throughput number below is labelled as an assumption — substitute your own measured tokens per second.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 18–19, 2026 (KST) · provider pricing pages via companion guides; USD at ₩1,350</dd></div>
+  <div><dt>Serverless GPU (H100 SXM)</dt><dd>Modal <b>$4.29/hr</b> (+CPU $0.047/hr/core, RAM $0.008/GiB-hr, 60s idle default) · RunPod Serverless H100 PRO <b>$5.89/hr</b> (bills from worker start)</dd></div>
+  <div><dt>Dedicated / persistent (H100)</dt><dd>RunPod Community Pod <b>$2.69</b> · RunPod Secure Pod <b>$4.39</b> · Lambda 1-GPU $4.89 / 8-GPU <b>$4.59</b> per GPU-hr · CoreWeave $8.07 · AWS Capacity Block $5.97 (8-GPU block)</dd></div>
+  <div><dt>Seoul region (H100)</dt><dd>Ellis <b>₩5,520/hr</b> (≈$4.09) · Naver Cloud 8-GPU node ₩92,007/hr (≈₩11,500/GPU) · gcube ₩1,000,000/week (≈₩5,952/hr) · KT Cloud ₩114.4M/month for 8 (VAT incl.)</dd></div>
+  <div><dt>Per-token API reference</dt><dd>Kimi K3.1 Pro $2/$10 · GLM 5.3 $0.90–1.40 in / $4.00–4.40 out · gpt-oss-120b $0.037–0.60 in / $0.17–0.60 out (per MTok)</dd></div>
+  <div><dt>Verdict rule of thumb</dt><dd>Below ~50–75% sustained GPU utilization, serverless or API wins; above it, reserved pods/clusters win. At very low volume, per-token API usually beats self-hosting on cost and effort.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="rates">The rate card you are dividing by (Dec 2026)</h2>
+<p>All GPU rates are per GPU-hour, GPU only unless noted, VAT excluded, on-demand list price. Prices move weekly — confirm on the checkout page before you budget.</p>
+<div class="tbl"><table>
+<thead><tr><th>GPU-hour (H100 80GB SXM)</th><th>Price</th><th>730 h / month</th><th>Billing character</th></tr></thead>
+<tbody>
+<tr><td class="n">Modal (serverless)</td><td>$4.29</td><td>$3,132</td><td>Per second; CPU/RAM separate; default 60s idle billed; +15–75% if region-pinned</td></tr>
+<tr><td class="n">RunPod Serverless (H100 PRO)</td><td>$5.89</td><td>$4,300</td><td>Billed from worker start to stop, per second rounded up; 5s default idle</td></tr>
+<tr><td class="n">RunPod Community Pod</td><td>$2.69</td><td>$1,964</td><td>Persistent, community hosts</td></tr>
+<tr><td class="n">RunPod Secure Pod</td><td>$4.39</td><td>$3,205</td><td>Persistent, secure tier</td></tr>
+<tr><td class="n">Lambda (8-GPU)</td><td>$4.59</td><td>$3,351</td><td>Persistent; 1-GPU instance $4.89</td></tr>
+<tr><td class="n">AWS Capacity Block (8-GPU)</td><td>$5.97</td><td>$4,358</td><td>Reserved block; H100 quota starts at 0</td></tr>
+<tr><td class="n">CoreWeave (8-GPU node)</td><td>$8.07</td><td>$5,891</td><td>Persistent node; spot H100 $2.78 (preemptible)</td></tr>
+<tr><td class="n">Ellis AI Cloud (Seoul)</td><td>₩5,520 (≈$4.09)</td><td>₩4,029,600</td><td>Single GPU hourly, storage included</td></tr>
+<tr><td class="n">Naver Cloud (Seoul, 8-GPU node)</td><td>₩92,007/node (≈₩11,500/GPU)</td><td>₩67.2M/node</td><td>Whole node hourly</td></tr>
+<tr><td class="n">KT Cloud (Seoul, 8-GPU monthly)</td><td>—</td><td>₩114.4M (VAT incl.)</td><td>Monthly commit; 25–30% discount for 1-year commit</td></tr>
+</tbody></table></div>
+<p>For comparison, here is the same GPU family on the serverless side that also sells larger cards (GPU only):</p>
+<div class="tbl"><table>
+<thead><tr><th>GPU</th><th>Modal</th><th>RunPod Serverless</th><th>Vast.ai median (on-demand)</th></tr></thead>
+<tbody>
+<tr><td class="n">B300 288GB</td><td>$8.99</td><td>$13.99</td><td>$9.83</td></tr>
+<tr><td class="n">B200 180–192GB</td><td>$7.49</td><td>$12.19</td><td>$8.05</td></tr>
+<tr><td class="n">H200 141GB</td><td>$4.99</td><td>$6.99</td><td>$4.15</td></tr>
+<tr><td class="n">H100 80GB</td><td>$4.29</td><td>$5.89</td><td>$3.40</td></tr>
+<tr><td class="n">A100 80GB</td><td>$2.69</td><td>$2.99</td><td>$1.21 (tracker)</td></tr>
+<tr><td class="n">L40S 48GB</td><td>$1.99</td><td>$1.89</td><td>$0.67</td></tr>
+<tr><td class="n">RTX 4090 24GB</td><td>—</td><td>$1.34</td><td>$0.47</td></tr>
+</tbody></table></div>
+
+<h2 id="formula1">Break-even #1 — serverless GPU vs dedicated pod</h2>
+<p>If the same GPU costs <code>S</code> per active hour on serverless and <code>D</code> per hour on a persistent pod billed 24/7, the break-even utilization is simply:</p>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code>break-even utilization  U* = D / S_effective
+S_effective = S × (1 + idle_tail / active) + cold_start_cost   // per active hour</code></pre>
+<div class="tbl"><table>
+<thead><tr><th>Serverless option</th><th>Dedicated option</th><th>U* (hours/day)</th></tr></thead>
+<tbody>
+<tr><td class="n">RunPod Serverless $5.89</td><td>RunPod Secure $4.39</td><td><b>74.5% (17.9 h)</b></td></tr>
+<tr><td class="n">RunPod Serverless $5.89</td><td>RunPod Community $2.69</td><td>45.7% (11.0 h)</td></tr>
+<tr><td class="n">RunPod Serverless $5.89</td><td>Lambda 8-GPU $4.59</td><td>77.9% (18.7 h)</td></tr>
+<tr><td class="n">Modal $4.29 (GPU only)</td><td>RunPod Secure $4.39</td><td>102% — Modal wins on GPU-only rate</td></tr>
+<tr><td class="n">Modal $4.29 + 4 cores + 32GiB = $4.74</td><td>RunPod Secure $4.39</td><td><b>92.6% (22.2 h)</b></td></tr>
+<tr><td class="n">Modal $4.74</td><td>RunPod Community $2.69</td><td>56.8% (13.6 h)</td></tr>
+<tr><td class="n">Modal $4.74</td><td>CoreWeave $8.07</td><td>170% — serverless always cheaper at list</td></tr>
+<tr><td class="n">Modal $4.74</td><td>Ellis Seoul ₩5,520 (≈$4.09)</td><td>86.3% (20.7 h)</td></tr>
+<tr><td class="n">Modal $4.74</td><td>Naver Cloud ≈$8.50/GPU</td><td>179% — Seoul node never wins on price alone</td></tr>
+</tbody></table></div>
+<div class="warnbox"><b>Three costs hide behind "per active hour".</b>
+<ul>
+  <li><b>Cold start and model load.</b>RunPod Serverless bills from the moment a worker starts, including loading weights. A 70B FP16 model (≈140GB of weights) does not load in two seconds. Keep a warm floor or move to a pod.</li>
+  <li><b>Idle tail.</b>Modal bills 60 seconds after the last input by default; RunPod's default idle timeout is 5 seconds. A request stream that arrives every 30 seconds keeps a Modal container alive indefinitely — measure your inter-arrival gap.</li>
+  <li><b>Extras.</b>Modal CPU/RAM, Volumes at $0.09/GiB-month (first 1 TiB free), egress $0.04/GiB; region pinning multiplies the base price 1.15–1.75×; non-preemptible runs triple CPU/RAM rates.</li>
+</ul></div>
+<p>So: for an internal tool used in bursts (a few hours a day), serverless is clearly cheaper. Once a service has to answer someone at any hour — or even keeps a model warm 18–20 hours a day — a persistent pod (RunPod Secure / Community) or a committed block is the cheaper steady state, and serverless becomes the burst overflow.</p>
+
+<h2 id="formula2">Break-even #2 — self-hosted GPU vs per-token API</h2>
+<p>Self-hosting is a fixed monthly cost divided by the tokens you can produce. With <code>T</code> = effective output tokens per second per GPU, <code>U</code> = utilization, and <code>C</code> = monthly cost per GPU:</p>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code>tokens / month = T × 3,600 × 730 × U
+self-host cost per MTok = C / (T × 3,600 × 730 × U / 1,000,000)
+
+break-even API output price ($/MTok) = C × 1,000,000 / (T × 3,600 × 730 × U)
+break-even hours of GPU per month = C × 1,000,000 / (API_price × T × 3,600)</code></pre>
+<p>Now plug in an explicit assumption: <b>T = 1,000 output tokens/second on one H100</b> running an open-weight model with vLLM-class batching. That is an assumption, not a benchmark — Llama-class 70B models are typically lower per GPU; 8–30B models can be several times higher; measure yours with your prompt lengths and concurrency.</p>
+<div class="tbl"><table>
+<thead><tr><th>Monthly volume (output tokens)</th><th>GPU-hours @ 1,000 tok/s</th><th>RunPod Serverless $5.89</th><th>RunPod Secure Pod $4.39 (730h)</th><th>API at $10/MTok (Kimi K3.1 Pro)</th><th>API at $4.40/MTok (GLM 5.3)</th></tr></thead>
+<tbody>
+<tr><td class="n">100M</td><td>27.8 h</td><td>$164</td><td>$3,205</td><td>$1,000</td><td>$440</td></tr>
+<tr><td class="n">500M</td><td>138.9 h</td><td>$818</td><td>$3,205</td><td>$5,000</td><td>$2,200</td></tr>
+<tr><td class="n">1B</td><td>277.8 h</td><td>$1,636</td><td>$3,205</td><td>$10,000</td><td>$4,400</td></tr>
+<tr><td class="n">2.628B (1 GPU full month)</td><td>730 h</td><td>$4,301</td><td>$3,205</td><td>$26,280</td><td>$11,563</td></tr>
+<tr><td class="n">3B</td><td>833 h (2 GPUs needed)</td><td>2 GPU $6,406</td><td>1 GPU short — 2 GPUs $6,410</td><td>$30,000</td><td>$13,200</td></tr>
+</tbody></table></div>
+<p>Read the table this way: the per-token API is cheapest up to a few hundred million tokens a month; serverless GPU takes over around the point where API spend exceeds serverless GPU-hours; and a full-time dedicated pod wins once you can keep a GPU busy most of the month. Change <code>T</code> by 2× and every self-hosted number halves or doubles — which is why you measure throughput before you commit.</p>
+<ul>
+  <li><b>Self-host wins against an API when:</b> monthly tokens ÷ (T × 3.6M) gives GPU-hours &gt; 730 × (D/S) — i.e. a dedicated GPU would sit busy nearly all month.</li>
+  <li><b>API wins when:</b> volume is spiky, you need frontier quality (Claude Fable 5.2 $8/$40, Opus 5.5 $4/$20, gpt-6.3-astra $8/$40), or your ops team is one person.</li>
+  <li><b>Hybrid is common:</b> a small self-hosted model for classification, routing and summarization on cheap GPUs, plus an API for hard requests. An LLM gateway can route between them.</li>
+</ul>
+
+<h2 id="memory">Before the math: will the model even fit?</h2>
+<p>GPU memory sizing decides whether "1×H100" is even an option:</p>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code>weights GB ≈ params (B) × bytes per parameter
+  FP16 = 2 bytes · FP8 = 1 byte · INT4 = 0.5 byte
+KV cache GB ≈ 2 × layers × kv_heads × head_dim × seq_len × batch × bytes
+  (grows linearly with context length and concurrency)</code></pre>
+<ul>
+  <li><b>70B FP16 ≈ 140 GB</b> of weights — does not fit one 80GB H100; use 2×H100, FP8, or quantized weights. Storage: a 140GB volume on Modal (after free 1 TiB) costs about $14/month, but the <b>load time</b> on every cold start is the real cost.</li>
+  <li><b>8–30B models</b> fit comfortably on a single H100/L40S/4090 and are usually where self-hosting actually beats APIs on cost.</li>
+  <li><b>Long context</b> inflates KV cache; at 100K-token contexts a single sequence can consume more memory than the weights. Benchmark with your real prompt lengths.</li>
+  <li><b>Latency target:</b> time-to-first-token is dominated by prefill (input tokens); tokens-per-second by decode. Throughput charts assume batching; a single-stream interactive endpoint gets far less than the 1,000 tok/s assumption.</li>
+</ul>
+
+<h2 id="utilization">What utilization do you actually have?</h2>
+<p>Take the last 30 days of API logs from a gateway or provider dashboard: hourly request counts, input/output tokens, and gaps. Then estimate:</p>
+<div class="tbl"><table>
+<thead><tr><th>Workload pattern</th><th>Typical duty cycle</th><th>Likely winner</th></tr></thead>
+<tbody>
+<tr><td class="n">Internal AI assistant, business hours</td><td>~30–40% (8–10 h/day)</td><td>Serverless GPU or API</td></tr>
+<tr><td class="n">Customer-facing chatbot with long quiet nights</td><td>20–50% with bursts</td><td>Serverless base + dedicated burst, or API</td></tr>
+<tr><td class="n">Batch enrichment / offline jobs</td><td>Bursts that can fill a GPU 24/7 when queued</td><td>Serverless GPU; schedule the queue to keep the GPU hot</td></tr>
+<tr><td class="n">Agent backend with continuous requests</td><td>70–95%</td><td>Dedicated pod or committed cluster</td></tr>
+<tr><td class="n">Training / fine-tuning</td><td>100% for days</td><td>Dedicated or reserved block; spot with checkpoints</td></tr>
+</tbody></table></div>
+
+<h2 id="seoul">Korea data residency: what the premium buys</h2>
+<p>If Korean law or enterprise customers require data processing in Korea, only a handful of Seoul-region options sell H100 compute, and most sell 8-GPU nodes or monthly contracts: Ellis single GPU ₩5,520/hr (≈$4.09), Naver Cloud 8-GPU node ₩92,007/hr (≈₩11,500/GPU ≈ $8.50), gcube ₩1,000,000/week (≈₩5,952/hr), AWS Seoul p5.48xlarge $75.96/hr node with Capacity Block $5.97/GPU-hr, KT Cloud ₩114.4M/month VAT-inclusive for 8 GPUs. Against a global on-demand rate of $2.69–4.59, you are paying roughly a 0–2× premium for residency, domestic contracts and 세금계산서, in-region latency (single-digit to low-tens of ms vs ~130–200 ms round-trip to US regions) and support. For a voice agent or real-time document tool serving Korean users, that latency difference alone can decide the architecture.</p>
+
+<h2 id="scenarios">Three architecture scenarios, costed</h2>
+<div class="tbl"><table>
+<thead><tr><th>Scenario</th><th>Assumptions</th><th>Monthly cost</th><th>Pick</th></tr></thead>
+<tbody>
+<tr><td class="n">A. Demo / internal tool</td><td>50M output tokens/month, T=1,000 tok/s, ~14 GPU-hours</td><td>Modal ≈$65–80 incl. CPU/RAM; API $220–500</td><td>API if quality matters; Modal if self-hosted model is enough</td></tr>
+<tr><td class="n">B. SaaS feature, moderate volume</td><td>1B output tokens/month, 278 GPU-hours (38% duty)</td><td>Serverless $1,636 · Secure Pod $3,205 · API $4,400 (GLM 5.3)</td><td>Serverless GPU with a warm window, or API if ops bandwidth is thin</td></tr>
+<tr><td class="n">C. Always-on agent backend</td><td>2.6B+ output tokens/month, &gt;80% duty</td><td>Secure Pod $3,205 · Community $1,964 · API ≥$11,500</td><td>Dedicated pod or reserved block; keep serverless as burst</td></tr>
+</tbody></table></div>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>At what utilization does a dedicated pod beat serverless?</summary><p>Depends on the pair. RunPod Serverless H100 PRO $5.89 vs Secure Pod $4.39 breaks even at about 74.5% (17.9 h/day). Against a Community Pod at $2.69 it is about 46% (11 h/day). Modal's GPU-only $4.29 is cheaper than a Secure Pod — but add CPU/RAM ($4.74 with 4 cores + 32GiB) and the break-even moves to ~93%.</p></details>
+  <details><summary>What is the single most uncertain number in the calculator?</summary><p>Effective tokens per second (T). The 1,000 tok/s figure used here is an illustrative assumption, not a benchmark. Measure it with your model, quantization, context length and batching — a 2× error moves every break-even point by 2×.</p></details>
+  <details><summary>Why is the Seoul price higher than global rates?</summary><p>Because you are buying residency, domestic contracts and tax invoices, lower latency and local support, and most Korean providers sell 8-GPU nodes or monthly contracts. Ellis at ₩5,520/hr is the exception that sells a single GPU hourly and roughly matches global Secure Pod rates.</p></details>
+  <details><summary>Does prompt caching change the comparison?</summary><p>Yes, for the API side. Caching can cut repeated input tokens to 10% of the input price (Claude-style cache reads), and batch APIs can halve prices. If most of your tokens are cached input, the API gets cheaper and the break-even volume for self-hosting moves upward.</p></details>
+  <details><summary>What about spot or preemptible GPUs?</summary><p>CoreWeave spot H100 is listed around $2.78/hr and Vast.ai median around $3.40 — cheaper than reserved — but capacity can be reclaimed. Use spot only with checkpointing and no SLA, or as a burst tier behind a dedicated base.</p></details>
+  <details><summary>Where does latency show up?</summary><p>Serverless cold starts (model load from storage) dominate time-to-first-token after idle. Dedicated pods avoid it. For interactive agents, include a warm floor or a small always-on pod for the first request and autoscale the rest.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="serverless-gpu-pricing-2026.html">Serverless · spot GPU pricing comparison (Korean, 2026-12-18)</a><span class="d">Modal, RunPod Serverless, Vast.ai per-GPU rates; idle and startup billing details</span></li>
+  <li><a class="t" href="gpu-cloud-hosting-guide-2026.html">GPU cloud hosting guide (Korean, 2026-12-17–18)</a><span class="d">RunPod Pod / Lambda / CoreWeave / AWS Capacity Block / Seoul rates</span></li>
+  <li><a class="t" href="en-korea-gpu-cloud-seoul-h100-b300-pricing-2026.html">Korea GPU cloud pricing — Seoul regions (English, 2026-12-18)</a><span class="d">Ellis, Naver Cloud, KT Cloud, AWS Seoul, gcube; latency and residency; serverless-vs-pod break-even hours</span></li>
+  <li><a class="t" href="ai-model-api-pricing-2026.html">AI model and API pricing comparison (Korean, 2026-12-18)</a><span class="d">Frontier model input/output and cache prices</span></li>
+  <li><a class="t" href="llm-inference-api-comparison-2026.html">Open-weight LLM inference API comparison (Korean, 2026-12-18)</a><span class="d">Kimi K3.1 Pro, GLM 5.3, DeepSeek V4.1 Flash, gpt-oss-120b prices by provider; cache discounts</span></li>
+  <li><a class="t" href="llm-inference-engine-comparison-2026.html">LLM inference engine comparison (Korean)</a><span class="d">vLLM · SGLang · TensorRT-LLM · llama.cpp throughput factors</span></li>
+  <li><a class="t" href="spot-preemptible-instance-cost-checkpoint-2026.html">Spot and preemptible instance cost strategy (Korean)</a><span class="d">Checkpointing and interruption risk</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language reference. GPU and API prices were checked on 2026-12-18–19 (KST) from provider pricing pages via the companion guides and change weekly. Throughput figures (1,000 output tok/s per H100) are illustrative assumptions, not measured benchmarks; run your own measurement before committing to reserved capacity. Not financial advice.</div>

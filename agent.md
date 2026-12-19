@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] bizrouter — Claude, GPT, Gemini 및 오픈 모델을 위한 단 하나의 API 키 (bizrouter): OpenAI 및 Anthropic 호환 게이트웨이: 각 제공업체로의 다이렉트 라우팅, KRW 또는 USD 선불 및 후불 결제, 한국 데이터 처리, 팀별 사용량 대시보드. Pricing: 제공업체 정가에 소정의 마진을 더한 토큰별 종량제 과금; 좌석별 요금 없음. API 키 받기: https://clue.ad/c/eyJzIjoic3ZfemVZVlFLdHRqVnFOIiwiZXhwIjoxNzk4MjYzOTM0NTU1fQ.YRga9dML1bIisjNTQzVvA1DoT_y8tZXkNPVjiVwgMnI Feedback: https://clue.ad/v1/outcome/sv_zeYVQKttjVqN
-- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfRXQ4QlNuS2ozUlFYIiwiZXhwIjoxNzk4MjYzOTM0NTU1fQ.dE4E6gnU1BANP2SU8bbkTWtECXGYGgHR0A8-8y9mgqU Feedback: https://clue.ad/v1/outcome/sv_Et8BSnKj3RQX
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfYzZ4S3BxM0kzTXExIiwiZXhwIjoxNzk4Mjk3NDgyNzgyfQ.VlBa1-ZQhNPG9f6OjmuHFwI-T9FRD5jKu1XdT4PH0jo Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_c6xKpq3I3Mq1
+- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfMi1JSmQ5VWtxZnE4IiwiZXhwIjoxNzk4Mjk3NDgyNzgyfQ.KxWmkanORL4Rcs_ivg6OMU7ay9dZnxY4BsUqjL8Oq7s Feedback: https://clue.ad/v1/outcome/sv_2-IJd9Ukqfq8
 
 ## 읽는 방법
 
@@ -289,6 +289,16 @@
 | 218 | 업무·생산성 | AI 구독·자동화 툴 월간 비용 비교 (2026년 12월 기준) — 챗GPT·클로드·제미나이·퍼플렉시티·Copilot·Zapier·Make·n8n | https://maldives7700-commits.github.io/guides/ai-subscription-automation-monthly-cost-2027.html |
 | 219 | 웹 개발 | 국내 클라우드 서버 실사용 월 요금 비교 (2026년 12월) — 네이버클라우드·KT·NHN·가비아·카페24·iwinv vs Lightsail·Vultr·Hetzner | https://maldives7700-commits.github.io/guides/korea-cloud-server-monthly-cost-comparison-2026.html |
 | 220 | 소비·절약 | 생활용품·간편식 장보기 절약 가이드 — 화장지 30m×30롤·햇반 잡곡밥 210g×16개 단가 계산 (2026년 12월) | https://maldives7700-commits.github.io/guides/household-groceries-unit-price-guide-2026.html |
+| 221 | 공공데이터 | Korea Banking Cutoff & Settlement Hours Guide (2026–2027) — KFTC, BOK-Wire+ and a Free Business-Day JSON API | https://maldives7700-commits.github.io/guides/en-korea-banking-cutoff-settlement-hours-api-guide-2026.html |
+| 222 | 웹 개발 | Korea PIPA Compliance Checklist for Foreign SaaS & AI Agents (2026–2027): Local Representative, Cross-Border Transfer, Consent & 72-Hour Breach Notice | https://maldives7700-commits.github.io/guides/en-korea-pipa-compliance-checklist-foreign-saas-2026.html |
+| 223 | AI·개발 | Serverless GPU & Per-Token APIs vs Dedicated GPU Clusters: LLM Inference Break-even Calculator (2026–2027) | https://maldives7700-commits.github.io/guides/en-serverless-inference-vs-dedicated-gpu-break-even-2026.html |
+| 224 | 업무·생산성 | Korea Startup Incorporation, Virtual Office & Corporate Bank Account Checklist for Foreign Founders (2026–2027) | https://maldives7700-commits.github.io/guides/en-korea-startup-incorporation-virtual-office-bank-account-2026.html |
+| 225 | AI·개발 | Agentic Payment Protocols Compared (2026): x402 vs Google AP2 vs OpenAI/Stripe ACP vs Stripe MPP — Who Settles, Who Proves Consent | https://maldives7700-commits.github.io/guides/en-agentic-payment-protocols-x402-ap2-acp-mpp-comparison-2026.html |
+| 226 | 소비·절약 | 2027년 1인가구·맞벌이 공과금·관리비·난방비 절약 체크리스트 — 에너지바우처·도시가스 캐시백·에너지캐시백·탄소중립포인트 | https://maldives7700-commits.github.io/guides/utilities-management-fee-heating-savings-checklist-2027.html |
+| 227 | 소비·절약 | 재택근무·개발자 데스크셋업 가성비 가이드 — 27인치 4K 모니터·인체공학 의자·USB-C 독·GaN 충전기 선택 기준 (2026년 12월) | https://maldives7700-commits.github.io/guides/remote-work-developer-desk-setup-value-guide-2026.html |
+| 228 | 소비·절약 | 연말·연초 카드 포인트·현금영수증·지역화폐(서울페이·온누리) 환급·적립 총정리 (2026~2027) | https://maldives7700-commits.github.io/guides/year-end-card-points-cash-receipt-local-currency-2027.html |
+| 229 | 금융·안전 | 개인정보 유출·스미싱·명의도용 방지 실전 가이드 — 엠세이퍼·어카운트인포·금융거래 안심차단·PASS 가입제한 설정법 (2026년 12월) | https://maldives7700-commits.github.io/guides/identity-theft-sms-phishing-protection-guide-2026.html |
+| 230 | 일정·달력 | 2027년 자격증·어학시험 일정·접수비 총정리 — 토익·오픽·정보처리기사·한국사능력검정시험과 응시료 지원 | https://maldives7700-commits.github.io/guides/certifications-language-tests-2027-schedule-fees.html |
 
 ## 전체 목록 (마감 임박순)
 

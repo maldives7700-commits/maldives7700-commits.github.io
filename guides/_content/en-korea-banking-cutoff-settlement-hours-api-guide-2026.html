@@ -1,0 +1,182 @@
+<p class="lead">In Korea, a bank transfer can show up in the receiver's app at 23:45 on a Friday — and still be settled between banks on Monday morning. That gap is the difference between <b>customer-facing availability</b> (what your app shows) and <b>interbank settlement</b> (when the Bank of Korea finalizes the net position). This guide sets out the 2026–2027 operating hours you actually have to code against: <b>BOK-Wire+ 09:00–20:00</b> (extended on 2026-03-30), <b>KFTC's interbank network hours</b> (타행환 07:00–18:00, branch counters 09:00–16:00), the <b>per-bank internet/mobile transfer windows</b> (most close around 23:30–23:58 and reopen after the 23:50–00:05 settlement blackout), the overnight <b>11:00 net settlement</b>, and CMS/giro cutoffs. It also gives you a free JSON API for Korean business days.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 19, 2026 (KST) · Bank of Korea press releases, KFTC business rules and service pages, bank notice pages, participant lists</dd></div>
+  <div><dt>BOK-Wire+</dt><dd><b>09:00–20:00</b> weekdays from 2026-03-30 (was 09:00–17:30) · closed on Korean bank holidays · final settlement of retail net positions at <b>11:00</b></dd></div>
+  <div><dt>KFTC interbank transfer</dt><dd>타행환 (window/counter): network <b>07:00–18:00</b> on business days per the KFTC rule; counter service <b>09:00–16:00</b></dd></div>
+  <div><dt>Internet / mobile transfer</dt><dd>Most banks: roughly <b>00:05–23:50</b>, with a KFTC settlement blackout <b>23:50–00:05</b> (Hana)</dd></div>
+  <div><dt>Giro / CMS cutoffs</dt><dd>Electronic giro 17:00 · internet giro 22:00 · CMS direct credit 11:30 (same-day) · debit next-day</dd></div>
+  <div><dt>Free API</dt><dd><code>GET /api/v1/holidays-2026-2027.json</code> — 46 holiday dates for 2026–2027, no key, CORS open</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="layer">Two clocks: customer availability vs interbank settlement</h2>
+<p>Almost every bug in "why didn't my payment arrive in time" questions comes from mixing these two up.</p>
+<div class="tbl"><table>
+<thead><tr><th>Layer</th><th>What the customer sees</th><th>When it is final</th><th>Owner</th></tr></thead>
+<tbody>
+<tr><td class="n">Interbank transfer (retail, electronic banking)</td><td>Money appears in the receiver's account almost immediately, including evenings and weekends (within each bank's transfer window)</td><td>Net position settled through BOK-Wire+ at <b>11:00 the next business day</b></td><td>KFTC network → BOK</td></tr>
+<tr><td class="n">Branch interbank transfer (타행환)</td><td>Counter transfer sent during counter hours</td><td>Next business day via BOK-Wire+</td><td>KFTC</td></tr>
+<tr><td class="n">Large-value / urgent KRW (RTGS)</td><td>Sent through BOK-Wire+</td><td>Real time, individual, final within <b>09:00–20:00</b></td><td>Bank of Korea</td></tr>
+<tr><td class="n">CMS direct debit / giro</td><td>Collected on scheduled date</td><td>Credit transfers same-day (cutoff 11:30); debits and bank giro settled next business day</td><td>KFTC</td></tr>
+</tbody></table></div>
+<p>The Bank of Korea has described this overnight exposure — receiving bank credits the customer before banks settle — as a credit-risk gap. Its 2022 Payment and Settlement Systems Report pointed to an <b>RTGS-based fast payment system with ISO 20022 and a target around 2028</b>. Treat that as a roadmap item, not a current API contract.</p>
+
+<h2 id="bokwire">BOK-Wire+ hours changed in March 2026</h2>
+<p>The Bank of Korea <b>extended BOK-Wire+ operating hours on March 30, 2026</b>, from 09:00–17:30 to <b>09:00–20:00</b>, adding 2.5 hours of overlap with major currencies' large-value systems. The extension was tied to the WGBI inclusion of Korean government bonds on April 1, 2026 and to easier same-day won funding for foreign investors.</p>
+<ul>
+  <li><b>Start of day:</b> 09:00 KST (unchanged).</li>
+  <li><b>CLOSING OF FUNDS TRANSFERS:</b> 20:00 KST on business days.</li>
+  <li><b>Customer fund transfer deadline</b> (수취인지정자금이체·연계결제): moved from 30 minutes before close to <b>10 minutes before close</b> — i.e. 19:50.</li>
+  <li><b>Net obligations of retail systems</b> (KFTC, checks, giro, ATM nets) finalize at <b>11:00</b> the next business day; some systems settle at designated times (11:00 / 14:00 by payment type).</li>
+  <li><b>Closed</b> on Korean public holidays and weekends; do not schedule corporate treasury runs on a "bank holiday" even if it is not a stock-market holiday.</li>
+</ul>
+<div class="warnbox"><b>Do not hardcode 17:30 anywhere.</b>Any flow that assumed the 17:30 close (FX settlement, securities DvP, treasury sweeps) changed on 2026-03-30. Re-read the Bank of Korea's revised settlement rule notice (2026-02-13) before you adapt old assumptions.</div>
+
+<h2 id="kftc">KFTC interbank network: 타행환 07:00–18:00 and what it means for your app</h2>
+<p>KFTC's 타행환공동망업무규약 시행세칙 (revised 2024-11-28), Article 7, sets the interbank funds-transfer operating window for business days at <b>07:00 to 18:00</b>. KFTC's public service page separately lists over-the-counter (창구) hours as <b>09:00–16:00</b> weekdays — that is the branch counter service window, not the full network window. Fees for 타행환 are set by each bank.</p>
+<div class="tbl"><table>
+<thead><tr><th>Channel</th><th>Typical hours (2026)</th><th>Source of truth</th></tr></thead>
+<tbody>
+<tr><td class="n">Bank branch counter (타행환)</td><td>09:00–16:00, business days</td><td>KFTC service page</td></tr>
+<tr><td class="n">KFTC network rule</td><td>07:00–18:00, business days</td><td>시행세칙 제7조</td></tr>
+<tr><td class="n">Internet / mobile banking</td><td>Per bank, mostly ~00:05–23:50 / 23:55</td><td>Bank notice pages, participant list</td></tr>
+<tr><td class="n">KFTC settlement blackout</td><td>23:50–00:05 (Hana example)</td><td>Bank notice page</td></tr>
+</tbody></table></div>
+<p>The practical takeaway: the <b>cutoff most API-driven products hit is not 18:00</b>. It is the receiving bank's mobile window and the late-night settlement blackout, plus whatever time your own bank's corporate channel closes for ACH/RTGS submissions.</p>
+
+<h2 id="banks">Per-bank internet and mobile transfer windows (Dec 2026)</h2>
+<p>The following table comes from KFTC's published list of account-transfer participating institutions (이용가능시간) — the window in which a customer account can be sent from that institution through the shared network. Times shift with maintenance and security operations; the second table lists recurring maintenance windows published by KFTC as reference values (Hecto Financial developer docs, refreshed 2026-07-24) and by banks.</p>
+<div class="tbl"><table>
+<thead><tr><th>Institution</th><th>Account transfer window</th><th>Institution</th><th>Account transfer window</th></tr></thead>
+<tbody>
+<tr><td class="n">KDB (산업은행)</td><td>00:30–24:00</td><td class="n">Hana (하나은행)</td><td>00:15–23:50</td></tr>
+<tr><td class="n">IBK (기업은행)</td><td>00:00–24:00</td><td class="n">Shinhan (신한은행)</td><td>00:05–23:55</td></tr>
+<tr><td class="n">KB Kookmin</td><td>00:00–24:00</td><td class="n">Suhyup</td><td>00:10–23:55</td></tr>
+<tr><td class="n">NH Nonghyup</td><td>00:30–24:00</td><td class="n">Gwangju</td><td>00:10–23:55</td></tr>
+<tr><td class="n">Woori (우리은행)</td><td>00:00–24:00</td><td class="n">Jeju</td><td>00:20–23:55</td></tr>
+<tr><td class="n">SC First</td><td>00:00–24:00</td><td class="n">Jeonbuk</td><td>00:10–24:00</td></tr>
+<tr><td class="n">Citibank Korea</td><td>00:00–24:00</td><td class="n">Gyeongnam</td><td>00:00–24:00</td></tr>
+<tr><td class="n">iM Bank (대구)</td><td>00:00–24:00</td><td class="n">KBank</td><td>00:00–24:00</td></tr>
+<tr><td class="n">Busan</td><td>00:05–24:00</td><td class="n">KakaoBank</td><td>00:05–23:55</td></tr>
+<tr><td class="n">MG Saemaul Geumgo</td><td>00:30–23:30</td><td class="n">Toss Bank</td><td>00:05–23:58</td></tr>
+<tr><td class="n">Shinhyup</td><td>00:10–23:50</td><td class="n">Korea Post (우체국)</td><td>00:10–24:00</td></tr>
+<tr><td class="n">Forest Cooperatives</td><td>00:30–23:30</td><td></td><td></td></tr>
+</tbody></table></div>
+
+<h3>Recurring maintenance and transfer-block windows (reference)</h3>
+<div class="tbl"><table>
+<thead><tr><th>Bank</th><th>Recurring maintenance</th><th>Notes from bank notices</th></tr></thead>
+<tbody>
+<tr><td class="n">KB Kookmin</td><td>3rd Sunday monthly, 00:00–06:00 (some services); daily 23:50–00:10 business-day switch</td><td>At the end of the month, services may start late</td></tr>
+<tr><td class="n">Woori</td><td>2nd Sunday monthly 02:00–06:00 (reference)</td><td>Holds sometimes after 23:55; main internet window shows 00:00–24:00</td></tr>
+<tr><td class="n">Hana</td><td>KFTC system check 2nd Saturday 23:30 – Sunday 07:00</td><td>타행이체 blocked 23:50–00:05; virtual account credit blocked 23:40–00:20 and 16:30–16:35; bills 00:30–23:30</td></tr>
+<tr><td class="n">NH Nonghyup</td><td>3rd Monday monthly 00:00–04:00 (reference)</td><td>NH Bank vs local Nonghyup are separate institutions</td></tr>
+<tr><td class="n">IBK</td><td>Daily 00:00–00:30 business-day switch</td><td>Non-face-to-face channel suspended</td></tr>
+<tr><td class="n">SC First</td><td>Daily 23:40–00:30 system switch</td><td>May run early/late after a holiday</td></tr>
+<tr><td class="n">Post Office</td><td>Daily 00:00–00:10</td><td>—</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>Treat these as reference, not SLA.</b>Each bank publishes its own "이용시간 안내" page and posts urgent maintenance notices; virtual-account (가상계좌) windows are stricter than ordinary account transfers. If your product credits a merchant based on a virtual account deposit, read the bank's virtual-account hours, not the "24 hours" headline.</div>
+
+<h2 id="cms">CMS, giro and ACH cutoffs (for billing and collections)</h2>
+<p>If you are collecting subscriptions or paying partners in bulk, the relevant cutoffs are not the retail transfer windows:</p>
+<div class="tbl"><table>
+<thead><tr><th>Payment type</th><th>Cutoff (KST)</th><th>Settlement</th></tr></thead>
+<tbody>
+<tr><td class="n">CMS direct credit (수납/지급)</td><td>11:30</td><td>Same-day</td></tr>
+<tr><td class="n">CMS direct debit (출금)</td><td>Service type: D-day 10:00 for CMS I, D-1 17:00 for CMS 3-day</td><td>Next business day</td></tr>
+<tr><td class="n">Electronic giro</td><td>17:00</td><td>Next business day, finalized through BOK-Wire+ 11:00</td></tr>
+<tr><td class="n">Internet giro</td><td>22:00</td><td>Next business day</td></tr>
+<tr><td class="n">Paper giro</td><td>17:00</td><td>Two-business-day cycle</td></tr>
+<tr><td class="n">Bank ACH (corporate channel example, HSBC)</td><td>15:00 instruction-level authorization / 21:30 file-level</td><td>Depends on bank</td></tr>
+<tr><td class="n">RTGS via corporate channel (example)</td><td>15:00 via BOK-Wire / 23:00 via EFIN</td><td>Real-time until BOK-Wire+ close 20:00</td></tr>
+</tbody></table></div>
+<p>Those corporate-channel numbers vary by bank and by the file-submission method; they are examples to show the structure. Always confirm the current cutoff with your settlement bank, because the difference between "same-day" and "next business day" for payroll and vendor payments sits entirely in that hour.</p>
+
+<h2 id="api">Free Korean business-day JSON API</h2>
+<p>The quickest way to stop guessing which dates count is the holiday file this site rebuilds daily:</p>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code>curl -s https://maldives7700-commits.github.io/api/v1/holidays-2026-2027.json \
+  | jq '.count, .years, (.holidays[] | select(.date=="2027-02-09"))'</code></pre>
+<div class="tbl"><table>
+<thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td class="n">updatedAt</td><td>Build time in ISO 8601 with +09:00 — use it for cache checks</td></tr>
+<tr><td class="n">timezone</td><td>Always <code>Asia/Seoul</code> (UTC+9, no DST)</td></tr>
+<tr><td class="n">holidays[].date</td><td><code>YYYY-MM-DD</code> in Korea Standard Time</td></tr>
+<tr><td class="n">holidays[].name / type</td><td>Korean name; type is one of 법정공휴일, 국경일, 명절, 대체공휴일, 선거일</td></tr>
+<tr><td class="n">holidays[].isSubstitute</td><td><code>true</code> for substitute holidays</td></tr>
+<tr><td class="n">holidays[].dayOfWeek / year</td><td>Korean weekday char (월–일) and year</td></tr>
+</tbody></table></div>
+<p>2027 dates that matter most for settlement: Seollal holiday <b>Feb 6–9</b> (substitute Feb 9), Labour Day substitute <b>May 3</b>, Children's Day May 5, Buddha's Birthday May 13, Liberation Day substitute <b>Aug 16</b>, Chuseok <b>Sep 14–16</b>, National Foundation Day substitute Oct 4, Hangeul Day substitute Oct 11, Christmas substitute <b>Dec 27</b>. Ad-hoc temporary holidays (임시공휴일) and election days announced later are not in the static file — merge them yourself.</p>
+
+<h2 id="code">Reference implementation: "will this hit the next settlement cycle?"</h2>
+<p>Under the hood, three checks decide whether a payment lands in today's cycle: is the date a Korean business day, has the receiving bank's window closed, and is it inside the 23:50–00:05 settlement blackout. Here is a small, dependency-free JS sketch for a Korean business-day cut-off helper:</p>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code>// holidays: Set&lt;"YYYY-MM-DD"&gt; loaded from /api/v1/holidays-2026-2027.json
+const KST = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul',
+  year: 'numeric', month: '2-digit', day: '2-digit' });
+const weekday = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', weekday: 'short' });
+
+function isBusinessDay(d) {                 // d = Date, evaluated in KST
+  const key = KST.format(d);                // "2027-02-09"
+  const wd = weekday.format(d);             // "Tue"
+  return wd !== 'Sat' && wd !== 'Sun' && !holidays.has(key);
+}
+
+function settleDate(sentAt, bankCloseMinutes = 23 * 60 + 30) {
+  // Express the send time in KST minutes-of-day
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul',
+    hour: '2-digit', minute: '2-digit', hour12: false }).format(sentAt).split(':');
+  const mins = (+parts[0]) * 60 + (+parts[1]);
+  const blackout = mins >= 23 * 60 + 50 || mins < 5;   // 23:50-00:05 KFTC window
+  let d = new Date(sentAt);
+  if (!isBusinessDay(d) || mins >= bankCloseMinutes || blackout) {
+    do { d = new Date(d.getTime() + 86400000); } while (!isBusinessDay(d));
+  }
+  return KST.format(d);                     // settlement business day (11:00 KST)
+}</code></pre>
+<ul>
+  <li><b>Time zone first.</b>Korea has no daylight saving. Convert to <code>Asia/Seoul</code> before comparing to any cutoff; a server in UTC that compares "23:50" local will be off by 9 hours.</li>
+  <li><b>Keep the holiday list injectable.</b>Do not ship it in code — refresh it from the API or your own data store so temporary holidays can be added without a deploy.</li>
+  <li><b>Cutoff ≠ arrival.</b>Use the settlement date to decide things like "will the vendor be paid this business day", not to tell the customer when the recipient can spend the money — the receiver's bank normally credits their account within seconds.</li>
+  <li><b>Never auto-retry a timed-out transfer.</b>Check the original transaction status first; duplicate transfer is the most common real-world loss here.</li>
+</ul>
+
+<h2 id="scenarios">Worked examples</h2>
+<div class="tbl"><table>
+<thead><tr><th>When you send (KST)</th><th>What the customer sees</th><th>Interbank settlement</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">Fri 23:40, Hana → KB</td><td>Receiver's app may show the deposit after the Friday business-day switch / Saturday morning depending on the receiving bank</td><td><b>Monday 11:00</b></td><td>23:50–00:05 blackout and weekend; Monday is the next business day</td></tr>
+<tr><td class="n">Tue 17:00 via branch counter</td><td>Same-day</td><td>Wed 11:00</td><td>타행환 counter closes 16:00 — 17:00 would go through internet banking, not the counter</td></tr>
+<tr><td class="n">Wed 19:30 large-value RTGS</td><td>Real time</td><td>Final same day</td><td>BOK-Wire+ is open until 20:00 (since 2026-03-30)</td></tr>
+<tr><td class="n">Any day 23:55 corporate ACH file</td><td>Submitted next business day</td><td>Depends on bank cutoff (often 15:00–23:00)</td><td>Check your bank's corporate channel cutoff</td></tr>
+<tr><td class="n">Thu 11:00 CMS direct credit</td><td>Same-day</td><td>Final same day through BOK-Wire+</td><td>CMS direct credit cutoff 11:30</td></tr>
+</tbody></table></div>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is a Korean bank transfer really "24 hours"?</summary><p>For the customer, mostly: internet and mobile transfers usually run from just after midnight to around 23:30–23:58. It is not truly 24/7 — every bank has a short business-day switch and most rely on the KFTC settlement blackout around 23:50–00:05, plus monthly maintenance windows.</p></details>
+  <details><summary>What time does BOK-Wire+ close?</summary><p>20:00 KST on business days since March 30, 2026 (previously 17:30). It opens at 09:00 and is closed on Korean bank holidays.</p></details>
+  <details><summary>If I transfer at 23:55 on Friday, when does the money arrive?</summary><p>The receiving bank normally credits the account quickly, but the interbank net position settles at 11:00 on the next business day — Monday, or the next business day after a holiday.</p></details>
+  <details><summary>Does a holiday change bank transfer cutoffs?</summary><p>Yes. 타행환 has no business-day operations on public holidays, and BOK-Wire+ is closed. Use the holiday JSON API and state in your contracts that "business day" means a day that is not a Saturday, Sunday or a public holiday under the Korean public-office holiday regulation.</p></details>
+  <details><summary>How do I know a bank's virtual account cutoff?</summary><p>Ask the bank or read the bank's 이용시간 안내 page. Examples: Hana blocks virtual account credits 23:40–00:20 and 16:30–16:35, and bills 00:30–23:30; these windows differ from ordinary account transfers.</p></details>
+  <details><summary>Where can I get the official hours in machine-readable form?</summary><p>There is no single KFTC API for per-bank hours. The holiday/business-day data is available as a free JSON API on this site; per-bank windows must be scraped or confirmed from each bank's notice page, and should be stored as configuration, never hardcoded.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.bok.or.kr/portal/bbs/B0000502/view.do?depth=201265&amp;menuNo=201265&amp;nttId=10097174&amp;programType=newsData&amp;relate=Y" target="_blank" rel="noopener">Bank of Korea — BOK-Wire+ operating hours extended (press release, 2026-03-29)</a><span class="d">Hours changed from 09:00–17:30 to 09:00–20:00 on 2026-03-30</span></li>
+  <li><a class="t" href="https://www.bok.or.kr/portal/singl/law/viewBbs.do?bbsSe=rule&amp;menuNo=200203&amp;pageIndex=1&amp;seq_bbs=22878" target="_blank" rel="noopener">Bank of Korea — Payment and Settlement Systems Operation Rule revision notice (2026-02-13)</a><span class="d">Funds-transfer cutoff 17:30 → 20:00; customer transfer deadline 30 → 10 minutes before close</span></li>
+  <li><a class="t" href="https://community.kftc.or.kr/kftc/business/BusinessFncJoin.do" target="_blank" rel="noopener">KFTC — Electronic banking services (타행환)</a><span class="d">Weekday counter hours 09:00–16:00, fees set by banks</span></li>
+  <li><a class="t" href="https://govbrief.kr/scan/kftc_%ED%83%80%ED%96%89%ED%99%98%EA%B3%B5%EB%8F%99%EB%A7%9D%EC%97%85%EB%AC%B4%EA%B7%9C%EC%95%BD_%EC%8B%9C%ED%96%89%EC%84%B8%EC%B9%99_2024_11_28_/7/" target="_blank" rel="noopener">KFTC 타행환공동망업무규약 시행세칙 (2024-11-28) Article 7</a><span class="d">Business-day operating hours 07:00–18:00</span></li>
+  <li><a class="t" href="https://hanabank.com/cont/info/info01/info0102/index.jsp?_menuNo=98873" target="_blank" rel="noopener">Hana Bank — Internet banking hours</a><span class="d">타행이체 23:50–00:05 unavailable (KFTC settlement); virtual account 23:40–00:20, 16:30–16:35; 2nd Saturday 23:30–Sunday 07:00 check</span></li>
+  <li><a class="t" href="https://developers.hectofinancial.co.kr/docs/api/vavs/reference/04-bank-hours" target="_blank" rel="noopener">Hecto Financial — Bank operating and maintenance hours (reference, refreshed 2026-07-24)</a><span class="d">Per-bank windows and recurring monthly maintenance</span></li>
+  <li><a class="t" href="https://cashmanagement.bnpparibas.com/atlas-countries/south-korea" target="_blank" rel="noopener">BNP Paribas Cash Management — South Korea market profile</a><span class="d">BOK-Wire+ hours, Bank Giro cutoffs 17:00 / internet 22:00, CMS direct credit 11:30, 11:00 net settlement</span></li>
+  <li><a class="t" href="https://www.dsgpay.com/research/south-korea-payment-systems-explained" target="_blank" rel="noopener">DSG Pay — South Korea payment systems explained (2026-10-07)</a><span class="d">BOK-Wire+ vs KFTC retail net settlement, 2028 RTGS fast-payment roadmap</span></li>
+  <li><a class="t" href="en-korea-holidays-workday-api-guide-2026.html">Companion guide — Korea public holidays 2026–2027 &amp; business-day API</a><span class="d">Full holiday list and business-day counting</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language reference based on official Bank of Korea, KFTC and bank notices checked on 2026-12-19 (KST), plus participant lists and secondary market profiles. Per-bank windows and maintenance schedules change without notice; confirm with the bank's own notice page and your settlement bank before relying on any cutoff for money movement. Not legal or financial advice.</div>

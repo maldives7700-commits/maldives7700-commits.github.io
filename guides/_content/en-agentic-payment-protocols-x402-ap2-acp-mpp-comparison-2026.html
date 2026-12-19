@@ -1,0 +1,140 @@
+<p class="lead">"Let the agent pay for it" now has at least six competing answers, and they do different jobs. <b>x402</b> and <b>MPP</b> let a machine pay for an HTTP request (HTTP 402, stablecoins or cards). <b>ACP</b> (OpenAI + Stripe) and <b>UCP</b> (Google + Shopify) run an agent <b>checkout</b> inside an assistant. <b>AP2</b> (Google, donated to the FIDO Alliance in April 2026) does not move money at all — it produces signed <b>mandates</b> that prove what the user authorized. <b>Visa / Mastercard</b> sell agent-bound card credentials through the card rails. As of October 2026, x402 is the only one with clearly confirmed mainnet production volume, ACP is still in beta, and AP2 has no confirmed production deployment. This guide compares what each protocol actually governs, who settles, how limits work, and which one to build against in 2026.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 19, 2026 (KST) · specification repos, announcements and protocol comparisons published Aug–Oct 2026</dd></div>
+  <div><dt>Pay-per-request (HTTP 402)</dt><dd><b>x402</b> (Coinbase + Cloudflare, Linux Foundation foundation, v2 Dec 2025) · <b>MPP</b> (Stripe + Tempo, launched 2026-03-18)</dd></div>
+  <div><dt>Checkout in assistants</dt><dd><b>ACP</b> (OpenAI + Stripe, beta 2026-04-17) · <b>UCP</b> (Google + Shopify, v2026-08-25)</dd></div>
+  <div><dt>Proof of consent</dt><dd><b>AP2</b> v0.2.0 (Google → FIDO Alliance 2026-04-28) — signed mandates, no settlement</dd></div>
+  <div><dt>Card networks</dt><dd>Visa / Mastercard agent-bound credentials; Visa Rules edition 2026-04-18</dd></div>
+  <div><dt>Live volume evidence</dt><dd>x402: Coinbase &amp; Circle settle on mainnet; Stripe Frontier phase · MPP: ~$25,000 by 2026-04-21 · ACP: Copilot Checkout (ChatGPT Instant Checkout wound down Mar 2026) · AP2: none confirmed</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="layers">The layer map — authorization, checkout, settlement</h2>
+<p>Most confusion comes from treating these as substitutes. They sit on different layers:</p>
+<div class="tbl"><table>
+<thead><tr><th>Layer</th><th>Question it answers</th><th>Protocols</th></tr></thead>
+<tbody>
+<tr><td class="n">Proof of consent</td><td>Did the user authorize this agent, for this limit, this merchant?</td><td>AP2 mandates; Visa/Mastercard passkey-approved instructions</td></tr>
+<tr><td class="n">Commerce / checkout</td><td>What is in the cart, who is merchant of record, how does an order complete?</td><td>ACP, UCP</td></tr>
+<tr><td class="n">Payment for an API call</td><td>How does an agent pay for one HTTP request or one tool call?</td><td>x402, MPP (402 + proof)</td></tr>
+<tr><td class="n">Settlement rail</td><td>Where does the money actually move?</td><td>Stablecoins (USDC), card rails via PSPs, bank transfers, Lightning</td></tr>
+</tbody></table></div>
+<div class="warnbox"><b>The most common architecture mistake</b>is treating a consent protocol as a payment protocol. AP2 can prove the user approved a purchase but cannot settle it; x402 can settle a micropayment but has no built-in proof of the user's intent. Real deployments combine a consent layer, a commerce or HTTP layer and a settlement rail.</div>
+
+<h2 id="compare">Side-by-side comparison (Oct 2026 state)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Protocol</th><th>Who</th><th>Governs</th><th>Settlement</th><th>Spending limit</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td class="n">x402</td><td>Coinbase + Cloudflare (x402 Foundation, Linux Foundation); TSC includes Coinbase, Cloudflare, Stripe</td><td>Machine-to-machine payment over HTTP</td><td>On-chain stablecoins (USDC ~99.6% by value)</td><td>None in the spec; per-payment cap via <code>upto</code>, budgets in wallet</td><td><b>Live</b>; v2 Dec 2025</td></tr>
+<tr><td class="n">MPP</td><td>Stripe + Tempo Labs</td><td>Pay-per-request over HTTP 402 with a receipt</td><td>Stablecoins, cards via Stripe tokens, Lightning, BNPL</td><td>Session funds deposited upfront</td><td>Launched 2026-03-18; draft Sep 2026; ~$25k volume to Apr 2026</td></tr>
+<tr><td class="n">ACP</td><td>OpenAI + Stripe (Meta on the TSC)</td><td>Agent checkout inside assistants</td><td>Merchant's existing PSP: cards and wallets</td><td>Shared Payment Token allowance: amount, currency, merchant, expiry</td><td><b>Beta</b>; spec 2026-04-17; ChatGPT Instant Checkout wound down Mar 2026</td></tr>
+<tr><td class="n">UCP</td><td>Google + Shopify (permanent seats); Stripe on council</td><td>Shopping lifecycle in AI assistants</td><td>Handlers such as Google Pay; PayPal announced</td><td>Handler rules or an AP2 mandate</td><td>v2026-08-25; live in US AI Mode &amp; Gemini</td></tr>
+<tr><td class="n">AP2</td><td>Google → FIDO Alliance (donated 2026-04-28)</td><td>Authorization and proof of intent</td><td>None of its own; rides the commerce protocol</td><td>Open or closed mandates signed by the user</td><td>v0.2.0; <b>no confirmed production use</b> (Oct 2026)</td></tr>
+<tr><td class="n">Card networks</td><td>Visa, Mastercard</td><td>Agent-bound card credentials</td><td>Card rails, fiat (Mastercard adds stablecoins)</td><td>Passkey-approved instructions; programmatic limits</td><td>Visa: Europe 30+ issuers; rules ed. 2026-04-18</td></tr>
+</tbody></table></div>
+<p>Licensing: x402, ACP, UCP and AP2 are Apache-2.0; MPP specs are CC0 with Apache-2.0/MIT SDKs; card-network schemes are proprietary.</p>
+
+<h2 id="x402">x402 — pay per HTTP request with stablecoins</h2>
+<p>The name comes from HTTP status <code>402 Payment Required</code>. A server answers a request with 402 and payment instructions; the agent pays (usually USDC on-chain) and retries with proof of payment; the server returns the resource.</p>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code>GET /v1/quote?symbol=005930
+→ 402 Payment Required           (price, network, token, recipient, nonce)
+→ agent signs/pays USDC          (per-payment cap via upto; wallet budgets)
+→ GET with X-PAYMENT proof
+→ 200 OK + resource</code></pre>
+<ul>
+  <li><b>Best for:</b> API, data and content sellers, and agent builders who want a pay-per-call endpoint with no account, invoice, or subscription.</li>
+  <li><b>Weaknesses:</b> no built-in user-intent proof or refund flow; spending limits are a wallet design choice; on-chain finality means refunds are built by the seller (or via auth-capture style flows).</li>
+  <li><b>Ecosystem:</b> x402v2 (Dec 2025) is the current spec; Coinbase and Circle settle on mainnet, and Stripe's Frontier phase tests x402 settlement. Governance moved under the Linux Foundation's x402 Foundation.</li>
+  <li><b>Korea angle:</b> Korean merchants and SaaS can accept stablecoin receipts without a local PG contract, but foreign-exchange, VAT and accounting treatment of stablecoin revenue is a separate question; confirm with a tax advisor. Traditional merchants who need a KRW card settlement should look at ACP or the card networks first.</li>
+</ul>
+
+<h2 id="mpp">MPP — Stripe and Tempo's HTTP 402 with receipts</h2>
+<p>Stripe and Tempo launched MPP (Machine Payments Protocol) on <b>March 18, 2026</b>. It also uses HTTP 402: the server returns 402, the agent authorizes payment, and the response carries the resource plus a receipt.</p>
+<ul>
+  <li><b>More rails than x402:</b> stablecoins, cards via Stripe tokens, Lightning and BNPL through Shared Payment Tokens.</li>
+  <li><b>Session funding:</b> funds are deposited upfront into a session, which caps exposure from an agent's perspective.</li>
+  <li><b>Adoption:</b> the individual-draft specification is from September 2026 (<code>draft-httpauth-payment-01</code>); published volume was around $25,000 by April 21, 2026 according to Visa/Artemis figures cited in comparisons — early.</li>
+  <li><b>Pick it when:</b> you already run on Stripe and want a card-on-one-endpoint pay-per-request pattern rather than a crypto-only one.</li>
+</ul>
+
+<h2 id="acp">ACP — checkout inside the assistant</h2>
+<p>The Agentic Commerce Protocol was shipped by OpenAI and Stripe in September 2025 and is currently in beta (spec 2026-04-17, Apache-2.0). The merchant exposes checkout session endpoints; the assistant platform creates, updates and completes a session; order webhooks keep both sides in sync.</p>
+<ul>
+  <li><b>The merchant stays merchant of record.</b>Payment, settlement, refunds and disputes run on the merchant's existing PSP and stack.</li>
+  <li><b>Delegate Payment — Shared Payment Token (SPT):</b>created from the customer's payment method against the seller's profile with an allowance (<code>max_amount</code>, currency, <code>merchant_id</code>, <code>expires_at</code>). Risk signals travel with the token; the AI platform never handles raw card data.</li>
+  <li><b>Scope in 2026:</b> Agentic Checkout API, Delegate Payment, Product Feed, cart, orders, delegated authentication and an MCP binding.</li>
+  <li><b>Distribution:</b> Microsoft Copilot Checkout reaches sellers through ACP via Stripe. ChatGPT's Instant Checkout — the launch surface — was wound down in March 2026; OpenAI moved toward letting merchants use their own checkout while keeping ACP underneath.</li>
+  <li><b>Governance:</b> OpenAI and Stripe appoint the steering committee and keep a last-resort veto; Meta holds a TSC seat.</li>
+  <li><b>Pick it when:</b> you sell physical or mainstream digital goods and want agent-driven checkout on your existing processor.</li>
+</ul>
+
+<h2 id="ucp">UCP — Google and Shopify's shopping lifecycle</h2>
+<p>UCP (Universal Commerce Protocol) covers the shopping lifecycle inside AI assistants — product discovery, cart, checkout — with handlers such as Google Pay and PayPal announced. The retailer is seller of record and card rules apply. UCP is live for US checkout in Google AI Mode and Gemini (version 2026-08-25) and is designed to be compatible with AP2 mandates. If you sell through Google's assistant surfaces or use Shopify, this is the integration path; if you are not in that ecosystem, ACP is the closer peer.</p>
+
+<h2 id="ap2">AP2 — signed mandates that prove what the user approved</h2>
+<p>Google announced AP2 (Agent Payments Protocol) in September 2025 and <b>donated it to the FIDO Alliance on April 28, 2026</b>, releasing v0.2.0 the same day. AP2 is a security feature that operates <b>inside</b> a commerce protocol; it defines no catalog, checkout or settlement of its own.</p>
+<div class="tbl"><table>
+<thead><tr><th>Element</th><th>What it does</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td class="n">Mandates</td><td>Signed, tamper-proof records of what the user authorized</td><td>SD-JWTs (signed tokens that disclose selected fields)</td></tr>
+<tr><td class="n">Open mandate</td><td>Constraints the user approved (budget, timing, conditions)</td><td>Signed by the user on a trusted surface when the agent acts without the human present</td></tr>
+<tr><td class="n">Closed mandate</td><td>One exact transaction or checkout</td><td>Signed when the user is present, or by the agent within the open mandate's limits</td></tr>
+<tr><td class="n">Release</td><td>v0.2.0 focuses on human-not-present flows</td><td>Replaced the earlier mandate model</td></tr>
+<tr><td class="n">Verifiable Intent</td><td>Google + Mastercard companion concept</td><td>Compatible with AP2</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Best for:</b> marketplaces, platforms and regulated institutions that need dispute evidence — "show exactly what the user agreed the agent could buy".</li>
+  <li><b>Current reality:</b> no public, confirmed production AP2 transaction as of October 18, 2026; two releases old and still changing under FIDO. Treat it as the consent layer you integrate when your commerce protocol supports it, not as a settlement choice.</li>
+</ul>
+
+<h2 id="cards">Card networks — agent-bound card credentials</h2>
+<p>Visa and Mastercard take a vertically integrated route: issue the agent a card credential bound to the user's approval (a passkey-approved instruction) with programmatic limits. The cardholder is treated as responsible for the agent's use (Visa), and the card rails carry the transaction and disputes. Visa's rules edition dated April 18, 2026 covers agentic commerce, and Visa reports agentic programmes in Europe with 30+ issuers; no volumes are published. Mastercard adds stablecoin settlement for machine payments alongside cards. If your customers pay by card and you don't want to touch stablecoins or a new checkout API, this is the likely path — through your existing acquirer.</p>
+
+<h2 id="choose">Which one to build against — by use case</h2>
+<div class="tbl"><table>
+<thead><tr><th>Use case</th><th>First choice</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">Selling API/data access to agents per call</td><td>x402 (or MPP if Stripe-native)</td><td>HTTP 402 native, no accounts, stablecoin settlement; live ecosystem</td></tr>
+<tr><td class="n">Physical or digital goods in an AI assistant</td><td>ACP (or UCP in Google surfaces)</td><td>Merchant stays merchant of record; your existing PSP</td></tr>
+<tr><td class="n">You need dispute evidence for delegated purchases</td><td>AP2 mandates alongside ACP/UCP</td><td>Signed proof of authorization; no settlement of its own</td></tr>
+<tr><td class="n">Card-only enterprise buyer, no crypto</td><td>Visa/Mastercard agent credentials via your acquirer</td><td>Card rails, passkey approval, programmatic limits</td></tr>
+<tr><td class="n">Stripe shop that wants card and stablecoin on one endpoint</td><td>MPP</td><td>One 402 pattern, multiple rails; early but integrated with Stripe</td></tr>
+<tr><td class="n">Korean merchant wanting KRW card settlement</td><td>ACP/card-network route through a Korean PG</td><td>Stablecoin accounting and FX treatment add compliance work</td></tr>
+</tbody></table></div>
+
+<h2 id="design">Implementation notes that apply to all of them</h2>
+<ul>
+  <li><b>Bound every payment.</b>Whatever rail you use, issue the agent a token or mandate with amount, currency, merchant and expiry limits — never a raw card credential or unlimited wallet key.</li>
+  <li><b>Make payments idempotent.</b>An agent will retry after a timeout; a duplicate charge is the classic failure. Use an idempotency key per resource and verify status before retrying.</li>
+  <li><b>Keep receipts and audit logs.</b>Store 402 challenges, payment proofs, receipts, mandates (open and closed) and webhooks; disputes and accounting need them.</li>
+  <li><b>Refunds are not standardized across protocols.</b>x402 leaves refunds to auth-capture or seller-built flows; ACP runs refunds on the merchant's PSP; plan your refund path before launch.</li>
+  <li><b>Watch where the user is.</b>Some protocols still assume a human can sign on a trusted surface — design delegation for the human-not-present case (AP2 v0.2 open mandates) if your agent runs unattended.</li>
+  <li><b>Liability rules differ.</b>Cards keep chargebacks and cardholder-responsibility rules; stablecoin legs are final once settled. Decide who absorbs fraud before enabling autonomous purchases.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is AP2 a payment method?</summary><p>No. AP2 produces signed mandates that prove the user's authorization and constraints. It moves no money and relies on a commerce protocol (e.g., UCP) and a settlement rail (card, bank transfer or stablecoin).</p></details>
+  <details><summary>What is the difference between x402 and MPP?</summary><p>Both use HTTP 402. x402 is Coinbase/Cloudflare's stablecoin-first protocol (now under the Linux Foundation) with live production use. MPP is Stripe/Tempo's version (launched March 18, 2026) that adds cards via Stripe tokens, Lightning and BNPL, with session funding upfront — and much smaller volume so far.</p></details>
+  <details><summary>Did ChatGPT Instant Checkout fail?</summary><p>OpenAI wound down the Instant Checkout surface in March 2026, saying it did not offer enough flexibility. The underlying ACP is still in beta and is used by Microsoft Copilot Checkout via Stripe.</p></details>
+  <details><summary>Which protocol has real volume in 2026?</summary><p>x402 is the only one with clearly confirmed mainnet production settlement (Coinbase and Circle) as of October 2026. ACP is in beta with Copilot Checkout, UCP is live in US Google AI surfaces, AP2 has no confirmed production transaction, and MPP volume was around $25,000 by April 2026.</p></details>
+  <details><summary>What should a Korean merchant do?</summary><p>If your checkout already runs on a Korean PG and cards, watch the card-network and ACP/UCP routes through your acquirer rather than adopting stablecoin rails first. If you sell API or data to AI agents globally, x402 is the cheapest experiment — but treat stablecoin revenue, VAT and FX accounting with your tax advisor.</p></details>
+  <details><summary>Where are the specs?</summary><p>Each protocol's repository and site links are in the sources below. Check the version date: several specs had breaking revisions in late 2025 and 2026.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://protofire.io/guides/agentic-payment-protocols/" target="_blank" rel="noopener">Protofire — x402 vs MPP vs AP2 vs ACP: agent payments (2026-10-18)</a><span class="d">Six-option comparison table, versions, volume evidence, governance, licences, liability</span></li>
+  <li><a class="t" href="https://pspdex.com/blog/agentic-payment-protocols-compared" target="_blank" rel="noopener">PSP Dex — Agentic payment protocols compared (2026-10-24)</a><span class="d">Protocol roles, mandates, ACP Shared Payment Token, x402 vs ACP fit</span></li>
+  <li><a class="t" href="https://www.formance.com/blog/product/ap2-x402-acp-agentic-payment-protocols" target="_blank" rel="noopener">Formance — AP2, x402 and ACP compared (2026-08-21)</a><span class="d">Layer addressed, rails, human-present vs not, maturity</span></li>
+  <li><a class="t" href="https://roundhouseai.io/resources/agent-payment-protocols-compared-2026" target="_blank" rel="noopener">Roundhouse — Agent payment protocols compared (2026-10-14)</a><span class="d">Buyer requirements by protocol; "intent vs settlement" caution</span></li>
+  <li><a class="t" href="https://github.com/custena/agent-payment-protocols" target="_blank" rel="noopener">custena/agent-payment-protocols — ACP overview</a><span class="d">Agentic Checkout API, Delegate Payment, Product Feed, Apache-2.0</span></li>
+  <li><a class="t" href="en-multi-llm-router-api-gateway-comparison-2026.html">Multi-LLM router and API gateway comparison (English)</a><span class="d">Where an MCP/agent gateway fits in front of paid tools</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language reference based on specifications and secondary comparisons published August–October 2026 and checked on 2026-12-19 (KST). These protocols are young and change with breaking revisions; volumes, statuses and governance move month to month. Nothing here is legal, tax or financial advice — confirm current spec versions and regulatory treatment (especially stablecoins and FX in Korea) before building.</div>
