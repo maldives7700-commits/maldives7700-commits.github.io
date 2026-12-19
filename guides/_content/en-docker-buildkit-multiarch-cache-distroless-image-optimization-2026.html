@@ -1,0 +1,183 @@
+<p class="lead">A container image that is "working" can still be a 1.2 GB liability that takes 9 minutes to rebuild on every pull request. In 2026 the default toolchain for fixing that is <b>BuildKit</b> — the builder behind <code>docker buildx</code> and the default builder in modern Docker Engine. This guide covers the four levers that matter most: <b>multi-platform builds</b> (<code>linux/amd64,linux/arm64</code> from one command, and the QEMU vs native-node vs cross-compile trade-off), <b>cache mounts and registry-backed cache</b> (<code>--mount=type=cache</code>, <code>--cache-to type=registry,mode=max</code>), <b>distroless multi-stage runtime images</b> (no shell, <code>:nonroot</code>, correct CA certs and time zones), and <b>build attestations</b> (<code>--sbom=true</code>, <code>--provenance=mode=max</code>) that tie the image to its inputs.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>2026-12-20 (KST) · Docker Docs (Multi-platform builds, Optimize cache usage in builds, docker buildx build reference), docker/skills multi-stage-builds reference, distroless image guidance (RottenWiFi, Oct 2026), Docker BuildKit attestations documentation</dd></div>
+  <div><dt>Image store requirement</dt><dd>Multi-platform images need a store that supports manifest lists. <b>Docker Desktop and Docker Engine 29.0+</b> use the containerd image store by default — no extra setup. Older engines: enable the containerd image store, or create a custom builder with <code>docker buildx create --name container-builder --driver docker-container --bootstrap --use</code></dd></div>
+  <div><dt>Multi-platform command</dt><dd><code>docker buildx build --platform linux/amd64,linux/arm64 --tag … --push .</code> — with the <code>docker-container</code> driver the result is <b>not</b> loaded into the local image store; use <code>--push</code> (or an output) to publish the manifest list</dd></div>
+  <div><dt>Three build strategies</dt><dd><b>QEMU emulation</b> (easiest, much slower for compilation/compression) · <b>multiple native nodes</b> (<code>docker buildx create --append</code> for an arm64 node) · <b>cross-compilation</b> in a multi-stage build (<code>BUILDPLATFORM</code> / <code>TARGETPLATFORM</code>). Docker Desktop bundles QEMU; official BuildKit releases bundle QEMU user-mode emulators</dd></div>
+  <div><dt>Cache mounts</dt><dd><code>RUN --mount=type=cache,target=/root/.npm npm install</code> — persistent across builds, cumulative, shared; not committed to the image layer. Use <code>sharing=locked</code> for package managers like apt that need exclusive access</dd></div>
+  <div><dt>External cache</dt><dd><code>--cache-from type=registry,ref=… --cache-to type=registry,ref=…,mode=max</code> · <code>mode=max</code> exports intermediate-stage cache (better for multi-stage builds, costs registry storage) · <code>type=inline</code> embeds minimal cache metadata in the image</dd></div>
+  <div><dt>Attestations</dt><dd><code>--provenance=mode=max</code> attaches detailed build provenance · <code>--sbom=true</code> generates an SPDX JSON SBOM wrapped in an in-toto attestation. Both are stored with the image in the registry (inspect with <code>docker buildx imagetools inspect</code>)</dd></div>
+  <div><dt>Distroless runtime families</dt><dd><code>gcr.io/distroless/static-debian13:nonroot</code> (static binaries) · <code>base</code> · <code>cc</code> · language-specific (Java, Node, Python) · <code>:nonroot</code> (runs as non-root) · <code>:debug</code> (shell for diagnosis only — never the production image)</dd></div>
+  <div><dt>Common size/latency wins</dt><dd>Multi-stage build (toolchain out of runtime) · pin base images by digest · dependency manifests copied before source so layers cache · <code>.dockerignore</code> · cache mounts for package managers · distroless or <code>-slim</code> runtime · drop apt/pip caches in the same <code>RUN</code> layer · build secrets via <code>--mount=type=secret</code> instead of <code>ARG</code>/<code>ENV</code></dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="buildkit">1. What BuildKit gives you (and why it is the default)</h2>
+<ul>
+  <li><b>Dependency-graph execution.</b> BuildKit turns the Dockerfile into a graph and runs independent stages and steps in parallel; with multi-stage builds it skips stages not needed for the selected <code>--target</code>.</li>
+  <li><b>Better caching.</b> Only changed files in the build context are transferred, and cache keys are more precise than the legacy builder's. Cache mounts add a second, persistent cache for package managers that survives layer invalidation.</li>
+  <li><b>Multi-platform outputs and attestations.</b> One invocation can produce a manifest list for several architectures and attach provenance/SBOM attestations.</li>
+  <li><b>Secrets without baking them in.</b> <code>--mount=type=secret</code> exposes a secret only during the <code>RUN</code> step; it never becomes a layer. Avoid <code>ARG TOKEN</code> / <code>ENV TOKEN</code> for anything sensitive — build args are visible in image history.</li>
+  <li>In modern Docker Engine (since v23) BuildKit is the default builder for <code>docker build</code>, and <code>docker buildx</code> exposes its full feature set. If your CI still sets <code>DOCKER_BUILDKIT=0</code>, you are leaving performance and features on the table.</li>
+</ul>
+
+<h2 id="multiarch">2. Multi-platform builds without the pain</h2>
+<p>A multi-platform image is a <b>manifest list</b> that points to one manifest and layer set per platform. When someone pulls the image, Docker selects the variant that matches the host architecture (<code>linux/arm64</code> on a Graviton/Raspberry Pi, <code>linux/amd64</code> on an x86 server).</p>
+<ol class="steps">
+  <li><b>Confirm your image store.</b> Docker Desktop and Docker Engine 29.0+ use the containerd image store by default and support multi-platform images without setup. On older engines, either enable containerd storage or create a <code>docker-container</code> builder:
+  <pre><code>docker buildx create \
+  --name container-builder \
+  --driver docker-container \
+  --bootstrap --use</code></pre></li>
+  <li><b>Check which platforms the builder can execute.</b> <code>docker buildx inspect --bootstrap</code> lists the platforms available (Docker Desktop bundles QEMU for <code>arm64</code>/<code>arm</code>; official BuildKit releases bundle QEMU user-mode emulators).</li>
+  <li><b>Build and push the manifest list.</b>
+  <pre><code>docker buildx build \
+  --platform linux/amd64,linux/arm64 \
+  --tag registry.example.com/acme/app:1.0.0 \
+  --cache-from type=registry,ref=registry.example.com/acme/app:buildcache \
+  --cache-to type=registry,ref=registry.example.com/acme/app:buildcache,mode=max \
+  --provenance=mode=max --sbom=true \
+  --push .</code></pre>
+  With the default <code>docker</code> driver you can load a single-platform image locally; for a multi-platform manifest list use <code>--push</code> (or an output), because the result may otherwise stay only in the builder cache.</li>
+  <li><b>Or build only the host platform locally.</b> <code>docker buildx build --platform=local .</code> uses the client's platform; multiple values require the <code>docker-container</code> driver (or the containerd store).</li>
+</ol>
+<div class="tbl"><table>
+<thead><tr><th>Strategy</th><th>How it works</th><th>Best for</th><th>Trade-off</th></tr></thead>
+<tbody>
+<tr><td class="n">QEMU emulation</td><td>BuildKit runs foreign-architecture <code>RUN</code> steps under QEMU user-mode emulation</td><td>Getting started; small images with few native dependencies</td><td>Much slower than native for compilation, compression and decompression</td></tr>
+<tr><td class="n">Multiple native nodes</td><td><code>docker buildx create --use --name mybuild node-amd64</code> then <code>--append --name mybuild node-arm64</code>, both Docker contexts</td><td>Regular CI for both architectures</td><td>Extra setup and cost to manage builder nodes</td></tr>
+<tr><td class="n">Cross-compilation</td><td>Run the build stage on <code>$BUILDPLATFORM</code> and compile for <code>$TARGETPLATFORM</code> (Go, Rust, Java, .NET; Node with careful native deps)</td><td>Compiled languages and CI cost reduction</td><td>Needs a Dockerfile written for it; native modules in Node/Python may still need target arch</td></tr>
+</tbody></table></div>
+<div class="warnbox"><b>Multi-platform does not make architecture-specific binaries portable.</b> Declare the platform list, ensure native dependencies exist for each target, and test each variant (startup, health check, TLS, graceful shutdown) in CI or on representative hosts — especially <code>arm64</code>, where missing shared libraries or dynamic loaders fail at runtime only.</div>
+
+<h2 id="cache">3. Build cache: layer order, cache mounts and registry cache</h2>
+<h3>Layer ordering</h3>
+<pre><code># syntax=docker/dockerfile:1
+FROM node:24-alpine AS build
+WORKDIR /app
+
+# 1) Dependency manifests first: this layer is reused until lockfiles change
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --no-audit --no-fund
+
+# 2) Source last: edits here invalidate only the build/test layers
+COPY . .
+RUN npm run build &amp;&amp; npm prune --omit=dev
+
+FROM gcr.io/distroless/nodejs24-debian13:nonroot AS runtime
+WORKDIR /app
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+USER nonroot
+EXPOSE 3000
+CMD ["dist/server.js"]</code></pre>
+<ul>
+  <li><b>Copy manifests before source.</b> <code>package.json</code>/<code>package-lock.json</code> (or <code>pyproject.toml</code> + lock, <code>go.mod</code>/<code>go.sum</code>, <code>Cargo.toml</code> + <code>Cargo.lock</code>) in one layer, then the source. A one-line source change then rebuilds only the last layers.</li>
+  <li><b>Use a <code>.dockerignore</code>.</b> Exclude <code>.git</code>, <code>node_modules</code>, build output, local env files, test fixtures and large assets the build does not need — smaller context means faster transfers and fewer accidental cache misses.</li>
+  <li><b>Combine install + cleanup in one layer.</b> <code>apt-get update &amp;&amp; apt-get install -y --no-install-recommends … &amp;&amp; rm -rf /var/lib/apt/lists/*</code> in a single <code>RUN</code>; deleting in a later layer does not shrink the image.</li>
+</ul>
+<h3>Cache mounts</h3>
+<pre><code># Node
+RUN --mount=type=cache,target=/root/.npm npm ci
+# Python (pip / uv)
+RUN --mount=type=cache,target=/root/.cache/pip pip install -r requirements.txt
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked
+# apt (needs exclusive access)
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    apt-get update &amp;&amp; apt-get install -y --no-install-recommends curl ca-certificates
+# Go
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build go build -o /out/app ./cmd/app</code></pre>
+<p>Cache mounts are persistent, cumulative and shared across builds on the same builder — even when the layer is rebuilt, only new or changed packages are downloaded. They are <b>not</b> part of the resulting image layer, so package-manager caches do not bloat the runtime image. Use <code>sharing=locked</code> for tools like apt that require exclusive access to their cache.</p>
+<h3>External / registry cache for CI</h3>
+<pre><code># Pull cache from and push cache to a registry (works on ephemeral CI runners)
+docker buildx build \
+  --cache-from type=registry,ref=registry.example.com/acme/app:buildcache \
+  --cache-to   type=registry,ref=registry.example.com/acme/app:buildcache,mode=max \
+  --tag registry.example.com/acme/app:$GIT_SHA --push .
+
+# Minimal inline cache stored inside the image itself (no separate cache image)
+docker buildx build --build-arg BUILDKIT_INLINE_CACHE=1 \
+  --cache-from registry.example.com/acme/app:latest --tag … --push .</code></pre>
+<p><code>mode=max</code> exports cache records for intermediate stages as well as the final image, which matters for multi-stage builds; it costs more registry storage than the default <code>mode=min</code>. The builder's internal cache is per-builder instance, so ephemeral CI runners start cold unless you use an external cache or a persistent builder.</p>
+
+<h2 id="distroless">4. Distroless multi-stage runtime images</h2>
+<p>A distroless image contains your application and its runtime dependencies but no package manager, shell or compilers. That cuts size and narrows what an attacker can use after a compromise — but it also means shell-based debugging and "install curl inside the container" habits stop working.</p>
+<div class="tbl"><table>
+<thead><tr><th>Runtime base</th><th>Use when</th><th>What to verify</th></tr></thead>
+<tbody>
+<tr><td class="n"><code>gcr.io/distroless/static-debian13:nonroot</code></td><td>Genuinely static binary (Go with <code>CGO_ENABLED=0</code>, Rust musl)</td><td>Static linking really holds; copy CA certificates/time-zone data if needed; non-root UID</td></tr>
+<tr><td class="n"><code>gcr.io/distroless/base-debian13</code> / <code>cc-debian13</code></td><td>Needs glibc / a few shared libraries (C, C++, some Python/Rust builds)</td><td>Every dynamically linked library is present for each target architecture</td></tr>
+<tr><td class="n">Language-specific (<code>nodejs24-debian13</code>, <code>python3-debian13</code>, <code>java…</code>)</td><td>The language runtime itself must stay in production</td><td>Runtime version, launcher behavior, certificates, supported platforms</td></tr>
+<tr><td class="n"><code>:nonroot</code> tag variant</td><td>Process can run without root</td><td>File ownership, writable temp dirs, port ≥1024, bind-mount permissions</td></tr>
+<tr><td class="n"><code>:debug</code> tag variant</td><td>Temporary diagnosis only</td><td>Never publish it as the production tag; build it as a separate target if needed</td></tr>
+</tbody></table></div>
+<pre><code># syntax=docker/dockerfile:1
+FROM golang:1.25 AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod go mod download
+COPY . .
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/app ./cmd/app
+
+FROM gcr.io/distroless/static-debian13:nonroot
+COPY --from=build /out/app /app
+USER nonroot:nonroot
+EXPOSE 8080
+ENTRYPOINT ["/app"]</code></pre>
+<div class="notebox"><b>Pin what you ship.</b> Use an immutable tag or digest for the runtime base (<code>@sha256:…</code>) and update it deliberately with a vulnerability scan. Tags and Debian releases move; a floating tag means an unreviewed base change can appear in your next build. For SBOM and vulnerability scanning of the result, see the <a href="container-image-sbom-security-scanning-2026.html">container SBOM &amp; security scanning guide</a>.</div>
+
+<h2 id="attest">5. Provenance and SBOM attestations</h2>
+<ul>
+  <li><code>--provenance=mode=max</code> asks BuildKit to attach detailed build provenance (what was built, from which sources and build arguments) as an attestation in the image index.</li>
+  <li><code>--sbom=true</code> generates an SPDX JSON SBOM and wraps it in an in-toto attestation attached to the image. Consumers can read it with <code>docker buildx imagetools inspect registry.example.com/acme/app:1.0.0</code> (or registry/SCA tooling).</li>
+  <li>Attestations travel with the manifest list, so they are published together with the multi-platform image — no separate upload step.</li>
+  <li>Keep them in supply-chain policies: "only deploy images with provenance from our CI workflow and an SBOM" is now a realistic admission/registry rule.</li>
+</ul>
+
+<h2 id="checklist">6. Image optimization checklist</h2>
+<ol class="steps">
+  <li><b>Multi-stage:</b> builder image has compilers and dev dependencies; runtime image has only the artifact and runtime.</li>
+  <li><b>Manifests before source</b> so dependency layers cache; <code>.dockerignore</code> excludes <code>.git</code>, <code>node_modules</code>, build output and local env files.</li>
+  <li><b>Cache mounts for every package manager</b> used in the build; <code>sharing=locked</code> for apt.</li>
+  <li><b>Registry cache in CI</b> (<code>--cache-from</code>/<code>--cache-to … mode=max</code>) and a persistent builder or <code>docker-container</code> driver.</li>
+  <li><b>Runtime base pinned by digest</b>; distroless or slim; run as <code>nonroot</code>; no shell/package manager unless required.</li>
+  <li><b>CA certificates and time-zone data</b> explicitly copied if the runtime needs them; verify dynamic libraries for every target architecture.</li>
+  <li><b>No secrets in layers:</b> <code>--mount=type=secret</code> for private registries/tokens; never <code>ARG</code>/<code>ENV</code> for credentials.</li>
+  <li><b>Combined install + cleanup</b> in a single <code>RUN</code>; remove caches, docs and test files.</li>
+  <li><b>Build all platforms in CI</b> (<code>--platform linux/amd64,linux/arm64</code>) and push the manifest list with <code>--push</code>.</li>
+  <li><b>Attach attestations</b> (<code>--sbom=true --provenance=mode=max</code>) and verify them in the registry with <code>imagetools inspect</code>.</li>
+  <li><b>Test each platform variant</b> (startup, health check, TLS, graceful shutdown) on representative hosts or QEMU/native CI runners.</li>
+  <li><b>Measure before/after:</b> image size (<code>docker images</code>), build time, cache hit rate, cold CI build time; then enforce a size budget in CI.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Why does my multi-platform build not show up in docker images?</summary><p>With the <code>docker-container</code> driver (and whenever you request multiple platforms), BuildKit does not automatically load the result into the local Docker Engine image store. Push the manifest list with <code>--push</code>, or use an output option. Docker Desktop and Docker Engine 29.0+ with the containerd image store handle multi-platform images directly, but for CI the usual pattern is <code>docker buildx build --platform … --push .</code>.</p></details>
+  <details><summary>Is QEMU emulation good enough for arm64 builds?</summary><p>For small images with few compiled steps, yes. For compute-heavy compilation, compression or decompression it can be much slower than a native build. Use a native arm64 builder node (<code>docker buildx create --append</code>) or cross-compilation in a multi-stage build when build time matters.</p></details>
+  <details><summary>What is the difference between a cache mount and a regular Docker layer cache?</summary><p>A layer cache is invalidated as soon as the instruction or its inputs change; then the whole layer is rebuilt. A cache mount (<code>--mount=type=cache</code>) is a persistent directory that survives layer rebuilds, so a package manager only downloads new or changed packages. It is shared between builds on the same builder and is not copied into the final image.</p></details>
+  <details><summary>What does --cache-to …,mode=max do?</summary><p>It exports cache metadata for intermediate build stages too, not just the final image, which improves cache reuse for multi-stage builds on fresh CI workers. The cost is more registry storage.</p></details>
+  <details><summary>How do I debug a distroless container if there is no shell?</summary><p>Use the <code>:debug</code> variant of the distroless image as a separate diagnostic target (never as the published production tag), run an ephemeral debug container in Kubernetes, or copy a static busybox into a temporary debug build. Design logging and health endpoints so normal diagnosis does not need shell access.</p></details>
+  <details><summary>Are --sbom and --provenance well supported?</summary><p>Yes — both are standard BuildKit build options and are stored as attestations alongside the image in the registry. Verify with <code>docker buildx imagetools inspect &lt;image&gt;</code> and use them in admission or registry policies. Keep in mind that an SBOM is only as complete as the tooling that generated it; pair it with a vulnerability scanner (see the related SBOM scanning guide).</p></details>
+  <details><summary>Can I use BuildKit secrets without leaking them into docker history?</summary><p>Yes. <code>RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci</code> makes the secret available only during that step; it is not stored in the image or its history. Pass it at build time with <code>--secret id=npmrc,src=$HOME/.npmrc</code> (or <code>env=…</code> in CI). Do not pass credentials through <code>ARG</code> or <code>ENV</code>, which end up in image metadata.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://docs.docker.com/build/building/multi-platform/" target="_blank" rel="noopener">Docker Docs — Multi-platform builds</a><span class="d">Manifest lists, containerd image store default in Docker Desktop and Docker Engine 29.0+, custom docker-container builder, --platform, QEMU vs native nodes vs cross-compilation</span></li>
+  <li><a class="t" href="https://docs.docker.com/build/cache/optimize/" target="_blank" rel="noopener">Docker Docs — Optimize cache usage in builds</a><span class="d">Cache mounts (--mount=type=cache), sharing=locked for apt, external cache (--cache-from / --cache-to), CI cache reuse</span></li>
+  <li><a class="t" href="https://docs.docker.com/reference/cli/docker/buildx/build/" target="_blank" rel="noopener">Docker Docs — docker buildx build reference</a><span class="d">--platform syntax and multi-value behavior, --cache-to, --push, --target, driver notes</span></li>
+  <li><a class="t" href="https://docs.docker.com/build/attestations/sbom/" target="_blank" rel="noopener">Docker Docs — Build attestations: SBOM</a><span class="d">--sbom=true, SPDX JSON wrapped in an in-toto attestation</span></li>
+  <li><a class="t" href="https://github.com/GoogleContainerTools/distroless" target="_blank" rel="noopener">GoogleContainerTools/distroless</a><span class="d">Distroless image families, :nonroot and :debug variants, language runtimes</span></li>
+  <li><a class="t" href="https://github.com/docker/skills/blob/main/skills/docker-build-strategies/references/multi-stage-builds.md" target="_blank" rel="noopener">docker/skills — Multi-stage builds reference</a><span class="d">Go multi-stage example with cache mounts, distroless static-debian runtime, COPY --link</span></li>
+  <li><a class="t" href="https://rottenwifi.com/how-to-build-distroless-docker-images-with-buildkit/" target="_blank" rel="noopener">RottenWiFi — Build Distroless Docker Images with BuildKit: Multi-Stage, Multi-Platform, SBOM (2026-10-15)</a><span class="d">Distroless family selection table, example buildx command with registry cache, --provenance=mode=max, --sbom=true, verification steps</span></li>
+  <li><a class="t" href="https://docs.docker.com/build/building/secrets/" target="_blank" rel="noopener">Docker Docs — Build secrets</a><span class="d">--mount=type=secret syntax and why ARG/ENV leak credentials</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language reference compiled on 2026-12-20 (KST) from the Docker documentation and references cited above. Docker Engine versions, default builders and distroless tags change; check <code>docker version</code> and the current distroless repository before pinning images. Image size and build-time improvements depend on the application — measure before and after rather than relying on generic numbers.</div>

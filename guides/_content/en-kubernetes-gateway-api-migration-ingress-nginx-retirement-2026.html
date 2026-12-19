@@ -1,0 +1,136 @@
+<p class="lead">Kubernetes retired <b>Ingress-NGINX</b> in <b>March 2026</b> after years of warnings. The community project's last releases shipped on <b>19 March 2026</b> (controller v1.15.1, v1.14.5, v1.13.9 and matching Helm charts), and the GitHub repository was archived read-only on <b>24 March 2026</b>. There will be no security patches. Existing installations keep running — which is exactly why this is easy to ignore until a vulnerability lands. Datadog's research cited by the Kubernetes Steering Committee put Ingress-NGINX in about <b>half of cloud-native environments</b>. This guide is a migration checklist: find every Ingress-NGINX, pick a Gateway API controller, translate with <b>Ingress2Gateway 1.0</b> (30+ annotations, March 2026), port the five surprising Ingress-NGINX behaviors that break naive translations, and cut traffic over safely.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>2026-12-20 (KST) · Kubernetes blog (retirement announcement 2025-11-11, Steering/SRC statement 2026-01-29, "Before You Migrate" 2026-02-27, Ingress2Gateway 1.0 2026-03-20), kubernetes/ingress-nginx releases (last 2026-03-19), ingress2gateway README/provider docs, Datadog migration guide (2026-04-08), Gateway API docs</dd></div>
+  <div><dt>Status</dt><dd>Retired <b>March 2026</b> · last controller releases <b>2026-03-19</b> (v1.15.1, v1.14.5, v1.13.9; Helm 4.15.1/4.14.5/4.13.9) · repository archived <b>2026-03-24</b> · no bug fixes or security updates afterwards</dd></div>
+  <div><dt>Impact</dt><dd>~<b>50% of cloud-native environments</b> used Ingress-NGINX (Datadog research cited by the Kubernetes Steering Committee, Jan 2026). Existing deployments keep working; Helm charts and images remain available</dd></div>
+  <div><dt>Detect</dt><dd><code>kubectl get pods --all-namespaces --selector app.kubernetes.io/name=ingress-nginx</code> · also grep manifests for <code>ingressClassName: nginx</code> and <code>nginx.ingress.kubernetes.io/*</code> annotations</dd></div>
+  <div><dt>Translation tool</dt><dd><b>Ingress2Gateway 1.0</b> (released 2026-03-20): <code>ingress2gateway print --providers=ingress-nginx --all-namespaces</code>. Supports 30+ Ingress-NGINX annotations; emitters for <code>envoy-gateway</code>, <code>kgateway</code>, <code>agentgateway</code>; warns on untranslatable config</dd></div>
+  <div><dt>Not translated (examples)</dt><dd><code>configuration-snippet</code> (no equivalent) · <code>proxy-body-size</code> (no core Gateway API field; most implementations have their own defaults) · <code>canary-by-header-pattern</code> and <code>canary-by-cookie</code> (recognized, warning emitted) · rewrite captures such as <code>$1</code></dd></div>
+  <div><dt>Gateway API releases</dt><dd>Gateway API <b>1.5</b> released 2026-02-27: ListenerSet graduated (app teams manage their own TLS certificates) and the HTTPRoute <b>CORS filter</b> graduated</dd></div>
+  <div><dt>Do not confuse</dt><dd><b>Ingress-NGINX</b> (community project, retired March 2026) is not <b>NGINX Ingress Controller</b> by F5 (separate, commercially maintained product)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="timeline">1. What happened — timeline</h2>
+<div class="tbl"><table>
+<thead><tr><th>Date</th><th>Event</th><th>What it means for you</th></tr></thead>
+<tbody>
+<tr><td class="n">2025-11-11/12</td><td>Kubernetes SIG Network and the Security Response Committee announce Ingress-NGINX retirement; best-effort maintenance until March 2026</td><td>Migration should have started here</td></tr>
+<tr><td class="n">2026-01-29</td><td>Kubernetes Steering Committee and Security Response Committee joint statement: "begin migration immediately"</td><td>~half of cloud-native environments affected; no drop-in replacement</td></tr>
+<tr><td class="n">2026-02-27</td><td>Gateway API 1.5 (ListenerSet, HTTPRoute CORS filter) and the "Five Surprising Ingress-NGINX Behaviors" post</td><td>Good moment to re-test translations</td></tr>
+<tr><td class="n"><b>2026-03-19</b></td><td><b>Last releases:</b> controller v1.15.1, v1.14.5, v1.13.9; Helm 4.15.1, 4.14.5, 4.13.9</td><td>Any cluster on an older image is behind the final state</td></tr>
+<tr><td class="n"><b>2026-03-24</b></td><td>Repository archived (read-only)</td><td>No further commits, issues, PRs or advisories</td></tr>
+<tr><td class="n">2026-03-20</td><td>Ingress2Gateway 1.0 released (30+ annotations, integration-tested)</td><td>Translation is a first draft, not the finish line</td></tr>
+<tr><td class="n">2026-04-08</td><td>Datadog publishes a step-by-step migration guide</td><td>Useful as a second checklist</td></tr>
+</tbody></table></div>
+
+<h2 id="detect">2. Find out whether you depend on Ingress-NGINX</h2>
+<ol class="steps">
+  <li><b>List the pods across all namespaces.</b> <code>kubectl get pods --all-namespaces --selector app.kubernetes.io/name=ingress-nginx</code> with cluster admin permissions (the selector the Kubernetes docs recommend).</li>
+  <li><b>List Ingress resources and their class.</b> <code>kubectl get ingress -A -o wide | grep -i nginx</code>, then check <code>ingressClassName</code> and the <code>kubernetes.io/ingress.class</code> annotation in manifests.</li>
+  <li><b>Inventory annotations, not just count.</b> Extract every <code>nginx.ingress.kubernetes.io/*</code> key per host and tally them. Annotations are where the hard cases hide (rewrites, regex, canary, CORS, snippets, auth-url, rate-limit zones, custom headers).</li>
+  <li><b>Check controllers in chart dependencies.</b> Helm subcharts, cluster add-ons, ingress-shim and platform templates often install ingress-nginx indirectly; search templates and CI charts for the image <code>registry.k8s.io/ingress-nginx/controller</code>.</li>
+  <li><b>Note the version.</b> Anything below v1.15.1 (or the v1.14.5 / v1.13.9 branches) has missed the last security-state releases the project published in March 2026.</li>
+</ol>
+
+<h2 id="choose">3. Choose a target controller</h2>
+<p>Gateway API is a specification plus CRDs — you still choose a controller. Common production choices in 2026 include Envoy Gateway, Istio (usable as a pure Gateway API controller without mesh features), Kgateway, Traefik, NGINX Gateway Fabric, Cilium, and cloud-managed Gateway implementations. Conformance levels and non-HTTP protocol support (TCP/UDP/TLS) vary by implementation, so check the conformance report for the version you install.</p>
+<div class="tbl"><table>
+<thead><tr><th>If you need…</th><th>Look at</th><th>Check before choosing</th></tr></thead>
+<tbody>
+<tr><td class="n">Fastest like-for-like HTTP routing, wide annotation coverage</td><td>Envoy Gateway, Kgateway, Istio gateway-only</td><td>Regex match semantics (most Envoy-based controllers do full case-sensitive regex), traffic splitting, CORS filter (Gateway API 1.5)</td></tr>
+<tr><td class="n">NGINX familiarity</td><td>NGINX Gateway Fabric (F5) or another maintained Ingress controller</td><td>F5's NGINX Ingress Controller is a separate product from the retired community Ingress-NGINX</td></tr>
+<tr><td class="n">Gateway + L7 traffic policy, mesh optional</td><td>Istio, Cilium Gateway API</td><td>eBPF vs sidecar model, existing mesh footprint, TCP/GRPC routes</td></tr>
+<tr><td class="n">Simplest single-binary, CRD-light</td><td>Traefik</td><td>Annotation-to-CRD translation for rewrite, CORS, canary; which Gateway API version is supported</td></tr>
+<tr><td class="n">Managed by the cloud</td><td>Cloud provider Gateway API offerings</td><td>Supported Gateway API version, security patching, cost of the load balancer, feature gaps vs self-managed</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>Ingress2Gateway can emit implementation-specific output.</b> The 1.0 release added <code>--emitter &lt;envoy-gateway|kgateway|agentgateway&gt;</code> to produce extensions tailored to those implementations. If your controller is not one of those emitters, start with the standard output and review filters against your controller's docs.</div>
+
+<h2 id="tool">4. Translate with Ingress2Gateway 1.0 — and read its warnings</h2>
+<pre><code># Install (see the repository releases for the current binary/build instructions)
+# Convert manifests from files
+ingress2gateway print --input-file my-manifest.yaml,my-other-manifest.yaml \
+  --providers=ingress-nginx &gt; gwapi.yaml
+
+# Or read straight from the cluster
+ingress2gateway print --namespace my-api --providers=ingress-nginx &gt; gwapi.yaml
+ingress2gateway print --providers=ingress-nginx --all-namespaces &gt; gwapi.yaml
+
+# Implementation-specific emitter (optional)
+ingress2gateway print --providers=ingress-nginx --all-namespaces \
+  --emitter=envoy-gateway &gt; gwapi-envoy.yaml</code></pre>
+<ul>
+  <li><b>What it translates well:</b> host/path routing, TLS, <code>ssl-redirect</code>, path rewrite (<code>rewrite-target</code> → URLRewrite <code>ReplaceFullPath</code>, without capture groups), redirects (permanent/temporal with status codes), header modifiers (<code>upstream-vhost</code>, <code>x-forwarded-prefix</code>), timeouts (<code>proxy-connect/send/read-timeout</code>), body buffer sizes, backend protocol (GRPC → GRPCRoute, HTTPS → BackendTLSPolicy), regex paths (<code>use-regex</code> → <code>RegularExpression</code>), CORS, IP allow/deny lists, backend TLS, SSL passthrough (TLSRoute), and canary routing via header or weight.</li>
+  <li><b>What it warns about:</b> <code>configuration-snippet</code> (no equivalent — check your controller for extensions), <code>proxy-body-size</code> (not a core Gateway API field), <code>canary-by-header-pattern</code> and <code>canary-by-cookie</code> (not converted), rewrite captures (<code>$1</code>), and several backend-TLS and redirect annotations listed in the provider README.</li>
+  <li><b>Integration-tested, still a draft.</b> The 1.0 release backs each supported annotation and representative combinations with controller-level integration tests that compare runtime behavior against an Ingress-NGINX controller. Use the output as a reviewed starting point — not something to <code>kubectl apply</code> straight to production.</li>
+</ul>
+
+<h2 id="quirks">5. Five Ingress-NGINX behaviors your translation must port deliberately</h2>
+<p>The Kubernetes blog's "Before You Migrate" post (2026-02-27) documents behaviors that are present in most clusters today. A translation that does not account for them can produce a 404 outage on what looks like a correct YAML conversion.</p>
+<div class="tbl"><table>
+<thead><tr><th>#</th><th>Ingress-NGINX behavior</th><th>Gateway API default</th><th>How to preserve it</th></tr></thead>
+<tbody>
+<tr><td class="n">1</td><td><b>Regex paths are prefix-based and case-insensitive.</b> Pattern <code>/[A-Z]{3}</code> also routes <code>/uuid</code></td><td>Envoy-based implementations (Istio, Envoy Gateway, Kgateway) do full case-sensitive regex matches</td><td>Use <code>RegularExpression</code> with <code>(?i)</code> and explicit <code>.*</code> suffix, e.g. <code>(?i)/[a-z]{3}.*</code>; or fix the intended matching semantics</td></tr>
+<tr><td class="n">2</td><td><b><code>use-regex</code> applies to all paths of a host across all Ingresses.</b> One annotated Ingress turns another Ingress's <code>Exact</code> path into a regex</td><td>Gateway API does not silently reinterpret <code>Exact</code>/<code>Prefix</code> as regex — the path matches literally and returns 404 if you kept a typo</td><td>Audit every Ingress sharing the host; decide whether to fix paths or reproduce <code>(?i)</code> regex matches</td></tr>
+<tr><td class="n">3</td><td><b><code>rewrite-target</code> silently implies regex</b> for the whole host, with the same case-insensitive prefix side effects</td><td>HTTPRoute <code>URLRewrite</code> filter does not turn matches into regex</td><td>Use explicit <code>RegularExpression</code> matches if clients depend on the loose behavior, otherwise correct the paths</td></tr>
+<tr><td class="n">4</td><td><b>Missing trailing slash → 301 redirect</b> to the same path with a slash (for <code>Exact</code> and <code>Prefix</code>, not regex)</td><td>Conformant implementations do not silently redirect — request returns 404</td><td>Add an <code>HTTPRoute</code> rule with a <code>RequestRedirect</code> filter (301) to the slash path, then the real rule</td></tr>
+<tr><td class="n">5</td><td><b>URL normalization before matching</b> (<code>.</code>, <code>..</code>, duplicate slashes collapsed; <code>////uuid</code> → 301)</td><td>Many implementations normalize <code>.</code>/<code>..</code> by default (Istio, Envoy Gateway, Kgateway) — check yours</td><td>Confirm the controller's normalization and test malformed paths explicitly</td></tr>
+</tbody></table></div>
+<p>Other defaults worth checking on the same pass: request body size limits, proxy timeouts, <code>X-Forwarded-*</code> headers trusted by the backend, TLS certificate selection, and anything done today through <code>configuration-snippet</code> (rate limiting, auth, custom headers). Ingress-NGINX's flexibility through snippets is exactly the technical debt that made the project unmaintainable — reproduce those behaviors with native Gateway API filters or controller policy CRDs rather than new arbitrary NGINX config.</p>
+
+<h2 id="steps">6. Migration steps</h2>
+<ol class="steps">
+  <li><b>Capture a performance baseline.</b> Record request rate, p50/p95 latency, error rate (4xx/5xx) and TLS handshake failures per host and route from Ingress-NGINX metrics. You will compare against this after cutover.</li>
+  <li><b>Choose a Gateway API controller and version.</b> Confirm its Gateway API conformance, supported protocols and how it patches security issues. Pin CRDs and controller versions in Git.</li>
+  <li><b>Install the controller alongside Ingress-NGINX.</b> They can coexist in one cluster during migration. Create the <code>GatewayClass</code>, a <code>Gateway</code> (listeners, ports, TLS, <code>allowedRoutes</code> attachment constraints), routes (<code>HTTPRoute</code>, <code>GRPCRoute</code>, <code>TLSRoute</code>) and <code>ReferenceGrant</code> where routes reference services in other namespaces.</li>
+  <li><b>Translate and review.</b> Run Ingress2Gateway per namespace, commit the output, and resolve every warning and every quirk from section 5. Do not copy Ingress annotations onto Gateway API objects — Ingress2Gateway explicitly does not do that.</li>
+  <li><b>Verify acceptance.</b> Inspect each route's <code>.status.parents[].conditions[]</code>: <code>Accepted=True</code> and <code>ResolvedRefs=True</code>. <code>False</code> with a reason/message points at an attachment constraint, missing service or bad secret reference.</li>
+  <li><b>Validate behavior before shifting traffic.</b> Send the same requests through both entry points (using the production Host/SNI against the Gateway address from <code>kubectl get gateway -o jsonpath='{.status.addresses[*].value}'</code>) and compare status codes, headers, redirects, paths seen by the backend (<code>Host</code>, <code>X-Forwarded-*</code>) and TLS behavior.</li>
+  <li><b>Shift traffic gradually.</b> Lower DNS TTLs ahead of time, then use weighted DNS, cloud load-balancer weights, or the controller's traffic-splitting features to move a small percentage first. Watch against the baseline.</li>
+  <li><b>Cut over and keep rollback.</b> Update A/AAAA/CNAME records to the Gateway entry point. Expect a split-traffic window while DNS caches expire; keep the old Ingress and DNS records ready so a rollback is a DNS change, not a rebuild.</li>
+  <li><b>Decommission.</b> After a stable period, delete the Ingress resources and uninstall the Ingress-NGINX controller — an unpatched controller with cluster-wide network reach is the risk you set out to remove.</li>
+</ol>
+
+<h2 id="checklist">7. Cutover checklist</h2>
+<ul>
+  <li>No pods matching <code>app.kubernetes.io/name=ingress-nginx</code> remain after decommission (unless you knowingly keep another controller).</li>
+  <li>Every Ingress-NGINX annotation in the inventory has a reviewed equivalent or a documented decision to drop it.</li>
+  <li>Regex, rewrite, trailing-slash redirects and URL normalization were tested with the exact client requests that depend on them (including the typo paths the blog warns about).</li>
+  <li>Body-size limits and timeouts are set explicitly on the Gateway API side and compared with the old NGINX values.</li>
+  <li>TLS certificates, <code>ssl-redirect</code> (308) and backend TLS are verified for every host.</li>
+  <li>Cross-namespace references have <code>ReferenceGrant</code> objects; routes show <code>Accepted=True</code> and <code>ResolvedRefs=True</code>.</li>
+  <li>Baseline vs post-cutover: 4xx/5xx, p95 latency, TLS errors, traffic volume within tolerance.</li>
+  <li>Rollback path (old DNS records + Ingress still present) is written down with the person to call.</li>
+  <li>Controller and Gateway API versions are pinned, upgraded on a schedule, and included in your vulnerability monitoring.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is Ingress-NGINX still safe to run after March 2026?</summary><p>It still works, and its Helm charts and images remain available, but the project is retired: no further releases, bug fixes or updates for security vulnerabilities will be published. The Kubernetes Steering and Security Response Committees called staying on it a vulnerability risk and urged migration to Gateway API or another maintained controller immediately.</p></details>
+  <details><summary>How do I know if my cluster uses Ingress-NGINX?</summary><p>Run <code>kubectl get pods --all-namespaces --selector app.kubernetes.io/name=ingress-nginx</code> with cluster admin permissions, then check Ingress resources for <code>ingressClassName: nginx</code> and for <code>nginx.ingress.kubernetes.io/*</code> annotations. Also check Helm charts and platform templates for indirect installations.</p></details>
+  <details><summary>Is NGINX Ingress Controller by F5 also retired?</summary><p>No. The Kubernetes blog is explicit that Ingress-NGINX (the community project maintained by Kubernetes SIG Network) and NGINX Ingress Controller by F5 are separate controllers that both use NGINX as the data plane. Only the community Ingress-NGINX was retired in March 2026.</p></details>
+  <details><summary>Does Ingress2Gateway convert my annotations and snippets automatically?</summary><p>Ingress2Gateway 1.0 converts 30+ common Ingress-NGINX annotations (CORS, backend TLS, regex, path rewrite, timeouts, canary by header/weight, redirects, IP allow/deny and more) and warns you about configuration it cannot translate. <code>configuration-snippet</code> has no Gateway API equivalent, and <code>proxy-body-size</code> is not translated into a core field. It deliberately does not copy annotations from Ingress to Gateway API — you need native filters or controller-specific extensions.</p></details>
+  <details><summary>Do I have to switch to Gateway API, or can I stay on Ingress?</summary><p>The Kubernetes project recommends Gateway API as the modern replacement, but you can also move to another maintained Ingress controller (several are listed in the Kubernetes documentation). If you move to another Ingress controller, re-check its annotation compatibility — replacing the controller does not make Ingress-NGINX-specific annotations portable.</p></details>
+  <details><summary>What changed in Gateway API 1.5 that matters for this migration?</summary><p>Gateway API 1.5 (released 2026-02-27) graduated ListenerSet, which lets application teams manage their own TLS certificates and listeners on a shared Gateway, and the HTTPRoute CORS filter, which lets you express CORS policy natively instead of through controller-specific annotations.</p></details>
+  <details><summary>Why did a route that worked in Ingress-NGINX return 404 after translation?</summary><p>The three most common causes from the Kubernetes blog: (1) Ingress-NGINX treated a path as a case-insensitive prefix regex while the new controller does a strict case-sensitive match; (2) Ingress-NGINX redirected a missing trailing slash with a 301 while Gateway API returns 404 unless you configure a RequestRedirect filter; (3) URL normalization or a typo that Ingress-NGINX quietly absorbed is now a literal mismatch.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.kubernetes.dev/blog/2025/11/12/ingress-nginx-retirement/" target="_blank" rel="noopener">Kubernetes Contributors — Ingress NGINX Retirement: What You Need to Know (2025-11-12)</a><span class="d">Announcement, March 2026 halt, no bug fixes or security updates, detection command, recommend Gateway API</span></li>
+  <li><a class="t" href="https://kubernetes.io/blog/2026/01/29/ingress-nginx-statement/" target="_blank" rel="noopener">Kubernetes — Ingress NGINX: Statement from the Steering and Security Response Committees (2026-01-29)</a><span class="d">~50% of cloud-native environments rely on it (Datadog research), no drop-in replacement, begin migration immediately</span></li>
+  <li><a class="t" href="https://kubernetes.io/blog/2026/02/27/ingress-nginx-before-you-migrate/" target="_blank" rel="noopener">Kubernetes — Before You Migrate: Five Surprising Ingress-NGINX Behaviors You Need to Know (2026-02-27)</a><span class="d">Regex prefix/case-insensitive matching, host-wide use-regex, rewrite-target implies regex, trailing-slash 301, URL normalization; Gateway API 1.5 release note</span></li>
+  <li><a class="t" href="https://kubernetes.io/blog/2026/03/20/ingress2gateway-1-0-release/" target="_blank" rel="noopener">Kubernetes — Announcing Ingress2Gateway 1.0: Your Path to Gateway API (2026-03-20)</a><span class="d">30+ annotations, integration tests, print command examples, emitters, configuration-snippet and proxy-body-size warnings</span></li>
+  <li><a class="t" href="https://github.com/kubernetes/ingress-nginx/releases" target="_blank" rel="noopener">kubernetes/ingress-nginx — Releases</a><span class="d">Last releases 2026-03-19: controller v1.15.1, v1.14.5, v1.13.9; Helm charts 4.15.1, 4.14.5, 4.13.9</span></li>
+  <li><a class="t" href="https://github.com/kubernetes-sigs/ingress2gateway" target="_blank" rel="noopener">kubernetes-sigs/ingress2gateway — README</a><span class="d">print command flags (--providers, --input-file, --namespace, --all-namespaces, --emitter), supported annotations, ingress-nginx provider README</span></li>
+  <li><a class="t" href="https://www.datadoghq.com/blog/migrate-to-gateway-api/" target="_blank" rel="noopener">Datadog — Ingress NGINX is EOL: A practical guide for migrating to Kubernetes Gateway API (2026-04-08)</a><span class="d">Nine-step migration, baseline metrics, Gateway/GatewayClass/HTTPRoute/ReferenceGrant, status conditions, shadow traffic, DNS cutover</span></li>
+  <li><a class="t" href="https://gateway-api.sigs.k8s.io/" target="_blank" rel="noopener">Gateway API — official documentation</a><span class="d">API reference (HTTPRoute, GRPCRoute, TLSRoute, ReferenceGrant, ListenerSet), conformance, implementations list</span></li>
+  <li><a class="t" href="https://endoflife.ai/article-ingress-nginx-eol" target="_blank" rel="noopener">endoflife.ai — Ingress NGINX (ingress-nginx) End of Life: Retired March 2026 (2026-11-21)</a><span class="d">Timeline cross-check: last releases 2026-03-19, repository archived 2026-03-24</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language reference compiled on 2026-12-20 (KST) from Kubernetes project blogs, the ingress-nginx release page and the Ingress2Gateway/Gateway API documentation cited above. Controller-specific behavior (regex semantics, body-size defaults, timeouts, protocol support) varies by implementation and version — verify against the controller you choose before changing production traffic.</div>

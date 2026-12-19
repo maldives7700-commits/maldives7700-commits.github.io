@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM API 429 Rate-Limit Handling &amp; Multi-Provider Fallback Architecture (OpenAI, Anthropic, Gemini, OpenRouter) (2026)</title>
+<meta name="description" content="Checked 2026-12-20. Five conditions return 429: OpenAI rate_limit_exceeded vs slow_down (429) vs 503 server_is_overloaded vs billing codes (credit_balance_exhausted, project_spend_limit_exceeded); Anthropic RPM/ITPM/OTPM vs ramp_limit_exceeded vs monthly spend cap (Start $500, Build $1,000, Scale $200,000; no retry-after, enforced_spend_limit_reached); Gemini per-project RPM/TPM/RPD (RPD resets midnight PT) and rolling 10-minute spend limits (Tier 1 $10, Tier 2/3 $200), codes rate_limit_exceeded/quota_exceeded/too_many_requests; OpenRouter free 20 RPM + 50 or 1,000 RPD, provider_code, models/fallbacks (max 3). SDK defaults: OpenAI 2 retries (.NET 3), Anthropic 2 retries 0.5-8 s, Gemini Python up to 4. Retry-After first, then full-jitter exponential backoff (0.5-1 s base, 8-30 s cap, 3-5 attempts), one retry owner (max_retries=0), bounded attempts and deadline, fallback chain + circuit breaker, sticky cache routing, ramp rule (1M input TPM -&gt; &lt;=50% per 15 min). Python pseudocode and production checklist.">
+<meta name="keywords" content="OpenAI 429 rate limit, slow_down, server_is_overloaded, Retry-After, Anthropic ramp_limit_exceeded, enforced_spend_limit_reached, Gemini RESOURCE_EXHAUSTED quota_exceeded, OpenRouter rate limits free model 50 RPD, OpenRouter model fallbacks, LLM fallback architecture, exponential backoff jitter, circuit breaker LLM gateway, SDK max_retries, multi-provider LLM routing, LLM retry policy">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="LLM API 429 Rate-Limit Handling &amp; Multi-Provider Fallback Architecture (OpenAI, Anthropic, Gemini, OpenRouter) (2026)">
+<meta property="og:description" content="Checked 2026-12-20. Five conditions return 429: OpenAI rate_limit_exceeded vs slow_down (429) vs 503 server_is_overloaded vs billing codes (credit_balance_exhausted, project_spend_limit_exceeded); Anthropic RPM/ITPM/OTPM vs ramp_limit_exceeded vs monthly spend cap (Start $500, Build $1,000, Scale $200,000; no retry-after, enforced_spend_limit_reached); Gemini per-project RPM/TPM/RPD (RPD resets midnight PT) and rolling 10-minute spend limits (Tier 1 $10, Tier 2/3 $200), codes rate_limit_exceeded/quota_exceeded/too_many_requests; OpenRouter free 20 RPM + 50 or 1,000 RPD, provider_code, models/fallbacks (max 3). SDK defaults: OpenAI 2 retries (.NET 3), Anthropic 2 retries 0.5-8 s, Gemini Python up to 4. Retry-After first, then full-jitter exponential backoff (0.5-1 s base, 8-30 s cap, 3-5 attempts), one retry owner (max_retries=0), bounded attempts and deadline, fallback chain + circuit breaker, sticky cache routing, ramp rule (1M input TPM -&gt; &lt;=50% per 15 min). Python pseudocode and production checklist.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-llm-rate-limit-429-retry-fallback-architecture-2026.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-llm-rate-limit-429-retry-fallback-architecture-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"LLM API 429 Rate-Limit Handling & Multi-Provider Fallback Architecture (OpenAI, Anthropic, Gemini, OpenRouter) (2026)","item":"https://maldives7700-commits.github.io/guides/en-llm-rate-limit-429-retry-fallback-architecture-2026.html"}]},{"@type":"Article","headline":"LLM API 429 Rate-Limit Handling & Multi-Provider Fallback Architecture (OpenAI, Anthropic, Gemini, OpenRouter) (2026)","description":"Checked 2026-12-20. Five conditions return 429: OpenAI rate_limit_exceeded vs slow_down (429) vs 503 server_is_overloaded vs billing codes (credit_balance_exhausted, project_spend_limit_exceeded); Anthropic RPM/ITPM/OTPM vs ramp_limit_exceeded vs monthly spend cap (Start $500, Build $1,000, Scale $200,000; no retry-after, enforced_spend_limit_reached); Gemini per-project RPM/TPM/RPD (RPD resets midnight PT) and rolling 10-minute spend limits (Tier 1 $10, Tier 2/3 $200), codes rate_limit_exceeded/quota_exceeded/too_many_requests; OpenRouter free 20 RPM + 50 or 1,000 RPD, provider_code, models/fallbacks (max 3). SDK defaults: OpenAI 2 retries (.NET 3), Anthropic 2 retries 0.5-8 s, Gemini Python up to 4. Retry-After first, then full-jitter exponential backoff (0.5-1 s base, 8-30 s cap, 3-5 attempts), one retry owner (max_retries=0), bounded attempts and deadline, fallback chain + circuit breaker, sticky cache routing, ramp rule (1M input TPM -> <=50% per 15 min). Python pseudocode and production checklist.","url":"https://maldives7700-commits.github.io/guides/en-llm-rate-limit-429-retry-fallback-architecture-2026.html","datePublished":"2026-12-20","dateModified":"2026-12-20","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-llm-rate-limit-429-retry-fallback-architecture-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does my OpenAI request return 429 even though I am below my RPM and TPM limits?","acceptedAnswer":{"@type":"Answer","text":"Two likely reasons. First, OpenAI enforces limits over shorter windows too (for example 60 RPM may be enforced as 1 request per second), so a burst can fail while the per-minute average is under the limit. Second, the error code may be slow_down — a ramp-rate limit triggered by how fast your traffic grew, not by total usage. Follow Retry-After, reduce the rate, and ramp gradually (≤50% every 15 minutes above ~1M input TPM). Also check whether the error is actually a billing code such as credit_balance_exhausted or project_spend_limit_exceeded."}},{"@type":"Question","name":"How do I tell an Anthropic rate limit from a spend cap when both are HTTP 429?","acceptedAnswer":{"@type":"Answer","text":"Both have type: rate_limit_error. A spend cap has no retry-after header and carries error.details.error_code: enforced_spend_limit_reached; it will keep failing until access resumes (next month at 00:00 UTC or when the cap is raised). A true rate limit or ramp limit usually includes retry-after (ramp limit adds error_code: ramp_limit_exceeded). Check the code before you retry."}},{"@type":"Question","name":"Should I retry with the SDK's built-in retries or write my own loop?","acceptedAnswer":{"@type":"Answer","text":"Pick one. OpenAI SDKs default to 2 retries (3 attempts total; .NET 3 retries) and Anthropic SDKs default to 2 retries with 0.5–8 s backoff. If you set a worker or queue that retries 3 times while the SDK retries twice, one logical call can become 9 requests — and failed requests count toward your limits. Set max_retries=0 in the SDK when your scheduler owns retries, and remember some SDKs cap the wait around 8 s even if the server sent Retry-After: 56."}},{"@type":"Question","name":"What is the right backoff formula?","acceptedAnswer":{"@type":"Answer","text":"Honor Retry-After when present. Otherwise use exponential backoff with full jitter: sleep = random(0, min(cap, base × 2^attempt)), with base around 0.5–1 s and cap around 8–30 s, for 3–5 attempts. Cap total elapsed time as well as attempts, because a per-attempt timeout does not bound the whole operation."}},{"@type":"Question","name":"How does OpenRouter's fallback differ from retrying the same model?","acceptedAnswer":{"@type":"Answer","text":"OpenRouter routes each request to a provider of the chosen model and, by default, retries the same model on another provider when the first is unavailable or rate-limiting (provider.allow_fallbacks defaults to true). To fail over to a different model, pass the models array in priority order or use fallbacks (up to 3 entries; cannot be combined with models). Billing uses the model that actually served the request. Fallback triggers include rate limits, downtime, moderation and context-length errors by default — restrict what should trigger it if that is too broad."}},{"@type":"Question","name":"Can I just add more API keys or projects to get around rate limits?","acceptedAnswer":{"@type":"Answer","text":"Not for Gemini: rate limits are applied per project, not per API key. OpenRouter also says extra accounts or keys will not change platform rate limits because capacity is governed globally, though different models have different limits. OpenAI applies limits at the organization and project level and varies them by model; Anthropic sets them at the organization level by usage tier. The scalable answer is traffic shaping, batching, caching, and a proper fallback chain."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>AI·개발</span></nav>
+<header class="post">
+<p class="kicker">LLM API RATE LIMITS · 429 RETRY &amp; FALLBACK · 2026</p>
+<h1>LLM API 429 Rate-Limit Handling &amp; Multi-Provider Fallback Architecture (OpenAI, Anthropic, Gemini, OpenRouter) (2026)</h1>
+<p class="postmeta"><b>2026-12-20 확인</b> · 읽는 시간 약 15분 · 공식 출처 12곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">A <b>429</b> from an LLM API is not one condition — it is at least <b>five</b> different conditions wearing the same status code. OpenAI returns 429 with <code>rate_limit_exceeded</code>, <code>slow_down</code> (traffic ramp too fast), or a billing cap code; Anthropic returns 429 for true rate limits, <b>ramp limits</b>, and a monthly spend cap that carries <b>no</b> <code>retry-after</code> header; Gemini returns <code>RESOURCE_EXHAUSTED</code> for per-minute quotas, daily quotas, or rolling 10-minute spend limits; and OpenRouter can pass through an upstream provider's 429 after its own fallback routing fails. Retrying all of them the same way burns quota, doubles requests (<code>max_retries</code> on top of your own loop), or loops forever on a spend cap that cannot clear until next month. This guide separates the error types, gives a retry policy with <b>Retry-After + full-jitter exponential backoff</b>, and lays out a <b>multi-provider fallback + circuit breaker</b> architecture with runnable pseudocode and a production checklist.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>2026-12-20 (KST) · OpenAI API rate-limit &amp; error docs, Anthropic Claude Platform rate-limits &amp; errors docs, Google AI Studio Gemini rate-limits &amp; troubleshooting docs, OpenRouter limits, provider routing and model-fallbacks docs, AWS Builders' Library (timeouts, retries and backoff with jitter)</dd></div>
+  <div><dt>OpenAI 429 sub-codes</dt><dd><code>rate_limit_exceeded</code> (RPM/TPM) · <code>slow_down</code> (429, traffic rose too fast) · 503 <code>server_is_overloaded</code> · billing/quota: <code>insufficient_quota</code> / <code>credit_balance_exhausted</code> / <code>project_spend_limit_exceeded</code> / <code>organization_spend_limit_exceeded</code></dd></div>
+  <div><dt>OpenAI SDK defaults</dt><dd>Python · TypeScript · Go · Java · Ruby: <b>2 retries</b> (3 attempts total) · .NET: <b>3 retries</b>. Java/Ruby SDKs may cap the wait at ~8 s even if <code>Retry-After: 56</code> — set retries to 0 to honor the full delay yourself</dd></div>
+  <div><dt>OpenAI ramp rule of thumb</dt><dd>Above ~<b>1M input TPM</b> (or 100 concurrent Live sessions), increase traffic by <b>≤50% every 15 minutes</b>. Limits can be enforced over shorter windows (60 RPM ≈ 1 req/s), so bursts fail even below the per-minute average</dd></div>
+  <div><dt>Anthropic 429 types</dt><dd>RPM / ITPM / OTPM rate limit (<code>retry-after</code> present) · <b>ramp limit</b> (<code>error_code: ramp_limit_exceeded</code>; raise by at most 1 step/min) · <b>monthly spend cap</b> (Start $500 · Build $1,000 · Scale $200,000; <b>no</b> <code>retry-after</code>; <code>enforced_spend_limit_reached</code>)</dd></div>
+  <div><dt>Anthropic SDK defaults</dt><dd>2 retries (3 attempts); waits <code>retry-after</code> if present, otherwise exponential backoff <b>0.5–8 s</b>; follows <code>x-should-retry</code>; retries 408, 409, 429, 5xx. OTPM counts only generated tokens — a higher <code>max_tokens</code> has no rate-limit downside</dd></div>
+  <div><dt>Gemini 429 types</dt><dd>Per-project RPM / TPM / RPD (RPD resets <b>midnight Pacific</b>) · rolling <b>10-minute spend limit</b>: Tier 1 $10 · Tier 2 $200 · Tier 3 $200 · error codes <code>rate_limit_exceeded</code> · <code>quota_exceeded</code> · <code>too_many_requests</code>. Python SDK retries transient errors up to 4 times (≈1 s initial, 60 s max)</dd></div>
+  <div><dt>OpenRouter 429 types</dt><dd>Free <code>:free</code> variants: 20 RPM, <b>50 RPD</b> &lt;10 credits / <b>1,000 RPD</b> ≥10 credits · key-management 10,000 req/day · new-account per-model RPM cap · upstream provider 429 (<code>error.metadata.provider_code</code>) with automatic same-model provider failover; <code>models</code> array or up to <b>3</b> <code>fallbacks</code> for cross-model failover</dd></div>
+  <div><dt>What works</dt><dd>Honor <code>Retry-After</code> when present → else exponential backoff with <b>full jitter</b> (0.5 s base, 8–30 s cap, 3–5 attempts) → bound attempts <b>and</b> total deadline → disable one retry layer → fall back only on retryable/provider errors → circuit breaker per provider → never retry spend caps or quota errors</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#taxonomy">1. Five conditions that all return 429 — classify before you retry</a></li>
+<li><a href="#headers">2. The headers and counters worth logging on every call</a></li>
+<li><a href="#retry">3. A retry policy that works: Retry-After first, then full-jitter backoff</a></li>
+<li><a href="#fallback">4. Fallback architecture: fall back on the right errors, to the right model</a></li>
+<li><a href="#prevent">5. Preventing 429s: shape traffic before the limit hits</a></li>
+<li><a href="#checklist">6. Production checklist</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Official sources checked</a></li>
+</ol></nav>
+
+<h2 id="taxonomy">1. Five conditions that all return 429 — classify before you retry</h2>
+<p>The single most expensive mistake is treating every 429 as "busy, try again". Three of the conditions below never clear by retrying; one is caused by your own traffic shape; one comes from a provider you did not call. Read the status, the error <code>type</code> and <code>code</code> (or Gemini's <code>status</code>), and the presence of <code>Retry-After</code> before choosing an action.</p>
+<div class="tbl"><table>
+<thead><tr><th>Condition</th><th>Where it appears</th><th>Retry-After?</th><th>Correct action</th></tr></thead>
+<tbody>
+<tr><td class="n"><b>Per-minute / per-second rate limit</b></td><td>OpenAI 429 <code>rate_limit_exceeded</code> · Anthropic 429 <code>rate_limit_error</code> · Gemini 429 <code>rate_limit_exceeded</code> / <code>too_many_requests</code> · OpenRouter 429 <code>rate_limit_exceeded</code></td><td>Usually yes (OpenAI, Anthropic); OpenRouter includes it when all providers hint</td><td>Wait at least the header value; if absent, exponential backoff + jitter. Reduce request rate or tokens per request</td></tr>
+<tr><td class="n"><b>Traffic ramp / burst limit</b></td><td>OpenAI 429 <code>slow_down</code> · Anthropic 429 <code>ramp_limit_exceeded</code></td><td>Often yes</td><td>Hold at the last rate that succeeded and increase by one small step per minute (OpenAI: ≤50% per 15 min above 1M input TPM). Bursts within seconds can trigger it</td></tr>
+<tr><td class="n"><b>Daily quota exhausted</b></td><td>Gemini 429 <code>quota_exceeded</code> (RPD; resets midnight Pacific) · OpenRouter free-model daily cap</td><td>No usable delay</td><td>Stop until reset; switch to a paid model or fallback model; raise the quota if this is routine</td></tr>
+<tr><td class="n"><b>Spend cap / billing / credits</b></td><td>Anthropic 429 <code>enforced_spend_limit_reached</code> (no <code>retry-after</code>) · OpenAI <code>insufficient_quota</code> / <code>credit_balance_exhausted</code> / <code>*_spend_limit_exceeded</code> · Gemini 429 from the rolling 10-minute spend limit</td><td>No</td><td>Do <b>not</b> retry or blindly fall back. Alert, pause the queue, raise the cap or add credits. For Gemini's short-window spend limit, slowing down for a few minutes is the right response</td></tr>
+<tr><td class="n"><b>Upstream provider 429 (routed)</b></td><td>OpenRouter 429 with <code>error.metadata.provider_code</code></td><td>Yes if every attempted provider returned a hint</td><td>Let the router retry other providers of the same model (default), or add fallback models / relax provider preferences</td></tr>
+<tr><td class="n"><b>Model overload (not 429)</b></td><td>OpenAI <b>503</b> <code>server_is_overloaded</code> · Gemini <b>503</b> <code>UNAVAILABLE</code></td><td>Sometimes <code>Retry-After</code></td><td>Retry with backoff; if it persists, fall back to another model/provider</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>Read the body, not just the status.</b> OpenAI now returns 429 with <code>slow_down</code> where older endpoints returned 503, and keeps 503 for true model overload (<code>server_is_overloaded</code>). Anthropic's spend-cap 429 looks identical in <code>type</code> to a rate limit (<code>rate_limit_error</code>) — only <code>error.details.error_code</code> and the missing <code>retry-after</code> tell them apart. OpenRouter's 429 can be its own platform limit or an upstream provider's; <code>error.metadata.provider_code</code> is only present in the second case.</div>
+
+<h2 id="headers">2. The headers and counters worth logging on every call</h2>
+<ul>
+  <li><b>OpenAI:</b> <code>Retry-After</code> (seconds; present on temporary 429 and 503), <code>x-ratelimit-limit-requests</code>, <code>x-ratelimit-limit-tokens</code>, <code>x-ratelimit-remaining-requests</code>, <code>x-ratelimit-remaining-tokens</code>, <code>x-ratelimit-reset-requests</code>, <code>x-ratelimit-reset-tokens</code> (for example <code>6m0s</code>), plus project-scoped <code>*-project-tokens</code> variants when a project limit applies.</li>
+  <li><b>Anthropic:</b> <code>retry-after</code>, <code>anthropic-ratelimit-requests-limit/remaining/reset</code>, <code>anthropic-ratelimit-tokens-*</code>, <code>anthropic-ratelimit-input-tokens-*</code>, <code>anthropic-ratelimit-output-tokens-*</code> (RFC 3339 reset times), and <code>anthropic-workspace-id</code>. Limits are measured in RPM, ITPM and OTPM per model class; a sharp increase can return 429 even while under all three (ramp limit).</li>
+  <li><b>Gemini:</b> quotas apply <b>per project</b>, not per API key, so extra keys do not add capacity. Free-tier limits are much tighter and preview models are more restricted. Grounding with Google Search on Gemini 3 and newer defaults to 1,500 RPD per project.</li>
+  <li><b>OpenRouter:</b> successful inference responses do not include <code>X-RateLimit-*</code> headers. When OpenRouter itself returns 429 for a free-model or key-management limit, the error carries <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>, <code>X-RateLimit-Reset</code> (epoch ms for key-management). <code>GET /api/v1/key</code> reports the free-model daily counter (<code>free_model_daily_requests</code>).</li>
+</ul>
+<p>Log these per request alongside the outcome: <b>attempt number</b>, <b>wait time</b>, <b>final provider/model</b>, <b>token buckets</b> (uncached input, cached input, output), and <b>whether the request ultimately succeeded</b>. Without this you cannot tell a healthy 1% retry rate from a retry storm that is itself causing the 429s — failed requests still count toward per-minute limits.</p>
+
+<h2 id="retry">3. A retry policy that works: Retry-After first, then full-jitter backoff</h2>
+<ol class="steps">
+  <li><b>Honor <code>Retry-After</code> when it is present and plausible.</b> OpenAI: wait at least the header value. Anthropic: if the response has a valid <code>retry-after</code>, wait that many seconds. If the server asks for 56 s and your request deadline is 30 s, do not sleep — defer the work to a queue or fall back (for streaming, the caller's deadline decides).</li>
+  <li><b>If the header is missing, use exponential backoff with full jitter.</b> Sleep = <code>random(0, min(cap, base × 2^attempt))</code> with base 0.5–1 s and cap 8–30 s. Gemini's docs show 1 s → 2 s → 4 s → 8 s plus jitter; Anthropic SDKs use 0.5–8 s when no header arrives. Full jitter (Uniform[0, ceiling]) is recommended by AWS's Builder's Library over equal-jitter or decorrelated variants because it spreads retries the widest.</li>
+  <li><b>Bound attempts <i>and</i> the total elapsed time.</b> 3–5 attempts is typical. A per-attempt HTTP timeout does not bound the whole operation — track a deadline (for example 60–90 s for interactive chat, 5–30 min for background jobs) and stop when the caller cancels or the deadline expires.</li>
+  <li><b>Disable one retry layer.</b> OpenAI SDKs retry twice by default and Anthropic SDKs retry twice; a worker that also retries 3 times produces up to 9 requests for one logical call. Set SDK <code>max_retries=0</code> (Python: <code>client.with_options(max_retries=0)</code>; TypeScript: <code>{ maxRetries: 0 }</code>) when your own scheduler owns retries.</li>
+  <li><b>Retry only temporary failures.</b> 429 (rate-limit type), 408, 409, 5xx. Never retry 400, 401, 402, 403, 404, or 413 — Gemini's guide lists 400/402/403 as client errors (bad syntax, depleted Prepay credits, invalid key). Never retry spend-cap or insufficient-quota codes even though they arrive as 429.</li>
+  <li><b>Streaming caveat.</b> OpenAI's HTTP 429/503 responses arrive <i>before</i> the stream starts. An error after streaming begins is a stream event — do not automatically replay the request once output has been consumed. Use idempotency so a retried job does not double-write.</li>
+  <li><b>Slow down the whole fleet, not just the failed request.</b> A single client sleeping while 20 workers keep hammering the endpoint keeps the limit saturated. A shared token bucket or semaphore per provider/model (or a queue with concurrency limits) is the real fix.</li>
+</ol>
+<pre><code>import random, time
+
+FATAL_CODES = {
+    "insufficient_quota", "credit_balance_exhausted",
+    "project_spend_limit_exceeded", "organization_spend_limit_exceeded",
+    "enforced_spend_limit_reached",
+}
+RETRYABLE_CODES = {
+    "rate_limit_exceeded", "slow_down", "ramp_limit_exceeded",
+    "server_is_overloaded", "too_many_requests", "RESOURCE_EXHAUSTED", "UNAVAILABLE",
+}
+
+def classify(status, code, body_code=None):
+    code = body_code or code
+    if code in FATAL_CODES:
+        return "fatal"          # pause, alert; do not retry or fall back blindly
+    if status == 429 and code in ("quota_exceeded",):
+        return "daily_quota"    # switch model or wait for reset (midnight PT)
+    if status == 429 and code in RETRYABLE_CODES:
+        return "retryable"
+    if status in (408, 409) or status >= 500:
+        return "retryable"
+    return "fatal"
+
+def delay(attempt, retry_after=None, base=0.75, cap=30.0):
+    if retry_after is not None:
+        return float(retry_after)                    # server hint wins
+    ceiling = min(cap, base * (2 ** attempt))
+    return random.uniform(0, ceiling)                # full jitter
+
+def call_with_retry(fn, max_attempts=4, deadline_s=60.0):
+    start = time.monotonic()
+    for attempt in range(max_attempts):
+        err = fn()
+        if err is None:
+            return "ok"
+        kind = classify(err["status"], err.get("code"), err.get("body_code"))
+        if kind != "retryable":
+            return kind                               # fatal / daily_quota
+        if attempt == max_attempts - 1:
+            return "exhausted"
+        wait = delay(attempt, err.get("retry_after"))
+        if time.monotonic() - start + wait > deadline_s:
+            return "deferred"                         # hand to queue / fallback
+        time.sleep(wait)
+    return "exhausted"
+</code></pre>
+
+<h2 id="fallback">4. Fallback architecture: fall back on the right errors, to the right model</h2>
+<p>Fallback is a routing decision, not a retry. Use it when the primary is <b>temporarily</b> unable to serve: sustained 429/503 after your retry budget, provider outage, or a daily quota that will not reset within your deadline. Do <b>not</b> fall back for spend caps or invalid requests — a second provider will either fail the same way (your account) or quietly bill you on a more expensive model for a request that was going to fail anyway.</p>
+<div class="tbl"><table>
+<thead><tr><th>Error class</th><th>Retry same model?</th><th>Fall back to another provider/model?</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">Rate limit / ramp limit (429, retryable)</td><td>Yes, 3–5 attempts</td><td>Yes, if latency budget allows and the fallback model meets your quality bar</td><td>Prefer another provider of the <i>same</i> model first (OpenRouter default routing does this automatically); cross-model fallback is a product decision</td></tr>
+<tr><td class="n">Overload / 5xx</td><td>Yes</td><td>Yes</td><td>Track per-provider error rate in the breaker</td></tr>
+<tr><td class="n">Daily quota exhausted</td><td>No</td><td>Yes (paid tier or another model)</td><td>OpenRouter free variants have 50 or 1,000 requests/day depending on lifetime credits</td></tr>
+<tr><td class="n">Spend cap / credits / billing</td><td>No</td><td>No</td><td>Pause queue, notify owner; Anthropic spend-cap 429 has no <code>retry-after</code> and fails until the month rolls over or the cap is raised</td></tr>
+<tr><td class="n">400 / context length / moderation</td><td>No</td><td>Only context-length to a longer-context model, deliberately</td><td>OpenRouter's <code>models</code> fallback <i>does</i> trigger on context-length validation and moderation by default — restrict triggers if that is not what you want</td></tr>
+</tbody></table></div>
+<h3>Router design that survives a provider outage</h3>
+<ul>
+  <li><b>Ordered chain per task.</b> Define an explicit list, e.g. <code>[primary-model@provider-A, same-model@provider-B, mid-tier fallback, small-model fallback]</code>. Keep the chain short (2–4 entries) so latency stays bounded.</li>
+  <li><b>OpenRouter-specific controls.</b> <code>provider.order</code> sets provider priority; <code>provider.allow_fallbacks</code> defaults to <code>true</code> (same-model provider failover). For cross-model failover pass the <code>models</code> array in priority order, or the newer <code>fallbacks</code> field (maximum 3 entries; cannot be combined with <code>models</code> — sending both returns 400). Requests are billed at the price of the model that actually served them.</li>
+  <li><b>Keep prompt-cache affinity.</b> OpenRouter keeps follow-up requests on the same provider while its prompt cache is warm; a default routing layer that load-balances randomly will miss cache on every call and can raise your bill more than a few 429s ever did. Pin sessions or verify sticky routing in your own gateway.</li>
+  <li><b>Circuit breaker per provider + model.</b> Closed → open after N consecutive retryable failures (or error rate &gt; threshold over a sliding window) → half-open after a cooldown (30–60 s) with a single probe request. While open, skip the provider entirely so every request does not pay the timeout.</li>
+  <li><b>Cap fallback cost.</b> A fallback to a frontier model can cost 5–10× the primary; set a per-request token budget and per-day spend ceiling, and log which model served each request.</li>
+  <li><b>Quality gate.</b> Evals (task success, JSON validity, tool-call correctness) should pass for every model in the fallback list. Anthropic's and OpenAI's ramp limits show how fast capacity changes — a model that only "sort of" works is not a fallback.</li>
+  <li><b>Idempotency.</b> Send a request ID to your own downstream steps so a retried generation does not double-charge, double-email, or duplicate a database write.</li>
+</ul>
+<pre><code>class ProviderBreaker:
+    def __init__(self, fail_threshold=5, cooldown_s=45):
+        self.fail, self.open_until, self.threshold, self.cooldown = 0, 0.0, fail_threshold, cooldown_s
+
+    def available(self, now):
+        return now >= self.open_until
+
+    def record(self, ok, now):
+        if ok:
+            self.fail = 0
+        else:
+            self.fail += 1
+            if self.fail >= self.threshold:
+                self.open_until = now + self.cooldown
+                self.fail = 0
+
+def route(chain, prompt, deadline_s=90):
+    for provider, model in chain:
+        if not breakers[(provider, model)].available(time.monotonic()):
+            continue
+        result = call_with_retry(
+            lambda: provider_call(provider, model, prompt),
+            max_attempts=3, deadline_s=deadline_s / len(chain),
+        )
+        ok = result == "ok"
+        breakers[(provider, model)].record(ok, time.monotonic())
+        if ok:
+            return result
+        if result == "fatal":
+            return result          # billing / bad request: stop, do not hop
+    return "all_failed"
+</code></pre>
+
+<h2 id="prevent">5. Preventing 429s: shape traffic before the limit hits</h2>
+<ul>
+  <li><b>Batch and defer non-interactive work.</b> OpenAI and Anthropic both offer Batch APIs (Anthropic notes the Message Batches API is not subject to ramp limits); OpenAI's docs recommend the Batch API for work that can wait. Overnight embedding, tagging and backfill jobs should never compete with interactive traffic.</li>
+  <li><b>Smooth the token bucket.</b> RPM, TPM and (Anthropic) ITPM/OTPM are separate counters — you can be under RPM and still fail TPM. Estimate tokens before sending (input + reserved output) and acquire both permits in a token bucket.</li>
+  <li><b>Right-size <code>max_tokens</code>.</b> On OpenAI, large output-token allowances contribute to token-rate errors; on Anthropic, OTPM counts only generated tokens, so a high <code>max_tokens</code> itself carries no rate-limit penalty. Trim wasted context (cached input, summarisation) and cap output.</li>
+  <li><b>Ramp new workloads gradually.</b> Anthropic recommends holding traffic where requests succeed and raising by at most one step per minute; OpenAI recommends ≤50% every 15 minutes once above ~1M input TPM. Launching a new agent fleet at full rate is the most common self-inflicted 429.</li>
+  <li><b>Use the right tier for predictable spikes.</b> OpenAI's Scale Tier / Reserved Tier (for GPT-5.6 and later models) and Anthropic's Priority Tier add capacity, but they do not change how you should handle <code>slow_down</code> — follow <code>Retry-After</code>, reduce traffic, ramp gradually.</li>
+  <li><b>Cache and deduplicate.</b> Prompt caching lowers input tokens (and thus TPM pressure); request de-duplication keeps a retry storm from multiplying work.</li>
+  <li><b>Back off the whole queue on a spend-cap 429.</b> Treat it like a circuit-breaker event for that account, page the budget owner, and resume only after the cap is raised or the month resets.</li>
+</ul>
+
+<h2 id="checklist">6. Production checklist</h2>
+<ol class="steps">
+  <li><b>Classify every 429 by code, not status.</b> Map OpenAI <code>slow_down</code>, <code>server_is_overloaded</code>, billing codes; Anthropic <code>enforced_spend_limit_reached</code>, <code>ramp_limit_exceeded</code>; Gemini <code>rate_limit_exceeded</code> vs <code>quota_exceeded</code>; OpenRouter <code>provider_code</code>.</li>
+  <li><b>Honor <code>Retry-After</code></b> (including values above your SDK's default 8 s cap) and fall back to full-jitter exponential backoff when it is absent.</li>
+  <li><b>Set one retry owner.</b> SDK <code>max_retries=0</code> if your worker retries; never multiply layers.</li>
+  <li><b>Bound attempts and total deadline</b>; defer work that cannot finish inside the caller's budget.</li>
+  <li><b>Never retry spend caps, insufficient quota, 400/401/403/404.</b></li>
+  <li><b>Fallback chain of 2–4 entries</b> with a circuit breaker per provider/model and sticky routing for prompt-cache affinity.</li>
+  <li><b>Shared rate limiter per provider/model</b> (RPM + TPM/ITPM/OTPM) across all workers.</li>
+  <li><b>Log headers, attempt counts, wait times, final model and token buckets</b>; alert on 429 rate, retry amplification (requests per logical call) and fallback share.</li>
+  <li><b>Route bulk jobs to Batch APIs</b> and separate queues from interactive traffic.</li>
+  <li><b>Test the failure path</b> with a fault-injecting mock: spend-cap 429 (no retry-after), ramp 429, 503 overload, upstream provider 429, and a provider outage.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Why does my OpenAI request return 429 even though I am below my RPM and TPM limits?</summary><p>Two likely reasons. First, OpenAI enforces limits over shorter windows too (for example 60 RPM may be enforced as 1 request per second), so a burst can fail while the per-minute average is under the limit. Second, the error code may be <code>slow_down</code> — a ramp-rate limit triggered by how fast your traffic grew, not by total usage. Follow <code>Retry-After</code>, reduce the rate, and ramp gradually (≤50% every 15 minutes above ~1M input TPM). Also check whether the error is actually a billing code such as <code>credit_balance_exhausted</code> or <code>project_spend_limit_exceeded</code>.</p></details>
+  <details><summary>How do I tell an Anthropic rate limit from a spend cap when both are HTTP 429?</summary><p>Both have <code>type: rate_limit_error</code>. A spend cap has <b>no</b> <code>retry-after</code> header and carries <code>error.details.error_code: enforced_spend_limit_reached</code>; it will keep failing until access resumes (next month at 00:00 UTC or when the cap is raised). A true rate limit or ramp limit usually includes <code>retry-after</code> (ramp limit adds <code>error_code: ramp_limit_exceeded</code>). Check the code before you retry.</p></details>
+  <details><summary>Should I retry with the SDK's built-in retries or write my own loop?</summary><p>Pick one. OpenAI SDKs default to 2 retries (3 attempts total; .NET 3 retries) and Anthropic SDKs default to 2 retries with 0.5–8 s backoff. If you set a worker or queue that retries 3 times while the SDK retries twice, one logical call can become 9 requests — and failed requests count toward your limits. Set <code>max_retries=0</code> in the SDK when your scheduler owns retries, and remember some SDKs cap the wait around 8 s even if the server sent <code>Retry-After: 56</code>.</p></details>
+  <details><summary>What is the right backoff formula?</summary><p>Honor <code>Retry-After</code> when present. Otherwise use exponential backoff with full jitter: <code>sleep = random(0, min(cap, base × 2^attempt))</code>, with <code>base</code> around 0.5–1 s and <code>cap</code> around 8–30 s, for 3–5 attempts. Cap total elapsed time as well as attempts, because a per-attempt timeout does not bound the whole operation.</p></details>
+  <details><summary>How does OpenRouter's fallback differ from retrying the same model?</summary><p>OpenRouter routes each request to a provider of the chosen model and, by default, retries the same model on another provider when the first is unavailable or rate-limiting (<code>provider.allow_fallbacks</code> defaults to <code>true</code>). To fail over to a <i>different model</i>, pass the <code>models</code> array in priority order or use <code>fallbacks</code> (up to 3 entries; cannot be combined with <code>models</code>). Billing uses the model that actually served the request. Fallback triggers include rate limits, downtime, moderation and context-length errors by default — restrict what should trigger it if that is too broad.</p></details>
+  <details><summary>Can I just add more API keys or projects to get around rate limits?</summary><p>Not for Gemini: rate limits are applied per project, not per API key. OpenRouter also says extra accounts or keys will not change platform rate limits because capacity is governed globally, though different models have different limits. OpenAI applies limits at the organization and project level and varies them by model; Anthropic sets them at the organization level by usage tier. The scalable answer is traffic shaping, batching, caching, and a proper fallback chain.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://developers.openai.com/api/docs/guides/rate-limits" target="_blank" rel="noopener">OpenAI API — Rate limits guide</a><span class="d">Headers (Retry-After, x-ratelimit-*), slow_down (429) vs server_is_overloaded (503), SDK retry defaults, ramp rule (1M input TPM → ≤50% per 15 min), error-code actions</span></li>
+  <li><a class="t" href="https://help.openai.com/en/articles/5955604-troubleshooting-api-rate-limits-and-429-errors" target="_blank" rel="noopener">OpenAI Help Center — Troubleshooting API rate limits and 429 errors (updated 2026-12-04)</a><span class="d">Short-window enforcement, burst avoidance, Retry-After then exponential backoff with jitter, retries count toward limits</span></li>
+  <li><a class="t" href="https://platform.claude.com/docs/en/api/rate-limits" target="_blank" rel="noopener">Claude Platform Docs — Rate limits</a><span class="d">RPM/ITPM/OTPM, usage tiers and monthly spend caps ($500 / $1,000 / $200,000), ramp limits, retry-after and anthropic-ratelimit-* headers</span></li>
+  <li><a class="t" href="https://platform.claude.com/docs/en/api/errors" target="_blank" rel="noopener">Claude Platform Docs — API errors</a><span class="d">429 rate_limit_error vs enforced_spend_limit_reached, SDK retries (2), 0.5–8 s backoff, x-should-retry</span></li>
+  <li><a class="t" href="https://aistudio.google.com/docs/rate-limits" target="_blank" rel="noopener">Google AI Studio — Gemini API rate limits</a><span class="d">Per-project RPM/TPM/RPD, RPD resets at midnight Pacific, rolling 10-minute spend limits ($10 Tier 1, $200 Tier 2/3), usage tiers</span></li>
+  <li><a class="t" href="https://aistudio.google.com/docs/troubleshooting" target="_blank" rel="noopener">Google AI Studio — Gemini API troubleshooting (retry strategy)</a><span class="d">Exponential backoff + jitter, retry only transient errors, max retries, Python SDK up to 4 retries (≈1 s initial, 60 s max)</span></li>
+  <li><a class="t" href="https://aistudio.google.com/docs/api-errors" target="_blank" rel="noopener">Google AI Studio — Gemini API errors</a><span class="d">429 codes: rate_limit_exceeded, quota_exceeded, too_many_requests</span></li>
+  <li><a class="t" href="https://openrouter.ai/docs/api_reference/limits" target="_blank" rel="noopener">OpenRouter — API credit &amp; rate limits</a><span class="d">Free-model 20 RPM / 50 or 1,000 RPD tiers, key-management 10,000/day, new-account limits, 429 handling, provider_code, Retry-After</span></li>
+  <li><a class="t" href="https://openrouter.ai/docs/guides/routing/provider-selection" target="_blank" rel="noopener">OpenRouter — Provider routing</a><span class="d">order, allow_fallbacks default true, default routing inputs (effective price, throughput, TTFT, rate limits, reliability), cache affinity</span></li>
+  <li><a class="t" href="https://openrouter.ai/docs/guides/routing/model-fallbacks" target="_blank" rel="noopener">OpenRouter — Model fallbacks</a><span class="d">models array vs fallbacks (max 3, not combinable with models), default fallback triggers, pricing at the model actually used</span></li>
+  <li><a class="t" href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/" target="_blank" rel="noopener">AWS Builders' Library — Timeouts, retries and backoff with jitter</a><span class="d">Why full jitter, bounded attempts, and per-call deadlines belong together</span></li>
+  <li><a class="t" href="en-multi-llm-router-api-gateway-comparison-2026.html">Related guide — Multi-LLM Router &amp; Unified API Gateway Comparison (2026)</a><span class="d">OpenRouter, LiteLLM, Portkey and gateway features compared</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="ai-model-api-pricing-2026.html"><span class="gcat">AI·개발</span><span class="gt">AI 모델·API 요금 비교 (2026년 12월) — Claude·GPT·Gemini·오픈 웨이트 단가와 실제 비용</span><span class="gd">2026년 12월 18일 공식 요금 페이지 기준. Claude Fable 5.2 $8/$40, GPT-6.3 Astra $8/$40, Ge…</span></a>
+<a class="gcard" href="llm-caching-batch-cost-guide-2026.html"><span class="gcat">AI·개발</span><span class="gt">LLM 비용 절감 실전 — 프롬프트 캐시·배치 API (2026년 12월) — 쓰기 1.25배, 읽기 0.1배, 배치 50%</span><span class="gd">캐시 쓰기는 5분 TTL 1.25배·1시간 2배, 읽기는 모델에 따라 0.1·0.05·0.025배입니다. 프롬프트 접두사가 한 토큰만 달라…</span></a>
+<a class="gcard" href="llm-api-gateway-router-comparison-2026.html"><span class="gcat">AI·개발</span><span class="gt">LLM API 게이트웨이·라우터 비교 (2026년 12월) — LiteLLM·Portkey·Cloudflare AI Gateway·Vercel·Helicone·OpenRouter 수수료·폴백</span><span class="gd">LiteLLM은 MIT 오픈소스로 자가 호스팅 무료(Enterprise는 연간 견적), Cloudflare AI Gateway는 핵심 기능…</span></a>
+<a class="gcard" href="en-multi-llm-router-api-gateway-comparison-2026.html"><span class="gcat">AI·개발</span><span class="gt">Multi-LLM Router &amp; Unified API Gateway Comparison (2026): OpenRouter vs LiteLLM vs Portkey vs AWS Bedrock</span><span class="gd">OpenRouter 5.5% Standard / 8% Business platform fee vs LiteLLM MIT self-host …</span></a>
+<a class="gcard" href="en-ai-agent-observability-guardrails-eval-pricing-2026.html"><span class="gcat">AI·개발</span><span class="gt">AI Agent Observability, Guardrails &amp; Eval Platforms Pricing Comparison (2026–2027): Langfuse vs Braintrust vs Arize AX vs Datadog Agent Observability</span><span class="gd">December 2026 list prices for agent observability, evals and guardrails: Lang…</span></a>
+<a class="gcard" href="en-edge-cdn-ai-crawler-bot-management-2026.html"><span class="gcat">웹 개발</span><span class="gt">Edge &amp; Global CDN Rate Limiting, Bot Mitigation &amp; AI Crawler Management (Cloudflare, CloudFront, Fastly) (2026)</span><span class="gd">Checked 2026-12-20. Cloudflare Pro $20/mo annual ($25 monthly), Business $200…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 227편(AI API 요금·GPU·게이트웨이·RAG·임베딩·생성 AI API·결제·인증·세금계산서·이메일·무료 클라우드·컨테이너·스토리지·워크플로우·엣지 SQL·검색·음성 API·브라우저 자동화·음성 에이전트·파인튜닝·AI 메모리·문서 파싱·MoR 결제·OpenTelemetry·IaC·봇 방어·앱스토어 수수료·LLM 추론 엔진·쿠버네티스·웹훅·API 문서 포털·LLM 평가·모바일 OTA·인증 SaaS·알림 인프라·기능 플래그·웹 분석·헤드리스 CMS·BaaS·업타임 모니터링·HTML→PDF·이메일 인증·생성형 AI 약관·런칭 법무·원격 MCP 인증·Core Web Vitals·폼·대기열·AI 코드 리뷰·SAST·번역 API·지도 API·동영상·이미지 CDN·셀프 호스팅 PaaS·실시간 협업·세션 리플레이·고객지원 챗봇·1인 사업자 세무·정책자금·에이전트 샌드박스·주거지 프록시·ETL/ELT·BI 대시보드·API 게이트웨이·GraphQL/tRPC·CI 가속·E2E 테스트·이커머스 수수료·오픈뱅킹·정기결제·ISMS-P·CSAP·PIA·온디바이스 AI·로그·메트릭 비용·데이터 웨어하우스·SQL 요금·컴퓨터 제어·GUI 자동화·사용량 빌링·미터링·도메인·DNS·이메일 포워딩·한국 전자서명 API·GEO·llms.txt·IndexNow·공급망 보안·시크릿 스캐닝·패키지 레지스트리·TLS·SSL 인증서·뉴스레터 플랫폼·LLM 가드레일·PII 마스킹 API·대용량·리서머블 업로드·OTP/SMS/2FA API·메시지 브로커·블록 에디터 SDK·데스크톱 프레임워크·코드 사이닝·내부 툴 빌더·고객 피드백·로드맵·체인지로그·한국 벤처기업확인·이노비즈·기업부설연구소·gRPC/Protobuf/OpenAPI 코드젠·API 클라이언트·팀 협업 도구·ORM/DB 스키마 마이그레이션·서버리스 크론 스케줄러·React UI 컴포넌트·라이선스·개인사업자 vs 1인 법인 세금·4대보험·WebRTC SFU 영상통화 SDK·딥링크·모바일 어트리뷰션·SOC 2·ISO 27001 자동화·한국 상표·특허·저작권 출원 비용·LLM 툴콜·Structured Outputs 스펙·제로트러스트 터널·MLOps 실험 추적·로컬퍼스트 동기화·롱컨텍스트 vs RAG·프리랜서 원천징수·웹 접근성·DB 브랜칭·Python 툴체인·이메일 마케팅·워드프레스 호스팅·인앱 채팅 SDK·DB 백업·PITR·프로젝트 관리·이슈 트래커·한국 외화 수취·해외 송금·채용 지원금·스톡옵션 세제·구독 Dunning·차지백·HTTP 캐싱·CDN 퍼지·Origin Shield·API 모킹·계약 테스트·모바일 크래시·APM·스팟·선점형 인스턴스·AI 코딩 노트북·GPU 워크벤치·AI 아바타·더빙·음성 복제 API·스크린샷·OG 이미지 API·글로벌 DNS·헬스체크·지오 라우팅·PostgreSQL 커넥션 풀링·RLS·프록시·풀스택 웹 프레임워크·크로스플랫폼 모바일 프레임워크·한국 HR·근태·경비·법인카드 SaaS·AI 기본법·고영향 AI·한국 기업신용·등기부등본·공시지가 API·비전 LLM 이미지·영상 토큰 과금(OpenAI·Claude·Gemini)·AI 검색·SERP API(Perplexity Sonar·Search API·SerpApi·Serper·DataForSEO)·부하 테스트 도구·클라우드(Grafana Cloud k6·Locust·Artillery·Gatling)·클라우드 KMS·HSM(AWS KMS·Cloud KMS·Azure Key Vault·HCP Vault Dedicated)·엣지 서버리스 런타임(Cloudflare Workers·Deno Deploy·Fastly Compute·Vercel Fluid Compute)·오픈 테이블 포맷·레이크하우스(Apache Iceberg·Delta Lake·S3 Tables·Cloudflare Basin Catalog)·자동 세금 계산 API(Stripe Tax·TaxJar·Avalara·Anrok)·인앱 온보딩·제품 투어·NPS(Pendo·Appcues·Userpilot·PostHog Surveys)·한국 최저임금·주휴수당·4대보험·퇴직금·IRP 인건비 계산·구독 다크패턴·중도해지·자동결제 고지 체크리스트·클라우드 개발환경(GitHub Codespaces·Coder·DevPod)·워크플로 오케스트레이션(Temporal Cloud·Prefect Cloud·Dagster+·AWS Step Functions)·컨테이너 이미지·SBOM 보안 스캔(Trivy·Docker Scout·Syft/Grype·Snyk Container·Amazon Inspector)·클라우드 비용 관리 FinOps(Vantage·CloudZero·Finout·IBM Kubecost)·인시던트 관리·온콜(PagerDuty·incident.io·FireHydrant·Rootly·Better Stack·All Quiet)·고객 데이터 플랫폼 CDP(Twilio Segment·RudderStack·Tealium·mParticle·Snowplow)·브라우저·실기기 테스트 클라우드(BrowserStack·Sauce Labs·TestMu AI·Firebase Test Lab)·로컬라이제이션 TMS(Crowdin·Lokalise·Phrase·XTM Transifex)·한국 전자금융업 등록(선불·PG 자본금·별도관리·외부관리)·한국 해외직구·역직구 통관·관부가세·KC인증·한국 은행 마감·결제시간·영업일 API(en)·한국 PIPA 국내대리인·국외이전·72시간 유출신고(en)·서버리스 LLM 추론 vs 전용 GPU 손익분기(en)·외국인 창업 법인설립·가상오피스·법인계좌(en)·에이전틱 결제 프로토콜 x402·AP2·ACP·MPP(en)·한국 홈택스 사업자 상태·현금영수증 API(en)·한국 관세청 UNI-PASS 통관·PCCC API(en)·AI 에이전트 관측·가드레일·평가 플랫폼 요금(en)·한국 클라우드·GPU 리전 비교(en)·한국 노동법·4대보험·퇴직금(IRP)·급여 API(en)·한국 부가통신·LBS 위치정보 신고(en)·한국 게임 등급분류·확률형 공개(en)·한국 AI 음성전화 발신번호·SIP 요금(en)·외국법인 원천세·조세조약·부가세 대리납부(en)·vLLM·SGLang Kubernetes 운영(en), 한국 PG 정산·에스크로·환불 대금(en), AI 코딩 에이전트 토큰 비용 벤치마크(en), 한국 B2B SaaS 보안·조달 체크리스트(en), 엣지 CDN AI 크롤러·봇 관리(en), 한국 핀테크·오픈뱅킹·마이데이터 허가·수수료(en), 2027 주택청약·청년주택드림 통장·대출, 2027 트래블카드·해외결제·해외직구, 2027 가족돌봄휴가·육아기 단축·출산육아 급여, 자취·신혼 가전·가구 절약·폐기물 수수료, 2027 국가건강검진·추가검사·실손, LLM 429 재시도·멀티 프로바이더 폴백 아키텍처(en), GPU VRAM·KV 캐시·양자화 산정(en), Ingress-NGINX→Gateway API 마이그레이션(en), PostgreSQL 18/19 EXPLAIN·autovacuum·REPACK 튜닝(en), Docker BuildKit 멀티아치·캐시·distroless(en), 겨울 자동차 배터리·타이어 공기압·부동액·블랙아이스, USB-C PD 3.1 EPR·5A 케이블·GaN 65~240W 충전기·USB4 멀티허브, 겨울 실내 적정 습도·가습기 방식별 전기요금·화상·세균·결로·곰팡이, 가상자산 과세 2029년 유예·의제취득가액·손실 이월공제, 증여세 10년 공제·혼인출산 1억·신고기한)과 생활 43편</span></li></ul>
+
+<div class="disclaimer">English-language reference compiled on 2026-12-20 (KST) from the official OpenAI, Anthropic, Google and OpenRouter documentation pages cited above. Error codes, SDK retry defaults and spend caps change frequently; verify the current values in each provider's docs before relying on them in production. The code samples are illustrative pseudocode, not a maintained library.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-20 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<p class="lead">A slow query in PostgreSQL is rarely fixed by "adding an index". In 2026 the top causes are still the same four: the planner <b>under- or over-estimates rows</b> (stale statistics, correlated columns, non-sargable predicates), an index exists but a <b>sequential scan or heap fetch</b> is cheaper than using it, the table is <b>bloated</b> because autovacuum is starved, or the query waits on <b>locks / I/O</b>. PostgreSQL 19 (released <b>19 November 2026</b>) adds <code>REPACK (CONCURRENTLY)</code>, <code>pg_plan_advice</code>, parallel index vacuuming and an <code>IO</code> option for <code>EXPLAIN ANALYZE</code>; PostgreSQL 18 brought asynchronous I/O, B-tree <b>skip scan</b> and a hard <b>cap on the autovacuum scale factor</b>. This guide is a practical workflow: measure with <code>pg_stat_statements</code>, read <code>EXPLAIN (ANALYZE, BUFFERS)</code>, fix statistics and indexes, unfreeze autovacuum on large tables, and use the PG 18/19 features where they apply.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>2026-12-20 (KST) · PostgreSQL 19 documentation (current docs; PG 19 release notes dated 2026-11-19), PostgreSQL 18 release notes (2025-09-25), AWS Database Blog — PostgreSQL 18 on Aurora and RDS performance enhancements (2026-06-17), postgresql.org release announcements</dd></div>
+  <div><dt>Current major version</dt><dd><b>PostgreSQL 19</b> released <b>2026-11-19</b> · PostgreSQL 18 released 2025-09-25. Upgrade with <code>pg_upgrade</code>; since PG 18 it preserves optimizer statistics</dd></div>
+  <div><dt>PG 19 highlights for tuning</dt><dd><code>REPACK</code> and <code>REPACK (CONCURRENTLY)</code> replace VACUUM FULL / CLUSTER · <code>pg_plan_advice</code> + <code>pg_stash_advice</code> stabilize plans · parallel autovacuum index vacuuming (<code>autovacuum_max_parallel_workers</code>) · <code>EXPLAIN ANALYZE</code> <code>IO</code> option and <code>EXPLAIN (ANALYZE, WAL)</code> · autovacuum scoring (<code>pg_stat_autovacuum_scores</code>) · JIT disabled by default · <code>io_min_workers</code>/<code>io_max_workers</code> replace <code>io_workers</code></dd></div>
+  <div><dt>PG 18 highlights</dt><dd>Asynchronous I/O (<code>io_method</code>: <code>worker</code> default, <code>io_uring</code>, <code>sync</code>; <code>effective_io_concurrency</code> default 16) · B-tree <b>skip scan</b> for multicolumn indexes · <code>autovacuum_vacuum_max_threshold</code> (default <b>100,000,000</b> tuples) caps the scale-factor threshold on large tables · parallel GIN builds</dd></div>
+  <div><dt>Autovacuum threshold math</dt><dd>vacuum threshold = <code>MIN(autovacuum_vacuum_max_threshold, autovacuum_vacuum_threshold + autovacuum_vacuum_scale_factor × reltuples)</code> · defaults: 50 + 0.2 × rows (cap 100M since PG 18) · analyze threshold = <code>autovacuum_analyze_threshold + autovacuum_analyze_scale_factor × rows</code> (defaults 50 + 0.1 × rows)</dd></div>
+  <div><dt>Before PG 18</dt><dd>A 1B-row table needed ~<b>200 million</b> dead tuples before autovacuum fired (50 + 0.2×1B); 100M rows needed ~20M; 1M rows ~200K. PG 18's cap fires at 100M instead of 200M on the 1B-row table</dd></div>
+  <div><dt>Index-only scan requirement</dt><dd>The query must reference only columns stored in the index (B-tree, GiST/SP-GiST for some opclasses; GIN cannot), <b>and</b> a significant fraction of heap pages must be marked all-visible in the visibility map — which <code>VACUUM</code> maintains. PG 19 queries can mark pages all-visible during execution too</dd></div>
+  <div><dt>How to read EXPLAIN ANALYZE</dt><dd><code>actual time</code> is milliseconds; <code>cost</code> is arbitrary units · compare <code>rows=</code> estimate with <code>actual rows=</code> (off by &gt;10× means a statistics problem) · <code>BUFFERS</code> shows shared hit/read/dirtied/written · <code>loops=</code> multiplies per-loop time</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="workflow">1. A repeatable slow-query workflow</h2>
+<ol class="steps">
+  <li><b>Find the expensive statements.</b> Enable <code>pg_stat_statements</code> (<code>shared_preload_libraries = 'pg_stat_statements'</code>) and sort by <code>total_exec_time</code> (or <code>total_plan_time</code>) to catch statements that are individually fast but run a million times; also sort by <code>mean_exec_time</code> for the worst single query. Reset with <code>pg_stat_statements_reset()</code> before a load test. Turn on <code>track_io_timing = on</code> so buffer and I/O timings are meaningful.</li>
+  <li><b>Reproduce the query exactly.</b> Use the same parameters, role and <code>search_path</code>. A prepared statement can get a generic plan after five executions — check whether the bad plan only appears on a generic plan (<code>plan_cache_mode</code>).</li>
+  <li><b>Read the plan with measurements.</b> <code>EXPLAIN (ANALYZE, BUFFERS, SETTINGS) SELECT …;</code>. Compare estimated vs actual rows at every node and look for the node with the largest exclusive time (a <code>Nested Loop</code> that ran loops=100,000 on a wrong 1-row estimate is a classic).</li>
+  <li><b>Look at buffers and I/O.</b> <code>shared hit</code> vs <code>shared read</code> tells you cache vs disk. In PG 19 add the <code>IO</code> option to see asynchronous I/O activity, and <code>WAL</code> for WAL volume; <code>track_io_timing</code> adds read/write time per node.</li>
+  <li><b>Fix the cause, not the symptom.</b> Statistics → <code>ANALYZE</code> / extended statistics; missing or unusable index → rewrite predicate or add the right index; bloat → vacuum / repack; I/O or lock waits → look at <code>pg_stat_activity</code>, <code>pg_locks</code> and <code>pg_stat_lock</code> (new in PG 19).</li>
+  <li><b>Re-measure the same way.</b> Compare <code>EXPLAIN (ANALYZE, BUFFERS)</code> before/after and re-run the workload — a plan that looks better in isolation can regress other queries.</li>
+</ol>
+
+<h2 id="plans">2. Reading plans: what the numbers actually say</h2>
+<pre><code>EXPLAIN (ANALYZE, BUFFERS, SETTINGS)
+SELECT o.id, o.total
+FROM orders o
+JOIN customers c ON c.id = o.customer_id
+WHERE c.email = 'user@example.com'
+  AND o.created_at &gt;= now() - interval '30 days';
+
+-- Example shape (abridged)
+Nested Loop  (cost=0.86..24.12 rows=1 width=16) (actual time=0.031..2.480 rows=412 loops=1)
+  -&gt;  Index Scan using customers_email_key on customers c
+        (cost=0.43..8.45 rows=1 width=8) (actual time=0.012..0.013 rows=1 loops=1)
+        Index Cond: (email = 'user@example.com'::text)
+  -&gt;  Index Scan using orders_customer_id_created_at_idx on orders o
+        (cost=0.43..15.62 rows=1 width=16) (actual time=0.004..2.140 rows=412 loops=1)
+        Index Cond: ((customer_id = c.id) AND (created_at &gt;= (now() - '30 days'::interval)))
+  Buffers: shared hit=1870 read=14</code></pre>
+<div class="tbl"><table>
+<thead><tr><th>What you see</th><th>What it usually means</th><th>First fix to try</th></tr></thead>
+<tbody>
+<tr><td class="n"><code>rows=1</code> estimated, <code>rows=412</code> actual (×412)</td><td>Planner has no idea how selective the predicate is — stale or missing statistics, or a correlated column</td><td><code>ANALYZE</code> the table; <code>CREATE STATISTICS … (dependencies, ndistinct, mcv)</code>; raise <code>default_statistics_target</code> for that column</td></tr>
+<tr><td class="n">Big <code>Seq Scan</code> on a filter that matches a few rows</td><td>No usable index (missing, wrapped in a function, leading wildcard, implicit cast), or the table is tiny / most rows match</td><td>Make the predicate sargable, add a B-tree/partial/expression index, or accept the scan when it matches most of the table</td></tr>
+<tr><td class="n"><code>Index Scan</code> + many <code>Filter</code> rows removed</td><td>The index doesn't cover the predicate; rows are read then thrown away</td><td>Extend the index to the filtered/sorted columns or change column order</td></tr>
+<tr><td class="n">Large <code>shared read</code>, little <code>shared hit</code></td><td>Working set doesn't fit in <code>shared_buffers</code> / OS cache, or the query reads too many pages</td><td>Narrow the scan (cover index, partial index), check bloat and autovacuum</td></tr>
+<tr><td class="n">External merge <code>Disk:</code> / hash batches &gt; 1</td><td>Sort or hash spilled to disk because <code>work_mem</code> was too small for the estimated rows</td><td>Index the <code>ORDER BY</code>; reduce row width/rows earlier; raise <code>work_mem</code> per session (not globally without testing)</td></tr>
+<tr><td class="n">Nested Loop with high <code>loops=</code></td><td>Driving side estimate was too small (or too large) for a nested loop</td><td>Fix the row estimate first; consider join order statistics and indexes on the inner side</td></tr>
+<tr><td class="n">Long waits in <code>pg_stat_activity.wait_event</code></td><td>Lock, LWLock, I/O or client wait — not a planner issue</td><td>Find the blocker in <code>pg_locks</code>/<code>pg_stat_activity</code>; in PG 19 <code>pg_stat_lock</code> gives per-lock-type statistics</td></tr>
+</tbody></table></div>
+
+<h2 id="indexes">3. Indexes that the planner can actually use</h2>
+<ul>
+  <li><b>Make predicates sargable.</b> <code>WHERE created_at::date = '2026-12-20'</code> prevents a plain B-tree on <code>created_at</code> from being used; write the range (<code>created_at &gt;= … AND created_at &lt; …</code>) or build an expression index on the cast. Likewise avoid arithmetic on the indexed column, and watch implicit cast mismatches between parameter and column types.</li>
+  <li><b>Leading-wildcard search needs the right index.</b> <code>LIKE '%term%'</code> cannot use a B-tree; use a GIN index with <code>pg_trgm</code> or a full-text search index, and measure the write cost.</li>
+  <li><b>Composite B-tree order matters.</b> Put equality columns first, then the range/sort column: <code>(tenant_id, created_at)</code> serves <code>WHERE tenant_id = ? ORDER BY created_at DESC</code>. A separate index on each column is not equivalent.</li>
+  <li><b>Covering indexes and index-only scans.</b> Adding non-key columns with <code>INCLUDE (col)</code> lets the query be answered from the index alone — <b>if</b> the visibility map says the heap pages are all-visible. That depends on <code>VACUUM</code> keeping up; a bloated table with an unvacuumed visibility map will still do heap fetches (you'll see <code>Heap Fetches: N</code> in <code>EXPLAIN</code>).</li>
+  <li><b>PG 18 skip scan.</b> For a multicolumn B-tree <code>(a, b)</code>, queries with no condition on <code>a</code> (or a non-equality condition) can now use the index by repeatedly searching distinct leading values — useful when <code>a</code> has few distinct values. With many distinct <code>a</code> values the planner may still choose a sequential scan.</li>
+  <li><b>Partial and expression indexes.</b> <code>WHERE status = 'pending'</code> or <code>ON lower(email)</code> shrink the index; the query must contain the same expression for the planner to match it.</li>
+  <li><b>Delete dead indexes.</b> <code>SELECT relname, indexrelname, idx_scan, pg_size_pretty(pg_relation_size(indexrelid)) FROM pg_stat_user_indexes ORDER BY pg_relation_size(indexrelid) DESC;</code> shows unused indexes that only slow down writes and consume cache.</li>
+  <li><b>Check for invalid or bloated indexes.</b> <code>pg_index.indisvalid</code>; <code>REINDEX INDEX CONCURRENTLY</code> for bloat or corruption; <code>REINDEX</code> can also be needed after long-running sorts on B-trees.</li>
+</ul>
+
+<h2 id="stats">4. Statistics, correlated columns and bad row estimates</h2>
+<ul>
+  <li><b>Run <code>ANALYZE</code> after bulk changes.</b> <code>ANALYZE</code> samples rows (default 300 × <code>default_statistics_target</code> of 100) and populates <code>pg_statistic</code> / <code>pg_stats</code>. <code>autovacuum</code> also analyzes, with threshold <code>50 + 0.1 × rows</code>.</li>
+  <li><b>Correlated columns.</b> When <code>city</code> and <code>postal_code</code> are correlated, the planner multiplies independent selectivities and guesses far too few rows. Create extended statistics: <code>CREATE STATISTICS orders_city_zip (dependencies, ndistinct, mcv) ON city, postal_code FROM orders;</code> then <code>ANALYZE orders;</code>. <code>EXPLAIN</code> will show <code>Statistics: …</code> on the scan.</li>
+  <li><b>Skewed columns.</b> Raise <code>ALTER TABLE … ALTER COLUMN col SET STATISTICS 1000;</code> for columns with many values or hot values, then <code>ANALYZE</code>.</li>
+  <li><b>Partitioned tables.</b> Autovacuum processes partitions but <b>does not analyze the partitioned parent</b>, which can produce poor plans for queries that touch all partitions. Run <code>ANALYZE</code> on the parent initially and when distribution changes; PG 19's <code>vacuumdb --analyze-only</code> now analyzes partitioned tables when no tables are specified.</li>
+  <li><b>PG 19 plan stability.</b> <code>pg_plan_advice</code> lets you steer planner decisions (join order, index choice) with a plan-advice mini-language; <code>pg_stash_advice</code> stores advice and applies it automatically by query identifier — useful for a single regression without changing application SQL. Use it as a stopgap while fixing statistics and indexes.</li>
+</ul>
+
+<h2 id="vacuum">5. Vacuum, bloat and the visibility map</h2>
+<p>PostgreSQL's MVCC leaves dead tuples behind after UPDATE/DELETE. Autovacuum removes them and updates the visibility map (which index-only scans depend on), freezes old tuples to avoid transaction ID wraparound, and gathers statistics with ANALYZE.</p>
+<div class="tbl"><table>
+<thead><tr><th>Table size</th><th>Dead tuples needed to trigger default autovacuum (before PG 18)</th><th>With PG 18 cap (100M)</th></tr></thead>
+<tbody>
+<tr><td class="n">1 million rows</td><td>200,050</td><td>200,050 (below cap)</td></tr>
+<tr><td class="n">100 million rows</td><td>20,000,050</td><td>20,000,050 (below cap)</td></tr>
+<tr><td class="n">500 million rows</td><td>100,000,050</td><td>100,000,000 (cap applies)</td></tr>
+<tr><td class="n">1 billion rows</td><td><b>200,000,050</b></td><td><b>100,000,000</b> (cap applies)</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Per-table overrides for hot tables.</b> On a fast-churning 100M-row table, 0.2 scale factor means 20M dead tuples. Set per-table storage parameters, e.g. <code>ALTER TABLE events SET (autovacuum_vacuum_scale_factor = 0.02, autovacuum_vacuum_threshold = 10000, autovacuum_analyze_scale_factor = 0.02);</code> rather than lowering global defaults too far.</li>
+  <li><b>Find what blocks vacuum.</b> Long-running transactions, idle-in-transaction sessions, <code>pg_prepared_xacts</code> and inactive replication slots hold <code>xmin</code> back. Query <code>pg_stat_activity</code> for <code>state = 'idle in transaction'</code> and look at <code>pg_replication_slots.active</code>.</li>
+  <li><b>PG 19 vacuum improvements.</b> Autovacuum can vacuum indexes with parallel workers (<code>autovacuum_max_parallel_workers</code>), prioritizes tables with a new scoring system visible in <code>pg_stat_autovacuum_scores</code>, and queries can mark pages all-visible in the visibility map during execution — reducing future vacuum work.</li>
+  <li><b>Reclaim bloat without a long outage.</b> PG 19's <code>REPACK (CONCURRENTLY)</code> rewrites a table and optionally reorders it by an index without blocking reads and writes — replacing the <code>VACUUM FULL</code>/<code>CLUSTER</code> pattern that takes an access-exclusive lock. <code>max_repack_replication_slots</code> controls replication slots for concurrent repack. Old commands remain for compatibility.</li>
+  <li><b>Check bloat before you repack.</b> Compare <code>pg_relation_size</code> with the expected live size; large dead-tuple counts in <code>pg_stat_user_tables.n_dead_tup</code> and <code>last_autovacuum</code> time tell you whether vacuum is simply behind.</li>
+</ul>
+
+<h2 id="upgrade">6. PostgreSQL 18/19 settings worth knowing</h2>
+<div class="tbl"><table>
+<thead><tr><th>Setting / feature</th><th>Version</th><th>What it changes</th></tr></thead>
+<tbody>
+<tr><td class="n"><code>io_method</code></td><td>18 (auto-scaled in 19)</td><td><code>worker</code> (default, portable), <code>io_uring</code> (Linux with liburing), <code>sync</code>. Enables asynchronous I/O for sequential scans, bitmap heap scans and vacuum — benchmarked improvements up to 3× in some cases. PG 19 auto-scales I/O workers between <code>io_min_workers</code> and <code>io_max_workers</code></td></tr>
+<tr><td class="n"><code>effective_io_concurrency</code> / <code>maintenance_io_concurrency</code></td><td>18</td><td>Defaults raised to <b>16</b>; positive values now work without <code>fadvise()</code>. Higher helps fast storage; too high can add latency for other queries</td></tr>
+<tr><td class="n">B-tree skip scan</td><td>18</td><td>Multicolumn index usable when leading columns lack <code>=</code> conditions</td></tr>
+<tr><td class="n"><code>autovacuum_vacuum_max_threshold</code></td><td>18</td><td>Caps autovacuum threshold on huge tables; default 100,000,000 tuples</td></tr>
+<tr><td class="n">Plan advice extensions</td><td>19</td><td><code>pg_plan_advice</code> and <code>pg_stash_advice</code> for stabilizing a specific plan</td></tr>
+<tr><td class="n"><code>EXPLAIN ANALYZE</code> IO / WAL options</td><td>19</td><td>Report asynchronous I/O activity and WAL written for full-page images</td></tr>
+<tr><td class="n">JIT default off</td><td>19</td><td>JIT is disabled by default (cost estimates were unreliable); enable it if you run large analytical queries</td></tr>
+<tr><td class="n">md5 password auth</td><td>18/19</td><td>Deprecated in 18, warns after successful md5 auth in 19 and will be removed — use SCRAM</td></tr>
+</tbody></table></div>
+
+<h2 id="checklist">7. Query-tuning checklist</h2>
+<ol class="steps">
+  <li><b>Measure repeatedly:</b> <code>pg_stat_statements</code> + <code>track_io_timing</code>; rank by total and mean time.</li>
+  <li><b>Use <code>EXPLAIN (ANALYZE, BUFFERS, SETTINGS)</code></b> (plus <code>IO</code>/<code>WAL</code> on PG 19) — never tune from plain <code>EXPLAIN</code> alone.</li>
+  <li><b>Fix row estimates first:</b> compare estimated vs actual rows on every node; <code>ANALYZE</code>, raise stats target, add <code>CREATE STATISTICS</code> for correlated columns.</li>
+  <li><b>Make predicates sargable</b> and match column/parameter types; use range predicates instead of casting the indexed column.</li>
+  <li><b>Order composite indexes</b> equality → range/sort; add <code>INCLUDE</code> for index-only scans and verify <code>Heap Fetches</code> is near zero.</li>
+  <li><b>Drop unused indexes</b> (<code>idx_scan = 0</code>) and check for invalid or bloated indexes.</li>
+  <li><b>Check <code>work_mem</code> spills</b> in sorts/hashes; tune per session rather than globally.</li>
+  <li><b>Confirm autovacuum keeps up:</b> <code>n_dead_tup</code>, <code>last_autovacuum</code>, visibility map; add per-table thresholds for hot or huge tables; investigate long transactions and inactive replication slots.</li>
+  <li><b>Run <code>ANALYZE</code> on partitioned parents</b> after loads and distribution changes.</li>
+  <li><b>On PG 18+, benchmark <code>io_method</code> and skip scan</b> against your real workload; on PG 19 use <code>REPACK (CONCURRENTLY)</code> instead of <code>VACUUM FULL</code>/<code>CLUSTER</code> for bloat.</li>
+  <li><b>Verify with a workload replay</b> and keep the before/after plans in the ticket.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Why is my query doing a sequential scan when I have an index?</summary><p>Either the planner thinks most rows will match (so a seq scan is cheaper), the index cannot be used as written (the column is wrapped in a function or cast, or the pattern starts with <code>%</code>), or statistics are wrong so the planner misjudges the predicate. Compare <code>rows=</code> with <code>actual rows=</code> in <code>EXPLAIN ANALYZE</code>, make the predicate sargable, check the index's leading columns, and <code>ANALYZE</code>.</p></details>
+  <details><summary>What changed for autovacuum on large tables in PostgreSQL 18?</summary><p>PostgreSQL 18 added <code>autovacuum_vacuum_max_threshold</code> (default 100,000,000 tuples), which caps the threshold formula <code>MIN(max_threshold, threshold + scale_factor × rows)</code>. Before it, a 1-billion-row table with defaults needed ~200 million dead tuples before autovacuum fired; now it fires at 100 million at the latest. You can still set lower per-table thresholds.</p></details>
+  <details><summary>What does the PG 18 "skip scan" feature do?</summary><p>It lets a multicolumn B-tree index such as <code>(a, b)</code> be used when the query has no <code>=</code> condition on the leading column <code>a</code>, by repeatedly searching the distinct values of <code>a</code>. It helps most when <code>a</code> has few distinct values; with high cardinality the planner may still choose a sequential scan.</p></details>
+  <details><summary>When do I need CREATE STATISTICS?</summary><p>When two or more columns are correlated (city/postal code, make/model, tenant/status) and the planner's independent-selectivity assumption makes its row estimate wildly wrong. Extended statistics with <code>dependencies</code>, <code>ndistinct</code> or <code>mcv</code> give the planner joint information; run <code>ANALYZE</code> afterwards.</p></details>
+  <details><summary>Should I use VACUUM FULL or REPACK to fix bloat?</summary><p>On PG 19, prefer <code>REPACK (CONCURRENTLY)</code>: it reclaims space and can reorder rows to match an index without blocking reads and writes. <code>VACUUM FULL</code> and <code>CLUSTER</code> still exist for compatibility but take an access-exclusive lock. Before either, fix why bloat accumulated (autovacuum thresholds, long transactions).</p></details>
+  <details><summary>How do I make an index-only scan actually skip the heap?</summary><p>Select only columns in the index (or <code>INCLUDE</code>d columns), then make sure the visibility map is set: <code>VACUUM</code> marks pages all-visible. Check <code>EXPLAIN ANALYZE</code> for <code>Heap Fetches: 0</code>. On a freshly written table with no vacuum, you will still see heap fetches. PG 19 also lets queries set all-visible bits during execution.</p></details>
+  <details><summary>What is pg_plan_advice in PostgreSQL 19?</summary><p>A new extension that lets administrators stabilize or test plan choices using a plan-advice mini-language without editing the SQL; <code>pg_stash_advice</code> stores advice and applies it automatically based on the query identifier. It is a way to stop a plan regression quickly while you fix the underlying statistics or index issue.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.postgresql.org/docs/current/using-explain.html" target="_blank" rel="noopener">PostgreSQL documentation — Using EXPLAIN</a><span class="d">EXPLAIN ANALYZE actual time and rows vs estimates, plan node reference, buffer and timing options</span></li>
+  <li><a class="t" href="https://www.postgresql.org/docs/current/routine-vacuuming.html" target="_blank" rel="noopener">PostgreSQL documentation — Routine Vacuuming (Chapter 24.1)</a><span class="d">Vacuum thresholds (base + scale factor × tuples), autovacuum_vacuum_max_threshold, analyze threshold, visibility map, autovacuum for partitioned tables</span></li>
+  <li><a class="t" href="https://www.postgresql.org/docs/current/indexes-index-only-scans.html" target="_blank" rel="noopener">PostgreSQL documentation — Index-Only Scans and Covering Indexes</a><span class="d">Visibility map requirement, B-tree/GiST/SP-GiST support, GIN no support, heap fetches</span></li>
+  <li><a class="t" href="https://www.postgresql.org/docs/release/19.0/" target="_blank" rel="noopener">PostgreSQL 19 — Release notes (2026-11-19)</a><span class="d">REPACK / REPACK CONCURRENTLY, pg_plan_advice, pg_stash_advice, parallel autovacuum index vacuuming, EXPLAIN ANALYZE IO/WAL, autovacuum scoring, io worker auto-scaling, JIT off by default, md5 warning</span></li>
+  <li><a class="t" href="https://www.postgresql.org/about/news/postgresql-19-released-3449/" target="_blank" rel="noopener">PostgreSQL Global Development Group — PostgreSQL 19 Released! (2026-11-19)</a><span class="d">Release announcement summary and performance highlights</span></li>
+  <li><a class="t" href="https://www.postgresql.org/docs/18/release-18.html" target="_blank" rel="noopener">PostgreSQL 18 — Release notes (2025-09-25)</a><span class="d">Asynchronous I/O subsystem, skip scans on multicolumn B-tree indexes, pg_upgrade retains optimizer statistics, parallel GIN builds, effective_io_concurrency default 16</span></li>
+  <li><a class="t" href="https://aws.amazon.com/blogs/database/postgresql-18-on-amazon-aurora-and-amazon-rds-performance-enhancements/" target="_blank" rel="noopener">AWS Database Blog — PostgreSQL 18 on Amazon Aurora and Amazon RDS: Performance enhancements (2026-06-17)</a><span class="d">autovacuum_vacuum_max_threshold explanation and dead-tuple table (1M → 200,050 … 1B → 200,000,050)</span></li>
+  <li><a class="t" href="https://www.postgresql.org/docs/current/monitoring-stats.html" target="_blank" rel="noopener">PostgreSQL documentation — Monitoring statistics (pg_stat_statements, pg_stat_user_tables, pg_stat_autovacuum_scores)</a><span class="d">Views used in the measurement steps</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language reference compiled on 2026-12-20 (KST) from the PostgreSQL 18/19 documentation, release notes and AWS Database Blog cited above. Defaults and features depend on your major version and provider build (Aurora, RDS, Cloud SQL, managed services may differ); check <code>SHOW server_version;</code> and your provider's documentation before applying settings in production.</div>

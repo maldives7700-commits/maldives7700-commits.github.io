@@ -1,0 +1,133 @@
+<p class="lead">"Will this model fit on one GPU?" is answered with three numbers, not one: <b>weight memory</b> (parameters × bytes per parameter), <b>KV-cache memory</b> (a formula that does not care about parameter count), and <b>runtime overhead</b> (activations, CUDA graphs, fragmentation). The classic trap is assuming that quantization shrinks everything by 4× or that a 70B model needs 8× the KV cache of an 8B model: for Llama 3.1, the 70B carries <b>9× the parameters</b> but only <b>2.5× the KV bytes per token</b> (320 KiB vs 128 KiB in BF16), because KV size scales with layers and KV heads, not width. This guide gives the exact formulas, worked examples for Llama 3.1 8B/70B, a vLLM memory-budget walkthrough (<code>gpu_memory_utilization</code>, <code>max_model_len</code>, <code>--kv-cache-dtype fp8</code>), and a sizing checklist you can run before renting a GPU.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>2026-12-20 (KST) · vLLM troubleshooting &amp; conserving-memory docs, vLLM <code>CacheConfig</code> source, Llama 3.1 70B <code>config.json</code> (via LLM Anatomy / MinIO MemKV KV sizing), Llama 3.1 8B <code>config.json</code>, vLLM KV-cache planning source</dd></div>
+  <div><dt>Weight memory rule</dt><dd>bytes ≈ parameters × bytes/param: <b>BF16/FP16 = 2</b> · FP8/INT8 = 1 · INT4 ≈ 0.5 + group scales &amp; unquantized embed/lm_head. Llama 3.1 70B (70,553,706,496 params): <b>141 GB</b> BF16 · <b>71 GB</b> FP8 · ≈<b>35–37 GB</b> 4-bit (budget ~40 GB)</dd></div>
+  <div><dt>KV cache formula</dt><dd>bytes/token = <b>2 × num_layers × num_kv_heads × head_dim × dtype_bytes</b> (the leading 2 = K and V; 2 bytes for BF16/FP16). Llama 3.1 70B: 2×80×8×128×2 = <b>327,680 B = 320 KiB</b>/token · Llama 3.1 8B: 2×32×8×128×2 = <b>131,072 B = 128 KiB</b>/token</dd></div>
+  <div><dt>Worked KV sizes (BF16, one sequence)</dt><dd>Llama 3.1 70B: 4K = 1.25 GiB · 16K = 5 GiB · 32K = 10 GiB · 64K = 20 GiB · 128K = 40 GiB. Llama 3.1 8B: 4K = 0.5 GiB · 16K = 2 GiB · 32K = 4 GiB · 128K = 16 GiB</dd></div>
+  <div><dt>Levers</dt><dd>GQA (8 KV heads instead of 64 = 8× smaller KV) · FP8 KV cache (<code>--kv-cache-dtype fp8</code>) halves bytes/token → 2× resident tokens · tensor parallelism splits KV heads across N GPUs (8 KV heads → TP 1/2/4/8) but does not change total KV · batching multiplies KV, not weights</dd></div>
+  <div><dt>vLLM defaults (late 2026)</dt><dd><code>--gpu-memory-utilization</code>: <b>1.0</b> with the extensible KV cache (default on CUDA/ROCm), <b>0.92</b> elsewhere (older docs and many scripts use 0.9). <code>--block-size</code> 16 tokens. <code>--max-model-len auto</code> fits the largest length that fits in the remaining KV memory. Startup log: <code>GPU KV cache size: N tokens, Maximum concurrency for L tokens per request: X×</code></dd></div>
+  <div><dt>vLLM budget equation</dt><dd>KV pool = (total VRAM × <code>gpu_memory_utilization</code>) − model weights − activations/CUDA graphs/non-torch memory. Raising <code>gpu_memory_utilization</code> grows the pool; lowering <code>max_model_len</code> only reduces what one request may need</dd></div>
+  <div><dt>Quick fit examples (approximate)</dt><dd>70B BF16 (141 GB) needs <b>≥2×80 GB</b> just for weights — TP=4 on 4×80 GB is the practical floor for real context · 70B FP8 (71 GB) on 1×80 GB leaves ~9 GB → ~28K tokens KV, or ~57K with FP8 KV · 70B 4-bit (~37 GB) on 1×80 GB leaves ~35 GB (at 0.9 util) → ~107K tokens BF16 KV · 8B BF16 (16 GB) on a 24 GB card (0.9 util) → ~42K tokens BF16 KV, ~84K with FP8 KV</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="why">1. Why parameter count alone misleads you</h2>
+<p>Two memory numbers matter at inference time and only one of them tracks parameter count.</p>
+<ul>
+  <li><b>Weights</b> scale with parameters and precision. They are static: loaded once, shared by every concurrent request.</li>
+  <li><b>KV cache</b> scales with <code>num_layers × num_kv_heads × head_dim × context length × concurrent sequences × dtype</code>. It is per token of context and per request. A "small" model with many layers or many KV heads (MHA instead of GQA) can need more KV per token than a larger GQA model.</li>
+</ul>
+<p>For Llama 3.1 70B the published <code>config.json</code> gives 80 layers, 8,192 hidden size, 64 query heads, <b>8 key/value heads</b> (grouped-query attention — each KV head is shared by 8 query heads), head dimension 128, vocabulary 128,256, 70,553,706,496 parameters. That GQA setting is why the 70B's KV cache is 8× smaller than it would be with one KV head per query head.</p>
+
+<h2 id="weights">2. Weight memory by precision</h2>
+<div class="tbl"><table>
+<thead><tr><th>Precision</th><th>Bytes / param</th><th>Llama 3.1 70B (70.6B)</th><th>Llama 3.1 8B (8.03B)</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">BF16 / FP16</td><td class="num">2</td><td><b>≈141 GB</b></td><td>≈16 GB</td><td>Reference quality; the release weight format</td></tr>
+<tr><td class="n">FP8 (E4M3)</td><td class="num">1</td><td>≈71 GB</td><td>≈8 GB</td><td>Hopper/Ada GPUs; small quality loss, measure on your eval</td></tr>
+<tr><td class="n">INT4 / AWQ / GPTQ (group 128)</td><td class="num">≈0.52 effective</td><td>≈35–37 GB</td><td>≈4.5 GB</td><td>Group-128 stores an FP16 scale per group (~0.02 B/param) and most checkpoints keep embedding + lm_head at higher precision — on 70B that is ~3 GB extra. Budget ~40 GB and read the actual file sizes on disk</td></tr>
+<tr><td class="n">INT8 (group-wise)</td><td class="num">≈1.05</td><td>≈74 GB</td><td>≈8.5 GB</td><td>Often similar memory footprint to FP8; check the checkpoint format</td></tr>
+</tbody></table></div>
+<div class="warnbox"><b>Do not just multiply parameter count × 0.5 for 4-bit.</b> Quantized checkpoints leave the token embedding and output projection unquantized (or at 8-bit) and add scale tensors. On Llama 3.1 70B the two embedding-size matrices alone are 2 × 128,256 × 8,192 ≈ 2.1B parameters (~4.2 GB in BF16). The only reliable number is the sum of tensor sizes in the safetensors files, or the memory line vLLM prints when it loads the model.</div>
+
+<h2 id="kv">3. KV-cache math, with worked examples</h2>
+<pre><code>KV bytes per token = 2 × num_hidden_layers × num_key_value_heads × head_dim × dtype_bytes
+KV bytes per request = KV bytes per token × context_tokens
+Total KV = KV bytes per request × concurrent sequences
+
+# Hugging Face config.json (watch two traps)
+layers   = cfg["num_hidden_layers"]
+kv_heads = cfg.get("num_key_value_heads", cfg["num_attention_heads"])  # MHA models omit it
+# Qwen3 and several newer families set head_dim independently of hidden_size / num_attention_heads
+head_dim = cfg.get("head_dim", cfg["hidden_size"] // cfg["num_attention_heads"])
+</code></pre>
+<div class="tbl"><table>
+<thead><tr><th>Context (tokens)</th><th>Llama 3.1 70B BF16 (320 KiB/token)</th><th>Llama 3.1 8B BF16 (128 KiB/token)</th><th>70B with FP8 KV</th></tr></thead>
+<tbody>
+<tr><td class="n">4K (4,096)</td><td>1.25 GiB</td><td>0.5 GiB</td><td>0.63 GiB</td></tr>
+<tr><td class="n">16K (16,384)</td><td>5.0 GiB</td><td>2.0 GiB</td><td>2.5 GiB</td></tr>
+<tr><td class="n">32K (32,768)</td><td><b>10.0 GiB</b></td><td>4.0 GiB</td><td>5.0 GiB</td></tr>
+<tr><td class="n">64K (65,536)</td><td>20.0 GiB</td><td>8.0 GiB</td><td>10.0 GiB</td></tr>
+<tr><td class="n">128K (131,072)</td><td>40.0 GiB</td><td>16.0 GiB</td><td>20.0 GiB</td></tr>
+</tbody></table></div>
+<p>These are per <b>one sequence</b>. With 16 concurrent requests each holding an 8K-token conversation, Llama 3.1 70B needs 16 × 2.5 GiB = 40 GiB of KV — as much as a single 128K request. vLLM's paged KV cache allocates in 16-token blocks on demand, so real traffic uses far less than <code>max_model_len × max_num_seqs</code> would suggest; the worst case is still what you must size for if you promise the full context to every request.</p>
+<ul>
+  <li><b>Tensor parallelism splits the KV heads.</b> Llama 3.1 70B has 8 KV heads, so TP can be 1, 2, 4 or 8. At TP=8 each GPU holds 1 KV head: 40 KiB/token per GPU, and a 64K session is 2.5 GiB per GPU (20 GiB total, unchanged).</li>
+  <li><b>KV dtype is a separate knob.</b> <code>--kv-cache-dtype fp8</code> halves bytes per token (FP8 e4m3/e5m2) so the same pool holds twice the tokens, with a small quality cost you should verify.</li>
+  <li><b>Hybrid and sliding-window models.</b> Models that mix full-attention and sliding-window/linear layers (many 2026 families) do not have a single uniform KV size; vLLM pads layers into groups and accounts for them separately, so the textbook formula is only an upper bound.</li>
+</ul>
+
+<h2 id="vllm">4. vLLM's memory budget: where the KV pool actually comes from</h2>
+<p>vLLM profiles the model at startup, subtracts weights, activations, CUDA graphs and other non-torch memory from the budget, and turns whatever remains into KV blocks. The budget is <code>gpu_memory_utilization × total GPU memory</code> for that vLLM instance.</p>
+<ol class="steps">
+  <li><b>Budget ceiling.</b> <code>--gpu-memory-utilization 0.9</code> on an 80 GB GPU sets a ~72 GB ceiling. In current vLLM the default is <b>1.0</b> when the extensible KV cache is enabled (default on CUDA/ROCm) and 0.92 elsewhere — older scripts pass 0.9. Leave room if another process shares the GPU.</li>
+  <li><b>Subtract weights.</b> 70B FP8 ≈ 71 GB leaves roughly 1 GB under a 0.9 ceiling — not enough for even one full-context request, and vLLM refuses to start with an error that states the KV needed vs the KV available and the estimated maximum model length.</li>
+  <li><b>Subtract activations and graphs.</b> At least a few GB depending on <code>max_num_batched_tokens</code>, <code>max_num_seqs</code> and CUDA-graph capture sizes. The startup profile measures this; don't guess zero.</li>
+  <li><b>Remainder → KV pool.</b> vLLM divides the remainder into 16-token blocks and logs <code>GPU KV cache size: N tokens</code> and <code>Maximum concurrency for L tokens per request: X×</code>.</li>
+</ol>
+<div class="tbl"><table>
+<thead><tr><th>Scenario (approximate, before overhead)</th><th>Weights per GPU</th><th>Free for KV</th><th>KV tokens (BF16 → FP8 KV)</th></tr></thead>
+<tbody>
+<tr><td class="n">70B FP8, 1×80 GB, util 0.9 (72 GB)</td><td>≈71 GB</td><td>≈1 GB</td><td>Starts only with tiny context — use TP=2 or lower precision</td></tr>
+<tr><td class="n">70B FP8, 2×80 GB, TP=2, util 0.9</td><td>≈35.3 GB</td><td>≈36 GB → minus activations</td><td>≈112K tokens → ≈224K tokens</td></tr>
+<tr><td class="n">70B 4-bit (~37 GB), 1×80 GB, util 0.9</td><td>≈37 GB</td><td>≈35 GB (before overhead)</td><td>≈107K tokens → ≈214K tokens</td></tr>
+<tr><td class="n">70B BF16, 4×80 GB, TP=4, util 0.9</td><td>≈35.3 GB</td><td>≈36 GB per GPU ×4</td><td>≈107K tokens per GPU pool (total 428K) → doubled with FP8 KV</td></tr>
+<tr><td class="n">8B BF16, 1×24 GB (RTX 4090), util 0.9</td><td>≈16 GB</td><td>≈5.5 GB</td><td>≈42K tokens → ≈84K tokens</td></tr>
+<tr><td class="n">8B BF16, 1×48 GB (L40S), util 0.9</td><td>≈16 GB</td><td>≈27 GB</td><td>≈210K tokens → ≈420K tokens</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>These are planning numbers, not guarantees.</b> Subtract activations, CUDA graphs and non-torch memory (typically several GB) and leave 10–20% headroom. The only authoritative numbers are the startup log lines and a load test. In vLLM's troubleshooting guide, <code>--gpu-memory-utilization</code> changes the size of the budget while <code>--max-model-len</code> only limits how long a single request may be; <code>--max-model-len auto</code> picks the largest context that fits the KV pool that actually remains.</div>
+
+<h2 id="workflow">5. Sizing workflow — do this before renting a GPU</h2>
+<ol class="steps">
+  <li><b>Open the model's <code>config.json</code>.</b> Record <code>num_hidden_layers</code>, <code>num_key_value_heads</code> (fallback <code>num_attention_heads</code>), <code>head_dim</code> (compute <code>hidden_size / num_attention_heads</code> only if absent), <code>torch_dtype</code> and max context.</li>
+  <li><b>Compute weights from the checkpoint.</b> Sum safetensors file sizes for your chosen precision/quantization rather than multiplying parameter count by 0.5.</li>
+  <li><b>Set the product promise.</b> Context length L and realistic concurrency N, not the maximum of both. Remember that in practice most requests are far shorter than <code>max_model_len</code> — size the pool for the steady state and cap worst-case admission.</li>
+  <li><b>Compute KV per token and per request.</b> <code>KV/token × L × N</code>. Try FP8 KV cache to see whether it halves the gap.</li>
+  <li><b>Add overhead.</b> Activations, CUDA graphs, fragmentation, CUDA context: budget 10–20% of the card or at least several GB.</li>
+  <li><b>Pick GPU count and TP degree.</b> TP must divide <code>num_kv_heads</code> in most implementations (8 KV heads → 1, 2, 4, 8). Interconnect matters: TP across NVLink beats TP across PCIe.</li>
+  <li><b>Choose precision vs hardware.</b> FP8 needs Hopper/Ada (or newer); 4-bit runs anywhere but check quality; BF16 is the baseline. Compare the rental cost per token against a per-token API from the <a href="en-serverless-inference-vs-dedicated-gpu-break-even-2026.html">break-even guide</a>.</li>
+  <li><b>Verify with the server.</b> Start vLLM, read <code>GPU KV cache size</code> and <code>Maximum concurrency for …</code>, send a realistic load test, and watch for <code>--max-model-len auto reduced</code> warnings.</li>
+</ol>
+
+<h2 id="checklist">6. Sizing checklist</h2>
+<ul>
+  <li><b>config.json read, not remembered:</b> layers, KV heads, head_dim (Qwen3 and newer models set <code>head_dim</code> independently — do not assume <code>hidden_size / num_attention_heads</code>).</li>
+  <li><b>Weights from files:</b> embeddings and lm_head usually stay higher precision; 4-bit is ~0.52 bytes/param plus ~3 GB on 70B, not 0.5.</li>
+  <li><b>KV formula has both factors of 2:</b> one for K and V, one for BF16 bytes. A result half of LMCache's calculator means a dropped factor.</li>
+  <li><b>Batch multiplies KV, not weights:</b> a 16× concurrency at 8K on 70B BF16 is 40 GiB of KV.</li>
+  <li><b>TP splits KV heads and weights:</b> check <code>num_kv_heads % TP == 0</code>; total KV does not change with TP.</li>
+  <li><b>FP8 KV cache</b> doubles resident tokens for a small quality cost — measure it.</li>
+  <li><b>Headroom:</b> at least 10–20% for activations, CUDA graphs and fragmentation; prefer a startup error over an OOM under load.</li>
+  <li><b>gpu_memory_utilization default changed:</b> current vLLM uses 1.0 with extensible KV cache on CUDA/ROCm and 0.92 elsewhere; confirm what your version prints.</li>
+  <li><b>Read the startup log</b> (<code>GPU KV cache size</code>, <code>Maximum concurrency</code>) and re-check after CUDA-graph capture/warmup.</li>
+  <li><b>Load test with realistic prompt/output lengths</b> before promising a context length in your API.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much VRAM does Llama 3.1 70B need for inference?</summary><p>Weights alone are ~141 GB in BF16, ~71 GB in FP8 and ~35–37 GB in 4-bit (budget ~40 GB with scales and unquantized layers). On 80 GB GPUs, BF16 requires at least two cards just for weights (TP=4 on 4×80 GB is the practical setup for real context), FP8 fits one card for weights only, and 4-bit leaves roughly 35 GB for KV cache at a 0.9 ceiling — about 107K BF16 KV tokens, or roughly double with FP8 KV cache, before overhead.</p></details>
+  <details><summary>How do I calculate KV cache size per token?</summary><p>Use <code>2 × num_hidden_layers × num_key_value_heads × head_dim × dtype_bytes</code>. The leading 2 is for separate K and V tensors, and <code>dtype_bytes</code> is 2 for BF16/FP16, 1 for FP8. For Llama 3.1 70B: 2 × 80 × 8 × 128 × 2 = 327,680 bytes (320 KiB) per token, so 32K tokens is 10 GiB for one sequence.</p></details>
+  <details><summary>Why is the 70B model's KV cache only 2.5× bigger than the 8B's when it has 9× the parameters?</summary><p>KV size depends on layers and KV heads, not on hidden width or FFN parameters. Llama 3.1 70B has 80 layers and 8 KV heads (320 KiB/token in BF16); Llama 3.1 8B has 32 layers and 8 KV heads (128 KiB/token). 80×8 vs 32×8 is 2.5×.</p></details>
+  <details><summary>Does tensor parallelism reduce KV cache memory?</summary><p>It divides the KV cache across GPUs because KV heads are split with the tensor-parallel degree (Llama 3.1 70B with 8 KV heads supports TP 2, 4 or 8). The total KV needed for a request is unchanged; each GPU holds 1/TP of it.</p></details>
+  <details><summary>Why does vLLM refuse to start with "not enough memory for the KV cache"?</summary><p>After profiling, the memory left under the <code>gpu_memory_utilization</code> budget cannot hold even one request of <code>max_model_len</code>. Fixes in order: raise <code>gpu_memory_utilization</code> (if nothing else shares the GPU), lower <code>max_model_len</code> to the longest length you actually serve, or use <code>--max-model-len auto</code>; then reduce weight memory (quantization, more GPUs).</p></details>
+  <details><summary>Is FP8 KV cache worth it?</summary><p>It halves KV bytes per token, so the same pool holds twice as many tokens (or twice the context). It saves memory bandwidth per decode step too. The trade-off is a small quality change on long-context or retrieval-heavy tasks — run your own evaluation before switching production traffic.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://github.com/vllm-project/vllm/blob/main/docs/usage/troubleshooting.md" target="_blank" rel="noopener">vLLM — Troubleshooting: Out of memory / Not enough memory for the KV cache</a><span class="d">Budget = gpu_memory_utilization × device memory; default 1.0 with extensible KV cache on CUDA/ROCm, 0.92 elsewhere; max_model_len vs max_model_len auto; startup log lines</span></li>
+  <li><a class="t" href="https://docs.vllm.ai/en/latest/configuration/conserving_memory/" target="_blank" rel="noopener">vLLM docs — Conserving memory</a><span class="d">Options for reducing model, activation and KV memory when the GPU is tight</span></li>
+  <li><a class="t" href="https://github.com/vllm-project/vllm/blob/main/vllm/v1/core/kv_cache_planning.py" target="_blank" rel="noopener">vLLM source — KV cache planning</a><span class="d">How the remaining memory becomes KV blocks; auto-fit max_model_len; hybrid layer accounting</span></li>
+  <li><a class="t" href="https://docs.min.io/memkv/operate/kv-cache-sizing/" target="_blank" rel="noopener">MinIO MemKV — KV Cache Sizing</a><span class="d">KV formula and Llama-3.1-70B worked numbers (327,680 bytes/token; 4K–128K table; TP sharding)</span></li>
+  <li><a class="t" href="https://llmanatomy.com/model/llama-3.1-70b/" target="_blank" rel="noopener">LLM Anatomy — Llama 3.1 70B: parameters, VRAM and architecture</a><span class="d">config.json values (80 layers, 64 query / 8 KV heads, head_dim 128, 70,553,706,496 params), 141 GB BF16 / 35.3 GB 4-bit weights, 327.7 KB KV/token</span></li>
+  <li><a class="t" href="https://huggingface.co/docs/transformers/main/en/model_doc/llama3" target="_blank" rel="noopener">Hugging Face — Llama 3 model documentation</a><span class="d">Model configuration fields (num_hidden_layers, num_key_value_heads, head_dim, max_position_embeddings)</span></li>
+  <li><a class="t" href="https://digisky.dev/en/engineering/gpu-sizing-on-prem-llm/" target="_blank" rel="noopener">Digisky — GPU sizing for on-premise LLMs (worked calculation)</a><span class="d">Precision table (BF16 141 GB, FP8 71 GB, 4-bit ~37 GB + unquantized embed/lm_head), config.json parsing script, 8B = 128 KiB/token</span></li>
+  <li><a class="t" href="en-korea-gpu-cloud-seoul-h100-b300-pricing-2026.html">Related guide — Korea GPU Cloud Pricing (Seoul Regions): B300 &amp; H100 Hourly Cost (2026)</a><span class="d">Where to rent the GPUs you sized for</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language reference compiled on 2026-12-20 (KST) from vLLM documentation/source and published Llama 3.1 configuration data cited above. VRAM figures are planning estimates before runtime overhead; actual fit depends on vLLM version, CUDA graphs, quantization format and concurrent request lengths. Quantization and KV-cache precision can affect model quality — evaluate on your own tasks.</div>

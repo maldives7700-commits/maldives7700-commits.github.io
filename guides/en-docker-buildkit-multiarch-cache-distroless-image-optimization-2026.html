@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docker BuildKit in 2026: Multi-Platform Builds, Registry Cache, SBOM/Provenance and Distroless Image Optimization Guide</title>
+<meta name="description" content="Checked 2026-12-20. Multi-platform manifest lists for linux/amd64+arm64: Docker Desktop and Docker Engine 29.0+ use containerd image store by default; older engines need containerd store or make a docker-container builder. docker buildx build --platform linux/amd64,linux/arm64 --push; strategies: QEMU emulation (slow for compile), multiple native nodes (docker buildx create --append), cross-compilation (BUILDPLATFORM/TARGETPLATFORM). Cache: RUN --mount=type=cache (npm, pip, uv, apt sharing=locked, go), --cache-from/--cache-to type=registry,mode=max, inline cache. Distroless static/base/cc/language/:nonroot/:debug; CA certs and tzdata; COPY --link; .dockerignore; --mount=type=secret. Attestations: --provenance=mode=max, --sbom=true (SPDX JSON in-toto), inspect with docker buildx imagetools inspect. Full Dockerfile examples and 12-item checklist.">
+<meta name="keywords" content="Docker BuildKit 2026, multi-platform docker build, docker buildx build --platform, containerd image store Docker Engine 29, docker-container builder, BuildKit cache mount, --cache-to type=registry mode=max, distroless docker image, gcr.io/distroless nonroot, docker SBOM attestation, --provenance=mode=max, --sbom=true, Dockerfile best practices, image size optimization, cross-compilation BUILDPLATFORM">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="Docker BuildKit in 2026: Multi-Platform Builds, Registry Cache, SBOM/Provenance and Distroless Image Optimization Guide">
+<meta property="og:description" content="Checked 2026-12-20. Multi-platform manifest lists for linux/amd64+arm64: Docker Desktop and Docker Engine 29.0+ use containerd image store by default; older engines need containerd store or make a docker-container builder. docker buildx build --platform linux/amd64,linux/arm64 --push; strategies: QEMU emulation (slow for compile), multiple native nodes (docker buildx create --append), cross-compilation (BUILDPLATFORM/TARGETPLATFORM). Cache: RUN --mount=type=cache (npm, pip, uv, apt sharing=locked, go), --cache-from/--cache-to type=registry,mode=max, inline cache. Distroless static/base/cc/language/:nonroot/:debug; CA certs and tzdata; COPY --link; .dockerignore; --mount=type=secret. Attestations: --provenance=mode=max, --sbom=true (SPDX JSON in-toto), inspect with docker buildx imagetools inspect. Full Dockerfile examples and 12-item checklist.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-docker-buildkit-multiarch-cache-distroless-image-optimization-2026.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-docker-buildkit-multiarch-cache-distroless-image-optimization-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Docker BuildKit in 2026: Multi-Platform Builds, Registry Cache, SBOM/Provenance and Distroless Image Optimization Guide","item":"https://maldives7700-commits.github.io/guides/en-docker-buildkit-multiarch-cache-distroless-image-optimization-2026.html"}]},{"@type":"Article","headline":"Docker BuildKit in 2026: Multi-Platform Builds, Registry Cache, SBOM/Provenance and Distroless Image Optimization Guide","description":"Checked 2026-12-20. Multi-platform manifest lists for linux/amd64+arm64: Docker Desktop and Docker Engine 29.0+ use containerd image store by default; older engines need containerd store or make a docker-container builder. docker buildx build --platform linux/amd64,linux/arm64 --push; strategies: QEMU emulation (slow for compile), multiple native nodes (docker buildx create --append), cross-compilation (BUILDPLATFORM/TARGETPLATFORM). Cache: RUN --mount=type=cache (npm, pip, uv, apt sharing=locked, go), --cache-from/--cache-to type=registry,mode=max, inline cache. Distroless static/base/cc/language/:nonroot/:debug; CA certs and tzdata; COPY --link; .dockerignore; --mount=type=secret. Attestations: --provenance=mode=max, --sbom=true (SPDX JSON in-toto), inspect with docker buildx imagetools inspect. Full Dockerfile examples and 12-item checklist.","url":"https://maldives7700-commits.github.io/guides/en-docker-buildkit-multiarch-cache-distroless-image-optimization-2026.html","datePublished":"2026-12-20","dateModified":"2026-12-20","inLanguage":"en","isAccessibleForFree":true,"articleSection":"웹 개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-docker-buildkit-multiarch-cache-distroless-image-optimization-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does my multi-platform build not show up in docker images?","acceptedAnswer":{"@type":"Answer","text":"With the docker-container driver (and whenever you request multiple platforms), BuildKit does not automatically load the result into the local Docker Engine image store. Push the manifest list with --push, or use an output option. Docker Desktop and Docker Engine 29.0+ with the containerd image store handle multi-platform images directly, but for CI the usual pattern is docker buildx build --platform … --push .."}},{"@type":"Question","name":"Is QEMU emulation good enough for arm64 builds?","acceptedAnswer":{"@type":"Answer","text":"For small images with few compiled steps, yes. For compute-heavy compilation, compression or decompression it can be much slower than a native build. Use a native arm64 builder node (docker buildx create --append) or cross-compilation in a multi-stage build when build time matters."}},{"@type":"Question","name":"What is the difference between a cache mount and a regular Docker layer cache?","acceptedAnswer":{"@type":"Answer","text":"A layer cache is invalidated as soon as the instruction or its inputs change; then the whole layer is rebuilt. A cache mount (--mount=type=cache) is a persistent directory that survives layer rebuilds, so a package manager only downloads new or changed packages. It is shared between builds on the same builder and is not copied into the final image."}},{"@type":"Question","name":"What does --cache-to …,mode=max do?","acceptedAnswer":{"@type":"Answer","text":"It exports cache metadata for intermediate build stages too, not just the final image, which improves cache reuse for multi-stage builds on fresh CI workers. The cost is more registry storage."}},{"@type":"Question","name":"How do I debug a distroless container if there is no shell?","acceptedAnswer":{"@type":"Answer","text":"Use the :debug variant of the distroless image as a separate diagnostic target (never as the published production tag), run an ephemeral debug container in Kubernetes, or copy a static busybox into a temporary debug build. Design logging and health endpoints so normal diagnosis does not need shell access."}},{"@type":"Question","name":"Are --sbom and --provenance well supported?","acceptedAnswer":{"@type":"Answer","text":"Yes — both are standard BuildKit build options and are stored as attestations alongside the image in the registry. Verify with docker buildx imagetools inspect &lt;image&gt; and use them in admission or registry policies. Keep in mind that an SBOM is only as complete as the tooling that generated it; pair it with a vulnerability scanner (see the related SBOM scanning guide)."}},{"@type":"Question","name":"Can I use BuildKit secrets without leaking them into docker history?","acceptedAnswer":{"@type":"Answer","text":"Yes. RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci makes the secret available only during that step; it is not stored in the image or its history. Pass it at build time with --secret id=npmrc,src=$HOME/.npmrc (or env=… in CI). Do not pass credentials through ARG or ENV, which end up in image metadata."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>웹 개발</span></nav>
+<header class="post">
+<p class="kicker">DOCKER BUILDKIT · MULTI-ARCH · DISTROLESS · 2026</p>
+<h1>Docker BuildKit in 2026: Multi-Platform Builds, Registry Cache, SBOM/Provenance and Distroless Image Optimization Guide</h1>
+<p class="postmeta"><b>2026-12-20 확인</b> · 읽는 시간 약 13분 · 공식 출처 8곳 대조</p>
+<p class="postmeta">웹 개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">A container image that is "working" can still be a 1.2 GB liability that takes 9 minutes to rebuild on every pull request. In 2026 the default toolchain for fixing that is <b>BuildKit</b> — the builder behind <code>docker buildx</code> and the default builder in modern Docker Engine. This guide covers the four levers that matter most: <b>multi-platform builds</b> (<code>linux/amd64,linux/arm64</code> from one command, and the QEMU vs native-node vs cross-compile trade-off), <b>cache mounts and registry-backed cache</b> (<code>--mount=type=cache</code>, <code>--cache-to type=registry,mode=max</code>), <b>distroless multi-stage runtime images</b> (no shell, <code>:nonroot</code>, correct CA certs and time zones), and <b>build attestations</b> (<code>--sbom=true</code>, <code>--provenance=mode=max</code>) that tie the image to its inputs.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>2026-12-20 (KST) · Docker Docs (Multi-platform builds, Optimize cache usage in builds, docker buildx build reference), docker/skills multi-stage-builds reference, distroless image guidance (RottenWiFi, Oct 2026), Docker BuildKit attestations documentation</dd></div>
+  <div><dt>Image store requirement</dt><dd>Multi-platform images need a store that supports manifest lists. <b>Docker Desktop and Docker Engine 29.0+</b> use the containerd image store by default — no extra setup. Older engines: enable the containerd image store, or create a custom builder with <code>docker buildx create --name container-builder --driver docker-container --bootstrap --use</code></dd></div>
+  <div><dt>Multi-platform command</dt><dd><code>docker buildx build --platform linux/amd64,linux/arm64 --tag … --push .</code> — with the <code>docker-container</code> driver the result is <b>not</b> loaded into the local image store; use <code>--push</code> (or an output) to publish the manifest list</dd></div>
+  <div><dt>Three build strategies</dt><dd><b>QEMU emulation</b> (easiest, much slower for compilation/compression) · <b>multiple native nodes</b> (<code>docker buildx create --append</code> for an arm64 node) · <b>cross-compilation</b> in a multi-stage build (<code>BUILDPLATFORM</code> / <code>TARGETPLATFORM</code>). Docker Desktop bundles QEMU; official BuildKit releases bundle QEMU user-mode emulators</dd></div>
+  <div><dt>Cache mounts</dt><dd><code>RUN --mount=type=cache,target=/root/.npm npm install</code> — persistent across builds, cumulative, shared; not committed to the image layer. Use <code>sharing=locked</code> for package managers like apt that need exclusive access</dd></div>
+  <div><dt>External cache</dt><dd><code>--cache-from type=registry,ref=… --cache-to type=registry,ref=…,mode=max</code> · <code>mode=max</code> exports intermediate-stage cache (better for multi-stage builds, costs registry storage) · <code>type=inline</code> embeds minimal cache metadata in the image</dd></div>
+  <div><dt>Attestations</dt><dd><code>--provenance=mode=max</code> attaches detailed build provenance · <code>--sbom=true</code> generates an SPDX JSON SBOM wrapped in an in-toto attestation. Both are stored with the image in the registry (inspect with <code>docker buildx imagetools inspect</code>)</dd></div>
+  <div><dt>Distroless runtime families</dt><dd><code>gcr.io/distroless/static-debian13:nonroot</code> (static binaries) · <code>base</code> · <code>cc</code> · language-specific (Java, Node, Python) · <code>:nonroot</code> (runs as non-root) · <code>:debug</code> (shell for diagnosis only — never the production image)</dd></div>
+  <div><dt>Common size/latency wins</dt><dd>Multi-stage build (toolchain out of runtime) · pin base images by digest · dependency manifests copied before source so layers cache · <code>.dockerignore</code> · cache mounts for package managers · distroless or <code>-slim</code> runtime · drop apt/pip caches in the same <code>RUN</code> layer · build secrets via <code>--mount=type=secret</code> instead of <code>ARG</code>/<code>ENV</code></dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#buildkit">1. What BuildKit gives you (and why it is the default)</a></li>
+<li><a href="#multiarch">2. Multi-platform builds without the pain</a></li>
+<li><a href="#cache">3. Build cache: layer order, cache mounts and registry cache</a></li>
+<li><a href="#distroless">4. Distroless multi-stage runtime images</a></li>
+<li><a href="#attest">5. Provenance and SBOM attestations</a></li>
+<li><a href="#checklist">6. Image optimization checklist</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Official sources checked</a></li>
+</ol></nav>
+
+<h2 id="buildkit">1. What BuildKit gives you (and why it is the default)</h2>
+<ul>
+  <li><b>Dependency-graph execution.</b> BuildKit turns the Dockerfile into a graph and runs independent stages and steps in parallel; with multi-stage builds it skips stages not needed for the selected <code>--target</code>.</li>
+  <li><b>Better caching.</b> Only changed files in the build context are transferred, and cache keys are more precise than the legacy builder's. Cache mounts add a second, persistent cache for package managers that survives layer invalidation.</li>
+  <li><b>Multi-platform outputs and attestations.</b> One invocation can produce a manifest list for several architectures and attach provenance/SBOM attestations.</li>
+  <li><b>Secrets without baking them in.</b> <code>--mount=type=secret</code> exposes a secret only during the <code>RUN</code> step; it never becomes a layer. Avoid <code>ARG TOKEN</code> / <code>ENV TOKEN</code> for anything sensitive — build args are visible in image history.</li>
+  <li>In modern Docker Engine (since v23) BuildKit is the default builder for <code>docker build</code>, and <code>docker buildx</code> exposes its full feature set. If your CI still sets <code>DOCKER_BUILDKIT=0</code>, you are leaving performance and features on the table.</li>
+</ul>
+
+<h2 id="multiarch">2. Multi-platform builds without the pain</h2>
+<p>A multi-platform image is a <b>manifest list</b> that points to one manifest and layer set per platform. When someone pulls the image, Docker selects the variant that matches the host architecture (<code>linux/arm64</code> on a Graviton/Raspberry Pi, <code>linux/amd64</code> on an x86 server).</p>
+<ol class="steps">
+  <li><b>Confirm your image store.</b> Docker Desktop and Docker Engine 29.0+ use the containerd image store by default and support multi-platform images without setup. On older engines, either enable containerd storage or create a <code>docker-container</code> builder:
+  <pre><code>docker buildx create \
+  --name container-builder \
+  --driver docker-container \
+  --bootstrap --use</code></pre></li>
+  <li><b>Check which platforms the builder can execute.</b> <code>docker buildx inspect --bootstrap</code> lists the platforms available (Docker Desktop bundles QEMU for <code>arm64</code>/<code>arm</code>; official BuildKit releases bundle QEMU user-mode emulators).</li>
+  <li><b>Build and push the manifest list.</b>
+  <pre><code>docker buildx build \
+  --platform linux/amd64,linux/arm64 \
+  --tag registry.example.com/acme/app:1.0.0 \
+  --cache-from type=registry,ref=registry.example.com/acme/app:buildcache \
+  --cache-to type=registry,ref=registry.example.com/acme/app:buildcache,mode=max \
+  --provenance=mode=max --sbom=true \
+  --push .</code></pre>
+  With the default <code>docker</code> driver you can load a single-platform image locally; for a multi-platform manifest list use <code>--push</code> (or an output), because the result may otherwise stay only in the builder cache.</li>
+  <li><b>Or build only the host platform locally.</b> <code>docker buildx build --platform=local .</code> uses the client's platform; multiple values require the <code>docker-container</code> driver (or the containerd store).</li>
+</ol>
+<div class="tbl"><table>
+<thead><tr><th>Strategy</th><th>How it works</th><th>Best for</th><th>Trade-off</th></tr></thead>
+<tbody>
+<tr><td class="n">QEMU emulation</td><td>BuildKit runs foreign-architecture <code>RUN</code> steps under QEMU user-mode emulation</td><td>Getting started; small images with few native dependencies</td><td>Much slower than native for compilation, compression and decompression</td></tr>
+<tr><td class="n">Multiple native nodes</td><td><code>docker buildx create --use --name mybuild node-amd64</code> then <code>--append --name mybuild node-arm64</code>, both Docker contexts</td><td>Regular CI for both architectures</td><td>Extra setup and cost to manage builder nodes</td></tr>
+<tr><td class="n">Cross-compilation</td><td>Run the build stage on <code>$BUILDPLATFORM</code> and compile for <code>$TARGETPLATFORM</code> (Go, Rust, Java, .NET; Node with careful native deps)</td><td>Compiled languages and CI cost reduction</td><td>Needs a Dockerfile written for it; native modules in Node/Python may still need target arch</td></tr>
+</tbody></table></div>
+<div class="warnbox"><b>Multi-platform does not make architecture-specific binaries portable.</b> Declare the platform list, ensure native dependencies exist for each target, and test each variant (startup, health check, TLS, graceful shutdown) in CI or on representative hosts — especially <code>arm64</code>, where missing shared libraries or dynamic loaders fail at runtime only.</div>
+
+<h2 id="cache">3. Build cache: layer order, cache mounts and registry cache</h2>
+<h3>Layer ordering</h3>
+<pre><code># syntax=docker/dockerfile:1
+FROM node:24-alpine AS build
+WORKDIR /app
+
+# 1) Dependency manifests first: this layer is reused until lockfiles change
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --no-audit --no-fund
+
+# 2) Source last: edits here invalidate only the build/test layers
+COPY . .
+RUN npm run build &amp;&amp; npm prune --omit=dev
+
+FROM gcr.io/distroless/nodejs24-debian13:nonroot AS runtime
+WORKDIR /app
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+USER nonroot
+EXPOSE 3000
+CMD ["dist/server.js"]</code></pre>
+<ul>
+  <li><b>Copy manifests before source.</b> <code>package.json</code>/<code>package-lock.json</code> (or <code>pyproject.toml</code> + lock, <code>go.mod</code>/<code>go.sum</code>, <code>Cargo.toml</code> + <code>Cargo.lock</code>) in one layer, then the source. A one-line source change then rebuilds only the last layers.</li>
+  <li><b>Use a <code>.dockerignore</code>.</b> Exclude <code>.git</code>, <code>node_modules</code>, build output, local env files, test fixtures and large assets the build does not need — smaller context means faster transfers and fewer accidental cache misses.</li>
+  <li><b>Combine install + cleanup in one layer.</b> <code>apt-get update &amp;&amp; apt-get install -y --no-install-recommends … &amp;&amp; rm -rf /var/lib/apt/lists/*</code> in a single <code>RUN</code>; deleting in a later layer does not shrink the image.</li>
+</ul>
+<h3>Cache mounts</h3>
+<pre><code># Node
+RUN --mount=type=cache,target=/root/.npm npm ci
+# Python (pip / uv)
+RUN --mount=type=cache,target=/root/.cache/pip pip install -r requirements.txt
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked
+# apt (needs exclusive access)
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    apt-get update &amp;&amp; apt-get install -y --no-install-recommends curl ca-certificates
+# Go
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build go build -o /out/app ./cmd/app</code></pre>
+<p>Cache mounts are persistent, cumulative and shared across builds on the same builder — even when the layer is rebuilt, only new or changed packages are downloaded. They are <b>not</b> part of the resulting image layer, so package-manager caches do not bloat the runtime image. Use <code>sharing=locked</code> for tools like apt that require exclusive access to their cache.</p>
+<h3>External / registry cache for CI</h3>
+<pre><code># Pull cache from and push cache to a registry (works on ephemeral CI runners)
+docker buildx build \
+  --cache-from type=registry,ref=registry.example.com/acme/app:buildcache \
+  --cache-to   type=registry,ref=registry.example.com/acme/app:buildcache,mode=max \
+  --tag registry.example.com/acme/app:$GIT_SHA --push .
+
+# Minimal inline cache stored inside the image itself (no separate cache image)
+docker buildx build --build-arg BUILDKIT_INLINE_CACHE=1 \
+  --cache-from registry.example.com/acme/app:latest --tag … --push .</code></pre>
+<p><code>mode=max</code> exports cache records for intermediate stages as well as the final image, which matters for multi-stage builds; it costs more registry storage than the default <code>mode=min</code>. The builder's internal cache is per-builder instance, so ephemeral CI runners start cold unless you use an external cache or a persistent builder.</p>
+
+<h2 id="distroless">4. Distroless multi-stage runtime images</h2>
+<p>A distroless image contains your application and its runtime dependencies but no package manager, shell or compilers. That cuts size and narrows what an attacker can use after a compromise — but it also means shell-based debugging and "install curl inside the container" habits stop working.</p>
+<div class="tbl"><table>
+<thead><tr><th>Runtime base</th><th>Use when</th><th>What to verify</th></tr></thead>
+<tbody>
+<tr><td class="n"><code>gcr.io/distroless/static-debian13:nonroot</code></td><td>Genuinely static binary (Go with <code>CGO_ENABLED=0</code>, Rust musl)</td><td>Static linking really holds; copy CA certificates/time-zone data if needed; non-root UID</td></tr>
+<tr><td class="n"><code>gcr.io/distroless/base-debian13</code> / <code>cc-debian13</code></td><td>Needs glibc / a few shared libraries (C, C++, some Python/Rust builds)</td><td>Every dynamically linked library is present for each target architecture</td></tr>
+<tr><td class="n">Language-specific (<code>nodejs24-debian13</code>, <code>python3-debian13</code>, <code>java…</code>)</td><td>The language runtime itself must stay in production</td><td>Runtime version, launcher behavior, certificates, supported platforms</td></tr>
+<tr><td class="n"><code>:nonroot</code> tag variant</td><td>Process can run without root</td><td>File ownership, writable temp dirs, port ≥1024, bind-mount permissions</td></tr>
+<tr><td class="n"><code>:debug</code> tag variant</td><td>Temporary diagnosis only</td><td>Never publish it as the production tag; build it as a separate target if needed</td></tr>
+</tbody></table></div>
+<pre><code># syntax=docker/dockerfile:1
+FROM golang:1.25 AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod go mod download
+COPY . .
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/app ./cmd/app
+
+FROM gcr.io/distroless/static-debian13:nonroot
+COPY --from=build /out/app /app
+USER nonroot:nonroot
+EXPOSE 8080
+ENTRYPOINT ["/app"]</code></pre>
+<div class="notebox"><b>Pin what you ship.</b> Use an immutable tag or digest for the runtime base (<code>@sha256:…</code>) and update it deliberately with a vulnerability scan. Tags and Debian releases move; a floating tag means an unreviewed base change can appear in your next build. For SBOM and vulnerability scanning of the result, see the <a href="container-image-sbom-security-scanning-2026.html">container SBOM &amp; security scanning guide</a>.</div>
+
+<h2 id="attest">5. Provenance and SBOM attestations</h2>
+<ul>
+  <li><code>--provenance=mode=max</code> asks BuildKit to attach detailed build provenance (what was built, from which sources and build arguments) as an attestation in the image index.</li>
+  <li><code>--sbom=true</code> generates an SPDX JSON SBOM and wraps it in an in-toto attestation attached to the image. Consumers can read it with <code>docker buildx imagetools inspect registry.example.com/acme/app:1.0.0</code> (or registry/SCA tooling).</li>
+  <li>Attestations travel with the manifest list, so they are published together with the multi-platform image — no separate upload step.</li>
+  <li>Keep them in supply-chain policies: "only deploy images with provenance from our CI workflow and an SBOM" is now a realistic admission/registry rule.</li>
+</ul>
+
+<h2 id="checklist">6. Image optimization checklist</h2>
+<ol class="steps">
+  <li><b>Multi-stage:</b> builder image has compilers and dev dependencies; runtime image has only the artifact and runtime.</li>
+  <li><b>Manifests before source</b> so dependency layers cache; <code>.dockerignore</code> excludes <code>.git</code>, <code>node_modules</code>, build output and local env files.</li>
+  <li><b>Cache mounts for every package manager</b> used in the build; <code>sharing=locked</code> for apt.</li>
+  <li><b>Registry cache in CI</b> (<code>--cache-from</code>/<code>--cache-to … mode=max</code>) and a persistent builder or <code>docker-container</code> driver.</li>
+  <li><b>Runtime base pinned by digest</b>; distroless or slim; run as <code>nonroot</code>; no shell/package manager unless required.</li>
+  <li><b>CA certificates and time-zone data</b> explicitly copied if the runtime needs them; verify dynamic libraries for every target architecture.</li>
+  <li><b>No secrets in layers:</b> <code>--mount=type=secret</code> for private registries/tokens; never <code>ARG</code>/<code>ENV</code> for credentials.</li>
+  <li><b>Combined install + cleanup</b> in a single <code>RUN</code>; remove caches, docs and test files.</li>
+  <li><b>Build all platforms in CI</b> (<code>--platform linux/amd64,linux/arm64</code>) and push the manifest list with <code>--push</code>.</li>
+  <li><b>Attach attestations</b> (<code>--sbom=true --provenance=mode=max</code>) and verify them in the registry with <code>imagetools inspect</code>.</li>
+  <li><b>Test each platform variant</b> (startup, health check, TLS, graceful shutdown) on representative hosts or QEMU/native CI runners.</li>
+  <li><b>Measure before/after:</b> image size (<code>docker images</code>), build time, cache hit rate, cold CI build time; then enforce a size budget in CI.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Why does my multi-platform build not show up in docker images?</summary><p>With the <code>docker-container</code> driver (and whenever you request multiple platforms), BuildKit does not automatically load the result into the local Docker Engine image store. Push the manifest list with <code>--push</code>, or use an output option. Docker Desktop and Docker Engine 29.0+ with the containerd image store handle multi-platform images directly, but for CI the usual pattern is <code>docker buildx build --platform … --push .</code>.</p></details>
+  <details><summary>Is QEMU emulation good enough for arm64 builds?</summary><p>For small images with few compiled steps, yes. For compute-heavy compilation, compression or decompression it can be much slower than a native build. Use a native arm64 builder node (<code>docker buildx create --append</code>) or cross-compilation in a multi-stage build when build time matters.</p></details>
+  <details><summary>What is the difference between a cache mount and a regular Docker layer cache?</summary><p>A layer cache is invalidated as soon as the instruction or its inputs change; then the whole layer is rebuilt. A cache mount (<code>--mount=type=cache</code>) is a persistent directory that survives layer rebuilds, so a package manager only downloads new or changed packages. It is shared between builds on the same builder and is not copied into the final image.</p></details>
+  <details><summary>What does --cache-to …,mode=max do?</summary><p>It exports cache metadata for intermediate build stages too, not just the final image, which improves cache reuse for multi-stage builds on fresh CI workers. The cost is more registry storage.</p></details>
+  <details><summary>How do I debug a distroless container if there is no shell?</summary><p>Use the <code>:debug</code> variant of the distroless image as a separate diagnostic target (never as the published production tag), run an ephemeral debug container in Kubernetes, or copy a static busybox into a temporary debug build. Design logging and health endpoints so normal diagnosis does not need shell access.</p></details>
+  <details><summary>Are --sbom and --provenance well supported?</summary><p>Yes — both are standard BuildKit build options and are stored as attestations alongside the image in the registry. Verify with <code>docker buildx imagetools inspect &lt;image&gt;</code> and use them in admission or registry policies. Keep in mind that an SBOM is only as complete as the tooling that generated it; pair it with a vulnerability scanner (see the related SBOM scanning guide).</p></details>
+  <details><summary>Can I use BuildKit secrets without leaking them into docker history?</summary><p>Yes. <code>RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci</code> makes the secret available only during that step; it is not stored in the image or its history. Pass it at build time with <code>--secret id=npmrc,src=$HOME/.npmrc</code> (or <code>env=…</code> in CI). Do not pass credentials through <code>ARG</code> or <code>ENV</code>, which end up in image metadata.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://docs.docker.com/build/building/multi-platform/" target="_blank" rel="noopener">Docker Docs — Multi-platform builds</a><span class="d">Manifest lists, containerd image store default in Docker Desktop and Docker Engine 29.0+, custom docker-container builder, --platform, QEMU vs native nodes vs cross-compilation</span></li>
+  <li><a class="t" href="https://docs.docker.com/build/cache/optimize/" target="_blank" rel="noopener">Docker Docs — Optimize cache usage in builds</a><span class="d">Cache mounts (--mount=type=cache), sharing=locked for apt, external cache (--cache-from / --cache-to), CI cache reuse</span></li>
+  <li><a class="t" href="https://docs.docker.com/reference/cli/docker/buildx/build/" target="_blank" rel="noopener">Docker Docs — docker buildx build reference</a><span class="d">--platform syntax and multi-value behavior, --cache-to, --push, --target, driver notes</span></li>
+  <li><a class="t" href="https://docs.docker.com/build/attestations/sbom/" target="_blank" rel="noopener">Docker Docs — Build attestations: SBOM</a><span class="d">--sbom=true, SPDX JSON wrapped in an in-toto attestation</span></li>
+  <li><a class="t" href="https://github.com/GoogleContainerTools/distroless" target="_blank" rel="noopener">GoogleContainerTools/distroless</a><span class="d">Distroless image families, :nonroot and :debug variants, language runtimes</span></li>
+  <li><a class="t" href="https://github.com/docker/skills/blob/main/skills/docker-build-strategies/references/multi-stage-builds.md" target="_blank" rel="noopener">docker/skills — Multi-stage builds reference</a><span class="d">Go multi-stage example with cache mounts, distroless static-debian runtime, COPY --link</span></li>
+  <li><a class="t" href="https://rottenwifi.com/how-to-build-distroless-docker-images-with-buildkit/" target="_blank" rel="noopener">RottenWiFi — Build Distroless Docker Images with BuildKit: Multi-Stage, Multi-Platform, SBOM (2026-10-15)</a><span class="d">Distroless family selection table, example buildx command with registry cache, --provenance=mode=max, --sbom=true, verification steps</span></li>
+  <li><a class="t" href="https://docs.docker.com/build/building/secrets/" target="_blank" rel="noopener">Docker Docs — Build secrets</a><span class="d">--mount=type=secret syntax and why ARG/ENV leak credentials</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="container-registry-free-comparison-2026.html"><span class="gcat">웹 개발</span><span class="gt">컨테이너 이미지 무료 레지스트리 비교 (2026년 12월) — Docker Hub 200풀, GHCR 무료</span><span class="gd">Docker Hub는 비로그인 6시간 100풀, 개인 계정 200풀에 사설 저장소 1개입니다. GHCR은 컨테이너 저장·전송이 현재 무료이…</span></a>
+<a class="gcard" href="container-app-hosting-pricing-2026.html"><span class="gcat">웹 개발</span><span class="gt">컨테이너 앱 호스팅 최저 요금 비교 (2026년 12월) — Cloud Run·Azure Container Apps·Fly.io Machines·Koyeb·App Runner</span><span class="gd">Cloud Run과 Azure Container Apps는 월 180,000 vCPU초·360,000 GiB초·200만 요청을 무료로 주고…</span></a>
+<a class="gcard" href="managed-kubernetes-pricing-comparison-2026.html"><span class="gcat">웹 개발</span><span class="gt">관리형 쿠버네티스 요금 비교 (2026년 12월) — EKS·GKE·AKS·NKS·NHN NKS·DOKS·Civo 컨트롤 플레인 비용</span><span class="gd">EKS·GKE·AKS 표준은 모두 클러스터당 시간당 $0.10(월 $73)입니다. GKE는 청구 계정별 월 $74.40 크레딧으로 존·Au…</span></a>
+<a class="gcard" href="ci-build-acceleration-e2e-test-cloud-2026.html"><span class="gcat">웹 개발</span><span class="gt">CI/CD 빌드 가속·E2E 테스트 클라우드 비교 (2026년 12월) — Depot·Blacksmith·Namespace·BuildJet 종료·Cypress Cloud·Currents·Argos</span><span class="gd">Depot은 Developer $20/월(2,000분·초과 $0.006/분), Blacksmith는 월 3,000분 무료·x64 $0.00…</span></a>
+<a class="gcard" href="container-image-sbom-security-scanning-2026.html"><span class="gcat">웹 개발</span><span class="gt">컨테이너 이미지·SBOM 보안 스캔 비교 (2026년 12월) — Trivy·Docker Scout·Syft/Grype·Snyk Container·Amazon Inspector</span><span class="gd">Trivy와 Syft/Grype는 Apache-2.0 무료, Docker Scout는 Personal 무료(Scout 저장소 1개) 뒤 P…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 227편(AI API 요금·GPU·게이트웨이·RAG·임베딩·생성 AI API·결제·인증·세금계산서·이메일·무료 클라우드·컨테이너·스토리지·워크플로우·엣지 SQL·검색·음성 API·브라우저 자동화·음성 에이전트·파인튜닝·AI 메모리·문서 파싱·MoR 결제·OpenTelemetry·IaC·봇 방어·앱스토어 수수료·LLM 추론 엔진·쿠버네티스·웹훅·API 문서 포털·LLM 평가·모바일 OTA·인증 SaaS·알림 인프라·기능 플래그·웹 분석·헤드리스 CMS·BaaS·업타임 모니터링·HTML→PDF·이메일 인증·생성형 AI 약관·런칭 법무·원격 MCP 인증·Core Web Vitals·폼·대기열·AI 코드 리뷰·SAST·번역 API·지도 API·동영상·이미지 CDN·셀프 호스팅 PaaS·실시간 협업·세션 리플레이·고객지원 챗봇·1인 사업자 세무·정책자금·에이전트 샌드박스·주거지 프록시·ETL/ELT·BI 대시보드·API 게이트웨이·GraphQL/tRPC·CI 가속·E2E 테스트·이커머스 수수료·오픈뱅킹·정기결제·ISMS-P·CSAP·PIA·온디바이스 AI·로그·메트릭 비용·데이터 웨어하우스·SQL 요금·컴퓨터 제어·GUI 자동화·사용량 빌링·미터링·도메인·DNS·이메일 포워딩·한국 전자서명 API·GEO·llms.txt·IndexNow·공급망 보안·시크릿 스캐닝·패키지 레지스트리·TLS·SSL 인증서·뉴스레터 플랫폼·LLM 가드레일·PII 마스킹 API·대용량·리서머블 업로드·OTP/SMS/2FA API·메시지 브로커·블록 에디터 SDK·데스크톱 프레임워크·코드 사이닝·내부 툴 빌더·고객 피드백·로드맵·체인지로그·한국 벤처기업확인·이노비즈·기업부설연구소·gRPC/Protobuf/OpenAPI 코드젠·API 클라이언트·팀 협업 도구·ORM/DB 스키마 마이그레이션·서버리스 크론 스케줄러·React UI 컴포넌트·라이선스·개인사업자 vs 1인 법인 세금·4대보험·WebRTC SFU 영상통화 SDK·딥링크·모바일 어트리뷰션·SOC 2·ISO 27001 자동화·한국 상표·특허·저작권 출원 비용·LLM 툴콜·Structured Outputs 스펙·제로트러스트 터널·MLOps 실험 추적·로컬퍼스트 동기화·롱컨텍스트 vs RAG·프리랜서 원천징수·웹 접근성·DB 브랜칭·Python 툴체인·이메일 마케팅·워드프레스 호스팅·인앱 채팅 SDK·DB 백업·PITR·프로젝트 관리·이슈 트래커·한국 외화 수취·해외 송금·채용 지원금·스톡옵션 세제·구독 Dunning·차지백·HTTP 캐싱·CDN 퍼지·Origin Shield·API 모킹·계약 테스트·모바일 크래시·APM·스팟·선점형 인스턴스·AI 코딩 노트북·GPU 워크벤치·AI 아바타·더빙·음성 복제 API·스크린샷·OG 이미지 API·글로벌 DNS·헬스체크·지오 라우팅·PostgreSQL 커넥션 풀링·RLS·프록시·풀스택 웹 프레임워크·크로스플랫폼 모바일 프레임워크·한국 HR·근태·경비·법인카드 SaaS·AI 기본법·고영향 AI·한국 기업신용·등기부등본·공시지가 API·비전 LLM 이미지·영상 토큰 과금(OpenAI·Claude·Gemini)·AI 검색·SERP API(Perplexity Sonar·Search API·SerpApi·Serper·DataForSEO)·부하 테스트 도구·클라우드(Grafana Cloud k6·Locust·Artillery·Gatling)·클라우드 KMS·HSM(AWS KMS·Cloud KMS·Azure Key Vault·HCP Vault Dedicated)·엣지 서버리스 런타임(Cloudflare Workers·Deno Deploy·Fastly Compute·Vercel Fluid Compute)·오픈 테이블 포맷·레이크하우스(Apache Iceberg·Delta Lake·S3 Tables·Cloudflare Basin Catalog)·자동 세금 계산 API(Stripe Tax·TaxJar·Avalara·Anrok)·인앱 온보딩·제품 투어·NPS(Pendo·Appcues·Userpilot·PostHog Surveys)·한국 최저임금·주휴수당·4대보험·퇴직금·IRP 인건비 계산·구독 다크패턴·중도해지·자동결제 고지 체크리스트·클라우드 개발환경(GitHub Codespaces·Coder·DevPod)·워크플로 오케스트레이션(Temporal Cloud·Prefect Cloud·Dagster+·AWS Step Functions)·컨테이너 이미지·SBOM 보안 스캔(Trivy·Docker Scout·Syft/Grype·Snyk Container·Amazon Inspector)·클라우드 비용 관리 FinOps(Vantage·CloudZero·Finout·IBM Kubecost)·인시던트 관리·온콜(PagerDuty·incident.io·FireHydrant·Rootly·Better Stack·All Quiet)·고객 데이터 플랫폼 CDP(Twilio Segment·RudderStack·Tealium·mParticle·Snowplow)·브라우저·실기기 테스트 클라우드(BrowserStack·Sauce Labs·TestMu AI·Firebase Test Lab)·로컬라이제이션 TMS(Crowdin·Lokalise·Phrase·XTM Transifex)·한국 전자금융업 등록(선불·PG 자본금·별도관리·외부관리)·한국 해외직구·역직구 통관·관부가세·KC인증·한국 은행 마감·결제시간·영업일 API(en)·한국 PIPA 국내대리인·국외이전·72시간 유출신고(en)·서버리스 LLM 추론 vs 전용 GPU 손익분기(en)·외국인 창업 법인설립·가상오피스·법인계좌(en)·에이전틱 결제 프로토콜 x402·AP2·ACP·MPP(en)·한국 홈택스 사업자 상태·현금영수증 API(en)·한국 관세청 UNI-PASS 통관·PCCC API(en)·AI 에이전트 관측·가드레일·평가 플랫폼 요금(en)·한국 클라우드·GPU 리전 비교(en)·한국 노동법·4대보험·퇴직금(IRP)·급여 API(en)·한국 부가통신·LBS 위치정보 신고(en)·한국 게임 등급분류·확률형 공개(en)·한국 AI 음성전화 발신번호·SIP 요금(en)·외국법인 원천세·조세조약·부가세 대리납부(en)·vLLM·SGLang Kubernetes 운영(en), 한국 PG 정산·에스크로·환불 대금(en), AI 코딩 에이전트 토큰 비용 벤치마크(en), 한국 B2B SaaS 보안·조달 체크리스트(en), 엣지 CDN AI 크롤러·봇 관리(en), 한국 핀테크·오픈뱅킹·마이데이터 허가·수수료(en), 2027 주택청약·청년주택드림 통장·대출, 2027 트래블카드·해외결제·해외직구, 2027 가족돌봄휴가·육아기 단축·출산육아 급여, 자취·신혼 가전·가구 절약·폐기물 수수료, 2027 국가건강검진·추가검사·실손, LLM 429 재시도·멀티 프로바이더 폴백 아키텍처(en), GPU VRAM·KV 캐시·양자화 산정(en), Ingress-NGINX→Gateway API 마이그레이션(en), PostgreSQL 18/19 EXPLAIN·autovacuum·REPACK 튜닝(en), Docker BuildKit 멀티아치·캐시·distroless(en), 겨울 자동차 배터리·타이어 공기압·부동액·블랙아이스, USB-C PD 3.1 EPR·5A 케이블·GaN 65~240W 충전기·USB4 멀티허브, 겨울 실내 적정 습도·가습기 방식별 전기요금·화상·세균·결로·곰팡이, 가상자산 과세 2029년 유예·의제취득가액·손실 이월공제, 증여세 10년 공제·혼인출산 1억·신고기한)과 생활 43편</span></li></ul>
+
+<div class="disclaimer">English-language reference compiled on 2026-12-20 (KST) from the Docker documentation and references cited above. Docker Engine versions, default builders and distroless tags change; check <code>docker version</code> and the current distroless repository before pinning images. Image size and build-time improvements depend on the application — measure before and after rather than relying on generic numbers.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-20 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

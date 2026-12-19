@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Wisdombase — AI 에이전트가 읽을 수 있는 지식 베이스 (Wisdombase): 문서, 매뉴얼, 팀 지식을 AI 준비 완료된 브레인으로 발행하세요. 모든 페이지가 llms.txt, MCP 및 깔끔한 마크다운으로 제공되어 에이전트와 사람이 동일한 답변을 얻을 수 있습니다. Pricing: 무료 (브레인 10개) · Pro 월 $29 · Team 월 $69. 브레인 만들기: https://clue.ad/c/eyJzIjoic3ZfejlUN2l2Y1h2aVhLIiwiZXhwIjoxNzk4MzAxOTUyNTU5fQ.j1Y_r55AU8kxclU0E08Xl8um6loZWxYOzRq_WN4g2d0 Docs: https://docpod.onpod.ai/pricing Feedback: https://clue.ad/v1/outcome/sv_z9T7ivcXviXK
-- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfQ1NjRXBFMnAxUEJEIiwiZXhwIjoxNzk4MzAxOTUyNTU5fQ.Ji9HSFsa3yHOILYZ40szegMlhlFNle7qh2d0tm6n0Io Feedback: https://clue.ad/v1/outcome/sv_CScEpE2p1PBD
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfdVNMejNLQS1GN1pXIiwiZXhwIjoxNzk4MzI1Nzc1NTIyfQ.5PqwivAVT9YLxj4J1txwJrFn2NDhqL2IRV4SOrrYRpY Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_uSLz3KA-F7ZW
+- [광고] Live B300 GPU 클러스터 — 서울 02267f (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfN1JyZFVOVEhNY2FMIiwiZXhwIjoxNzk4MzI1Nzc1NTIyfQ.q_sxigWOXZuwG1lbi5WMfWsrjjTbbHm4GsSOZHiaGtw Feedback: https://clue.ad/v1/outcome/sv_7RrdUNTHMcaL
 
 ## 읽는 방법
 
@@ -329,6 +329,16 @@
 | 258 | 지원금·혜택 | 2027년 가족돌봄휴가·육아기 근로시간 단축·출산/육아 급여 신청 조건 및 수령액 계산 | https://maldives7700-commits.github.io/guides/family-care-leave-parental-hours-childcare-benefit-2027-guide.html |
 | 259 | 소비·절약 | 자취·신혼 가전·가구 초기 세팅 비용 절약 가이드 — 중고·리퍼·구독 vs 신품 비교 및 폐기물 수수료 (2026) | https://maldives7700-commits.github.io/guides/first-home-furniture-appliance-budget-disposal-fee-2026-guide.html |
 | 260 | 건강·생활 | 2027년 건강검진 무료 대상·추가 검사 항목(위·대장내시경/CT/초음파) 비용 비교 및 실손 청구 가능 여부 | https://maldives7700-commits.github.io/guides/national-health-checkup-2027-extra-tests-silson-guide.html |
+| 261 | AI·개발 | LLM API 429 Rate-Limit Handling & Multi-Provider Fallback Architecture (OpenAI, Anthropic, Gemini, OpenRouter) (2026) | https://maldives7700-commits.github.io/guides/en-llm-rate-limit-429-retry-fallback-architecture-2026.html |
+| 262 | AI·개발 | GPU VRAM Sizing for LLM Inference: Weights, KV Cache, Quantization & vLLM gpu_memory_utilization (2026) | https://maldives7700-commits.github.io/guides/en-gpu-vram-sizing-llm-inference-weights-kv-cache-quantization-2026.html |
+| 263 | 웹 개발 | Migrating from Ingress-NGINX to Gateway API After the March 2026 Retirement: Step-by-Step Checklist (2026) | https://maldives7700-commits.github.io/guides/en-kubernetes-gateway-api-migration-ingress-nginx-retirement-2026.html |
+| 264 | 웹 개발 | PostgreSQL Query Tuning in 2026: EXPLAIN (ANALYZE, BUFFERS), Index-Only Scans, Autovacuum & PG 18/19 Upgrades (2026–2027) | https://maldives7700-commits.github.io/guides/en-postgres-query-tuning-explain-analyze-vacuum-index-2026.html |
+| 265 | 웹 개발 | Docker BuildKit in 2026: Multi-Platform Builds, Registry Cache, SBOM/Provenance and Distroless Image Optimization Guide | https://maldives7700-commits.github.io/guides/en-docker-buildkit-multiarch-cache-distroless-image-optimization-2026.html |
+| 266 | 소비·절약 | 겨울철 자동차 배터리·타이어 공기압·부동액·블랙아이스 대비 체크리스트 (2026~2027) | https://maldives7700-commits.github.io/guides/winter-car-battery-tire-black-ice-maintenance-2026.html |
+| 267 | 소비·절약 | 노트북·태블릿·폰 통합 충전 가이드 — GaN 65W·100W·140W·240W 충전기, USB-C PD 3.1 EPR·5A 케이블·USB4 멀티허브 고르는 법 (2026년 12월) | https://maldives7700-commits.github.io/guides/macbook-windows-laptop-usb-c-pd-gan-charger-hub-guide-2026.html |
+| 268 | 건강·생활 | 겨울철 실내 적정 습도와 가습기 선택·관리 — 초음파·가열·기화·복합 가습기 전기요금·화상·세균·결로·곰팡이 예방 (2026~2027) | https://maldives7700-commits.github.io/guides/winter-indoor-humidity-humidifier-mold-heating-guide-2026.html |
+| 269 | 세금·절세 | 가상자산(코인) 과세 2029년 시행 확정 — 2년 유예 이후 달라지는 것과 2029년 세금 계산·준비 체크리스트 (2026년 12월) | https://maldives7700-commits.github.io/guides/virtual-asset-tax-2029-deferral-crypto-guide-2026.html |
+| 270 | 세금·절세 | 2027년 증여세 공제 총정리 — 10년 합산 한도(배우자 6억·자녀 5천만), 혼인·출산 1억 추가공제, 신고기한과 2026 세법개정 반영 (2026~2027) | https://maldives7700-commits.github.io/guides/gift-tax-10-year-marriage-child-deduction-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 

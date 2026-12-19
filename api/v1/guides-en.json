@@ -2,7 +2,7 @@
   "updatedAt": "2026-12-19T10:35:00+09:00",
   "timezone": "Asia/Seoul",
   "language": "en",
-  "count": 32,
+  "count": 37,
   "guides": [
     {
       "slug": "en-korea-gpu-cloud-seoul-h100-b300-pricing-2026",
@@ -766,6 +766,123 @@
         "Official sources checked"
       ],
       "nsrc": 12
+    },
+    {
+      "slug": "en-llm-rate-limit-429-retry-fallback-architecture-2026",
+      "title": "LLM API 429 Rate-Limit Handling & Multi-Provider Fallback Architecture (OpenAI, Anthropic, Gemini, OpenRouter) (2026)",
+      "desc": "Checked 2026-12-20. Five conditions return 429: OpenAI rate_limit_exceeded vs slow_down (429) vs 503 server_is_overloaded vs billing codes (credit_balance_exhausted, project_spend_limit_exceeded); Anthropic RPM/ITPM/OTPM vs ramp_limit_exceeded vs monthly spend cap (Start $500, Build $1,000, Scale $200,000; no retry-after, enforced_spend_limit_reached); Gemini per-project RPM/TPM/RPD (RPD resets midnight PT) and rolling 10-minute spend limits (Tier 1 $10, Tier 2/3 $200), codes rate_limit_exceeded/quota_exceeded/too_many_requests; OpenRouter free 20 RPM + 50 or 1,000 RPD, provider_code, models/fallbacks (max 3). SDK defaults: OpenAI 2 retries (.NET 3), Anthropic 2 retries 0.5-8 s, Gemini Python up to 4. Retry-After first, then full-jitter exponential backoff (0.5-1 s base, 8-30 s cap, 3-5 attempts), one retry owner (max_retries=0), bounded attempts and deadline, fallback chain + circuit breaker, sticky cache routing, ramp rule (1M input TPM -> <=50% per 15 min). Python pseudocode and production checklist.",
+      "category": "AI·개발",
+      "lang": "en",
+      "url": "https://maldives7700-commits.github.io/guides/en-llm-rate-limit-429-retry-fallback-architecture-2026.html",
+      "updated": "2026-12-20",
+      "readmin": 15,
+      "key": "429도 5종류 — rate/ramp/spend cap/daily quota/upstream · Retry-After 우선 + full-jitter 백오프 0.5~30s·3~5회 · SDK 재시도 끄기(max_retries=0) · spend cap은 재시도·폴백 금지 · 폴백 체인+서킷브레이커+캐시 고정 라우팅",
+      "keywords": "OpenAI 429 rate limit, slow_down, server_is_overloaded, Retry-After, Anthropic ramp_limit_exceeded, enforced_spend_limit_reached, Gemini RESOURCE_EXHAUSTED quota_exceeded, OpenRouter rate limits free model 50 RPD, OpenRouter model fallbacks, LLM fallback architecture, exponential backoff jitter, circuit breaker LLM gateway, SDK max_retries, multi-provider LLM routing, LLM retry policy",
+      "sections": [
+        "1. Five conditions that all return 429 — classify before you retry",
+        "2. The headers and counters worth logging on every call",
+        "3. A retry policy that works: Retry-After first, then full-jitter backoff",
+        "4. Fallback architecture: fall back on the right errors, to the right model",
+        "5. Preventing 429s: shape traffic before the limit hits",
+        "6. Production checklist",
+        "Frequently asked questions",
+        "Official sources checked"
+      ],
+      "nsrc": 12
+    },
+    {
+      "slug": "en-gpu-vram-sizing-llm-inference-weights-kv-cache-quantization-2026",
+      "title": "GPU VRAM Sizing for LLM Inference: Weights, KV Cache, Quantization & vLLM gpu_memory_utilization (2026)",
+      "desc": "Checked 2026-12-20. Weights = params x bytes: Llama 3.1 70B (70,553,706,496 params) 141 GB BF16, 71 GB FP8, ~35-37 GB 4-bit (budget ~40 GB); 8B ~16 GB BF16. KV bytes/token = 2 x layers x kv_heads x head_dim x dtype_bytes: 70B 2x80x8x128x2 = 327,680 B (320 KiB), 8B 128 KiB; 32K context = 10 GiB / 4 GiB per sequence; 128K = 40 / 16 GiB. GQA 8 KV heads = 8x smaller; FP8 KV cache halves; TP splits KV heads (8 -> TP 1/2/4/8) but not total; batching multiplies KV. vLLM: budget = gpu_memory_utilization x VRAM (default 1.0 with extensible KV cache on CUDA/ROCm, 0.92 elsewhere; older 0.9), block size 16, max_model_len auto, startup log GPU KV cache size / Maximum concurrency; 70B FP8 1x80GB leaves ~1 GB, TP=2 leaves ~36 GB; 4-bit 70B 1x80GB ~107K BF16 KV tokens; 8B on 24 GB ~42K tokens. Checklist and sizing workflow.",
+      "category": "AI·개발",
+      "lang": "en",
+      "url": "https://maldives7700-commits.github.io/guides/en-gpu-vram-sizing-llm-inference-weights-kv-cache-quantization-2026.html",
+      "updated": "2026-12-20",
+      "readmin": 13,
+      "key": "가중치 141GB(BF16 70B)·71GB(FP8)·~37GB(4bit) · KV/token = 2×층×KV헤드×head_dim×바이트 = 320KiB(70B)·128KiB(8B) · 32K=10GiB · vLLM 예산 = VRAM×util − 가중치 − 활성화 · FP8 KV는 2배 토큰",
+      "keywords": "LLM VRAM calculation, KV cache formula per token, Llama 3.1 70B KV cache 320 KiB, GPU memory sizing LLM, vLLM gpu_memory_utilization, max_model_len auto, kv-cache-dtype fp8, PagedAttention block size 16, quantization FP8 INT4 weight memory, GQA KV heads, tensor parallelism KV cache, 70B inference GPU requirements",
+      "sections": [
+        "1. Why parameter count alone misleads you",
+        "2. Weight memory by precision",
+        "3. KV-cache math, with worked examples",
+        "4. vLLM's memory budget: where the KV pool actually comes from",
+        "5. Sizing workflow — do this before renting a GPU",
+        "6. Sizing checklist",
+        "Frequently asked questions",
+        "Official sources checked"
+      ],
+      "nsrc": 8
+    },
+    {
+      "slug": "en-kubernetes-gateway-api-migration-ingress-nginx-retirement-2026",
+      "title": "Migrating from Ingress-NGINX to Gateway API After the March 2026 Retirement: Step-by-Step Checklist (2026)",
+      "desc": "Checked 2026-12-20. Ingress-NGINX retired March 2026: last releases 2026-03-19 (controller v1.15.1, v1.14.5, v1.13.9; Helm 4.15.1/4.14.5/4.13.9), repository archived 2026-03-24, no security fixes. ~50% of cloud-native environments affected (Datadog via Kubernetes Steering Committee 2026-01-29). Detect: kubectl get pods -A -l app.kubernetes.io/name=ingress-nginx. Ingress2Gateway 1.0 (2026-03-20) converts 30+ annotations; emitters envoy-gateway/kgateway/agentgateway; untranslated: configuration-snippet, proxy-body-size, canary-by-header-pattern/cookie. Five quirks: regex prefix+case-insensitive, host-wide use-regex, rewrite-target implies regex, trailing-slash 301 redirect, URL normalization. Gateway API 1.5 (2026-02-27): ListenerSet + HTTPRoute CORS filter. 9-step migration (baseline, install, translate, Accepted/ResolvedRefs, shadow traffic, DNS cutover, rollback, decommission) and cutover checklist.",
+      "category": "웹 개발",
+      "lang": "en",
+      "url": "https://maldives7700-commits.github.io/guides/en-kubernetes-gateway-api-migration-ingress-nginx-retirement-2026.html",
+      "updated": "2026-12-20",
+      "readmin": 14,
+      "key": "Ingress-NGINX 2026-03 퇴역·마지막 v1.15.1(03-19)·저장소 03-24 아카이브 · 클라우드네이티브 환경 ~50% 영향 · Ingress2Gateway 1.0이 30+ 애노테이션 변환·조각(snippet)은 미지원 · 정규식 대소문자·후행 슬래시·rewrite 함정 5가지 · Gateway API 1.5",
+      "keywords": "Ingress NGINX retirement March 2026, migrate to Gateway API, Ingress2Gateway 1.0, ingress-nginx v1.15.1 last release, kubernetes gateway api migration checklist, HTTPRoute, GatewayClass, ReferenceGrant, nginx.ingress.kubernetes.io annotations, use-regex case insensitive, rewrite-target regex, trailing slash redirect, Gateway API 1.5 ListenerSet CORS, Envoy Gateway, Kgateway, NGINX Gateway Fabric",
+      "sections": [
+        "1. What happened — timeline",
+        "2. Find out whether you depend on Ingress-NGINX",
+        "3. Choose a target controller",
+        "4. Translate with Ingress2Gateway 1.0 — and read its warnings",
+        "5. Five Ingress-NGINX behaviors your translation must port deliberately",
+        "6. Migration steps",
+        "7. Cutover checklist",
+        "Frequently asked questions",
+        "Official sources checked"
+      ],
+      "nsrc": 9
+    },
+    {
+      "slug": "en-postgres-query-tuning-explain-analyze-vacuum-index-2026",
+      "title": "PostgreSQL Query Tuning in 2026: EXPLAIN (ANALYZE, BUFFERS), Index-Only Scans, Autovacuum & PG 18/19 Upgrades (2026–2027)",
+      "desc": "Checked 2026-12-20. PostgreSQL 19 released 2026-11-19: REPACK / REPACK (CONCURRENTLY) replaces VACUUM FULL/CLUSTER, pg_plan_advice + pg_stash_advice, parallel autovacuum index vacuuming (autovacuum_max_parallel_workers), autovacuum scoring (pg_stat_autovacuum_scores), EXPLAIN ANALYZE IO and WAL options, io worker auto-scaling (io_min_workers/io_max_workers), JIT off by default, md5 warning. PG 18 (2025-09-25): async I/O (io_method worker/io_uring/sync, effective_io_concurrency default 16), B-tree skip scan, autovacuum_vacuum_max_threshold default 100,000,000 tuples (1B-row table threshold 200M -> 100M). Autovacuum threshold = MIN(cap, 50 + 0.2 x rows), analyze 50 + 0.1 x rows. Workflow: pg_stat_statements, EXPLAIN (ANALYZE, BUFFERS, SETTINGS), estimate vs actual rows, sargable predicates, composite index order, INCLUDE covering + visibility map (Heap Fetches), CREATE STATISTICS, bloat and long transactions, checklist.",
+      "category": "웹 개발",
+      "lang": "en",
+      "url": "https://maldives7700-commits.github.io/guides/en-postgres-query-tuning-explain-analyze-vacuum-index-2026.html",
+      "updated": "2026-12-20",
+      "readmin": 14,
+      "key": "PG19(2026-11-19): REPACK CONCURRENTLY·pg_plan_advice·병렬 인덱스 vacuum·EXPLAIN ANALYZE IO · PG18: 비동기 I/O·skip scan·autovacuum 상한 1억 튜플 · 추정 rows vs 실제 rows 먼저 · visibility map과 index-only scan · 상관 컬럼 CREATE STATISTICS",
+      "keywords": "PostgreSQL slow query tuning, EXPLAIN ANALYZE BUFFERS, PostgreSQL 19 REPACK CONCURRENTLY, pg_plan_advice, PostgreSQL 18 skip scan, autovacuum_vacuum_max_threshold, async I/O io_method, index-only scan visibility map, CREATE STATISTICS correlated columns, composite index order, pg_stat_statements, autovacuum bloat, PostgreSQL 19 release notes, query performance checklist",
+      "sections": [
+        "1. A repeatable slow-query workflow",
+        "2. Reading plans: what the numbers actually say",
+        "3. Indexes that the planner can actually use",
+        "4. Statistics, correlated columns and bad row estimates",
+        "5. Vacuum, bloat and the visibility map",
+        "6. PostgreSQL 18/19 settings worth knowing",
+        "7. Query-tuning checklist",
+        "Frequently asked questions",
+        "Official sources checked"
+      ],
+      "nsrc": 8
+    },
+    {
+      "slug": "en-docker-buildkit-multiarch-cache-distroless-image-optimization-2026",
+      "title": "Docker BuildKit in 2026: Multi-Platform Builds, Registry Cache, SBOM/Provenance and Distroless Image Optimization Guide",
+      "desc": "Checked 2026-12-20. Multi-platform manifest lists for linux/amd64+arm64: Docker Desktop and Docker Engine 29.0+ use containerd image store by default; older engines need containerd store or make a docker-container builder. docker buildx build --platform linux/amd64,linux/arm64 --push; strategies: QEMU emulation (slow for compile), multiple native nodes (docker buildx create --append), cross-compilation (BUILDPLATFORM/TARGETPLATFORM). Cache: RUN --mount=type=cache (npm, pip, uv, apt sharing=locked, go), --cache-from/--cache-to type=registry,mode=max, inline cache. Distroless static/base/cc/language/:nonroot/:debug; CA certs and tzdata; COPY --link; .dockerignore; --mount=type=secret. Attestations: --provenance=mode=max, --sbom=true (SPDX JSON in-toto), inspect with docker buildx imagetools inspect. Full Dockerfile examples and 12-item checklist.",
+      "category": "웹 개발",
+      "lang": "en",
+      "url": "https://maldives7700-commits.github.io/guides/en-docker-buildkit-multiarch-cache-distroless-image-optimization-2026.html",
+      "updated": "2026-12-20",
+      "readmin": 13,
+      "key": "멀티플랫폼 = manifest list · Docker Engine 29+ containerd 이미지 스토어 기본 · docker buildx build --platform --push · QEMU vs 네이티브 노드 vs 크로스컴파일 · --mount=type=cache(apt는 sharing=locked) · 레지스트리 캐시 mode=max · distroless :nonroot · --sbom=true --provenance=mode=max",
+      "keywords": "Docker BuildKit 2026, multi-platform docker build, docker buildx build --platform, containerd image store Docker Engine 29, docker-container builder, BuildKit cache mount, --cache-to type=registry mode=max, distroless docker image, gcr.io/distroless nonroot, docker SBOM attestation, --provenance=mode=max, --sbom=true, Dockerfile best practices, image size optimization, cross-compilation BUILDPLATFORM",
+      "sections": [
+        "1. What BuildKit gives you (and why it is the default)",
+        "2. Multi-platform builds without the pain",
+        "3. Build cache: layer order, cache mounts and registry cache",
+        "4. Distroless multi-stage runtime images",
+        "5. Provenance and SBOM attestations",
+        "6. Image optimization checklist",
+        "Frequently asked questions",
+        "Official sources checked"
+      ],
+      "nsrc": 8
     }
   ]
 }
