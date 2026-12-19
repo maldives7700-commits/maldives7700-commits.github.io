@@ -1,0 +1,121 @@
+<p class="lead">In Korea, the message that tells a customer "your order shipped" is usually a <b>KakaoTalk Alimtalk</b>, not an SMS. Sending one requires a KakaoTalk business channel, a <b>template that passed Kakao review</b>, and a contract with an official Kakao dealer (or a reseller built on one). Alimtalk costs about <b>₩6.4–13 per message</b>, but when it fails it falls back to an SMS/LMS that costs <b>₩24–45</b> — so the real per-message cost depends more on your template quality than on the headline price. This guide covers the structure, 2026 public price table, fallback math and integration order.</p>
+
+<div class="facts"><dl>
+  <div><dt>Route</dt><dd>Kakao official dealer (15 dealers as of 2026-12-02) or a reseller on top of a dealer</dd></div>
+  <div><dt>Alimtalk price</dt><dd><b>₩6.4–13</b> per message (published list prices, VAT treatment varies)</dd></div>
+  <div><dt>Fallback SMS</dt><dd>SMS ₩7.4–18 · LMS ₩24.5–45 · MMS ₩59–110 per message when Alimtalk fails</dd></div>
+  <div><dt>Brand message</dt><dd>Friend ₩18–25 · non-friend ₩25–28 (promotional; different consent rules)</dd></div>
+  <div><dt>Must have</dt><dd>Kakao channel → sender profile → template review passed → API call. No review, no send.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="structure">How Alimtalk is distributed — dealers and resellers</h2>
+<p>Kakao's business guide lists <b>15 official dealers</b> (checked 2026-12-02), including NHN Cloud, Infobank, SweetTracker, SureM and Daou Tech. Services such as SOLAPI, Sendon, DirectSend and Aligo are <b>not</b> on that list and operate as resellers connected to a dealer.</p>
+<div class="tbl"><table>
+<thead><tr><th>Type</th><th>Characteristics</th><th>What to evaluate</th></tr></thead>
+<tbody>
+<tr><td class="n">Official dealer</td><td>Direct connection to Kakao and carriers</td><td>Billing/settlement terms, incident response, extra features</td></tr>
+<tr><td class="n">Reseller</td><td>Developer-friendly wrapper over a dealer's API</td><td>SDK and docs quality, real per-message price, who owns incidents</td></tr>
+</tbody></table></div>
+<p>Resellers are often <b>cheaper</b> than dealers on list price, but when an outage happens the root-cause owner is one step further away and policy changes arrive later. Decide whether you are buying price or accountability.</p>
+
+<h2 id="pricing">Published price comparison (Dec 2–18, 2026)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Alimtalk (₩)</th><th>SMS (₩)</th><th>LMS (₩)</th><th>Billing</th></tr></thead>
+<tbody>
+<tr><td class="n">Sendon</td><td>6.4 (first 90 days, then 7.8)</td><td>7.4 (standard 10.5)</td><td>24.5 (32.4)</td><td>Prepaid top-up</td></tr>
+<tr><td class="n">Aligo</td><td>6.5</td><td>8.4 (fallback)</td><td>—</td><td>Top-up</td></tr>
+<tr><td class="n">DirectSend</td><td>7.5</td><td>9.5</td><td>27</td><td>Top-up from ₩5,000</td></tr>
+<tr><td class="n">Naver Cloud SENS</td><td>7.5</td><td>9</td><td>30</td><td>Monthly invoice</td></tr>
+<tr><td class="n">NHN Cloud</td><td>7.9</td><td>9.9</td><td>30</td><td>Registered payment method</td></tr>
+<tr><td class="n">Bizm</td><td>8</td><td>12 (fallback)</td><td>30 (fallback)</td><td>Top-up</td></tr>
+<tr><td class="n">Hacle</td><td>8 (list 10)</td><td>10 (12)</td><td>33 (39)</td><td>Top-up</td></tr>
+<tr><td class="n">Wingo</td><td>8.5</td><td>8.8</td><td>29</td><td>Points</td></tr>
+<tr><td class="n">SOLAPI</td><td>13 → 5.5 (tiered)</td><td>18 → 8 (tiered)</td><td>28–45</td><td>Top-up</td></tr>
+</tbody></table></div>
+
+<div class="warnbox"><b>Four reasons not to trust the table at face value.</b>
+<ul>
+  <li><b>Discount periods:</b>Sendon's ₩6.4 is a price for the first 90 days after signup; it becomes ₩7.8 afterwards.</li>
+  <li><b>Volume tiers:</b>SOLAPI's rate drops with the average volume of the last three months — one busy month doesn't lower it immediately.</li>
+  <li><b>VAT notation:</b>Aligo and Bizm pages show prices without a VAT note; the others mark VAT excluded. ₩6.5 can become ₩7.15.</li>
+  <li><b>Success-only billing:</b>Sendon, DirectSend and Aligo state refunds for failed sends; NHN Cloud and SENS price lists do not mention failure handling.</li>
+</ul>
+Monthly base fees can exceed per-message differences: Bizgo starts at ₩19,900/month, SureM has a ₩30,000 base fee including 3,300 messages. For a few hundred messages a month, a ₩30,000 base fee dwarfs the ₩1–2 per-message gap.</div>
+
+<h2 id="fallback">Fallback SMS is where the real cost lives</h2>
+<p>Alimtalk fails when the user has no KakaoTalk, blocked the channel, or the variables don't match the template — and, if configured, the message is resent as SMS/LMS, billed <b>in addition</b> to the Alimtalk attempt.</p>
+<div class="tbl"><table>
+<thead><tr><th>Failure rate</th><th>1,000 Alimtalk at ₩7.9</th><th>Fallback LMS at ₩30</th><th>Total</th><th>Effective per message</th></tr></thead>
+<tbody>
+<tr><td class="n">5%</td><td>₩7,900</td><td>50 × ₩30 = ₩1,500</td><td>₩9,400</td><td>₩9.4</td></tr>
+<tr><td class="n">15%</td><td>₩7,900</td><td>150 × ₩30 = ₩4,500</td><td>₩12,400</td><td>₩12.4</td></tr>
+<tr><td class="n">30%</td><td>₩7,900</td><td>300 × ₩30 = ₩9,000</td><td>₩16,900</td><td>₩16.9</td></tr>
+</tbody></table></div>
+<p>At a 30% failure rate the effective cost more than doubles from ₩7.9 to ₩16.9 per message. <b>A ₩1 difference in Alimtalk price matters far less than the fallback configuration.</b> If the text is long enough to become an LMS, the fallback price triples or quadruples — keeping templates within SMS length is a cost-design decision. At 100,000 messages a month with 15% fallback, the bill is roughly ₩1.24 million at these rates.</p>
+
+<h2 id="integration">Integration order — template review comes first</h2>
+<ol class="steps">
+  <li><b>Open a KakaoTalk channel.</b>Create a business channel and register it as a sender profile.</li>
+  <li><b>Write templates and pass Kakao review.</b>Templates include variables such as <code>#{orderNo}</code>. Nothing can be sent before the template is approved; review time must be in your launch schedule.</li>
+  <li><b>Connect the sender profile at the provider.</b>Link the Kakao channel and a sender phone number in the provider console and set the 080 opt-out number.</li>
+  <li><b>Call the API.</b>Send template code, recipient and variable values. Providers typically offer a console, Open API, scheduled sending and send history (often up to 30 days).</li>
+  <li><b>Store the result.</b>Record success/failure and whether a fallback was sent in your own database — history retention at providers is short.</li>
+</ol>
+
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code># Provider-neutral request shape — field names differ by provider
+POST /v1/messages/alimtalk
+Authorization: {provider-specific key}      # app key + secret, or HMAC-signed key
+Content-Type: application/json
+
+{
+  "templateCode": "ORDER_SHIPPED_01",
+  "to": "01012345678",
+  "variables": { "orderNo": "20261219-0001", "courier": "CJ Logistics" },
+  "fallback": { "type": "LMS", "subject": "Shipping notice", "text": "..." },
+  "resendIfFail": true
+}</code></pre>
+
+<ul>
+  <li><b>080 opt-out number:</b>required for promotional messages. NHN Cloud lists about ₩30,000/month; Naver Cloud SENS about ₩29,000 per line. Under the Information and Communications Network Act Art. 50(6), the recipient must not bear the cost of refusing messages.</li>
+  <li><b>Alimtalk is informational.</b>Use it for order, payment, reservation and shipping notices. Promotional content sent as Alimtalk is rejected in review — promotions go out as <b>Brand Message</b> (친구톡/브랜드메시지).</li>
+  <li><b>Night-time restriction:</b>promotional messages between 21:00 and 08:00 require separate consent. Even informational messages should avoid late-night sends.</li>
+  <li><b>Keep history yourself:</b>provider retention is often around 30 days — too short for CS disputes.</li>
+</ul>
+
+<h2 id="choose">Choosing a provider by situation</h2>
+<div class="tbl"><table>
+<thead><tr><th>Situation</th><th>Recommended</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">A few hundred messages/month, minimal budget</td><td>Top-up with no base fee</td><td>Base fees dwarf per-message differences at low volume</td></tr>
+<tr><td class="n">Tens of thousands/month</td><td>Dealer with postpaid contract</td><td>A depleted prepaid balance is an outage</td></tr>
+<tr><td class="n">One developer, fast launch</td><td>Reseller with good docs/SDK</td><td>Integration time is cost</td></tr>
+<tr><td class="n">Already on NHN Cloud / Naver Cloud</td><td>NHN Cloud Notification / SENS</td><td>Billing, IAM and monitoring already integrated</td></tr>
+<tr><td class="n">High share of promotional messages</td><td>Provider with published friend/non-friend rates</td><td>Brand message price varies more than Alimtalk</td></tr>
+<tr><td class="n">Building an ERP or shopping-mall add-on</td><td>Dealer/reseller with partner program</td><td>Your merchants register under your partner account</td></tr>
+</tbody></table></div>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Can I send Alimtalk immediately after signing up?</summary><p>No. You need a KakaoTalk channel, a sender profile, and a template that passed Kakao review. Put review lead time into the launch plan.</p></details>
+  <details><summary>If Alimtalk fails, do I pay twice?</summary><p>If fallback is enabled, yes — the Alimtalk attempt and the SMS/LMS fallback are billed separately, and refund rules for failed sends differ by provider. Always evaluate the effective price using the failure rate and fallback message type.</p></details>
+  <details><summary>Prepaid or postpaid?</summary><p>Low volume: prepaid top-up with no base fee, but configure auto-recharge alerts. Tens of thousands per month: negotiate postpaid terms with a dealer. Postpaid terms are usually not published.</p></details>
+  <details><summary>Does changing a template cost money?</summary><p>Review itself is often free, but while a changed template is under re-review you cannot use the new one — that waiting time is the real cost. Design messages so wording changes can be handled with variables.</p></details>
+  <details><summary>How do I get delivery results?</summary><p>From the API response and the console report. Many providers offer result callbacks (webhooks); implement retry or fallback logic on failures.</p></details>
+  <details><summary>Is an English template allowed?</summary><p>Kakao templates are reviewed by content policy rather than strict language, but customer service in Korea usually expects Korean. Many global services keep Korean templates and localize the variables. Check the current review guide for the exact policy.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.nhncloud.com/kr/pricing?c=Notification&amp;s=SMS" target="_blank" rel="noopener">NHN Cloud — Notification pricing</a><span class="d">Per-channel billing for SMS, Alimtalk, Brand Message (2026-12-18)</span></li>
+  <li><a class="t" href="https://guide.ncloud-docs.com/docs/sens-spec" target="_blank" rel="noopener">NAVER Cloud — Simple &amp; Easy Notification Service guide</a><span class="d">Feature table, template review, 30-day history, 080 opt-out number</span></li>
+  <li><a class="t" href="https://blog.ondelva.com/post/kakao-alimtalk-sms-pricing-comparison" target="_blank" rel="noopener">Alimtalk agency price comparison (secondary, 2026-12-02)</a><span class="d">15 dealers, price table, fallback, base fees, discount period, success-only billing</span></li>
+  <li><a class="t" href="https://blog.notifly.tech/messaging-vendor-comparison/" target="_blank" rel="noopener">Comparison of 9 Korean messaging services (secondary, 2026-08-24)</a><span class="d">Channel classification (Alimtalk informational, Brand Message promotional), unit prices, integration</span></li>
+  <li><a class="t" href="kakao-alimtalk-sms-api-2026.html">국내 가이드 — 카카오 알림톡·SMS API 비교 (Korean)</a><span class="d">Korean-language companion guide</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language reference based on public provider price pages checked on 2026-12-18 and secondary comparisons of published rate cards from 2026-12-02. Prices vary by volume, contract and VAT, and providers change rate cards without notice. Confirm current rates and quotes before signing. Promotional messaging is subject to consent, night-time and opt-out requirements under Korean law.</div>

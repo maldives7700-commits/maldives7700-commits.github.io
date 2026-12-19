@@ -1,0 +1,152 @@
+<p class="lead">Korea runs on the <b>e-tax invoice (전자세금계산서)</b>. But Hometax — the national tax portal — offers <b>no public API to issue one</b>. To automate B2B invoicing you either call a certified ASP (Popbill, Barobill, CODEF and similar) or build your own system with NTS standard certification. Global SaaS also faces a second question: if you sell digital services to Korean consumers without a Korean entity, you must do <b>simplified business registration (간편사업자등록)</b> and charge 10% VAT — and simplified registrants are exempt from issuing tax invoices altogether. This guide covers both sides with 2026 prices and rules.</p>
+
+<div class="facts"><dl>
+  <div><dt>VAT rate</dt><dd>10% — return periods: Jan–Jun and Jul–Dec; preliminary returns due Apr 25 / Oct 25, final returns due Jul 25 / Jan 25</dd></div>
+  <div><dt>Cheapest API price</dt><dd>Popbill general-member list price: <b>₩200 per e-tax invoice</b>, cash receipt ₩0, Hometax collection ₩30,000/month, account lookup ₩5,000/month; minimum top-up ₩11,000 (VAT incl.)</dd></div>
+  <div><dt>Other ASPs</dt><dd>Barobill: tiered, no published numbers, no setup/maintenance fee; CODEF: demo 1 month × 100 calls/day free, then per-call quote</dd></div>
+  <div><dt>Foreign digital services</dt><dd>Simplified business registration within 20 days of starting; quarterly returns; no sales threshold; 1% penalty for late registration</dd></div>
+  <div><dt>Caution</dt><dd>ASP list prices are for self-service members; API integration rates are negotiated. Ask for a quote in writing.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="routes">How a tax invoice can be issued in Korea — three routes</h2>
+<div class="tbl"><table>
+<thead><tr><th>Route</th><th>How it works</th><th>Cost</th><th>When it fits</th></tr></thead>
+<tbody>
+<tr><td class="n">Hometax direct (manual)</td><td>A person logs in with the business's certificate and issues one by one, or uses batch upload</td><td>Free</td><td>Very low volume; not automated</td></tr>
+<tr><td class="n">Own system + NTS standard certification</td><td>Build the issuance/transmission system yourself and obtain NTS e-tax invoice standard certification (NTS Notice 2026-26, effective 2026-08-31)</td><td>No NTS API fee, but certification, development and operations</td><td>High volume with a dedicated engineering team; invoicing is core business</td></tr>
+<tr><td class="n">Certified ASP API</td><td>Send transaction data to a certified issuer's API; the ASP transmits to the NTS and returns status</td><td>Per invoice + optional monthly products</td><td>Almost every SaaS and platform</td></tr>
+</tbody></table></div>
+
+<p><b>Hometax is not an issuance API.</b> The only NTS Open API on data.go.kr is the business registration status/authenticity service (see the <a href="en-korea-business-registration-kyb-api-guide-2026.html">KYB guide</a>). "Hometax collection" (홈택스수집) products sold by ASPs are a <b>different product</b>: they pull the purchase and sales tax invoices already filed in Hometax into your system for reconciliation. Issuing and collecting are separate SKUs — do not buy the wrong one.</p>
+
+<h2 id="pricing">ASP pricing compared (published list prices, Dec 18, 2026)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>E-tax invoice</th><th>Cash receipt</th><th>Hometax collection</th><th>Account / holder lookup</th><th>Setup &amp; minimum</th></tr></thead>
+<tbody>
+<tr><td class="n"><b>Popbill</b></td><td>General member list price <b>₩200/case</b> · API integration member negotiated</td><td>₩0/case (list)</td><td>E-tax invoice ₩30,000/mo · cash receipt ₩30,000/mo</td><td>Account ₩5,000/mo · holder name ₩50 / real-name ₩80 per call</td><td>No API base fee or setup fee · minimum top-up ₩11,000 (VAT incl.)</td></tr>
+<tr><td class="n"><b>Barobill</b></td><td>Tiered by volume, no published rate · same rate for normal/reverse/consignment/corrected</td><td>Tiered, no published rate</td><td>Tiered monthly</td><td>Account/card tiered monthly · holder lookup product</td><td>Integration/setup/maintenance/support <b>₩0</b> · free test before production</td></tr>
+<tr><td class="n"><b>CODEF</b></td><td>Production: per-call quote (postpaid)</td><td>Quoted per product</td><td>Hometax inquiry product</td><td>Bank balance, transactions, transfer result, cards</td><td>Sandbox free · demo 1 month, <b>100 calls/day</b> with real data · billed only for valid responses</td></tr>
+<tr><td class="n">Hometax manual</td><td>Free</td><td>Free</td><td>—</td><td>—</td><td>Needs a Korean business certificate (공동인증서)</td></tr>
+</tbody></table></div>
+
+<h3>Popbill — the only published per-invoice price</h3>
+<ul>
+  <li><b>Prepaid point model:</b> 1 won = 1 point; other list prices: electronic statement ₩100, business status check ₩10, company info ₩100, KakaoTalk Alimtalk ₩12, SMS ₩20, LMS ₩50, MMS ₩200, fax ₩50 per page.</li>
+  <li><b>Monthly plans:</b> Hometax collection for e-tax invoices ₩30,000/month, cash receipts ₩30,000/month, account lookup ₩5,000/month (VAT excluded).</li>
+  <li><b>API integration members are negotiated</b> — the ₩200/case figure is the general web-member list price. The developer FAQ says there is no API base fee or setup fee.</li>
+  <li><b>Features:</b> Bulk API processes 10,000 invoices in under 30 seconds; free webhooks on issuance and NTS transmission status; free real-time closed-business check of the counterparty at issuance; test points for development.</li>
+  <li><b>Worked example at list price:</b> 1,000 invoices/month (₩200,000) + Hometax e-tax invoice collection (₩30,000) + account lookup (₩5,000) = <b>₩235,000/month</b> before VAT. Negotiated API rates will change this.</li>
+</ul>
+
+<h3>Barobill — zero setup fee, quote-based tiers</h3>
+<ul>
+  <li>BASIC API integration: per-unit tiered pricing for e-tax invoices, electronic documents, messaging and fax; monthly tiered fees for Hometax purchase/sales lookup, account lookup and card lookup. Separate discount (self-use) and reseller tiers.</li>
+  <li>BULK tier requires negotiation: e-tax invoices ≥ 50,000/month, electronic documents ≥ 10,000/month, messaging ≥ 50,000/month, fax ≥ 10,000/month, Hometax lookup ≥ 30 companies, accounts/cards ≥ 50/month.</li>
+  <li>No signup fee or commitment; pay only for what you issue; free test after signup. A secondary technical review describes the API as SOAP/WSDL with a certification key as the first parameter and polling for status (no webhook confirmed in official docs).</li>
+</ul>
+
+<h3>CODEF — inquiry-heavy workflows</h3>
+<ul>
+  <li>Free sandbox with test data; a one-month demo with <b>100 real-data calls per day</b> (some partner APIs excluded); production is billed per call with a separate quote and paid on the 10th of the following month.</li>
+  <li>Only valid responses with data are billed. Covers Hometax (tax invoices, cash receipts, business cards, business registration), banks, cards, securities, insurance and public services. Connected-ID based account linking and polling rather than webhooks — design for near-real-time, not real-time.</li>
+</ul>
+
+<div class="notebox"><b>Secondary sources mention other rates</b> (e.g., Volta ₩90/case, Smartbill ₩11,000/month + ₩220/case). This guide only puts officially published numbers in the tables; treat the rest as negotiation anchors and compare quotes with the same monthly volume, lookup count and contract term.</div>
+
+<h2 id="rules">Rules every integration must respect</h2>
+<div class="tbl"><table>
+<thead><tr><th>Rule</th><th>Detail</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td class="n">Electronic issuance obligation</td><td>Corporations must issue <b>all</b> tax invoices electronically</td><td>VAT Act Art. 32(2)</td></tr>
+<tr><td class="n">Transmission deadline</td><td>Transmit to the NTS by the day after issuance; monthly batch issuance allowed until the 10th of the next month, transmitted then</td><td>Art. 32(3), Art. 34(3), Enforcement Decree 68(7)</td></tr>
+<tr><td class="n">Late issuance penalty</td><td>1% of supply value if issued late but before the final return deadline; 2% if not issued by then</td><td>Art. 60(2)</td></tr>
+<tr><td class="n">Paper when e-issuance is mandatory</td><td>1% penalty</td><td>Art. 60(2)</td></tr>
+<tr><td class="n">Late transmission</td><td>0.3% if transmitted by the final return deadline; 0.5% if not</td><td>Art. 60(2)</td></tr>
+<tr><td class="n">Issuance timing</td><td>At the time of supply; monthly aggregation per customer allowed until the 10th of the next month</td><td>Art. 34(3)</td></tr>
+<tr><td class="n">Registration</td><td>Register within 20 days of starting business; late registration penalty 1% of supply value and input VAT before registration is not deductible</td><td>Art. 8, Art. 60(1)</td></tr>
+</tbody></table></div>
+
+<p><b>Return calendar.</b> VAT periods are January–June (1st period) and July–December (2nd period). Corporations file preliminary returns for the first three months of each period (Jan–Mar → Apr 25; Jul–Sep → Oct 25) and final returns for the six months (Jan–Jun → Jul 25; Jul–Dec → Jan 25). Corporations with prior-period supply below ₩150 million skip preliminary filing and pay a notice equal to 50% of the prior payment.</p>
+
+<h2 id="integration">What an ASP integration looks like</h2>
+<ol class="steps">
+  <li><b>Prepare the supplier's certificate and register it with the ASP.</b>Each issuing entity needs its business certificate (공동인증서, general or e-tax invoice purpose) registered. If your platform issues on behalf of merchants, each merchant's certificate and the consigned-issuance (위수탁) setup must be in place.</li>
+  <li><b>Map your order data to invoice fields.</b>Supplier BRN, buyer BRN, date of supply, supply value, VAT, item description, and the issuance type: normal (정발행), reverse (역발행), consignment (위수탁) or corrected (수정). Check the buyer's status first with the NTS API or the ASP's built-in closed-business check.</li>
+  <li><b>Call the ASP's issue endpoint and store the response.</b>The response carries the invoice ID and NTS transmission state. Bulk uploads are available for large volumes (e.g., Popbill Bulk 10,000 in under 30 seconds).</li>
+  <li><b>Receive status asynchronously.</b>Popbill offers free webhooks on issuance and NTS transmission; Barobill and CODEF are polled. Build retries for "transmission pending" and a daily reconciliation job against Hometax collection data.</li>
+  <li><b>Handle corrections explicitly.</b>A corrected invoice is a new document referencing the original, not an edit. Keep an append-only ledger.</li>
+  <li><b>Test before switching.</b>Popbill's test NTS filings are virtual; CODEF's demo calls real institutions. Never test production issuance with real buyer data.</li>
+</ol>
+
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code># Generic ASP request shape (field names differ by provider — check each SDK)
+POST /issue            Authorization: Bearer {ASP_TOKEN}
+{
+  "supplier": { "brn": "1248100998", "name": "공급자 상호", "ceo": "홍길동" },
+  "buyer":    { "brn": "1234567890", "name": "구매자 상호", "ceo": "김철수" },
+  "date": "2026-12-19",           # supply date
+  "items": [ { "name": "SaaS subscription (Dec 2026)", "qty": 1,
+               "unitPrice": 1000000, "amount": 1000000, "tax": 100000 } ],
+  "type": "NORMAL",               # NORMAL | REVERSE | CONSIGNED
+  "purpose": "RECEIPT"            # or CLAIM depending on issuance type
+}
+# -> { "invoiceId": "...", "ntsState": "PENDING" } ; poll or wait for webhook</code></pre>
+
+<h2 id="foreign">Foreign SaaS: simplified registration, 10% VAT and no tax invoices</h2>
+<p>If your company has no place of business in Korea and sells <b>electronic services</b> to Korean consumers, you must register a simplified business number with the NTS within 20 days of starting supply and file quarterly VAT returns. There is <b>no revenue threshold</b> — a small startup is caught the same as a large platform.</p>
+
+<div class="tbl"><table>
+<thead><tr><th>Question</th><th>Answer</th></tr></thead>
+<tbody>
+<tr><td class="n">What counts as electronic services?</td><td>Games, audio, video, software and digital content; online advertising; cloud computing services; brokering goods/services or rentals in Korea; similar services</td></tr>
+<tr><td class="n">Who is the taxpayer?</td><td>The overseas supplier; if supplied through an open marketplace or intermediary that collects payment, that intermediary is treated as the supplier</td></tr>
+<tr><td class="n">Is B2B taxable?</td><td>Generally no — supply to a registered Korean business for business use is outside simplified registration and the Korean buyer handles VAT (reverse charge / 대리납부). Verify the buyer's BRN on the simplified-business Hometax portal</td></tr>
+<tr><td class="n">Returns</td><td>Quarterly: Jan–Mar due Apr 25; Apr–Jun due Jul 25; Jul–Sep due Oct 25; Oct–Dec due Jan 25 (extended to the next business day if the deadline is a weekend or holiday)</td></tr>
+<tr><td class="n">Payment</td><td>Into the designated foreign-exchange bank account assigned to your simplified number (Woori Bank HQ, SWIFT <code>HVBKKRSEXXX</code>), in KRW — or USD at the period-end base rate if paying from abroad</td></tr>
+<tr><td class="n">Tax invoices</td><td><b>Exempt</b> — simplified registrants have no obligation to issue Korean tax invoices (Enforcement Decree Art. 71(1)8)</td></tr>
+<tr><td class="n">Late registration</td><td>1% of supply value penalty; input VAT deduction is limited to purchase VAT under Art. 38/39</td></tr>
+<tr><td class="n">Record keeping</td><td>Keep transaction statements for 5 years after the final return deadline; the NTS can request an electronic-services transaction statement, due within 60 days</td></tr>
+</tbody></table></div>
+
+<div class="warnbox"><b>The B2B trap.</b> A Korean company buying your SaaS for business use will often ask for a tax invoice with your business registration number. A simplified-registered overseas supplier cannot issue one. If Korean enterprise customers are a target, budget for a Korean subsidiary: it registers as a normal taxpayer and issues e-tax invoices through an ASP. Many global SaaS start with simplified registration for self-serve B2C and add a Korean entity when enterprise deals appear.</div>
+
+<h2 id="checklist">Procurement checklist</h2>
+<ul>
+  <li><b>Count invoices and lookups separately.</b>Per-invoice fees and monthly collection/account fees are separate line items.</li>
+  <li><b>Compare the same conditions:</b>monthly volume, number of lookup companies, contract term, VAT included or excluded, and the minimum top-up.</li>
+  <li><b>Confirm the result model:</b>webhook (Popbill) vs polling (Barobill, CODEF) changes your architecture and support burden.</li>
+  <li><b>Confirm test behavior:</b>virtual filing vs real-institution demo — and never mix test credentials into production.</li>
+  <li><b>Decide who is the issuer:</b>platform issuing as agent (위수탁) for merchants needs each merchant's certificate and a consigned-issuance contract.</li>
+  <li><b>Ask about corrected invoices, reverse issuance and cash receipts</b> — they are priced or supported differently by product.</li>
+  <li><b>Keep tax advice with a Korean tax accountant.</b>"Filing" and "tax agency" wording can raise licensed tax-agent issues; position your product as preparing/reconciling data rather than filing on the customer's behalf.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Does Hometax have an API to issue tax invoices?</summary><p>No. As of December 2026, the only NTS Open API on data.go.kr is the business registration status and authenticity service. Issuance goes through Hometax manually, an NTS-certified in-house system, or a certified ASP API.</p></details>
+  <details><summary>Is ₩200 per invoice the real API price?</summary><p>It is Popbill's published general-member list price. API integration members negotiate rates depending on volume and support, and the developer FAQ states there is no base or setup fee. Always get a written quote.</p></details>
+  <details><summary>Why don't Barobill and CODEF publish prices?</summary><p>Both quote production usage individually — Barobill by volume tier and CODEF per call. Give them the same numbers (monthly issuance, lookup companies, term) to get comparable quotes.</p></details>
+  <details><summary>Can I issue cash receipts through the API too?</summary><p>Yes. Popbill lists cash receipts at ₩0 per case for general members with Hometax collection at ₩30,000/month; Barobill and CODEF offer them in their own tiers/quotes. Cancellation rules differ from tax invoices — check separately.</p></details>
+  <details><summary>Do I need a Korean entity to use an ASP?</summary><p>Generally yes for issuing Korean tax invoices: the issuer must have a Korean business registration and a business certificate registered with the ASP. Foreign companies selling digital services to consumers use simplified registration instead and are exempt from tax invoice issuance.</p></details>
+  <details><summary>When do foreign SaaS companies have to file VAT?</summary><p>Quarterly, on the 25th of the month after each quarter. Payments go to the foreign-exchange bank account assigned to your simplified registration number, in KRW or USD at the period-end base rate.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.popbill.com/Pricing" target="_blank" rel="noopener">Popbill — pricing</a><span class="d">₩200 e-tax invoice, ₩0 cash receipt, ₩30,000/month Hometax collection, ₩5,000/month account lookup, ₩11,000 minimum (2026-12-18)</span></li>
+  <li><a class="t" href="https://developers.popbill.com/guide/taxinvoice/faq/checklist" target="_blank" rel="noopener">Popbill Developer Center — FAQ</a><span class="d">No API base/setup fee, Bulk 10,000 in 30s, free webhooks, test points</span></li>
+  <li><a class="t" href="https://dev.barobill.co.kr/partners/cost/partner" target="_blank" rel="noopener">Barobill Developer Center — pricing</a><span class="d">Tiered BASIC, BULK thresholds (≥50,000 e-tax invoices/month), free test</span></li>
+  <li><a class="t" href="https://lp.dev.barobill.co.kr/products/tax-invoice.html" target="_blank" rel="noopener">Barobill — e-tax invoice API</a><span class="d">No setup/maintenance/support fee; pay only for issued items</span></li>
+  <li><a class="t" href="https://codef.io/pricing/overview" target="_blank" rel="noopener">CODEF — pricing plans</a><span class="d">Sandbox free, demo 1 month 100 calls/day, production per-call quote, postpaid on the 10th</span></li>
+  <li><a class="t" href="https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1031739917" target="_blank" rel="noopener">National Law Information Center — VAT Act Art. 53-2</a><span class="d">Simplified business registration for overseas electronic-service suppliers, 20 days, records kept 5 years</span></li>
+  <li><a class="t" href="https://www.taxnet.co.kr/contents/practicecommentary/practicecommentary-detail?id=6858&amp;practiceCode=PG0020" target="_blank" rel="noopener">Taxnet — VAT filing rules for overseas electronic-service suppliers</a><span class="d">Quarterly deadlines, payment account (Woori Bank HVBKKRSEXXX), B2B exclusion, tax invoice exemption</span></li>
+  <li><a class="t" href="https://www.forvismazars.com/kr/ko/insights/5/ai-saas" target="_blank" rel="noopener">Forvis Mazars — Korean VAT for foreign AI/SaaS/app businesses (2026-08)</a><span class="d">No threshold, B2C scope, simplified registration process</span></li>
+  <li><a class="t" href="https://ansenext.com/international/ko/insights/korea-vat-guide-for-foreign-companies/" target="_blank" rel="noopener">Anse Accounting — Korea VAT guide for foreign companies (2026-10)</a><span class="d">VAT rate, return calendar, e-tax invoice penalties, simplified registration</span></li>
+  <li><a class="t" href="korea-tax-invoice-api-comparison-2026.html">국내 가이드 — 한국 전자세금계산서 API 비교 (Korean)</a><span class="d">Korean-language companion with detailed ASP comparison</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language reference based on Korean provider price pages and tax-law summaries checked on 2026-12-18–19 (KST), with some figures from secondary sources. Fees and tax rules change; confirm current rates with the providers and take VAT advice from a qualified Korean tax professional before making filing decisions.</div>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kakao &amp; Naver Login (OAuth 2.0) Integration Guide for Global Apps — 2026</title>
+<meta name="description" content="Endpoint-by-endpoint English guide to Korean social login: Kakao authorize/token/user/me (REST API key, client_secret on by default, member number id, KOE237 rate limit), Naver authorize/token/nid/me (single-use code, per-app id, /v1/nid/verify allowed_profile, 403 permission trap, PKCE S256), null-email consent causes, account-linking schema, unlink APIs and security checklist.">
+<meta name="keywords" content="Kakao login API, Naver login OAuth, 카카오 로그인 REST API, 네이버 로그인 개발가이드, Korea social login, Kakao client_secret, Naver response.id, Kakao KOE237, Naver PKCE">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Kakao &amp; Naver Login (OAuth 2.0) Integration Guide for Global Apps — 2026">
+<meta property="og:description" content="Endpoint-by-endpoint English guide to Korean social login: Kakao authorize/token/user/me (REST API key, client_secret on by default, member number id, KOE237 rate limit), Naver authorize/token/nid/me (single-use code, per-app id, /v1/nid/verify allowed_profile, 403 permission trap, PKCE S256), null-email consent causes, account-linking schema, unlink APIs and security checklist.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-korea-social-login-naver-kakao-oauth-guide-2026.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-korea-social-login-naver-kakao-oauth-guide-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Kakao & Naver Login (OAuth 2.0) Integration Guide for Global Apps — 2026","item":"https://maldives7700-commits.github.io/guides/en-korea-social-login-naver-kakao-oauth-guide-2026.html"}]},{"@type":"Article","headline":"Kakao & Naver Login (OAuth 2.0) Integration Guide for Global Apps — 2026","description":"Endpoint-by-endpoint English guide to Korean social login: Kakao authorize/token/user/me (REST API key, client_secret on by default, member number id, KOE237 rate limit), Naver authorize/token/nid/me (single-use code, per-app id, /v1/nid/verify allowed_profile, 403 permission trap, PKCE S256), null-email consent causes, account-linking schema, unlink APIs and security checklist.","url":"https://maldives7700-commits.github.io/guides/en-korea-social-login-naver-kakao-oauth-guide-2026.html","datePublished":"2026-12-19","dateModified":"2026-12-19","inLanguage":"en","isAccessibleForFree":true,"articleSection":"웹 개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-korea-social-login-naver-kakao-oauth-guide-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"The email comes back null. Why?","acceptedAnswer":{"@type":"Answer","text":"Mostly missing consent. On Kakao, include account_email in scope and check email_needs_agreement; the email is returned only if the user actually agreed. On Naver, call /v1/nid/verify?info=true and inspect allowed_profile."}},{"@type":"Question","name":"Why does the Kakao token request keep failing?","acceptedAnswer":{"@type":"Answer","text":"Either redirect_uri differs from the authorize request, or client_secret is missing. REST API keys are issued with client secret enabled by default, so the secret must be sent. Authorization codes are single-use — reusing one also fails."}},{"@type":"Question","name":"Can I get the user's Naver ID?","acceptedAnswer":{"@type":"Answer","text":"No. The profile API returns an app-specific id instead. Identify users by that id; if you truly need the Naver account ID, ask the user to enter it separately."}},{"@type":"Question","name":"What if the same person signs up with both Kakao and Naver?","acceptedAnswer":{"@type":"Answer","text":"Do not merge automatically even when the emails match — email verification differs by provider. Ask for an additional ownership check and then link the two identities to one user record."}},{"@type":"Question","name":"What should mobile apps use?","acceptedAnswer":{"@type":"Answer","text":"Use the official SDKs for the native login UI, but perform the token exchange on your server so the client secret never enters the app bundle. Where a secret cannot be kept safe, use PKCE (Naver S256, 43–128-character verifier)."}},{"@type":"Question","name":"How long are the tokens valid?","acceptedAnswer":{"@type":"Answer","text":"Kakao access tokens are about 12 hours and refresh tokens about 60 days (per the example response). Naver tokens carry their own expiry in the token response — always read expires_in and refresh before expiry."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>웹 개발</span></nav>
+<header class="post">
+<p class="kicker">KAKAO &amp; NAVER LOGIN · 2026</p>
+<h1>Kakao &amp; Naver Login (OAuth 2.0) Integration Guide for Global Apps — 2026</h1>
+<p class="postmeta"><b>2026-12-19 확인</b> · 읽는 시간 약 10분 · 공식 출처 6곳 대조</p>
+<p class="postmeta">웹 개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">If you add social login for Korean users, you will almost certainly add <b>Kakao</b> and <b>Naver</b>. Both are OAuth 2.0 authorization-code flows and look almost identical, but they differ on the one thing that matters for your database: what identifies a user. Kakao returns a stable <b>member number</b>; Naver returns an <b>app-specific id</b> that changes between your own apps. This guide walks the three calls per provider with the exact endpoints, the errors that block most first integrations, and a schema that avoids duplicate accounts.</p>
+
+<div class="facts"><dl>
+  <div><dt>Kakao authorize</dt><dd><code>GET https://kauth.kakao.com/oauth/authorize</code> → redirects with <code>code</code> and <code>state</code></dd></div>
+  <div><dt>Kakao token &amp; profile</dt><dd><code>POST https://kauth.kakao.com/oauth/token</code> (form-urlencoded, <code>client_secret</code> required by default) → <code>GET https://kapi.kakao.com/v2/user/me</code></dd></div>
+  <div><dt>Naver authorize</dt><dd><code>GET https://nid.naver.com/oauth2.0/authorize</code> (<code>state</code> required)</dd></div>
+  <div><dt>Naver token &amp; profile</dt><dd><code>GET/POST https://nid.naver.com/oauth2.0/token</code> (code single use) → <code>GET https://openapi.naver.com/v1/nid/me</code></dd></div>
+  <div><dt>Primary key</dt><dd>Kakao <code>id</code> (member number) · Naver <code>response.id</code> (per-application) — never email</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#flow">The common three-step flow</a></li>
+<li><a href="#kakao">Kakao Login — REST API key and client secret</a></li>
+<li><a href="#naver">Naver Login — the code works once, the id is per app</a></li>
+<li><a href="#fields">Profile fields — what arrives and what doesn't</a></li>
+<li><a href="#schema">Account design — how not to split one person into two accounts</a></li>
+<li><a href="#security">Security checklist</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Official sources checked</a></li>
+</ol></nav>
+
+<h2 id="flow">The common three-step flow</h2>
+<ol class="steps">
+  <li><b>Authorization request.</b>Send the browser to the provider's authorize URL. After login and consent, the user is redirected to your registered <code>redirect_uri</code> with <code>code</code> and <code>state</code>.</li>
+  <li><b>Token exchange on the server.</b>Your backend posts the code to the token endpoint with the client secret. Never exchange codes in the browser.</li>
+  <li><b>Profile lookup and account linking.</b>Use the access token to fetch the user profile, find or create your user by <code>(provider, provider_id)</code>, then create your own session cookie.</li>
+</ol>
+
+<div class="notebox"><b>State is not decoration.</b>Both providers require <code>state</code> for CSRF protection, and Kakao's documentation says the <code>state</code> value must be unique per login request. Store the value in the session (or a signed cookie) and compare it on the callback before exchanging the code — otherwise the login endpoint is open to login CSRF.</div>
+
+<h2 id="kakao">Kakao Login — REST API key and client secret</h2>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code># 1) Authorization (browser redirect)
+https://kauth.kakao.com/oauth/authorize
+  ?client_id={REST_API_KEY}
+  &amp;redirect_uri={REDIRECT_URI}
+  &amp;response_type=code
+  &amp;state={CSRF_TOKEN}
+  &amp;scope=profile_nickname,account_email
+
+# 2) Token exchange (server)
+curl -X POST https://kauth.kakao.com/oauth/token \
+  -H "Content-Type: application/x-www-form-urlencoded;charset=utf-8" \
+  -d "grant_type=authorization_code" \
+  -d "client_id=${REST_API_KEY}" \
+  --data-urlencode "redirect_uri=${REDIRECT_URI}" \
+  -d "code=${AUTHORIZE_CODE}" \
+  -d "client_secret=${CLIENT_SECRET}"
+
+# 3) Profile (server)
+curl https://kapi.kakao.com/v2/user/me -H "Authorization: Bearer ${ACCESS_TOKEN}"</code></pre>
+
+<ul>
+  <li><b><code>redirect_uri</code> must match character for character</b> — the same string is sent in the authorize request and the token request. Register development, staging and production URIs separately; even a different localhost port counts as a separate URI.</li>
+  <li><b><code>client_secret</code> is enabled by default.</b>A newly created REST API key comes with the client-secret feature turned on, so a token request without <code>client_secret</code> fails.</li>
+  <li><b>The token response <code>id</code> (member number) is your primary key.</b>Emails can change and nicknames are not unique. An example response shows <code>expires_in</code> ≈ 43,199 seconds (about 12 hours) and refresh token 5,184,000 seconds (about 60 days) — store the expiry and refresh proactively.</li>
+  <li><b>Kakao Account session (24 hours, or 1 month with "keep me signed in") is separate from your service session.</b>Do not confuse them.</li>
+  <li><b>Token issuance rate limit:</b>if you request a new token on every page refresh you will hit Kakao's token issuance limit and receive <code>KOE237</code>. Cache tokens and use the refresh token.</li>
+  <li><b>Consent items</b> are configured under [Kakao Login] → [Consent Items] in the app console. Use the exact item IDs (<code>profile_nickname</code>, <code>account_email</code>) in <code>scope</code>; a wrong ID returns a "consent item not configured" error.</li>
+</ul>
+
+<h2 id="naver">Naver Login — the code works once, the id is per app</h2>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code># 1) Authorization
+https://nid.naver.com/oauth2.0/authorize
+  ?response_type=code
+  &amp;client_id={CLIENT_ID}
+  &amp;state={CSRF_TOKEN}
+  &amp;redirect_uri={CALLBACK_URL}
+
+# 2) Token exchange (code can be used only once)
+https://nid.naver.com/oauth2.0/token
+  ?grant_type=authorization_code
+  &amp;client_id={CLIENT_ID}
+  &amp;client_secret={CLIENT_SECRET}
+  &amp;code={CODE}
+  &amp;state={STATE}
+
+# 3) Profile
+curl "https://openapi.naver.com/v1/nid/me" -H "Authorization: Bearer ${ACCESS_TOKEN}"</code></pre>
+
+<ul>
+  <li><b>Naver does not provide the Naver ID.</b>The profile response's <code>response.id</code> is unique <b>per application</b> — the same person has different ids in your web app and your mobile app. Link accounts using this id; if you truly need the Naver account ID, collect it separately.</li>
+  <li><b><code>enc_id</code> is internal</b> and not intended for developers.</li>
+  <li><b>Code reuse fails.</b>If a page refresh reopens the callback, the second token request fails. Put an idempotency guard on the callback handler.</li>
+  <li><b>403 is usually permissions, not authentication.</b>If the "Member profile lookup" API permission is not checked in the app's API settings, the profile call fails with a permission error. You can pre-check which fields the user actually consented to with <code>/v1/nid/verify?info=true</code> (field <code>allowed_profile</code>).</li>
+  <li><b>Review (검수) gate:</b>Naver Login works only for limited test accounts until you pass the pre-launch review. Read the review criteria early — consent-screen layout and logout handling are common rejection reasons.</li>
+</ul>
+
+<h2 id="fields">Profile fields — what arrives and what doesn't</h2>
+<div class="tbl"><table>
+<thead><tr><th>Field</th><th>Kakao</th><th>Naver</th><th>Watch out</th></tr></thead>
+<tbody>
+<tr><td class="n">Unique identifier</td><td><code>id</code> (member number)</td><td><code>response.id</code> (per app)</td><td>Use this as the key</td></tr>
+<tr><td class="n">Nickname</td><td><code>kakao_account.profile.nickname</code></td><td><code>response.nickname</code></td><td>Not unique; can change</td></tr>
+<tr><td class="n">Email</td><td><code>kakao_account.email</code></td><td><code>response.email</code></td><td>Absent without consent</td></tr>
+<tr><td class="n">Name</td><td><code>kakao_account.name</code></td><td><code>response.name</code></td><td>Separate consent item</td></tr>
+<tr><td class="n">Gender / age</td><td>Separate consent items</td><td><code>gender</code> F/M/U · <code>age</code> band</td><td><code>U</code> means unknown</td></tr>
+<tr><td class="n">Mobile</td><td>Separate consent item</td><td><code>response.mobile</code></td><td>Format is not standardized</td></tr>
+</tbody></table></div>
+
+<div class="warnbox"><b>A null email is usually consent, not a bug.</b>Kakao omits <code>email</code> when <code>email_needs_agreement</code> is true or the user did not consent to the email item; also check <code>is_email_valid</code> and <code>is_email_verified</code> — an address already used by another account can come back with <code>is_email_valid=false</code>. If email is mandatory for your product, include <code>account_email</code> in <code>scope</code> and show an email-entry step for users who decline.</div>
+
+<h2 id="schema">Account design — how not to split one person into two accounts</h2>
+<ul>
+  <li><b>Composite unique key <code>(provider, provider_id)</code>:</b><code>kakao:1234567890</code>, <code>naver:AbC123…</code>.</li>
+  <li><b>Do not auto-merge accounts that share an email.</b>Email verification differs between providers (and may be absent). If a signup with the same email arrives from another provider, require one more proof of ownership (phone verification or the <a href="en-korea-bank-identity-payment-apis-saas-guide-2026.html">Korean identity verification</a> flow) before linking.</li>
+  <li><b>Handle unlink/withdrawal with each provider's own API.</b>Kakao's unlink endpoint (<code>POST /v1/user/unlink</code>) disconnects the service; after unlinking, the user must go through the consent screen again. Naver's token endpoint with <code>grant_type=delete</code> and <code>service_provider=NAVER</code> invalidates the token (note: this logs out of Naver Login for your app — it does not delete the user's Naver account).</li>
+  <li><b>Keep your session in your own HttpOnly, Secure, SameSite cookie.</b>Do not store provider access tokens in browser storage; keep them server-side only if you need them for API calls (e.g., Naver profile).</li>
+</ul>
+
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code>-- minimal schema
+CREATE TABLE users (
+  id            BIGSERIAL PRIMARY KEY,
+  email         TEXT,
+  email_verified BOOLEAN DEFAULT FALSE,
+  created_at    TIMESTAMPTZ DEFAULT now()
+);
+CREATE TABLE identities (
+  user_id     BIGINT REFERENCES users(id) ON DELETE CASCADE,
+  provider    TEXT NOT NULL CHECK (provider IN ('kakao','naver','google','apple')),
+  provider_id TEXT NOT NULL,
+  linked_at   TIMESTAMPTZ DEFAULT now(),
+  PRIMARY KEY (provider, provider_id)
+);</code></pre>
+
+<h2 id="security">Security checklist</h2>
+<ul>
+  <li><b>Verify <code>state</code>:</b>store in session → compare on callback → discard after one use.</li>
+  <li><b>PKCE for mobile apps and SPAs:</b>Naver's docs require <code>code_verifier</code> of 43–128 characters and only support <code>S256</code> as the challenge method. With PKCE, the token exchange can happen without a client secret in the app.</li>
+  <li><b>OIDC ID tokens:</b>Kakao does not reissue an ID token unless <code>openid</code> is in <code>scope</code>; Naver ID tokens are RS256-signed and you must verify <code>iss</code> (<code>https://nid.naver.com</code>), <code>aud</code>, <code>exp</code> and <code>nonce</code>.</li>
+  <li><b>Secrets belong in server environment variables only</b> — never in front-end code, app bundles or GitHub.</li>
+  <li><b>Log carefully:</b>do not log authorization codes, access tokens or full profile payloads; token endpoints reject reused codes, so logs with codes are a replay risk.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>The email comes back null. Why?</summary><p>Mostly missing consent. On Kakao, include <code>account_email</code> in <code>scope</code> and check <code>email_needs_agreement</code>; the email is returned only if the user actually agreed. On Naver, call <code>/v1/nid/verify?info=true</code> and inspect <code>allowed_profile</code>.</p></details>
+  <details><summary>Why does the Kakao token request keep failing?</summary><p>Either <code>redirect_uri</code> differs from the authorize request, or <code>client_secret</code> is missing. REST API keys are issued with client secret enabled by default, so the secret must be sent. Authorization codes are single-use — reusing one also fails.</p></details>
+  <details><summary>Can I get the user's Naver ID?</summary><p>No. The profile API returns an app-specific <code>id</code> instead. Identify users by that id; if you truly need the Naver account ID, ask the user to enter it separately.</p></details>
+  <details><summary>What if the same person signs up with both Kakao and Naver?</summary><p>Do not merge automatically even when the emails match — email verification differs by provider. Ask for an additional ownership check and then link the two identities to one user record.</p></details>
+  <details><summary>What should mobile apps use?</summary><p>Use the official SDKs for the native login UI, but perform the token exchange on your server so the client secret never enters the app bundle. Where a secret cannot be kept safe, use PKCE (Naver S256, 43–128-character verifier).</p></details>
+  <details><summary>How long are the tokens valid?</summary><p>Kakao access tokens are about 12 hours and refresh tokens about 60 days (per the example response). Naver tokens carry their own expiry in the token response — always read <code>expires_in</code> and refresh before expiry.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://developers.kakao.com/docs/ko/kakaologin/rest-api" target="_blank" rel="noopener">Kakao Developers — Kakao Login REST API</a><span class="d">authorize / token / user/me, unique state rule, client_secret default, KOE237, session durations (2026-12-18)</span></li>
+  <li><a class="t" href="https://developers.naver.com/docs/login/devguide/devguide.md" target="_blank" rel="noopener">Naver Login — developer guide</a><span class="d">Authorization, token, profile calls; single-use code; PKCE spec (43–128 chars, S256); ID token checks</span></li>
+  <li><a class="t" href="https://developers.naver.com/docs/login/profile/profile.md" target="_blank" rel="noopener">Naver — member profile API specification</a><span class="d">Per-app uniqueness of response.id, enc_id internal, 403 on missing API permission</span></li>
+  <li><a class="t" href="https://developers.naver.com/docs/login/web/web.md" target="_blank" rel="noopener">Naver Login — web application</a><span class="d">Callback state verification and response format</span></li>
+  <li><a class="t" href="https://devtalk.kakao.com/t/email/142470" target="_blank" rel="noopener">Kakao DevTalk — null email cases (secondary)</a><span class="d">Consent history and scope item names (<code>profile_nickname</code>, <code>account_email</code>)</span></li>
+  <li><a class="t" href="kakao-naver-social-login-oauth2-2026.html">국내 가이드 — 카카오·네이버 소셜 로그인 OAuth 2.0 (Korean)</a><span class="d">Korean-language companion guide</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="kakao-naver-social-login-oauth2-2026.html"><span class="gcat">웹 개발</span><span class="gt">카카오·네이버 소셜 로그인 OAuth2 연동 가이드 (2026년 12월) — 인가 코드·토큰·회원 식별·검수</span><span class="gd">카카오는 kauth.kakao.com/oauth/authorize → 토큰 → /v2/user/me, 네이버는 nid.naver.com/o…</span></a>
+<a class="gcard" href="auth-saas-rbac-pricing-2026.html"><span class="gcat">웹 개발</span><span class="gt">인증·권한 SaaS 요금 비교 (2026년 12월) — Clerk·Auth0·Supabase Auth·WorkOS·SpiceDB 무료 MAU 한도와 RBAC·FGA</span><span class="gd">Clerk Hobby는 앱당 50,000 MRU까지 무료·Pro $25/월, Auth0 Free는 25,000 MAU·B2C Essenti…</span></a>
+<a class="gcard" href="en-korea-bank-identity-payment-apis-saas-guide-2026.html"><span class="gcat">웹 개발</span><span class="gt">Korean Bank, Identity Verification &amp; Payment APIs for Global SaaS Entering Korea (2026)</span><span class="gd">Korean identity verification (KG Inicis integrated auth ₩40/success, Barocert…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 202편(AI API 요금·GPU·게이트웨이·RAG·임베딩·생성 AI API·결제·인증·세금계산서·이메일·무료 클라우드·컨테이너·스토리지·워크플로우·엣지 SQL·검색·음성 API·브라우저 자동화·음성 에이전트·파인튜닝·AI 메모리·문서 파싱·MoR 결제·OpenTelemetry·IaC·봇 방어·앱스토어 수수료·LLM 추론 엔진·쿠버네티스·웹훅·API 문서 포털·LLM 평가·모바일 OTA·인증 SaaS·알림 인프라·기능 플래그·웹 분석·헤드리스 CMS·BaaS·업타임 모니터링·HTML→PDF·이메일 인증·생성형 AI 약관·런칭 법무·원격 MCP 인증·Core Web Vitals·폼·대기열·AI 코드 리뷰·SAST·번역 API·지도 API·동영상·이미지 CDN·셀프 호스팅 PaaS·실시간 협업·세션 리플레이·고객지원 챗봇·1인 사업자 세무·정책자금·에이전트 샌드박스·주거지 프록시·ETL/ELT·BI 대시보드·API 게이트웨이·GraphQL/tRPC·CI 가속·E2E 테스트·이커머스 수수료·오픈뱅킹·정기결제·ISMS-P·CSAP·PIA·온디바이스 AI·로그·메트릭 비용·데이터 웨어하우스·SQL 요금·컴퓨터 제어·GUI 자동화·사용량 빌링·미터링·도메인·DNS·이메일 포워딩·한국 전자서명 API·GEO·llms.txt·IndexNow·공급망 보안·시크릿 스캐닝·패키지 레지스트리·TLS·SSL 인증서·뉴스레터 플랫폼·LLM 가드레일·PII 마스킹 API·대용량·리서머블 업로드·OTP/SMS/2FA API·메시지 브로커·블록 에디터 SDK·데스크톱 프레임워크·코드 사이닝·내부 툴 빌더·고객 피드백·로드맵·체인지로그·한국 벤처기업확인·이노비즈·기업부설연구소·gRPC/Protobuf/OpenAPI 코드젠·API 클라이언트·팀 협업 도구·ORM/DB 스키마 마이그레이션·서버리스 크론 스케줄러·React UI 컴포넌트·라이선스·개인사업자 vs 1인 법인 세금·4대보험·WebRTC SFU 영상통화 SDK·딥링크·모바일 어트리뷰션·SOC 2·ISO 27001 자동화·한국 상표·특허·저작권 출원 비용·LLM 툴콜·Structured Outputs 스펙·제로트러스트 터널·MLOps 실험 추적·로컬퍼스트 동기화·롱컨텍스트 vs RAG·프리랜서 원천징수·웹 접근성·DB 브랜칭·Python 툴체인·이메일 마케팅·워드프레스 호스팅·인앱 채팅 SDK·DB 백업·PITR·프로젝트 관리·이슈 트래커·한국 외화 수취·해외 송금·채용 지원금·스톡옵션 세제·구독 Dunning·차지백·HTTP 캐싱·CDN 퍼지·Origin Shield·API 모킹·계약 테스트·모바일 크래시·APM·스팟·선점형 인스턴스·AI 코딩 노트북·GPU 워크벤치·AI 아바타·더빙·음성 복제 API·스크린샷·OG 이미지 API·글로벌 DNS·헬스체크·지오 라우팅·PostgreSQL 커넥션 풀링·RLS·프록시·풀스택 웹 프레임워크·크로스플랫폼 모바일 프레임워크·한국 HR·근태·경비·법인카드 SaaS·AI 기본법·고영향 AI·한국 기업신용·등기부등본·공시지가 API·비전 LLM 이미지·영상 토큰 과금(OpenAI·Claude·Gemini)·AI 검색·SERP API(Perplexity Sonar·Search API·SerpApi·Serper·DataForSEO)·부하 테스트 도구·클라우드(Grafana Cloud k6·Locust·Artillery·Gatling)·클라우드 KMS·HSM(AWS KMS·Cloud KMS·Azure Key Vault·HCP Vault Dedicated)·엣지 서버리스 런타임(Cloudflare Workers·Deno Deploy·Fastly Compute·Vercel Fluid Compute)·오픈 테이블 포맷·레이크하우스(Apache Iceberg·Delta Lake·S3 Tables·Cloudflare Basin Catalog)·자동 세금 계산 API(Stripe Tax·TaxJar·Avalara·Anrok)·인앱 온보딩·제품 투어·NPS(Pendo·Appcues·Userpilot·PostHog Surveys)·한국 최저임금·주휴수당·4대보험·퇴직금·IRP 인건비 계산·구독 다크패턴·중도해지·자동결제 고지 체크리스트·클라우드 개발환경(GitHub Codespaces·Coder·DevPod)·워크플로 오케스트레이션(Temporal Cloud·Prefect Cloud·Dagster+·AWS Step Functions)·컨테이너 이미지·SBOM 보안 스캔(Trivy·Docker Scout·Syft/Grype·Snyk Container·Amazon Inspector)·클라우드 비용 관리 FinOps(Vantage·CloudZero·Finout·IBM Kubecost)·인시던트 관리·온콜(PagerDuty·incident.io·FireHydrant·Rootly·Better Stack·All Quiet)·고객 데이터 플랫폼 CDP(Twilio Segment·RudderStack·Tealium·mParticle·Snowplow)·브라우저·실기기 테스트 클라우드(BrowserStack·Sauce Labs·TestMu AI·Firebase Test Lab)·로컬라이제이션 TMS(Crowdin·Lokalise·Phrase·XTM Transifex)·한국 전자금융업 등록(선불·PG 자본금·별도관리·외부관리)·한국 해외직구·역직구 통관·관부가세·KC인증)과 생활 17편</span></li></ul>
+
+<div class="disclaimer">English-language reference based on Kakao and Naver developer documentation checked on 2026-12-18–19 (KST). Consent items, review criteria and token policies change often; check the Kakao app console and Naver Developers latest documentation before implementation. Example keys and tokens in this article are placeholders.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-19 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

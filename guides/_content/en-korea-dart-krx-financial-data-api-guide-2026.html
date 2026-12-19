@@ -1,0 +1,175 @@
+<p class="lead">Korea's public company data lives in three separate systems with three different access styles: <b>OpenDART</b> (Financial Supervisory Service electronic filings — 40-character API key, JSON with a <code>status</code> field, 20,000 calls/day), <b>KRX</b> (stock prices — the exchange's own Open API shuts down on January 29, 2027, and the replacement is the Financial Services Commission's stock-price API on data.go.kr), and <b>ECOS</b> (Bank of Korea macro statistics — key embedded in the URL path). This guide gives you the endpoints, quotas, field names and the traps that silently truncate your data.</p>
+
+<div class="facts"><dl>
+  <div><dt>OpenDART</dt><dd><code>https://opendart.fss.or.kr/api/…</code> · 40-char key · personal key 20,000 calls/day (all APIs combined) · 1,000 calls/min may get the IP blocked for 1 hour</dd></div>
+  <div><dt>KRX transition</dt><dd>KRX Open API available only until <b>2027-01-29</b>; new key issuance and extension stop <b>2026-12-25</b> · data.go.kr FSC stock price API is free, auto-approved, 10,000/day (dev) / 100,000/day (production)</dd></div>
+  <div><dt>ECOS</dt><dd><code>https://ecos.bok.or.kr/api/StatisticSearch/{key}/json/kr/{start}/{end}/{statCode}/{cycle}/{from}/{to}[/{item}]</code> · free · quota unpublished; <code>ERROR-602</code> when exceeded</dd></div>
+  <div><dt>Licence trap</dt><dd>data.go.kr stock prices are KOGL Type 4 (no commercial use, no redistribution) — commercial products need the KRX Data Marketplace contract</dd></div>
+  <div><dt>Checked</dt><dd>December 2026 (KST) — official guides, notices and third-party walkthroughs dated 2026-11-28 to 2026-12-05</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="which">Which source answers which question</h2>
+<div class="tbl"><table>
+<thead><tr><th>Question</th><th>Source</th><th>Cost</th><th>Freshness</th></tr></thead>
+<tbody>
+<tr><td class="n">What did the company disclose, and its financial statements?</td><td>OpenDART</td><td>Free</td><td>Real-time filing registry</td></tr>
+<tr><td class="n">Daily OHLCV for a stock over a date range</td><td>data.go.kr FSC stock price API (auto-approved)</td><td>Free, KOGL Type 4</td><td>Next business day after 13:00 KST</td></tr>
+<tr><td class="n">Whole-market daily file / commercial redistribution</td><td>KRX Data Marketplace (paid data products) or data.go.kr before 2027-01-29</td><td>Paid products / quote</td><td>Next day 08:00 (KRX Open API)</td></tr>
+<tr><td class="n">Interest rate, FX, CPI and other macro series</td><td>Bank of Korea ECOS Open API</td><td>Free</td><td>Per release schedule</td></tr>
+</tbody></table></div>
+
+<h2 id="dart">OpenDART — filings and financial statements</h2>
+<h3>Key, limits and error handling</h3>
+<ul>
+  <li><b>Getting a key:</b>"Issue key" is the sign-up. Personal keys are issued immediately; corporate keys (personal businesses included) need a business registration certificate issued within the last year plus up to 10 IP addresses, and take 1–2 business days for approval.</li>
+  <li><b>Daily limit:</b>personal keys get <b>20,000 calls/day across all APIs combined</b>. Corporate keys get unlimited calls for disclosure search and company overview, but still 20,000/day for the other ~81 services. Exceeding returns <code>{"status":"020"}</code>. There is also a soft rate limit: 1,000 calls per minute or more can block your IP for one hour.</li>
+  <li><b>HTTP 200 on errors.</b>OpenDART almost always returns HTTP 200 and puts the result in <code>status</code>: <code>000</code> OK, <code>010</code> unregistered key, <code>011</code> disabled key, <code>012</code> IP not allowed, <code>013</code> no data, <code>014</code> file missing, <code>020</code> limit exceeded, <code>021</code> more than 100 companies, <code>100</code> invalid field, <code>101</code> inappropriate access, <code>800</code> maintenance, <code>901</code> key expired for personal-data retention. Check <code>status</code>, not the HTTP code.</li>
+  <li><b>User-Agent:</b>omitting the <code>User-Agent</code> header returns a 302 redirect to an error page — set one in your HTTP client.</li>
+  <li><b>Key hygiene:</b>one person can hold only one key; re-issuing requires withdrawing and re-registering (old key is permanently deleted); consent must be renewed every 2 years or the account is deleted (<code>901</code>).</li>
+</ul>
+
+<h3>Four calls that cover most use cases</h3>
+<div class="tbl"><table>
+<thead><tr><th>API</th><th>Path</th><th>Key parameters</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">Company code list</td><td><code>/api/corpCode.xml</code></td><td><code>crtfc_key</code></td><td>Returns a <b>ZIP</b> containing XML: <code>corp_code</code> (8 digits), names (KR/EN), <code>stock_code</code> (6 digits, blank for unlisted), <code>modify_date</code>. Refresh once a day.</td></tr>
+<tr><td class="n">Disclosure search</td><td><code>/api/list.json</code></td><td><code>corp_code</code>, <code>bgn_de</code>, <code>end_de</code>, <code>pblntf_ty</code>, <code>corp_cls</code>, <code>last_reprt_at</code>, <code>page_no</code>, <code>page_count</code></td><td>Max 100 rows per page (default 10). Without <code>corp_code</code>, the date range is limited to 3 months. <code>last_reprt_at=Y</code> removes superseded drafts.</td></tr>
+<tr><td class="n">Company overview</td><td><code>/api/company.json</code></td><td><code>corp_code</code></td><td>Returns <code>ceo_nm</code>, <code>jurir_no</code> (13-digit corporate registration number), <code>bizr_no</code> (BRN), <code>adres</code>, <code>induty_code</code>, <code>est_dt</code>, <code>acc_mt</code> (fiscal month).</td></tr>
+<tr><td class="n">Full financial statements</td><td><code>/api/fnlttSinglAcntAll.json</code></td><td><code>corp_code</code>, <code>bsns_year</code>, <code>reprt_code</code>, <code>fs_div</code></td><td><code>reprt_code</code>: <code>11013</code> Q1, <code>11012</code> H1, <code>11014</code> Q3, <code>11011</code> annual. <code>fs_div</code>: <code>CFS</code> consolidated, <code>OFS</code> separate. Data from 2015.</td></tr>
+<tr><td class="n">Main accounts / indices</td><td><code>/api/fnlttSinglAcnt.json</code> · <code>/api/fnlttSinglIndx.json</code></td><td>same + <code>idx_cl_code</code> for indices</td><td>Indices from 2023 Q3: profitability <code>M210000</code>, stability <code>M220000</code>, growth <code>M230000</code>, activity <code>M240000</code>.</td></tr>
+<tr><td class="n">Original filing</td><td><code>/api/document.xml</code></td><td><code>rcept_no</code></td><td>ZIP of the original document. Viewer URL: <code>https://dart.fss.or.kr/dsaf001/main.do?rcpNo={rcept_no}</code>.</td></tr>
+</tbody></table></div>
+
+<ul>
+  <li><b>Use <code>corp_code</code>, not the ticker.</b>Samsung Electronics' stock code is <code>005930</code>; its DART company code is <code>00126380</code>. Unlisted companies have a <code>corp_code</code> too.</li>
+  <li><b>Quarterly reports: three-month vs cumulative.</b>In income statements of quarterly/half-year filings, <code>thstrm_amount</code> is the three-month figure and <code>thstrm_add_amount</code> is the cumulative year-to-date figure.</li>
+  <li><b>Disclosure types (<code>pblntf_ty</code>):</b>A periodic, B major events, C securities issuance, D equity, E other, F external audit, G fund, H asset-backed, I exchange, J Fair Trade Commission. Detail codes (e.g. <code>A001</code> annual report) go in <code>pblntf_detail_ty</code>.</li>
+  <li><b>Coverage gaps:</b>companies not required to file XBRL financial statements (some unlisted companies under K-GAAP) do not appear in the financial APIs. Some account rows show <code>account_id = "-표준계정코드 미사용-"</code>.</li>
+  <li><b>Accuracy:</b>the FSS states it does not guarantee accuracy or completeness; filers are responsible and corrected figures replace earlier ones. Cross-check material numbers against the original filing.</li>
+</ul>
+
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code>import io, json, urllib.parse, urllib.request, zipfile
+import xml.etree.ElementTree as ET
+
+KEY = "YOUR_40_CHAR_KEY"
+BASE = "https://opendart.fss.or.kr/api/"
+
+def dart(path, **params):
+    req = urllib.request.Request(
+        BASE + path + "?" + urllib.parse.urlencode({"crtfc_key": KEY, **params}),
+        headers={"User-Agent": "my-research-bot/1.0"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return r.read()
+
+# 1) corpCode.xml is a ZIP on success, XML error text otherwise
+raw = dart("corpCode.xml")
+if raw[:2] != b"PK":
+    raise SystemExit(raw.decode("utf-8"))
+z = zipfile.ZipFile(io.BytesIO(raw))
+root = ET.fromstring(z.read(z.namelist()[0]))
+codes = {e.findtext("stock_code").strip(): e.findtext("corp_code")
+         for e in root.iter("list") if (e.findtext("stock_code") or "").strip()}
+print("Samsung Electronics:", codes["005930"])          # 00126380
+
+# 2) Always check the body status — HTTP is 200 even on auth errors
+data = json.loads(dart("list.json", corp_code="00126380",
+                       bgn_de="20260101", end_de="20261219",
+                       pblntf_ty="A", page_count=100))
+if data["status"] != "000":
+    raise SystemExit(data["status"] + " " + data["message"])
+for row in data["list"]:
+    print(row["rcept_dt"], row["report_nm"], row["rcept_no"])</code></pre>
+
+<h2 id="krx">KRX stock prices — the 2026–2027 handover</h2>
+<div class="warnbox"><b>KRX's own Open API is being retired.</b>On the KRX Data Marketplace notice board (December 2026): the <b>Open API stops on 2027-01-29</b>; from <b>2026-12-25</b> new key issuance and extension stop. The same datasets are provided through the Public Data Portal (data.go.kr). From 2026-12-25, statistics on data.krx.co.kr can be viewed and downloaded <b>without login</b>; membership remains only for buyers of paid data products, and accounts without purchase history are deleted on 2026-12-25.</div>
+
+<div class="tbl"><table>
+<thead><tr><th></th><th>KRX Open API (until 2027-01-29)</th><th>data.go.kr — FSC Stock Price Information</th></tr></thead>
+<tbody>
+<tr><td class="n">Approval</td><td>Key + per-service approval by KRX administrator</td><td><b>Auto-approved</b> (calls work about 1 hour after applying)</td></tr>
+<tr><td class="n">Auth</td><td><code>AUTH_KEY</code> request header; sample host <code>data-dbg.krx.co.kr</code></td><td><code>serviceKey</code> query parameter</td></tr>
+<tr><td class="n">Query unit</td><td>One date → whole market</td><td>Date range, ticker/ISIN/name, market, sorting</td></tr>
+<tr><td class="n">Rows per call</td><td>Whole market for one day</td><td>Up to <code>numOfRows=10,000</code> (default 10)</td></tr>
+<tr><td class="n">Daily limit</td><td>10,000 calls per key (secondary guide)</td><td>Development 10,000 · Production 100,000 (after registering a use case)</td></tr>
+<tr><td class="n">Release time</td><td>Next day 08:00</td><td>Next business day <b>after 13:00</b> (Friday data on Monday)</td></tr>
+<tr><td class="n">History</td><td>Most datasets from 2010-01-04</td><td>Indices from 2020-01-01; stocks not explicitly stated</td></tr>
+<tr><td class="n">Licence</td><td>Non-commercial, no third-party distribution</td><td><b>KOGL Type 4</b> — attribution, <b>no commercial use, no changes, no redistribution</b></td></tr>
+</tbody></table></div>
+
+<h3>data.go.kr FSC stock price API — request and fields</h3>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code>https://apis.data.go.kr/1160100/GetStockSecuritiesInfoService_V2/getStockPriceInfo_V2
+  ?serviceKey={DECODING_KEY}&amp;resultType=json&amp;numOfRows=1000&amp;pageNo=1
+  &amp;isinCd=KR7005930003&amp;beginBasDt=20261101&amp;endBasDt=20261201</code></pre>
+<div class="tbl"><table>
+<thead><tr><th>Response field</th><th>Meaning</th><th>Response field</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td class="n"><code>basDt</code></td><td>Base date <code>YYYYMMDD</code></td><td class="n"><code>mkp</code> · <code>hipr</code> · <code>lopr</code> · <code>clpr</code></td><td>Open, high, low, close</td></tr>
+<tr><td class="n"><code>srtnCd</code> · <code>isinCd</code></td><td>6-char ticker · 12-char ISIN</td><td class="n"><code>vs</code> · <code>fltRt</code></td><td>Change vs previous day · change %</td></tr>
+<tr><td class="n"><code>itmsNm</code> · <code>mrktCtg</code></td><td>Name · market (<code>KOSPI</code>/<code>KOSDAQ</code>/<code>KONEX</code>)</td><td class="n"><code>trqu</code> · <code>trPrc</code></td><td>Volume · turnover</td></tr>
+<tr><td class="n"><code>lstgStCnt</code> · <code>mrktTotAmt</code></td><td>Listed shares · market cap</td><td class="n"><code>basDt</code> range</td><td><code>beginBasDt</code> inclusive, <code>endBasDt</code> <b>exclusive</b></td></tr>
+</tbody></table></div>
+
+<ul>
+  <li><b>Filter by <code>isinCd</code></b> for an exact match — the ticker filter <code>likeSrtnCd</code> is a "contains" search and returns other tickers sharing digits. Names can change; ISINs do not.</li>
+  <li><b>Request parameter vs response name differ:</b>the request uses <code>mrktCls</code>; the response field is <code>mrktCtg</code>.</li>
+  <li><b>No adjusted prices.</b>The close is the traded price that day, so splits look like crashes. Apply split history yourself for return calculations.</li>
+  <li><b>Separate applications per dataset:</b>stocks, ETF/securities products, indices and listed-company info each need their own use application with the same key.</li>
+  <li><b>Errors come in a different shape:</b>normal responses are under <code>response.header/body</code>; auth errors are under <code>OpenAPI_ServiceResponse.cmmMsgHeader</code> (HTTP 401 <code>SERVICE_KEY_IS_NULL</code>, 403 <code>SERVICE_KEY_IS_NOT_REGISTERED_ERROR</code>). Always print the raw error body before parsing.</li>
+  <li><b>Empty conditions are dangerous:</b>a query with no date or ticker filter scans millions of rows and the gateway disconnects after 60 seconds.</li>
+</ul>
+
+<h2 id="ecos">Bank of Korea ECOS — macro statistics</h2>
+<p>ECOS exposes six services (<code>KeyStatisticList</code>, <code>StatisticTableList</code>, <code>StatisticItemList</code>, <code>StatisticSearch</code>, <code>StatisticMeta</code>, <code>StatisticWord</code>). The one you will call most is <code>StatisticSearch</code>, with a URL-path layout rather than query parameters.</p>
+
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code># Base rate (stat code 722Y001, item 0101000), monthly, 2024-01 to 2026-11
+https://ecos.bok.or.kr/api/StatisticSearch/{API_KEY}/json/kr/1/100/722Y001/M/202401/202611/0101000
+# The public "sample" key works before signup but returns at most 10 rows
+
+# Response fields in row[]:
+#   STAT_CODE, STAT_NAME, ITEM_CODE1..4, ITEM_NAME1..4,
+#   UNIT_NAME, WGT, TIME ("202611"), DATA_VALUE (string)</code></pre>
+<ul>
+  <li><b>Cycle codes:</b>annual <code>A</code>, half-year <code>S</code>, quarterly <code>Q</code>, monthly <code>M</code>, semi-monthly <code>SM</code>, daily <code>D</code>; <code>TIME</code> follows the cycle (<code>2020</code>, <code>2020Q1</code>, <code>202001</code>, <code>20200101</code>).</li>
+  <li><b>Numbers arrive as strings;</b>parse <code>DATA_VALUE</code> carefully. The search response does not include release time, provisional/confirmed flags or revision numbers.</li>
+  <li><b>Limits:</b>a single call returns at most 100,000 rows (<code>ERROR-301</code> above that); a range that is too wide returns <code>ERROR-400</code> (60-second timeout); exceeding the call quota returns <code>ERROR-602</code>. The exact quota is not published — a community Python client throttles at 300 calls per 3 minutes, while one integration vendor cites roughly 1,000 calls/day. Treat both as unofficial and design for the stricter one.</li>
+  <li><b>Language:</b>switch <code>kr</code> to <code>en</code> to get English names in <code>StatisticSearch</code>.</li>
+  <li><b>Licence:</b>Bank of Korea statistics may be used commercially with attribution; statistics contributed by other institutions inside ECOS have their own terms.</li>
+</ul>
+
+<h2 id="pipeline">A small pipeline that stays within limits</h2>
+<ol class="steps">
+  <li><b>Cache the company map daily.</b>Download <code>corpCode.xml</code> once per day, store ticker → corp_code, and never fetch it per request.</li>
+  <li><b>Budget DART calls per company.</b>One disclosure search + one company overview + one statement call per company is 3 calls; 1,000 companies = 3,000 calls, well under the 20,000/day personal quota but close to the 1,000/min throttle if run in parallel.</li>
+  <li><b>Pull prices from data.go.kr by ISIN and date range,</b>and page through with <code>numOfRows=10000</code> when a range exceeds 10,000 rows. Schedule after 13:00 KST on business days.</li>
+  <li><b>Pull ECOS series by table code,</b>not by scraping; cache monthly series and re-fetch only after release dates.</li>
+  <li><b>Store source timestamps and raw payloads.</b>Filings get corrected, provisional statistics get revised, and quota errors look like empty data if you don't log response codes.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is OpenDART free for commercial use?</summary><p>Yes — the API itself is free, including for corporate keys. Usage terms prohibit sharing your key with third parties and require one key per person/company. Review the DART terms for redistribution of the filings themselves.</p></details>
+  <details><summary>Why does my DART call return empty data with HTTP 200?</summary><p>Check <code>status</code> in the JSON. <code>010</code> invalid key, <code>013</code> no data, <code>020</code> limit exceeded, <code>901</code> expired consent. Also make sure the <code>User-Agent</code> header is set and that <code>corp_code</code> is the 8-digit DART code, not the 6-digit ticker.</p></details>
+  <details><summary>What happens to scripts using the KRX Open API after January 2027?</summary><p>They stop working on 2027-01-29. Move to the data.go.kr FSC stock price API for personal or non-commercial research, and to KRX Data Marketplace paid data products for commercial redistribution. Note the KOGL Type 4 restrictions on the data.go.kr data.</p></details>
+  <details><summary>Is the data.go.kr stock API real-time?</summary><p>No. It is daily data published on the next business day after 13:00 KST. For intraday prices you need a securities firm's customer API or a licensed market-data vendor.</p></details>
+  <details><summary>Does ECOS have a published daily limit?</summary><p>No. The error table lists <code>ERROR-602</code> for excessive calls, and the service list warns that keys can be suspended without notice. Community tools assume 300 calls per 3 minutes; plan for that and request quota increases if available.</p></details>
+  <details><summary>Can I combine DART and price data into one company record?</summary><p>Yes — match by stock code/ISIN from <code>corpCode.xml</code>, pull the corporate registration number and BRN from <code>company.json</code>, and join on ticker + date. Remember DART covers non-listed filers that have no price data.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://opendart.fss.or.kr/guide/main.do?apiGrpCd=DS001" target="_blank" rel="noopener">OpenDART — development guide (disclosure APIs)</a><span class="d">list.json, company.json, corpCode.xml, document.xml</span></li>
+  <li><a class="t" href="https://opendart.fss.or.kr/guide/detail.do?apiGrpCd=DS003&amp;apiId=2019020" target="_blank" rel="noopener">OpenDART — financial statement API detail</a><span class="d">fnlttSinglAcntAll parameters, report codes, error codes 000–901</span></li>
+  <li><a class="t" href="https://gaejang.com/learn/opendart-api/" target="_blank" rel="noopener">OpenDART API walkthrough (secondary, 2026-11-28)</a><span class="d">Quotas, key issuance, corp_code vs stock code, three-month vs cumulative, list paging</span></li>
+  <li><a class="t" href="https://openapi.krx.co.kr/contents/OPP/MAIN/main/index.cmd" target="_blank" rel="noopener">KRX Data Marketplace — Open API notice (December 2026)</a><span class="d">Open API ends 2027-01-29; key issuance stops 2026-12-25; login-free statistics from 2026-12-25</span></li>
+  <li><a class="t" href="https://www.data.go.kr/data/15094808/openapi.do" target="_blank" rel="noopener">data.go.kr — FSC Stock Price Information API</a><span class="d">Free, auto-approved, 10,000/100,000 calls per day, daily update after 13:00, KOGL Type 4</span></li>
+  <li><a class="t" href="https://gaejang.com/learn/data-go-kr-stock-api/" target="_blank" rel="noopener">data.go.kr stock API walkthrough (secondary, 2026-12-05)</a><span class="d">Endpoint, parameters, fields, error shapes, licence limits</span></li>
+  <li><a class="t" href="https://ecos.bok.or.kr/api/" target="_blank" rel="noopener">Bank of Korea ECOS Open API</a><span class="d">Service list, StatisticSearch layout, cycle codes, error codes</span></li>
+  <li><a class="t" href="https://dataerrorlog.blogspot.com/2026/09/bok-ecos-api-guide.html" target="_blank" rel="noopener">ECOS data walkthrough (secondary, 2026-09)</a><span class="d">Sample key, row limits, ERROR-301/400/602, English responses, licence</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language reference based on official guides and notices checked in December 2026 (KST), supplemented by dated secondary walkthroughs where noted. API quotas, endpoints and licence terms change; the KRX Open API retirement schedule in particular may shift — confirm on the official notice boards before relying on them, and consult a Korean accountant or lawyer for financial or tax decisions.</div>

@@ -1,0 +1,177 @@
+<p class="lead">If your agent schedules jobs, promises delivery dates or counts contract deadlines in Korea, the first bug is usually a holiday. Korea has fixed national holidays, lunar holidays (Seollal and Chuseok) that move every year, and <b>substitute holidays (대체공휴일)</b> that appear only for some holidays when they collide with a weekend. This guide explains the 2026–2027 rules, gives you a <b>free JSON API</b> with all 46 holiday dates already structured, and shows how to count business days correctly — including the weekend and time-zone edge cases that break naive code.</p>
+
+<div class="facts"><dl>
+  <div><dt>API</dt><dd><code>GET https://maldives7700-commits.github.io/api/v1/holidays-2026-2027.json</code> — free, no key, CORS open</dd></div>
+  <div><dt>Coverage</dt><dd>2026–2027 · 46 entries (2026: 22, 2027: 24) · fields <code>date</code>, <code>name</code>, <code>type</code>, <code>isSubstitute</code>, <code>dayOfWeek</code>, <code>year</code></dd></div>
+  <div><dt>2027 highlights</dt><dd>Seollal Feb 7 (substitute Feb 9), Chuseok Sep 15 (Sep 14–16), 7 substitute holidays: 2/9, 5/3, 7/19, 8/16, 10/4, 10/11, 12/27</dd></div>
+  <div><dt>Rule source</dt><dd>Regulation on Public Holidays of Public Offices (관공서의 공휴일에 관한 규정) · Aerospace Administration 2027 calendar notice (월력요항)</dd></div>
+  <div><dt>Caution</dt><dd>Ad-hoc temporary holidays (임시공휴일) and election days announced later are not in the static file — merge them yourself.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="why">Why Korea holiday data is not just "weekends off"</h2>
+<p>Three things make Korean calendars different from a simple list of public holidays:</p>
+<ul>
+  <li><b>Lunar holidays move.</b> Seollal (Lunar New Year) and Chuseok (harvest festival) follow the Korean lunar calendar, and the holiday is a <b>three-day block</b> (day before, the day, day after). In 2027 Seollal is February 7 and Chuseok is September 15 — nothing like 2026.</li>
+  <li><b>Substitute holidays have different triggers per holiday.</b> Under Article 3 of the regulation, some holidays get a substitute day when they fall on a Saturday or Sunday; Seollal and Chuseok holidays only when they fall on a Sunday; and New Year's Day, Memorial Day (현충일) and election days never get one. This is why June 6, 2027 (Memorial Day, a Sunday) is not followed by a day off, while December 25, 2027 (Saturday) is followed by December 27 (Monday).</li>
+  <li><b>April 2026 expanded the list.</b> Labour Day (May 1) and Constitution Day (July 17) were added as public holidays by a 2026 amendment and appear as such in 2027.</li>
+</ul>
+
+<div class="notebox"><b>Private companies vs public offices.</b> "관공서 공휴일" binds government offices, public institutions and schools. For private employers, the Labour Standards Act requires holidays set by employment rules or collective agreements, and the 2020–2022 amendments expanded the "public holiday" guarantee to workplaces with 5 or more employees for most of these dates. For business-day math in contracts (payment due dates, shipping SLAs), the safest approach is to <b>state explicitly in the contract</b> that "business day" means "a day that is not a Saturday, Sunday or a public holiday under the 관공서의 공휴일에 관한 규정" and to use the same list as the other party.</div>
+
+<h2 id="api">The JSON API: endpoint, schema and a quick test</h2>
+<p>The endpoint is a static JSON file on GitHub Pages (CORS <code>*</code>, no authentication). It is rebuilt each morning with the rest of this site, so <code>updatedAt</code> tells you how fresh it is.</p>
+
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code>curl -s https://maldives7700-commits.github.io/api/v1/holidays-2026-2027.json | jq '.count, .years, .holidays[0]'</code></pre>
+
+<div class="tbl"><table>
+<thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td class="n"><code>updatedAt</code></td><td>ISO 8601 string</td><td>Build time of the file (<code>+09:00</code>) — use it for ETag-style cache checks</td></tr>
+<tr><td class="n"><code>timezone</code></td><td>string</td><td>Always <code>Asia/Seoul</code> (UTC+9, no DST)</td></tr>
+<tr><td class="n"><code>source</code></td><td>string</td><td>Stated basis: 월력요항 and the public-office holiday regulation</td></tr>
+<tr><td class="n"><code>years</code></td><td>array</td><td><code>[2026, 2027]</code></td></tr>
+<tr><td class="n"><code>count</code></td><td>integer</td><td>46 — number of holiday rows (including substitute days and the 2026 election day)</td></tr>
+<tr><td class="n"><code>holidays[].date</code></td><td>string</td><td><code>YYYY-MM-DD</code> in Korea Standard Time</td></tr>
+<tr><td class="n"><code>holidays[].name</code></td><td>string</td><td>Korean name, e.g. <code>설날</code>, <code>대체공휴일 (설날)</code></td></tr>
+<tr><td class="n"><code>holidays[].type</code></td><td>string</td><td>One of <code>법정공휴일</code> (statutory), <code>국경일</code> (national day), <code>명절</code> (lunar holiday), <code>대체공휴일</code> (substitute), <code>선거일</code> (election day)</td></tr>
+<tr><td class="n"><code>holidays[].isSubstitute</code></td><td>boolean</td><td><code>true</code> for substitute holidays — filter these if you need the "original" dates</td></tr>
+<tr><td class="n"><code>holidays[].dayOfWeek</code></td><td>string</td><td>Korean weekday character (월·화·수·목·금·토·일) — map to English or recompute from <code>date</code></td></tr>
+<tr><td class="n"><code>holidays[].year</code></td><td>integer</td><td>2026 or 2027</td></tr>
+</tbody></table></div>
+
+<p>Related endpoints on the same host: <a href="../api/v1/index.json"><code>/api/v1/index.json</code></a> (manifest with counts and endpoint list), <a href="../openapi.json"><code>/openapi.json</code></a> (OpenAPI 3.1 spec), <a href="../api/v1/events-closing-7d.json"><code>/api/v1/events-closing-7d.json</code></a> (Korea event deadlines within 7 days) and <a href="../api/v1/guides.json"><code>/api/v1/guides.json</code></a> (guide index, with <code>lang</code>).</p>
+
+<h2 id="list">2026–2027 holiday list at a glance</h2>
+<h3>2027 — 24 holiday dates, 7 substitutes</h3>
+<div class="tbl"><table>
+<thead><tr><th>Date</th><th>Day</th><th>Holiday</th><th>Type</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td class="n">2027-01-01</td><td>Fri</td><td>New Year's Day</td><td>Statutory</td><td>Jan 1–3 long weekend</td></tr>
+<tr><td class="n">2027-02-06 – 02-08</td><td>Sat–Mon</td><td>Seollal holiday</td><td>Lunar</td><td>Seollal is Feb 7 (Sun)</td></tr>
+<tr><td class="n">2027-02-09</td><td>Tue</td><td>Substitute for Seollal</td><td>Substitute</td><td>Feb 6–9 = 4 days, the longest break without leave</td></tr>
+<tr><td class="n">2027-03-01</td><td>Mon</td><td>Independence Movement Day</td><td>National day</td><td>Feb 27–Mar 1</td></tr>
+<tr><td class="n">2027-05-01</td><td>Sat</td><td>Labour Day</td><td>Statutory</td><td>New public holiday since Apr 2026</td></tr>
+<tr><td class="n">2027-05-03</td><td>Mon</td><td>Substitute for Labour Day</td><td>Substitute</td><td>May 1–3</td></tr>
+<tr><td class="n">2027-05-05</td><td>Wed</td><td>Children's Day</td><td>Statutory</td><td></td></tr>
+<tr><td class="n">2027-05-13</td><td>Thu</td><td>Buddha's Birthday</td><td>Statutory</td><td>Lunar Apr 8</td></tr>
+<tr><td class="n">2027-06-06</td><td>Sun</td><td>Memorial Day</td><td>Statutory</td><td><b>No substitute</b> even on a Sunday</td></tr>
+<tr><td class="n">2027-07-17</td><td>Sat</td><td>Constitution Day</td><td>National day</td><td>New public holiday since Apr 2026</td></tr>
+<tr><td class="n">2027-07-19</td><td>Mon</td><td>Substitute for Constitution Day</td><td>Substitute</td><td>Jul 17–19</td></tr>
+<tr><td class="n">2027-08-15</td><td>Sun</td><td>Liberation Day</td><td>National day</td><td></td></tr>
+<tr><td class="n">2027-08-16</td><td>Mon</td><td>Substitute for Liberation Day</td><td>Substitute</td><td>Aug 14–16</td></tr>
+<tr><td class="n">2027-09-14 – 09-16</td><td>Tue–Thu</td><td>Chuseok holiday</td><td>Lunar</td><td>Chuseok is Sep 15; no weekend overlap → no substitute</td></tr>
+<tr><td class="n">2027-10-03</td><td>Sun</td><td>National Foundation Day</td><td>National day</td><td></td></tr>
+<tr><td class="n">2027-10-04</td><td>Mon</td><td>Substitute for National Foundation Day</td><td>Substitute</td><td></td></tr>
+<tr><td class="n">2027-10-09</td><td>Sat</td><td>Hangeul Day</td><td>National day</td><td></td></tr>
+<tr><td class="n">2027-10-11</td><td>Mon</td><td>Substitute for Hangeul Day</td><td>Substitute</td><td>Oct 2–11 is 10 days with 4 days of leave</td></tr>
+<tr><td class="n">2027-12-25</td><td>Sat</td><td>Christmas Day</td><td>Statutory</td><td></td></tr>
+<tr><td class="n">2027-12-27</td><td>Mon</td><td>Substitute for Christmas</td><td>Substitute</td><td>Dec 25–27</td></tr>
+</tbody></table></div>
+
+<h3>2026 — 22 holiday dates, 4 substitutes</h3>
+<div class="tbl"><table>
+<thead><tr><th>Date</th><th>Holiday</th><th>Date</th><th>Holiday</th></tr></thead>
+<tbody>
+<tr><td class="n">01-01 Thu</td><td>New Year's Day</td><td class="n">08-15 Sat</td><td>Liberation Day</td></tr>
+<tr><td class="n">02-16 – 02-18</td><td>Seollal holiday (Mon–Wed)</td><td class="n">08-17 Mon</td><td>Substitute for Liberation Day</td></tr>
+<tr><td class="n">03-01 Sun</td><td>Independence Movement Day</td><td class="n">09-24 – 09-26</td><td>Chuseok holiday (Thu–Sat)</td></tr>
+<tr><td class="n">03-02 Mon</td><td>Substitute for Mar 1</td><td class="n">10-03 Sat</td><td>National Foundation Day</td></tr>
+<tr><td class="n">05-01 Fri</td><td>Labour Day</td><td class="n">10-05 Mon</td><td>Substitute for National Foundation Day</td></tr>
+<tr><td class="n">05-05 Tue</td><td>Children's Day</td><td class="n">10-09 Fri</td><td>Hangeul Day</td></tr>
+<tr><td class="n">05-24 Sun</td><td>Buddha's Birthday</td><td class="n">12-25 Fri</td><td>Christmas Day</td></tr>
+<tr><td class="n">05-25 Mon</td><td>Substitute for Buddha's Birthday</td><td class="n">06-03 Wed</td><td>9th local election day (선거일)</td></tr>
+<tr><td class="n">06-06 Sat</td><td>Memorial Day</td><td class="n">07-17 Fri</td><td>Constitution Day</td></tr>
+</tbody></table></div>
+
+<div class="warnbox"><b>Not in the file:</b> temporary holidays declared by the government (임시공휴일, often a bridge day next to Seollal/Chuseok or national anniversaries) are announced ad hoc and are <b>not</b> included in a static list. Election days are included only when known at publication time (2026-06-03 is in the data; no 2027 election was listed as of Dec 19, 2026). If you need to be certain for a specific 2027 date, re-check the government gazette or news before committing to a hard deadline.</div>
+
+<h2 id="calc">Counting business days correctly</h2>
+<p>A "business day" (영업일) calculator needs four inputs: weekends, the holiday set, the time zone, and a convention for whether the start day counts. Below is a minimal Python implementation using only the standard library.</p>
+
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code>import json, urllib.request
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
+
+API = "https://maldives7700-commits.github.io/api/v1/holidays-2026-2027.json"
+KST = ZoneInfo("Asia/Seoul")
+
+_data = json.loads(urllib.request.urlopen(API, timeout=20).read())
+HOLIDAYS = {date.fromisoformat(h["date"]) for h in _data["holidays"]}
+# add ad-hoc temporary holidays here, e.g. HOLIDAYS.add(date(2027, 10, 1))
+
+def is_business_day(d: date) -> bool:
+    return d.weekday() < 5 and d not in HOLIDAYS
+
+def add_business_days(start: date, n: int) -> date:
+    """Return the date that is n business days AFTER start (start not counted)."""
+    d, added = start, 0
+    while added < n:
+        d += timedelta(days=1)
+        if is_business_day(d):
+            added += 1
+    return d
+
+def business_days_between(a: date, b: date) -> int:
+    """Count business days in [a, b) — the usual 'difference' convention."""
+    return sum(1 for i in range((b - a).days) if is_business_day(a + timedelta(days=i)))
+
+def kst_today() -> date:
+    return datetime.now(KST).date()
+
+print(kst_today(), add_business_days(date(2027, 2, 5), 1))   # Fri before Seollal -> 2027-02-10
+print(business_days_between(date(2027, 9, 10), date(2027, 9, 20)))  # Chuseok week</code></pre>
+
+<ul>
+  <li><b>Define the boundary.</b> "Due within 3 business days of order" can mean +3 from the day after the order or including the order day. Write the convention into the contract and the code comment; when in doubt, Korean practice for "영업일 기준 N일" usually counts from the day <i>after</i> the triggering event.</li>
+  <li><b>Use KST, not UTC.</b> Korea is UTC+9 with no daylight saving. A job that runs at 00:30 KST is still the previous day in UTC, so compute "today" with <code>ZoneInfo("Asia/Seoul")</code> (or subtract 9 hours from UTC).</li>
+  <li><b>Saturday is a business day for some institutions.</b> Banks and government offices are closed on weekends, but some couriers deliver on Saturday. If you need "bank business day" (영업일) versus "delivery day", keep separate calendars.</li>
+  <li><b>Lunar holiday blocks are three days.</b> Do not treat only Seollal/Chuseok day itself as a holiday — the day before and the day after are also holidays in the data (type <code>명절</code>).</li>
+  <li><b>Check the substitute flag.</b> When both an original date and its substitute appear (e.g. 2027-12-25 and 2027-12-27), the original on a Saturday is already a non-business day; counting both is harmless for weekday logic but will double-count if you report "holidays per year".</li>
+</ul>
+
+<h2 id="usecases">Where this matters in practice</h2>
+<div class="tbl"><table>
+<thead><tr><th>Use case</th><th>What to do with the list</th></tr></thead>
+<tbody>
+<tr><td class="n">Invoice / payment due dates</td><td>Add business days, or shift a due date that lands on a holiday to the next business day</td></tr>
+<tr><td class="n">Shipping SLA &amp; courier pickups</td><td>Exclude the three-day Seollal and Chuseok blocks; courier volume peaks in the week before</td></tr>
+<tr><td class="n">Bank settlement &amp; recurring billing</td><td>Retry failed card charges on the next business day; expect settlement delays around holidays</td></tr>
+<tr><td class="n">Government filings &amp; applications</td><td>Deadlines fall on the next business day when the last day is a holiday in many Korean statutes — verify per filing</td></tr>
+<tr><td class="n">Agent scheduling</td><td>Do not send "action needed today" notifications on a holiday; cache the list and refresh daily</td></tr>
+<tr><td class="n">Event deadlines (this site)</td><td>Combine with <code>/api/v1/events-closing-7d.json</code> to warn users before a holiday-shortened deadline</td></tr>
+</tbody></table></div>
+
+<h2 id="agent">Wrapping the API as an AI-agent tool</h2>
+<ol class="steps">
+  <li><b>Fetch once a day, cache the parsed set.</b>The file changes only when the site rebuilds (usually mid-morning KST). Compare <code>updatedAt</code> instead of re-downloading on every question.</li>
+  <li><b>Expose two small tools.</b><code>is_holiday(date)</code> returns the matching row or null, and <code>add_business_days(date, n)</code> returns the resulting date. Give the model the caveat about temporary holidays in the tool description.</li>
+  <li><b>Accept Korean and ISO dates.</b>Normalize <code>2027.2.7</code>, <code>2027-02-07</code> and <code>20270207</code> before lookup; reject times without a zone instead of guessing.</li>
+  <li><b>Say what you don't know.</b>For dates after 2027 or an unelected election day, answer "not in the published calendar" rather than "not a holiday".</li>
+  <li><b>Return the citation.</b>Include <code>updatedAt</code> and the endpoint URL so the caller can verify freshness.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How many public holidays does Korea have in 2027?</summary><p>The 2027 calendar notice counts 76 public-office holiday days (52 Sundays plus 24 national/lunar/substitute holidays) and 72 "effective" holidays; a five-day-week employee gets 119 days off including Saturdays. This JSON lists the 24 dated entries (Feb 6–9 counts as four dated entries including the substitute), of which 7 are substitute holidays.</p></details>
+  <details><summary>Why does Memorial Day (June 6) not get a substitute holiday?</summary><p>Under the public-office holiday regulation, New Year's Day, Memorial Day and election days are excluded from substitute-holiday designation. In 2027 June 6 is a Sunday and there is no Monday off; the same applies to election days even if they fall on a weekend.</p></details>
+  <details><summary>Is a substitute holiday a legal holiday or just a day off?</summary><p>The regulation designates it as a public holiday in its own right (type <code>대체공휴일</code> in the data). For business-day calculations it is simply a non-business day.</p></details>
+  <details><summary>Do Seollal and Chuseok only count for the exact day?</summary><p>No. The day before and the day after are also holidays (type <code>명절</code>), making a three-day block. In 2026 Chuseok is Sep 25 and the block runs Sep 24–26.</p></details>
+  <details><summary>How do I handle a temporary holiday the government announces?</summary><p>Add it manually to your holiday set and re-deploy; the API only contains the scheduled calendar. Announcements are usually made a few weeks before the date, so a monthly check of Korean government news is enough.</p></details>
+  <details><summary>Can I use this API in production?</summary><p>Yes — it is a static JSON file with CORS open and no authentication. The data is a factual summary of official notices; keep the source link and re-check the official notice for legal deadlines. Reuse terms: keep the attribution link.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="../api/v1/holidays-2026-2027.json" target="_blank" rel="noopener">Korea Public Events — holidays-2026-2027.json</a><span class="d">The API described in this guide (8.5 KB static JSON), count 46, checked 2026-12-19</span></li>
+  <li><a class="t" href="../openapi.json" target="_blank" rel="noopener">Korea Public Events — openapi.json</a><span class="d">OpenAPI 3.1 spec for /api/v1/holidays-2026-2027.json and other endpoints</span></li>
+  <li><a class="t" href="https://www.kasa.go.kr/prog/plcyBrf/brief/kor/sub01_01_04/view.do?plcyBrfNo=431" target="_blank" rel="noopener">Aerospace Administration — 2027 monthly calendar notice (2026-06-29)</a><span class="d">76 public-office holidays, 119 five-day-week days off, Seollal Feb 7, Chuseok Sep 15</span></li>
+  <li><a class="t" href="https://astro.kasi.re.kr" target="_blank" rel="noopener">Korea Astronomy and Space Science Institute — lunar calendar data</a><span class="d">Lunar dates for Seollal and Chuseok</span></li>
+  <li><a class="t" href="holidays-2027-calendar.html">국내 가이드 — 2027년 공휴일·연차 총정리 (Korean)</a><span class="d">The Korean companion guide with leave-planning tables</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language reference based on the site's structured holidays JSON (updated 2026-12-19 KST), the Korean public-office holiday regulation and the Aerospace Administration's 2027 calendar notice. Temporary holidays, election days and company-specific work calendars can change actual days off; confirm against the official notice before setting legal deadlines.</div>

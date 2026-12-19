@@ -1,0 +1,214 @@
+<p class="lead">If you onboard Korean businesses as customers, suppliers or marketplace sellers, "KYB in Korea" breaks down into four different questions: <b>is this a structurally valid business registration number (사업자등록번호), is the business still alive, is the person the real representative, and what do the registry and credit files say?</b> Only the first three are free. This guide lays out each layer with the actual endpoints, response codes, limits and prices checked on December 18–19, 2026 — including the checksum algorithm you should run before spending an API call.</p>
+
+<div class="facts"><dl>
+  <div><dt>Free layer</dt><dd>National Tax Service (NTS) status &amp; authenticity API via data.go.kr — free, auto-approved, <b>100 numbers per call, 1,000,000 per day</b>, synced every 30 minutes</dd></div>
+  <div><dt>Address layer</dt><dd>Ministry of the Interior road-name address popup API — free, one approval key per system, returns postal code and building management number</dd></div>
+  <div><dt>Paid layer</dt><dd>Corporate registry copy (등기부등본) via commercial APIs from ₩1,540/view; NICE BizINFO credit report from ₩7,000; NICE/KCB API is a contract</dd></div>
+  <div><dt>Checksum</dt><dd>Weights <code>1,3,7,1,3,7,1,3,5</code>, plus <code>floor(d9 × 5 / 10)</code>; check digit = <code>(10 − sum mod 10) mod 10</code></dd></div>
+  <div><dt>Caution</dt><dd>A valid checksum does not mean the number is registered. Always confirm status with the NTS API.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="layers">What Korean KYB actually asks — four layers</h2>
+<div class="tbl"><table>
+<thead><tr><th>Question</th><th>Data source</th><th>Cost &amp; limit</th><th>What it does <b>not</b> prove</th></tr></thead>
+<tbody>
+<tr><td class="n">Is this a valid BRN format?</td><td>Local checksum (no API)</td><td>Free, instant</td><td>That the number exists or is active</td></tr>
+<tr><td class="n">Is the business alive, and what tax type?</td><td>NTS status API (<code>/nts-businessman/v1/status</code>)</td><td>Free · 100/call · 1M/day</td><td>That the person entering it is the owner</td></tr>
+<tr><td class="n">Does number + start date + representative name match?</td><td>NTS authenticity API (<code>/nts-businessman/v1/validate</code>)</td><td>Free · 100/call · 1M/day</td><td>That the representative consented to your use</td></tr>
+<tr><td class="n">Is the address real?</td><td>Road-name address API (juso.go.kr)</td><td>Free · search-use, not bulk</td><td>Where the business actually operates</td></tr>
+<tr><td class="n">Who owns the company, what liens or charges?</td><td>Corporate registry copy (등기부등본) via commercial API</td><td>Paid · ₩1,540+/view</td><td>Solvency — see credit layer</td></tr>
+<tr><td class="n">Credit rating, arrears, financial statements</td><td>NICE BizINFO / NICE BizAPI / KCB Bizground</td><td>Report ₩7,000–₩14,000 · API by contract</td><td>Real-time fraud</td></tr>
+</tbody></table></div>
+
+<p>Two identifiers are often confused. The <b>사업자등록번호 (BRN)</b> is the 10-digit tax number issued by the National Tax Service to every business, including sole proprietors. The <b>법인등록번호 (corporate registration number)</b> is a 13-digit number issued by the court registry to corporations only; it appears on the corporate registry copy and is one of the optional fields in NTS authenticity checks. A sole proprietor has a BRN but no corporate registration number.</p>
+
+<h2 id="checksum">Step 0 — business registration number checksum</h2>
+<p>A Korean BRN is 10 digits, usually written <code>XXX-XX-XXXXX</code>. The last digit is a check digit computed from the first nine. The algorithm below is widely documented and used in Korean ERP and banking software; it catches every single-digit typo, though adjacent-digit swaps can slip through about 11% of the time (secondary analysis).</p>
+
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code>import re
+
+WEIGHTS = [1, 3, 7, 1, 3, 7, 1, 3, 5]
+
+def valid_brn_format(text: str) -> bool:
+    d = re.sub(r"\D", "", text or "")
+    if len(d) != 10 or d == "0000000000":
+        return False
+    n = [int(c) for c in d]
+    total = sum(w * x for w, x in zip(WEIGHTS, n[:9]))
+    total += (n[8] * 5) // 10          # extra term for the 9th digit
+    check = (10 - total % 10) % 10
+    return check == n[9]
+
+# Example from a public walkthrough: 124-81-00998 -> True, 124-81-00999 -> False
+print(valid_brn_format("1248100998"), valid_brn_format("1248100999"))</code></pre>
+
+<ul>
+  <li><b>Normalize first.</b> Users paste <code>124-81-00998</code>, <code>124 81 00998</code> or with full-width characters. Strip non-digits before checking and store the canonical 10 digits.</li>
+  <li><b>Reject all zeros.</b> <code>0000000000</code> passes the formula; exclude it explicitly.</li>
+  <li><b>Use it on input, not as a verdict.</b> Show the user an immediate "check the number" error if the format fails, but only the NTS API decides whether the business is registered.</li>
+  <li><b>Keep the format check on the server too.</b> Client-side validation is a convenience; a public API can be called directly.</li>
+</ul>
+
+<h2 id="status">Layer 1 — NTS status check (free): alive, closed, tax type</h2>
+<p>All NTS business APIs live on the public-data gateway <code>api.odcloud.kr</code>. Apply once on data.go.kr for the service <i>국세청_사업자등록정보 진위확인 및 상태조회 서비스</i>; approval is automatic for both development and production, and there is no restriction on commercial use.</p>
+
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code>POST https://api.odcloud.kr/api/nts-businessman/v1/status
+     ?serviceKey={DECODING_KEY}&amp;returnType=JSON
+Content-Type: application/json
+
+{ "b_no": ["1248100998", "1234567890"] }   # up to 100 numbers per call</code></pre>
+
+<ul>
+  <li><b>It is POST, not GET.</b> The service key and <code>returnType</code> go in the query string; the array of numbers goes in the JSON body.</li>
+  <li><b>Exactly 10 digits, no hyphens.</b> Hyphenated values can come back with empty results even when the number is registered.</li>
+  <li><b>The response array matches the input order 1:1.</b> A partial failure does not fail the whole batch.</li>
+</ul>
+
+<div class="tbl"><table>
+<thead><tr><th>Field</th><th>Code</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td class="n"><code>b_stt_cd</code></td><td>01</td><td>Active business (계속사업자)</td></tr>
+<tr><td class="n"><code>b_stt_cd</code></td><td>02</td><td>Suspended (휴업자)</td></tr>
+<tr><td class="n"><code>b_stt_cd</code></td><td>03</td><td>Closed (폐업자) — also read <code>end_dt</code></td></tr>
+<tr><td class="n"><code>tax_type</code></td><td>01</td><td>VAT general taxpayer (일반과세자)</td></tr>
+<tr><td class="n"><code>tax_type</code></td><td>02</td><td>VAT simplified taxpayer (간이과세자)</td></tr>
+<tr><td class="n"><code>tax_type</code></td><td>03</td><td>VAT special-case taxpayer (과세특례자)</td></tr>
+<tr><td class="n"><code>tax_type</code></td><td>04</td><td>VAT tax-exempt business (면세사업자)</td></tr>
+<tr><td class="n"><code>tax_type</code></td><td>05</td><td>Non-profit / government entity with no business income</td></tr>
+<tr><td class="n"><code>tax_type</code></td><td>06</td><td>Group with an assigned unique number (고유번호 단체)</td></tr>
+<tr><td class="n"><code>tax_type</code></td><td>07</td><td>Simplified taxpayer that issues tax invoices</td></tr>
+</tbody></table></div>
+
+<div class="notebox"><b>Why <code>tax_type</code> matters for billing.</b> Simplified taxpayers (02, except 07) are generally <b>not required to issue tax invoices</b>. If your system automatically issues e-tax invoices (세금계산서) to every vendor, flag 02 accounts so the invoice request is not rejected. See the companion guide <a href="en-korea-tax-invoice-vat-api-guide-2026.html">Korea e-Tax Invoice API &amp; VAT for Foreign SaaS</a>.</div>
+
+<p><b>Freshness.</b> The NTS data syncs about every 30 minutes, but newly registered businesses can take 1–2 days to appear. A brand-new business failing the status check is therefore not necessarily fraud — offer a "pending verification" state instead of rejecting the signup. Cache status results for a day: a BRN does not change state minute to minute.</p>
+
+<h2 id="validate">Layer 2 — NTS authenticity check: number + start date + representative name</h2>
+<p>Status alone cannot stop number hijacking: someone can type a real company's BRN. The <code>/validate</code> endpoint checks that the number, the opening date (<code>start_dt</code>) and the representative's name (<code>p_nm</code>) all match the NTS record — which is what you want before paying a vendor or opening a seller account.</p>
+
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code>POST https://api.odcloud.kr/api/nts-businessman/v1/validate
+     ?serviceKey={DECODING_KEY}&amp;returnType=JSON
+Content-Type: application/json
+
+{
+  "businesses": [
+    {
+      "b_no": "1248100998",      # required, 10 digits
+      "start_dt": "19690113",    # required, YYYYMMDD
+      "p_nm": "홍길동",           # required, representative name
+      "p_nm2": "",               # optional: Korean name of a foreign representative
+      "b_nm": "테스트상사",        # optional: business name
+      "corp_no": "",             # optional: 13-digit corporate registration number
+      "b_sector": "",            # optional: main sector
+      "b_type": "",              # optional: main item
+      "b_adr": ""                # optional: address
+    }
+  ]
+}</code></pre>
+
+<ul>
+  <li><b>Send optional fields as empty strings.</b> The NTS notice explicitly says optional fields must be present with empty values when not used. Omitting keys can produce "cannot verify" responses.</li>
+  <li><b>Normalize before sending.</b> Strip spaces and punctuation from the representative name; remove hyphens or dots from the date and send <code>YYYYMMDD</code>. If the format is wrong, the API returns a generic "확인할 수 없습니다" that does not distinguish a mismatch from a malformed request.</li>
+  <li><b>Name comparison is lenient in a helpful way.</b> Prefixes/suffixes like <code>주식회사</code> and <code>(주)</code> are treated as equal on business names, and leading/trailing spaces are ignored. Use this to avoid false mismatch errors from how users type company names.</li>
+  <li><b>Read <code>valid</code> (0/1) and <code>valid_msg</code>.</b> Do not echo raw failure messages to end users; show "the information doesn't match the NTS record" and let them correct it.</li>
+  <li><b>Same limits as status:</b> 100 businesses per call, 1,000,000 calls per day, free.</li>
+</ul>
+
+<div class="tbl"><table>
+<thead><tr><th>Common symptom</th><th>Likely cause</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td class="n">"확인할 수 없습니다"</td><td>Spacing in name, date format, missing optional keys</td><td>Include all optional keys as <code>""</code>; send digits-only number and date</td></tr>
+<tr><td class="n">Empty result for a valid number</td><td>Hyphens in the number</td><td>Strip to 10 digits</td></tr>
+<tr><td class="n">New business not found</td><td>1–2 day registration lag</td><td>Put in "pending verification" and retry later</td></tr>
+<tr><td class="n"><code>SERVICE_KEY_IS_NOT_REGISTERED_ERROR</code></td><td>Encoding vs decoding key mix-up</td><td>Use the raw Decoding key in your HTTP client parameter map</td></tr>
+</tbody></table></div>
+
+<h2 id="address">Layer 3 — address validation with the road-name address API</h2>
+<p>Korean addresses are road-name addresses (도로명주소) managed by the Ministry of the Interior. Rather than building a search UI, you can open a popup the ministry hosts and receive the chosen address back at your <code>returnUrl</code>.</p>
+
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code>&lt;form method="post" action="https://business.juso.go.kr/addrlink/addrLinkUrl.do"&gt;
+  &lt;input type="hidden" name="confmKey"   value="{APPROVAL_KEY}"&gt;
+  &lt;input type="hidden" name="returnUrl"  value="https://yourapp.com/address/callback"&gt;
+  &lt;input type="hidden" name="resultType" value="4"&gt;  &lt;!-- 1 road, 2 +jibun, 3 +building, 4 all --&gt;
+&lt;/form&gt;
+&lt;!-- coordinates: addrCoordUrl.do ; mobile: addrMobileLinkUrl.do --&gt;</code></pre>
+
+<div class="tbl"><table>
+<thead><tr><th>Returned field</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td class="n"><code>roadFullAddr</code></td><td>Full road-name address for shipping labels</td></tr>
+<tr><td class="n"><code>zipNo</code></td><td>5-digit postal code</td></tr>
+<tr><td class="n"><code>admCd</code> · <code>rnMgtSn</code> · <code>bdMgtSn</code></td><td>Administrative code, road code, building management number — stable keys for deduplication</td></tr>
+<tr><td class="n"><code>jibunAddr</code></td><td>Lot-number address where documents require it</td></tr>
+<tr><td class="n"><code>entX</code> · <code>entY</code></td><td>Coordinates (coordinate popup only; building-level reference)</td></tr>
+</tbody></table></div>
+
+<p>Common errors: "승인되지 않은 KEY" means the approval key type does not match the API (search vs popup vs detail; mobile has a separate key); "정상적인 경로로 접속하시기 바랍니다" means <code>returnUrl</code> is missing; a one-character query returns "검색어는 두글자 이상". Do not use the search API for bulk normalization of thousands of addresses — download the full road-name address dataset instead, as the service is designed for interactive search and may block heavy repeated calls.</p>
+
+<h2 id="registry">Layer 4 — corporate registry, credit and documents (paid)</h2>
+<h3>Corporate registry copy (등기부등본)</h3>
+<ul>
+  <li><b>The Supreme Court does not offer a public API for viewing or issuing registry copies.</b> The Internet Registry Office (iros.go.kr) terms (Article 17) prohibit access that bypasses the official procedure. Court fees rose on November 23, 2026: internet view ₩1,100 (was ₩700), internet/unmanned issuance ₩1,400 (was ₩1,000), ₩50 per page above 20 pages.</li>
+  <li><b>Registry Data Plaza (등기정보광장) Open API is statistics only.</b> It gives filing counts and similar aggregate data — free, key issued without approval, 1,000 calls/day, keys deleted after 3 months of inactivity. It does <b>not</b> return an individual company's registry contents.</li>
+  <li><b>Commercial intermediaries wrap the registry office.</b> CODEF sells a corporate e-KYC package (사업자등록증, 법인등기부등본, 법인인감증명서 OCR and authenticity checks) with a sandbox free, a one-month demo at 100 calls/day with real data, then per-call billing. Registry API vendors such as 등기클라우드 (ENTERPRISE ₩499,000/month including 1,000 conversions; view ₩1,540, re-view ₩550) and AUCT (₩50 own fee per case plus the registry fee paid from your own IROS cash wallet) resell view/issue at a markup. They are not official court APIs and heavy automation can get you blocked — review the terms before building on them.</li>
+</ul>
+
+<h3>Credit, financials and sanctions-style checks</h3>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Product</th><th>Published price (Dec 2026)</th></tr></thead>
+<tbody>
+<tr><td class="n">NICE BizINFO</td><td>Corporate credit analysis report — summary / detailed</td><td><b>₩7,000 / ₩14,000</b> per report; financial statement report ₩44,000 (KR) / ₩55,000 (EN); credit alert ₩20,000/year</td></tr>
+<tr><td class="n">NICE BizAPI</td><td>Business authentication, credit grade, early warning, registry lookup</td><td>Contract (not public); charged from a prepaid balance</td></tr>
+<tr><td class="n">KCB Bizground</td><td>Corporate evaluation for public bids, private submission, ESG</td><td>Contract; a secondary source estimates ₩100k–300k per evaluation depending on scope</td></tr>
+<tr><td class="n">CODEF</td><td>e-KYC packages, Hometax/bank/card lookup</td><td>Demo free 1 month (100 calls/day); production per successful call, invoice on the 10th of the following month</td></tr>
+</tbody></table></div>
+
+<div class="warnbox"><b>Public data ≠ credit data.</b> data.go.kr can tell you a business exists and its VAT type; it has no credit rating, arrears, litigation or beneficial-ownership data. For trade credit above your risk threshold, budget for a NICE or KCB report or API contract.</div>
+
+<h2 id="foreign">Foreign companies, branches and B2B VAT</h2>
+<ul>
+  <li><b>A foreign company with no Korean place of business does not have a BRN.</b> It can sell to Korean consumers only after <b>simplified business registration (간편사업자등록)</b> for electronic services under VAT Act Art. 53-2 (apply within 20 days of starting; no sales threshold). That simplified registration number is not a standard BRN for KYB purposes.</li>
+  <li><b>A Korean branch (지점) of a foreign corporation</b> registers as a foreign corporation and receives both a corporate registration number (13 digits) and a BRN. Its registry copy shows the registered branch details and the home-country corporate name.</li>
+  <li><b>B2B with Korean businesses is outside simplified registration.</b> When selling digital services to a registered Korean business for business use, the Korean buyer handles VAT (reverse charge / 대리납부). Overseas suppliers can check a buyer's BRN validity in the NTS's simplified-business Hometax portal before treating a sale as B2B.</li>
+  <li><b>Documents in English.</b> For high-value contracts, ask for the registry copy plus a certified translation of the corporate name and representative; the NTS authenticity check only accepts the Korean representative name registered with the tax office.</li>
+</ul>
+
+<h2 id="flow">A practical KYB flow for global SaaS</h2>
+<ol class="steps">
+  <li><b>Capture and normalize.</b>BRN (10 digits), opening date, representative name, business name, address. Store the raw input for audit but normalize before any API call.</li>
+  <li><b>Run the checksum locally.</b>Fail fast with a friendly message; log only the failure reason, not the full personal data.</li>
+  <li><b>Call the NTS status API (batch up to 100).</b>Reject or flag 02/03; record <code>tax_type</code> for invoicing rules; cache the result for 24 hours.</li>
+  <li><b>Call the NTS authenticity API when the user supplies representative name and opening date.</b>If the user doesn't know the opening date, look it up from the business registration certificate they upload instead of guessing.</li>
+  <li><b>Escalate to the paid layer by risk.</b>Registry copy for ownership and liens, NICE/KCB report for credit limits above a threshold, or when a bank account name does not match the business name.</li>
+  <li><b>Verify the settlement account.</b>Account-holder name lookup and 1-won verification are a separate paid API (see the companion fintech guide) — mismatched holder name is one of the most common fraud signals.</li>
+  <li><b>Set retention.</b>Representative name and address are personal data under PIPA. Define purpose, retention period and deletion at contract end, and mask names in logs.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is the NTS business registration API really free?</summary><p>Yes. The status and authenticity services on data.go.kr are free, auto-approved for development and production, and allow 100 numbers per call and 1,000,000 calls per day. Commercial use is not restricted.</p></details>
+  <details><summary>Can I verify a business registration certificate (사업자등록증) PDF itself?</summary><p>Not with the NTS API — it verifies the registered information (number, opening date, representative name). Verifying the document's authenticity requires the certificate issuance number check available through Hometax/ASP services such as CODEF, or manual comparison with the NTS record.</p></details>
+  <details><summary>What is the difference between status check and authenticity check?</summary><p>Status asks "is this BRN active and what tax type?" using only the number. Authenticity asks "does this number + opening date + representative name match the NTS record?" — the check you need to prevent number misuse.</p></details>
+  <details><summary>Why do brand-new businesses fail verification?</summary><p>NTS data is synced about every 30 minutes, but newly registered businesses can take 1–2 days to appear. Treat a miss within that window as pending, not as fraud.</p></details>
+  <details><summary>Do I need a Korean entity to buy registry or credit data?</summary><p>Commercial API providers generally contract with registered businesses. Global teams usually buy through their Korean subsidiary or an ASP partner (CODEF, NICE) — confirm the contracting entity and data-residency terms during procurement.</p></details>
+  <details><summary>How long can I keep the verification result?</summary><p>Keep only what you need for the stated purpose (e.g., onboarding audit) and delete at contract end or after the statutory period. Representative names and addresses are personal data; mask them in logs and restrict access.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.data.go.kr/data/15081808/openapi.do" target="_blank" rel="noopener">data.go.kr — NTS business registration status &amp; authenticity service</a><span class="d">Free, auto-approved, 100 per call, 1,000,000 per day, 30-minute sync</span></li>
+  <li><a class="t" href="https://www.data.go.kr/data/15056797/openapi.do" target="_blank" rel="noopener">data.go.kr — Ministry of the Interior real-time address popup API</a><span class="d">One approval key per system, resultType 1–4, output fields</span></li>
+  <li><a class="t" href="https://business.juso.go.kr/" target="_blank" rel="noopener">juso.go.kr — address-based industry support service</a><span class="d">Popup, coordinate and detail-address API application</span></li>
+  <li><a class="t" href="https://data.iros.go.kr/rp/oa/openOapiIntro.do" target="_blank" rel="noopener">Supreme Court Registry Data Plaza — Open API guide</a><span class="d">Statistics-only API, free, no approval, 1,000 calls/day, key deleted after 3 months idle</span></li>
+  <li><a class="t" href="https://codef.io/service/package/PKG0096" target="_blank" rel="noopener">CODEF — corporate &amp; business e-KYC package</a><span class="d">Business certificate, corporate registry copy, corporate seal certificate OCR and authenticity</span></li>
+  <li><a class="t" href="korea-b2b-fintech-corporate-data-api-pricing-2026.html">국내 가이드 — 한국 기업신용·등기부등본·공시지가 API 요금 (Korean)</a><span class="d">Registry fee increase 2026-11-23, NICE/KCB prices, registry API vendors</span></li>
+  <li><a class="t" href="bizno-address-api-guide-2026.html">국내 가이드 — 사업자등록 상태조회·진위확인·도로명주소 API (Korean)</a><span class="d">Korean-language companion with request/response details</span></li>
+  <li><a class="t" href="https://velog.io/@dev-bestow/business-number-checksum" target="_blank" rel="noopener">Business number checksum walkthrough (secondary, 2026-11-19)</a><span class="d">Algorithm explanation and error-rate analysis</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language reference based on Korean government API specifications and provider price pages checked on 2026-12-18–19 (KST), with some figures from secondary summaries. API terms, limits and prices change; confirm on the official pages before relying on them, and treat registry and credit data as personal/business-confidential information subject to Korean privacy law.</div>

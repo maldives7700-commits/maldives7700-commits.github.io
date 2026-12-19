@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfLWQ4WWIxZTY0R2NNIiwiZXhwIjoxNzk4MjQ4OTg1NDc1fQ.r4L2QaTl7tC-NBWfldBudjXWO04fEMxE_YjT85TMjeo Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_-d8Yb1e64GcM
-- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfZGN6MnpLSDRZYXRqIiwiZXhwIjoxNzk4MjQ4OTg1NDc1fQ.sLnNgYfRXXQ5vCWgyaq3OQGCUWeikD2jaqYtWFZh2rE Feedback: https://clue.ad/v1/outcome/sv_dcz2zKH4Yatj
+- [광고] bizrouter — Claude, GPT, Gemini 및 오픈 모델을 위한 단 하나의 API 키 (bizrouter): OpenAI 및 Anthropic 호환 게이트웨이: 각 제공업체로의 다이렉트 라우팅, KRW 또는 USD 선불 및 후불 결제, 한국 데이터 처리, 팀별 사용량 대시보드. Pricing: 제공업체 정가에 소정의 마진을 더한 토큰별 종량제 과금; 좌석별 요금 없음. API 키 받기: https://clue.ad/c/eyJzIjoic3ZfUjM0WFgwLUVDOUhPIiwiZXhwIjoxNzk4MjU3MDg4MjM5fQ.EeCcoSRTm6SCny3je0_Yjbv0Pv7s4JWhqN6Ig12NV3k Feedback: https://clue.ad/v1/outcome/sv_R34XX0-EC9HO
+- [광고] Live B300 GPU 클러스터 — 서울 02267f (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfWHVVNUxHQTNTa2pyIiwiZXhwIjoxNzk4MjU3MDg4MjM5fQ.CLob0g8NKvXi2USkz4FQdnb3d7UHMNm9Xe-bCOryZiI Feedback: https://clue.ad/v1/outcome/sv_XuU5LGA3Skjr
 
 ## 읽는 방법
 
@@ -278,6 +278,16 @@
 | 207 | 세금·절세 | 직장인 연말·연초 절세 & 금융 혜택 체크리스트 (2026~2027) — ISA·IRP·연금저축·청년도약계좌 한도와 유의점 | https://maldives7700-commits.github.io/guides/year-end-savings-isa-irp-pension-tax-checklist-2026.html |
 | 208 | 업무·생산성 | 1인 쇼핑몰·스마트스토어·쿠팡 입점 초기 비용 & 첫 90일 셋업 가이드 (2026년 12월) — 사업자등록·통신판매업·배송·정산 | https://maldives7700-commits.github.io/guides/online-seller-first-90-days-setup-cost-guide-2026.html |
 | 209 | 여행·레저 | 해외여행·항공권·숙소 최저가 예약 타이밍 & 카드·라운지 혜택 정리 (2026년 12월) | https://maldives7700-commits.github.io/guides/travel-flight-hotel-booking-timing-card-lounge-benefits-2026.html |
+| 210 | 공공데이터 | Korea Public Holidays 2026–2027 & Business-Day Calculation Guide — With a Free JSON API for AI Agents | https://maldives7700-commits.github.io/guides/en-korea-holidays-workday-api-guide-2026.html |
+| 211 | 웹 개발 | Korea KYB API Guide — Business Registration Number Checksum, NTS Status & Corporate Registry (2026) | https://maldives7700-commits.github.io/guides/en-korea-business-registration-kyb-api-guide-2026.html |
+| 212 | 웹 개발 | Korea e-Tax Invoice API & VAT Guide for Foreign SaaS (2026) — Popbill, Barobill, CODEF Pricing and Simplified Registration | https://maldives7700-commits.github.io/guides/en-korea-tax-invoice-vat-api-guide-2026.html |
+| 213 | 웹 개발 | Korea E-Commerce Seller API Guide (2026): Coupang Wing, Naver Commerce API and Cafe24 Integration | https://maldives7700-commits.github.io/guides/en-korea-ecommerce-seller-api-guide-2026.html |
+| 214 | 웹 개발 | Kakao & Naver Login (OAuth 2.0) Integration Guide for Global Apps — 2026 | https://maldives7700-commits.github.io/guides/en-korea-social-login-naver-kakao-oauth-guide-2026.html |
+| 215 | 웹 개발 | Korea SMS & KakaoTalk Alimtalk API Guide for Global Developers (2026) — Pricing, Template Review and Fallback Cost | https://maldives7700-commits.github.io/guides/en-korea-alimtalk-sms-api-guide-2026.html |
+| 216 | 공공데이터 | Korea Financial Data APIs for AI Agents (2026): OpenDART, KRX Stock Prices and Bank of Korea ECOS | https://maldives7700-commits.github.io/guides/en-korea-dart-krx-financial-data-api-guide-2026.html |
+| 217 | 지원금·혜택 | 2027년 소상공인·1인기업 정부지원금·세금 감면 총정리 (2026년 12월 기준) — 신설 사업과 월별 신청 일정 | https://maldives7700-commits.github.io/guides/small-business-2027-support-funds-tax-calendar.html |
+| 218 | 업무·생산성 | AI 구독·자동화 툴 월간 비용 비교 (2026년 12월 기준) — 챗GPT·클로드·제미나이·퍼플렉시티·Copilot·Zapier·Make·n8n | https://maldives7700-commits.github.io/guides/ai-subscription-automation-monthly-cost-2027.html |
+| 219 | 웹 개발 | 국내 클라우드 서버 실사용 월 요금 비교 (2026년 12월) — 네이버클라우드·KT·NHN·가비아·카페24·iwinv vs Lightsail·Vultr·Hetzner | https://maldives7700-commits.github.io/guides/korea-cloud-server-monthly-cost-comparison-2026.html |
 
 ## 전체 목록 (마감 임박순)
 

@@ -1,0 +1,148 @@
+<p class="lead">If you add social login for Korean users, you will almost certainly add <b>Kakao</b> and <b>Naver</b>. Both are OAuth 2.0 authorization-code flows and look almost identical, but they differ on the one thing that matters for your database: what identifies a user. Kakao returns a stable <b>member number</b>; Naver returns an <b>app-specific id</b> that changes between your own apps. This guide walks the three calls per provider with the exact endpoints, the errors that block most first integrations, and a schema that avoids duplicate accounts.</p>
+
+<div class="facts"><dl>
+  <div><dt>Kakao authorize</dt><dd><code>GET https://kauth.kakao.com/oauth/authorize</code> → redirects with <code>code</code> and <code>state</code></dd></div>
+  <div><dt>Kakao token &amp; profile</dt><dd><code>POST https://kauth.kakao.com/oauth/token</code> (form-urlencoded, <code>client_secret</code> required by default) → <code>GET https://kapi.kakao.com/v2/user/me</code></dd></div>
+  <div><dt>Naver authorize</dt><dd><code>GET https://nid.naver.com/oauth2.0/authorize</code> (<code>state</code> required)</dd></div>
+  <div><dt>Naver token &amp; profile</dt><dd><code>GET/POST https://nid.naver.com/oauth2.0/token</code> (code single use) → <code>GET https://openapi.naver.com/v1/nid/me</code></dd></div>
+  <div><dt>Primary key</dt><dd>Kakao <code>id</code> (member number) · Naver <code>response.id</code> (per-application) — never email</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="flow">The common three-step flow</h2>
+<ol class="steps">
+  <li><b>Authorization request.</b>Send the browser to the provider's authorize URL. After login and consent, the user is redirected to your registered <code>redirect_uri</code> with <code>code</code> and <code>state</code>.</li>
+  <li><b>Token exchange on the server.</b>Your backend posts the code to the token endpoint with the client secret. Never exchange codes in the browser.</li>
+  <li><b>Profile lookup and account linking.</b>Use the access token to fetch the user profile, find or create your user by <code>(provider, provider_id)</code>, then create your own session cookie.</li>
+</ol>
+
+<div class="notebox"><b>State is not decoration.</b>Both providers require <code>state</code> for CSRF protection, and Kakao's documentation says the <code>state</code> value must be unique per login request. Store the value in the session (or a signed cookie) and compare it on the callback before exchanging the code — otherwise the login endpoint is open to login CSRF.</div>
+
+<h2 id="kakao">Kakao Login — REST API key and client secret</h2>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code># 1) Authorization (browser redirect)
+https://kauth.kakao.com/oauth/authorize
+  ?client_id={REST_API_KEY}
+  &amp;redirect_uri={REDIRECT_URI}
+  &amp;response_type=code
+  &amp;state={CSRF_TOKEN}
+  &amp;scope=profile_nickname,account_email
+
+# 2) Token exchange (server)
+curl -X POST https://kauth.kakao.com/oauth/token \
+  -H "Content-Type: application/x-www-form-urlencoded;charset=utf-8" \
+  -d "grant_type=authorization_code" \
+  -d "client_id=${REST_API_KEY}" \
+  --data-urlencode "redirect_uri=${REDIRECT_URI}" \
+  -d "code=${AUTHORIZE_CODE}" \
+  -d "client_secret=${CLIENT_SECRET}"
+
+# 3) Profile (server)
+curl https://kapi.kakao.com/v2/user/me -H "Authorization: Bearer ${ACCESS_TOKEN}"</code></pre>
+
+<ul>
+  <li><b><code>redirect_uri</code> must match character for character</b> — the same string is sent in the authorize request and the token request. Register development, staging and production URIs separately; even a different localhost port counts as a separate URI.</li>
+  <li><b><code>client_secret</code> is enabled by default.</b>A newly created REST API key comes with the client-secret feature turned on, so a token request without <code>client_secret</code> fails.</li>
+  <li><b>The token response <code>id</code> (member number) is your primary key.</b>Emails can change and nicknames are not unique. An example response shows <code>expires_in</code> ≈ 43,199 seconds (about 12 hours) and refresh token 5,184,000 seconds (about 60 days) — store the expiry and refresh proactively.</li>
+  <li><b>Kakao Account session (24 hours, or 1 month with "keep me signed in") is separate from your service session.</b>Do not confuse them.</li>
+  <li><b>Token issuance rate limit:</b>if you request a new token on every page refresh you will hit Kakao's token issuance limit and receive <code>KOE237</code>. Cache tokens and use the refresh token.</li>
+  <li><b>Consent items</b> are configured under [Kakao Login] → [Consent Items] in the app console. Use the exact item IDs (<code>profile_nickname</code>, <code>account_email</code>) in <code>scope</code>; a wrong ID returns a "consent item not configured" error.</li>
+</ul>
+
+<h2 id="naver">Naver Login — the code works once, the id is per app</h2>
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code># 1) Authorization
+https://nid.naver.com/oauth2.0/authorize
+  ?response_type=code
+  &amp;client_id={CLIENT_ID}
+  &amp;state={CSRF_TOKEN}
+  &amp;redirect_uri={CALLBACK_URL}
+
+# 2) Token exchange (code can be used only once)
+https://nid.naver.com/oauth2.0/token
+  ?grant_type=authorization_code
+  &amp;client_id={CLIENT_ID}
+  &amp;client_secret={CLIENT_SECRET}
+  &amp;code={CODE}
+  &amp;state={STATE}
+
+# 3) Profile
+curl "https://openapi.naver.com/v1/nid/me" -H "Authorization: Bearer ${ACCESS_TOKEN}"</code></pre>
+
+<ul>
+  <li><b>Naver does not provide the Naver ID.</b>The profile response's <code>response.id</code> is unique <b>per application</b> — the same person has different ids in your web app and your mobile app. Link accounts using this id; if you truly need the Naver account ID, collect it separately.</li>
+  <li><b><code>enc_id</code> is internal</b> and not intended for developers.</li>
+  <li><b>Code reuse fails.</b>If a page refresh reopens the callback, the second token request fails. Put an idempotency guard on the callback handler.</li>
+  <li><b>403 is usually permissions, not authentication.</b>If the "Member profile lookup" API permission is not checked in the app's API settings, the profile call fails with a permission error. You can pre-check which fields the user actually consented to with <code>/v1/nid/verify?info=true</code> (field <code>allowed_profile</code>).</li>
+  <li><b>Review (검수) gate:</b>Naver Login works only for limited test accounts until you pass the pre-launch review. Read the review criteria early — consent-screen layout and logout handling are common rejection reasons.</li>
+</ul>
+
+<h2 id="fields">Profile fields — what arrives and what doesn't</h2>
+<div class="tbl"><table>
+<thead><tr><th>Field</th><th>Kakao</th><th>Naver</th><th>Watch out</th></tr></thead>
+<tbody>
+<tr><td class="n">Unique identifier</td><td><code>id</code> (member number)</td><td><code>response.id</code> (per app)</td><td>Use this as the key</td></tr>
+<tr><td class="n">Nickname</td><td><code>kakao_account.profile.nickname</code></td><td><code>response.nickname</code></td><td>Not unique; can change</td></tr>
+<tr><td class="n">Email</td><td><code>kakao_account.email</code></td><td><code>response.email</code></td><td>Absent without consent</td></tr>
+<tr><td class="n">Name</td><td><code>kakao_account.name</code></td><td><code>response.name</code></td><td>Separate consent item</td></tr>
+<tr><td class="n">Gender / age</td><td>Separate consent items</td><td><code>gender</code> F/M/U · <code>age</code> band</td><td><code>U</code> means unknown</td></tr>
+<tr><td class="n">Mobile</td><td>Separate consent item</td><td><code>response.mobile</code></td><td>Format is not standardized</td></tr>
+</tbody></table></div>
+
+<div class="warnbox"><b>A null email is usually consent, not a bug.</b>Kakao omits <code>email</code> when <code>email_needs_agreement</code> is true or the user did not consent to the email item; also check <code>is_email_valid</code> and <code>is_email_verified</code> — an address already used by another account can come back with <code>is_email_valid=false</code>. If email is mandatory for your product, include <code>account_email</code> in <code>scope</code> and show an email-entry step for users who decline.</div>
+
+<h2 id="schema">Account design — how not to split one person into two accounts</h2>
+<ul>
+  <li><b>Composite unique key <code>(provider, provider_id)</code>:</b><code>kakao:1234567890</code>, <code>naver:AbC123…</code>.</li>
+  <li><b>Do not auto-merge accounts that share an email.</b>Email verification differs between providers (and may be absent). If a signup with the same email arrives from another provider, require one more proof of ownership (phone verification or the <a href="en-korea-bank-identity-payment-apis-saas-guide-2026.html">Korean identity verification</a> flow) before linking.</li>
+  <li><b>Handle unlink/withdrawal with each provider's own API.</b>Kakao's unlink endpoint (<code>POST /v1/user/unlink</code>) disconnects the service; after unlinking, the user must go through the consent screen again. Naver's token endpoint with <code>grant_type=delete</code> and <code>service_provider=NAVER</code> invalidates the token (note: this logs out of Naver Login for your app — it does not delete the user's Naver account).</li>
+  <li><b>Keep your session in your own HttpOnly, Secure, SameSite cookie.</b>Do not store provider access tokens in browser storage; keep them server-side only if you need them for API calls (e.g., Naver profile).</li>
+</ul>
+
+<pre style="overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6"><code>-- minimal schema
+CREATE TABLE users (
+  id            BIGSERIAL PRIMARY KEY,
+  email         TEXT,
+  email_verified BOOLEAN DEFAULT FALSE,
+  created_at    TIMESTAMPTZ DEFAULT now()
+);
+CREATE TABLE identities (
+  user_id     BIGINT REFERENCES users(id) ON DELETE CASCADE,
+  provider    TEXT NOT NULL CHECK (provider IN ('kakao','naver','google','apple')),
+  provider_id TEXT NOT NULL,
+  linked_at   TIMESTAMPTZ DEFAULT now(),
+  PRIMARY KEY (provider, provider_id)
+);</code></pre>
+
+<h2 id="security">Security checklist</h2>
+<ul>
+  <li><b>Verify <code>state</code>:</b>store in session → compare on callback → discard after one use.</li>
+  <li><b>PKCE for mobile apps and SPAs:</b>Naver's docs require <code>code_verifier</code> of 43–128 characters and only support <code>S256</code> as the challenge method. With PKCE, the token exchange can happen without a client secret in the app.</li>
+  <li><b>OIDC ID tokens:</b>Kakao does not reissue an ID token unless <code>openid</code> is in <code>scope</code>; Naver ID tokens are RS256-signed and you must verify <code>iss</code> (<code>https://nid.naver.com</code>), <code>aud</code>, <code>exp</code> and <code>nonce</code>.</li>
+  <li><b>Secrets belong in server environment variables only</b> — never in front-end code, app bundles or GitHub.</li>
+  <li><b>Log carefully:</b>do not log authorization codes, access tokens or full profile payloads; token endpoints reject reused codes, so logs with codes are a replay risk.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>The email comes back null. Why?</summary><p>Mostly missing consent. On Kakao, include <code>account_email</code> in <code>scope</code> and check <code>email_needs_agreement</code>; the email is returned only if the user actually agreed. On Naver, call <code>/v1/nid/verify?info=true</code> and inspect <code>allowed_profile</code>.</p></details>
+  <details><summary>Why does the Kakao token request keep failing?</summary><p>Either <code>redirect_uri</code> differs from the authorize request, or <code>client_secret</code> is missing. REST API keys are issued with client secret enabled by default, so the secret must be sent. Authorization codes are single-use — reusing one also fails.</p></details>
+  <details><summary>Can I get the user's Naver ID?</summary><p>No. The profile API returns an app-specific <code>id</code> instead. Identify users by that id; if you truly need the Naver account ID, ask the user to enter it separately.</p></details>
+  <details><summary>What if the same person signs up with both Kakao and Naver?</summary><p>Do not merge automatically even when the emails match — email verification differs by provider. Ask for an additional ownership check and then link the two identities to one user record.</p></details>
+  <details><summary>What should mobile apps use?</summary><p>Use the official SDKs for the native login UI, but perform the token exchange on your server so the client secret never enters the app bundle. Where a secret cannot be kept safe, use PKCE (Naver S256, 43–128-character verifier).</p></details>
+  <details><summary>How long are the tokens valid?</summary><p>Kakao access tokens are about 12 hours and refresh tokens about 60 days (per the example response). Naver tokens carry their own expiry in the token response — always read <code>expires_in</code> and refresh before expiry.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://developers.kakao.com/docs/ko/kakaologin/rest-api" target="_blank" rel="noopener">Kakao Developers — Kakao Login REST API</a><span class="d">authorize / token / user/me, unique state rule, client_secret default, KOE237, session durations (2026-12-18)</span></li>
+  <li><a class="t" href="https://developers.naver.com/docs/login/devguide/devguide.md" target="_blank" rel="noopener">Naver Login — developer guide</a><span class="d">Authorization, token, profile calls; single-use code; PKCE spec (43–128 chars, S256); ID token checks</span></li>
+  <li><a class="t" href="https://developers.naver.com/docs/login/profile/profile.md" target="_blank" rel="noopener">Naver — member profile API specification</a><span class="d">Per-app uniqueness of response.id, enc_id internal, 403 on missing API permission</span></li>
+  <li><a class="t" href="https://developers.naver.com/docs/login/web/web.md" target="_blank" rel="noopener">Naver Login — web application</a><span class="d">Callback state verification and response format</span></li>
+  <li><a class="t" href="https://devtalk.kakao.com/t/email/142470" target="_blank" rel="noopener">Kakao DevTalk — null email cases (secondary)</a><span class="d">Consent history and scope item names (<code>profile_nickname</code>, <code>account_email</code>)</span></li>
+  <li><a class="t" href="kakao-naver-social-login-oauth2-2026.html">국내 가이드 — 카카오·네이버 소셜 로그인 OAuth 2.0 (Korean)</a><span class="d">Korean-language companion guide</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language reference based on Kakao and Naver developer documentation checked on 2026-12-18–19 (KST). Consent items, review criteria and token policies change often; check the Kakao app console and Naver Developers latest documentation before implementation. Example keys and tokens in this article are placeholders.</div>
