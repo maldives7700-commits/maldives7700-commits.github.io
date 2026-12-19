@@ -1,0 +1,149 @@
+<p class="lead">Edge traffic in 2026 has three kinds of visitors you must treat differently: <b>human customers, good bots</b> (search and AI search engines that send you referral traffic), and <b>scrapers and runaway AI agents</b> that can fetch thousands of pages for every referral. Cloudflare, AWS CloudFront (with AWS WAF) and Fastly each expose a different mix of rate limiting, bot mitigation and AI crawler control, and AWS WAF's pricing changes on <b>February 1, 2027</b>. This guide compares what each platform actually offers as of December 2026 — rate-limit rules, bot management price points, AI crawler settings, pay-per-crawl and Web Bot Auth — and shows how to stop bad traffic without blocking the crawlers you want.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>2026-12-20 (KST) · Cloudflare pricing, AI Crawl Control and pay-per-crawl docs, AWS WAF pricing pages (through 2027-01-31 and from 2027-02-01), Fastly pricing and bot-management documentation, CloudFront/WAF Bot Control docs and release notes</dd></div>
+  <div><dt>Cloudflare plans</dt><dd>Free $0 · Pro $20/mo (annual) or $25 monthly · Business $200/mo (annual) or $250 monthly · Enterprise by contract · rate-limit rules: Free 1 rule (10 s, IP), Pro 2 rules (max 1 min), Business 5 rules (10 min) · custom rules 5 / 20 / 100 · Turnstile free, unlimited challenges</dd></div>
+  <div><dt>Cloudflare AI crawler controls</dt><dd><b>AI Crawl Control on all plans including Free</b>; training / search / agent controls; bot-by-bot allow or block; <b>pay per crawl</b> (private beta) with HTTP 402, site-set price with a <b>$0.001 minimum per crawl</b>, Cloudflare as merchant of record · Enterprise Bot Management is sales-led (third-party estimate: often $5,000–$25,000+/year)</dd></div>
+  <div><dt>AWS WAF pricing</dt><dd>Through 2027-01-31: $5.00/web ACL/mo, $1.00/rule/mo, $1.00/rule group/mo, $0.60/million requests, $0.20/million per 500 WCUs above 1,500, $0.30/million per extra 16 KB body · <b>From 2027-02-01:</b> $0.01/hour per protected resource (~$7.30/mo), $0.60/million base requests, <b>$5.00/million premium requests</b> (Targeted Bot Control, Fraud Control, API Security, AI Security); Web ACL, rule, capacity, body inspection, CAPTCHA and Challenge charges removed</dd></div>
+  <div><dt>AWS Bot Control</dt><dd>$10.00/month per web ACL · Common: first 10M requests/month free, then $1.00/million · Targeted (includes Common): first 1M/month free, then $10.00/million · <b>AI category blocks AI bots by default, even verified ones</b> · AI traffic monetization (x402) available at no extra charge, CloudFront only</dd></div>
+  <div><dt>Fastly</dt><dd>Does not block AI crawlers by default · Bot Management add-on sold with Full-Site Delivery or Streaming Delivery (contact sales; starts in monitor/log mode) · Next-Gen WAF AI signals: verified/suspected × crawler/fetcher · AI crawler and fetcher dashboards · paywall through TollBit · without the add-on, a VCL or request condition can refuse on user agent</dd></div>
+  <div><dt>Standards</dt><dd>robots.txt tokens per AI bot role (training/search/user-triggered) · <b>Web Bot Auth</b> cryptographic signatures: CloudFront Bot Control v4.0 (2025-12-04) and v6.0 (2026-06-01) verify signed agents · llms.txt is a content map, not an access control</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="layers">1. Separate the traffic before choosing a product</h2>
+<div class="tbl"><table>
+<thead><tr><th>Visitor</th><th>Example</th><th>What you usually want</th><th>Lever</th></tr></thead>
+<tbody>
+<tr><td class="n">Human customer</td><td>Browser or mobile app user</td><td>Allow; challenge only on abuse signals</td><td>CDN cache, WAF managed rules, Turnstile/CAPTCHA on forms, rate limit by IP/session</td></tr>
+<tr><td class="n">Search / AI search bot</td><td>Googlebot, Bingbot, OAI-SearchBot, PerplexityBot, Claude-User</td><td>Allow: these send referrals</td><td>Verified bot allow list, robots.txt, separate rate bucket</td></tr>
+<tr><td class="n">Training crawler</td><td>GPTBot, ClaudeBot, CCBot, Google-Extended, Bytespider, Meta-ExternalAgent</td><td>Decide: block, allow, or charge</td><td>AI Crawl Control / WAF AI category / robots.txt / pay per crawl</td></tr>
+<tr><td class="n">User-triggered AI agent</td><td>ChatGPT-User, Claude-User, Perplexity-User fetching a page for a live answer</td><td>Usually allow (small volume, real user waiting)</td><td>Agent category policy; Web Bot Auth verification</td></tr>
+<tr><td class="n">Bad bot / scraper / LLM endpoint abuse</td><td>Credential stuffing, scraping, prompt abuse against /api/chat</td><td>Block or challenge</td><td>Bot management, rate limits, AI Security rule group for LLM/MCP/A2A endpoints</td></tr>
+</tbody></table></div>
+<p>The practical order is: <b>identify</b> (verified bots, Web Bot Auth, ML/fingerprint detection) → <b>policy</b> (allow/block/charge by category) → <b>limit</b> (rate rules on sensitive routes) → <b>monitor</b> (403/402/429 rates, cache hit rate, crawler breakdown).</p>
+
+<h2 id="cloudflare">2. Cloudflare — AI Crawl Control on every plan, pay per crawl in private beta</h2>
+<ul>
+  <li><b>Plans and rate limits:</b> Free includes a free managed WAF ruleset, 5 custom rules, 1 rate-limit rule (10 seconds, IP), Bot Fight Mode and unlimited DDoS mitigation; Pro ($20/mo annual, $25 monthly) raises this to 20 custom rules, 2 rate-limit rules up to 1 minute, Super Bot Fight Mode and image optimisation; Business ($200/mo annual, $250 monthly) gives 100 custom rules, 5 rate-limit rules up to 10 minutes and regex; Enterprise is contracted.</li>
+  <li><b>Turnstile:</b> free, unlimited challenges, 20 widgets with up to 10 hostnames per widget, 300-second single-use tokens, usable standalone without other Cloudflare services.</li>
+  <li><b>AI Crawl Control (all plans, including Free):</b> shows which AI crawlers visit, how often, and whether they obey robots.txt; lets you allow or block individual crawlers by role (training, search, agent); detection uses machine learning, behavioural analysis and fingerprinting from Cloudflare's view of about 20% of Internet traffic. Cloudflare says its <b>Bot Preference Sync</b> can also write the matching robots.txt.</li>
+  <li><b>Onboarding defaults changed on September 15, 2026:</b> for ad-supported sites, onboarding now recommends disallowing training and blocking agents on pages with ads, while new sites otherwise default to Allow. Check your zone's policy rather than assuming the default.</li>
+  <li><b>Pay per crawl (private beta):</b> when a crawler requests content, it either presents payment intent via request headers for an HTTP 200 response or receives <b>HTTP 402 Payment Required</b> with the price. The site sets the default price per successful crawl (minimum <b>$0.001</b>) and can enable dynamic pricing by content. Cloudflare acts as merchant of record. Note: WAF or Bot Management <b>block rules override pay per crawl</b> — if the crawler is blocked there, it gets no access and no charge.</li>
+  <li><b>Bot Management and BotBase:</b> Enterprise add-ons sold by the account team; Cloudflare does not publish prices. Third-party marketplace data (Vendr, Feb 2026) puts advanced bot management at roughly $5,000–$25,000+ per year — treat that as a market estimate, not a list price.</li>
+  <li><b>AI Security for LLM endpoints:</b> Cloudflare's broader AI Gateway/WAF products are separate from AI Crawl Control; pair traffic policy with prompt firewalls on your own API routes.</li>
+</ul>
+
+<h2 id="aws">3. AWS CloudFront + AWS WAF — Bot Control blocks AI bots by default, and pricing changes in February 2027</h2>
+<ul>
+  <li><b>CloudFront alone does not block AI bots.</b> Once you add the paid <b>AWS WAF Bot Control</b> rule group, its <b>AI category rule blocks AI bots by default, even verified ones</b>. Other category rules block only bots that cannot be verified, and user-triggered fetchers (ChatGPT-User, Claude-User, Perplexity-User) are counted as unverified even from vendor addresses.</li>
+  <li><b>Web Bot Auth:</b> from Bot Control version 4.0 (December 4, 2025, CloudFront only) the AI rule lets through AI agents that prove their identity with a Web Bot Auth signature. Version 6.0 (June 1, 2026) extends this to regional AWS WAF and counts valid signatures as verified across <b>all</b> bot categories. AWS says neither release changed the default version — select the target version explicitly.</li>
+  <li><b>Actions:</b> Block, Allow, Monitor, CAPTCHA, Challenge, or (CloudFront only) <b>Monetize</b>, which returns HTTP 402 with payment instructions. Default refusal is HTTP 403.</li>
+  <li><b>AI traffic monetization (x402):</b> since June 2026 AWS WAF can answer AI traffic with an x402 price paid in stablecoins, only where the WAF sits in front of CloudFront. No extra charge.</li>
+  <li><b>AI Security rule group:</b> protects LLM, MCP and Agent2Agent (A2A) endpoints, blocks malformed MCP/A2A messages; billed at $5.00 per million requests on top of the $0.60 request fee. API Security costs the same and has no subscription fee.</li>
+</ul>
+<div class="tbl"><table>
+<thead><tr><th>Component</th><th>Through 2027-01-31</th><th>From 2027-02-01</th></tr></thead>
+<tbody>
+<tr><td class="n">Web ACL</td><td>$5.00 / month</td><td>Not charged</td></tr>
+<tr><td class="n">Rule / rule group</td><td>$1.00 each / month</td><td>Not charged</td></tr>
+<tr><td class="n">Protected resource</td><td>—</td><td>$0.01 / hour (~$7.30/month)</td></tr>
+<tr><td class="n">Base requests</td><td>$0.60 / million</td><td>$0.60 / million</td></tr>
+<tr><td class="n">Extra capacity</td><td>$0.20/M per 500 WCUs above 1,500</td><td>Removed</td></tr>
+<tr><td class="n">Extra body inspection</td><td>$0.30/M per extra 16 KB</td><td>Removed</td></tr>
+<tr><td class="n">Premium requests (Targeted Bot Control, Fraud, API/AI Security)</td><td>Bot Control request fees below</td><td>$5.00 / million on top of base</td></tr>
+<tr><td class="n">Bot Control subscription</td><td>$10 / month per web ACL</td><td>$10 / month per web ACL</td></tr>
+<tr><td class="n">Bot Control requests — Common</td><td>First 10M/month free, then $1.00/M</td><td>First 10M/month free, then $1.00/M</td></tr>
+<tr><td class="n">Bot Control requests — Targeted</td><td>First 1M/month free, then $10.00/M</td><td>First 1M/month free, then $10.00/M</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>Worked example (10 million requests/month, 3 protected resources):</b> through January 2027 — 1 web ACL $5 + rules (say 6) $6 + 10M requests $6 + Targeted Bot Control $10 + 9M targeted requests $90 = <b>$117/month</b>. From February 2027 — 3 resources × $7.30 = $21.90 + base $6 + Targeted Bot Control subscription $10 + premium requests 9M × $5 = $45 → <b>$82.90/month</b>. Sites with many rules and large bodies win under the new pricing; sites that only use Common Bot Control or no bot control may pay more because of the per-resource fee.</div>
+
+<h2 id="fastly">4. Fastly — no default AI block, bot management by contract</h2>
+<ul>
+  <li><b>Defaults:</b> Fastly does not block AI crawlers by default. Its paid <b>Bot Management</b> add-on (sold with Full-Site Delivery or Streaming Delivery) starts in "Log (monitor only)" and does not block until you switch Protection mode to "Block (active enforcement)".</li>
+  <li><b>Controls:</b> set an action for a whole category (including AI crawlers) or one named bot. The Next-Gen WAF exposes four AI signals in Edge WAF deployments: <b>verified or suspected</b> × <b>crawler</b> (training/indexing) or <b>fetcher</b> (real-time fetch for a user's question).</li>
+  <li><b>Dashboards:</b> AI crawler and fetcher dashboards show which bots are reading what. Paywall monetization is routed through a partner (TollBit) via a rule that sends AI bots to the paywall — it requires paid Bot Management.</li>
+  <li><b>Without the add-on:</b> a custom VCL snippet or request condition on the user-agent can refuse a crawler with 403 or 405; Next-Gen WAF blocks with 406 unless changed. Refusals may appear as Fastly "Error 54113" routing-layer pages.</li>
+  <li><b>Pricing:</b> Fastly's public pricing page is usage-based; a third-party capture (December 16, 2026) lists the cheapest paid plan around <b>$500/month</b> with AI Bot Management, Bot Management and API Security marked "contact sales". Fastly does not publish bot-management list prices — budget from a quote.</li>
+</ul>
+
+<h2 id="robots">5. robots.txt, Web Bot Auth and pay per crawl — what each can and cannot do</h2>
+<div class="tbl"><table>
+<thead><tr><th>Token / mechanism</th><th>Owner</th><th>Role</th><th>Enforce at edge?</th></tr></thead>
+<tbody>
+<tr><td class="n">Googlebot · Bingbot</td><td>Google · Microsoft</td><td>Search indexing</td><td>Allow via verified bot lists</td></tr>
+<tr><td class="n">Google-Extended</td><td>Google</td><td>Gemini / Vertex training and grounding</td><td>robots.txt token or AI Crawl Control</td></tr>
+<tr><td class="n">GPTBot</td><td>OpenAI</td><td>Model training</td><td>Block or charge</td></tr>
+<tr><td class="n">OAI-SearchBot · ChatGPT-User</td><td>OpenAI</td><td>Search indexing · user-triggered fetch</td><td>Usually allow</td></tr>
+<tr><td class="n">ClaudeBot · Claude-User</td><td>Anthropic</td><td>Training/crawling · user-triggered fetch</td><td>Separate policy per token</td></tr>
+<tr><td class="n">CCBot</td><td>Common Crawl</td><td>Open research corpus</td><td>Block or allow</td></tr>
+<tr><td class="n">PerplexityBot · Perplexity-User</td><td>Perplexity</td><td>Search index · user-triggered fetch</td><td>Usually allow the user fetcher</td></tr>
+<tr><td class="n">Bytespider · Amazonbot · Applebot-Extended · Meta-ExternalAgent</td><td>ByteDance · Amazon · Apple · Meta</td><td>Training / AI features</td><td>Block by default unless you want them</td></tr>
+<tr><td class="n">Web Bot Auth signature</td><td>IETF draft, implemented by Cloudflare, AWS, others</td><td>Cryptographic proof that an agent is who it says</td><td>Allow verified agents in Bot Control v6.0 / Cloudflare verified agents</td></tr>
+<tr><td class="n">llms.txt</td><td>Community proposal</td><td>Map of key content for LLMs</td><td>No — not an access control</td></tr>
+<tr><td class="n">HTTP 402 + pay per crawl</td><td>Cloudflare (beta), TollBit via Fastly, x402 via AWS/CloudFront</td><td>Charge crawlers per successful fetch</td><td>Yes, at the CDN/WAF</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>robots.txt is a request, not a lock.</b> Cloudflare's AI Crawl Control explicitly reports whether crawlers obey robots.txt because many do not. If you care, enforce at the edge and keep robots.txt consistent so legitimate bots do not get surprised.</li>
+  <li><b>Don't block your referral channel.</b> OAI-SearchBot, PerplexityBot and the "-User" fetchers send visitors; blocking the training bots (GPTBot, ClaudeBot, CCBot, Bytespider) is the common compromise.</li>
+  <li><b>Charging is still experimental.</b> Cloudflare's pay per crawl is in private beta and one independent review (November 2026) found no evidence crawlers were actually paying; AWS's x402 monetization only works behind CloudFront. Treat revenue from crawlers as upside, not a budget line.</li>
+</ul>
+
+<h2 id="compare">6. Same workload, three platforms — monthly cost comparison</h2>
+<p>Assume 20 million requests/month, 4 protected resources, 200 million tokens of LLM API traffic behind the edge, and a policy of blocking training crawlers while allowing search bots.</p>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Cloudflare</th><th>AWS CloudFront + WAF (from 2027-02)</th><th>Fastly</th></tr></thead>
+<tbody>
+<tr><td class="n">Plan / base</td><td>Business $200/mo (annual) or $250 monthly; Pro $20/$25 may be enough for small sites</td><td>$7.30 × 4 resources = $29.20 + $0.60/M × 20 = $12 base</td><td>Cheapest paid plan around $500/mo (third-party capture); enterprise quote</td></tr>
+<tr><td class="n">Bot / AI control</td><td>AI Crawl Control included on all plans; Bot Management Enterprise add-on (sales-led)</td><td>Bot Control $10/ACL/mo + premium $5/M (Targeted includes AI category)</td><td>Bot Management add-on (contact sales), starts in monitor mode</td></tr>
+<tr><td class="n">AI crawler blocking</td><td>Included — crawler-by-crawler allow/block</td><td>Included in Bot Control AI category (blocks by default; allow signed agents via Web Bot Auth)</td><td>Included in Bot Management AI crawler category</td></tr>
+<tr><td class="n">Charge crawlers</td><td>Pay per crawl (private beta, $0.001 min)</td><td>x402 Monetize action (CloudFront only, no extra fee)</td><td>TollBit paywall rule (needs Bot Management)</td></tr>
+<tr><td class="n">LLM/MCP endpoint protection</td><td>AI Gateway / WAF (separate)</td><td>AI Security rule group $5/M + $0.60/M</td><td>NGWAF AI signals</td></tr>
+<tr><td class="n">Turnstile / CAPTCHA</td><td>Free unlimited challenges</td><td>CAPTCHA/Challenge charges removed from 2027-02</td><td>NGWAF challenge</td></tr>
+<tr><td class="n">Typical monthly estimate</td><td><b>$200–$250</b> (Business) for the workload above</td><td><b>~$191</b> (base $41.20 + Bot Control $10 + 20M premium $100 + 10M extra targeted $30?) — recalculate per category share</td><td>Quote; platform fee from ~$500/mo plus Bot Management</td></tr>
+</tbody></table></div>
+<div class="warnbox"><b>Read the premium-request line carefully.</b> Under AWS's February 2027 pricing, any request inspected by a premium rule group costs $5.00 per million <b>in addition to</b> the base $0.60. Put Bot Control, Fraud Control and AI Security <b>after</b> cheap allow/block rules and use scope-down statements so harmless traffic never reaches premium rules. The same rule of thumb applies to Cloudflare: rate limits and WAF blocks should not consume paid bot-management actions unnecessarily.</div>
+
+<h2 id="checklist">7. Configuration checklist</h2>
+<ol class="steps">
+  <li><b>List your routes by value.</b> Login, signup, password reset, search, /api/chat, /api/mcp and checkout get distinct rate limits; static pages get none.</li>
+  <li><b>Classify bots by role.</b> Training vs search vs user-triggered agent — allow search and user fetchers, block or charge training bots.</li>
+  <li><b>Turn on verified-bot allow lists.</b> Cloudflare verified bots, AWS Web Bot Auth (Bot Control v6.0+), Fastly verified AI list — so good bots don't hit CAPTCHAs.</li>
+  <li><b>Set a rate-limit rule per IP and per session.</b> Cloudflare Free/Pro limits are small; Business raises to 5 rules and 10-minute windows. AWS WAF rate-based rules count toward rules; Fastly needs VCL or NGWAF.</li>
+  <li><b>Deploy challenge, not hard block, for ambiguous traffic.</b> Turnstile (Cloudflare) and CAPTCHA/Challenge (AWS WAF) preserve human access and reduce false positives.</li>
+  <li><b>Enforce robots.txt at the edge.</b> If you disallow training bots in robots.txt, also block them in AI Crawl Control / Bot Control so compliance is not optional.</li>
+  <li><b>Protect LLM/MCP/A2A endpoints separately.</b> AWS AI Security rule group; rate-limit token spend per user; log prompt and tool-call abuse signals.</li>
+  <li><b>Turn on logging and alerting.</b> Track 403/402/429 rates, bot category breakdown, cache hit ratio and origin offload; alert on sudden crawler spikes.</li>
+  <li><b>Schedule the pricing review before 2027-02-01.</b> Model AWS WAF under both pricing tables (resource count vs rule/capacity count) and re-check Cloudflare Enterprise and Fastly quotes.</li>
+  <li><b>Document the monetization decision.</b> If you enable pay per crawl or x402, record the price, the crawlers covered, and how payouts are handled; expect low actual revenue in 2026–2027.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Does CloudFront block AI crawlers by default?</summary><p>No. CloudFront alone does not block anything. If you add AWS WAF Bot Control, its AI category rule blocks AI bots by default, even verified ones, until you change the action to Allow, Monitor, Count or Monetize. From Bot Control v4.0 (December 2025) and v6.0 (June 2026), AI agents with valid Web Bot Auth signatures are treated as verified and allowed through the category rules.</p></details>
+  <details><summary>What is Cloudflare pay per crawl and is it live?</summary><p>It is a private-beta feature of AI Crawl Control: site owners set a price per successful crawl (minimum $0.001), crawlers either present payment intent or receive HTTP 402, and Cloudflare acts as merchant of record. It is available on all Cloudflare plan tiers as part of AI Crawl Control, but pay per crawl itself is still beta and there is little evidence of meaningful crawler payments in 2026.</p></details>
+  <details><summary>How much does AWS WAF cost after February 1, 2027?</summary><p>You pay $0.01 per hour per protected resource (about $7.30 per month), $0.60 per million base requests, and $5.00 per million premium requests inspected by Targeted Bot Control, Fraud Control, API Security or AI Security. Web ACL, rule, rule group, capacity, body inspection, CAPTCHA and Challenge charges are removed. Bot Control subscription stays at $10 per month per web ACL, with the first 10 million Common requests and first 1 million Targeted requests free each month.</p></details>
+  <details><summary>How do I allow ChatGPT or Perplexity to fetch pages for a user while blocking training crawlers?</summary><p>Use separate policies for the tokens: allow user-triggered fetchers such as ChatGPT-User, Claude-User and Perplexity-User, and search bots such as OAI-SearchBot and PerplexityBot, while blocking or charging training crawlers such as GPTBot, ClaudeBot, CCBot and Bytespider. On AWS WAF Bot Control, change the AI category action from Block to Count/Allow and add a custom rule for the bots you want to keep; on Cloudflare, set crawler-by-crawler actions in AI Crawl Control.</p></details>
+  <details><summary>Does Fastly block AI crawlers out of the box?</summary><p>No. Fastly does not block AI crawlers by default. Bot Management is a paid add-on tied to Full-Site Delivery or Streaming Delivery and starts in monitor mode until you switch to active blocking. Without it, you can refuse crawlers with a VCL snippet or request condition on the user agent.</p></details>
+  <details><summary>Is llms.txt an access control?</summary><p>No. llms.txt is a proposed map of key pages for language models; it does not block or authenticate anything. Access control has to happen at the CDN/WAF (AI Crawl Control, Bot Control, Bot Management) or with Web Bot Auth signatures. See the site's own <a href="/llms.txt">llms.txt</a> for an example of the format.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.cloudflare.com/ai-crawl-control/" target="_blank" rel="noopener">Cloudflare — AI Crawl Control</a><span class="d">Visibility, crawler-by-crawler block/allow, detection from ~20% of Internet traffic, pay per crawl (private beta)</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/ai-crawl-control/features/pay-per-crawl/what-is-pay-per-crawl/" target="_blank" rel="noopener">Cloudflare Docs — What is Pay Per Crawl?</a><span class="d">Closed beta, HTTP 402, Cloudflare as merchant of record, WAF/Bot Management block overrides pay per crawl</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/ai-crawl-control/features/pay-per-crawl/use-pay-per-crawl-as-site-owner/set-a-pay-per-crawl-price/" target="_blank" rel="noopener">Cloudflare Docs — Set a pay per crawl price</a><span class="d">$0.001 minimum per successful crawl, dynamic pricing option</span></li>
+  <li><a class="t" href="https://aws.amazon.com/waf/pricing/" target="_blank" rel="noopener">AWS — AWS WAF Pricing</a><span class="d">Pricing through 2027-01-31 and from 2027-02-01; Bot Control, Fraud Control, API &amp; AI Security; AI traffic monetization</span></li>
+  <li><a class="t" href="https://www.vanessafox.com/ai-crawler-settings-by-host-and-cdn-cloudflare-fastly-akamai-wp-engine-shopify-and-more/" target="_blank" rel="noopener">Vanessa Fox — AI Crawler Settings by Host and CDN (updated 2026-11-17)</a><span class="d">Provider comparison: Cloudflare, Fastly, CloudFront/AWS WAF defaults and controls; v4.0 and v6.0 Web Bot Auth dates</span></li>
+  <li><a class="t" href="https://ai.d3.com/resources/guides/ai-agent-tools-compared" target="_blank" rel="noopener">D3 — AI bot tools compared: see, verify and charge AI agents (2026-12-09)</a><span class="d">Cloudflare, Akamai, Fastly and AWS WAF capabilities: detection, Web Bot Auth, pay per crawl, TollBit, x402</span></li>
+  <li><a class="t" href="https://agentreadycrawlers.com/compare/cloudflare-vs-aws-waf-bot-control/" target="_blank" rel="noopener">Agent Ready Crawlers — Cloudflare vs AWS WAF Bot Control (2026-11-04)</a><span class="d">Plan prices, AI Crawl Control on Free, Bot Control pricing and free allowances</span></li>
+  <li><a class="t" href="https://antibot.dev/compare/cloudflare-vs-aws-waf-bot-control/" target="_blank" rel="noopener">AntiBot.dev — Cloudflare Bot Management vs AWS WAF Bot Control pricing (2026-11-13)</a><span class="d">Enterprise sales-led bot management, third-party estimate $5,000–$25,000+/year, AWS per-ACL and per-request charges</span></li>
+  <li><a class="t" href="https://rewindex.com/company/fastly/pricing" target="_blank" rel="noopener">Rewindex — Fastly pricing (captured 2026-12-16)</a><span class="d">Usage-based pricing, ~$500/month cheapest paid plan, Bot Management and AI Bot Management contact sales</span></li>
+  <li><a class="t" href="rate-limiting-bot-defense-waf-comparison-2026.html">Korean guide — Rate Limiting·봇 방어·WAF 실전 비교</a><span class="d">Cloudflare WAF plans, Turnstile, Upstash Ratelimit and Arcjet pricing in Korean</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language reference compiled on 2026-12-20 (KST) from Cloudflare, AWS and Fastly official pricing pages and documentation plus independent comparisons. Prices, beta features and default bot policies change frequently; AWS WAF pricing changes on 2027-02-01. Verify current terms and run your own traffic estimates before committing to a plan.</div>

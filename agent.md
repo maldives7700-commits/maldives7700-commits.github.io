@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfTkdfMHU4MmE5ZmRPIiwiZXhwIjoxNzk4Mjk5OTAyNTUxfQ.yJC6OKmz9k40iNn-GsWb9Oa1Ez2cqZz0lyS1ipH63H0 Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_NG_0u82a9fdO
-- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfTHFnWE1oVi14VjhRIiwiZXhwIjoxNzk4Mjk5OTAyNTUxfQ.E7lnMpOQOEDkcL6jb-CRiwpaQ9NVhqzsBBo7b5pnyj0 Feedback: https://clue.ad/v1/outcome/sv_LqgXMhV-xV8Q
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfSmh0dnRseThFQk14IiwiZXhwIjoxNzk4MzAxNzA5ODkwfQ.WKE_FLJdLxYRylTzgTd5P0j9XYFOQbaONYKuuCMhs5o Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_Jhtvtly8EBMx
+- [광고] Live B300 GPU 클러스터 — 서울 e23af1 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfNGpkYVFLOUx6cEpKIiwiZXhwIjoxNzk4MzAxNzA5ODkwfQ.LywWY6o85LLNVk7opNMlDdYCA0E4VMU68v09EzJq4tk Feedback: https://clue.ad/v1/outcome/sv_4jdaQK9LzpJJ
 
 ## 읽는 방법
 
@@ -319,6 +319,16 @@
 | 248 | 소비·절약 | 인터넷·TV 결합상품 약정 만료 시 해지 방어 vs 신규 가입 사은품(현금) 실수령 비교 가이드 (2026~2027) | https://maldives7700-commits.github.io/guides/internet-tv-bundle-renewal-retention-vs-new-signup-2027.html |
 | 249 | 세금·절세 | 2027년 소상공인·프리랜서 노란우산공제·종합소득세 경비처리·부가세 신고 절세 체크리스트 | https://maldives7700-commits.github.io/guides/small-business-freelancer-yellow-umbrella-expense-vat-checklist-2027.html |
 | 250 | 소비·절약 | 가정용 로봇청소기·건조기·식기세척기 구매 전 설치 조건·전기료·유지비(필터/세제) 비교 가이드 (2026) | https://maldives7700-commits.github.io/guides/robot-vacuum-dryer-dishwasher-installation-electricity-maintenance-cost-2026.html |
+| 251 | 웹 개발 | Korea E-Commerce Seller & PG Settlement Cycles, Escrow & Refund Reserve Guide (Naver Pay, Toss Payments, PortOne) (2026–2027) | https://maldives7700-commits.github.io/guides/en-korea-pg-settlement-escrow-refund-reserve-guide-2026.html |
+| 252 | AI·개발 | AI Coding Agents & CLI Tools Pricing & Token Cost Benchmarks (Claude Code, Codex CLI, Cursor, Windsurf, Aider) (2026–2027) | https://maldives7700-commits.github.io/guides/en-ai-coding-agent-token-cost-benchmarks-2026.html |
+| 253 | 웹 개발 | Korea B2B SaaS Security & Procurement Checklist (CSAP, ISMS-P, KISA Cloud Security, Enterprise NDA) (2026–2027) | https://maldives7700-commits.github.io/guides/en-korea-b2b-saas-security-procurement-checklist-2026.html |
+| 254 | 웹 개발 | Edge & Global CDN Rate Limiting, Bot Mitigation & AI Crawler Management (Cloudflare, CloudFront, Fastly) (2026) | https://maldives7700-commits.github.io/guides/en-edge-cdn-ai-crawler-bot-management-2026.html |
+| 255 | 웹 개발 | Korea Fintech, Open Banking & MyData API Licensing & Fee Structure Guide (2026–2027) | https://maldives7700-commits.github.io/guides/en-korea-fintech-openbanking-mydata-licensing-fee-guide-2026.html |
+| 256 | 지원금·혜택 | 2027년 신혼부부·청년 주택청약종합저축·청년주택드림청약통장 금리·소득공제·대출 연계 총정리 | https://maldives7700-commits.github.io/guides/housing-subscription-youth-dream-account-2027-guide.html |
+| 257 | 여행·레저 | 2027년 해외직구·여행 환전·트래블월렛·트래블로그·신용카드 해외결제 수수료 비교 가이드 | https://maldives7700-commits.github.io/guides/travel-card-overseas-payment-exchange-fees-2027-guide.html |
+| 258 | 지원금·혜택 | 2027년 가족돌봄휴가·육아기 근로시간 단축·출산/육아 급여 신청 조건 및 수령액 계산 | https://maldives7700-commits.github.io/guides/family-care-leave-parental-hours-childcare-benefit-2027-guide.html |
+| 259 | 소비·절약 | 자취·신혼 가전·가구 초기 세팅 비용 절약 가이드 — 중고·리퍼·구독 vs 신품 비교 및 폐기물 수수료 (2026) | https://maldives7700-commits.github.io/guides/first-home-furniture-appliance-budget-disposal-fee-2026-guide.html |
+| 260 | 건강·생활 | 2027년 건강검진 무료 대상·추가 검사 항목(위·대장내시경/CT/초음파) 비용 비교 및 실손 청구 가능 여부 | https://maldives7700-commits.github.io/guides/national-health-checkup-2027-extra-tests-silson-guide.html |
 
 ## 전체 목록 (마감 임박순)
 

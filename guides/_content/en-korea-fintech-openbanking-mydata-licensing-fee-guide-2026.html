@@ -1,0 +1,125 @@
+<p class="lead">Building a fintech product on top of Korean bank and card data involves three separate regimes: the <b>Electronic Financial Transactions Act</b> registration (PG, prepaid e-money, transfer services), the <b>KFTC Open Banking</b> participation agreement, and the <b>MyData (본인신용정보관리업) licence</b> under the Credit Information Act for consolidating personal credit information. Each has its own capital, security and conduct rules — and its own fee structure. MyData operators collectively paid <b>₩28.2 billion in 2023 and ₩32.8 billion in 2024</b> in data-transmission cost, and the 2026 cost re-survey is expected to lower the bill. This guide summarises licensing requirements, current fees, limits and the 2026–2027 reform agenda for foreign and domestic developers.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>2026-12-20 (KST) · Credit Information Act (Act No. 21445, in force 2026-09-11) and Enforcement Decree, Credit Information Supervision Rules (FSC Notice 2026-40, in force 2026-10-02), FSC MyData Development Plan (2026-08-25), KFTC Open Banking terms, PortOne and Kakao Pay/Naver Pay developer pricing</dd></div>
+  <div><dt>MyData licence</dt><dd>Personal Credit Information Management Business (본인신용정보관리업) · <b>capital ≥ ₩500 million</b> · sound business plan, major-shareholder and officer fitness, physical and IT facilities, security separation · <b>57 operators</b> active at end-July 2026, cumulative <b>1.9 billion customers</b> (duplicates counted) and <b>1.6 trillion information transmissions</b> · 10 licences returned by May 2026 (including all three telecom carriers)</dd></div>
+  <div><dt>MyData transmission fees</dt><dd>Cost-based billing set by the Korea Credit Information Services (KCAIS) after a triennial cost survey · total ₩28.2B (2023) → ₩32.8B (2024) → 2026 re-survey expected to cut the next three years · total allocated by each operator's <b>share of all successful API calls</b> (periodic + non-periodic) · periodic transfers are ~22% of calls but determine the total cost · <b>50% discount</b> for SMEs with prior-3-year revenue ≤ ₩8B · new services exempt for the first year</dd></div>
+  <div><dt>Open Banking (KFTC)</dt><dd>Standard API: balance, transactions, real-name account, sender info, deposit existence, withdrawals/deposits, card/prepaid/insurance/loan look-ups · <b>₩30–50 per transaction</b> (2nd-source summary; check KFTC fee schedule) · withdrawal limit ₩10 million/day per user; deposit up to ₩1 billion per transaction · guarantee insurance 100–300% of daily limit (default 200%, min ₩5 million) · recurring collection and payment-collection agency services excluded</dd></div>
+  <div><dt>Electronic finance registration</dt><dd>PG (전자지급결제대행) capital ₩300M / ₩1B / ₩2B by service scope; prepaid e-money ₩2B with 100% separate management of outstanding balances; settlement-fund external management phased 60→80→100%; amended EFT Act in force <b>2026-12-17</b> makes payment-fee disclosure statutory</dd></div>
+  <div><dt>MyData 2.0 (since 2025-06-19)</dt><dd>Default periodic transfer interval <b>1 week</b>; user may extend up to 1 month · periodic transfers stop after <b>6 months</b> without login and data is deleted after <b>1 year</b> · small inactive accounts (≤₩1 million, no transaction for 1 year) can be closed in-app</dd></div>
+  <div><dt>2026–2027 reform</dt><dd>FSC plan (2026-08-25): extend transmission rights from individuals to <b>all credit-information subjects (including sole proprietors and small businesses)</b>; add commerce and public information; broaden agent-executed rights (debt adjustment, phishing relief, policy loans, refinancing, unclaimed insurance); convert enumerated ancillary-business rules to a negative list; add virtual assets and policy-finance data</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="regimes">1. Which licence do you need? Four regimes at a glance</h2>
+<div class="tbl"><table>
+<thead><tr><th>Activity</th><th>Law / regulator</th><th>Requirement</th><th>Capital / key threshold</th><th>Fee basis</th></tr></thead>
+<tbody>
+<tr><td class="n">Payment gateway, prepaid e-money, transfer, small overseas remittance</td><td>Electronic Financial Transactions Act · FSC</td><td>Registration of e-finance business (전자금융업 등록)</td><td>PG ₩300M–₩2B depending on scope; prepaid ₩2B; IT staff and security requirements</td><td>Merchant fee; fee disclosure statutory from 2026-12-17</td></tr>
+<tr><td class="n">Account inquiry and transfer via bank APIs</td><td>KFTC Open Banking</td><td>Participation agreement; eligible e-finance operators or fintech firms that passed screening</td><td>Large operators ≥ ₩2B capital; small/medium below ₩2B</td><td>Per transaction fee (₩30–50 range per 2nd-source summary)</td></tr>
+<tr><td class="n">Consolidating a user's personal credit information from banks, cards, insurers, public agencies</td><td>Credit Information Act · FSC</td><td><b>MyData licence (본인신용정보관리업 허가)</b></td><td>Capital ≥ ₩500M; full licence review (preliminary + main)</td><td>Annual cost-based transmission fee allocated by API-call share</td></tr>
+<tr><td class="n">Credit bureau, personal credit scoring, debt collection</td><td>Credit Information Act · FSC</td><td>Separate credit-information business licence</td><td>₩500M–₩5B depending on scope</td><td>Commercial</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>Open Banking alone is not a MyData licence.</b> The FSC's Q&amp;A states that a service that simply lets users view balance, transaction history and account holder information obtained through open banking is not a MyData business. Once you combine that data with card, insurance, loan or public-agency credit information and present an integrated view, you are in MyData territory and need the licence even if the word "MyData" is not in your product name.</div>
+
+<h2 id="openbanking">2. KFTC Open Banking — scope, limits and fees</h2>
+<ul>
+  <li><b>What the standard API covers:</b> account balance, transaction history, account holder real-name check, sender information, account existence, withdrawal and deposit transfers; card, prepaid, insurance and loan inquiry expanded more recently.</li>
+  <li><b>Who can join:</b> electronic financial business operators (e-money, funds transfer, debit, prepaid, small overseas remittance) and certain fintech firms that pass industry screening. Capital is split at ₩2 billion between large and small/medium operators.</li>
+  <li><b>User limits and insurance:</b> withdrawal transfers are capped at <b>₩10 million per user per day</b>; deposit transfers up to ₩1 billion per transaction. Guarantee insurance is set at 200% of the basic daily limit by default (adjustable 100–300%, minimum ₩5 million).</li>
+  <li><b>What open banking cannot do:</b> scheduled payment/collection (납부서비스), payment-collection agency and skip-authentication services are excluded from open banking; recurring direct debits require a separate CMS or card/PG billing contract.</li>
+  <li><b>Fees:</b> the KFTC sets per-transaction fees; the widely cited range is ₩30–50 per call, with volume discounts negotiated for large users. Confirm the current KFTC fee schedule before pricing your product.</li>
+  <li><b>Comparison with aggregator APIs:</b> PortOne V2 integrates multiple PGs and identity verification with platform fees of <b>free below ₩50 million monthly GMV</b>, ₩100,000/month (₩50M–₩100M), ₩300,000/month (₩100M–₩500M), ₩500,000/month (above ₩500M), VAT excluded. For card recurring billing, Kakao Pay issues a CID and SID on a first ₩0 payment and charges a merchant fee (published average card 1.62% / prepaid 1.45% for some tiers; contract-specific).</li>
+</ul>
+
+<h2 id="mydata-license">3. MyData licence — who qualifies and what the review covers</h2>
+<ol class="steps">
+  <li><b>Legal form and capital.</b> A corporation with at least <b>₩500 million</b> in paid-in capital (or base property). Capital must come from clearly documented sources, not simple borrowing from financial institutions. FSC Q&amp;A says meeting the statutory amount satisfies the capital test, while the size may still be examined in the business-plan and loss-absorption review.</li>
+  <li><b>People and governance.</b> Major shareholders must have sufficient contribution capacity, sound financial standing and social credit; officers must not fall under disqualification grounds (Credit Information Act Articles 22, 22-8, 27).</li>
+  <li><b>Business plan.</b> The FSC reviews whether the plan is feasible and sound, including data items, partner institutions and revenue model. Changes after licensing can trigger conditions or change filings.</li>
+  <li><b>Physical and technical facilities.</b> Separate systems for the MyData business, access control, encryption, logging, disaster recovery, data separation and deletion, cloud and outsourcing governance. Existing systems may be used only if security separation is maintained; applying a network-separation rule to the MyData systems is expected.</li>
+  <li><b>Two-step approval.</b> Preliminary review (예비허가) followed by the main licence after meeting conditions. In 2026 a new applicant (BigTechPlus) filed a preliminary application in August, showing the window is still open.</li>
+  <li><b>Conduct rules after launch.</b> Do not coerce or unfairly induce transmission requests; do not scrape or use third-party pass-through to collect personal credit information; provide an internal conflict-of-interest policy; honour withdrawal of consent and deletion without penalties.</li>
+</ol>
+<div class="tbl"><table>
+<thead><tr><th>Transmission request must specify</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td class="n">Recipient of the request</td><td>Which bank, card company, insurer or public agency</td></tr>
+<tr><td class="n">Information requested</td><td>Specific items, not a blanket request</td></tr>
+<tr><td class="n">Who receives it</td><td>The MyData operator itself or another permitted recipient</td></tr>
+<tr><td class="n">Periodic or one-off</td><td>If periodic, the interval (default 1 week under MyData 2.0; extendable to 1 month)</td></tr>
+<tr><td class="n">Other prescribed matters</td><td>Set by Enforcement Decree</td></tr>
+</tbody></table></div>
+
+<h2 id="fees">4. How the MyData transmission fee is calculated</h2>
+<ul>
+  <li><b>Legal basis:</b> Credit Information Act Article 33-2(6) allows information providers to require MyData operators to bear the minimum cost of periodic transmissions; the Enforcement Decree and Supervision Rules (Article 23-5) set the cost-calculation standard through a consultative council led by the Korea Credit Information Services (KCAIS).</li>
+  <li><b>Cost survey every three years:</b> KCAIS conducts an original-cost survey and sets the annual billing total. The first survey produced <b>₩28.2 billion for 2023</b>; the 2024 figure rose about 16% to <b>₩32.8 billion</b>; 2025 was estimated higher. The 2026 re-survey removed much of the initial system-build cost (₩37.2 billion out of ₩129.3 billion total in 2023) and tightened cost evidence, and the regulator said the burden will fall "substantially" for the next three years. The exact reduction had not been published as of October 2026.</li>
+  <li><b>Who pays what:</b> the total is allocated by each operator's share of <b>all successful API calls</b> — periodic plus non-periodic. Periodic automatic transfers are only about <b>22% of calls</b> but determine the total cost; the allocation base is all calls so operators cannot avoid fees by manipulating consent.</li>
+  <li><b>Who bears it in practice:</b> in the 2023 structure, big-tech three (Naver Pay, Kakao Pay, Toss) were reported to bear about ₩20 billion combined, while banks as information providers received about ₩10.7 billion (about ₩500 million per bank per year). Pure fintechs pay without receiving a share, which is one reason 10 operators — including SKT, KT and LG U+ — returned their licences by May 2026.</li>
+  <li><b>Discounts:</b> SMEs with prior-3-year revenue of <b>₩8 billion or less</b> receive a <b>50% reduction</b>; operators within one year of service launch are exempt from billing; partial reductions are possible by business stage.</li>
+  <li><b>MyData 2.0 cost controls (from 2025-06-19):</b> the default periodic-transfer interval is weekly and users can extend it to one month; periodic transfers stop after six months without login and data is deleted after one year; users can close small inactive accounts (≤₩1 million, no transaction for one year) inside the app.</li>
+</ul>
+<div class="tbl"><table>
+<thead><tr><th>Illustrative operator profile</th><th>Share of all API calls (assumed)</th><th>Annual fee at ₩32.8B total</th><th>With SME 50% discount</th></tr></thead>
+<tbody>
+<tr><td class="n">Large platform (top 3)</td><td>15%</td><td>₩4.92B</td><td>Not eligible</td></tr>
+<tr><td class="n">Mid-size fintech</td><td>1%</td><td>₩328M</td><td>₩164M if revenue ≤ ₩8B</td></tr>
+<tr><td class="n">Small start-up in first year</td><td>0.1%</td><td>₩32.8M</td><td>Exempt in first year</td></tr>
+</tbody></table></div>
+<p>The table is an illustration of the allocation formula, not actual company figures. Because the allocation is by call share, a product with high refresh rates or frequent polling pays more per user than one that relies on weekly periodic transfers. Polling discipline and cache design are fee controls.</p>
+
+<h2 id="reform">5. 2026–2027 reform — from "look" to "act"</h2>
+<ul>
+  <li><b>FSC MyData Development Plan (2026-08-25):</b> expand transmission rights from "individuals" to <b>all credit-information subjects</b> so sole proprietors and small businesses can use MyData; include financial, commercial-transaction and public information for individual business owners; establish separate conduct rules for business MyData.</li>
+  <li><b>Agent-executed rights:</b> rate-reduction requests (금리인하요구권) are already being executed by AI agents at 18 MyData operators under an innovative financial service designation (December 2025). By July 2026 about <b>4.07 million</b> people had applied, about <b>162,000</b> received an average <b>₩610,000</b> rate reduction each, for total interest savings of about <b>₩100.3 billion</b>. The FSC plans to extend agent execution to debt-adjustment requests, phishing victim relief applications, policy-loan applications, refinancing and searches/claims for unclaimed insurance.</li>
+  <li><b>Negative-list ancillary business:</b> replace the current enumerated list of permitted incidental businesses with a negative list, and allow group-affiliated or strategic partners to share personal credit information within a defined purpose (joint-use scheme).</li>
+  <li><b>Data scope:</b> add virtual-asset and policy-finance information. A new FSC task force (from 2026-09-16) is revising the sanction calculation standard for Credit Information Act fines to reflect data type and harm size.</li>
+  <li><b>What is not settled yet:</b> the final revised enforcement decree, the exact 2026 cost re-survey reduction, and the timing of the business-MyData amendment. Treat all three as pending in 2027 planning.</li>
+</ul>
+
+<h2 id="build">6. Practical build checklist for a Korean fintech API product</h2>
+<ol class="steps">
+  <li><b>Decide the licence path first.</b> Open banking + own website = no MyData licence; consolidated view of cards/insurance/loans = MyData licence with ₩500 million capital.</li>
+  <li><b>Map every data call.</b> List each API, polling frequency and whether it is periodic or user-triggered; this drives both the open-banking fee and the MyData allocation.</li>
+  <li><b>Set the default periodic interval to weekly.</b> Let users choose up to one month; do not refresh on every app open unless the user asks.</li>
+  <li><b>Build the consent and transmission-request flow to the statutory five items.</b> Log the request, scope, recipient and interval; make withdrawal as easy as consent.</li>
+  <li><b>Separate MyData systems and evidence security.</b> Access control, encryption, logging, DR and outsourcing governance are licence conditions, not post-launch tasks.</li>
+  <li><b>Model the transmission fee before growth.</b> At a ₩32.8 billion total, 1% of national API calls is about ₩328 million per year — user count alone is not the driver; call volume is.</li>
+  <li><b>Check SME discounts and first-year exemption.</b> Prior-3-year revenue ≤ ₩8 billion qualifies for a 50% reduction; launch within one year is exempt.</li>
+  <li><b>Handle inactivity.</b> Stop periodic transfers after six months without login, delete data after one year, and offer in-app closure of small inactive accounts.</li>
+  <li><b>Choose the payment and identity stack separately.</b> Open banking does not cover card recurring billing; use a PG, Kakao Pay CID/SID or PortOne billing keys with their own fees.</li>
+  <li><b>Watch the 2026-12-17 EFT Act changes.</b> Fee disclosure is now statutory, prepaid balances must be 100% segregated and PG settlement funds face phased external management.</li>
+  <li><b>Plan for the 2027 business-MyData expansion.</b> If you serve sole proprietors, design for commercial and public data before the decree takes effect.</li>
+  <li><b>Keep a regulatory change log.</b> FSC notices (Supervision Rules 2026-40), KCAIS fee notices and KFTC fees change on different cycles.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What is the capital requirement for a MyData licence in Korea?</summary><p>The Credit Information Act requires at least ₩500 million in capital or base property for the personal credit information management business, plus a sound business plan, fit-and-proper major shareholders and officers, and adequate physical and IT facilities. Meeting the capital amount alone does not guarantee approval — the FSC also reviews security, outsourcing and business feasibility.</p></details>
+  <details><summary>How much do MyData operators pay for data transmission?</summary><p>Operators collectively paid ₩28.2 billion in 2023 and ₩32.8 billion in 2024, allocated by each operator's share of all successful API calls. The 2026 cost re-survey is expected to lower the total for the next three years, but the exact figure had not been published as of October 2026. SMEs with prior-3-year revenue of ₩8 billion or less get a 50% discount, and new services are exempt for their first year.</p></details>
+  <details><summary>Can I build a MyData-like service using only open banking?</summary><p>If you only show balance, transactions and account-holder information obtained through open banking, the FSC's Q&amp;A treats it as outside the MyData licence. Once you combine that with card, insurance, loan or public-agency credit information into an integrated view, you need the MyData licence. Scraping or third-party pass-through collection is prohibited for licensed operators.</p></details>
+  <details><summary>What fees does KFTC Open Banking charge?</summary><p>Open banking charges per transaction — commonly cited at ₩30–50 per call depending on volume and contract. Withdrawal transfers are limited to ₩10 million per user per day, deposit transfers up to ₩1 billion per transaction, and guarantee insurance defaults to 200% of the daily limit (minimum ₩5 million). Recurring collection is not available through open banking.</p></details>
+  <details><summary>What changed with MyData 2.0?</summary><p>From June 19, 2025, the default periodic transmission interval became one week, extendable by the user up to one month; periodic transfers stop after six months without login and data is deleted after one year; and small inactive accounts (₩1 million or less, no transaction for one year) can be closed inside the MyData app.</p></details>
+  <details><summary>What is the 2026 MyData reform plan?</summary><p>The FSC's August 25, 2026 plan would extend transmission rights to sole proprietors and small businesses, add commercial and public information, allow agent-executed requests beyond rate reductions (debt adjustment, phishing relief, policy loans, refinancing, unclaimed insurance), switch ancillary-business rules to a negative list and add virtual-asset and policy-finance data. The implementing decree is still pending.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.law.go.kr/LSW/lsInfoR.do?efYd=20260911&amp;lsiSeq=283841" target="_blank" rel="noopener">국가법령정보센터 — 신용정보의 이용 및 보호에 관한 법률 (in force 2026-09-11)</a><span class="d">Article 6 capital (₩500M for MyData), Article 22-9 conduct rules, Article 33-2 transmission request and cost-bearing basis</span></li>
+  <li><a class="t" href="https://www.law.go.kr/LSW/flDownload.do?flSeq=169819715" target="_blank" rel="noopener">신용정보업감독규정 (FSC Notice 2026-40, in force 2026-10-02)</a><span class="d">Article 23-5 cost calculation standard and consultative council</span></li>
+  <li><a class="t" href="https://www.fsc.go.kr/no010101/87585" target="_blank" rel="noopener">금융위원회 — 마이데이터 발전방안 (2026-08-25)</a><span class="d">57 operators, 1.9 billion cumulative customers, 1.6 trillion transmissions; business MyData, expanded agent rights, negative list, virtual assets and policy finance</span></li>
+  <li><a class="t" href="https://www.mt.co.kr/finance/2026/05/03/2026042916074119033" target="_blank" rel="noopener">머니투데이 — 마이데이터 줄철수하는 사업자들 (2026-05-03)</a><span class="d">10 licences returned, telecom carriers exit, transmission fees ₩28.2B (2023) and ₩32.8B (2024)</span></li>
+  <li><a class="t" href="https://www.mt.co.kr/index.php/finance/2026/08/13/2026081219452426532" target="_blank" rel="noopener">머니투데이 — 과금액↓ 마이데이터 비용 부담 줄인다 (2026-08-13)</a><span class="d">2026 triennial cost re-survey, removal of initial system-build cost, expected three-year reduction</span></li>
+  <li><a class="t" href="https://www.dataeconomy.co.kr/news/articleView.html?idxno=42905" target="_blank" rel="noopener">한국데이터경제신문 — 마이데이터 과금 체계 해부 (2026-10-01)</a><span class="d">Periodic transfers 22% of calls, allocation by all-call share, 50% SME discount (≤₩8B), MyData 2.0 weekly default, inactivity rules, ₩100.3B interest savings from rate-reduction agent</span></li>
+  <li><a class="t" href="https://www.fsc.go.kr/comm/getFile?fileNo=4&amp;fileTy=ATTACH&amp;srvcId=BBSTY1&amp;upperNo=74444" target="_blank" rel="noopener">금융위원회 — 본인신용정보관리회사 허가 신청 관련 Q&amp;A</a><span class="d">Open-banking-only service outside MyData, scraping ban, capital and physical-facility review</span></li>
+  <li><a class="t" href="korea-openbanking-recurring-payment-api-2026.html">Korean guide — 한국 오픈뱅킹·정기결제·간편결제 API 비교</a><span class="d">KFTC open banking API scope, fees, limits, PortOne V2 tiers, Kakao Pay and Naver Pay contracts</span></li>
+  <li><a class="t" href="korea-electronic-financial-business-registration-2026.html">Korean guide — 한국 전자금융업 등록 체크리스트</a><span class="d">PG/prepaid capital, settlement-fund external management, security requirements after the 2026-12-17 EFT Act amendment</span></li>
+  <li><a class="t" href="korea-account-verification-1won-api-pricing-2026.html">Korean guide — 1원 계좌인증·예금주조회 API 비교</a><span class="d">Account verification API pricing from Popbill, Kukon, CODEF and KFTC open banking</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language reference compiled on 2026-12-20 (KST) from the Credit Information Act and Supervision Rules, FSC announcements and Q&amp;A, KCAIS cost-survey reports and press summaries, and KFTC open banking terms. The 2026 cost re-survey result, business-MyData decree and several fee figures are pending or second-source; confirm with the FSC, KCAIS and KFTC before filing or pricing a product.</div>

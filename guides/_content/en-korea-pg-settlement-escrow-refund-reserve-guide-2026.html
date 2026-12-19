@@ -1,0 +1,148 @@
+<p class="lead">For a seller or a developer building checkout for Korean shoppers, the payment provider's headline rate is only one line on the invoice. What actually decides your cash flow is <b>when the money lands</b>, <b>whether it sits in escrow until the buyer confirms</b>, and <b>how much the PG can hold back or deduct when refunds, cancellations and customer disputes pile up</b>. In Korea the three layers are easy to confuse: <b>Naver Pay</b> is both a wallet and a direct merchant acquirer with two different contracts (주문형 order-type and 결제형 payment-type), <b>Toss Payments</b> is a PG with a published fee sheet and an average settlement of about five days, and <b>PortOne</b> is an integration layer that routes to many PGs without settling the money itself. This guide lays out settlement cycles, escrow rules, refund reserves and worked fee examples as of December 2026.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>2026-12-20 (KST) · Toss Payments fee and developer pages, Toss Payments merchant contract (2026-07-01 version), Naver Financial merchant guides, PortOne developer/help docs, Korean e-commerce and electronic-finance statutes</dd></div>
+  <div><dt>Toss Payments</dt><dd>Card/check <b>3.4%</b> · virtual account <b>₩400</b>/transaction · account transfer 2.0% (min ₩200) · escrow <b>+0.2%</b> card/transfer, ₩200 virtual account · sign-up fee ₩220,000 + annual ₩110,000 · <b>average settlement within 5 days</b> (industry average 15 days) · guarantee-insurance exemption up to ₩10 million</dd></div>
+  <div><dt>Naver Pay</dt><dd>Order-type (주문형) <b>1.947–3.630%</b>, settled <b>1 business day after purchase confirmation</b>; payment-type (결제형) <b>0.957–2.750%</b>, settlement cycle daily/weekly/monthly (merchant chooses) · fast settlement free (payout about 3 days after payment)</dd></div>
+  <div><dt>PortOne V2</dt><dd>Integration layer only — money is settled by the underlying PG. Platform fee: <b>free under ₩50M monthly GMV</b>; ₩100,000/month (₩50M–₩100M), ₩300,000/month (₩100M–₩500M), ₩500,000/month (over ₩500M), VAT excluded</dd></div>
+  <div><dt>Escrow</dt><dd>Cash-equivalent payments must offer purchase-protection escrow for E-commerce Act-registered merchants; <b>required choice from ₩100,000</b> (card and digital content exempt) · auto-confirm <b>3 business days after delivery</b> (6 business days after shipping registration if tracking is unavailable) · no partial cancellation before confirmation</dd></div>
+  <div><dt>Refund reserve</dt><dd>Toss contract: merchant must process cancellations within <b>7 business days</b> or the PG may cancel directly and deduct from the next settlement <b>including fees</b> · monthly refund cap set by PG · adjustable by a <b>refund deposit (환불증거금)</b> · cards can be cancelled up to 1 year from the transaction date</dd></div>
+  <div><dt>2026–2027 rule change</dt><dd>Amended Electronic Financial Transactions Act in force <b>2026-12-17</b>: prepaid balances 100% segregated, PG settlement funds externally managed (phased 60→80→100%), payment-fee disclosure made statutory</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="layers">1. Who settles the money — three different roles</h2>
+<p>Before comparing percentages, identify who is on the other side of the contract. A "payment provider" in Korea can be a wallet, a PG, or a routing SDK, and the settlement clause differs for each.</p>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Naver Pay (direct)</th><th>Toss Payments (PG)</th><th>PortOne V2 (integration)</th></tr></thead>
+<tbody>
+<tr><td class="n">Contract partner</td><td>Naver Financial (direct merchant contract) or your PG for the in-checkout option</td><td>Toss Payments (merchant agreement + card-acquirer review)</td><td>PortOne for the integration platform; each PG for acquiring and settlement</td></tr>
+<tr><td class="n">Contract types</td><td><b>Order-type</b> (Naver checkout, physical goods only) and <b>payment-type</b> (Naver Pay inside your own checkout; digital goods and subscriptions allowed)</td><td>Single merchant agreement; payment methods enabled after review</td><td>One API, multiple PGs (Toss, KCP, KG Inicis, NICE, Kakao Pay, Naver Pay, PayPal, etc.)</td></tr>
+<tr><td class="n">Who settles</td><td>Naver Financial</td><td>Toss Payments</td><td>The underlying PG — PortOne never holds settlement funds</td></tr>
+<tr><td class="n">Fee</td><td>Order-type 1.947–3.630%, payment-type 0.957–2.750% (VAT included, by sales tier)</td><td>Card 3.4%, virtual account ₩400, transfer 2.0% (VAT excluded)</td><td>Platform fee only (free under ₩50M GMV); PG fee on top</td></tr>
+<tr><td class="n">Settlement timing</td><td>Order-type: purchase confirmation + 1 business day. Payment-type: daily, weekly or monthly by contract</td><td>Average within 5 days (company announcement); exact cycle in merchant agreement</td><td>Follows each PG's schedule</td></tr>
+<tr><td class="n">Guarantee insurance</td><td>Required for payment-type depending on monthly average transaction volume</td><td>Exemption available up to ₩10 million settlement limit</td><td>Depends on PG</td></tr>
+<tr><td class="n">Escrow</td><td>Order-type includes purchase protection for Naver Pay orders; cash methods need separate PG escrow</td><td>Optional add-on (+0.2% card/transfer)</td><td>Supported via <code>escrow: true</code> passed to the PG</td></tr>
+</tbody></table></div>
+<p>Many merchants end up with a hybrid: Naver Pay order-type on the product page for Naver-logged-in buyers, and Toss Payments or another PG in their own checkout for cards, bank transfers and virtual accounts. In that setup, each order's settlement date, fee and escrow status must be reconciled separately — see the <a href="en-korea-ecommerce-seller-api-guide-2026.html">seller API guide</a> for pulling order data from Coupang, Naver Commerce and Cafe24.</p>
+
+<h2 id="settlement">2. Settlement cycles and what "D+n" really means</h2>
+<h3>Toss Payments — published average of five days</h3>
+<ul>
+  <li>Toss Payments publishes an <b>average settlement within 5 days</b> against an industry average of 15 days, and says guarantee insurance is exempted up to a <b>₩10 million settlement limit</b> (terms apply). Treat the five-day figure as a company-wide average; your contract sets a monthly payout limit (월 지급한도액) and the actual cycle.</li>
+  <li>Under the merchant terms, Toss settles approved transactions <b>within the monthly payout limit</b> after it has received the funds from the card network or payment institution. Fees are netted off before payout (Article 27).</li>
+  <li>If the payout date falls on a Saturday or public holiday, it moves to the next business day.</li>
+  <li>Sign-up fee is ₩220,000 (one-time) and annual management fee ₩110,000 (both depend on contract type), separate from transaction fees.</li>
+</ul>
+<h3>Naver Pay — confirmation-based for order-type, cycle-based for payment-type</h3>
+<ul>
+  <li><b>Order-type (주문형):</b> settled daily on a <b>purchase-confirmation + 1 business day</b> basis. Product price and shipping are both paid after the order completes (purchase confirmed, return or exchange finished). If payout fails due to an account error or dormant account, the amount is converted to Naver Pay merchant credit (충전금).</li>
+  <li><b>Fast settlement (빠른정산):</b> Naver says it pays sale proceeds free about three days after payment, the day after shipping starts. Eligibility (order count, return ratio, daily cap) is checked in the Naver Pay Center help.</li>
+  <li><b>Payment-type (결제형):</b> the merchant selects daily, weekly or monthly settlement in the application and sets a desired monthly settlement limit. Amounts above the limit roll into the next month.</li>
+  <li><b>Customer-verification (고객확인제도) hold:</b> under the Specific Financial Information Act, all merchants must complete customer verification. Until the information is registered and approved, <b>settlement is suspended</b>; once released, accumulated amounts are paid on the following business day.</li>
+  <li>Naver issues a tax invoice for the month's fees by the 3rd business day of the following month; the VAT filing data downloaded from the Naver Pay Center reports the <b>gross amount the customer paid</b>, including fees and VAT, not the net settlement.</li>
+</ul>
+<h3>PortOne — the routing layer is not the settler</h3>
+<ul>
+  <li>PortOne V2 charges a platform fee by monthly net transaction value: <b>free below ₩50 million</b>, ₩100,000/month for ₩50–100 million, ₩300,000/month for ₩100 million–₩500 million, ₩500,000/month above ₩500 million (all plus VAT; 10% annual discount for annual billing).</li>
+  <li>The PG's own rate and settlement schedule apply to each transaction. PortOne is useful when you want fail-over routing, one integration for multiple PGs, or a single billing-key API across PGs — not for holding funds.</li>
+</ul>
+<div class="notebox"><b>Cash-flow rule of thumb:</b> an order paid by card on the 1st may settle around the 5th–8th at Toss, on the 2nd–3rd business day after delivery confirmation at Naver Pay order-type, or on the monthly cycle you chose for Naver Pay payment-type. If your supplier terms are net 7 days, the payment method alone can decide whether you need a credit line.</div>
+
+<h2 id="escrow">3. Escrow (구매안전서비스) — when it is mandatory and how it works</h2>
+<p>Escrow in Korea is the "purchase-safety service" (also called 결제대금예치, 매매보호, 구매안전). The buyer's money is held by a third party such as a PG and released to the merchant after the buyer confirms receipt.</p>
+<div class="tbl"><table>
+<thead><tr><th>Question</th><th>Rule (as of Dec 2026)</th></tr></thead>
+<tbody>
+<tr><td class="n">Who must offer it</td><td>All merchants registered under the E-commerce Consumer Protection Act; cash-equivalent payments (bank transfer, virtual account) are mandatory regardless of amount, while card and digital-content transactions are exempt</td></tr>
+<tr><td class="n">Split threshold</td><td>Payments of <b>₩100,000 or more</b> must let the customer choose escrow; from 2013 cash payments under ₩50,000 are also covered</td></tr>
+<tr><td class="n">Cost at Toss</td><td>Credit/check card <b>0.2%</b>, account transfer <b>0.2%</b>, virtual account <b>₩200</b> per transaction (separate from base fees; VAT excluded)</td></tr>
+<tr><td class="n">Flow</td><td>Payment → merchant registers shipping (carrier, tracking number, addresses) → buyer confirms purchase → PG releases funds. With Toss, the buyer gets a confirmation email on delivery</td></tr>
+<tr><td class="n">Auto-confirm</td><td>If the buyer neither confirms nor objects, the purchase is <b>automatically confirmed after 3 business days</b> from delivery (D+6 business days from shipping registration when tracking cannot be confirmed)</td></tr>
+<tr><td class="n">Partial cancel</td><td>Not allowed before purchase confirmation — split shipments and partial refunds need the buyer to confirm first (or a separate arrangement)</td></tr>
+<tr><td class="n">Refund on objection</td><td>Buyer requests cancellation → merchant approves → funds returned to the buyer's account in <b>2–3 business days</b> (Seoul standard practice)</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>APIs:</b> with PortOne, send <code>escrow: true</code> in the payment request and register delivery with <code>POST /escrows/logis/</code> after the paid webhook. With Toss, enable escrow per payment method in the merchant admin (이용정보 → 결제·부가서비스) and register tracking through the admin or API.</li>
+  <li><b>Naver Pay note:</b> a merchant using only payment-type Naver Pay is not automatically covered for cash payments — bank transfer and virtual-account escrow must be contracted with a PG separately.</li>
+  <li><b>Escrow fees are not refunded</b> on cancellation (Toss special terms Article 41), so budget the 0.2% as a sunk cost per eligible order.</li>
+  <li>Exempt categories include non-physical purchases without delivery, card payments, and services supplied in instalments over time. If you sell digital goods or subscriptions, document why escrow is not applied.</li>
+</ul>
+
+<h2 id="reserve">4. Refund reserve, chargebacks and what the PG can deduct</h2>
+<p>"Refund reserve" is not a single published product in Korea; it appears in the merchant agreement as a monthly refund cap, a refund deposit, and the right to claw back money already settled. Read these four clauses in the Toss Payments merchant agreement (2026-07-01 version):</p>
+<ol class="steps">
+  <li><b>1-year cancellation window.</b> The merchant can request cancellation/refund of the original transaction within one year of the transaction date. Beyond that, the parties negotiate case by case.</li>
+  <li><b>7-business-day processing duty.</b> If the merchant fails to process a cancellation it is obligated to handle within 7 business days, the card network or Toss may cancel it directly and notify the merchant.</li>
+  <li><b>Deduction from the next settlement — including fees.</b> If the transaction was already settled, Toss first refunds the buyer, then deducts <b>both the transaction amount and the payment fee</b> from the next settlement. If there is nothing to deduct, Toss may refuse the cancellation purchase request and can still invoice the merchant after termination; the merchant must pay within 7 business days of the invoice date.</li>
+  <li><b>Monthly refund limit and deposit.</b> Toss may set a monthly refundable limit based on transaction volume, refund volume, payment-method characteristics and complaint level. The limit can be adjusted by agreement or by the merchant posting a <b>refund deposit (환불증거금)</b>. If refund-related incidents occur due to the merchant's intent or negligence, Toss can suspend or restrict the refund function.</li>
+</ol>
+<div class="tbl"><table>
+<thead><tr><th>Risk you carry</th><th>What the PG does</th><th>What to model</th></tr></thead>
+<tbody>
+<tr><td class="n">Refund after payout</td><td>Deducts amount + fee from next settlement; invoices if no settlement remains</td><td>Reserve at least one month's expected refunds + fees</td></tr>
+<tr><td class="n">Dispute / chargeback</td><td>Card-network chargeback flow; merchant has limited days to submit evidence</td><td>Keep delivery proof and tracking data for at least 12 months</td></tr>
+<tr><td class="n">Refund volume spike</td><td>Monthly refund cap may block further refunds until settlement catches up or deposit is posted</td><td>Test the cap with your account manager before a large sale</td></tr>
+<tr><td class="n">Guarantee insurance</td><td>Required for some merchants; Toss exempts up to ₩10M settlement limit</td><td>Check whether your payout limit requires insurance</td></tr>
+<tr><td class="n">Escrow order objection</td><td>Funds held until confirmation; fee not refunded on cancellation</td><td>Track delivery registration and confirmation SLAs</td></tr>
+</tbody></table></div>
+<p>A practical reserve formula for a small merchant: <b>reserve = average monthly card sales × (expected refund rate + chargeback rate) × 1.2</b>, held in cash or as a deposit, plus one month of fixed fees (PortOne plan fee, annual management fee spread monthly). If you use Naver Pay payment-type monthly settlement, add one extra month of lag because a January refund can only be deducted from a later payout.</p>
+
+<h2 id="fees">5. Worked example — ₩100 million monthly GMV, 1,000 orders</h2>
+<p>Assume 1,000 orders of ₩100,000 each (₩100 million gross), 30% paid by bank transfer or virtual account and 70% by card, and 5% refunds. All figures exclude VAT unless noted; Toss rates add 10% VAT.</p>
+<div class="tbl"><table>
+<thead><tr><th>Cost item</th><th>Toss Payments</th><th>Naver Pay order-type</th><th>Naver Pay payment-type (general tier)</th></tr></thead>
+<tbody>
+<tr><td class="n">Base fee on ₩100M</td><td>₩3,400,000 (3.4%) + VAT ₩340,000 = <b>₩3,740,000</b></td><td>₩3,630,000 (3.630%, VAT incl.)</td><td>₩2,750,000 (2.750%, VAT incl.)</td></tr>
+<tr><td class="n">Virtual account / transfer mix (assumed 300 orders)</td><td>300 × ₩400 = ₩120,000 + VAT ₩12,000</td><td>Included for Naver Pay balance/card; cash methods via PG</td><td>Included for Naver Pay methods; cash via PG</td></tr>
+<tr><td class="n">Escrow on eligible cash orders (300 × ₩100k)</td><td>₩30M × 0.2% = ₩60,000 + VAT</td><td>Covered for Naver Pay orders; PG escrow for cash</td><td>Same</td></tr>
+<tr><td class="n">Fixed fees</td><td>Sign-up ₩220,000 (first year) + annual ₩110,000</td><td>None published</td><td>Guarantee insurance may apply</td></tr>
+<tr><td class="n">PortOne platform (if used)</td><td colspan="3">₩300,000 + VAT per month for ₩100M–₩500M GMV; free below ₩50M</td></tr>
+<tr><td class="n">Approx. monthly cost</td><td><b>₩4.24M</b> (incl. fixed fees, excl. PortOne)</td><td><b>₩3.63M</b></td><td><b>₩2.75M</b> (plus guarantee insurance)</td></tr>
+</tbody></table></div>
+<div class="warnbox"><b>Why the rate table is not the whole answer.</b> Naver Pay payment-type is roughly half the cost of Toss's standard card rate, but you handle your own checkout, refunds and settlement reconciliation, and guarantee insurance may be required. Order-type is more expensive but brings Naver login, coupons and search visibility. Toss's published 3.4% is a list rate — small merchants receive tiered card-fee discounts that are applied automatically from National Tax Service lists each half-year and refunded.</div>
+
+<h2 id="reconciliation">6. Reconciliation and payout checklist</h2>
+<ol class="steps">
+  <li><b>Map order → payment key → settlement ID.</b> Store the PG payment key, order ID, amount, fee and expected payout date on every order.</li>
+  <li><b>Reconcile daily.</b> Compare the PG settlement file (일별 정산내역) against your ledger, including VAT, fees and deductions from refunds.</li>
+  <li><b>Watch the netting line.</b> A refund processed after settlement appears as a negative line <b>plus the original fee</b> — do not book it as only the sale amount.</li>
+  <li><b>Register shipping for escrow orders within 24 hours.</b> Auto-confirmation starts from delivery (or shipping registration when tracking is unavailable).</li>
+  <li><b>Complete customer verification (고객확인제도) at Naver Pay before launch.</b> Settlement stops until then.</li>
+  <li><b>Handle cancellation requests within 7 business days.</b> Beyond that the PG can cancel directly and deduct from your next payout.</li>
+  <li><b>Set refund limits with your account manager before promotions.</b> A monthly refund cap can freeze refunds during a sale spike.</li>
+  <li><b>Keep delivery proof for 12 months.</b> Card cancellation is possible up to one year from the transaction date.</li>
+  <li><b>Check VAT treatment.</b> Toss rates are quoted excluding VAT; Naver Pay merchant rates are VAT-inclusive. A 3.4% Toss fee is 3.74% with VAT.</li>
+  <li><b>Issue tax invoices.</b> Toss invoices escrow fees monthly by the 10th of the next month; Naver issues fee invoices by the 3rd business day.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How long does Toss Payments take to settle?</summary><p>Toss Payments advertises an average settlement within 5 days against an industry average of 15 days, with guarantee-insurance exemption up to a ₩10 million settlement limit. Your merchant agreement sets a monthly payout limit and the exact schedule; Saturdays and public holidays roll to the next business day.</p></details>
+  <details><summary>When is escrow mandatory in Korea?</summary><p>E-commerce Act-registered merchants must let customers choose escrow for payments of ₩100,000 or more. Cash-equivalent methods such as bank transfer and virtual account require escrow regardless of amount, while card payments and digital content are exempt. Toss charges 0.2% on card/transfer and ₩200 per virtual-account transaction for escrow.</p></details>
+  <details><summary>What happens if the buyer never confirms receipt in escrow?</summary><p>The purchase is automatically confirmed after 3 business days from delivery (6 business days from shipping registration if tracking cannot be confirmed), and the PG then releases the funds. Partial cancellation is not possible before confirmation.</p></details>
+  <details><summary>Can the PG take money back after it has already been settled?</summary><p>Yes. Under the Toss Payments merchant terms, if a cancellation was not processed within 7 business days, Toss can cancel the transaction directly, refund the buyer, and deduct the amount and the payment fee from the next settlement. If no settlement remains, Toss can refuse the cancellation purchase and invoice the merchant, payable within 7 business days.</p></details>
+  <details><summary>What is the refund deposit (환불증거금)?</summary><p>It is collateral a merchant can post to raise or adjust its monthly refundable limit when the PG has capped refunds based on transaction and refund volume, complaint level or payment-method risk. The limit can also be changed by agreement with the PG.</p></details>
+  <details><summary>Does PortOne hold settlement money or charge a transaction fee?</summary><p>No. PortOne V2 is an integration layer: the underlying PG settles the money and charges its own fee. PortOne charges a platform fee by monthly GMV (free under ₩50 million, ₩100,000–₩500,000 per month above that, VAT excluded).</p></details>
+  <details><summary>What changed under the amended Electronic Financial Transactions Act?</summary><p>From 2026-12-17, prepaid e-money balances must be segregated 100%, PG settlement funds are subject to external management requirements phased in over time, and disclosure of payment fees became a statutory obligation. Check the current enforcement decree and your PG's notice for the timeline that applies to your contract type.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.tosspayments.com/about/fee" target="_blank" rel="noopener">Toss Payments — 이용요금 안내 (fees)</a><span class="d">Card 3.4%, virtual account ₩400, transfer 2.0%, escrow 0.2%/₩200, sign-up ₩220,000 + annual ₩110,000, average settlement within 5 days, ₩10M guarantee-insurance exemption (checked 2026-12-20)</span></li>
+  <li><a class="t" href="https://docs.tosspayments.com/resources/glossary/escrow" target="_blank" rel="noopener">Toss Payments Developer Center — Escrow (에스크로)</a><span class="d">₩100,000 choice threshold, cash mandatory/card exempt, auto-confirm D+3 business days, no partial cancellation, 2–3 day refund</span></li>
+  <li><a class="t" href="https://pages.tosspayments.com/terms/onboarding-260701/" target="_blank" rel="noopener">Toss Payments — 전자결제서비스 이용계약 (2026-07-01)</a><span class="d">Articles 27 (settlement, netting, payout limit), 30 (cancellation, 7 business days, deduction incl. fee, 1-year window), 41 (escrow special terms)</span></li>
+  <li><a class="t" href="https://help.portone.io/content/content200006" target="_blank" rel="noopener">PortOne — 에스크로 서비스 안내</a><span class="d">escrow:true option, delivery registration via /escrows/logis/, auto-confirm D+3 business days</span></li>
+  <li><a class="t" href="https://developers.naverpay.com/" target="_blank" rel="noopener">Naver Pay Developer Center — merchant guides</a><span class="d">Order-type vs payment-type, registration requirements, integration flow</span></li>
+  <li><a class="t" href="https://www.law.go.kr/" target="_blank" rel="noopener">국가법령정보센터 — 전자상거래 등에서의 소비자보호에 관한 법률 및 시행령</a><span class="d">Purchase-safety escrow obligation, ₩100,000 threshold, exempt transactions</span></li>
+  <li><a class="t" href="https://www.law.go.kr/" target="_blank" rel="noopener">국가법령정보센터 — 전자금융거래법 (2026-12-17 개정 시행)</a><span class="d">Prepaid balance segregation, PG settlement fund external management, fee disclosure</span></li>
+  <li><a class="t" href="korea-ecommerce-platform-fees-comparison-2026.html">Korean guide — 이커머스 플랫폼 수수료·정산 비교</a><span class="d">Smart Store, Coupang, Cafe24 commission and settlement context</span></li>
+  <li><a class="t" href="en-korea-ecommerce-seller-api-guide-2026.html">English guide — Coupang, Naver Commerce, Cafe24 seller APIs</a><span class="d">Order, waybill and return APIs to reconcile settlements</span></li>
+  <li><a class="t" href="korea-openbanking-recurring-payment-api-2026.html">Korean guide — 오픈뱅킹·정기결제·간편결제 API 비교</a><span class="d">KFTC Open Banking fees, PortOne V2 tiers, Kakao Pay and Naver Pay contracts</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language reference based on Toss Payments' fee page and merchant contract (2026-07-01), Toss developer documentation, Naver Financial merchant guides, PortOne documentation, and Korean statutes checked on 2026-12-20 (KST). Settlement schedules, refund caps and fees are contract-specific and change; confirm them in your merchant agreement and PG notice before planning cash flow.</div>

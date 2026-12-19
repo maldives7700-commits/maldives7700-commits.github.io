@@ -1,0 +1,127 @@
+<p class="lead">Two developers can run the <b>same model</b> through two different coding agents and pay <b>70 times more or less</b> for the same task. In a mid-2026 benchmark that ran 12 agent harnesses through OpenRouter on one model, tokens per solved task ranged from about <b>3,500</b> (Aider in architect mode) to <b>292,000</b> (OpenClaw). The difference came from the harness — how many files it reads, how often it loops, and how much of its prompt hits the cache — not from the model. Artificial Analysis's Coding Agent Index v2.0 (October 2026) puts hard benchmark tasks at <b>$0.16 to $13.30 per task</b> in API pricing. This guide compares token cost benchmarks for Claude Code, Codex CLI, Cursor (now sold as Grok Build inside X), Windsurf (now branded Devin Desktop), and Aider, and shows how to work out whether a $20 subscription or an API key is cheaper for your workload.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>2026-12-20 (KST) · Artificial Analysis Coding Agent Index v2.0 (Oct 2026), vendor pricing pages (Dec 2026), OpenRouter harness benchmark (Jun 2026), AI Multiple benchmark (Aug 2026), provider API list prices</dd></div>
+  <div><dt>Cost per task (API, hard tasks)</dt><dd><b>$0.16</b> Codex + GPT-6 Luna · $0.39 Codex + DeepSeek V4.1 Flash · $1.50 Codex + GPT-6.1 Sol · $2.67 Claude Code + Haiku 5.5 · $7.04 Codex + GPT-6 Astra · $9.48 Grok Build + Grok 4.7 · $11.42 Claude Code + Opus 5.5 · $13.30 Claude Code + Sonnet 5.5</dd></div>
+  <div><dt>Tokens per task (same index)</dt><dd>GPT-6 Astra in Codex <b>3.2M</b> · GPT-6.1 Sol in Codex 3.9M · GPT-6 Luna in Codex 8.9M · Opus 5.5 in Claude Code 14.5M · Haiku 5.5 in Claude Code 16.1M · Sonnet 5.5 in Claude Code <b>24.1M</b> · DeepSeek V4.1 Flash in Codex 27.2M</dd></div>
+  <div><dt>Harness spread (same model)</dt><dd>Aider architect mode ≈ <b>3,500</b> tokens per solved task vs OpenClaw ≈ <b>292,000</b> — over 70×. Codex billed 15M tokens for the suite vs Aider 0.8M, yet Codex was cheaper per solved task because <b>77% of its billed tokens were cache reads at about one-tenth the rate</b></dd></div>
+  <div><dt>List API price (per 1M in / out)</dt><dd>Claude Opus 5.5 $4/$20 · Sonnet 5.5 $2/$10 · Haiku 5.5 $0.10/$0.50 (≤100K prompts; $0.50/$2.50 above) · GPT-6 Astra $10/$50 · GPT-6.1 Sol $2/$10 · GPT-6 Luna $0.10/$0.50 · Gemini 4 Argon $2/$10 (to Nov 30, 2026; $4/$20 after)</dd></div>
+  <div><dt>Seats (Dec 2026)</dt><dd>Claude Code Pro $20 · Max $100 · Ultra $200 · Codex Go $8 · Plus $20 · Pro $100–$500 · Copilot Pro $10 (1,500 credits) · Grok Build (old Cursor) Plus $8 · Windsurf/Devin Desktop Free $0 · Pro $20 · Max $200 · Teams $80 + $40/seat · Aider open source, bring your own key</dd></div>
+  <div><dt>What changes the bill most</dt><dd>Cache hit rate · number of agent steps · how many files the harness opens · output tokens · model tier (frontier vs small model for sub-tasks) · retry/loop behavior</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="spread">1. Same model, 70× different token bill — the harness effect</h2>
+<p>When people compare "Claude Code vs Codex", they usually mean the <b>model plus its harness</b> — the system prompt, tool loop, context compaction and caching policy that the CLI or IDE adds around the model. The harness is not neutral.</p>
+<ul>
+  <li><b>OpenRouter harness benchmark (June 2026):</b> 12 configurations — Aider (architect mode counted separately), Claude Code, Codex, Goose, Hermes, Kilo, Kimi Code, Nanobot, OpenClaw, OpenCode, Qwen Code — ran the same task suite through OpenRouter on DeepSeek V4 Flash and then Nvidia Nemotron 3 Ultra. Tokens per solved task ranged from roughly <b>3,500</b> for Aider architect mode to <b>292,000</b> for OpenClaw, and the ordering stayed almost the same across two unrelated models. That points at the harness software rather than model behavior.</li>
+  <li><b>Raw tokens ≠ billed tokens.</b> On the DeepSeek run, Codex billed over 1 million tokens for the suite, of which cache reads made up <b>77%</b>, charged at roughly a tenth of the normal rate. Priced as an invoice actually arrives, Codex came out cheaper per solved task than Claude Code, even though Claude Code used half as many raw tokens.</li>
+  <li><b>AI Multiple (August 2026):</b> 10 full-stack web tasks with ~600 automated checks per agent. Capable CLI tools cost roughly $1–$3.25 per task (OpenCode $1.03, Claude Code $1.83, Grok CLI $2.03, Goose $3.23), while IDE editors ran $5.50–$55 (Cursor $27.90, Windsurf $10.20, Roo Code $53.10, Replit $55) — though the editors used a more expensive model (Opus 4.6) than the CLI group (Sonnet 4.6), so read the within-category comparison as the clean one.</li>
+</ul>
+<div class="notebox"><b>What this means for budgeting:</b> choosing a "cheap model" inside an expensive harness can cost more than a mid model inside a lean harness. Measure <b>cost per solved task</b> and <b>cache hit rate</b>, not tokens alone.</div>
+
+<h2 id="index">2. Coding Agent Index v2.0 — cost, tokens and time per task</h2>
+<p>Artificial Analysis's Coding Agent Index v2.0 (data as of October 2026) averages three benchmarks — FrontierCode v1.1 (100 real software tasks from open-source repos), Terminal-Bench 4.0 (66 terminal tasks) and SWE-Atlas-QnA (124 repo questions) — with three attempts per task. Cost is the average <b>pay-per-token API cost</b>, including cached-input discounts and cache-write charges. It is not a subscription price.</p>
+<div class="tbl"><table>
+<thead><tr><th>Agent + model (effort)</th><th>Index score</th><th>Cost / task</th><th>Tokens / task</th><th>Time / task</th><th>List price / 1M (in/out)</th></tr></thead>
+<tbody>
+<tr><td class="n">Claude Code · Opus 5.5 (max)</td><td>61.7</td><td><b>$11.42</b></td><td>14.5M</td><td>~1.0 h</td><td>$4 / $20</td></tr>
+<tr><td class="n">Claude Code · Sonnet 5.5 (max)</td><td>59.3</td><td><b>$13.30</b></td><td>24.1M</td><td>~1.3 h</td><td>$2 / $10</td></tr>
+<tr><td class="n">Codex · GPT-6 Astra (max)</td><td>54.7</td><td>$7.04</td><td>3.2M</td><td>24.8 min</td><td>$10 / $50</td></tr>
+<tr><td class="n">Codex · GPT-6.1 Sol (max)</td><td>54.1</td><td>$1.50</td><td>3.9M</td><td>23.7 min</td><td>$2 / $10</td></tr>
+<tr><td class="n">Codex · GPT-6 Luna (max)</td><td>31.1</td><td><b>$0.16</b></td><td>8.9M</td><td>21.3 min</td><td>$0.10 / $0.50</td></tr>
+<tr><td class="n">Codex · DeepSeek V4.1 Flash (max)</td><td>47.3</td><td>$0.39</td><td>27.2M</td><td>38.1 min</td><td>not on AA list</td></tr>
+<tr><td class="n">Claude Code · Haiku 5.5 (max)</td><td>37.3</td><td>$2.67</td><td>16.1M</td><td>~1.2 h</td><td>$0.10 / $0.50</td></tr>
+<tr><td class="n">Grok Build · Grok 4.7 (xhigh)</td><td>46.6</td><td>$9.48</td><td>n/a</td><td>n/a</td><td>X subscription</td></tr>
+<tr><td class="n">Antigravity CLI · Gemini 4 Argon (high)</td><td>53.2</td><td>$5.86–$11.73</td><td>13.9M</td><td>34.7 min</td><td>$2 / $10 → $4 / $20</td></tr>
+</tbody></table></div>
+<p><b>How to read it.</b> Sonnet 5.5 in Claude Code cost more per task than Opus 5.5 ($13.30 vs $11.42) because it used 24.1M tokens against 14.5M — the cheaper model per token took more steps to finish. GPT-6.1 Sol in Codex landed at $1.50/task with a score of 54.1, within 1 point of GPT-6 Astra's 54.7 at $7.04. GPT-6 Luna at $0.16 is cheap but scores 31.1: useful for small, well-scoped edits, not for gnarly tickets. Older index v1 figures cited in an earlier Artificial Analysis post put Composer 2 in Cursor CLI at $0.07/task, GPT-5.5 in Codex at $2.21/task and GLM-5.1 in Claude Code at $2.26/task — the same lesson: a cheap model in a chatty harness can cost as much as a premium model in a tight one.</p>
+
+<h2 id="anatomy">3. Where the money actually goes — a token anatomy calculation</h2>
+<p>API invoices are built from four token buckets: uncached input, cached input (usually 10–25% of the input price), cache write (sometimes 1.25× the input price) and output (typically 4–5× the input price). Once an agent repeats its context across 20–50 steps, cached input dominates the raw token count.</p>
+<div class="tbl"><table>
+<thead><tr><th>Component</th><th>Example volume</th><th>Rate</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td class="n">Uncached input</td><td>2M tokens</td><td>$2.00 / 1M</td><td>$4.00</td></tr>
+<tr><td class="n">Cached input</td><td>18M tokens</td><td>$0.20 / 1M (10% of input)</td><td>$3.60</td></tr>
+<tr><td class="n">Output</td><td>0.5M tokens</td><td>$10.00 / 1M</td><td>$5.00</td></tr>
+<tr><td class="n"><b>Total</b></td><td><b>20.5M tokens</b></td><td>effective <b>$0.615 / 1M</b></td><td><b>$12.60</b></td></tr>
+</tbody></table></div>
+<p>That $12.60 is the same order as the $13.30 measured for Sonnet 5.5 in Claude Code on a hard task. If the same 18M cached tokens had been billed as uncached input, the bill would be $40.60. <b>Cache hit rate is the single biggest lever</b>, followed by output tokens and the number of steps.</p>
+<ul>
+  <li><b>Prompt cache pitfalls:</b> cache hits depend on routing. A gateway that load-balances across providers or regions can miss the cache on every request. Keep sticky routing per session.</li>
+  <li><b>Loops are expensive:</b> when a model gets stuck retrying a failing tool call, both input (growing history) and output (thinking + tool calls) grow per step. Step caps and loop detection are cost controls, not just quality controls.</li>
+  <li><b>Sub-agent split:</b> route exploration and grep to a small model (GPT-6 Luna, Haiku 5.5, DeepSeek Flash) and keep the frontier model for the final patch. The index's own numbers show a 10–40× price gap between tiers.</li>
+</ul>
+
+<h2 id="plans">4. Subscription or API? Break-even by workload</h2>
+<div class="tbl"><table>
+<thead><tr><th>Tool</th><th>Free</th><th>Entry paid</th><th>Mid / top</th><th>How usage is counted</th><th>Extra usage</th></tr></thead>
+<tbody>
+<tr><td class="n">Claude Code</td><td>None</td><td>Pro $20</td><td>Max $100 · Ultra $200</td><td>5-hour and weekly limits shared with Claude chat</td><td>API rates after limit</td></tr>
+<tr><td class="n">Codex CLI</td><td>Limited</td><td>Go $8 · Plus $20</td><td>Pro $100 · $200 · $500</td><td>5-hour/weekly limits; shared with ChatGPT from Dec 2026</td><td>API key by token</td></tr>
+<tr><td class="n">GitHub Copilot</td><td>2,000 completions/mo</td><td>Pro $10 (1,500 credits)</td><td>Pro+ $39 · Max $100</td><td>Monthly credits, $0.01 per credit</td><td>Buy extra credits</td></tr>
+<tr><td class="n">Grok Build (old Cursor)</td><td>Limited</td><td>Plus $8</td><td>Premium $30 · Super $100 · Ultra $200</td><td>Weekly pool; legacy Cursor plans frozen</td><td>Usage-based</td></tr>
+<tr><td class="n">Windsurf → Devin Desktop</td><td>$0 light quota</td><td>Pro $20</td><td>Max $200 · Teams $80 + $40/seat</td><td>Daily and weekly token allowance (size not published)</td><td>At API pricing</td></tr>
+<tr><td class="n">Aider</td><td>Open source</td><td>—</td><td>—</td><td>Bring your own API key or local model</td><td>Provider rates</td></tr>
+</tbody></table></div>
+<p>Worked comparison using the Coding Agent Index hard-task costs (API, per task):</p>
+<div class="tbl"><table>
+<thead><tr><th>Monthly workload</th><th>API at $1.50/task (Codex + GPT-6.1 Sol)</th><th>API at $11.42/task (Claude Code + Opus 5.5)</th><th>Subscription alternative</th></tr></thead>
+<tbody>
+<tr><td class="n">10 hard tasks</td><td>$15</td><td>$114</td><td>Claude Pro $20 (if within 5-hour/weekly limits)</td></tr>
+<tr><td class="n">50 hard tasks</td><td>$75</td><td>$571</td><td>Claude Max $100 · Codex Pro $100 · Windsurf Pro $20 + extra at API price</td></tr>
+<tr><td class="n">100 hard tasks</td><td>$150</td><td>$1,142</td><td>Claude Ultra $200 · Codex Pro $200</td></tr>
+<tr><td class="n">200 small edits (est. $0.05–$0.30 each)</td><td colspan="2">≈ $10–$60 by API, any agent</td><td>Copilot Pro $10 · Codex Go $8 · Grok Build Plus $8</td></tr>
+</tbody></table></div>
+<div class="warnbox"><b>These are benchmark tasks, not everyday edits.</b> A "hard task" in the index takes 20 minutes to 1.3 hours and is graded like a real pull request. If your agents mostly rename variables, fix lint and write tests, your cost per task will be far below these figures. Track your own average before deciding between a $20 seat and an API key — and remember that plans that share limits with chat (Claude Code, Codex from Dec 2026) shrink your coding allowance when you use the chat heavily.</div>
+
+<h2 id="cli">5. Benchmarking your own CLI usage — what to log</h2>
+<ol class="steps">
+  <li><b>Log tokens per task by bucket.</b> Uncached input, cached input, cache write, output, plus reasoning/thinking tokens where the provider reports them separately.</li>
+  <li><b>Log steps and tool calls per task.</b> A harness that solves the task in 12 steps with 60% cache hit rate will usually beat one that takes 60 steps at the same model price.</li>
+  <li><b>Log wall time.</b> Opus 5.5 in Claude Code took ~1 hour per index task vs ~24 minutes for Codex on GPT-6 Astra — developer waiting time has a cost too.</li>
+  <li><b>Log the outcome.</b> Cost per <b>solved</b> task or per merged pull request, not cost per attempt. Retries and failed runs belong in the denominator.</li>
+  <li><b>Pin the model version.</b> Prices and models change monthly (Gemini 4 Argon moved from $2/$10 to $4/$20 on Dec 1, 2026; Cursor became Grok Build on Nov 30, 2026). Re-run the benchmark when your vendor changes either.</li>
+  <li><b>Run a small suite on your own repo.</b> 10–20 real tickets with tests is enough to compare harnesses on your codebase and gives you a $/task baseline you can defend to finance.</li>
+</ol>
+<h3>Cost-control checklist for CLI agents</h3>
+<ul>
+  <li><b>Keep sessions short.</b> Start a fresh session per task; compact or summarize before context grows past ~100K–200K tokens.</li>
+  <li><b>Write an AGENTS.md / CLAUDE.md.</b> Project conventions up front stop the agent from re-reading the same files every step.</li>
+  <li><b>Use headless mode with a step budget.</b> <code>claude -p</code>, <code>codex exec</code> and <code>aider --message</code> all work in CI; cap turns and timeouts and store the token usage JSON for each run.</li>
+  <li><b>Check cache-friendly routing.</b> If you use an LLM gateway or router, confirm it keeps a session on one provider region so prompt cache hits actually land.</li>
+  <li><b>Prefer diff-based edits.</b> Aider's token efficiency (about 3,500 tokens per solved task in architect mode in the June benchmark) comes from sending only the relevant files and asking for diffs rather than rewriting whole files.</li>
+  <li><b>Cap auto-compaction and retries.</b> A stuck loop can burn more than a whole successful task; set max retries and let the run fail visibly.</li>
+  <li><b>Re-check the seat once a quarter.</b> A $200 Max/Ultra seat pays for itself at roughly 18–140 hard API tasks per month depending on model and harness.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Which AI coding agent is cheapest per task?</summary><p>In Artificial Analysis's Coding Agent Index v2.0 (October 2026), Codex with GPT-6 Luna was cheapest at $0.16 per task (score 31.1), and Codex with GPT-6.1 Sol was $1.50 at a score of 54.1. Claude Code with Opus 5.5 cost $11.42 and Sonnet 5.5 $13.30 per task because they used far more tokens. The cheapest option depends on the score you need, not just the price.</p></details>
+  <details><summary>Why did a cheaper model cost more in Claude Code?</summary><p>Sonnet 5.5 used 24.1M tokens per task against 14.5M for Opus 5.5, so its lower per-token price was offset by more tokens and more steps. Cost per task = tokens per task × effective price per token, and the harness plus the model's step count decides the first term.</p></details>
+  <details><summary>Is it cheaper to use an API key or a $20 subscription?</summary><p>At benchmark hard-task costs, 10 Claude Code Opus tasks cost about $114 at API rates, far more than a $20 Pro seat — if your usage fits inside the 5-hour and weekly limits. For a few small edits a day, an $8–$10 seat or a pay-as-you-go key with a small model is cheaper. Measure your own tokens per task first.</p></details>
+  <details><summary>What happened to Cursor and Windsurf?</summary><p>Cursor moved to X subscriptions on October 12, 2026 and was renamed Grok Build on November 30, 2026; old Cursor plans are legacy. Windsurf no longer has its own pricing page — windsurf.com/pricing redirects to Devin's plans and the editor is sold as Devin Desktop (Free $0, Pro $20, Max $200, Teams $80 + $40/seat), with daily and weekly token quotas instead of monthly credits.</p></details>
+  <details><summary>What is Aider's pricing?</summary><p>Aider is Apache-2.0 open source with no subscription or seat fee. You pay only for the model you connect (Anthropic, OpenAI, Google, DeepSeek, OpenRouter) or run a local model through Ollama. In the June 2026 OpenRouter harness test, Aider in architect mode used about 3,500 tokens per solved task — the lowest among the 12 harnesses.</p></details>
+  <details><summary>How do I cut token costs without losing quality?</summary><p>Raise the cache hit rate (sticky routing, stable system prompt, avoid re-reading files), shorten sessions, cap retries and steps, use a small model for exploration and a frontier model for the final patch, and use diff-based edits. On a 20.5M-token task, moving 18M tokens from uncached to cached input cut the bill from $40.60 to $12.60 in our worked example.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.linkedin.com/posts/artificial-analysis_announcing-the-artificial-analysis-coding-activity-7459631455477051395-gJsd" target="_blank" rel="noopener">Artificial Analysis — Coding Agent Index announcement</a><span class="d">Cost per task and token usage (Composer 2 $0.07, DeepSeek V4 Pro $0.35, GPT-5.5 Codex $2.21, GLM-5.1 $2.26; tokens 4.8M–1.7M per task)</span></li>
+  <li><a class="t" href="https://tokentab-ai.vercel.app/benchmarks/coding-agent-cost-per-task" target="_blank" rel="noopener">TokenTab — Coding Agent Cost per Task (Coding Agent Index v2.0, data Oct 22, 2026)</a><span class="d">Scores, cost per task and methodology summary for Claude Code, Codex, Antigravity, Grok Build and others</span></li>
+  <li><a class="t" href="https://codetoolpicker.com/ai-coding-cost-per-task/" target="_blank" rel="noopener">CodeToolPicker — AI Coding Task Cost 2026 (checked Oct 29, 2026)</a><span class="d">Tokens per task, time per task and list API prices matched to the index entries</span></li>
+  <li><a class="t" href="https://thenewstack.io/agent-harness-token-costs/" target="_blank" rel="noopener">The New Stack — Aider, Claude Code, and OpenClaw ran an identical model; token use varied 70-fold (Aug 27, 2026)</a><span class="d">12-harness OpenRouter benchmark, 3,500–292,000 tokens per solved task, Codex 77% cache reads</span></li>
+  <li><a class="t" href="https://aimultiple.com/ai-coding-benchmark" target="_blank" rel="noopener">AI Multiple — AI Coding Benchmark: Claude Code vs Cursor (Aug 21, 2026)</a><span class="d">10 full-stack tasks, ~600 checks per agent; CLI $1.03–$3.23 vs IDE $5.50–$55 per task</span></li>
+  <li><a class="t" href="https://forthejob.dev/ai-coding-tools-pricing" target="_blank" rel="noopener">ForTheJob — AI coding tools: free tier vs what you really pay (Dec 1, 2026)</a><span class="d">Plan comparison: Aider free, Devin/Windsurf Free/Pro $20/Max $200/Teams $80+$40, Cline account signups closed Dec 16, 2026</span></li>
+  <li><a class="t" href="https://hackceleration.com/labs/review/windsurf" target="_blank" rel="noopener">Hack'celeration — Windsurf (Devin Desktop) review and pricing (2026)</a><span class="d">Token-based daily/weekly quotas, legacy Pro $15 grandfathered, Teams $80 + $40/seat, Enterprise custom</span></li>
+  <li><a class="t" href="https://aider.chat/" target="_blank" rel="noopener">Aider — official site</a><span class="d">Apache-2.0 open source, bring-your-own-key, token usage display, architect mode</span></li>
+  <li><a class="t" href="ai-coding-agent-comparison-2026.html">Korean guide — AI 코딩 도구 요금·한도 비교 (Dec 2026)</a><span class="d">Claude Code, Codex, Copilot, Grok Build (old Cursor) and Antigravity seat pricing and limit mechanics</span></li>
+  <li><a class="t" href="ai-model-api-pricing-2026.html">Korean guide — AI 모델·API 요금 비교 (Dec 2026)</a><span class="d">Per-token list prices for Claude 5.5, GPT-6, Gemini 4 and open-weight models</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language reference compiled on 2026-12-20 (KST) from Artificial Analysis Coding Agent Index v2.0 and the cited benchmark reports, plus vendor pricing pages checked in December 2026. Benchmark costs are pay-per-token API averages on hard tasks and are not subscription prices; model names, prices and plan limits change frequently. Re-run your own measurement before committing to a budget.</div>
