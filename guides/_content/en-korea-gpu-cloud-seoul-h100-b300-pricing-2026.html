@@ -1,0 +1,114 @@
+<p class="lead">If your users or regulators require data to stay in Korea, the question is not "which GPU cloud is cheapest" but <b>which Korean-region path can you actually buy in the unit you need</b>. In Seoul, most H100 capacity is sold as 8-GPU nodes, monthly contracts or quota-gated blocks; only a few routes offer a single GPU by the hour. This English guide compares Seoul-region H100 and B300 options against global reference prices, with the billing-unit traps that make headline hourly rates misleading.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 18, 2026 (KST) · official pricing pages; USD converted at ₩1,350 (Dec 17 base rate ₩1,350.8)</dd></div>
+  <div><dt>Scope</dt><dd>Seoul / Korea data-residency GPU compute: Ellis AI Cloud, Naver Cloud, KT Cloud, AWS Seoul, gcube, plus global B300/H100 reference</dd></div>
+  <div><dt>Assumptions</dt><dd>On-demand list price, VAT excluded unless noted, storage and egress at 0 GB, 730 hours per month</dd></div>
+  <div><dt>Bottom line</dt><dd>A single H100 from Seoul costs about <b>₩5,520/hr (≈$4.09)</b> at Ellis, close to RunPod Secure ($4.39). An 8×H100 month ranges from <b>₩34.6M</b> (global) to <b>₩114.4M</b> (KT monthly).</dd></div>
+  <div><dt>Caution</dt><dd>GPU prices move weekly. Confirm the final quote on the checkout or sales screen before budgeting.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">Seoul-region H100 options at a glance</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Offer</th><th>Billing unit</th><th>Hourly / plan price</th><th>How to start</th></tr></thead>
+<tbody>
+<tr><td class="n">Ellis AI Cloud</td><td>H100 80GB × 1 (storage included)</td><td>1 GPU · hourly</td><td><b>₩5,520/hr</b> (≈$4.09)</td><td>Sign up, add card, launch</td></tr>
+<tr><td class="n">Naver Cloud</td><td>H100 × 8 node</td><td>8 GPU · hourly</td><td><b>₩92,007/hr</b> (≈₩11,500/GPU, ≈$8.50/GPU)</td><td>Create in console</td></tr>
+<tr><td class="n">KT Cloud (K GPUaaS)</td><td>H100 × 8, 96 vCPU, 1,900 GiB</td><td>8 GPU · monthly</td><td><b>₩114,400,000/month</b> (VAT incl.)</td><td>Sales inquiry; 1-yr commit 25–30% discount</td></tr>
+<tr><td class="n">AWS Seoul</td><td>p5.48xlarge (H100 × 8)</td><td>8 GPU · quota</td><td><b>$75.96/hr node</b>; Capacity Block <b>$5.97/GPU-hr</b></td><td>Quota request (default H100 quota is 0)</td></tr>
+<tr><td class="n">gcube (Naver Marketplace)</td><td>H100 SXM × 1 / A100 40GB / RTX 4090·5090</td><td>1 GPU · week or hour</td><td>H100 <b>₩1,000,000/week</b> (≈₩5,952/hr); A100 ₩1,890–2,700/hr; RTX 4090 ₩70k/week, 5090 ₩100k/week</td><td>Apply for package</td></tr>
+</tbody></table></div>
+<p>Two numbers are easy to misread. AWS's $5.97 is a Capacity Block rate per GPU-hour inside an 8-GPU block, not a single-GPU product. Naver Cloud's ₩92,007 is for the whole 8-GPU node, so per-GPU cost is about ₩11,500/hr — higher than Lambda's global H100 rate. Korean-region pricing is not cheaper than global pricing; you are paying for residency, local contracts and tax invoices, lower latency and domestic support.</p>
+
+<h2 id="b300">B300 (288GB) and latest GPUs — where they are actually sold</h2>
+<p>B300-class GPUs appear mainly through global serverless and marketplace providers in the December 2026 rates. Public self-service Seoul-region B300 rates were not listed on the Korean provider pages checked; ask sales for H200/B200/B300 availability and lead time if you need them in-country.</p>
+<div class="tbl"><table>
+<thead><tr><th>GPU</th><th>Modal (serverless)</th><th>RunPod Serverless</th><th>RunPod Community Pod</th><th>CoreWeave (8-GPU node)</th><th>AWS Capacity Block</th></tr></thead>
+<tbody>
+<tr><td class="n">B300 288GB</td><td>$8.99/hr</td><td>$13.99/hr</td><td>$6.94/hr</td><td>$18.80/GPU-hr</td><td>$16.15/GPU-hr</td></tr>
+<tr><td class="n">B200 180–192GB</td><td>$7.49/hr</td><td>$12.19/hr</td><td>$5.98/hr</td><td>$14.38/GPU-hr</td><td>$14.21/GPU-hr</td></tr>
+<tr><td class="n">H200 141GB</td><td>$4.99/hr</td><td>$6.99/hr</td><td>$3.59/hr</td><td>$8.14/GPU-hr</td><td>$7.90/GPU-hr</td></tr>
+<tr><td class="n">H100 SXM 80GB</td><td>$4.29/hr</td><td>$5.89/hr</td><td>$2.69/hr (Community)</td><td>$8.07/GPU-hr</td><td>$5.97/GPU-hr</td></tr>
+<tr><td class="n">A100 80GB</td><td>$2.69/hr</td><td>$2.99/hr</td><td>$1.39/hr</td><td>$4.24/GPU-hr</td><td>—</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>Serverless vs Pod break-even:</b> on RunPod, H100 Serverless at $5.89/hr vs H100 Secure Pod at $4.39/hr breaks even at about <b>17.9 hours/day</b> of active use (A100: 16.4h, L40S: 10.3h, RTX 4090: 6.7h). Below that, serverless is cheaper and scales to zero; above it, a persistent Pod or dedicated node wins. Modal bills per second but adds CPU, memory and a default 60-second idle window.</div>
+
+<h2 id="month">Monthly cost scenarios</h2>
+<div class="tbl"><table>
+<thead><tr><th>Route</th><th>Unit</th><th>100 hours</th><th>730 hours (1 month)</th></tr></thead>
+<tbody>
+<tr><td class="n">Ellis AI Cloud H100 × 1</td><td>1 GPU</td><td>₩552,000 (≈$409)</td><td>₩4,029,600 (≈$2,985)</td></tr>
+<tr><td class="n">RunPod Secure H100 SXM × 8</td><td>8 GPU node</td><td>$3,512 (₩4.74M)</td><td>$25,638 (₩34.61M)</td></tr>
+<tr><td class="n">Lambda H100 SXM × 8</td><td>8 GPU node</td><td>$3,672 (₩4.96M)</td><td>$26,806 (₩36.19M)</td></tr>
+<tr><td class="n">Naver Cloud H100 × 8</td><td>8 GPU node</td><td>₩9,200,700</td><td>₩67,165,110</td></tr>
+<tr><td class="n">AWS Seoul p5.48xlarge</td><td>8 GPU node</td><td>$7,596 (₩10.25M)</td><td>$55,451 (₩74.86M)</td></tr>
+<tr><td class="n">KT Cloud K GPUaaS</td><td>8 GPU · monthly</td><td>not sold hourly</td><td>₩114,400,000 (VAT incl.)</td></tr>
+</tbody></table></div>
+<p>For short experiments or demos (under 100 hours), single-GPU hourly options dominate: you rarely need all eight GPUs for the entire run. For sustained training or inference, negotiate committed-use discounts first — the gap between list and contract price is larger than the gap between providers' list rates.</p>
+
+<h2 id="hidden">Hidden costs: storage, egress, VAT and idle time</h2>
+<ul>
+  <li><b>Storage:</b> RunPod container disk ≈$0.10/GB-month; an idle volume costs $0.20/GB-month. Modal Volumes $0.09/GiB-month (includes 1 TiB free). A 70B FP16 model is ~140GB — about $14/month before any copy or snapshot.</li>
+  <li><b>Egress:</b> Naver Cloud gcube charges ₩30/GB traffic. Modal egress $0.04/GiB. Lambda says it does not charge instance egress. AWS and CoreWeave bill cross-region transfer and egress separately.</li>
+  <li><b>VAT:</b> Korean invoices add 10% VAT unless stated inclusive — KT's ₩114.4M figure is VAT-inclusive, most other Korean prices are not.</li>
+  <li><b>Idle billing:</b> Modal keeps billing for 60 seconds after the last input by default; RunPod Serverless has a 5-second default idle timeout. Set both explicitly.</li>
+  <li><b>Region pinning:</b> Modal region-pinned workloads cost 1.15–1.75× base; non-preemptible runs triple CPU and memory rates. CoreWeave/spot rates assume preemptible capacity.</li>
+</ul>
+
+<h2 id="latency">Latency and data residency — why Seoul costs more</h2>
+<p>For users in Korea, a Seoul region typically gives single-digit to low-tens-of-milliseconds round-trip latency, while US West or North Virginia endpoints add roughly 130–200 ms per round trip. That difference matters for interactive inference, voice agents and real-time document tools. Regulatory factors matter more for some teams:</p>
+<ul>
+  <li>Korean financial, medical and public-sector projects often require data to remain in Korea and domestic contracts/tax invoices (세금계산서).</li>
+  <li>Cross-border transfers under Korea's Personal Information Protection Act (PIPA) require a legal basis and notice; keeping inference in-region simplifies the assessment.</li>
+  <li>Check whether the provider offers a domestic business registration, SLA and support in Korean. Self-service GPU products (RunPod, Lambda, CoreWeave) generally do not offer a standard uptime SLA outside enterprise contracts.</li>
+</ul>
+
+<h2 id="choose">Which route for which workload</h2>
+<div class="tbl"><table>
+<thead><tr><th>Workload</th><th>Recommended route</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td class="n">Prototype / demo needing residency</td><td>Ellis AI Cloud H100 × 1 or gcube A100</td><td>Single GPU, hourly/weekly, domestic card and invoice</td></tr>
+<tr><td class="n">Fine-tuning 7B–70B</td><td>RunPod Secure or Lambda 8-GPU, or AWS Capacity Block</td><td>Per-GPU price and interconnect matter; spot with checkpoints for experiments</td></tr>
+<tr><td class="n">Bursty inference API</td><td>Modal or RunPod Serverless</td><td>Scales to zero; pay per second</td></tr>
+<tr><td class="n">Regulated enterprise / long-term</td><td>Naver Cloud, KT Cloud (negotiated), AWS Seoul with Capacity Block</td><td>Residency, domestic contract, support; commit discount negotiable</td></tr>
+<tr><td class="n">B300 / latest-generation training</td><td>CoreWeave, Modal, RunPod (global)</td><td>Korean self-service B300 not listed; ask Korean providers for lead time</td></tr>
+</tbody></table></div>
+
+<h2 id="check">Checklist before you sign</h2>
+<ol class="steps">
+  <li><b>Can you buy one GPU?</b>Many Seoul routes only sell 8-GPU nodes or monthly blocks.</li>
+  <li><b>What is the billing unit?</b>Second, minute, hour, week or month. Under 100 hours, per-second or per-hour options usually win.</li>
+  <li><b>Preemption policy:</b>Spot and community tiers can be reclaimed without notice. Set checkpoint intervals.</li>
+  <li><b>Storage &amp; egress in the total:</b>Model weights, datasets, logs and API responses all leave a trace in the bill.</li>
+  <li><b>Quota lead time:</b>AWS Seoul H100 quota defaults to zero and requires a request; KT requires sales onboarding.</li>
+  <li><b>Tax and contract:</b>Confirm VAT treatment, tax invoice availability, SLA and data-processing terms.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What is the cheapest way to run one H100 in Korea?</summary><p>Among fixed-price options confirmed on Dec 18, 2026, Ellis AI Cloud at ₩5,520/hr (storage included, ≈$4.09) is the lowest single-GPU hourly Seoul-region rate. gcube's weekly H100 package works out to about ₩5,952/hr. Global community rates can be lower but come with weaker security tiers and preemption risk.</p></details>
+  <details><summary>Can I get a B300 in Seoul?</summary><p>The Korean provider pages checked did not list public self-service B300 rates. B300 is available from Modal ($8.99/hr), RunPod Serverless ($13.99/hr) and CoreWeave ($18.80/GPU-hr) in global regions. Contact Naver Cloud, KT Cloud and Ellis for private capacity and lead time if residency is mandatory.</p></details>
+  <details><summary>Is a Korean region actually more expensive?</summary><p>Yes on list price. Ellis is close to RunPod Secure, but Naver Cloud is about $8.50 per GPU-hour and KT's monthly package is ₩114.4M for 8×H100. The premium buys residency, domestic billing, lower latency and local support.</p></details>
+  <details><summary>How much does an 8×H100 month cost?</summary><p>From about ₩34.6M ($25,638) on RunPod Secure to ₩114.4M on KT Cloud K GPUaaS (VAT included), with Naver Cloud at ₩67.2M and AWS Seoul on-demand at about ₩74.9M. Storage, egress and VAT can add meaningfully on top.</p></details>
+  <details><summary>Should I use serverless or a dedicated Pod?</summary><p>On RunPod, H100 Serverless ($5.89/hr) vs Secure Pod ($4.39/hr) breaks even at about 17.9 hours per day. Bursty workloads below that line favor serverless; steady 24/7 inference favors Pods or dedicated nodes.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.ncloud.com/marketplace/gcube" target="_blank" rel="noopener">Naver Cloud Marketplace — gcube GPU pricing</a><span class="d">H100 weekly ₩1,000,000; A100/RTX rates; ₩30/GB traffic (Dec 18, 2026)</span></li>
+  <li><a class="t" href="https://enterprise.kt.com/pd/P_PD_NE_00_357.do" target="_blank" rel="noopener">KT Cloud — K GPUaaS pricing</a><span class="d">H100 × 8 / 96 vCPU / 1,900GiB, ₩114,400,000 per month incl. VAT</span></li>
+  <li><a class="t" href="https://www.runpod.io/pricing" target="_blank" rel="noopener">RunPod — pricing</a><span class="d">Community and Secure Pod rates; Serverless rates; storage</span></li>
+  <li><a class="t" href="https://lambda.ai/pricing" target="_blank" rel="noopener">Lambda — GPU cloud pricing</a><span class="d">H100 1-GPU $4.89 vs 8-GPU $4.59; no instance egress fee</span></li>
+  <li><a class="t" href="https://www.coreweave.com/pricing" target="_blank" rel="noopener">CoreWeave — pricing</a><span class="d">8-GPU node rates for H100/H200/B200/B300</span></li>
+  <li><a class="t" href="https://modal.com/pricing" target="_blank" rel="noopener">Modal — pricing</a><span class="d">Per-second B300/B200/H200/H100 rates; CPU/memory; idle window</span></li>
+  <li><a class="t" href="https://vast.ai/pricing" target="_blank" rel="noopener">Vast.ai — pricing</a><span class="d">Marketplace median B300 $9.83/hr, H100 $3.40/hr (Dec 18, 2026)</span></li>
+  <li><a class="t" href="https://gpu-korea.vercel.app/h100" target="_blank" rel="noopener">GPU Korea — H100 route comparison</a><span class="d">17 Korean-region routes, minimum purchase units (Dec 17, 2026)</span></li>
+  <li><a class="t" href="https://aws.amazon.com/ec2/instance-types/p5/" target="_blank" rel="noopener">AWS — EC2 P5 (H100) instances &amp; Capacity Blocks</a><span class="d">p5.48xlarge 8×H100, Seoul region details</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference based on official pages checked on 2026-12-18 (KST). Prices, exchange rates and availability change frequently. Confirm current rates, VAT and quotas with each provider before committing. USD conversions at ₩1,350 per dollar are approximate.</div>

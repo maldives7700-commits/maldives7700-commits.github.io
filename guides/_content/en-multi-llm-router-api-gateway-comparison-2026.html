@@ -1,0 +1,109 @@
+<p class="lead">Once an app uses more than one model — Claude for writing, GPT for structured output, Gemini for long context, open-weight models for bulk tasks — you need a layer that normalizes APIs, handles failover, enforces budgets and logs usage. This English guide compares four common choices from the global developer side: <b>OpenRouter</b> (hosted router), <b>LiteLLM</b> (open-source gateway), <b>Portkey</b> (gateway + observability) and <b>AWS Bedrock</b> (in-cloud model platform), plus short notes on Cloudflare AI Gateway and Vercel AI Gateway.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 18, 2026 (KST) · official documentation and pricing pages; secondary reports marked where official figures are unavailable</dd></div>
+  <div><dt>Services</dt><dd>OpenRouter · LiteLLM · Portkey · AWS Bedrock · Cloudflare AI Gateway · Vercel AI Gateway</dd></div>
+  <div><dt>Criteria</dt><dd>Token markup/platform fee, free allowance, failover/routing, caching, logging/budgets, self-hosting, data region</dd></div>
+  <div><dt>Bottom line</dt><dd>No gateway makes tokens cheaper. Fees are 0% for LiteLLM self-host, 5.5–8% for OpenRouter, and AWS Bedrock adds no separate gateway fee beyond model usage. Choose by where you need control, ops burden and data residency.</dd></div>
+  <div><dt>Caution</dt><dd>Portkey was acquired by Palo Alto Networks in May 2026 and its pricing page moved to sales contact (secondary report). Confirm contract terms directly.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">Comparison table</h2>
+<div class="tbl"><table>
+<thead><tr><th>Product</th><th>Form</th><th>Price / free tier</th><th>Token markup</th><th>Key strengths</th></tr></thead>
+<tbody>
+<tr><td class="n">LiteLLM</td><td>Open source (MIT) self-host + Enterprise</td><td><b>$0 self-host</b>; Enterprise annual quote</td><td><b>0%</b> (provider price passed through)</td><td>100+ providers, virtual keys, budgets, rate limits, fallbacks, cost tracking, MCP gateway; SSO free up to 5 users</td></tr>
+<tr><td class="n">OpenRouter</td><td>Hosted router (SaaS)</td><td>Free tier 50 requests/month; Standard <b>5.5%</b>, Business <b>8%</b>; BYOK 0% up to $25,000/month</td><td><b>5.5–8%</b> of inference spend</td><td>700+ models, one API key and invoice, provider ordering and weighted routing</td></tr>
+<tr><td class="n">Portkey</td><td>SaaS + MIT open source</td><td>Docs: Dev free <b>10,000 requests/mo</b>; Pro <b>$49/mo</b> (100k requests, +$9 per 100k up to 3M)</td><td>None (provider billed separately)</td><td>Logs, guardrails, key management, cache, budgets, multi-provider fallback</td></tr>
+<tr><td class="n">AWS Bedrock</td><td>Managed model platform inside AWS</td><td>Pay per 1,000 input/output tokens per model; no gateway fee</td><td>None beyond model token price</td><td>One AWS-native API (Converse), IAM/VPC/PrivateLink, Guardrails, Knowledge Bases, evaluation; region-bound</td></tr>
+<tr><td class="n">Cloudflare AI Gateway</td><td>SaaS on Workers</td><td>Core features free; 10 gateways free (20 paid); 5% fee on unified-billing credits</td><td>0% on BYOK</td><td>Cache (25MB, up to 1 month TTL), rate limit, DLP, multi-provider routing, dynamic routes</td></tr>
+<tr><td class="n">Vercel AI Gateway</td><td>SaaS (prepaid credits)</td><td>$5 credit/month on free tier; 0% markup on paid credits</td><td>0% (BYOK supported)</td><td>Fallbacks, budgets per team/project/key, tight Next.js integration</td></tr>
+</tbody></table></div>
+
+<h2 id="openrouter">OpenRouter — one key, one bill, 5.5–8% platform fee</h2>
+<p>OpenRouter is the fastest way to access many hosted and open-weight models without opening accounts at each provider. Its business model is the platform fee: <b>5.5% on the Standard plan and 8% on Business</b> (plus lower free-tier limits), charged on inference routed through it. If you supply your own provider keys (BYOK), the platform fee is waived up to $25,000/month. The token prices themselves follow each provider's list price.</p>
+<ul>
+  <li><b>Best for:</b> prototypes, solo developers, products that want one billing line across OpenAI/Anthropic/Google/open-weight models.</li>
+  <li><b>Watch:</b> the fee compounds with volume. At $1,000/month inference, Standard costs $55/month in fees; at $5,000/month, $275/month.</li>
+  <li><b>Data path:</b> requests route through OpenRouter and then the model provider. If your users are in Korea and data must stay in-country, this path is not a domestic-residency solution — use a self-hosted gateway in Seoul or a regional cloud platform instead.</li>
+</ul>
+
+<h2 id="litellm">LiteLLM — the zero-markup option you have to operate</h2>
+<p>LiteLLM is an MIT-licensed proxy that translates OpenAI-compatible requests to 100+ providers. Features include virtual keys, team/user budgets, RPM/TPM rate limits, fallbacks and load balancing, spend tracking, prompt logging and an MCP gateway. Self-hosted cost is $0 for the software; you pay for the server, Postgres, observability and the time to run it. Enterprise pricing is an annual quote and SSO is free for up to 5 users.</p>
+<ul>
+  <li><b>Typical deployment:</b> a container in your own cloud region (e.g., Seoul) plus Postgres, with your provider keys stored as secrets.</li>
+  <li><b>Best for:</b> teams that want no token markup, full log control and the ability to keep API keys and request logs inside their own network.</li>
+  <li><b>Watch:</b> you own uptime, upgrades and security patching. A single-instance gateway becomes a production dependency — run at least two replicas or plan for maintenance windows.</li>
+</ul>
+
+<h2 id="portkey">Portkey — gateway and observability, now under Palo Alto Networks</h2>
+<p>Portkey combines an LLM gateway with logging and observability: virtual keys, budgets, caching, guardrails and multi-provider fallback, available as SaaS or as an MIT-licensed self-hosted gateway. Per its documentation comparison table, the Dev tier includes 10,000 requests/month and Pro lists at $49/month for 100,000 requests with $9 per additional 100,000 (capped at 3M). Log retention is 3 days on Dev and 30 days on Pro.</p>
+<div class="warnbox"><b>Check before adopting:</b> Portkey was acquired by Palo Alto Networks in May 2026 (secondary reporting), and the public pricing page has shifted to a demo request flow. Deployment model, data-processing region and support terms may change — ask for a written quote and data-processing agreement.</div>
+
+<h2 id="bedrock">AWS Bedrock — the gateway you already have if you live on AWS</h2>
+<p>AWS Bedrock exposes foundation models from several providers behind AWS APIs, principally the <b>Converse API</b>, which gives a unified request/response shape across models. Key properties:</p>
+<ul>
+  <li><b>No separate gateway fee</b> — you pay per token (on-demand), per Provisioned Throughput unit, or per batch job at Bedrock's published model rates.</li>
+  <li><b>Enterprise controls:</b> IAM, VPC endpoints/PrivateLink, CloudTrail audit logs, customer-managed KMS keys, Bedrock Guardrails, Knowledge Bases and model evaluation.</li>
+  <li><b>Data residency:</b> Bedrock is available in multiple AWS Regions including Asia-Pacific (Seoul) where supported models are offered; Cross-Region Inference lets you route within approved regions, but which models exist in Seoul changes — check the regional model availability table.</li>
+  <li><b>Limits:</b> it is not a bring-your-own-key gateway for OpenAI or Google consumer APIs; it only serves models offered in Bedrock. Quotas are per-model and per-region, and new accounts often start at low token-per-minute limits.</li>
+  <li><b>Best for:</b> regulated or enterprise workloads already using AWS IAM, VPC and logging; teams that need a Korea-region data path.</li>
+</ul>
+
+<h2 id="failover">Failover, caching and budgets</h2>
+<div class="tbl"><table>
+<thead><tr><th>Feature</th><th>LiteLLM</th><th>OpenRouter</th><th>Portkey</th><th>AWS Bedrock</th></tr></thead>
+<tbody>
+<tr><td class="n">Automatic fallback</td><td>LLM fallbacks &amp; load balancing</td><td>Provider routing &amp; fallback</td><td>Model fallback, multi-provider routing</td><td>Cross-Region Inference; retries via SDK; model fallback in your app logic</td></tr>
+<tr><td class="n">Conditional / weighted routing</td><td>Router rules, tags, budgets</td><td>Provider order, weighted routing (Business locks region)</td><td>Routing nodes and policy</td><td>App-level routing; intelligent prompt routing on selected models</td></tr>
+<tr><td class="n">Caching</td><td>Proxy response cache</td><td>Provider prompt cache reflected in price</td><td>Simple cache (Dev 1 day, Pro configurable)</td><td>Prompt caching on supported models</td></tr>
+<tr><td class="n">Budgets / rate limits</td><td>Keys, users, teams budgets, RPM/TPM</td><td>Free tier 50 requests/day; key limits</td><td>Budgets and access control</td><td>IAM policies plus per-model quotas; AWS Budgets alerts</td></tr>
+<tr><td class="n">Self-hostable</td><td>Yes (MIT)</td><td>No</td><td>Yes (MIT)</td><td>No (managed AWS)</td></tr>
+<tr><td class="n">Region control</td><td>Wherever you deploy it</td><td>Global routing</td><td>SaaS region or self-host</td><td>Choose AWS Region (e.g., Seoul) per model/region availability</td></tr>
+</tbody></table></div>
+
+<h2 id="cost">Cost example: $1,000/month of tokens</h2>
+<ul>
+  <li><b>OpenRouter Standard:</b> $1,000 × 5.5% = <b>$55/month</b> platform fee (Business: $80).</li>
+  <li><b>LiteLLM self-host:</b> $0 markup. A small PaaS container (~$5–$20/month) plus managed Postgres (~$0–$25/month) plus your ops time; logs stay in your region.</li>
+  <li><b>Portkey Pro:</b> $49/month covers 100,000 requests. If your usage is fewer, larger requests (e.g., 20,000 long-context calls), $49 can be less than 5.5% of $1,000.</li>
+  <li><b>AWS Bedrock:</b> no gateway fee; your total equals the model token charges plus any Guardrails/Knowledge Bases features used. Prices per model are listed on the Bedrock pricing page.</li>
+</ul>
+<div class="notebox"><b>Rule of thumb:</b> under ~$20k/month inference and small team → OpenRouter or Cloudflare/Vercel gateway is fastest to ship. Over that, or with strict data-residency requirements → LiteLLM self-host, Portkey self-host, or AWS Bedrock in your region.</div>
+
+<h2 id="check">Selection checklist</h2>
+<ol class="steps">
+  <li><b>List the providers and models you must reach.</b>If some are only on Bedrock or only via direct APIs, that narrows the gateway.</li>
+  <li><b>Calculate the markup at your projected monthly spend</b>, not today's spend.</li>
+  <li><b>Decide where API keys and prompts may reside.</b>For Korean PIPA or enterprise security reviews, self-host or regional cloud usually wins.</li>
+  <li><b>Test failover with a simulated provider outage.</b>A configured fallback that has never run is unknown territory.</li>
+  <li><b>Set per-key and per-team budgets and alert thresholds.</b></li>
+  <li><b>Check log retention and PII handling</b> — prompts may contain customer data.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Which option has no token markup?</summary><p>LiteLLM self-hosted (MIT), Portkey's gateway (provider billed separately), Cloudflare AI Gateway with BYOK, Vercel AI Gateway on paid credits, and AWS Bedrock (no gateway fee, model usage only). OpenRouter charges 5.5% Standard or 8% Business unless you use BYOK within its free allowance.</p></details>
+  <details><summary>Can I use OpenRouter if I need data to stay in Korea?</summary><p>OpenRouter routes requests through its hosted infrastructure to model providers, usually outside Korea. For domestic residency, deploy LiteLLM/Portkey in a Seoul region or use AWS Bedrock models available in the Seoul Region.</p></details>
+  <details><summary>Is AWS Bedrock a full replacement for LiteLLM or OpenRouter?</summary><p>Only if your models are offered in Bedrock. It does not proxy arbitrary OpenAI/Google direct API keys. It does offer unified Converse API access, IAM/VPC controls, Guardrails and regional data handling.</p></details>
+  <details><summary>What happened to Portkey and Helicone pricing?</summary><p>Both were acquired in 2026 (Portkey by Palo Alto Networks in May; Helicone by Mintlify in March, per secondary reports) and their public pricing/roadmap pages changed. Request current terms before building on them.</p></details>
+  <details><summary>How much does a self-hosted LiteLLM cost in practice?</summary><p>Software is free. Budget a small container ($5–$20/month), Postgres ($0–$25/month), monitoring/log storage, and engineering time for upgrades and incident response.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://openrouter.ai/docs" target="_blank" rel="noopener">OpenRouter — documentation &amp; pricing</a><span class="d">Platform fee 5.5% Standard / 8% Business; BYOK terms; model catalogue</span></li>
+  <li><a class="t" href="https://docs.litellm.ai/" target="_blank" rel="noopener">LiteLLM — documentation</a><span class="d">MIT proxy, virtual keys, budgets, fallbacks, MCP gateway; enterprise quote</span></li>
+  <li><a class="t" href="https://portkey.ai/docs/product/product-feature-comparison" target="_blank" rel="noopener">Portkey — feature comparison docs</a><span class="d">Dev/Pro request tiers and log retention</span></li>
+  <li><a class="t" href="https://aws.amazon.com/bedrock/pricing/" target="_blank" rel="noopener">AWS — Amazon Bedrock pricing</a><span class="d">Per-token, Provisioned Throughput and batch pricing; no gateway fee</span></li>
+  <li><a class="t" href="https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html" target="_blank" rel="noopener">AWS — Bedrock User Guide</a><span class="d">Converse API, Guardrails, regional availability, Cross-Region Inference</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/ai-gateway/reference/pricing/" target="_blank" rel="noopener">Cloudflare — AI Gateway pricing</a><span class="d">Free core features; 5% unified-billing fee; limits</span></li>
+  <li><a class="t" href="https://vercel.com/docs/ai-gateway/pricing" target="_blank" rel="noopener">Vercel — AI Gateway pricing</a><span class="d">0% markup, $5 monthly free credit</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language comparison based on official documentation and pricing pages checked on 2026-12-18 (KST), with secondary reports marked where official figures were unavailable. Vendor pricing and ownership change frequently; confirm current terms before adopting.</div>

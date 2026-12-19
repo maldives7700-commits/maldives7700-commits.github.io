@@ -1,0 +1,122 @@
+<p class="lead">Korea's Public Data Portal (<b>data.go.kr</b>) publishes open APIs from ministries, local governments and public agencies — weather, apartment transaction prices, air quality, pharmacies, EV chargers, procurement notices, business registration checks and thousands more — free of charge. For foreign developers and AI agents the friction is rarely the key itself: it is the Encoding/Decoding key split, per-API daily traffic caps, XML/JSON response shapes and Korean-language documentation. This English guide walks through signup, keys, traffic, working example calls and how to wrap the APIs for an AI agent.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 18, 2026 (KST) · data.go.kr portal guidance and API detail pages</dd></div>
+  <div><dt>Cost</dt><dd>Free; check each dataset's usage-license scope (some restrict commercial use)</dd></div>
+  <div><dt>Key</dt><dd>One account, one general service key; use <b>Decoding</b> key in code and <b>Encoding</b> key only when pre-encoding is required</dd></div>
+  <div><dt>Traffic</dt><dd>Development account: <b>500–10,000 calls/day per API</b>; Production account: up to 100,000/day after review</dd></div>
+  <div><dt>Approval</dt><dd>Auto-approval (instant) for most APIs; deliberation approval averages 2–3 days</dd></div>
+  <div><dt>Support</dt><dd>+82 1566-0025 · the figures below are from portal pages checked Oct–Dec 2026</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="what">What you can access</h2>
+<p>The portal aggregates APIs across sectors. Common picks for products and agents:</p>
+<ul>
+  <li><b>Weather:</b> Korea Meteorological Administration (KMA) short-term forecast (단기예보), ultra-short-term observations, weather warnings.</li>
+  <li><b>Real estate:</b> Ministry of Land (MOLIT) apartment sale and rent real-transaction prices by district and month.</li>
+  <li><b>Environment:</b> AirKorea air-quality readings by station, EV charging stations.</li>
+  <li><b>Health &amp; public services:</b> nationwide pharmacy data by region/day, vacant public land, procurement notices (KONEPS), business registration status checks.</li>
+  <li><b>Transport &amp; traffic:</b> bus routes, traffic counts, parking facilities; local-government tourism and facility data.</li>
+</ul>
+
+<h2 id="signup">Sign-up in six steps</h2>
+<ol class="steps">
+  <li><b>Create an account</b> at data.go.kr. A single account key can request every API on the portal.</li>
+  <li><b>Apply for use</b> on the API detail page. Choose the full utilization purpose and the detailed functions you need. First applications become a <b>Development account</b>.</li>
+  <li><b>Check approval.</b> Auto-approved APIs activate immediately; deliberation takes about 2–3 days and arrives by email.</li>
+  <li><b>Copy the key</b> from My Page → Data Utilization → Open API → Application status. You will see <b>General key (Encoding)</b> and <b>General key (Decoding)</b>.</li>
+  <li><b>Test</b> in the Swagger page attached to the API detail page. In your code use the Decoding key.</li>
+  <li><b>Apply for a Production account</b> before launch: submit the traffic you need and a usage case (app screenshots etc).</li>
+</ol>
+
+<h2 id="encoding">Where most integrations fail — Encoding vs Decoding key</h2>
+<p>The key contains URL-unsafe characters. The portal issues two strings: the Encoding key is already percent-encoded, the Decoding key is raw. If you paste the Encoding key into a parameter that your HTTP client also encodes, the data is double-encoded and the server returns <b>SERVICE_KEY_IS_NOT_REGISTERED_ERROR</b> even though the key is valid. Fastest diagnosis: swap to the other key. Rule of thumb — put the <b>Decoding</b> key in your HTTP client's parameter map and let the client encode it once.</p>
+
+<h2 id="traffic">Traffic limits vary by API</h2>
+<div class="tbl"><table>
+<thead><tr><th>API</th><th>Development account per day</th><th>Typical use</th></tr></thead>
+<tbody>
+<tr><td class="n">KMA short-term forecast (기상청_단기예보)</td><td>10,000</td><td>Neighbourhood forecast, ultra-short observations</td></tr>
+<tr><td class="n">MOLIT apartment sale real price (아파트 매매 실거래가)</td><td>10,000</td><td>District × month transaction queries</td></tr>
+<tr><td class="n">AirKorea air quality (에어코리아_대기오염정보)</td><td>500</td><td>Real-time particulate readings per station</td></tr>
+<tr><td class="n">NMC nationwide pharmacies (전국 약국 정보)</td><td>1,000</td><td>Open pharmacies by area/day</td></tr>
+<tr><td class="n">KECO EV charging stations (전기자동차 충전소 정보)</td><td>1,000</td><td>Charger locations and status</td></tr>
+<tr><td class="n">PPS KONEPS bid notices (나라장터 입찰공고정보)</td><td>1,000</td><td>Goods/services/construction tenders</td></tr>
+</tbody></table></div>
+<p>The portal's general notice says "average 1,000 calls/day for a development account", but that is a portal-wide average. The actual cap is shown on each application screen as <b>"available traffic"</b>. Treating a 500-call API as if it had 1,000 calls will exhaust it before noon.</p>
+
+<h2 id="example1">Example 1 — KMA short-term forecast needs grid coordinates</h2>
+<p>The forecast API takes grid coordinates (<code>nx</code>, <code>ny</code>), not latitude/longitude. Seoul City Hall is <code>nx=60, ny=127</code>; convert locations using the KMA's published Excel conversion table or a standard lat/lng→grid formula.</p>
+<div class="tbl"><table>
+<tbody>
+<tr><td class="n">Endpoint</td><td><code>https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst</code></td></tr>
+<tr><td class="n">Required params</td><td><code>serviceKey</code> (Decoding), <code>pageNo</code>, <code>numOfRows</code>, <code>dataType=JSON</code>, <code>base_date</code> (YYYYMMDD), <code>base_time</code> (0200/0500/0800/1100/1400/1700/2000/2300), <code>nx</code>, <code>ny</code></td></tr>
+<tr><td class="n">Example values</td><td><code>base_date=20261218&amp;base_time=0500&amp;nx=60&amp;ny=127</code></td></tr>
+</tbody></table></div>
+<p>Issuance times are 02, 05, 08, 11, 14, 17, 20 and 23 o'clock; data may not be available immediately after issuance, so respect the retrieval time stated in the documentation. Map category codes to readable values: <code>TMP</code> temperature, <code>POP</code> precipitation probability, <code>SKY</code> sky condition, <code>PTY</code> precipitation type. <code>numOfRows=1000</code> covers a full day.</p>
+
+<h2 id="example2">Example 2 — Apartment sale vs rent are different APIs</h2>
+<p>The most common failure: applying for the sale API and calling the rent endpoint. The key is fine — the service was simply not requested.</p>
+<div class="tbl"><table>
+<thead><tr><th>Dataset</th><th>Endpoint path</th><th>Key parameters</th></tr></thead>
+<tbody>
+<tr><td class="n">Apartment sale (매매)</td><td><code>/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev</code></td><td><code>LAWD_CD</code> (first 5 digits of the 10-digit legal district code), <code>DEAL_YMD</code> (contract YYYYMM)</td></tr>
+<tr><td class="n">Apartment rent (전월세)</td><td><code>/1613000/RTMSDataSvcAptRent/getRTMSDataSvcAptRent</code></td><td>Same parameters</td></tr>
+</tbody></table></div>
+<ul>
+  <li><code>LAWD_CD</code> is the first five digits of the legal dong code — e.g., <code>41117</code> for Seongnam, Bundang.</li>
+  <li><code>DEAL_YMD</code> is the contract month. Reporting lags mean the most recent 1–2 months can be sparse.</li>
+  <li>If a month has more than <code>numOfRows</code> transactions, paginate. Fewer rows than requested means you reached the last page.</li>
+</ul>
+
+<h2 id="errors">Reading error codes</h2>
+<div class="tbl"><table>
+<thead><tr><th>Code / message</th><th>Actual cause</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td class="n">SERVICE_KEY_IS_NOT_REGISTERED_ERROR</td><td>Key typo, double encoding, or API not applied for</td><td>Use the Decoding key; verify application approval</td></tr>
+<tr><td class="n">DEADLINE_HAS_EXPIRED_ERROR</td><td>Utilization period of the application expired</td><td>Check My Page and extend</td></tr>
+<tr><td class="n">LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS_ERROR / LIMIT_EXCEEDED</td><td>Daily traffic exceeded</td><td>Add caching, reduce calls, apply for Production account</td></tr>
+<tr><td class="n">NODATA_ERROR</td><td>No records for the query (e.g., a month with no transactions)</td><td>Treat as empty result, not a failure</td></tr>
+<tr><td class="n">Empty body</td><td>Missing parameter or wrong date format</td><td>Set <code>dataType=JSON</code>, verify date format</td></tr>
+</tbody></table></div>
+
+<h2 id="cache">Architecture advice — cache first</h2>
+<ul>
+  <li><b>Cache at the right interval:</b> weather 10 minutes, air quality 1 hour, real-transaction prices once per day. Caching removes most traffic problems and keeps origin calls constant as visitors grow.</li>
+  <li><b>Never hard-code the key.</b>One key per person; if leaked, your quota is spent by others. Use environment variables or a secret manager and keep keys out of screenshots and repositories.</li>
+  <li><b>Check commercial-use terms.</b>Each API has its own usage-license scope. Public-data licences in Korea typically follow KOGL types (Type 1 attribution required, Type 2 commercial use prohibited, Type 3 modification prohibited, Type 4 attribution + non-commercial + no-derivatives). Verify the specific dataset before putting ads on a service.</li>
+  <li><b>Move to Production early.</b>Development traffic blocks real users quickly; review takes 2–3 days, so apply two weeks before launch.</li>
+</ul>
+
+<h2 id="agent">Wrapping data.go.kr for an AI agent</h2>
+<p>Response schemas differ across APIs, so LLMs cannot call them reliably in raw form. Wrap each API as a tool or MCP server with a clear name and typed arguments (e.g., <code>get_weather_grid(nx, ny, date, time)</code>, <code>find_pharmacies(region, weekday)</code>). Return only the fields the agent needs, trimmed to JSON — dumping raw XML wastes tokens and causes parse failures.</p>
+<ul>
+  <li>Set a timeout (5–10 seconds) and retry with backoff on 429/5xx.</li>
+  <li>Translate error codes into plain-language messages for the agent.</li>
+  <li>Include a "last updated" field so the agent can tell stale cached data from live data.</li>
+  <li>For Korean address/geocoding, pair with a geocoding API; for business status checks, use the National Tax Service / data.go.kr business APIs.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is data.go.kr really free?</summary><p>API calls are free, but each dataset has its own usage-licence terms and the portal may limit commercial use for some APIs. Check the licence scope on the dataset page before building a commercial product.</p></details>
+  <details><summary>Can I use one key for all APIs?</summary><p>Yes — one account has one general key, but you must apply for each API individually. Using a key for an API you did not apply for returns SERVICE_KEY_IS_NOT_REGISTERED_ERROR.</p></details>
+  <details><summary>How do I get English documentation?</summary><p>Most API detail pages and Swagger descriptions are Korean-only. The endpoint paths, parameter names and JSON field names are largely ASCII, and the Korean-provided sample responses help. This guide covers the common friction points.</p></details>
+  <details><summary>What is the difference between Encoding and Decoding keys?</summary><p>The Encoding key is already URL-encoded; the Decoding key is raw. Use the Decoding key in code and let your HTTP client encode it once, otherwise you get a not-registered-key error.</p></details>
+  <details><summary>How do I get more than 10,000 calls a day?</summary><p>Apply for a Production account with your expected traffic and usage case. Review takes about 2–3 days and can raise the limit up to 100,000 calls/day depending on the API.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.data.go.kr/" target="_blank" rel="noopener">Korea Public Data Portal — data.go.kr</a><span class="d">Account, Open API applications, traffic limits, API detail pages</span></li>
+  <li><a class="t" href="https://www.fairdata.go.kr/ext/data/openApiGuidance.do" target="_blank" rel="noopener">Fair Data Portal — Open API guidance</a><span class="d">Utilization procedures, licence scopes</span></li>
+  <li><a class="t" href="https://www.data.go.kr/data/15084084/openapi.do" target="_blank" rel="noopener">KMA short-term forecast API detail</a><span class="d">Endpoint, base times, grid coordinates</span></li>
+  <li><a class="t" href="https://www.data.go.kr/data/15126469/openapi.do" target="_blank" rel="noopener">MOLIT apartment sale real-price API detail</a><span class="d">LAWD_CD and DEAL_YMD parameters</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language guide based on the data.go.kr portal and API detail pages checked in October–December 2026. Traffic limits, endpoints and licence terms can change per API; confirm the values on each API detail page before launch.</div>

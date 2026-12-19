@@ -262,6 +262,16 @@
 | 197 | 웹 개발 | 로컬라이제이션·번역 관리(TMS) 요금 비교 (2026년 12월) — Crowdin·Lokalise·Phrase·Transifex | https://maldives7700-commits.github.io/guides/localization-tms-crowdin-lokalise-phrase-transifex-2026.html |
 | 198 | 업무·생산성 | 한국 전자금융업 등록(전자지급결제대행·선불전자지급수단) 자본금·전산·보안 체크리스트 (2026년 12월 기준) | https://maldives7700-commits.github.io/guides/korea-electronic-financial-business-registration-2026.html |
 | 199 | 업무·생산성 | 한국 해외직구·역직구 통관·관부가세·KC인증 실무 가이드 (2026년 12월 기준) — $150 목록통관·간이신고 | https://maldives7700-commits.github.io/guides/korea-overseas-direct-purchase-customs-kc-guide-2026.html |
+| 200 | AI·개발 | Korea GPU Cloud Pricing (Seoul Regions) — B300 & H100 Hourly Cost, Latency and Minimum Purchase Units (Dec 2026) | https://maldives7700-commits.github.io/guides/en-korea-gpu-cloud-seoul-h100-b300-pricing-2026.html |
+| 201 | 웹 개발 | One-Command GPU & Container Deploy Platforms Compared (2026): Modal, RunPod, Fly.io, Railway, Cloud Run | https://maldives7700-commits.github.io/guides/en-one-command-gpu-container-deploy-platforms-2026.html |
+| 202 | AI·개발 | Multi-LLM Router & Unified API Gateway Comparison (2026): OpenRouter vs LiteLLM vs Portkey vs AWS Bedrock | https://maldives7700-commits.github.io/guides/en-multi-llm-router-api-gateway-comparison-2026.html |
+| 203 | 웹 개발 | Korean Bank, Identity Verification & Payment APIs for Global SaaS Entering Korea (2026) | https://maldives7700-commits.github.io/guides/en-korea-bank-identity-payment-apis-saas-guide-2026.html |
+| 204 | 공공데이터 | Korea Public Data Portal (data.go.kr) Open API Guide for AI Agents & Global Developers (2026) | https://maldives7700-commits.github.io/guides/en-korea-public-data-portal-data-go-kr-api-guide-2026.html |
+| 205 | 업무·생산성 | 1인 창업자·프리랜서 AI 업무 자동화 툴 비교 (2026년 12월) — 문서·회의록·리서치 요금과 월 비용 | https://maldives7700-commits.github.io/guides/ai-solo-founder-work-automation-tools-2026.html |
+| 206 | 업무·생산성 | AI 이미지·영상·음성 생성 툴 요금제 & 상업적 이용 비교 (2026~2027) — 구독·API 단가와 저작권·면책 주의점 | https://maldives7700-commits.github.io/guides/ai-creative-tools-subscription-commercial-use-2027.html |
+| 207 | 세금·절세 | 직장인 연말·연초 절세 & 금융 혜택 체크리스트 (2026~2027) — ISA·IRP·연금저축·청년도약계좌 한도와 유의점 | https://maldives7700-commits.github.io/guides/year-end-savings-isa-irp-pension-tax-checklist-2026.html |
+| 208 | 업무·생산성 | 1인 쇼핑몰·스마트스토어·쿠팡 입점 초기 비용 & 첫 90일 셋업 가이드 (2026년 12월) — 사업자등록·통신판매업·배송·정산 | https://maldives7700-commits.github.io/guides/online-seller-first-90-days-setup-cost-guide-2026.html |
+| 209 | 여행·레저 | 해외여행·항공권·숙소 최저가 예약 타이밍 & 카드·라운지 혜택 정리 (2026년 12월) | https://maldives7700-commits.github.io/guides/travel-flight-hotel-booking-timing-card-lounge-benefits-2026.html |
 
 ## 전체 목록 (마감 임박순)
 

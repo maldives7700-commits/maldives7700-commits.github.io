@@ -1,0 +1,116 @@
+<p class="lead">"One command to production" now means five different products: a serverless GPU runtime, a serverless container API, a micro-VM platform, an app-hosting PaaS and a startup-credit PaaS. They look similar in a demo but bill differently — per second of GPU, per second of CPU, per machine-month, or per usage credit. This guide compares <b>Modal, RunPod, Fly.io, Railway and Google Cloud Run</b> by deploy command, free tier, cheapest always-on cost and the billing traps that show up a month later.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 18, 2026 (KST) · official pricing and documentation pages; USD at ₩1,350</dd></div>
+  <div><dt>Platforms</dt><dd>Modal · RunPod Serverless · Fly.io Machines · Railway · Google Cloud Run (with Koyeb/App Runner notes)</dd></div>
+  <div><dt>Criteria</dt><dd>Deploy ergonomics, free allowance, billing granularity, scale-to-zero, cheapest always-on, GPU availability</dd></div>
+  <div><dt>Bottom line</dt><dd>Bursty GPU work: <b>Modal</b> ($4.29/hr H100, per second). Cheapest tiny always-on container: <b>Fly.io</b> from $2.19/mo. Generous free API tier: <b>Cloud Run</b> (180k vCPU-sec + 2M requests/month). App + DB in one project: <b>Railway</b>.</dd></div>
+  <div><dt>Caution</dt><dd>Free tiers change often. Verify current terms on the provider's pricing page before deploying production.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="compare">Side-by-side comparison</h2>
+<div class="tbl"><table>
+<thead><tr><th>Platform</th><th>Deploy command</th><th>Free allowance</th><th>Billing unit</th><th>Cheapest always-on</th><th>GPU</th></tr></thead>
+<tbody>
+<tr><td class="n">Modal</td><td><code>modal deploy app.py</code></td><td>$5–30 monthly credits (starter plans vary)</td><td>Per second (GPU/CPU/RAM)</td><td>Pay only while running</td><td>Yes — B300 to T4</td></tr>
+<tr><td class="n">RunPod Serverless</td><td><code>runpodctl</code> / endpoint config</td><td>Trial credits on signup</td><td>Per second, rounded up</td><td>Active workers 24/7 or Flex scale-to-zero</td><td>Yes — B300 to L4</td></tr>
+<tr><td class="n">Fly.io Machines</td><td><code>fly launch</code></td><td>Personal org: first $5 usage covered with card; no free plan for new orgs (Oct 2026)</td><td>Per second running</td><td><b>$2.19/mo</b> (shared-cpu-1x 256MB)</td><td>Yes — L40S/A100/H100 via GPU Machines</td></tr>
+<tr><td class="n">Railway</td><td><code>railway up</code></td><td>Starter/Hobby plan includes usage credit; free trial limits</td><td>Usage credit (vCPU/RAM/GB-month)</td><td>Hobby plan from $5/mo incl. $5 usage</td><td>No managed GPU</td></tr>
+<tr><td class="n">Google Cloud Run</td><td><code>gcloud run deploy</code></td><td><b>180,000 vCPU-sec + 360,000 GiB-sec + 2M requests</b>/month</td><td>100ms per request</td><td>Scale to zero by default</td><td>Limited GPU support (L4)</td></tr>
+</tbody></table></div>
+
+<h2 id="modal">Modal — per-second GPU, with CPU and memory attached</h2>
+<p>Modal's pricing is quoted per second for the GPU only: H100 SXM5 $0.001192/sec (<b>$4.29/hr</b>), H200 $4.99/hr, B200 $7.49/hr, B300 $8.99/hr, A100 80GB $2.69/hr, L40S $1.99/hr. CPU is $0.0000131 per physical core-second (≈$0.047/hr per core) and memory $0.00000222 per GiB-second (≈$0.008/GiB-hr). An H100 with 4 cores and 32GiB is roughly $4.74/hr, not $4.29.</p>
+<ul>
+  <li>Default idle window after the last input is <b>60 seconds</b> and is billed. Set a lower timeout or allow scale-to-zero.</li>
+  <li>Region-pinned workloads cost 1.15–1.75× base; non-preemptible execution triples CPU/memory rates.</li>
+  <li>Volumes $0.09/GiB-month (1 TiB free included), egress $0.04/GiB.</li>
+  <li>Deploy from a Python file with decorators and one command: <code>modal deploy app.py</code>.</li>
+</ul>
+
+<h2 id="runpod">RunPod Serverless — Flex vs Active and the model-load bill</h2>
+<p>RunPod Serverless bills from worker start to full stop, rounded up per second. That includes the time to load the model into GPU memory and the idle timeout (default <b>5 seconds</b>). Container image download and cached model download happen before billing starts.</p>
+<div class="tbl"><table>
+<thead><tr><th>GPU</th><th>RunPod Serverless</th><th>RunPod Secure Pod</th><th>Break-even (hours/day)</th></tr></thead>
+<tbody>
+<tr><td class="n">H100 80GB</td><td>$5.89/hr</td><td>$4.39/hr (SXM)</td><td>17.9 h</td></tr>
+<tr><td class="n">A100 80GB</td><td>$2.99/hr</td><td>$2.19/hr (SXM)</td><td>16.4 h</td></tr>
+<tr><td class="n">L40S 48GB</td><td>$1.89/hr</td><td>$1.09/hr</td><td>10.3 h</td></tr>
+<tr><td class="n">RTX 4090 24GB</td><td>$1.34/hr</td><td>$0.89/hr</td><td>6.7 h</td></tr>
+</tbody></table></div>
+<p><b>Flex</b> workers start on request and go to zero when idle. <b>Active</b> workers stay warm 24/7 and are billed continuously — useful for latency-sensitive APIs, but Actives are not cost-saving unless negotiated. Storage: container disk ≈$0.10/GB-month; network volumes $0.07/GB-month under 1TB, $0.05 above.</p>
+
+<h2 id="fly">Fly.io Machines — cheapest small always-on app</h2>
+<div class="tbl"><table>
+<thead><tr><th>Machine (US East, 30 days)</th><th>Monthly price</th></tr></thead>
+<tbody>
+<tr><td class="n">shared-cpu-1x 256MB</td><td>$2.19</td></tr>
+<tr><td class="n">shared-cpu-1x 512MB</td><td>$3.69</td></tr>
+<tr><td class="n">shared-cpu-1x 1GB</td><td>$6.70</td></tr>
+<tr><td class="n">shared-cpu-2x 2GB</td><td>$13.39</td></tr>
+<tr><td class="n">performance-1x 2GB</td><td>$33.00</td></tr>
+</tbody></table></div>
+<ul>
+  <li>Additional RAM $6/GB-month; volumes $0.15/GB-month; stopped machine rootfs still billed $0.15/GB-month.</li>
+  <li>Egress: free inbound; $0.02/GB North America &amp; Europe; <b>$0.04/GB Asia-Pacific</b>.</li>
+  <li>Personal organizations: card on file covers the first <b>$5/month</b> of usage. New organizations no longer get a perpetual free tier (as of Oct 2026); the trial is a small credit for 7 days.</li>
+  <li>Deploy with <code>fly launch</code> and <code>fly deploy</code>; apps are Firecracker micro-VMs close to users if you pick a Seoul/Singapore/Tokyo region.</li>
+  <li>Managed Postgres Developer starts at $4/month (1–5GB), pausing after 15 minutes without connections.</li>
+</ul>
+
+<h2 id="railway">Railway — project-based PaaS with usage credits</h2>
+<p>Railway bills against a usage credit pool rather than per-service fixed prices. Each service can scale up to 1 vCPU / 0.5GB RAM on lower tiers, includes a small volume allowance (0.5GB), and sleeps when idle. Free resources run out after the monthly allowance and resume at the next cycle. Plans start from the Hobby tier around $5/month including $5 of usage; confirm the current plan and per-unit rates on <a href="https://railway.com/pricing" target="_blank" rel="noopener">railway.com/pricing</a> because Railway changes inclusions frequently. Deploy from a Git repo or CLI with <code>railway up</code>; Postgres/Redis/MySQL are one-click services in the same project.</p>
+
+<h2 id="cloudrun">Google Cloud Run — the most generous free request tier</h2>
+<p>Cloud Run gives every billing account <b>180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests per month</b> free (request-based billing, Tier 1 rates). Beyond that: $0.000024/vCPU-sec, $0.0000025/GiB-sec and $0.40 per million requests. Containers scale to zero by default and bill in 100ms increments.</p>
+<div class="notebox"><b>Seoul is Tier 2:</b> asia-northeast3 (Seoul) uses Tier 2 rates — roughly $0.121 per vCPU-hour and $0.0126 per GiB-hour for request-based billing (per third-party aggregation). A 1 vCPU / 2GiB service busy 24/7 is about $107/month before the free allowance, or about $69/month on instance-based billing. For small bursts, the free tier still covers most usage.</div>
+
+<h2 id="pick">Choose by scenario</h2>
+<div class="tbl"><table>
+<thead><tr><th>Scenario</th><th>Pick</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">GPU inference with bursty traffic</td><td>Modal</td><td>Per-second GPU, scale to zero, simple Python deploy</td></tr>
+<tr><td class="n">Long-running GPU endpoint</td><td>RunPod Secure Pod / Active worker</td><td>Break-even at 7–18 h/day vs serverless</td></tr>
+<tr><td class="n">Tiny always-on API beside users in Asia</td><td>Fly.io Machines (Seoul/Singapore)</td><td>$2.19–$3.69/mo, micro-VM, free inbound</td></tr>
+<tr><td class="n">Web app + Postgres + cron in one place</td><td>Railway</td><td>Project model, Git deploy, managed DB</td></tr>
+<tr><td class="n">Stateless HTTP API with unpredictable spikes</td><td>Cloud Run</td><td>2M free requests, scale to zero</td></tr>
+<tr><td class="n">CPU-heavy steady container, price sensitive</td><td>Cloud Run instance-based / Fly performance</td><td>Lower per-hour rate when always busy</td></tr>
+</tbody></table></div>
+
+<h2 id="check">Deployment cost checklist</h2>
+<ol class="steps">
+  <li><b>Set idle timeouts.</b>Modal defaults to 60s billed idle; RunPod Serverless to 5s. Long defaults quietly double small workloads.</li>
+  <li><b>Account for CPU and RAM on GPU platforms.</b>The GPU rate is rarely the full bill.</li>
+  <li><b>Check region multipliers.</b>Modal region pinning 1.15–1.75×; Cloud Run Seoul is Tier 2; Fly APAC egress is 2× US/EU.</li>
+  <li><b>Include storage and egress.</b>Model volumes, logs and images are billed even when compute is idle.</li>
+  <li><b>Set a budget alert and hard cap.</b>Test with a low limit before exposing an endpoint publicly.</li>
+  <li><b>Read the free-tier sleeping rules.</b>Render's free Postgres expires after 30 days; Supabase pauses after 1 week idle; Fly DB pauses after 15 minutes without connection.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is Modal really cheaper than RunPod Serverless?</summary><p>On GPU-only list rates yes — Modal H100 is $4.29/hr vs RunPod Serverless H100 PRO $5.89/hr. But Modal bills CPU, memory and a 60-second idle window, and region pinning raises rates. Compare real bills on your workload, not headline GPU rates.</p></details>
+  <details><summary>Can I run GPU workloads on Fly.io or Railway?</summary><p>Fly.io offers GPU Machines (L40S/A100/H100 class) in selected regions. Railway does not offer managed GPUs; pair it with RunPod/Modal for GPU jobs. Cloud Run GPU support is limited to specific GPU types and regions.</p></details>
+  <details><summary>Which platform is cheapest for a small always-on website?</summary><p>Fly.io Machines: shared-cpu-1x 256MB at $2.19/month, or 512MB at $3.69/month (US East). Remember stopped machines still bill rootfs storage at $0.15/GB-month and APAC egress is $0.04/GB.</p></details>
+  <details><summary>Does Cloud Run free tier apply per project or per billing account?</summary><p>Per billing account — usage across all projects in the same billing account is summed before the monthly free allowance is applied. Azure Container Apps applies a similar allowance per subscription.</p></details>
+  <details><summary>How do I deploy with one command?</summary><p>Modal: <code>modal deploy app.py</code>. Fly.io: <code>fly launch</code> then <code>fly deploy</code>. Railway: <code>railway up</code>. Cloud Run: <code>gcloud run deploy SERVICE --source .</code>. RunPod Serverless uses endpoint configuration with <code>runpodctl</code> or the web console.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://modal.com/pricing" target="_blank" rel="noopener">Modal — pricing</a><span class="d">Per-second GPU, CPU and memory rates; idle window; volumes and egress</span></li>
+  <li><a class="t" href="https://www.runpod.io/product/serverless" target="_blank" rel="noopener">RunPod — Serverless</a><span class="d">Flex vs Active workers; billing window; cold start; idle timeout</span></li>
+  <li><a class="t" href="https://www.runpod.io/pricing" target="_blank" rel="noopener">RunPod — pricing</a><span class="d">Serverless GPU rates; Pod rates; storage</span></li>
+  <li><a class="t" href="https://docs.fly.io/about/pricing" target="_blank" rel="noopener">Fly.io — pricing docs</a><span class="d">Machines rates, Egress, volumes, plan credits</span></li>
+  <li><a class="t" href="https://railway.com/pricing" target="_blank" rel="noopener">Railway — pricing</a><span class="d">Plan credits, usage limits, service resources</span></li>
+  <li><a class="t" href="https://cloud.google.com/run/pricing" target="_blank" rel="noopener">Google Cloud — Cloud Run pricing</a><span class="d">Free tier, request-based and instance-based rates</span></li>
+  <li><a class="t" href="https://docs.cloud.google.com/run/docs/locations" target="_blank" rel="noopener">Google Cloud — Cloud Run locations</a><span class="d">Seoul (asia-northeast3) tier information</span></li>
+  <li><a class="t" href="https://aws.amazon.com/apprunner/pricing/" target="_blank" rel="noopener">AWS — App Runner pricing</a><span class="d">Reference: no free tier; idle memory billing</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language comparison based on official pricing pages checked on 2026-12-18 (KST). Cloud pricing changes frequently; verify current rates, regions and included credits before deploying production workloads. USD conversions at ₩1,350 are approximate.</div>

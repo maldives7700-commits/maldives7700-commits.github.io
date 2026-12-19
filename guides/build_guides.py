@@ -115,7 +115,7 @@ footer a{color:var(--ink-2)}
 """
 
 SHELL = """<!DOCTYPE html>
-<html lang="ko">
+<html lang="{{LANG}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -128,7 +128,7 @@ SHELL = """<!DOCTYPE html>
 <meta property="og:title" content="{{TITLE}}">
 <meta property="og:description" content="{{DESC}}">
 <meta property="og:url" content="{{URL}}">
-<meta property="og:locale" content="ko_KR">
+<meta property="og:locale" content="{{OGLOCALE}}">
 <meta property="og:site_name" content="{{SITE_NAME}}">
 <link rel="canonical" href="{{URL}}">
 <link rel="alternate" type="application/json" href="../events.json" title="events.json">
@@ -206,9 +206,12 @@ def main():
             frag = f.read()
 
         # 목차: 본문 h2 의 id/title 로 자동 생성
+        lang = g.get("lang", "ko")
+        toc_label = "Contents" if lang == "en" else "이 글의 목차"
+        rel_label = "Related guides" if lang == "en" else "함께 보면 좋은 가이드"
         heads = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', frag)
         if heads:
-            toc = ['<nav class="toc"><p>이 글의 목차</p><ol>']
+            toc = [f'<nav class="toc"><p>{toc_label}</p><ol>']
             for hid, htxt in heads:
                 toc.append(f'<li><a href="#{hid}">{re.sub(r"<[^>]+>", "", htxt)}</a></li>')
             toc.append('</ol></nav>')
@@ -218,7 +221,7 @@ def main():
 
         rel = [x for x in guides if x["slug"] in g.get("related", [])]
         if rel:
-            rel_html = ['<h2 id="related">함께 보면 좋은 가이드</h2><div class="gcards">']
+            rel_html = [f'<h2 id="related">{rel_label}</h2><div class="gcards">']
             for x in rel:
                 rel_html.append(
                     f'<a class="gcard" href="{x["slug"]}.html"><span class="gcat">{esc(x["cat"])}</span>'
@@ -250,7 +253,7 @@ def main():
             crumbs([("홈", ""), ("가이드", "guides/"), (plain(g["title"]), url_path)]),
             {"@type": "Article", "headline": plain(g["title"]), "description": plain(g["desc"]),
              "url": SITE_URL + url_path, "datePublished": g.get("published", LASTMOD),
-             "dateModified": g.get("updated", LASTMOD), "inLanguage": "ko",
+             "dateModified": g.get("updated", LASTMOD), "inLanguage": lang,
              "isAccessibleForFree": True, "articleSection": g["cat"],
              "author": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL},
              "publisher": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL},
@@ -273,6 +276,7 @@ def main():
         page = fill(SHELL, TITLE=esc(g["title"]), DESC=esc(plain(g["desc"])),
                     KEYWORDS=esc(g["keywords"]), VERIFY=CLUE_VERIFY, URL=SITE_URL + url_path,
                     SITE_NAME=SITE_NAME, JSONLD=jsonld(ld), CSS=CSS, BODY=body,
+                    LANG=lang, OGLOCALE=("en_US" if lang == "en" else "ko_KR"),
                     LASTMOD=g.get("updated", LASTMOD), CLUE_SLOT=CLUE_SLOT, CLUE_TAG=CLUE_TAG)
         rendered[g["slug"]] = page
         with open(os.path.join(BASE, g["slug"] + ".html"), "w", encoding="utf-8") as f:
@@ -333,7 +337,7 @@ def main():
     page = fill(SHELL, TITLE=esc(meta["hub"]["title"]), DESC=esc(plain(meta["hub"]["desc"])),
                 KEYWORDS=esc(meta["hub"]["keywords"]), VERIFY=CLUE_VERIFY, URL=SITE_URL + hub_path,
                 SITE_NAME=SITE_NAME, JSONLD=jsonld(ld), CSS=CSS, BODY=head + "\n" + hub,
-                LASTMOD=LASTMOD, CLUE_SLOT=CLUE_SLOT, CLUE_TAG=CLUE_TAG)
+                LANG="ko", OGLOCALE="ko_KR", LASTMOD=LASTMOD, CLUE_SLOT=CLUE_SLOT, CLUE_TAG=CLUE_TAG)
     with open(os.path.join(BASE, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
 
