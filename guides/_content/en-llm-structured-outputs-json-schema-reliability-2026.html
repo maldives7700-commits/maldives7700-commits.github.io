@@ -1,0 +1,149 @@
+<p class="lead">Structured Outputs makes an LLM return JSON that fits your schema — <b>for completed, non-refusal output</b>. It does not make the JSON true, and it does not cover every failure. The three big APIs enforce different JSON Schema subsets in late 2026: <b>OpenAI</b> requires every field in <code>required</code>, <code>additionalProperties:false</code> on every object, a plain-object root, and caps schemas at 5,000 properties and 10 nesting levels; <b>Anthropic</b> allows optional fields but caps strict tools at 20 per request, optional parameters at 24 and union-typed parameters at 16, rejects recursion, and gives you a 180-second schema compilation timeout; <b>Gemini</b> strips unsupported keywords silently. Add <b>refusals</b> (<code>refusal</code> / <code>stop_reason: refusal</code>), <b>truncation</b> (<code>max_output_tokens</code> / <code>stop_reason: max_tokens</code>) and silent enum-case changes, and you need a validation-and-retry layer around every call. This guide covers the provider limits, a portable schema pattern, and a bounded retry design.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>20 December 2026 (KST) · OpenAI Structured Outputs docs, Anthropic structured outputs schema rules, Google structured outputs docs, provider comparison studies (Sep–Nov 2026)</dd></div>
+  <div><dt>OpenAI strict limits</dt><dd>Root must be an object (no top-level anyOf) · all fields required · additionalProperties:false · 5,000 object properties · 10 nesting levels · 120,000 characters of names/enums</dd></div>
+  <div><dt>Anthropic strict limits</dt><dd>20 strict tools per request · 24 optional parameters · 16 union-typed parameters (anyOf or type arrays) · 180 s compile timeout · no recursion · 400 error on unsupported keywords</dd></div>
+  <div><dt>Gemini</dt><dd>Documented subset (OpenAPI-style) · optional properties allowed · additionalProperties boolean or schema · recursion supported · unsupported keywords stripped without error · very large/deep schemas may be rejected</dd></div>
+  <div><dt>Edge cases</dt><dd>Refusal (HTTP 200, billed) · truncation · enum capitalisation not guaranteed · semantic errors a schema cannot express</dd></div>
+  <div><dt>Retry rule</dt><dd>Validation error: one repair retry with the error text · refusal: no retry · truncation: raise token budget or shrink input · 429/5xx: back off · cap all attempts</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="rules">What each API actually enforces</h2>
+<div class="tbl"><table>
+<thead><tr><th>Rule</th><th>OpenAI</th><th>Anthropic</th><th>Google Gemini</th></tr></thead>
+<tbody>
+<tr><td class="n">Object rules</td><td>Every property in <code>required</code>; <code>additionalProperties:false</code> on every object; root is a plain object, no top-level <code>anyOf</code></td><td><code>additionalProperties:false</code>; optional properties allowed</td><td><code>additionalProperties</code> boolean or schema; optional properties allowed</td></tr>
+<tr><td class="n">Not supported</td><td><code>allOf</code>, <code>not</code>, <code>if/then/else</code>, <code>dependentRequired</code>, <code>dependentSchemas</code></td><td><code>oneOf</code> (use <code>anyOf</code>), <code>not</code>, recursion, <code>minimum/maximum/multipleOf</code>, <code>minLength/maxLength</code>, array bounds other than <code>minItems</code> 0/1, external <code>$ref</code>, <code>allOf</code> with <code>$ref</code></td><td><code>minLength/maxLength</code>, <code>minProperties/maxProperties</code>, <code>uniqueItems</code>, <code>contains</code>, <code>minContains/maxContains</code>; <code>$ref</code>/<code>$defs</code> reported unsupported by third-party tests — inline definitions</td></tr>
+<tr><td class="n">Unsupported keyword behaviour</td><td>Request rejected when strict</td><td>400 error with details; SDK helpers move the constraint into <code>description</code> and check it after the call</td><td>Stripped silently — no error</td></tr>
+<tr><td class="n">Recursion</td><td>Supported</td><td>Not supported</td><td>Supported (Google advises optional/nullable recursive refs)</td></tr>
+<tr><td class="n">Size limits</td><td>5,000 properties, 10 nesting levels, 120,000 chars; enums 1,000 values total</td><td>Unpublished grammar-size limits (400) + 180 s compile timeout</td><td>Unpublished limits on states/branches/depth; very large or deep schemas may be rejected</td></tr>
+<tr><td class="n">Optional / union budget</td><td>No optionals — use <code>null</code> types; <code>anyOf</code> allowed below root</td><td>24 optional params and 16 union-typed params per request, summed across all strict schemas</td><td>Allowed; each branch adds grammar states</td></tr>
+<tr><td class="n">Strict tools</td><td>—</td><td>20 per request</td><td>—</td></tr>
+</tbody></table></div>
+<div class="warnbox"><b>The OpenAI and Anthropic rules collide on nullable fields.</b> A schema written for OpenAI with 17 nullable fields (<code>["string","null"]</code> or <code>anyOf</code>) exceeds Anthropic's limit of 16 union-typed parameters per request; the same schema with those fields made optional fails on OpenAI. If one schema must serve both, keep nullable and optional fields to 16 or fewer — or generate a provider-specific variant from one Pydantic or Zod model.</div>
+<p>On the open-weight side, hosted serving stacks inherit grammar-backend limits: vLLM 0.32 in <code>auto</code> mode falls back from xgrammar to llguidance to Outlines, while an explicitly named backend has no fallback. If you self-host, treat schema support as a property of the deployment tuple (model + engine + backend).</p>
+
+<h2 id="portable">A schema that survives all three APIs</h2>
+<ol class="steps">
+  <li><b>Use a plain object root</b> with named fields. Put unions (<code>anyOf</code>) inside the object, never at the top.</li>
+  <li><b>Every property in <code>required</code>; express “missing” as <code>null</code>.</b> This is mandatory for OpenAI and harmless for the others. Keep the total number of nullable/optional fields at <b>16 or fewer per request</b> so Anthropic's union budget is not exhausted.</li>
+  <li><b>Set <code>additionalProperties:false</code></b> on every object. Anthropic also requires it for objects; Gemini accepts a schema but stricter is safer.</li>
+  <li><b>Keep nesting shallow</b> (4–5 levels is a practical ceiling; OpenAI hard-caps at 10). Flatten deep repeated structures into arrays of flat records.</li>
+  <li><b>Inline definitions instead of <code>$ref</code>/<code>$defs</code></b> if Gemini is on your list — third-party comparisons report <code>$ref</code> is not supported there, and inlining costs nothing for small schemas.</li>
+  <li><b>Avoid recursion</b> — Anthropic rejects it outright. Model trees as fixed-depth arrays (e.g., max 3 levels) or chunk the task.</li>
+  <li><b>Put numeric/string constraints in your own validator</b>, not the LLM schema. Anthropic and Gemini do not enforce <code>minimum</code>, <code>maxLength</code> and similar as grammar; keep them in Pydantic/Zod and retry on failure.</li>
+  <li><b>Normalise enums case-insensitively on input.</b> Anthropic's docs note enum and const capitalisation is not guaranteed — the model can write <code>"Eur"</code> where the enum says <code>"EUR"</code> with no signal in the response.</li>
+</ol>
+<div class="notebox"><b>One model, variants per provider.</b> Define the object once in Pydantic or Zod, then emit a provider adapter: OpenAI variant with <code>null</code> unions for every optional field and no top-level <code>anyOf</code>; Anthropic variant with true optional fields if you are near the 16-union cap; Gemini variant inlined and within the documented subset. Test each variant against the provider's strict-mode validator in CI.</div>
+
+<h2 id="failures">Failures the schema does not prevent</h2>
+<ul>
+  <li><b>Refusal</b>: a safety-based refusal does not follow your schema. OpenAI returns content of type <code>refusal</code> with the refusal text; Anthropic returns <code>stop_reason: "refusal"</code> — still HTTP 200 and you pay for the tokens.</li>
+  <li><b>Truncation</b>: if the response hits the token limit, the JSON is cut off mid-object. OpenAI: <code>status == "incomplete"</code> and <code>incomplete_details.reason == "max_output_tokens"</code>. Anthropic: <code>stop_reason == "max_tokens"</code>. The missing closing brace is a symptom — the fix is a larger token budget or a smaller input.</li>
+  <li><b>Enum casing</b>: silently wrong case (see above).</li>
+  <li><b>Semantic errors</b>: schema-valid but false — hallucinated IDs, empty lists where results must exist, totals that do not add up, cross-field contradictions (“summary says no issues, issues array is non-empty”). These need a post-parse validator (Pydantic <code>model_validator</code>) and business checks against your database.</li>
+  <li><b>Tool calls</b>: validate the tool name against an explicit allowlist and the argument dict with the same model you use in tests <em>before</em> executing anything. If validation fails, reject the call and return the error to the agent — never execute a partially valid argument dict.</li>
+  <li><b>Untrusted input</b>: valid output is still untrusted input. Never interpolate it into SQL, render it as HTML without escaping, or trigger consequential actions without a check. Enums and closed fields narrow what a prompt injection in the source text can produce.</li>
+</ul>
+
+<h2 id="retry">Retry, repair and fallback — with bounds</h2>
+<div class="tbl"><table>
+<thead><tr><th>Failure</th><th>Retry?</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td class="n">Schema / validation error</td><td>Yes — 1 repair retry</td><td>Send the failed output plus the <code>ValidationError</code> text back and ask for a corrected response. Two attempts total is usually enough; if the second fails, the prompt, schema or input is wrong.</td></tr>
+<tr><td class="n">Refusal</td><td>No</td><td>Same request usually gets the same answer. Log it and hand it to a human or a refusal-safe path.</td></tr>
+<tr><td class="n">Truncation (max tokens)</td><td>Not identically</td><td>Retry with a higher <code>max_tokens</code> or a smaller input / split task.</td></tr>
+<tr><td class="n">429 / 5xx / timeout</td><td>Yes — back off</td><td>Transport errors, not content errors. Check whether the SDK already retries before wrapping another loop around it.</td></tr>
+<tr><td class="n">Semantic check fails</td><td>Yes — 1 retry with the rule</td><td>Feed the violated rule back; after the cap, fail closed with a defined fallback value.</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Cap every loop.</b> After the cap, route the item to an error queue someone reviews — not into an infinite loop.</li>
+  <li><b>Local repair is a last resort.</b> <code>json_repair</code>-style heuristics fix missing commas and unclosed brackets without another model call, but they fill gaps with <code>null</code> and empty strings and can hide a truncated answer. Always re-validate after repair, and if the same defect recurs (e.g., truncation), fix the token budget instead of patching output.</li>
+  <li><b>Fail closed.</b> If every attempt fails, return a well-defined error or fallback rather than normalising garbage into something that looks acceptable. A gateway that silently swaps in a different model changes the failure mode — log the substitute.</li>
+  <li><b>Log safely.</b> A <code>ValidationError</code> message can include input values. If your documents contain personal data, log the error type and field, not the full message.</li>
+</ul>
+
+<h2 id="code">Minimal code pattern (Python)</h2>
+<pre style="overflow-x:auto;background:#15181d;color:#e8eaee;padding:14px;border-radius:10px;font-size:13px;line-height:1.55"><code>from pydantic import BaseModel, ValidationError, model_validator
+
+class Answer(BaseModel):
+    summary: str
+    issues: list[str]
+    @model_validator(mode="after")
+    def check(self):
+        if "no issues" in self.summary.lower() and self.issues:
+            raise ValueError("summary says no issues but issues is not empty")
+        return self
+
+# OpenAI Responses API: check refusal and truncation BEFORE parsing
+resp = client.responses.parse(model="...", input=messages, text_format=Answer,
+                              max_output_tokens=2048)
+if resp.status == "incomplete" and resp.incomplete_details.reason == "max_output_tokens":
+    raise RuntimeError("truncated — raise max_output_tokens or shrink input")
+item = next((o for o in resp.output if o.type == "message"), None)
+if item and item.content and item.content[0].type == "refusal":
+    raise RuntimeError("refused: " + item.content[0].refusal)
+answer = resp.output_parsed          # already validated by the SDK
+
+# Anthropic: stop_reason refusal / max_tokens, then validate locally
+msg = anthropic_client.messages.parse(model="...", max_tokens=2048,
+        messages=messages, output_format=Answer)
+if msg.stop_reason == "refusal":
+    raise RuntimeError("refused")
+if msg.stop_reason == "max_tokens":
+    raise RuntimeError("truncated")
+answer = Answer.model_validate(msg.parsed_output)
+
+# Bounded repair retry on ValidationError
+for attempt in range(2):
+    try:
+        return validate(call_llm(messages))
+    except ValidationError as e:
+        messages = messages + [{"role": "user",
+            "content": f"Your previous output failed validation: {e}. Fix it."}]
+raise RuntimeError("validation failed after retry")</code></pre>
+<p>Replace the Anthropic call with the SDK method matching your current client version; the control flow is the same: check refusal → check truncation → validate semantically → bounded repair.</p>
+
+<h2 id="checklist">Production checklist</h2>
+<ul>
+  <li>Provider-specific schema variants generated from one source model and tested against strict mode in CI</li>
+  <li>Every object <code>additionalProperties:false</code>; OpenAI variant all-required with <code>null</code> unions; nullable/optional count ≤ 16 per request</li>
+  <li>No recursion, no top-level <code>anyOf</code>, shallow nesting, inlined <code>$defs</code> if Gemini is used</li>
+  <li>Explicit branches for <code>refusal</code> and truncation before JSON parsing</li>
+  <li>Post-parse semantic validation (cross-field rules, existence checks, totals)</li>
+  <li>Retry policy table above implemented with a hard cap and an error queue</li>
+  <li>Enum normalisation before validation; unrecognised values routed to a fallback</li>
+  <li>Tool name allowlist and argument validation before execution</li>
+  <li>Logs record error type and field, not raw PII</li>
+  <li>Failed items fail closed; fallback output is defined, not <code>null</code></li>
+</ul>
+
+<h2 id="faq">FAQ</h2>
+<div class="faq">
+  <details><summary>Does Structured Outputs guarantee valid JSON?</summary><p>It guarantees that a completed, non-refusal response follows your supplied schema. It does not cover refusals (which bypass the schema), truncated responses (which are incomplete), enum capitalisation on Anthropic, or any business rule the schema cannot express. Validate again after parsing.</p></details>
+  <details><summary>Why does my schema work on GPT but fail with 400 on Claude?</summary><p>Common causes: top-level <code>anyOf</code> or non-object root (OpenAI rejects, too), more than 16 nullable/union-typed fields (OpenAI-style schemas often use <code>["string","null"]</code> for every optional field), recursive structures, <code>minimum</code>/<code>maxLength</code> or <code>oneOf</code> keywords, or more than 20 strict tools. Generate an Anthropic variant from the same base model.</p></details>
+  <details><summary>Gemini silently drops my minimum/maxLength constraints — what then?</summary><p>Gemini strips unsupported keywords without an error, so those constraints never reach the grammar. Keep them in your application validator (Pydantic/Zod) and treat a violation as a validation error for the repair retry.</p></details>
+  <details><summary>Should I retry a refusal?</summary><p>No. The same request usually gets the same refusal. Branch on the refusal signal (OpenAI content type <code>refusal</code>, Anthropic <code>stop_reason: refusal</code>), log it, and route to a human or a different, safe path.</p></details>
+  <details><summary>How many retries are enough?</summary><p>One repair retry with the validation error text is usually enough for schema errors (two attempts total). If the second fails, the problem is the prompt, schema or input. Never loop more than a fixed cap; send final failures to an error queue.</p></details>
+  <details><summary>Is json_repair safe to use?</summary><p>It can fix missing commas and unclosed brackets without a model call, but it inserts <code>null</code> and empty strings to fill gaps, which can hide a truncated answer. Use it only as a last resort, re-validate afterwards, and fix recurring defects at the source (e.g., token limit).</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules" target="_blank" rel="noopener">Anthropic — Structured outputs: JSON Schema limitations</a><span class="d">Supported/unsupported keywords, strict tools 20, optional params 24, union params 16, 180 s compile timeout, recursion not supported, 400 on unsupported features</span></li>
+  <li><a class="t" href="https://developers.openai.com/api/docs/guides/structured-outputs" target="_blank" rel="noopener">OpenAI — Structured model outputs guide</a><span class="d">Refusals, incomplete responses (<code>max_output_tokens</code>), handling edge cases, schema adherence limited to completed non-refusal output</span></li>
+  <li><a class="t" href="https://9io.ai/blog/structured-outputs-llm-apis" target="_blank" rel="noopener">9io.ai — Structured outputs compared: which JSON Schema each LLM API enforces (15 Nov 2026)</a><span class="d">OpenAI 5,000 properties / 10 levels / 120,000 chars / enums 1,000; Anthropic 20/24/16 and 180 s; Gemini strips silently; vLLM 0.32 backend fallback; enum casing</span></li>
+  <li><a class="t" href="https://abhishekprashant.dev/blog/structured-outputs-schema-subsets-llm-apis" target="_blank" rel="noopener">Auxesis — Structured outputs: three APIs, three JSON Schema subsets (10 Oct 2026)</a><span class="d">Recursion support matrix, additionalProperties rules, 5,000 properties / 10 nesting levels, 20 strict tools / 16 unions</span></li>
+  <li><a class="t" href="https://aijsonmedic.com/blog/cross-provider-json-schema-compatibility" target="_blank" rel="noopener">AI JSONMedic — Cross-provider JSON Schema compatibility: Anthropic vs OpenAI vs Gemini (1 Sep 2026)</a><span class="d">Gemini <code>$ref</code>/<code>$defs</code> unsupported (inline), deep nesting failures reported</span></li>
+  <li><a class="t" href="https://blog.danielepetrollo.com/en/llm-structured-output-json-schema" target="_blank" rel="noopener">Daniele Petrollo — LLM structured output with JSON Schema: a practical guide (2 Nov 2026)</a><span class="d">Refusal shapes (OpenAI content item vs Anthropic <code>stop_reason: refusal</code>), enum capitalisation caveat, retry rules by error type, prompt-injection handling</span></li>
+  <li><a class="t" href="https://www.phenomic.io/validating-structured-llm-output/" target="_blank" rel="noopener">Phenomic — Validating structured LLM output (14 Nov 2026)</a><span class="d">Post-parse semantic validation, refusal/truncation as separate branches, bounded retry/repair, json_repair caveats, fail-closed fallback</span></li>
+  <li><a class="t" href="https://salyro.com/reference/structured-output-support" target="_blank" rel="noopener">Salyro — Structured output and JSON Schema support by provider</a><span class="d">Per-provider rule evidence table: external <code>$ref</code> rejected, <code>allOf</code> with <code>$ref</code> not supported</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This guide is general engineering information checked on 20 December 2026 (KST) from the provider documentation and third-party comparisons listed above. Provider limits, supported keywords and SDK helpers change frequently — verify against the current official documentation before you rely on a limit in production, and test your schemas against each provider's strict mode in CI.</div>

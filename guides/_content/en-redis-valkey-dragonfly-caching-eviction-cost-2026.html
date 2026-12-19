@@ -1,0 +1,131 @@
+<p class="lead">Redis is no longer the only answer to “we need an in-memory cache”. In late 2026 the choice is as much about <b>licence</b> and <b>eviction behaviour</b> as about raw speed: <b>Redis Open Source 8.10</b> (GA 8.10.3, 8.12 at RC2) is available under RSALv2, SSPLv1 or AGPLv3 since 8.0; <b>Valkey 9.1.3</b> (9.2 at RC2) stays BSD 3-Clause; and <b>Dragonfly v2.1</b> moved from BSL 1.1 to the Dragonfly Source-Available License, which caps production use at <b>100 vCPUs</b> across all instances. On the operational side, Redis and Valkey default to <code>noeviction</code> (writes fail with an OOM error at <code>maxmemory</code>), Redis 8.6 added <code>allkeys-lrm</code>/<code>volatile-lrm</code> that Valkey rejects, and Dragonfly <b>does not evict at all</b> unless started with <code>--cache_mode=true</code>. On managed cloud pricing, ElastiCache Serverless for Valkey is $0.084/GB-hour with a 100 MB floor (~$6/month) versus Redis OSS at $0.125/GB-hour and a 1 GB floor (~$91/month).</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>20 December 2026 (KST) · project docs, licence files and release notes (Redis 8.10.x, Valkey 9.1.x, Dragonfly v2.0–v2.1), AWS ElastiCache pricing, Upstash and Dragonfly Cloud pricing pages</dd></div>
+  <div><dt>Redis licence</dt><dd>8.0+ under RSALv2, SSPLv1 or AGPLv3 (tri-licence); 7.4–7.8 RSALv2/SSPLv1; 7.2 and earlier BSD 3-Clause</dd></div>
+  <div><dt>Valkey licence</dt><dd>BSD 3-Clause (9.1.3 GA, 9.2.0 RC2)</dd></div>
+  <div><dt>Dragonfly licence</dt><dd>v2.1+ Dragonfly Source-Available License (DSAL): max 100 vCPUs in production across all instances; v2.0.2 and earlier BSL 1.1 → Apache 2.0 change date 1 Nov 2030</dd></div>
+  <div><dt>Eviction policies</dt><dd>Shared 8: noeviction, allkeys-lru/lfu/random, volatile-lru/lfu/random, volatile-ttl · Redis adds allkeys-lrm, volatile-lrm (8.6) · Dragonfly: eviction only with <code>--cache_mode=true</code>, no policy choice</dd></div>
+  <div><dt>ElastiCache Serverless</dt><dd>Valkey $0.084/GB-hr + $0.0023/M ECPU, 100 MB min · Redis OSS $0.125/GB-hr + $0.0034/M ECPU, 1 GB min</dd></div>
+  <div><dt>Upstash</dt><dd>PAYG $0.20/100K commands + $0.25/GB-month per replica · free 250 MB + 500K commands/month · fixed $10 (250 MB) / $20 (1 GB) / $100 (5 GB) / $200 (10 GB)</dd></div>
+  <div><dt>Dragonfly Cloud</dt><dd>Priced per GB of provisioned memory/month (~$8/GB-month calculator, 1 GB Enhanced us-east-1 $11/month) · Flex from $36/month · Business from $2,000/month</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="licence">Licences and versions in December 2026</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Redis</th><th>Valkey</th><th>Dragonfly</th></tr></thead>
+<tbody>
+<tr><td class="n">Latest stable</td><td>8.10.3 (Nov 2026); 8.12 RC2</td><td>9.1.3 (Nov 2026); 9.2.0 RC2</td><td>v2.1 (Nov 2026)</td></tr>
+<tr><td class="n">Licence</td><td>RSALv2, SSPLv1 or AGPLv3 (8.0+); 7.4–7.8 RSALv2/SSPLv1; ≤7.2 BSD 3-Clause</td><td>BSD 3-Clause</td><td>DSAL from v2.1 (100 vCPU production cap, no conversion to open source); v2.0.2 and earlier BSL 1.1 → Apache 2.0 on 1 Nov 2030</td></tr>
+<tr><td class="n">What the licence means</td><td>AGPLv3's network clause applies if you modify Redis and serve users over a network — get legal review. SSPL/RSAL restrict offering it as a managed service.</td><td>No copyleft or service restriction — the reason AWS, Google and most forks built on it</td><td>Free up to 100 vCPUs of production use; cannot redistribute as a standalone database/cache product</td></tr>
+<tr><td class="n">Newer features</td><td><code>allkeys-lrm</code>, <code>volatile-lrm</code> (8.6, Feb 2026); <code>INCREX</code> (8.8+)</td><td><code>INCREX</code> in 9.2 RC1; forkless BGSAVE work; lazy-free expire on by default (8.0+)</td><td>Different engine: single process, multi-threaded, 2Q-style eviction in Dashtable, <code>STICK</code> to pin keys</td></tr>
+<tr><td class="n">Managed options</td><td>ElastiCache, Memorystore, Redis Cloud, Aiven…</td><td>ElastiCache (default since 2024), Memorystore for Valkey, Aiven…</td><td>Dragonfly Cloud, Aiven; not offered on ElastiCache/Memorystore</td></tr>
+</tbody></table></div>
+
+<h2 id="memory">How maxmemory really works (and why you hit OOM)</h2>
+<ul>
+  <li><b>What is counted</b>: eviction starts when <code>used_memory − mem_not_counted_for_evict &gt; maxmemory</code>. Excluded are replica output buffers beyond the backlog and the AOF buffer; client buffers are counted, and the Lua VM (<code>used_memory_vm_eval</code>) is outside <code>used_memory</code>.</li>
+  <li><b>RSS is never compared.</b> Fragmentation and fork copy-on-write sit between <code>maxmemory</code> and what the kernel sees. Read <code>allocator_frag_ratio</code> before enabling active defrag; <code>mem_fragmentation_ratio</code> mixes several overheads.</li>
+  <li><b>Replicas ignore maxmemory by default</b> (<code>replica-ignore-maxmemory yes</code>) and can use more memory than the primary. Leave free RAM when replicas are attached.</li>
+  <li><b>Default is <code>noeviction</code>.</b> At the limit, commands that allocate memory fail with <code>OOM command not allowed when used memory &gt; 'maxmemory'.</code> Reads and <code>DEL</code> keep working. Alert on <code>INFO errorstats</code> (<code>errorstat_OOM</code>), per-command <code>rejected_calls</code> and <code>evicted_keys</code>, not only on a memory percentage.</li>
+</ul>
+
+<h2 id="eviction">Eviction policies — allkeys vs volatile</h2>
+<div class="tbl"><table>
+<thead><tr><th>Policy</th><th>What it evicts</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">noeviction</td><td>Nothing</td><td>Default in Redis and Valkey; writes fail with OOM at the limit</td></tr>
+<tr><td class="n">allkeys-lru</td><td>Any key, least recently used (sampled)</td><td>Redis docs: a good default when unsure. Every touch refreshes recency.</td></tr>
+<tr><td class="n">allkeys-lfu</td><td>Any key, least frequently used (sampled)</td><td>Better for skew where hot keys are read often; new keys start at counter 5</td></tr>
+<tr><td class="n">volatile-lru / volatile-lfu / volatile-random / volatile-ttl</td><td>Only keys with a TTL</td><td><b>Behaves like noeviction when no key has a TTL.</b> Use when persistent keys share the instance with cache keys.</td></tr>
+<tr><td class="n">allkeys-random / volatile-random</td><td>Random key</td><td>Rarely right</td></tr>
+<tr><td class="n">allkeys-lrm / volatile-lrm</td><td>Least recently modified</td><td>Redis 8.6+ only; Valkey 9.1 rejects at startup. Suited to read-heavy data where stale writes should go</td></tr>
+<tr><td class="n">Dragonfly</td><td>2Q-style probation/protected buckets, or <code>STICK</code>-pinned keys</td><td>Only when <code>--cache_mode=true</code>; INFO shows <code>maxmemory_policy:eviction</code></td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>LRU and LFU are sampled, not exact.</b> The server samples <code>maxmemory-samples</code> keys (default 5, max 64) and keeps a pool of 16 candidates. LRU uses a 24-bit clock in <b>seconds</b>, so keys touched in the same second look equally recent; in a high-throughput drill only 388 of 1,000 hot keys survived <code>allkeys-lru</code> during fast writes, while <code>allkeys-lfu</code> kept all 1,000.</li>
+  <li><b>TTL costs memory.</b> If you only cache and never need persistent keys on the same instance, <code>allkeys-lru</code> or <code>allkeys-lfu</code> avoids the volatile-* trap. Add jitter to TTLs to avoid mass expiry.</li>
+  <li><b>Expiry reclaim lags on idle servers</b>: five million keys with one <code>EXPIREAT</code> held 810 MB for 22.8 s on an idle Redis 8.10.2; raising <code>hz</code> from 10 to 100 cut it to 13.7 s and a <code>SCAN</code> reader to 5.1 s. With noeviction, the lag turns into OOM errors; Valkey 8+ frees expired values in the background by default (<code>lazyfree-lazy-expire yes</code>), Redis 8.10.2 does not.</li>
+</ul>
+
+<h2 id="dragonfly">Dragonfly's memory model is different — don't copy Redis settings</h2>
+<ul>
+  <li><b>maxmemory</b>: <code>--maxmemory 0</code> (default) means 80% of available memory; cgroup containers limits are read. Each thread needs at least 256 MB or the server exits at startup.</li>
+  <li><b>cache_mode cannot change at runtime</b> (in v2.0.0 source). Without it, writes at the limit fail with <code>Out of memory</code>; even in cache mode a fast pipelined write drill still returned OOM.</li>
+  <li><b>RSS guard</b>: <code>--rss_oom_deny_ratio</code> defaults to 1.25 — when RSS exceeds 1.25× <code>maxmemory</code>, memory-allocating commands fail and new connections are refused.</li>
+  <li><b>Allocator</b>: mimalloc, so <code>activedefrag</code> does not apply; defrag runs on thresholds (0.7 of maxmemory, 0.2 waste threshold, every 60 s). No <code>MEMORY DOCTOR</code>.</li>
+  <li><b>Memory efficiency</b>: Dragonfly cites a customer migration where 310 GB of Redis data provisioned at 190 GB on Dragonfly (~40% less). Treat vendor benchmarks as claims to verify on your own keyspace.</li>
+</ul>
+
+<h2 id="cost">Managed cost comparison — three workloads</h2>
+<p>List prices in a US region, 730 hours/month, 1 KB average values (1 request ≈ 1 ECPU in ElastiCache Serverless), excluding data transfer, backups and commitments.</p>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Idle / tiny (100 MB)</th><th>Small: 1 GB, 10M cmds/mo</th><th>Medium: 10 GB, 500M cmds/mo</th></tr></thead>
+<tbody>
+<tr><td class="n">ElastiCache Serverless — Valkey</td><td class="num">~$6.13/mo (100 MB floor)</td><td class="num">~$61/mo ($61.32 storage + $0.02 ECPU)</td><td class="num">~$614/mo ($613.20 + $1.15 ECPU)</td></tr>
+<tr><td class="n">ElastiCache Serverless — Redis OSS</td><td class="num">~$91.25/mo (1 GB floor)</td><td class="num">~$91/mo ($91.25 + $0.03 ECPU)</td><td class="num">~$914/mo ($912.50 + $1.70 ECPU)</td></tr>
+<tr><td class="n">ElastiCache node — Valkey cache.t4g.medium (3 GiB)</td><td class="num">~$38/mo (~$76 with replica)</td><td class="num">~$38/mo (~$76 HA)</td><td class="num">Several nodes — cheaper on nodes only for modest traffic</td></tr>
+<tr><td class="n">ElastiCache node — Valkey cache.t4g.micro</td><td class="num">~$9.34/mo</td><td class="num">Too small</td><td class="num">—</td></tr>
+<tr><td class="n">Upstash Redis (PAYG)</td><td class="num">Free tier 250 MB + 500K cmds</td><td class="num">~$20.25/mo (100×$0.20 + $0.25)</td><td class="num">~$1,002/mo PAYG — use fixed plan</td></tr>
+<tr><td class="n">Upstash Redis (fixed plan)</td><td class="num">$10/mo (250 MB)</td><td class="num">$20/mo (1 GB)</td><td class="num">$200/mo (10 GB)</td></tr>
+<tr><td class="n">Dragonfly Cloud</td><td class="num">~$8–11/mo for 1 GB</td><td class="num">~$8–11/mo (1 GB Enhanced $11)</td><td class="num">~$80/mo (10 GB × ~$8/GB-mo)</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>How to read the table.</b> ElastiCache Serverless for Valkey is <b>20% cheaper than Redis OSS on nodes and about a third cheaper on serverless</b> ($0.084 vs $0.125/GB-hr, $0.0023 vs $0.0034/M ECPU), and its 100 MB floor cuts an idle cache from ~$91 to ~$6/month. Upstash bills per command, so a quiet large store is cheap and a busy small one is not (a 1M ops/sec workload would cost millions per month at PAYG rates — fixed plans top out far below that). Dragonfly Cloud meters provisioned memory, so a quiet 50 GB store costs the same as a busy one. Google Memorystore charges the same node price for Valkey and Redis, so there the choice is features, not price.</div>
+<ul>
+  <li><b>ECPUs depend on value size</b>: a 4 KB value consumes 4 ECPUs per request on ElastiCache Serverless, while Upstash counts the command regardless of size.</li>
+  <li><b>HA is not free</b>: a single node is a single point of failure; a node plus replica roughly doubles the bill. Upstash paid plans include replication and automatic failover. Node-based ElastiCache has no scale-to-zero; one- to three-year reserved nodes cut up to ~55%.</li>
+  <li><b>Dragonfly Cloud tiers</b>: self-serve Flex from $36/month, Business from $2,000/month; Enhanced 1 GB in us-east-1 is listed at $11/month, and the pricing calculator uses $8/GB-month. A 500 GB workload in one shard models at ~$4,000/month.</li>
+</ul>
+
+<h2 id="decision">Decision guide</h2>
+<div class="tbl"><table>
+<thead><tr><th>Your situation</th><th>Pick</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Cache on AWS, cost-sensitive, no Redis-specific features</td><td>ElastiCache Serverless for Valkey</td><td>$0.084/GB-hr, 100 MB floor, 20–33% below Redis OSS; BSD licence</td></tr>
+<tr><td>Self-host, want a permissive licence and Redis compatibility</td><td>Valkey 9.1</td><td>BSD 3-Clause, drop-in fork, lazy-free expire on by default</td></tr>
+<tr><td>Modifying the server or offering it as a service</td><td>Valkey (or assess Redis AGPLv3)</td><td>RSAL/SSPL restrict service offerings; AGPL network clause requires legal review</td></tr>
+<tr><td>Spiky, small, scale-to-zero traffic</td><td>Upstash fixed plan or PAYG</td><td>Command-based pricing with free 250 MB/500K; idle costs only storage</td></tr>
+<tr><td>Sharing one in-memory store between cache and queues/sessions</td><td>Valkey/Redis with <code>volatile-lru</code> + TTLs on cache keys</td><td>Persistent keys without TTL stay protected; remember volatile-* acts as noeviction if no TTL exists</td></tr>
+<tr><td>Large write-heavy cache, want fewer nodes</td><td>Dragonfly v2.1 (check DSAL 100 vCPU cap)</td><td>Single multi-threaded shard; memory efficiency; must enable <code>--cache_mode=true</code></td></tr>
+<tr><td>Read-heavy with hot keys, on Redis 8.6+</td><td>Redis with <code>allkeys-lfu</code> (or <code>allkeys-lrm</code>)</td><td>LRU's 1-second clock can evict hot keys under fast writes</td></tr>
+</tbody></table></div>
+
+<h2 id="checklist">Migration and production checklist</h2>
+<ul>
+  <li>Set an explicit eviction policy — never leave a cache on <code>noeviction</code></li>
+  <li>Use <code>allkeys-lru</code>/<code>allkeys-lfu</code> for pure caches; <code>volatile-*</code> only when every evictable key has a TTL</li>
+  <li>Add TTL jitter; monitor <code>evicted_keys</code>, <code>errorstat_OOM</code> and <code>rejected_calls</code></li>
+  <li>Size for <code>used_memory</code> + fragmentation + replica buffers, not RSS alone</li>
+  <li>On Dragonfly: pass <code>--cache_mode=true</code>, set <code>--maxmemory</code> explicitly, watch the 1.25× RSS guard</li>
+  <li>Check licence obligations before modifying Redis (AGPLv3) or exceeding Dragonfly's 100 vCPU production cap</li>
+  <li>Benchmark with your own key sizes — ECPU billing and memory efficiency are workload-specific</li>
+</ul>
+
+<h2 id="faq">FAQ</h2>
+<div class="faq">
+  <details><summary>What is the difference between allkeys-lru and volatile-lru?</summary><p><code>allkeys-lru</code> can evict any key (sampled least-recently-used) when memory is full. <code>volatile-lru</code> evicts only keys that have a TTL and acts exactly like <code>noeviction</code> if no key has a TTL — so writes start failing with OOM errors. Use allkeys-* for a pure cache; use volatile-* only when persistent keys share the instance and cache keys all carry TTLs.</p></details>
+  <details><summary>Does Dragonfly evict keys like Redis?</summary><p>Not by default. Dragonfly runs with noeviction unless started with <code>--cache_mode=true</code>, and there is no policy choice — it uses a 2Q-style scheme with <code>STICK</code> to protect selected keys. <code>cache_mode</code> cannot be changed at runtime, and a fast pipelined write drill still returned OOM in cache mode.</p></details>
+  <details><summary>Is ElastiCache for Valkey really cheaper than for Redis OSS?</summary><p>Yes. AWS prices Valkey 20% below Redis OSS on nodes and about a third below on serverless: $0.084 vs $0.125 per GB-hour, $0.0023 vs $0.0034 per million ECPUs, with a 100 MB minimum instead of 1 GB. An idle serverless Valkey cache costs ~$6.13/month versus ~$91.25/month for Redis OSS. Google Memorystore charges the same for both.</p></details>
+  <details><summary>What licence is Redis 8 under?</summary><p>Redis Open Source 8.0 and later can be used under RSALv2, SSPLv1 or AGPLv3 (tri-licence). Redis 7.4–7.8 remains RSALv2/SSPLv1, and 7.2 and earlier remain BSD 3-Clause. AGPLv3's network clause applies if you modify Redis and serve users over a network — have legal review it.</p></details>
+  <details><summary>What is the Dragonfly v2.1 licence limit?</summary><p>From v2.1.0, Dragonfly uses the Dragonfly Source-Available License (DSAL): production use is capped at 100 vCPUs across all instances you and your affiliates run, including replicas and standbys; non-production use is unlimited; redistributing it as a standalone database or caching product is barred and there is no conversion to an open-source licence. Releases up to v2.0.2 stay under BSL 1.1 with an Apache 2.0 change date of 1 November 2030.</p></details>
+  <details><summary>Why did my cache return OOM errors even though memory looked fine?</summary><p>Redis compares <code>used_memory</code> minus replica/AOF buffers against <code>maxmemory</code>, not RSS. Fragmentation, fork copy-on-write, the Lua VM, client output buffers and expiry lag can push you over the limit, and with the default <code>noeviction</code> every allocating write fails. Set an eviction policy and monitor <code>errorstat_OOM</code> and <code>evicted_keys</code>.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://revisit.tech/blog/redis-valkey-and-dragonfly-memory-and-upgrades-revisit-before-the-next-spike/" target="_blank" rel="noopener">Revisit — Redis, Valkey, and Dragonfly memory and upgrades (6 Oct 2026)</a><span class="d">maxmemory mechanics, noeviction, 8 shared policies + allkeys-lrm/volatile-lrm, sampled LRU/LFU drill, expiry lag test, Dragonfly cache_mode and RSS guard (Redis 8.10.2, Valkey 9.1.2, Dragonfly v2.0.0)</span></li>
+  <li><a class="t" href="https://www.jusdb.com/blog/dragonfly-vs-valkey-vs-redis" target="_blank" rel="noopener">JusDB — Dragonfly vs Valkey vs Redis in 2026 (5 Nov 2026)</a><span class="d">Redis 8.10.3/8.12 RC2 tri-licence, Valkey 9.1.3 BSD-3, Dragonfly v2.1 DSAL 100 vCPU cap, BSL 1.1 change date 2030-11-01</span></li>
+  <li><a class="t" href="https://stackness.dev/blog/valkey-vs-redis-vs-dragonfly-2026-forkless-bgsave-increx-cache-slot" target="_blank" rel="noopener">Stackness — Valkey vs Redis vs Dragonfly in 2026 (14 Oct 2026)</a><span class="d">Licence/version table, ElastiCache pricing gap (20% nodes, 33% serverless, $0.084 vs $0.125/GB-hr), Memorystore same price, lazy-free expire differences, expiry lag</span></li>
+  <li><a class="t" href="https://aws.amazon.com/elasticache/pricing/" target="_blank" rel="noopener">AWS — Amazon ElastiCache pricing</a><span class="d">Serverless GB-hours and ECPU definition, 100 MB Valkey minimum vs 1 GB Redis OSS, $0.084/GB-hr, $0.0023/M ECPU, 33% lower Valkey pricing</span></li>
+  <li><a class="t" href="https://upstash.com/blog/upstash-redis-vs-valkey" target="_blank" rel="noopener">Upstash — Redis vs Valkey: features, performance &amp; pricing in 2026 (3 Jun 2026)</a><span class="d">ElastiCache node $0.052/hr t4g.medium (~$38/mo), r7g.xlarge $0.3496/hr, serverless floor ~$6/mo, Upstash PAYG $0.20/100K + $0.25/GB-mo, fixed plans, free tier</span></li>
+  <li><a class="t" href="https://upstash.com/blog/aws-elasticache-pricing-explained-2026-full-cost-breakdown" target="_blank" rel="noopener">Upstash — AWS ElastiCache pricing explained (2026) (14 Jul 2026)</a><span class="d">Valkey vs Redis OSS serverless rates, idle cost $6.13 vs $91.25/month, cheapest node cache.t4g.micro $0.0128/hr</span></li>
+  <li><a class="t" href="https://databaseradar.com/compare/dragonfly-vs-upstash-redis/" target="_blank" rel="noopener">DatabaseRadar — Dragonfly vs Upstash Redis: hosted billing (7 Dec 2026)</a><span class="d">Dragonfly Cloud per-GB-month pricing (~$8 calculator, 1 GB Enhanced us-east-1 $11/mo), Flex $36/mo, Business $2,000/mo, Upstash fixed plans $10–$1,500</span></li>
+  <li><a class="t" href="https://www.dragonflydb.io/guides/managed-redis" target="_blank" rel="noopener">Dragonfly — A guide to managed Redis solutions: 11 providers compared</a><span class="d">500 GB workload modeled at ~$4,000/month on Dragonfly Cloud, 600 GB per-shard ceiling, 40% memory reduction customer example</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This guide is general technical information checked on 20 December 2026 (KST) from project documentation and vendor pricing pages listed above. Licence terms require legal review for your use; prices, instance sizes and feature support change frequently. Verify current pricing, licences and version behaviour before committing a production workload.</div>

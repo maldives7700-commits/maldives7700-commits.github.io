@@ -1,0 +1,167 @@
+<p class="lead">Playwright E2E suites are slow on one runner, and sharding them on GitHub Actions trades wall-clock time for extra runner minutes. The mechanics are simple: pass <code>--shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}</code> to each matrix job, run the <code>blob</code> reporter in CI, upload each shard's <code>blob-report</code>, and merge them in a second job with <code>npx playwright merge-reports --reporter html</code>. The cost is not free: with per-job fixed cost <b>S</b> and test runtime <b>T</b>, wall clock is <b>S + T/n</b> and total runner minutes are <b>n·S + T</b> — each extra shard adds one full setup. A 24-minute suite with 3 minutes of setup flattens out around 8 shards (about 6 minutes), and going further buys seconds. On GitHub Free, private repos get <b>$12 of compute monthly</b> (Linux 2-core $0.006/min ≈ 2,000 minutes; arm64 $0.005; macOS $0.062); public repositories run standard runners free. This guide covers sharding, report merging, browser caching, cost arithmetic and flaky-test control with a working workflow.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>20 December 2026 (KST) · Playwright docs (sharding, reporters), GitHub Actions billing docs, practitioner benchmarks (Nov–Dec 2026)</dd></div>
+  <div><dt>Sharding</dt><dd><code>--shard=x/y</code> · <code>fullyParallel: true</code> balances at test level; without it whole files are assigned · statically skipped tests are not counted</dd></div>
+  <div><dt>Report merging</dt><dd><code>reporter: process.env.CI ? 'blob' : 'html'</code> · upload <code>blob-report</code> per shard · <code>merge-reports --reporter html ./all-blob-reports</code> in a <code>needs</code> job</dd></div>
+  <div><dt>Browser cache</dt><dd>Playwright docs do not recommend caching binaries (restore ≈ download; system deps cannot be cached) · if you cache, key on Playwright version and still run <code>install-deps</code> on a hit</dd></div>
+  <div><dt>Cost curve</dt><dd>Wall clock S + T/n · marginal saving T/(n·(n+1)) · total minutes n·S + T · optimum n ≈ T/S</dd></div>
+  <div><dt>GitHub runner rates</dt><dd>Linux 2-core $0.006/min · Linux 2-core arm64 $0.005 · Windows $0.010 · macOS $0.062 · public repos: standard runners free · Free plan: $12 compute equivalent/month</dd></div>
+  <div><dt>Storage</dt><dd>Actions cache 10 GB per repo (separate, $0.07/GB-month over) · artifacts Free 500 MB ($0.25/GB-month over) · failed runs are billed for time used</dd></div>
+  <div><dt>Flaky control</dt><dd><code>retries</code> + <code>trace: 'on-first-retry'</code> · quarantine via <code>--grep-invert</code> · no <code>waitForTimeout</code> · isolate state with <code>storageState</code> and per-test data</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="shard">Sharding basics — --shard and the matrix</h2>
+<ul>
+  <li><b>Command</b>: <code>npx playwright test --shard=1/4</code> … <code>--shard=4/4</code>. Each shard is a separate job that runs one part of the suite.</li>
+  <li><b>Balancing</b>: with <code>fullyParallel: true</code>, Playwright splits at the <b>test</b> level so shards get roughly equal test counts. Without it, sharding is at the <b>file</b> level — one big spec file can land entirely on one shard and leave another idle. Keep files small and even, or turn on <code>fullyParallel</code>.</li>
+  <li><b>Skipped tests</b> (<code>test.skip()</code>, <code>test.fixme()</code>) are not counted when balancing shards.</li>
+  <li><b>Serial suites cannot be split</b>: tests inside <code>test.describe.serial</code> must run in order in one shard. Keep dependent flows serial and everything else parallel.</li>
+  <li><b>fail-fast</b>: the matrix default stops other shards when one fails. Set <code>fail-fast: false</code> only when you need the complete failure picture — it costs the full run every time.</li>
+</ul>
+
+<h2 id="merge">Blob reports and merge-reports</h2>
+<ol class="steps">
+  <li><b>Set the reporter in config</b>: <code>reporter: process.env.CI ? 'blob' : 'html'</code>. Blob reports capture results, attachments, traces and screenshot diffs, and file names include the shard number so they do not clash.</li>
+  <li><b>Run one job per shard</b> with a matrix (<code>shardIndex: [1,2,3,4]</code>, <code>shardTotal: [4]</code>).</li>
+  <li><b>Upload each blob report</b> with <code>actions/upload-artifact</code> named <code>blob-report-${{ matrix.shardIndex }}</code>, path <code>blob-report</code>, <code>retention-days: 1</code> (blobs are intermediate). Use <code>if: ${{ !cancelled() }}</code> so failed shards still upload — you need their traces most.</li>
+  <li><b>Merge in a separate job</b> that <code>needs</code> the test job, with <code>if: ${{ !cancelled() }}</code>. Download all blobs with <code>pattern: blob-report-*</code> and <code>merge-multiple: true</code> into <code>all-blob-reports</code>, then run <code>npx playwright merge-reports --reporter html ./all-blob-reports</code>.</li>
+  <li><b>Upload the HTML report</b> as an artifact with a longer retention (e.g. 14 days) and a unique name such as <code>html-report-attempt-${{ github.run_attempt }}</code>.</li>
+</ol>
+<div class="notebox"><b>Why blob and not HTML per shard?</b> Each shard's native HTML report is a separate site; blob is the only format Playwright can merge into one report. Merging needs Node and <code>npm ci</code> in the merge job — that job's setup is part of the cost, typically 30–60 seconds.</div>
+
+<h2 id="workflow">Working GitHub Actions workflow</h2>
+<pre style="overflow-x:auto;background:#15181d;color:#e8eaee;padding:14px;border-radius:10px;font-size:13px;line-height:1.55"><code>name: Playwright Tests
+on:
+  push: { branches: [main] }
+  pull_request: { branches: [main] }
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shardIndex: [1, 2, 3, 4]
+        shardTotal: [4]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: lts/* }
+      - run: npm ci
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+      - name: Run tests (shard ${{ matrix.shardIndex }}/${{ matrix.shardTotal }})
+        run: npx playwright test --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
+      - name: Upload blob report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: blob-report-${{ matrix.shardIndex }}
+          path: blob-report
+          retention-days: 1
+
+  merge-reports:
+    if: ${{ !cancelled() }}
+    needs: [test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: lts/* }
+      - run: npm ci
+      - uses: actions/download-artifact@v5
+        with:
+          path: all-blob-reports
+          pattern: blob-report-*
+          merge-multiple: true
+      - run: npx playwright merge-reports --reporter html ./all-blob-reports
+      - uses: actions/upload-artifact@v5
+        with:
+          name: html-report-attempt-${{ github.run_attempt }}
+          path: playwright-report
+          retention-days: 14</code></pre>
+<p>Add <code>playwright.config.ts</code>: <code>reporter: process.env.CI ? 'blob' : 'html'</code>, <code>fullyParallel: true</code>, <code>retries: process.env.CI ? 2 : 0</code>, <code>use: { trace: 'on-first-retry' }</code>.</p>
+
+<h2 id="cache">Browser caching — usually a trap</h2>
+<ul>
+  <li><b>Playwright's own guidance</b>: caching browser binaries is not recommended — restoring a cache takes about as long as downloading, and system dependencies installed via apt cannot be cached.</li>
+  <li><b>If you cache anyway</b>: key on the <b>installed Playwright version</b>, not the whole lockfile (unrelated dependency changes would redownload) and not a static key (upgrading Playwright restores stale binaries and fails with “Executable doesn't exist”).</li>
+  <li><b>Always run <code>playwright install-deps</code> on a cache hit.</b> The most common mistake is restoring <code>~/.cache/ms-playwright</code> and skipping system dependencies, which produces “browser closed unexpectedly” style failures that look like infrastructure.</li>
+  <li><b>Install only what you test</b>: <code>npx playwright install --with-deps chromium</code> makes the cache smaller and restores faster than installing all three engines.</li>
+  <li><b>Alternatives</b>: the official Playwright container image (pin the tag to your Playwright version) or a custom runner image with browsers baked in — both remove the download and the apt step.</li>
+</ul>
+<div class="notebox"><b>Cache arithmetic matters here because S is the cost of every shard.</b> Browser download and dependency install sit inside the per-job fixed cost S. Cutting S from e.g. 4 minutes to 2 minutes lowers wall clock for every shard and makes a higher shard count worth it.</div>
+
+<h2 id="cost">Cost math — shards, minutes and dollars</h2>
+<p>With per-job fixed cost S (checkout, Node setup, npm ci, browser install, cache restore) and total test runtime T on one runner, wall clock for n shards is <b>S + T/n</b> and total billed minutes are <b>n·S + T</b>. The time saved by adding shard n+1 is T/(n·(n+1)); once that drops below S, each extra shard adds more cost than the time it buys. The optimum sits near <b>n ≈ T/S</b>.</p>
+<div class="tbl"><table>
+<thead><tr><th>Shards (T = 24 min, S = 3 min)</th><th>Wall clock</th><th>Total runner minutes (n·S + T)</th><th>Private-repo cost/run at $0.006/min</th></tr></thead>
+<tbody>
+<tr><td class="n">1</td><td class="num">27.0 min</td><td class="num">27</td><td class="num">$0.162</td></tr>
+<tr><td class="n">2</td><td class="num">15.0 min</td><td class="num">30</td><td class="num">$0.180</td></tr>
+<tr><td class="n">4</td><td class="num">9.0 min</td><td class="num">36</td><td class="num">$0.216</td></tr>
+<tr><td class="n">6</td><td class="num">7.0 min</td><td class="num">42</td><td class="num">$0.252</td></tr>
+<tr><td class="n">8</td><td class="num">6.0 min</td><td class="num">48</td><td class="num">$0.288</td></tr>
+<tr><td class="n">12</td><td class="num">5.0 min</td><td class="num">60</td><td class="num">$0.360</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Public repo</b>: standard GitHub-hosted runners are free and do not consume the $12 allowance — 4 shards cost $0 and halve the feedback loop. Larger runners are billed even on public repos.</li>
+  <li><b>Private repo, Free plan</b>: the monthly allowance is <b>$12 of compute</b>, which is about 2,000 Linux 2-core minutes. At 4 shards × 36 min = $0.216/run, ~55 runs exhaust it; at 1 shard (27 min) ~74 runs. macOS at $0.062/min is 10× the Linux rate — sharding macOS jobs burns the allowance fast.</li>
+  <li><b>arm64 is cheaper</b>: Linux 2-core arm64 is $0.005/min vs $0.006 on x64 — pick it whenever your base images support arm64.</li>
+  <li><b>Failed runs are billed</b> for time used; a failing 10-minute workflow that fails at 5 minutes costs 5 minutes, and re-running costs again. Fixing flakiness saves real money.</li>
+  <li><b>Artifacts and cache are separate</b>: blob reports kept 1 day stay tiny; HTML reports with traces kept 14 days can blow the 500 MB Free artifact allowance ($0.25/GB-month over). Upload traces/screenshots only on failure.</li>
+  <li><b>Also cheap wins</b>: <code>concurrency: { group: ..., cancel-in-progress: true }</code>, <code>paths-ignore</code> for docs-only commits, <code>timeout-minutes</code> on jobs, and <code>--last-failed</code> for local reruns.</li>
+</ul>
+
+<h2 id="flaky">Flaky tests — measure, quarantine, fix</h2>
+<ol class="steps">
+  <li><b>Measure first</b>: turn on <code>retries: 2</code> in CI and <code>trace: 'on-first-retry'</code>; a test that passes on retry is flaky, not fixed. Use the JSON/HTML report to list tests that failed then passed.</li>
+  <li><b>Quarantine</b>: exclude known flaky tests from blocking PRs with <code>--grep-invert @flaky</code> and run them on a schedule; tag the test <code>test('...', { tag: '@flaky' }, ...)</code>. Track the count — a growing list means isolation problems, not “slow CI”.</li>
+  <li><b>Remove sleeps</b>: replace <code>waitForTimeout</code> with web-first assertions (<code>expect(locator).toBeVisible()</code>), <code>waitForURL</code>, <code>waitForResponse</code>. Playwright auto-waits on actions and assertions.</li>
+  <li><b>Isolate state</b>: reuse login via <code>storageState</code>, create unique test data per test (timestamps/UUIDs), never share accounts that mutate the same records. Sharding magnifies shared-state bugs because shards run at the same time.</li>
+  <li><b>Control the server</b>: use the config's <code>webServer</code> (or <code>reuseExistingServer: !process.env.CI</code>) and wait for readiness — not a fixed sleep after starting the app.</li>
+  <li><b>Serial only where required</b>: dependent steps go in <code>test.describe.serial</code>; each serial group runs on a single shard.</li>
+  <li><b>Pin the browser</b>: keep <code>@playwright/test</code> and the installed browser version aligned; an unpinned upgrade is a classic source of new flakiness.</li>
+  <li><b>Timeouts and workers</b>: set per-test timeouts and cap <code>workers</code> on small runners — four browsers on a 2-vCPU runner is slower and flakier than two.</li>
+</ol>
+
+<h2 id="checklist">Rollout checklist</h2>
+<ul>
+  <li>Turn on <code>fullyParallel</code>, or split large spec files before sharding</li>
+  <li>Add the <code>blob</code> reporter for CI and a <code>merge-reports</code> job that runs on <code>!cancelled()</code></li>
+  <li>Pick shard count from T/S, not “more is faster” — revisit after shortening setup S</li>
+  <li>Prefer the official container image or arm64 runners; if caching browsers, key on Playwright version and run <code>install-deps</code> on hits</li>
+  <li>Set blob <code>retention-days: 1</code>, upload traces only on failure</li>
+  <li>Add concurrency cancel and <code>timeout-minutes</code></li>
+  <li>Track flaky-test count weekly; keep the quarantine list small</li>
+</ul>
+
+<h2 id="faq">FAQ</h2>
+<div class="faq">
+  <details><summary>How many shards should I use for Playwright on GitHub Actions?</summary><p>Use n ≈ T/S, where T is total test runtime on one runner and S is per-job fixed setup (checkout, install, browser download). With T=24 min and S=3 min, 8 shards give ~6 min wall clock and flatten after that; 4–6 shards is usually the cost-effective range. Cutting S first (container image, arm64, cache) makes more shards worthwhile.</p></details>
+  <details><summary>Why do I need the blob reporter for sharding?</summary><p>Each shard produces its own results. The blob reporter is the format Playwright can merge across shards with <code>npx playwright merge-reports --reporter html ./all-blob-reports</code>. HTML reports from individual shards cannot be combined. Blob file names include the shard number, so they do not collide when downloaded into one directory.</p></details>
+  <details><summary>Should I cache Playwright browsers in GitHub Actions?</summary><p>Playwright's docs do not recommend it: restoring a cache takes about as long as downloading, and system dependencies cannot be cached. If you do cache <code>~/.cache/ms-playwright</code>, key on the installed Playwright version and still run <code>npx playwright install-deps</code> on a cache hit. The official container image avoids both steps.</p></details>
+  <details><summary>Are GitHub Actions minutes free for public repos?</summary><p>Standard GitHub-hosted runners on public repositories are free and do not consume the Free plan's $12 monthly compute allowance. Larger runners, custom images and extra storage can still be billed. Private repos: Free gets $12 of compute — about 2,000 Linux 2-core minutes at $0.006/min.</p></details>
+  <details><summary>Does sharding reduce total cost?</summary><p>No — it increases total runner minutes (n·S + T) while reducing wall clock (S + T/n). On public repos the extra minutes are free; on private repos each added shard costs one more setup S. Choose the shard count by the wall-clock target you need, not by cost.</p></details>
+  <details><summary>How do I stop flaky tests from blocking PRs?</summary><p>Tag them <code>@flaky</code>, exclude them in PR runs with <code>--grep-invert @flaky</code>, and run them on a schedule. Capture traces with <code>trace: 'on-first-retry'</code> and fix root causes — usually <code>waitForTimeout</code>, shared mutable state, or depending on a non-ready server — rather than raising retries.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://playwright.dev/docs/test-sharding" target="_blank" rel="noopener">Playwright docs — Sharding</a><span class="d"><code>--shard=x/y</code>, fullyParallel test-level vs file-level balancing, skipped tests not counted, blob reporter, merge-reports, GitHub Actions matrix example with upload/download-artifact</span></li>
+  <li><a class="t" href="https://bareci.com/optimize/playwright-tests-in-github-actions" target="_blank" rel="noopener">BareCI — Speed up Playwright tests in GitHub Actions (6 Dec 2026)</a><span class="d">Trade-offs of install --with-deps vs caching <code>~/.cache/ms-playwright</code> vs official container image vs baked machine image; Playwright's guidance that caching is not recommended; key on Playwright version</span></li>
+  <li><a class="t" href="https://www.serkancura.com/en/my-works/software-testing/running-playwright-tests-on-github-actions-cache-sharding-and-publishing-reports/" target="_blank" rel="noopener">Serkan Cura — Running Playwright tests on GitHub Actions: cache, sharding and publishing reports (27 Nov 2026)</a><span class="d">Cache key by Playwright version, <code>install-deps</code> on cache hit, chromium-only install, wall-clock model S + T/n, marginal saving T/(n(n+1)), threshold n ≈ T/S, example T=24/S=3 → ~8 shards</span></li>
+  <li><a class="t" href="https://garyparker.dev/blog/playwright-sharding-merge-reports-github-actions" target="_blank" rel="noopener">Gary Parker — Sharding Playwright in GitHub Actions with one merged HTML report (18 Nov 2026)</a><span class="d">Blob upload per shard, <code>!cancelled()</code> on both upload and merge job, download pattern and merge-multiple</span></li>
+  <li><a class="t" href="https://qaskills.sh/blog/github-actions-playwright-matrix-guide-2026" target="_blank" rel="noopener">QASkills.sh — GitHub Actions Playwright matrix &amp; sharding guide (2026) (13 Jun 2026)</a><span class="d">Cache paths and key bases, common mistake of skipping <code>install-deps</code> on a cache hit</span></li>
+  <li><a class="t" href="https://rush.be/insights/sharding-playwright-across-ci-runners" target="_blank" rel="noopener">Rush Labs — Sharding Playwright across CI runners (17 May 2026)</a><span class="d">When sharding pays off (suite over ~5 minutes and growing), write-heavy suites scale worse than read-heavy ones</span></li>
+  <li><a class="t" href="https://docs.github.com/en/billing/concepts/product-billing/github-actions" target="_blank" rel="noopener">GitHub Docs — Actions billing</a><span class="d">Included compute by plan ($12 Free), per-minute rates Linux $0.006 / arm64 $0.005 / Windows $0.010 / macOS $0.062, cache 10 GB per repo, artifact storage overage $0.25/GB-month, failed runs billed, public repo standard runners free</span></li>
+  <li><a class="t" href="github-actions-free-minutes-cache-2026.html">This site — GitHub Actions 무료 사용량·CI 캐시 최적화 (2026-12-18)</a><span class="d">Korean companion guide: $12 allowance, runner rate table, artifact vs cache limits, why caches miss</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This guide is general engineering information checked on 20 December 2026 (KST) from Playwright and GitHub documentation and practitioner benchmarks listed above. Runner prices, included allowances and Playwright options change; cost examples are illustrative with stated assumptions (T=24 min, S=3 min, 1 KB assumptions not relevant here, US pricing, no commitments). Verify current pricing on GitHub Docs before budgeting.</div>

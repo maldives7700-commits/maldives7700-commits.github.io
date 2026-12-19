@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playwright in CI in 2026: Sharding with --shard, Blob Report Merging, Browser Caching, Flaky Test Control and GitHub Actions Cost Math</title>
+<meta name="description" content="--shard=x/y with matrix shardIndex/shardTotal; fullyParallel balances at test level (otherwise whole files). Blob reporter on CI, upload blob-report per shard, merge in a needs job with npx playwright merge-reports --reporter html; !cancelled() on upload and merge. Playwright does not recommend caching browsers (restore ≈ download; deps cannot be cached); if caching, key on Playwright version and still run install-deps on hits. Wall clock S + T/n, total minutes n·S + T; T=24, S=3 → 8 shards ~6 min, threshold n≈T/S. GitHub Actions: Free $12 compute (~2,000 Linux 2-core min at $0.006; arm64 $0.005; Windows $0.010; macOS $0.062), public repos standard runners free, cache 10 GB separate, artifacts 500 MB. Flaky control: retries + trace on-first-retry, --grep-invert @flaky quarantine, no waitForTimeout, storageState isolation.">
+<meta name="keywords" content="Playwright sharding 2026, playwright --shard GitHub Actions, playwright merge-reports blob, playwright blob reporter, playwright cache browsers ms-playwright, playwright install-deps cache hit, GitHub Actions cost sharding, GitHub Free 12 dollars minutes, Linux 0.006 per minute, playwright flaky tests retries, trace on-first-retry, grep-invert flaky, fullyParallel sharding">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="Playwright in CI in 2026: Sharding with --shard, Blob Report Merging, Browser Caching, Flaky Test Control and GitHub Actions Cost Math">
+<meta property="og:description" content="--shard=x/y with matrix shardIndex/shardTotal; fullyParallel balances at test level (otherwise whole files). Blob reporter on CI, upload blob-report per shard, merge in a needs job with npx playwright merge-reports --reporter html; !cancelled() on upload and merge. Playwright does not recommend caching browsers (restore ≈ download; deps cannot be cached); if caching, key on Playwright version and still run install-deps on hits. Wall clock S + T/n, total minutes n·S + T; T=24, S=3 → 8 shards ~6 min, threshold n≈T/S. GitHub Actions: Free $12 compute (~2,000 Linux 2-core min at $0.006; arm64 $0.005; Windows $0.010; macOS $0.062), public repos standard runners free, cache 10 GB separate, artifacts 500 MB. Flaky control: retries + trace on-first-retry, --grep-invert @flaky quarantine, no waitForTimeout, storageState isolation.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-playwright-ci-flaky-tests-sharding-github-actions-cost-2026.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-playwright-ci-flaky-tests-sharding-github-actions-cost-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Playwright in CI in 2026: Sharding with --shard, Blob Report Merging, Browser Caching, Flaky Test Control and GitHub Actions Cost Math","item":"https://maldives7700-commits.github.io/guides/en-playwright-ci-flaky-tests-sharding-github-actions-cost-2026.html"}]},{"@type":"Article","headline":"Playwright in CI in 2026: Sharding with --shard, Blob Report Merging, Browser Caching, Flaky Test Control and GitHub Actions Cost Math","description":"--shard=x/y with matrix shardIndex/shardTotal; fullyParallel balances at test level (otherwise whole files). Blob reporter on CI, upload blob-report per shard, merge in a needs job with npx playwright merge-reports --reporter html; !cancelled() on upload and merge. Playwright does not recommend caching browsers (restore ≈ download; deps cannot be cached); if caching, key on Playwright version and still run install-deps on hits. Wall clock S + T/n, total minutes n·S + T; T=24, S=3 → 8 shards ~6 min, threshold n≈T/S. GitHub Actions: Free $12 compute (~2,000 Linux 2-core min at $0.006; arm64 $0.005; Windows $0.010; macOS $0.062), public repos standard runners free, cache 10 GB separate, artifacts 500 MB. Flaky control: retries + trace on-first-retry, --grep-invert @flaky quarantine, no waitForTimeout, storageState isolation.","url":"https://maldives7700-commits.github.io/guides/en-playwright-ci-flaky-tests-sharding-github-actions-cost-2026.html","datePublished":"2026-12-20","dateModified":"2026-12-20","inLanguage":"en","isAccessibleForFree":true,"articleSection":"웹 개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-playwright-ci-flaky-tests-sharding-github-actions-cost-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How many shards should I use for Playwright on GitHub Actions?","acceptedAnswer":{"@type":"Answer","text":"Use n ≈ T/S, where T is total test runtime on one runner and S is per-job fixed setup (checkout, install, browser download). With T=24 min and S=3 min, 8 shards give ~6 min wall clock and flatten after that; 4–6 shards is usually the cost-effective range. Cutting S first (container image, arm64, cache) makes more shards worthwhile."}},{"@type":"Question","name":"Why do I need the blob reporter for sharding?","acceptedAnswer":{"@type":"Answer","text":"Each shard produces its own results. The blob reporter is the format Playwright can merge across shards with npx playwright merge-reports --reporter html ./all-blob-reports. HTML reports from individual shards cannot be combined. Blob file names include the shard number, so they do not collide when downloaded into one directory."}},{"@type":"Question","name":"Should I cache Playwright browsers in GitHub Actions?","acceptedAnswer":{"@type":"Answer","text":"Playwright's docs do not recommend it: restoring a cache takes about as long as downloading, and system dependencies cannot be cached. If you do cache ~/.cache/ms-playwright, key on the installed Playwright version and still run npx playwright install-deps on a cache hit. The official container image avoids both steps."}},{"@type":"Question","name":"Are GitHub Actions minutes free for public repos?","acceptedAnswer":{"@type":"Answer","text":"Standard GitHub-hosted runners on public repositories are free and do not consume the Free plan's $12 monthly compute allowance. Larger runners, custom images and extra storage can still be billed. Private repos: Free gets $12 of compute — about 2,000 Linux 2-core minutes at $0.006/min."}},{"@type":"Question","name":"Does sharding reduce total cost?","acceptedAnswer":{"@type":"Answer","text":"No — it increases total runner minutes (n·S + T) while reducing wall clock (S + T/n). On public repos the extra minutes are free; on private repos each added shard costs one more setup S. Choose the shard count by the wall-clock target you need, not by cost."}},{"@type":"Question","name":"How do I stop flaky tests from blocking PRs?","acceptedAnswer":{"@type":"Answer","text":"Tag them @flaky, exclude them in PR runs with --grep-invert @flaky, and run them on a schedule. Capture traces with trace: 'on-first-retry' and fix root causes — usually waitForTimeout, shared mutable state, or depending on a non-ready server — rather than raising retries."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>웹 개발</span></nav>
+<header class="post">
+<p class="kicker">PLAYWRIGHT CI SHARDING &amp; COST · 2026.12</p>
+<h1>Playwright in CI in 2026: Sharding with --shard, Blob Report Merging, Browser Caching, Flaky Test Control and GitHub Actions Cost Math</h1>
+<p class="postmeta"><b>2026-12-20 확인</b> · 읽는 시간 약 14분 · 공식 출처 8곳 대조</p>
+<p class="postmeta">웹 개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">Playwright E2E suites are slow on one runner, and sharding them on GitHub Actions trades wall-clock time for extra runner minutes. The mechanics are simple: pass <code>--shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}</code> to each matrix job, run the <code>blob</code> reporter in CI, upload each shard's <code>blob-report</code>, and merge them in a second job with <code>npx playwright merge-reports --reporter html</code>. The cost is not free: with per-job fixed cost <b>S</b> and test runtime <b>T</b>, wall clock is <b>S + T/n</b> and total runner minutes are <b>n·S + T</b> — each extra shard adds one full setup. A 24-minute suite with 3 minutes of setup flattens out around 8 shards (about 6 minutes), and going further buys seconds. On GitHub Free, private repos get <b>$12 of compute monthly</b> (Linux 2-core $0.006/min ≈ 2,000 minutes; arm64 $0.005; macOS $0.062); public repositories run standard runners free. This guide covers sharding, report merging, browser caching, cost arithmetic and flaky-test control with a working workflow.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>20 December 2026 (KST) · Playwright docs (sharding, reporters), GitHub Actions billing docs, practitioner benchmarks (Nov–Dec 2026)</dd></div>
+  <div><dt>Sharding</dt><dd><code>--shard=x/y</code> · <code>fullyParallel: true</code> balances at test level; without it whole files are assigned · statically skipped tests are not counted</dd></div>
+  <div><dt>Report merging</dt><dd><code>reporter: process.env.CI ? 'blob' : 'html'</code> · upload <code>blob-report</code> per shard · <code>merge-reports --reporter html ./all-blob-reports</code> in a <code>needs</code> job</dd></div>
+  <div><dt>Browser cache</dt><dd>Playwright docs do not recommend caching binaries (restore ≈ download; system deps cannot be cached) · if you cache, key on Playwright version and still run <code>install-deps</code> on a hit</dd></div>
+  <div><dt>Cost curve</dt><dd>Wall clock S + T/n · marginal saving T/(n·(n+1)) · total minutes n·S + T · optimum n ≈ T/S</dd></div>
+  <div><dt>GitHub runner rates</dt><dd>Linux 2-core $0.006/min · Linux 2-core arm64 $0.005 · Windows $0.010 · macOS $0.062 · public repos: standard runners free · Free plan: $12 compute equivalent/month</dd></div>
+  <div><dt>Storage</dt><dd>Actions cache 10 GB per repo (separate, $0.07/GB-month over) · artifacts Free 500 MB ($0.25/GB-month over) · failed runs are billed for time used</dd></div>
+  <div><dt>Flaky control</dt><dd><code>retries</code> + <code>trace: 'on-first-retry'</code> · quarantine via <code>--grep-invert</code> · no <code>waitForTimeout</code> · isolate state with <code>storageState</code> and per-test data</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#shard">Sharding basics — --shard and the matrix</a></li>
+<li><a href="#merge">Blob reports and merge-reports</a></li>
+<li><a href="#workflow">Working GitHub Actions workflow</a></li>
+<li><a href="#cache">Browser caching — usually a trap</a></li>
+<li><a href="#cost">Cost math — shards, minutes and dollars</a></li>
+<li><a href="#flaky">Flaky tests — measure, quarantine, fix</a></li>
+<li><a href="#checklist">Rollout checklist</a></li>
+<li><a href="#faq">FAQ</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="shard">Sharding basics — --shard and the matrix</h2>
+<ul>
+  <li><b>Command</b>: <code>npx playwright test --shard=1/4</code> … <code>--shard=4/4</code>. Each shard is a separate job that runs one part of the suite.</li>
+  <li><b>Balancing</b>: with <code>fullyParallel: true</code>, Playwright splits at the <b>test</b> level so shards get roughly equal test counts. Without it, sharding is at the <b>file</b> level — one big spec file can land entirely on one shard and leave another idle. Keep files small and even, or turn on <code>fullyParallel</code>.</li>
+  <li><b>Skipped tests</b> (<code>test.skip()</code>, <code>test.fixme()</code>) are not counted when balancing shards.</li>
+  <li><b>Serial suites cannot be split</b>: tests inside <code>test.describe.serial</code> must run in order in one shard. Keep dependent flows serial and everything else parallel.</li>
+  <li><b>fail-fast</b>: the matrix default stops other shards when one fails. Set <code>fail-fast: false</code> only when you need the complete failure picture — it costs the full run every time.</li>
+</ul>
+
+<h2 id="merge">Blob reports and merge-reports</h2>
+<ol class="steps">
+  <li><b>Set the reporter in config</b>: <code>reporter: process.env.CI ? 'blob' : 'html'</code>. Blob reports capture results, attachments, traces and screenshot diffs, and file names include the shard number so they do not clash.</li>
+  <li><b>Run one job per shard</b> with a matrix (<code>shardIndex: [1,2,3,4]</code>, <code>shardTotal: [4]</code>).</li>
+  <li><b>Upload each blob report</b> with <code>actions/upload-artifact</code> named <code>blob-report-${{ matrix.shardIndex }}</code>, path <code>blob-report</code>, <code>retention-days: 1</code> (blobs are intermediate). Use <code>if: ${{ !cancelled() }}</code> so failed shards still upload — you need their traces most.</li>
+  <li><b>Merge in a separate job</b> that <code>needs</code> the test job, with <code>if: ${{ !cancelled() }}</code>. Download all blobs with <code>pattern: blob-report-*</code> and <code>merge-multiple: true</code> into <code>all-blob-reports</code>, then run <code>npx playwright merge-reports --reporter html ./all-blob-reports</code>.</li>
+  <li><b>Upload the HTML report</b> as an artifact with a longer retention (e.g. 14 days) and a unique name such as <code>html-report-attempt-${{ github.run_attempt }}</code>.</li>
+</ol>
+<div class="notebox"><b>Why blob and not HTML per shard?</b> Each shard's native HTML report is a separate site; blob is the only format Playwright can merge into one report. Merging needs Node and <code>npm ci</code> in the merge job — that job's setup is part of the cost, typically 30–60 seconds.</div>
+
+<h2 id="workflow">Working GitHub Actions workflow</h2>
+<pre style="overflow-x:auto;background:#15181d;color:#e8eaee;padding:14px;border-radius:10px;font-size:13px;line-height:1.55"><code>name: Playwright Tests
+on:
+  push: { branches: [main] }
+  pull_request: { branches: [main] }
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shardIndex: [1, 2, 3, 4]
+        shardTotal: [4]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: lts/* }
+      - run: npm ci
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+      - name: Run tests (shard ${{ matrix.shardIndex }}/${{ matrix.shardTotal }})
+        run: npx playwright test --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
+      - name: Upload blob report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: blob-report-${{ matrix.shardIndex }}
+          path: blob-report
+          retention-days: 1
+
+  merge-reports:
+    if: ${{ !cancelled() }}
+    needs: [test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: lts/* }
+      - run: npm ci
+      - uses: actions/download-artifact@v5
+        with:
+          path: all-blob-reports
+          pattern: blob-report-*
+          merge-multiple: true
+      - run: npx playwright merge-reports --reporter html ./all-blob-reports
+      - uses: actions/upload-artifact@v5
+        with:
+          name: html-report-attempt-${{ github.run_attempt }}
+          path: playwright-report
+          retention-days: 14</code></pre>
+<p>Add <code>playwright.config.ts</code>: <code>reporter: process.env.CI ? 'blob' : 'html'</code>, <code>fullyParallel: true</code>, <code>retries: process.env.CI ? 2 : 0</code>, <code>use: { trace: 'on-first-retry' }</code>.</p>
+
+<h2 id="cache">Browser caching — usually a trap</h2>
+<ul>
+  <li><b>Playwright's own guidance</b>: caching browser binaries is not recommended — restoring a cache takes about as long as downloading, and system dependencies installed via apt cannot be cached.</li>
+  <li><b>If you cache anyway</b>: key on the <b>installed Playwright version</b>, not the whole lockfile (unrelated dependency changes would redownload) and not a static key (upgrading Playwright restores stale binaries and fails with “Executable doesn't exist”).</li>
+  <li><b>Always run <code>playwright install-deps</code> on a cache hit.</b> The most common mistake is restoring <code>~/.cache/ms-playwright</code> and skipping system dependencies, which produces “browser closed unexpectedly” style failures that look like infrastructure.</li>
+  <li><b>Install only what you test</b>: <code>npx playwright install --with-deps chromium</code> makes the cache smaller and restores faster than installing all three engines.</li>
+  <li><b>Alternatives</b>: the official Playwright container image (pin the tag to your Playwright version) or a custom runner image with browsers baked in — both remove the download and the apt step.</li>
+</ul>
+<div class="notebox"><b>Cache arithmetic matters here because S is the cost of every shard.</b> Browser download and dependency install sit inside the per-job fixed cost S. Cutting S from e.g. 4 minutes to 2 minutes lowers wall clock for every shard and makes a higher shard count worth it.</div>
+
+<h2 id="cost">Cost math — shards, minutes and dollars</h2>
+<p>With per-job fixed cost S (checkout, Node setup, npm ci, browser install, cache restore) and total test runtime T on one runner, wall clock for n shards is <b>S + T/n</b> and total billed minutes are <b>n·S + T</b>. The time saved by adding shard n+1 is T/(n·(n+1)); once that drops below S, each extra shard adds more cost than the time it buys. The optimum sits near <b>n ≈ T/S</b>.</p>
+<div class="tbl"><table>
+<thead><tr><th>Shards (T = 24 min, S = 3 min)</th><th>Wall clock</th><th>Total runner minutes (n·S + T)</th><th>Private-repo cost/run at $0.006/min</th></tr></thead>
+<tbody>
+<tr><td class="n">1</td><td class="num">27.0 min</td><td class="num">27</td><td class="num">$0.162</td></tr>
+<tr><td class="n">2</td><td class="num">15.0 min</td><td class="num">30</td><td class="num">$0.180</td></tr>
+<tr><td class="n">4</td><td class="num">9.0 min</td><td class="num">36</td><td class="num">$0.216</td></tr>
+<tr><td class="n">6</td><td class="num">7.0 min</td><td class="num">42</td><td class="num">$0.252</td></tr>
+<tr><td class="n">8</td><td class="num">6.0 min</td><td class="num">48</td><td class="num">$0.288</td></tr>
+<tr><td class="n">12</td><td class="num">5.0 min</td><td class="num">60</td><td class="num">$0.360</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Public repo</b>: standard GitHub-hosted runners are free and do not consume the $12 allowance — 4 shards cost $0 and halve the feedback loop. Larger runners are billed even on public repos.</li>
+  <li><b>Private repo, Free plan</b>: the monthly allowance is <b>$12 of compute</b>, which is about 2,000 Linux 2-core minutes. At 4 shards × 36 min = $0.216/run, ~55 runs exhaust it; at 1 shard (27 min) ~74 runs. macOS at $0.062/min is 10× the Linux rate — sharding macOS jobs burns the allowance fast.</li>
+  <li><b>arm64 is cheaper</b>: Linux 2-core arm64 is $0.005/min vs $0.006 on x64 — pick it whenever your base images support arm64.</li>
+  <li><b>Failed runs are billed</b> for time used; a failing 10-minute workflow that fails at 5 minutes costs 5 minutes, and re-running costs again. Fixing flakiness saves real money.</li>
+  <li><b>Artifacts and cache are separate</b>: blob reports kept 1 day stay tiny; HTML reports with traces kept 14 days can blow the 500 MB Free artifact allowance ($0.25/GB-month over). Upload traces/screenshots only on failure.</li>
+  <li><b>Also cheap wins</b>: <code>concurrency: { group: ..., cancel-in-progress: true }</code>, <code>paths-ignore</code> for docs-only commits, <code>timeout-minutes</code> on jobs, and <code>--last-failed</code> for local reruns.</li>
+</ul>
+
+<h2 id="flaky">Flaky tests — measure, quarantine, fix</h2>
+<ol class="steps">
+  <li><b>Measure first</b>: turn on <code>retries: 2</code> in CI and <code>trace: 'on-first-retry'</code>; a test that passes on retry is flaky, not fixed. Use the JSON/HTML report to list tests that failed then passed.</li>
+  <li><b>Quarantine</b>: exclude known flaky tests from blocking PRs with <code>--grep-invert @flaky</code> and run them on a schedule; tag the test <code>test('...', { tag: '@flaky' }, ...)</code>. Track the count — a growing list means isolation problems, not “slow CI”.</li>
+  <li><b>Remove sleeps</b>: replace <code>waitForTimeout</code> with web-first assertions (<code>expect(locator).toBeVisible()</code>), <code>waitForURL</code>, <code>waitForResponse</code>. Playwright auto-waits on actions and assertions.</li>
+  <li><b>Isolate state</b>: reuse login via <code>storageState</code>, create unique test data per test (timestamps/UUIDs), never share accounts that mutate the same records. Sharding magnifies shared-state bugs because shards run at the same time.</li>
+  <li><b>Control the server</b>: use the config's <code>webServer</code> (or <code>reuseExistingServer: !process.env.CI</code>) and wait for readiness — not a fixed sleep after starting the app.</li>
+  <li><b>Serial only where required</b>: dependent steps go in <code>test.describe.serial</code>; each serial group runs on a single shard.</li>
+  <li><b>Pin the browser</b>: keep <code>@playwright/test</code> and the installed browser version aligned; an unpinned upgrade is a classic source of new flakiness.</li>
+  <li><b>Timeouts and workers</b>: set per-test timeouts and cap <code>workers</code> on small runners — four browsers on a 2-vCPU runner is slower and flakier than two.</li>
+</ol>
+
+<h2 id="checklist">Rollout checklist</h2>
+<ul>
+  <li>Turn on <code>fullyParallel</code>, or split large spec files before sharding</li>
+  <li>Add the <code>blob</code> reporter for CI and a <code>merge-reports</code> job that runs on <code>!cancelled()</code></li>
+  <li>Pick shard count from T/S, not “more is faster” — revisit after shortening setup S</li>
+  <li>Prefer the official container image or arm64 runners; if caching browsers, key on Playwright version and run <code>install-deps</code> on hits</li>
+  <li>Set blob <code>retention-days: 1</code>, upload traces only on failure</li>
+  <li>Add concurrency cancel and <code>timeout-minutes</code></li>
+  <li>Track flaky-test count weekly; keep the quarantine list small</li>
+</ul>
+
+<h2 id="faq">FAQ</h2>
+<div class="faq">
+  <details><summary>How many shards should I use for Playwright on GitHub Actions?</summary><p>Use n ≈ T/S, where T is total test runtime on one runner and S is per-job fixed setup (checkout, install, browser download). With T=24 min and S=3 min, 8 shards give ~6 min wall clock and flatten after that; 4–6 shards is usually the cost-effective range. Cutting S first (container image, arm64, cache) makes more shards worthwhile.</p></details>
+  <details><summary>Why do I need the blob reporter for sharding?</summary><p>Each shard produces its own results. The blob reporter is the format Playwright can merge across shards with <code>npx playwright merge-reports --reporter html ./all-blob-reports</code>. HTML reports from individual shards cannot be combined. Blob file names include the shard number, so they do not collide when downloaded into one directory.</p></details>
+  <details><summary>Should I cache Playwright browsers in GitHub Actions?</summary><p>Playwright's docs do not recommend it: restoring a cache takes about as long as downloading, and system dependencies cannot be cached. If you do cache <code>~/.cache/ms-playwright</code>, key on the installed Playwright version and still run <code>npx playwright install-deps</code> on a cache hit. The official container image avoids both steps.</p></details>
+  <details><summary>Are GitHub Actions minutes free for public repos?</summary><p>Standard GitHub-hosted runners on public repositories are free and do not consume the Free plan's $12 monthly compute allowance. Larger runners, custom images and extra storage can still be billed. Private repos: Free gets $12 of compute — about 2,000 Linux 2-core minutes at $0.006/min.</p></details>
+  <details><summary>Does sharding reduce total cost?</summary><p>No — it increases total runner minutes (n·S + T) while reducing wall clock (S + T/n). On public repos the extra minutes are free; on private repos each added shard costs one more setup S. Choose the shard count by the wall-clock target you need, not by cost.</p></details>
+  <details><summary>How do I stop flaky tests from blocking PRs?</summary><p>Tag them <code>@flaky</code>, exclude them in PR runs with <code>--grep-invert @flaky</code>, and run them on a schedule. Capture traces with <code>trace: 'on-first-retry'</code> and fix root causes — usually <code>waitForTimeout</code>, shared mutable state, or depending on a non-ready server — rather than raising retries.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://playwright.dev/docs/test-sharding" target="_blank" rel="noopener">Playwright docs — Sharding</a><span class="d"><code>--shard=x/y</code>, fullyParallel test-level vs file-level balancing, skipped tests not counted, blob reporter, merge-reports, GitHub Actions matrix example with upload/download-artifact</span></li>
+  <li><a class="t" href="https://bareci.com/optimize/playwright-tests-in-github-actions" target="_blank" rel="noopener">BareCI — Speed up Playwright tests in GitHub Actions (6 Dec 2026)</a><span class="d">Trade-offs of install --with-deps vs caching <code>~/.cache/ms-playwright</code> vs official container image vs baked machine image; Playwright's guidance that caching is not recommended; key on Playwright version</span></li>
+  <li><a class="t" href="https://www.serkancura.com/en/my-works/software-testing/running-playwright-tests-on-github-actions-cache-sharding-and-publishing-reports/" target="_blank" rel="noopener">Serkan Cura — Running Playwright tests on GitHub Actions: cache, sharding and publishing reports (27 Nov 2026)</a><span class="d">Cache key by Playwright version, <code>install-deps</code> on cache hit, chromium-only install, wall-clock model S + T/n, marginal saving T/(n(n+1)), threshold n ≈ T/S, example T=24/S=3 → ~8 shards</span></li>
+  <li><a class="t" href="https://garyparker.dev/blog/playwright-sharding-merge-reports-github-actions" target="_blank" rel="noopener">Gary Parker — Sharding Playwright in GitHub Actions with one merged HTML report (18 Nov 2026)</a><span class="d">Blob upload per shard, <code>!cancelled()</code> on both upload and merge job, download pattern and merge-multiple</span></li>
+  <li><a class="t" href="https://qaskills.sh/blog/github-actions-playwright-matrix-guide-2026" target="_blank" rel="noopener">QASkills.sh — GitHub Actions Playwright matrix &amp; sharding guide (2026) (13 Jun 2026)</a><span class="d">Cache paths and key bases, common mistake of skipping <code>install-deps</code> on a cache hit</span></li>
+  <li><a class="t" href="https://rush.be/insights/sharding-playwright-across-ci-runners" target="_blank" rel="noopener">Rush Labs — Sharding Playwright across CI runners (17 May 2026)</a><span class="d">When sharding pays off (suite over ~5 minutes and growing), write-heavy suites scale worse than read-heavy ones</span></li>
+  <li><a class="t" href="https://docs.github.com/en/billing/concepts/product-billing/github-actions" target="_blank" rel="noopener">GitHub Docs — Actions billing</a><span class="d">Included compute by plan ($12 Free), per-minute rates Linux $0.006 / arm64 $0.005 / Windows $0.010 / macOS $0.062, cache 10 GB per repo, artifact storage overage $0.25/GB-month, failed runs billed, public repo standard runners free</span></li>
+  <li><a class="t" href="github-actions-free-minutes-cache-2026.html">This site — GitHub Actions 무료 사용량·CI 캐시 최적화 (2026-12-18)</a><span class="d">Korean companion guide: $12 allowance, runner rate table, artifact vs cache limits, why caches miss</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="github-actions-free-minutes-cache-2026.html"><span class="gcat">웹 개발</span><span class="gt">GitHub Actions 무료 사용량·CI 캐시 최적화 (2026년 12월) — 공개 저장소 무료, 사설은 $12 상당</span><span class="gd">공개 저장소 표준 러너는 무료이고, 사설 저장소는 GitHub Free에 월 $12 상당 컴퓨트(리눅스 2코어 분당 $0.006, macO…</span></a>
+<a class="gcard" href="cloud-browser-automation-api-pricing-2026.html"><span class="gcat">AI·개발</span><span class="gt">클라우드 브라우저 자동화 API 비교 (2026년 12월) — Browserbase·Browserless·Steel·Apify 요금과 Playwright 자체 운영 비용</span><span class="gd">Browserbase Developer $20(100시간, 초과 $0.12/시간·동시 25), Browserless는 1유닛=30초(Pro…</span></a>
+<a class="gcard" href="ci-build-acceleration-e2e-test-cloud-2026.html"><span class="gcat">웹 개발</span><span class="gt">CI/CD 빌드 가속·E2E 테스트 클라우드 비교 (2026년 12월) — Depot·Blacksmith·Namespace·BuildJet 종료·Cypress Cloud·Currents·Argos</span><span class="gd">Depot은 Developer $20/월(2,000분·초과 $0.006/분), Blacksmith는 월 3,000분 무료·x64 $0.00…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 230편(AI API 요금·GPU·게이트웨이·RAG·임베딩·생성 AI API·결제·인증·세금계산서·이메일·무료 클라우드·컨테이너·스토리지·워크플로우·엣지 SQL·검색·음성 API·브라우저 자동화·음성 에이전트·파인튜닝·AI 메모리·문서 파싱·MoR 결제·OpenTelemetry·IaC·봇 방어·앱스토어 수수료·LLM 추론 엔진·쿠버네티스·웹훅·API 문서 포털·LLM 평가·모바일 OTA·인증 SaaS·알림 인프라·기능 플래그·웹 분석·헤드리스 CMS·BaaS·업타임 모니터링·HTML→PDF·이메일 인증·생성형 AI 약관·런칭 법무·원격 MCP 인증·Core Web Vitals·폼·대기열·AI 코드 리뷰·SAST·번역 API·지도 API·동영상·이미지 CDN·셀프 호스팅 PaaS·실시간 협업·세션 리플레이·고객지원 챗봇·1인 사업자 세무·정책자금·에이전트 샌드박스·주거지 프록시·ETL/ELT·BI 대시보드·API 게이트웨이·GraphQL/tRPC·CI 가속·E2E 테스트·이커머스 수수료·오픈뱅킹·정기결제·ISMS-P·CSAP·PIA·온디바이스 AI·로그·메트릭 비용·데이터 웨어하우스·SQL 요금·컴퓨터 제어·GUI 자동화·사용량 빌링·미터링·도메인·DNS·이메일 포워딩·한국 전자서명 API·GEO·llms.txt·IndexNow·공급망 보안·시크릿 스캐닝·패키지 레지스트리·TLS·SSL 인증서·뉴스레터 플랫폼·LLM 가드레일·PII 마스킹 API·대용량·리서머블 업로드·OTP/SMS/2FA API·메시지 브로커·블록 에디터 SDK·데스크톱 프레임워크·코드 사이닝·내부 툴 빌더·고객 피드백·로드맵·체인지로그·한국 벤처기업확인·이노비즈·기업부설연구소·gRPC/Protobuf/OpenAPI 코드젠·API 클라이언트·팀 협업 도구·ORM/DB 스키마 마이그레이션·서버리스 크론 스케줄러·React UI 컴포넌트·라이선스·개인사업자 vs 1인 법인 세금·4대보험·WebRTC SFU 영상통화 SDK·딥링크·모바일 어트리뷰션·SOC 2·ISO 27001 자동화·한국 상표·특허·저작권 출원 비용·LLM 툴콜·Structured Outputs 스펙·제로트러스트 터널·MLOps 실험 추적·로컬퍼스트 동기화·롱컨텍스트 vs RAG·프리랜서 원천징수·웹 접근성·DB 브랜칭·Python 툴체인·이메일 마케팅·워드프레스 호스팅·인앱 채팅 SDK·DB 백업·PITR·프로젝트 관리·이슈 트래커·한국 외화 수취·해외 송금·채용 지원금·스톡옵션 세제·구독 Dunning·차지백·HTTP 캐싱·CDN 퍼지·Origin Shield·API 모킹·계약 테스트·모바일 크래시·APM·스팟·선점형 인스턴스·AI 코딩 노트북·GPU 워크벤치·AI 아바타·더빙·음성 복제 API·스크린샷·OG 이미지 API·글로벌 DNS·헬스체크·지오 라우팅·PostgreSQL 커넥션 풀링·RLS·프록시·풀스택 웹 프레임워크·크로스플랫폼 모바일 프레임워크·한국 HR·근태·경비·법인카드 SaaS·AI 기본법·고영향 AI·한국 기업신용·등기부등본·공시지가 API·비전 LLM 이미지·영상 토큰 과금(OpenAI·Claude·Gemini)·AI 검색·SERP API(Perplexity Sonar·Search API·SerpApi·Serper·DataForSEO)·부하 테스트 도구·클라우드(Grafana Cloud k6·Locust·Artillery·Gatling)·클라우드 KMS·HSM(AWS KMS·Cloud KMS·Azure Key Vault·HCP Vault Dedicated)·엣지 서버리스 런타임(Cloudflare Workers·Deno Deploy·Fastly Compute·Vercel Fluid Compute)·오픈 테이블 포맷·레이크하우스(Apache Iceberg·Delta Lake·S3 Tables·Cloudflare Basin Catalog)·자동 세금 계산 API(Stripe Tax·TaxJar·Avalara·Anrok)·인앱 온보딩·제품 투어·NPS(Pendo·Appcues·Userpilot·PostHog Surveys)·한국 최저임금·주휴수당·4대보험·퇴직금·IRP 인건비 계산·구독 다크패턴·중도해지·자동결제 고지 체크리스트·클라우드 개발환경(GitHub Codespaces·Coder·DevPod)·워크플로 오케스트레이션(Temporal Cloud·Prefect Cloud·Dagster+·AWS Step Functions)·컨테이너 이미지·SBOM 보안 스캔(Trivy·Docker Scout·Syft/Grype·Snyk Container·Amazon Inspector)·클라우드 비용 관리 FinOps(Vantage·CloudZero·Finout·IBM Kubecost)·인시던트 관리·온콜(PagerDuty·incident.io·FireHydrant·Rootly·Better Stack·All Quiet)·고객 데이터 플랫폼 CDP(Twilio Segment·RudderStack·Tealium·mParticle·Snowplow)·브라우저·실기기 테스트 클라우드(BrowserStack·Sauce Labs·TestMu AI·Firebase Test Lab)·로컬라이제이션 TMS(Crowdin·Lokalise·Phrase·XTM Transifex)·한국 전자금융업 등록(선불·PG 자본금·별도관리·외부관리)·한국 해외직구·역직구 통관·관부가세·KC인증·한국 은행 마감·결제시간·영업일 API(en)·한국 PIPA 국내대리인·국외이전·72시간 유출신고(en)·서버리스 LLM 추론 vs 전용 GPU 손익분기(en)·외국인 창업 법인설립·가상오피스·법인계좌(en)·에이전틱 결제 프로토콜 x402·AP2·ACP·MPP(en)·한국 홈택스 사업자 상태·현금영수증 API(en)·한국 관세청 UNI-PASS 통관·PCCC API(en)·AI 에이전트 관측·가드레일·평가 플랫폼 요금(en)·한국 클라우드·GPU 리전 비교(en)·한국 노동법·4대보험·퇴직금(IRP)·급여 API(en)·한국 부가통신·LBS 위치정보 신고(en)·한국 게임 등급분류·확률형 공개(en)·한국 AI 음성전화 발신번호·SIP 요금(en)·외국법인 원천세·조세조약·부가세 대리납부(en)·vLLM·SGLang Kubernetes 운영(en), 한국 PG 정산·에스크로·환불 대금(en), AI 코딩 에이전트 토큰 비용 벤치마크(en), 한국 B2B SaaS 보안·조달 체크리스트(en), 엣지 CDN AI 크롤러·봇 관리(en), 한국 핀테크·오픈뱅킹·마이데이터 허가·수수료(en), 2027 주택청약·청년주택드림 통장·대출, 2027 트래블카드·해외결제·해외직구, 2027 가족돌봄휴가·육아기 단축·출산육아 급여, 자취·신혼 가전·가구 절약·폐기물 수수료, 2027 국가건강검진·추가검사·실손, LLM 429 재시도·멀티 프로바이더 폴백 아키텍처(en), GPU VRAM·KV 캐시·양자화 산정(en), Ingress-NGINX→Gateway API 마이그레이션(en), PostgreSQL 18/19 EXPLAIN·autovacuum·REPACK 튜닝(en), Docker BuildKit 멀티아치·캐시·distroless(en), 겨울 자동차 배터리·타이어 공기압·부동액·블랙아이스, USB-C PD 3.1 EPR·5A 케이블·GaN 65~240W 충전기·USB4 멀티허브, 겨울 실내 적정 습도·가습기 방식별 전기요금·화상·세균·결로·곰팡이, 가상자산 과세 2029년 유예·의제취득가액·손실 이월공제, 증여세 10년 공제·혼인출산 1억·신고기한, 2027 실업급여 하한 68,480원·상한 역전·국민내일배움카드 300~500만 원, 전입신고·확정일자·임대차신고 과태료·HUG·HF·SGI 전세보증금반환보증 보증료율, 개인통관고유부호 2027 생일 만료·일회용 인증번호·해외직구 반품 관세환급, 2027 운전면허 적성검사·갱신·모바일 운전면허증·모바일 주민등록증, 2027 황금연휴 연차 캘린더·항공권·숙소 예매 타이밍, 인천공항 입국·K-ETA 면제 연장·SES·eSIM·택스리펀드(en), 외국인 티머니·기후동행카드 단기권·와우패스·네이버맵·k.ride(en), LLM Structured Outputs·JSON Schema 제약·재시도 설계(en), Redis 8·Valkey·Dragonfly 라이선스·eviction·관리형 비용(en), Playwright CI 샤딩·blob 리포트·브라우저 캐시·GitHub Actions 비용(en))과 생활 50편</span></li></ul>
+
+<div class="disclaimer">This guide is general engineering information checked on 20 December 2026 (KST) from Playwright and GitHub documentation and practitioner benchmarks listed above. Runner prices, included allowances and Playwright options change; cost examples are illustrative with stated assumptions (T=24 min, S=3 min, 1 KB assumptions not relevant here, US pricing, no commitments). Verify current pricing on GitHub Docs before budgeting.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-20 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

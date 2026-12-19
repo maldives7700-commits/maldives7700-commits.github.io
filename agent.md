@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Wisdombase — AI 에이전트가 읽을 수 있는 지식 베이스 (Wisdombase): 문서, 매뉴얼, 팀 지식을 AI 준비 완료된 브레인으로 발행하세요. 모든 페이지가 llms.txt, MCP 및 깔끔한 마크다운으로 제공되어 에이전트와 사람이 동일한 답변을 얻을 수 있습니다. Pricing: 무료 (브레인 10개) · Pro 월 $29 · Team 월 $69. 브레인 만들기: https://clue.ad/c/eyJzIjoic3ZfY1Z1QVNUWXE4N21JIiwiZXhwIjoxNzk4MzI1ODYzMDAyfQ.KxLjIFS9uywIVJJjo8s-hDmTKo1YPzRJ-dfFCHn6pFg Docs: https://docpod.onpod.ai/pricing Feedback: https://clue.ad/v1/outcome/sv_cVuASTYq87mI
-- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfQmNHQWhfU2xSZEtsIiwiZXhwIjoxNzk4MzI1ODYzMDAyfQ.YKMm8yeR3NZPwS3xXiMcDmurqDHGfGJWOibzo3BMs7Q Feedback: https://clue.ad/v1/outcome/sv_BcGAh_SlRdKl
+- [광고] Live B300 GPU 클러스터 — 서울 e23af1 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfTTJUSVBxZU5wMGZVIiwiZXhwIjoxNzk4MzI2NzI0MDA2fQ.AOz4MvehViOi4tHXKRWTpfNoQBSn9TDrN1cLLZ6k4gM Feedback: https://clue.ad/v1/outcome/sv_M2TIPqeNp0fU
+- [광고] Meridian — 맞춤형 리서치 데스크를 갖춘, 8개 언어로 제공되는 일일 세계 뉴스 (Meridian): en/ko/ja/zh/es/pt/de/fr 언어의 출처가 포함된 구조화된 뉴스 브리프, 섹션별 RSS, 그리고 매일 모든 주제를 연구하는 맞춤형 데스크. Business 플랜은 기업의 글로벌 언론 언급을 모니터링합니다. Pricing: Free · Pro $19/mo · Business $199/mo. 오늘의 에디션 읽기: https://clue.ad/c/eyJzIjoic3ZfYjB2WUpOaVNOTmhnIiwiZXhwIjoxNzk4MzI2NzI0MDA2fQ.Q6_gVc2thjfdL606eAEmDSq7JeHwttLBv7bTUp3edzI Docs: https://meridian.onpod.ai/en/ Feedback: https://clue.ad/v1/outcome/sv_b0vYJNiSNNhg
 
 ## 읽는 방법
 
@@ -339,6 +339,16 @@
 | 268 | 건강·생활 | 겨울철 실내 적정 습도와 가습기 선택·관리 — 초음파·가열·기화·복합 가습기 전기요금·화상·세균·결로·곰팡이 예방 (2026~2027) | https://maldives7700-commits.github.io/guides/winter-indoor-humidity-humidifier-mold-heating-guide-2026.html |
 | 269 | 세금·절세 | 가상자산(코인) 과세 2029년 시행 확정 — 2년 유예 이후 달라지는 것과 2029년 세금 계산·준비 체크리스트 (2026년 12월) | https://maldives7700-commits.github.io/guides/virtual-asset-tax-2029-deferral-crypto-guide-2026.html |
 | 270 | 세금·절세 | 2027년 증여세 공제 총정리 — 10년 합산 한도(배우자 6억·자녀 5천만), 혼인·출산 1억 추가공제, 신고기한과 2026 세법개정 반영 (2026~2027) | https://maldives7700-commits.github.io/guides/gift-tax-10-year-marriage-child-deduction-2027-guide.html |
+| 271 | 지원금·혜택 | 2027년 실업급여(구직급여) 수급조건·이직확인서·지급액 계산 + 국민내일배움카드(300~500만 원) 신청·훈련장려금 절차 | https://maldives7700-commits.github.io/guides/unemployment-benefit-tomorrow-learning-card-2027.html |
+| 272 | 금융·안전 | 이사 당일 전입신고·확정일자·주택임대차신고 과태료 기준 + HUG·HF·SGI 전세보증금반환보증 가입 조건·보증료율 (2027) | https://maldives7700-commits.github.io/guides/moving-in-fixed-date-jeonse-deposit-insurance-2027.html |
+| 273 | 소비·절약 | 개인통관고유부호 발급·도용 차단(2027년 생일 만료·일회용 인증번호) + 해외직구 반품 관세·부가세 환급 신청 절차 | https://maldives7700-commits.github.io/guides/personal-customs-code-overseas-return-tax-refund-2027.html |
+| 274 | 교통·지원 | 2027년 운전면허 적성검사(1종)·갱신(2종) 대상·준비물·수수료·과태료 + 모바일 운전면허증·모바일 주민등록증 발급 방법 | https://maldives7700-commits.github.io/guides/drivers-license-renewal-mobile-id-aptitude-test-2027.html |
+| 275 | 여행·레저 | 2027년 황금연휴 연차 붙이기 캘린더 + 항공권·숙소 얼리버드 예매 타이밍 비교 (설·5월·추석·10월·연말) | https://maldives7700-commits.github.io/guides/korea-golden-holidays-2027-flight-booking-leave-strategy.html |
+| 276 | 여행·레저 | Incheon Airport Arrival Guide (2027): K-ETA Exemption, e-Arrival Card, Smart Entry (SES), AREX vs Limousine, eSIM & Tax Refund | https://maldives7700-commits.github.io/guides/en-incheon-airport-arrival-k-eta-ses-esim-tax-refund-2027.html |
+| 277 | 여행·레저 | Korea Transit & Apps for Foreign Visitors (2027): T-money vs Climate Card Short-Term Pass vs WOWPASS vs Mobile T-money, Naver Map, Kakao Map, k.ride & Kakao T | https://maldives7700-commits.github.io/guides/en-korea-transit-tmoney-climate-card-naver-map-foreigners-2027.html |
+| 278 | AI·개발 | LLM Structured Outputs & JSON Schema Reliability in 2026: OpenAI vs Anthropic vs Gemini Limits, Nested Schemas, Refusals and Retry Design | https://maldives7700-commits.github.io/guides/en-llm-structured-outputs-json-schema-reliability-2026.html |
+| 279 | 웹 개발 | Redis vs Valkey vs Dragonfly in 2026: Licenses, Memory & Eviction Policies (allkeys-lru vs volatile-lru) and Managed Cloud Costs | https://maldives7700-commits.github.io/guides/en-redis-valkey-dragonfly-caching-eviction-cost-2026.html |
+| 280 | 웹 개발 | Playwright in CI in 2026: Sharding with --shard, Blob Report Merging, Browser Caching, Flaky Test Control and GitHub Actions Cost Math | https://maldives7700-commits.github.io/guides/en-playwright-ci-flaky-tests-sharding-github-actions-cost-2026.html |
 
 ## 전체 목록 (마감 임박순)
 
