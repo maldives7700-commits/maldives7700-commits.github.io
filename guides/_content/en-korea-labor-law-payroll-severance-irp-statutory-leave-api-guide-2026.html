@@ -1,0 +1,160 @@
+<p class="lead">Hiring your first employee in Korea means four parallel obligations: <b>minimum wage and weekly holiday allowance</b>, <b>the four major insurances</b>, <b>severance via cash or IRP</b>, and <b>statutory leave</b>. The 2027 numbers are already fixed for most of them: minimum wage <b>₩10,700/hour</b> (₩2,236,300/month on 209 hours), National Pension <b>10.0%</b> (5% each), Health Insurance <b>7.19%</b> frozen, Long-Term Care <b>13.90%</b> of the health premium (0.9994% of pay), Employment Insurance <b>1.8%</b> (2.0% bill pending), employer cost about <b>10.33%</b> of wages excluding workers' compensation. On top of that, 2026–2027 brings new statutory leave — <b>half-day annual leave from 2027-06-10</b>, <b>short-term parental leave (1–2 weeks) from 2026-08-20</b>, and <b>spouse childbirth leave renamed and extended from 2026-09-18</b>. This guide gives the numbers, the payroll calendar, and what can and cannot be automated through APIs.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 20, 2026 (KST) · Ministry of Employment and Labor minimum wage notices (2025-47, 2026-60), National Pension / NHIS / 4-social-insurance portal rates, Labor Standards Act (Act 21784, in force 2027-06-10), Equal Employment Opportunity Act amendments (2026), NTS withholding guidance, 4-insurance EDI portals</dd></div>
+  <div><dt>2027 minimum wage</dt><dd><b>₩10,700/hr</b> · ₩85,600/day (8h) · <b>₩2,236,300/month</b> (209h) · ₩26,835,600/year · +3.7% vs 2026 ₩10,320</dd></div>
+  <div><dt>2027 four insurances</dt><dd>National Pension <b>10.0%</b> (5.0 + 5.0) · Health <b>7.19%</b> (3.595 + 3.595) · Long-Term Care <b>13.90%</b> of health premium (= 0.9994% of pay, 0.4997 each) · Employment Insurance <b>1.8%</b> (0.9 + 0.9) + employer 0.25–0.85% · Workers' comp industry-rated (2026 avg 1.47%) · employer total excl. WC <b>10.3347%</b> · employee total <b>9.9947%</b></dd></div>
+  <div><dt>Severance</dt><dd>1 month's average wage per year of service (≈8.33% of annual wage) · DC plan: ≥1/12 of annual wage per year · paid within <b>14 days</b> · transferred to the employee's <b>IRP</b> · non-payment penalty raised to up to <b>5 years / ₩50M</b> from 2026-09-18</dd></div>
+  <div><dt>Statutory leave 2026–2027</dt><dd>Annual leave 15 days after 1 year (+1 per 2 years, cap 25) · <b>half-day split, up to 5 days/year, from 2027-06-10</b> · parental leave up to 18 months (6+6) · <b>short-term parental leave</b> 1–2 weeks once/year from 2026-08-20 · <b>spouse childbirth leave 20 days</b>, can start 50 days before due date, from 2026-09-18 · reduced hours for child ≤ age 12 / grade 6</dd></div>
+  <div><dt>Payroll APIs</dt><dd>No public API from the four insurers for filing · NTS withholding returns monthly by the 10th via Hometax or an automation/ASP layer · 4-insurance filings via EDI / 4-insurance information portal · payroll SaaS (flex, Shiftee, Capio) and RPA for the rest</dd></div>
+  <div><dt>2027 reporting change</dt><dd>From 2027-01-01, Employment/Industrial Accident premium base moves from prior-year total wages (annual report) to <b>each month's individual wage</b> (monthly report), under Act 21472 (2026-03-17)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="cost">1. The 2027 cost stack on one page</h2>
+<div class="tbl"><table>
+<thead><tr><th>Item</th><th>2026</th><th>2027</th><th>Change</th></tr></thead>
+<tbody>
+<tr><td class="n">Minimum wage (hourly)</td><td>₩10,320</td><td><b>₩10,700</b></td><td>+₩380 (+3.7%)</td></tr>
+<tr><td class="n">Minimum wage (monthly, 209h)</td><td>₩2,156,880</td><td><b>₩2,236,300</b></td><td>+₩79,420</td></tr>
+<tr><td class="n">National Pension</td><td>9.5% (4.75 + 4.75)</td><td><b>10.0%</b> (5.0 + 5.0)</td><td>+0.5%p</td></tr>
+<tr><td class="n">Health Insurance</td><td>7.19%</td><td>7.19%</td><td>frozen</td></tr>
+<tr><td class="n">Long-Term Care</td><td>13.14% of health premium</td><td><b>13.90%</b> of health premium</td><td>+0.76%p</td></tr>
+<tr><td class="n">Employment Insurance</td><td>1.8% (0.9 + 0.9)</td><td>1.8% (bill for 2.0% not promulgated as of 2026-12-15)</td><td>pending</td></tr>
+<tr><td class="n">Workers' comp</td><td>avg 1.47% industry-rated</td><td>2027 rates to be published late Dec 2026</td><td>—</td></tr>
+<tr><td class="n">Employer total excl. WC</td><td>10.0574%</td><td><b>10.3347%</b></td><td>+0.2773%p</td></tr>
+<tr><td class="n">Employee total</td><td>9.7174%</td><td><b>9.9947%</b></td><td>+0.2773%p</td></tr>
+</tbody></table></div>
+<div class="warnbox"><b>What is still pending.</b> The 2027 Long-Term Care rate was agreed by the Long-Term Care Committee on 2026-10-30 and pre-announced, but as of 2026-12-15 the enforcement decree was not yet promulgated. The Employment Insurance 2.0% increase was pre-announced on 2026-09-22 but not promulgated. 2027 workers' comp rates are due at the end of December. Budget with these notes and re-check before the January payroll run.</div>
+
+<h2 id="wage">2. Minimum wage and weekly holiday allowance</h2>
+<p>The monthly minimum of ₩2,236,300 assumes <b>209 hours</b>: 40 contracted hours plus 8 paid weekly-holiday hours, averaged over the year. The Weekly Holiday Allowance (주휴수당) applies to employees working <b>15 hours or more per week</b> who attend all contracted days; part-timers get it pro rata (weekly hours ÷ 40 × 8, capped at 8).</p>
+<div class="tbl"><table>
+<thead><tr><th>Weekly contracted hours</th><th>Weekly holiday hours</th><th>Monthly hours (rounded)</th><th>2027 minimum monthly (incl. holiday pay)</th><th>2027 weekly holiday allowance</th></tr></thead>
+<tbody>
+<tr><td class="n">14</td><td>0</td><td>61</td><td>₩652,700</td><td>₩0</td></tr>
+<tr><td class="n">15</td><td>3</td><td>78</td><td>₩834,600</td><td>₩32,100</td></tr>
+<tr><td class="n">20</td><td>4</td><td>104</td><td>₩1,112,800</td><td>₩42,800</td></tr>
+<tr><td class="n">30</td><td>6</td><td>156</td><td>₩1,669,200</td><td>₩64,200</td></tr>
+<tr><td class="n">40</td><td>8</td><td>209</td><td>₩2,236,300</td><td>₩85,600</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Probation reduction:</b> at most 90% of the minimum wage for the first 3 months for employees on a contract of 1 year or more — <b>not</b> allowed for simple manual-labour jobs.</li>
+  <li><b>What counts in the monthly comparison:</b> base pay plus monthly fixed allowances; overtime, night and holiday premium pay are excluded. Bonuses and welfare allowances are partially included — confirm with a labour specialist.</li>
+  <li><b>Action for January 2027:</b> raise every hourly rate to at least ₩10,700 and re-budget weekly holiday pay, insurance and severance provisions together.</li>
+</ul>
+
+<h2 id="insurance">3. Four major insurances: rates and a worked example</h2>
+<p>Worked example for an employee with a monthly gross wage of ₩3,000,000 (non-taxable items excluded), employer with fewer than 150 employees, workers' comp excluded:</p>
+<div class="tbl"><table>
+<thead><tr><th>Item</th><th>2026 employee</th><th>2026 employer</th><th>2027 employee</th><th>2027 employer</th></tr></thead>
+<tbody>
+<tr><td class="n">National Pension</td><td>₩142,500</td><td>₩142,500</td><td>₩150,000</td><td>₩150,000</td></tr>
+<tr><td class="n">Health Insurance</td><td>₩107,850</td><td>₩107,850</td><td>₩107,850</td><td>₩107,850</td></tr>
+<tr><td class="n">Long-Term Care</td><td>₩14,170</td><td>₩14,170</td><td>₩14,990</td><td>₩14,990</td></tr>
+<tr><td class="n">Employment Insurance (unemployment)</td><td>₩27,000</td><td>₩27,000</td><td>₩27,000</td><td>₩27,000</td></tr>
+<tr><td class="n">Employment stability / skills (employer only)</td><td>—</td><td>₩7,500</td><td>—</td><td>₩7,500</td></tr>
+<tr><td class="n">Wage claim guarantee fund (employer only)</td><td>—</td><td>₩2,700</td><td>—</td><td>₩2,700</td></tr>
+<tr><td class="n">Total (excl. workers' comp)</td><td><b>₩291,520</b></td><td><b>₩301,720</b></td><td><b>₩299,840</b></td><td><b>₩310,040</b></td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Pension ceiling:</b> the standard monthly income cap for 2026-07 to 2027-06 is ₩6,590,000. Above that, the 10% is applied to ₩6,590,000 (2027: ₩329,500 each side).</li>
+  <li><b>Long-Term Care is levied on the health premium</b>, not directly on wages: health premium × 13.90% (2027), split in half.</li>
+  <li><b>Employment stability/skills rate:</b> 0.25% under 150 employees, 0.45% priority-support SMEs over 150, 0.65% 150–1,000, 0.85% 1,000+.</li>
+  <li><b>Workers' comp:</b> industry-rated, paid entirely by the employer (2026 average 1.47%; finance/insurance 0.56%, professional/health/education 0.66%, wholesale/retail/food/lodging 0.86%, construction 3.56%). For a 0.86% industry, add ₩25,800/month to reach about ₩335,840 employer cost.</li>
+  <li><b>Rounding:</b> pension rounds the standard monthly income down to ₩1,000 before applying the rate; the other premiums truncate below ₩10.</li>
+  <li><b>2027 filing change:</b> from 2027-01-01 the Employment/Industrial Accident premium base moves to <b>each month's individual wage</b> with a monthly report instead of the annual total-wage report (Act 21472). Update payroll and HR systems before the January filing.</li>
+</ul>
+
+<h2 id="severance">4. Severance, DC plans and IRP</h2>
+<ul>
+  <li><b>Eligibility:</b> continuous service of <b>1 year or more</b> and at least 15 contracted hours per week on average over 4 weeks. Applies even to workplaces with fewer than 5 employees.</li>
+  <li><b>Formula:</b> severance = 1 day's average wage × 30 days × (days of service ÷ 365). Average wage is total wages for the 3 months before termination divided by calendar days; if lower than ordinary wage, ordinary wage is used.</li>
+  <li><b>Example:</b> ₩3,000,000/month for 3 years (1,095 days) → daily average ₩100,000 → ₩100,000 × 30 × 3 = <b>₩9,000,000</b>.</li>
+  <li><b>Deadline and penalty:</b> pay within <b>14 days</b> of termination (extendable by agreement). Since <b>2026-09-18</b>, non-payment carries up to <b>5 years' imprisonment or a ₩50,000,000 fine</b> (Act 21475).</li>
+  <li><b>IRP transfer:</b> severance is transferred to the employee's <b>Individual Retirement Pension (IRP)</b> account in principle; exceptions include retirement after age 55, amounts below the prescribed threshold, death and foreign employees leaving Korea.</li>
+  <li><b>DC plan:</b> employer contributes at least <b>1/12 of annual wage</b> each year — ₩250,000/month on a ₩3,000,000 wage (same 8.33% level as severance). Investment results are the employee's responsibility.</li>
+  <li><b>Funded-accrual roadmap (proposal only):</b> the government's 2026-10-29 plan would require external funding of severance for 100+ employee workplaces from Jan 2028, 10–99 from Jan 2029 and under 10 from Jan 2030. Not yet law.</li>
+  <li><b>IRP / pension tax credit:</b> combined annual contribution up to <b>₩9,000,000</b> (₩6,000,000 if pension savings only) gives 16.5% (income ≤ ₩55M) or 13.2% tax credit. Rolling severance into an IRP defers retirement income tax.</li>
+</ul>
+
+<h2 id="leave">5. Statutory leave changes for 2026–2027</h2>
+<div class="tbl"><table>
+<thead><tr><th>Leave</th><th>Entitlement</th><th>Effective</th><th>Source / change</th></tr></thead>
+<tbody>
+<tr><td class="n">Annual paid leave</td><td>15 days after 1 year; +1 day per 2 years; cap 25 days; first year: 1 day per month worked</td><td>current</td><td>Labor Standards Act Art. 60</td></tr>
+<tr><td class="n">Half-day annual leave split</td><td>Employee may split up to <b>5 days/year</b> into half-days (typically 4 hours for an 8-hour day) — 10 half-days. Specific unit and days set by enforcement decree (pre-announced 2026-07-13); act in force <b>2027-06-10</b></td><td>2027-06-10</td><td>Act 21784 (2026-06-09); penalty for adverse treatment up to ₩5M</td></tr>
+<tr><td class="n">Parental leave</td><td>Up to 12 months per parent; additional 6 months when both parents each take ≥3 months (6+6); single parent +6 months; total up to <b>18 months</b></td><td>current</td><td>Equal Employment Opportunity Act Art. 19</td></tr>
+<tr><td class="n">Short-term parental leave</td><td>For child ≤ age 8 or grade 2: <b>1–2 weeks, once a year</b>, for school closure, vacation, illness; counts against total parental leave but not split-use count</td><td>2026-08-20</td><td>Act 21373</td></tr>
+<tr><td class="n">Spouse childbirth leave</td><td>Renamed <b>배우자 출산전후휴가</b>; <b>20 days</b>; usable from <b>50 days before due date</b> to 120 days after birth; pays up to ₩2.4M (cap) — confirm current benefit</td><td>2026-09-18</td><td>Act 21476</td></tr>
+<tr><td class="n">Spouse miscarriage/stillbirth leave</td><td><b>5 days</b>, first 3 paid; claim within 20 days</td><td>2026-09-18</td><td>Act 21476 Art. 18-4</td></tr>
+<tr><td class="n">Reduced working hours for childcare</td><td>Child ≤ age 12 or grade 6; 15–30 hours/week, up to 1 year (2 years for certain cases); employer cannot reject merely for inability to hire a replacement (2026-09-18); written notice of approval within 14 days (2026-11-27)</td><td>2026-09-18</td><td>Act 21476; Act 21700</td></tr>
+<tr><td class="n">Rest break choice</td><td>For 4-hour work, employee may explicitly waive the break</td><td>2026-12-09 (6 months after promulgation)</td><td>Act 21784 Art. 54</td></tr>
+</tbody></table></div>
+<div class="warnbox"><b>Annual leave system changes to implement.</b> By June 10, 2027 your leave system must accept half-day requests for up to 5 annual-leave days and deduct 0.5 day correctly. Companies already offering wider half-day or hourly leave should not reduce existing entitlements (unfavourable change). Adverse treatment for requesting or using annual leave is prohibited with a fine up to ₩5M.</div>
+
+<h2 id="process">6. Payroll calendar and what APIs actually exist</h2>
+<div class="tbl"><table>
+<thead><tr><th>Obligation</th><th>When</th><th>Channel</th><th>Public API?</th></tr></thead>
+<tbody>
+<tr><td class="n">Withholding tax return and payment (원천세)</td><td>By the <b>10th</b> of the following month (semi-annual for small employers who qualify)</td><td>Hometax (NTS) e-file / file conversion; local income tax at WETAX (Seoul: ETAX)</td><td>NTS does not publish a public withholding-filing API; third-party automation (CODEF queries, XBOSS/RPA, ASP) drives Hometax</td></tr>
+<tr><td class="n">Payment statement (지급명세서 / 간이지급명세서)</td><td>Annual by March 10; simplified statements half-yearly or monthly depending on income type — check NTS notice for 2027 changes</td><td>Hometax</td><td>Queries via CODEF / ASP; filing via Hometax</td></tr>
+<tr><td class="n">Year-end settlement (연말정산)</td><td>Jan–Feb payroll adjustment</td><td>Hometax, payroll vendor</td><td>No public filing API</td></tr>
+<tr><td class="n">Acquisition / loss reports (자격취득·상실신고)</td><td>By the 15th of the following month for acquisitions; loss report within 30 days (health) / by the 15th of the following month (pension)</td><td>4-insurance Information Portal EDI (4대보험 정보연계센터), NPS EDI, NHIS EDI, Comwel Total Service</td><td>No public filing API from the four insurers; EDI, portal upload, or RPA</td></tr>
+<tr><td class="n">Employment / industrial accident premium report</td><td>From 2027-01-01: monthly per-individual wage report (Act 21472)</td><td>Comwel Total Service</td><td>No public API</td></tr>
+<tr><td class="n">Minimum wage / ordinary wage checks</td><td>Every payroll run</td><td>Your payroll engine</td><td>Build or use SaaS</td></tr>
+</tbody></table></div>
+<h3>Payroll SaaS and automation options</h3>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>What it covers</th><th>List price (VAT excl.)</th></tr></thead>
+<tbody>
+<tr><td class="n">flex (플렉스)</td><td>Core HR, attendance, payroll, e-contract, approvals</td><td>Core HR ₩7,000/person/mo (annual ₩6,000; minimum ₩70k for up to 10); payroll +₩8,000/person/mo</td></tr>
+<tr><td class="n">Shiftee (시프티)</td><td>Attendance, scheduling, leave; GPS/Wi-Fi/beacon check-in</td><td>Basic ₩2,000 · Standard ₩4,000 per person/mo</td></tr>
+<tr><td class="n">Capio</td><td>Payroll calculation, payslips, withholding-return assembly; submission remains with Hometax/EDI</td><td>Vendor quote</td></tr>
+<tr><td class="n">ASP / RPA layer</td><td>Hometax queries &amp; filing automation, 4-insurance EDI collection</td><td>CODEF per-call quote; XBOSS / agency quote</td></tr>
+<tr><td class="n">Build in-house</td><td>Payroll engine, minimum-wage checks, IRP outputs; filing still through Hometax/EDI or RPA</td><td>Engineering time + registered certificate (joint certificate)</td></tr>
+</tbody></table></div>
+<p><b>Key architecture point:</b> Korea's four insurers and the NTS do not offer public write APIs for payroll filings. Every "API" in this space is either (a) a read/query API on the Hometax side (CODEF, ASP), (b) a SaaS payroll engine that produces files and a return form that a person submits, or (c) an RPA/automation layer using the business's certificate. Design your flow around "compute and prepare automatically; a person or service confirms and submits".</p>
+
+<h2 id="checklist">7. Tech-team compliance checklist for 2027</h2>
+<ol class="steps">
+  <li><b>Raise the minimum wage to ₩10,700/hour</b> and recalculate weekly holiday pay, overtime base and severance provisions.</li>
+  <li><b>Update the 2027 insurance rates</b> (pension 10%, LTC 13.90%, EI 1.8% current) and watch for the final promulgation of LTC/EI and 2027 WC rates.</li>
+  <li><b>Ship the monthly Employment/Industrial Accident wage report</b> before January 2027 (Act 21472).</li>
+  <li><b>Automate the monthly withholding run</b> for the 10th and local income tax at WETAX/ETAX.</li>
+  <li><b>Make IRP the default retirement vehicle</b> and transfer severance within 14 days; use DC (1/12) if you prefer defined cost.</li>
+  <li><b>Add half-day annual leave</b> (up to 5 days, from 2027-06-10) to the HR system and keep existing more generous policies.</li>
+  <li><b>Configure short-term parental leave</b> (1–2 weeks, once/year), spouse childbirth leave (20 days from 50 days before due date) and the 14-day written approval notice for reduced hours.</li>
+  <li><b>Do not reduce existing entitlements</b> when implementing the new leave rules (unfavourable change risk).</li>
+  <li><b>Keep records:</b> payroll and withholding records for 5 years under the Framework Act on National Taxes; wage ledger for 3 years under the Labor Standards Act.</li>
+  <li><b>Confirm the final enforcement decree</b> for half-day annual leave before June 2027.</li>
+</ol>
+
+<h2 id="faq">8. Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What is the 2027 minimum wage in Korea?</summary><p>₩10,700 per hour, ₩85,600 per 8-hour day and ₩2,236,300 per month (209 hours including weekly holiday pay). It applies to all industries from 2027-01-01 to 2027-12-31.</p></details>
+  <details><summary>What are the 2027 four-insurance rates?</summary><p>National Pension 10.0% (5% employee, 5% employer), Health Insurance 7.19% (3.595% each, frozen), Long-Term Care 13.90% of the health premium (0.9994% of pay, split equally), Employment Insurance 1.8% (0.9% each, 2.0% bill pending) plus employer-only 0.25–0.85%. Workers' comp is industry-rated and paid by the employer.</p></details>
+  <details><summary>Do I have to use an IRP for severance?</summary><p>In principle, severance must be transferred to the employee's IRP account, with exceptions such as retirement after age 55, small amounts under the prescribed threshold, death and foreign employees leaving Korea. The employee can withdraw under IRP rules.</p></details>
+  <details><summary>When does half-day annual leave start?</summary><p>The Labor Standards Act amendment takes effect on 2027-06-10. The enforcement decree pre-announced in July 2026 sets half-day units and up to 5 days per year, but the final decree may change the details — confirm before June 2027.</p></details>
+  <details><summary>Is there an API to file withholding tax or four-insurance reports?</summary><p>No public write API exists from the NTS or the four insurers. Payroll SaaS and automation vendors either query Hometax/EDI, prepare upload files, or drive the portals via RPA using the company's certificate; submission is confirmed by a human or by the vendor's licensed automation flow.</p></details>
+  <details><summary>What changed for spouse maternity leave in 2026?</summary><p>From 2026-09-18, spouse childbirth leave was renamed 배우자 출산전후휴가 and may be used from 50 days before the expected due date through 120 days after birth, for 20 days. A separate 5-day spouse miscarriage/stillbirth leave (first 3 days paid) was also introduced.</p></details>
+  <details><summary>How much does an employee on minimum wage cost the employer?</summary><p>A full-time minimum-wage employee earns ₩2,236,300/month in 2027. Employer insurance excluding workers' comp adds about 10.3347% (≈₩231,100), for roughly ₩2.467 million per month, or about ₩29.6 million per year, before workers' comp and the severance provision (~8.33%, ≈₩186,400/month).</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.law.go.kr/LSW/lsRvsDocInfoR.do?lsiSeq=286771" target="_blank" rel="noopener">National Law Information Center — Labor Standards Act (Act 21784, in force 2027-06-10)</a><span class="d">Half-day annual leave, adverse treatment prohibition, 4-hour break option</span></li>
+  <li><a class="t" href="https://law.go.kr/LSW/lsRvsDocListP.do?lsId=000130" target="_blank" rel="noopener">National Law Information Center — Equal Employment Opportunity and Work-Family Balance Support Act (Acts 21373, 21476, 21700)</a><span class="d">Short-term parental leave, spouse childbirth leave, miscarriage leave, reduced-hours changes</span></li>
+  <li><a class="t" href="https://www.kimchang.com/ko/insights/detail.kc?idx=35530&amp;sch_section=4" target="_blank" rel="noopener">Kim &amp; Chang — Major 2026 H2 labor-law amendments (2026-09-22)</a><span class="d">Effective dates and summary of 2026–2027 leave changes</span></li>
+  <li><a class="t" href="https://5240.cloud/2026%eb%85%84-%ed%95%98%eb%b0%98%ea%b8%b0-%eb%85%b8%eb%8f%99%ea%b4%80%ea%b3%84%eb%b2%95-%ea%b0%9c%ec%a0%95%ec%82%ac%ed%95%ad/" target="_blank" rel="noopener">Labor law amendment summary 2026 H2 (2026-08-21)</a><span class="d">Short-term parental leave, spouse leave, reduced-hours refusal grounds, annual-leave split</span></li>
+  <li><a class="t" href="korea-labor-cost-minimum-wage-weekly-allowance-insurance-severance-2027.html">Companion guide (Korean) — 2026–2027 minimum wage, weekly holiday allowance, 4 insurances, severance &amp; IRP</a><span class="d">Full rate tables and 2026/2027 worked examples</span></li>
+  <li><a class="t" href="korea-hr-attendance-expense-corporate-card-saas-2026.html">Companion guide (Korean) — Korean HR, attendance, expense and corporate-card SaaS</a><span class="d">flex, Shiftee, Spendit, Bizplay, Gowid pricing</span></li>
+  <li><a class="t" href="korea-hiring-subsidies-social-insurance-stock-options-2026.html">Companion guide (Korean) — hiring subsidies, social-insurance support and stock options</a><span class="d">Two-ruuri, youth employment subsidies, venture stock options</span></li>
+  <li><a class="t" href="en-korea-hometax-business-status-cash-receipt-api-guide-2026.html">Companion guide (en) — Hometax business status &amp; cash receipt API</a><span class="d">What the NTS does and does not expose</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language reference based on Korean statutes, ministry notices and payroll-service pricing checked on 2026-12-20 (KST). Several 2027 rates (Long-Term Care decree, Employment Insurance 2.0% bill, 2027 workers' comp rates) were still pending at that date, and the half-day annual leave enforcement decree may change. Confirm with the Ministry of Employment and Labor, the four insurers and a Korean labor attorney before finalizing payroll. Not legal or tax advice.</div>

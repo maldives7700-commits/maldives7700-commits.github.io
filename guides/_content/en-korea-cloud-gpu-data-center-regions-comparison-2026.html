@@ -1,0 +1,138 @@
+<p class="lead">If you must keep Korean user data in Korea, the decision is a <b>region and GPU availability</b> question before it is a price question. Korea hosts <b>eight public cloud regions</b> from six providers: AWS Seoul (<code>ap-northeast-2</code>, 4 AZs), Google Cloud Seoul (<code>asia-northeast3</code>, zones a/b/c), Azure Korea Central and Korea South, Naver Cloud (KR-1 / KR-2), KT Cloud (Seoul + Gyeongbuk), NHN Cloud (Pangyo, Pyeongchon, Gwangju, plus Tokyo), and OCI/Alibaba/Tencent. This guide compares their GPU inventories, December 2026 list prices, domestic AI data-centre expansions, latency and data-residency implications, so you can pick the region that can actually sell you the GPU unit you need.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 20, 2026 (KST) · AWS region list, Google Cloud GPU locations (updated 2026-12-17), Naver Cloud environment docs, KT Cloud K GPUaaS price page, NHN/Naver/KT Q2–Q3 2026 disclosures, gpu.compare (2026-12-19), CloPeek (2026-12-16)</dd></div>
+  <div><dt>Korea regions</dt><dd>AWS <code>ap-northeast-2</code> (Seoul, 4 AZ) · GCP <code>asia-northeast3</code> (Seoul, 3 zones) · Azure <code>koreacentral</code> (Seoul, 3 AZ) + <code>koreasouth</code> (Busan) · Naver Cloud KR-1 / KR-2 (multi-zone) · KT Cloud Seoul (2 AZ + satellite) &amp; Gyeongbuk · NHN Cloud Pangyo / Pyeongchon / Gwangju</dd></div>
+  <div><dt>H100 8-GPU hourly (Dec 2026)</dt><dd>AWS p5.48xlarge <b>$75.96/hr</b> ($9.49/GPU-hr) · GCP a3-highgpu-8g <b>$113.65/hr</b> ($14.21/GPU-hr) · Azure ND96isr H100 v5 <b>$132.73/hr</b> ($16.59/GPU-hr) · Naver Cloud H100×8 <b>₩92,007/hr</b> (₩67.17M/mo) · KT K GPUaaS H100×8 <b>₩114.4M/mo</b> VAT incl.</dd></div>
+  <div><dt>AWS Capacity Block</dt><dd>H100 <b>$5.97/GPU-hr</b> inside an 8-GPU block (not a single-GPU product); effective only with a quota/capacity request</dd></div>
+  <div><dt>GCP Seoul GPU types</dt><dd><code>asia-northeast3-a</code>: A3 High, G4, G2 · <code>3-b</code>: A2 Standard, G2, N1+T4 · <code>3-c</code>: A3 High, A3 Edge, N1+T4 — H200/B200 not offered in Seoul</dd></div>
+  <div><dt>Domestic AI capacity</dt><dd>NHN: B200 GPUaaS live from Mar 2026 at Seoul Yangpyeong; ≥30 MW more by 2027 · Naver: 55 MW H1 2027 → 100 MW end-2027 → 200 MW 2028 (up to 1 GW) · KT: AI DC in Gasan/Yecheon; 1 GW target by 2031</dd></div>
+  <div><dt>Rule for foreign workloads</dt><dd>PIPA cross-border transfer needs a legal basis and notice; financial, medical and public-sector projects often require in-country storage and a domestic contract/tax invoice</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="map">1. Korea region map and availability zones</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Region code</th><th>Location</th><th>AZ / zone</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">AWS</td><td><code>ap-northeast-2</code></td><td>Seoul</td><td><b>4</b></td><td>Korea's only AWS region; 4th AZ opened 2020</td></tr>
+<tr><td class="n">Google Cloud</td><td><code>asia-northeast3</code></td><td>Seoul</td><td><b>3</b> (a, b, c)</td><td>VM deployment is zone-scoped; GPU types differ by zone</td></tr>
+<tr><td class="n">Microsoft Azure</td><td><code>koreacentral</code> · <code>koreasouth</code></td><td>Seoul · Busan</td><td>3 · N/A</td><td>The only provider with two separate Korean regions for cross-region DR</td></tr>
+<tr><td class="n">Naver Cloud (NCP)</td><td>KR-1 · KR-2 (Korean region)</td><td>Korea</td><td>2 zones (multi-zone; Classic &amp; VPC)</td><td>KR-1 and KR-2 are zones inside one Korean region, not two regions</td></tr>
+<tr><td class="n">KT Cloud</td><td>KR-SEOUL · KR-GYEONGBUK</td><td>Seoul · Gyeongbuk</td><td>2 AZ (Mok-dong / Yongsan) + satellite</td><td>Second region in Gyeongbuk; AI-specialised DCs in Gasan and Yecheon</td></tr>
+<tr><td class="n">NHN Cloud</td><td>KR-PANGYO · KR-PYEONGCHON · KR-GWANGJU · JP-TOKYO</td><td>Seongnam · Anyang · Gwangju · Tokyo</td><td>—</td><td>Gwangju National AI Data Center; Seoul Yangpyeong GPU farm (2026)</td></tr>
+<tr><td class="n">Others</td><td>OCI <code>ap-seoul-1</code>, <code>ap-chuncheon-1</code> · Alibaba <code>ap-northeast-2</code> · Tencent <code>ap-seoul</code></td><td>Seoul · Chuncheon</td><td>1–3</td><td>Also live in Korea; less common for GPU workloads</td></tr>
+</tbody></table></div>
+<p><b>Region vs zone.</b> A zone/AZ is a failure-isolated deployment unit inside a region. Deploying across zones protects against a single zone outage. Only Azure offers a second Korean region (Busan) for in-country cross-region disaster recovery; elsewhere your DR region is outside Korea (e.g. Tokyo or Osaka), which may raise data-residency questions.</p>
+
+<h2 id="gpu">2. GPU availability in Korean regions</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider / region</th><th>GPU offerings (public)</th><th>Purchase unit</th><th>How to start</th></tr></thead>
+<tbody>
+<tr><td class="n">AWS Seoul</td><td>H100 (p5.48xlarge, 8×H100); p5en also available in Seoul; P6 B200/B300 only in US regions</td><td>8-GPU node · hourly or Capacity Block</td><td>Request H100 quota (default 0); Capacity Block reservation</td></tr>
+<tr><td class="n">GCP Seoul</td><td>A3 High (H100 8-GPU), A3 Edge, G4 (RTX PRO 6000 gen), G2 (L4), A2 Standard (~A100 40GB), N1+T4; H200/B200 not in Seoul</td><td>Zone-scoped VMs; A3 High in <code>3-a</code>/<code>3-c</code></td><td>Quota request; limited-availability approvals for some A3 types</td></tr>
+<tr><td class="n">Azure Korea Central</td><td>ND96isr H100 v5 (8×H100), NC H100 v5 NVL pairs (1–2 GPU), H100 NVL 94GB single/pairs</td><td>VM sizes; 1-GPU NVLink-pair products exist</td><td>Quota request; retail price via Azure API</td></tr>
+<tr><td class="n">Naver Cloud</td><td>H100×8 node (96 vCPU class); no public self-service B300 listing</td><td>8-GPU node · hourly</td><td>Console; ₩92,007/hr (≈₩67.17M for 730 hr)</td></tr>
+<tr><td class="n">KT Cloud (K GPUaaS)</td><td>8×H100 + InfiniBand, 96 vCPU, 1,900 GiB RAM</td><td>8-GPU node · monthly</td><td>Sales inquiry; ₩114.4M/mo VAT incl.; 25–30% discount for 1-year commit</td></tr>
+<tr><td class="n">NHN Cloud</td><td>B200 GPUaaS live from March 2026 at Seoul Yangpyeong; H100/A100 in earlier GPU services</td><td>Quota/pool via sales</td><td>Sales inquiry; B300 and ≥30 MW added by 2027</td></tr>
+</tbody></table></div>
+<div class="warnbox"><b>Korea is not the cheap GPU market.</b> Seoul list prices are typically higher than US regions, and public self-service B300/B200 availability in Korea is limited. You are paying for residency, domestic contracts and tax invoices, Korean-language support and latency. If residency is not mandatory, global serverless or US-region reserved capacity is cheaper per GPU-hour.</div>
+
+<h2 id="prices">3. December 2026 GPU price comparison</h2>
+<p>All figures below are list prices as observed on Dec 16–19, 2026, excluding VAT unless noted; monthly = hourly × 730 hours; FX ₩1,350–1,350 per USD.</p>
+<div class="tbl"><table>
+<thead><tr><th>Instance</th><th>Provider / region</th><th>GPUs</th><th>Per hour (node)</th><th>Per GPU-hour</th><th>730-hour month</th></tr></thead>
+<tbody>
+<tr><td class="n">p5.48xlarge</td><td>AWS Seoul</td><td>8×H100</td><td>$75.96</td><td>$9.49</td><td>≈₩74.85M</td></tr>
+<tr><td class="n">p5 Capacity Block</td><td>AWS Seoul</td><td>8×H100 block</td><td>—</td><td><b>$5.97</b></td><td>block reservation</td></tr>
+<tr><td class="n">a3-highgpu-8g / a3-edgegpu-8g</td><td>GCP Seoul</td><td>8×H100</td><td>$113.65</td><td>$14.21</td><td>≈₩112M</td></tr>
+<tr><td class="n">ND96isr H100 v5</td><td>Azure Korea Central</td><td>8×H100</td><td>$132.73</td><td>$16.59</td><td>≈₩130.8M</td></tr>
+<tr><td class="n">NC40ads H100 v5</td><td>Azure Korea Central</td><td>1×H100 NVL</td><td>$9.42</td><td>$9.42</td><td>≈₩9.29M</td></tr>
+<tr><td class="n">H100 GPU server (8-GPU)</td><td>Naver Cloud</td><td>8×H100</td><td>₩92,007</td><td>≈₩11,500</td><td>₩67.17M</td></tr>
+<tr><td class="n">K GPUaaS Standard</td><td>KT Cloud</td><td>8×H100 + IB</td><td>monthly only</td><td>≈₩19,555</td><td>₩114.4M (VAT incl.)</td></tr>
+<tr><td class="n">Global reference (H100 SXM)</td><td>Lambda / RunPod Secure / RunPod Community</td><td>1 GPU</td><td>—</td><td>$2.69–5.89</td><td>₩2.6–5.8M</td></tr>
+<tr><td class="n">Global reference (B200 180–192GB)</td><td>Modal / RunPod / CoreWeave / GCP</td><td>1 GPU</td><td>—</td><td>$4.95–13.99</td><td>—</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Cheapest way into Seoul H100:</b> AWS Capacity Block at $5.97/GPU-hour if you can plan ahead and get quota, or the single-GPU Ellis AI Cloud at ₩5,520/hr (covered in our Seoul GPU pricing guide).</li>
+  <li><b>Per-GPU gap:</b> Korean on-demand H100 list prices range from about $9.5/GPU-hr (AWS) to $16.6/GPU-hr (Azure), 2–4× global community rates.</li>
+  <li><b>Negotiation matters more than list price</b> for Naver Cloud, KT Cloud and NHN: KT advertises 25–30% off for annual commitment.</li>
+  <li><b>VAT:</b> Korean invoices add 10% VAT unless inclusive; KT's ₩114.4M is VAT-inclusive, most others are not.</li>
+</ul>
+
+<h2 id="datacenters">4. Domestic AI data-centre build-out (2026–2028)</h2>
+<p>Capacity in Korea is expanding quickly, but most of it is committed to sovereign AI, public-sector and enterprise contracts rather than self-service GPU rentals.</p>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>2026 status</th><th>2027–2028 plan</th></tr></thead>
+<tbody>
+<tr><td class="n">NHN Cloud</td><td>Seoul Yangpyeong region B200 GPUaaS revenue from Q2 2026; Gwangju National AI DC since 2023; Q2 2026 revenue +85% YoY</td><td>At least 30 MW more AI DC capacity by 2027 (20 MW leased + 10 MW own); introduce B300 or newer; Japan expansion</td></tr>
+<tr><td class="n">Naver Cloud</td><td>NVIDIA AI Factory partnership; Gak Sejong DC at ~1/3 of planned capacity; sovereign AI (Saudi Arabia, public AI infrastructure)</td><td>55 MW H1 2027 → 100 MW end-2027 → 200 MW 2028 → 1 GW long-term</td></tr>
+<tr><td class="n">KT Cloud</td><td>Gasan AI DC; Yecheon (Gyeongbuk) AI DC; KR-SEOUL + KR-GYEONGBUK multi-region public cloud; Q2 2026 DC/cloud revenue +19.8%</td><td>Expand Gasan; Yeouido financial DC; KT target 1 GW AI DC and 90 Tbps submarine cable by 2031</td></tr>
+</tbody></table></div>
+<p>Hyperscalers have also committed to Korean footprint: AWS confirmed Ulsan colocation capacity, and Samsung SDS/SK are linked to Stargate Korea (Pohang/Jeollanam-do, 20 MW each) — the latter is still at consultation stage as of late 2026.</p>
+
+<h2 id="residency">5. Latency, data residency and compliance</h2>
+<ul>
+  <li><b>Latency:</b> a Seoul region typically gives single-digit to low-tens-of-milliseconds round-trip time for Korean users; US West or Virginia adds roughly 130–200 ms per round trip. For voice agents and interactive inference, this is the main technical reason to stay in-country.</li>
+  <li><b>PIPA:</b> cross-border transfer of personal information requires a legal basis and notice to the data subject. Keeping inference and storage in a Korean region simplifies the assessment; it does not remove it if backups or telemetry leave the country.</li>
+  <li><b>Sector rules:</b> financial, medical and public-sector projects frequently require domestic storage, a domestic contract and a Korean tax invoice (세금계산서), and sometimes CSAP (public cloud security) certification — Naver Cloud, KT Cloud and NHN Cloud hold CSAP; hyperscalers' Korean regions may be used for some public workloads but check the certification scope.</li>
+  <li><b>Model serving:</b> Bedrock in Seoul serves Anthropic Claude and some AWS models in-region, and Bedrock's in-region vs APAC cross-region vs global routing matters for where inference actually lands. Latest frontier models are often cross-region only; check the routing option before promising in-country processing.</li>
+  <li><b>Tax invoices and support:</b> domestic providers issue Korean tax invoices and offer Korean-language enterprise support; AWS/GCP/Azure bill through Korean entities but support tiers differ.</li>
+</ul>
+
+<h2 id="choose">6. Choosing a Korean region by workload</h2>
+<div class="tbl"><table>
+<thead><tr><th>Workload</th><th>Recommended Korean path</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td class="n">Prototype / small inference</td><td>Ellis AI Cloud H100 ×1 (₩5,520/hr) or gcube; Naver Cloud for VAT invoice</td><td>Single GPU by the hour/week; lowest entry cost</td></tr>
+<tr><td class="n">Production API with strict residency</td><td>AWS Seoul Capacity Block or Naver Cloud H100 ×8; multi-AZ across 4 AWS AZs or 2 Naver zones</td><td>Reserved price, residency, domestic contract</td></tr>
+<tr><td class="n">Large training cluster</td><td>KT Cloud K GPUaaS (InfiniBand) or NHN B200 pool</td><td>Interconnect and dedicated nodes; annual commit discount</td></tr>
+<tr><td class="n">DR requiring a second Korean site</td><td>Azure Korea Central + Korea South</td><td>Only provider with two Korean regions</td></tr>
+<tr><td class="n">Global SaaS data plane, Korean users</td><td>GCP Seoul (A3 High / G4) or AWS Seoul</td><td>Managed services plus zones a/b/c</td></tr>
+<tr><td class="n">B300 / latest-generation training</td><td>Global (CoreWeave, Modal, RunPod) unless a Korean quote is acceptable</td><td>No public self-service B300 listing in Korea as of Dec 2026</td></tr>
+</tbody></table></div>
+
+<h2 id="checklist">7. Checklist before signing a Korean region contract</h2>
+<ol class="steps">
+  <li><b>Confirm the exact region code and zone</b> in your IaC and data-processing agreement.</li>
+  <li><b>Check GPU quota and availability</b> in the specific zone (GCP A3 High is only in <code>3-a</code>/<code>3-c</code>; AWS default H100 quota is 0).</li>
+  <li><b>Ask whether the SKU is single-GPU or 8-GPU node</b> and what the minimum billing unit is (hour, week, month).</li>
+  <li><b>Get Capacity Block or annual-commit pricing in writing</b> — list prices overstate real cost by 25–30% at domestic providers.</li>
+  <li><b>Add VAT (10%) and egress</b> to the budget; confirm whether quotes are VAT-inclusive.</li>
+  <li><b>Map every data flow</b> — logs, backups, model API calls, observability — to a region and check cross-border transfer under PIPA.</li>
+  <li><b>Verify certifications</b> (CSAP, ISMS-P) for public and regulated workloads.</li>
+  <li><b>Plan multi-zone redundancy</b> inside the Korean region; if you need in-country multi-region DR, only Azure offers it.</li>
+  <li><b>Decide model routing</b> for Bedrock/Vertex (in-region vs APAC vs global) before promising data locality.</li>
+</ol>
+
+<h2 id="faq">8. Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How many cloud regions are there in Korea?</summary><p>Eight live public cloud regions from six providers: AWS Seoul, Google Cloud Seoul, Azure Korea Central and Korea South, OCI Seoul and Chuncheon, Alibaba Seoul, and Tencent Seoul. Domestic providers Naver Cloud, KT Cloud and NHN Cloud operate Korean regions/zones as well.</p></details>
+  <details><summary>Which Korean cloud region has the most availability zones?</summary><p>AWS Seoul (ap-northeast-2) has 4 AZs. Google Cloud Seoul has 3 zones and Azure Korea Central has 3 AZs. Naver Cloud's Korean region offers two zones (KR-1, KR-2).</p></details>
+  <details><summary>Where can I rent an H100 by the hour in Korea?</summary><p>AWS Seoul (p5.48xlarge, $75.96/hr for the 8-GPU node, or Capacity Block at $5.97/GPU-hr), Naver Cloud (₩92,007/hr for 8 GPUs), GCP Seoul A3 High ($113.65/hr), Azure Korea Central (ND96isr H100 v5, $132.73/hr), KT Cloud (monthly only), and Ellis AI Cloud (single GPU).</p></details>
+  <details><summary>Can I use B200 or B300 GPUs in Korea?</summary><p>NHN Cloud started B200 GPUaaS from March 2026 at Seoul Yangpyeong and plans B300 or newer by 2027. Hyperscaler Korean regions did not list B200/B300 as public self-service offerings as of December 2026; AWS's P6 B200/B300 instances are in US regions.</p></details>
+  <details><summary>Why are Korean GPU prices higher than US prices?</summary><p>Capacity is smaller, power and land costs are high, and providers sell to enterprises that need residency, domestic contracts and support. You are paying for compliance and latency, not raw compute.</p></details>
+  <details><summary>Does using a Korean region satisfy PIPA?</summary><p>It simplifies the assessment but does not automatically satisfy it. Cross-border transfers of personal information still occur if backups, telemetry or API calls leave Korea. Document every data flow and provide the required legal basis and notice.</p></details>
+  <details><summary>Which provider offers a second Korean region for disaster recovery?</summary><p>Azure: Korea Central (Seoul) and Korea South (Busan). AWS, GCP, Naver Cloud and NHN's Korean locations are single regions (Naver's KR-1/KR-2 and KT's Seoul AZs are zones within a region).</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://docs.aws.amazon.com/ko_kr/global-infrastructure/latest/regions/aws-regions.html" target="_blank" rel="noopener">AWS — Regions and Availability Zones</a><span class="d">ap-northeast-2 Seoul with 4 AZs</span></li>
+  <li><a class="t" href="https://docs.cloud.google.com/compute/docs/regions-zones/gpu-regions-zones" target="_blank" rel="noopener">Google Cloud — GPU locations (updated 2026-12-17)</a><span class="d">asia-northeast3-a/b/c GPU machine types and limited-availability notes</span></li>
+  <li><a class="t" href="https://guide.ncloud-docs.com/docs/environment-environment-1-1" target="_blank" rel="noopener">Naver Cloud — Environment overview (regions and zones)</a><span class="d">Korean region KR-1 / KR-2 multi-zone; global regions</span></li>
+  <li><a class="t" href="https://enterprise.kt.com/pd/P_PD_NE_00_357.do" target="_blank" rel="noopener">KT Cloud — K GPUaaS (H100 + InfiniBand, ₩114.4M/month VAT incl.)</a><span class="d">8×H100, 96 vCPU, 1,900 GiB; annual commit discount</span></li>
+  <li><a class="t" href="https://www.clopeek.com/gpu/h100" target="_blank" rel="noopener">CloPeek — H100 cloud GPU price comparison (collected 2026-12-16)</a><span class="d">AWS $75.96/hr, Azure $132.73/hr, Naver Cloud ₩92,007/hr, monthly figures</span></li>
+  <li><a class="t" href="https://gpu.compare/gpu/h100/8x-sxm.md" target="_blank" rel="noopener">gpu.compare — 8× H100 SXM cloud prices (scan 2026-12-19)</a><span class="d">AWS Seoul $9.4944/GPU-hr; GCP Seoul $14.2062/GPU-hr; Azure Seoul $16.5915/GPU-hr</span></li>
+  <li><a class="t" href="https://zdnet.co.kr/view/?no=20260812151616" target="_blank" rel="noopener">ZDNet Korea — Korean CSP AI data-centre investment (2026-08-12)</a><span class="d">NHN Yangpyeong B200, +30 MW by 2027; Naver 55→100→200 MW; KT DC expansion</span></li>
+  <li><a class="t" href="https://engineering-ladder.tistory.com/197" target="_blank" rel="noopener">Investment Lab — Korean AI DC analysis part 1 (2026-09-19)</a><span class="d">Bedrock Seoul Claude availability, GCP Seoul GPU types, Stargate Korea status</span></li>
+  <li><a class="t" href="https://blog.jinosoft.com/posts/cloud-region-comparison/" target="_blank" rel="noopener">Jinosoft — AWS/Azure/GCP/Naver Cloud region comparison (2026-10-16)</a><span class="d">Region counts, Korean AZ/zone structure</span></li>
+  <li><a class="t" href="en-korea-gpu-cloud-seoul-h100-b300-pricing-2026.html">Companion guide — Korea GPU cloud pricing (Seoul H100/B300 hourly cost and minimum purchase units)</a><span class="d">Ellis, gcube, RunPod/Lambda references, hidden storage and egress costs</span></li>
+  <li><a class="t" href="korea-cloud-server-monthly-cost-comparison-2026.html">Companion guide (Korean) — domestic cloud server monthly cost comparison</a><span class="d">General-purpose VM pricing for iwinv, Caf24, KT, NHN, NCP, Gabia</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language reference based on provider pricing pages, region documentation and December 2026 trade press checked on 2026-12-20 (KST). GPU prices and capacity move weekly; confirm the final quote, VAT treatment and quota availability in the provider console or sales process before budgeting. Not legal advice on data-residency obligations.</div>

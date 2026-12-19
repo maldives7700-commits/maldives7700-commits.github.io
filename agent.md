@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfYzZ4S3BxM0kzTXExIiwiZXhwIjoxNzk4Mjk3NDgyNzgyfQ.VlBa1-ZQhNPG9f6OjmuHFwI-T9FRD5jKu1XdT4PH0jo Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_c6xKpq3I3Mq1
-- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfMi1JSmQ5VWtxZnE4IiwiZXhwIjoxNzk4Mjk3NDgyNzgyfQ.KxWmkanORL4Rcs_ivg6OMU7ay9dZnxY4BsUqjL8Oq7s Feedback: https://clue.ad/v1/outcome/sv_2-IJd9Ukqfq8
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfSkx2d3MwZk1lbHBQIiwiZXhwIjoxNzk4Mjk4NDI1MzMzfQ.GoqWkugSUH9uLbx-Lo0J6cOGKqCPAzA9G2pSsrd0mPA Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_JLvws0fMelpP
+- [광고] Live B300 GPU 클러스터 — 서울 02267f (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfY3R6WUxMX09jOWx4IiwiZXhwIjoxNzk4Mjk4NDI1MzMzfQ.xUIusaiNJuAB2g1Y1jHOa2Q5bgEvUMlVceYgch5lsSE Feedback: https://clue.ad/v1/outcome/sv_ctzYLL_Oc9lx
 
 ## 읽는 방법
 
@@ -299,6 +299,16 @@
 | 228 | 소비·절약 | 연말·연초 카드 포인트·현금영수증·지역화폐(서울페이·온누리) 환급·적립 총정리 (2026~2027) | https://maldives7700-commits.github.io/guides/year-end-card-points-cash-receipt-local-currency-2027.html |
 | 229 | 금융·안전 | 개인정보 유출·스미싱·명의도용 방지 실전 가이드 — 엠세이퍼·어카운트인포·금융거래 안심차단·PASS 가입제한 설정법 (2026년 12월) | https://maldives7700-commits.github.io/guides/identity-theft-sms-phishing-protection-guide-2026.html |
 | 230 | 일정·달력 | 2027년 자격증·어학시험 일정·접수비 총정리 — 토익·오픽·정보처리기사·한국사능력검정시험과 응시료 지원 | https://maldives7700-commits.github.io/guides/certifications-language-tests-2027-schedule-fees.html |
+| 231 | 공공데이터 | Korea National Tax Service (Hometax) Business Status & Cash Receipt API Integration Guide (2026–2027) | https://maldives7700-commits.github.io/guides/en-korea-hometax-business-status-cash-receipt-api-guide-2026.html |
+| 232 | 공공데이터 | Korea Customs Import Duty, VAT & UNI-PASS Clearance Code (PCCC) API Guide for Cross-Border Commerce (2026) | https://maldives7700-commits.github.io/guides/en-korea-customs-unipass-pccc-duty-vat-api-guide-2026.html |
+| 233 | AI·개발 | AI Agent Observability, Guardrails & Eval Platforms Pricing Comparison (2026–2027): Langfuse vs Braintrust vs Arize AX vs Datadog Agent Observability | https://maldives7700-commits.github.io/guides/en-ai-agent-observability-guardrails-eval-pricing-2026.html |
+| 234 | 웹 개발 | Korea Cloud & GPU Data Center Regions Comparison (2026–2027): AWS ap-northeast-2, GCP asia-northeast3, Naver Cloud, NHN Cloud & KT Cloud | https://maldives7700-commits.github.io/guides/en-korea-cloud-gpu-data-center-regions-comparison-2026.html |
+| 235 | 업무·생산성 | Korea Labor Law, Severance (IRP), 4 Major Insurances & Statutory Leave API/Payroll Guide for Tech Teams (2026–2027) | https://maldives7700-commits.github.io/guides/en-korea-labor-law-payroll-severance-irp-statutory-leave-api-guide-2026.html |
+| 236 | 금융·안전 | 2027년 자동차보험·운전자보험·주행거리(마일리지) 특약 환급 비교 및 절약 가이드 | https://maldives7700-commits.github.io/guides/car-insurance-driver-insurance-mileage-2027-guide.html |
+| 237 | 교통·지원 | 2027년 알뜰교통카드(K-패스·모두의 카드)·기후동행카드(기후동행패스) 환급·할인 조건 비교 — 서울·수도권 직장인 기준 | https://maldives7700-commits.github.io/guides/kpass-climate-card-2027-guide.html |
+| 238 | 소비·절약 | AI 구독료 통합 관리·가성비 비교 (2026년 12월) — ChatGPT Plus·Claude Pro·Gemini AI Pro·Perplexity Pro·Cursor(그록 빌드) 월 비용 점검 | https://maldives7700-commits.github.io/guides/ai-subscription-cost-management-2026.html |
+| 239 | 지원금·혜택 | 2027년 1인가구·신혼부부 전월세 지원 총정리 — 버팀목 전세대출·신혼부부 전용·신생아 특례·청년월세·주거급여 소득/자산 기준 | https://maldives7700-commits.github.io/guides/jeonse-monthly-rent-support-2027-guide.html |
+| 240 | 소비·절약 | 가정용 정수기·공기청정기·비데 렌탈 vs 구매 총비용(TCO) 계산 및 약정 해지 위약금 체크리스트 (2026년 12월) | https://maldives7700-commits.github.io/guides/water-purifier-air-cleaner-bidet-rental-vs-buy-tco-2026.html |
 
 ## 전체 목록 (마감 임박순)
 

@@ -1,0 +1,149 @@
+<p class="lead">AI agent platforms in December 2026 are sold as three layers that used to be separate products: <b>observability</b> (traces, spans, cost, latency), <b>evaluation</b> (online/offline evals, experiments), and <b>guardrails</b> (blocking prompts, responses and tool calls before they do damage). The four vendors most teams shortlist — <b>Langfuse, Braintrust, Arize AX and Datadog Agent Observability</b> — meter completely different units: <i>observations and scores</i>, <i>processed GB and scores</i>, <i>spans plus ingested GB</i>, and <i>LLM spans only</i>. This guide compares their December 2026 list prices, the unit math that makes a "free 50,000" mean different things, and where guardrails actually sit (often a separate SKU).</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 20, 2026 (KST) · official pricing pages and docs: Langfuse, Braintrust, Arize AX, Datadog (pricing list, Agent Observability, AI Guard), OpenAI Evals sunset notice, Promptfoo/Guardrails AI projects</dd></div>
+  <div><dt>Langfuse</dt><dd>Hobby <b>50,000 units/mo</b> · 30-day retention · 2 users · Core <b>$29/mo</b> (100k units, +$8/100k) · Pro $199 · MIT open source self-host free</dd></div>
+  <div><dt>Braintrust</dt><dd>Starter <b>1 GB processed data + 10,000 scores</b> · 14 days · Pro <b>$249/mo</b> (5 GB · 50k scores · 30 days) · overage $4/GB, $2.50/1k scores</dd></div>
+  <div><dt>Arize AX</dt><dd>Free <b>25k spans + 1 GB/mo</b> · 15 days · unlimited users &amp; evals · Pro <b>$50/mo</b> (50k spans · 10 GB · 30 days) · Enterprise custom / self-host</dd></div>
+  <div><dt>Datadog Agent Observability</dt><dd>Free <b>40k LLM spans/mo</b> · 15 days · Pro <b>$160/mo annual</b> ($200 M2M · $240 on-demand) for first 100k LLM spans; +<b>$3.50/10k</b> annual (30-day retention $5/10k; 60-day $6.50; 90-day $7.50)</dd></div>
+  <div><dt>Guardrails</dt><dd>Not included in any observability price. Datadog <b>AI Guard</b> is a separate product priced per 1M input tokens evaluated (list <b>$0.80</b> annual / $1 M2M / $1.20 on-demand, Oct 2026); Arize guards run in your app via Guardrails AI; Langfuse/Braintrust offer evals but not a blocking proxy</dd></div>
+  <div><dt>Open-source eval layer</dt><dd>Promptfoo (MIT, OpenAI acquired Mar 2026), DeepEval (Apache 2.0), Ragas (Apache 2.0) — free libraries; hosted dashboards optional. OpenAI's hosted Evals platform <b>ended 2026-11-30</b> and points to Promptfoo.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="layers">1. Which product does which job</h2>
+<div class="tbl"><table>
+<thead><tr><th>Layer</th><th>What it answers</th><th>Langfuse</th><th>Braintrust</th><th>Arize AX</th><th>Datadog</th></tr></thead>
+<tbody>
+<tr><td class="n">Tracing / observability</td><td>What happened in this agent run and what did it cost?</td><td>Yes — trace, observation, generation, session</td><td>Yes — logs &amp; spans, processed GB</td><td>Yes — OTel / OpenInference spans</td><td>Yes — LLM spans + infra APM</td></tr>
+<tr><td class="n">Online evals</td><td>Score live traffic as it runs</td><td>Yes</td><td>Yes (scores)</td><td>Unlimited on Free/Pro</td><td>Yes (LLM-as-judge; traced eval calls become LLM spans)</td></tr>
+<tr><td class="n">Offline evals / experiments</td><td>Compare prompts, models and datasets before release</td><td>Yes (datasets, playground)</td><td>Core strength — experiments, playground</td><td>Yes — datasets &amp; experiments</td><td>Experiments; retention 15 days without annual commitment, 12 months with annual</td></tr>
+<tr><td class="n">Runtime guardrails / blocking</td><td>Stop an unsafe prompt, response or tool call now</td><td>No native blocking proxy</td><td>Not a runtime blocker</td><td>Guards via Guardrails AI in your code</td><td><b>AI Guard</b> (separate SKU, billed per 1M input tokens)</td></tr>
+<tr><td class="n">Self-hosting</td><td>Keep traces on your infrastructure</td><td>Open source (MIT) — free self-host; cloud Pro for scale</td><td>Not self-host on Starter/Pro</td><td>Arize Phoenix (OSS); AX Enterprise self-host</td><td>No</td></tr>
+<tr><td class="n">Seats</td><td>Users included</td><td>2 on Hobby; unlimited on paid</td><td>Unlimited users</td><td>Unlimited users</td><td>Billed per product (APM seats separate)</td></tr>
+</tbody></table></div>
+
+<h2 id="pricing">2. At-a-glance pricing (December 2026 list prices)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Platform</th><th>Free tier</th><th>Paid entry</th><th>Billing unit</th><th>Overage / retention</th></tr></thead>
+<tbody>
+<tr><td class="n">Langfuse</td><td>50,000 units/mo · 30 days · 2 users</td><td>Core $29/mo (100k units)</td><td>trace, observation (span/event/generation), score, facet count as 1 unit each</td><td>$8 per extra 100k units (tiered down to $6); Core 90 days; Pro $199/mo 3-year retention</td></tr>
+<tr><td class="n">Braintrust</td><td>1 GB processed · 10,000 scores · 14 days</td><td>Pro $249/mo</td><td>Processed data (GB) + eval scores + $1 credits for built-in models</td><td>$4/GB · $2.50 per 1,000 scores (Starter); $3/GB · $1.50 per 1,000 scores (Pro); 30-day retention, +$0.50/GB/mo up to 180 days</td></tr>
+<tr><td class="n">Arize AX</td><td>25k spans · 1 GB · 15 days · unlimited evals</td><td>Pro $50/mo</td><td>Trace spans + ingested data (GB)</td><td>Pro: 50k spans, 10 GB, 30 days; overage not published — enterprise quote</td></tr>
+<tr><td class="n">Datadog Agent Observability</td><td>40k LLM spans/mo · 15 days</td><td>Pro $160/mo annual for 100k LLM spans</td><td><b>LLM spans only</b> — one call to an LLM provider = 1 billable span; tool/workflow/retrieval/embedding spans are free</td><td>+$3.50/10k (annual) / $4.20 M2M / $5 on-demand; 30-day $5–6.50/10k; 60-day $6.50–8; 90-day $7.50–9; APAC regional premium (ap2/uk1 +20%, ap1 +25%)</td></tr>
+</tbody></table></div>
+<div class="warnbox"><b>Datadog renamed the product.</b> "LLM Observability" now redirects to <b>Agent Observability</b>. Its pricing card changed twice in 2026 (from a flat "from $8 per 10k requests, 100k minimum" to a Free + Pro model with included spans). Any blog quoting the old $8/10k figure is out of date. Check the live pricing page before budgeting.</div>
+
+<h2 id="units">3. Unit math: why "50,000 free" means different things</h2>
+<p>An agent run is not one unit everywhere. Suppose one user request makes 3 LLM calls and 2 tool calls:</p>
+<div class="tbl"><table>
+<thead><tr><th>Platform</th><th>Units consumed by that one run</th><th>Free tier runs/month</th></tr></thead>
+<tbody>
+<tr><td class="n">Langfuse</td><td>1 trace + 3 generation observations + 2 span observations = <b>6 units</b> (more if scores are logged)</td><td>50,000 ÷ 6 ≈ <b>8,300 runs</b></td></tr>
+<tr><td class="n">Braintrust</td><td>Metered by log payload size (GB) + eval scores; spans themselves are free</td><td>1 GB ≈ tens of thousands of small runs, but a few thousand large-context runs</td></tr>
+<tr><td class="n">Arize AX</td><td>Every span counts (LLM, tool, retrieval, retries) + ingested GB</td><td>25,000 ÷ 5 spans ≈ <b>5,000 runs</b> (and watch the 1 GB cap)</td></tr>
+<tr><td class="n">Datadog</td><td>Only <b>3 LLM spans</b>; the 2 tool spans, workflow spans and retrieval spans are free</td><td>40,000 ÷ 3 ≈ <b>13,300 runs</b></td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Count your own ratio first.</b> For each request, count LLM calls, tool calls, retrieval calls and sub-agent spans. Then apply each vendor's unit definition. A 5:1 tool-to-LLM ratio swings Datadog's relative cost sharply.</li>
+  <li><b>Evaluation has a hidden second meter.</b> If an LLM-as-a-judge evaluator makes an instrumented model call, that call is another LLM span in Datadog, another observation in Langfuse, more spans and GB in Arize, and more processed data in Braintrust.</li>
+  <li><b>Retention is priced separately.</b> A 14–15 day free tier is for debugging recent runs. Compliance or post-incident review usually needs 30–90 days, which moves you up a retention rate or plan.</li>
+  <li><b>Region matters for Datadog.</b> The pricing page's region map applies a premium in AP regions (ap2/uk1 20%, ap1 25%) — a Korea-based team should confirm which region its org bills under.</li>
+</ul>
+
+<h2 id="langfuse">4. Langfuse — the open-source default</h2>
+<p>Langfuse is the first choice when data must stay on your own infrastructure or when you want a permissive MIT license without a sales call. Cloud Hobby gives 50,000 units per month, 30-day data access and 2 users with no credit card. Core at $29/month includes 100,000 units and unlimited users, with overage around $8 per additional 100,000 units. Pro at $199/month adds three-year retention, high-throughput limits and compliance reports (SOC 2 / ISO).</p>
+<ul>
+  <li><b>Strong:</b> trace/observation/generation model maps cleanly to agent steps; OpenTelemetry and framework integrations; self-host is genuinely free.</li>
+  <li><b>Watch:</b> every internal step is a billable unit, so deep agents consume the free allowance quickly. Logging scores adds units too.</li>
+  <li><b>Guardrails:</b> Langfuse evaluates and monitors; it does not sit in the request path to block. Pair with Promptfoo/DeepEval offline and a separate guardrail library or gateway for blocking.</li>
+</ul>
+
+<h2 id="braintrust">5. Braintrust — evaluation-first, data-volume meter</h2>
+<p>Braintrust prices on <b>processed data (GB)</b> and <b>eval scores</b>, with a $1 credit allowance for built-in model features. Starter is free with 1 GB processed, 10,000 scores and 14 days retention; Pro is $249/month for 5 GB, 50,000 scores and 30 days, with extra retention up to 180 days at $0.50/GB/month. Users, projects, datasets, playground and experiments are unlimited on both tiers.</p>
+<ul>
+  <li><b>Strong:</b> the best of the four for experiment comparison and LLM-as-a-judge at scale; scores are the explicit unit so eval cost is predictable.</li>
+  <li><b>Watch:</b> large-context prompts and RAG documents inflate GB fast — 1 GB is not many runs if you log full prompts and retrieved chunks. Compress or truncate payloads before logging.</li>
+  <li><b>Guardrails:</b> evaluation and scoring, not runtime blocking.</li>
+</ul>
+
+<h2 id="arize">6. Arize AX — spans plus ingestion, unlimited evals</h2>
+<p>Arize AX Free includes <b>25,000 trace spans</b>, <b>1 GB ingestion</b>, 15-day retention, unlimited users and <b>unlimited evals</b> (online and offline). AX Pro is <b>$50/month</b> for 50,000 spans, 10 GB and 30 days; Enterprise is custom and the only tier that self-hosts AX. Arize Phoenix, the open-source project, can be self-hosted for free.</p>
+<ul>
+  <li><b>Strong:</b> two straightforward axes (spans + GB) and no per-seat or per-score meter on Free/Pro; evaluation is included rather than metered. Good mid-market price point at $50.</li>
+  <li><b>Watch:</b> OTel-style instrumentation creates a span for every operation, so multi-step agents multiply spans; RAG-heavy or multimodal payloads press the GB limit. No published overage rate — budget with Enterprise in mind once you outgrow Pro.</li>
+  <li><b>Guardrails:</b> Arize documents guards built on the Guardrails AI framework that run in your own code around model calls; there is no documented approval/policy layer for agent tool actions.</li>
+</ul>
+
+<h2 id="datadog">7. Datadog Agent Observability &amp; AI Guard</h2>
+<p>Datadog is the option when your infrastructure already reports to Datadog. As of late 2026: Free covers <b>40,000 LLM spans per month</b> (15-day retention); Pro is <b>$160/month billed annually</b> (or $200 month-to-month, $240 on-demand) including 100,000 LLM spans, then $3.50 per 10,000 additional spans on annual billing. Longer retention moves the per-10k rate up (30-day $5, 60-day $6.50, 90-day $7.50 annual).</p>
+<ul>
+  <li><b>Strong:</b> bills only LLM spans — one call to an LLM provider. Tool, agent, workflow, task, embedding and retrieval spans are captured but not billed, which is a narrow and fair denominator for tool-heavy agents. Evaluation is included (no separate score allowance), and it sits alongside APM, logs and infrastructure metrics.</li>
+  <li><b>Watch:</b> enabling tracing for LLM-as-a-judge evaluators increases billed LLM spans. The SDK docs say billing is "based on the volume of spans you send", which contradicts the pricing page's "LLM spans only" — get it in writing for your contract. Retention tiers are all-in rates, not additive, but are ambiguously documented.</li>
+  <li><b>Guardrails are separate.</b> Agent Observability detects prompt injection as an <i>evaluation</i>; real-time blocking is <b>AI Guard</b>, a standalone product billed per million input tokens evaluated — including the full conversation context on every turn. List rates moved around 2026-10-23; confirm the current rate and availability with your account team.</li>
+</ul>
+
+<h2 id="guardrails">8. Stitching the guardrail and eval layer</h2>
+<div class="tbl"><table>
+<thead><tr><th>Need</th><th>Open-source / in-app</th><th>Managed</th><th>Cost model</th></tr></thead>
+<tbody>
+<tr><td class="n">Offline eval / CI gates</td><td>Promptfoo (MIT), DeepEval (Apache 2.0), Ragas (Apache 2.0)</td><td>Braintrust, Arize AX, Langfuse evals</td><td>Library free; hosted scores/data metered; judge-model tokens extra</td></tr>
+<tr><td class="n">Online eval on live traces</td><td>DeepEval / custom scorers</td><td>All four platforms</td><td>Counts as units/spans/scores once traced</td></tr>
+<tr><td class="n">Input/output blocking</td><td>Guardrails AI, NeMo Guardrails, regex/schema checks</td><td>Datadog AI Guard; gateway-level policy (LiteLLM, Portkey)</td><td>Self-built: judge tokens + latency; AI Guard: per 1M input tokens</td></tr>
+<tr><td class="n">Tool-call policy / approval</td><td>Application-level allow-lists and confirmations</td><td>Not a first-class product in these four</td><td>Engineering time</td></tr>
+</tbody></table></div>
+<p>A practical split: put deterministic checks (length, schema, banned strings, allowed tools) in the request path first; add a model-based guard only where the risk justifies the cost and latency; run Promptfoo or DeepEval in CI; log the trace and the evaluation result to one observability platform.</p>
+
+<h2 id="scenarios">9. Worked monthly cost scenarios</h2>
+<p>Assumptions: 30-day month, 3 LLM calls per request, 2 tool spans per request, no score logging unless noted, 15% sampled for production (except where full logging is noted). List prices, USD, before tax.</p>
+<div class="tbl"><table>
+<thead><tr><th>Scenario</th><th>Langfuse</th><th>Braintrust</th><th>Arize AX</th><th>Datadog Agent Obs.</th></tr></thead>
+<tbody>
+<tr><td class="n">A. 5,000 requests/mo, full logging (~30k units, ~25k spans, ~1.5 GB, 15k LLM spans)</td><td>Free (30k &lt; 50k units)</td><td>Pro or overage on ~1.5 GB + scores</td><td>Pro $50 or Free if 25k span cap holds</td><td>Free (15k &lt; 40k LLM spans)</td></tr>
+<tr><td class="n">B. 30,000 requests/mo, 50% sampled (1.5 GB data, ~135k LLM spans, ~90k units)</td><td>Core $29 (100k units) + small overage</td><td>Starter/Pro depending on scores; ~$250+</td><td>Pro $50 (spans/GB near cap)</td><td>Pro ~$160 + overage for 35k extra spans (~$12)</td></tr>
+<tr><td class="n">C. 150,000 requests/mo, 10% sampled, 100k scores/mo</td><td>Core + overage (~$60–100)</td><td>Pro $249 + score overage</td><td>Enterprise quote (spans &gt; 50k)</td><td>Pro $160 + spans overage</td></tr>
+</tbody></table></div>
+<p>The ranking flips with architecture: tool-heavy agents favour Datadog's LLM-span meter; eval-heavy teams favour Braintrust's score-based pricing or Arize's unlimited evals; data-residency teams default to Langfuse self-host regardless of list price.</p>
+
+<h2 id="checklist">10. Selection and cost-control checklist</h2>
+<ol class="steps">
+  <li><b>Count units per request in your own agent</b> before comparing free tiers.</li>
+  <li><b>Measure payload size.</b> Trim prompts, retrieved chunks and images before logging; GB-metered vendors charge for them.</li>
+  <li><b>Sample production traffic</b> (5–20%) and keep 100% of errors and high-cost runs.</li>
+  <li><b>Do not trace every evaluator call</b> unless you accept that it is metered as an LLM span/observation.</li>
+  <li><b>Check retention requirements</b> — 14/15 days is debugging-only; 30–90 days costs more.</li>
+  <li><b>Confirm guardrails are separate</b> from observability and budget for judge-model tokens and latency.</li>
+  <li><b>Verify region pricing and VAT</b> on your invoice (Korean customers add 10% VAT; Datadog AP regional premium applies).</li>
+  <li><b>Keep an OTel export path</b> so switching platforms does not mean re-instrumenting.</li>
+  <li><b>Get Datadog's "LLM spans only" and retention-tier semantics in writing</b> before signing an annual commitment.</li>
+</ol>
+
+<h2 id="faq">11. Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What is the cheapest way to start for a small team?</summary><p>Arize AX Pro at $50/month gives 50,000 spans and 10 GB with unlimited evaluations and users, and Langfuse's Hobby tier is free for 50,000 units with a free MIT self-host option. Datadog's Free tier covers 40,000 LLM spans, which is generous for tool-heavy agents. For pure offline evaluation, Promptfoo and DeepEval are free libraries.</p></details>
+  <details><summary>Does Datadog include guardrails in Agent Observability?</summary><p>No. Agent Observability monitors and evaluates. Real-time blocking is AI Guard, a separate product billed per 1 million input tokens evaluated, including the full conversation context on each turn.</p></details>
+  <details><summary>Is OpenAI Evals still available?</summary><p>OpenAI's hosted Evals platform went read-only on 2026-10-31 and ended on 2026-11-30; OpenAI points users to Promptfoo for migration. The open-source OpenAI Evals repository remains public but is in maintenance mode.</p></details>
+  <details><summary>Why is my Datadog bill higher than the number of user requests?</summary><p>Datadog bills LLM spans, not user requests. An agent that calls the model three times per request generates three spans. Enabling tracing for LLM-as-a-judge evaluators adds more LLM spans.</p></details>
+  <details><summary>Can I self-host any of these?</summary><p>Langfuse is MIT-licensed and free to self-host. Arize Phoenix (open source) can be self-hosted, and AX Enterprise offers self-hosted deployment. Braintrust and Datadog Agent Observability are SaaS at the listed tiers.</p></details>
+  <details><summary>How many free traces are "50,000 units" in Langfuse?</summary><p>Units count each trace, observation (span, event, generation), score and facet result. A run with one trace, three LLM calls and two tool spans is about six units, so 50,000 units is roughly 8,000 runs of that shape.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.datadoghq.com/pricing/list/" target="_blank" rel="noopener">Datadog Pricing — Agent Observability and AI Guard (list, Dec 2026)</a><span class="d">Free 40k LLM spans; Pro $160 annual / $200 M2M / $240 on-demand; retention per 10k; AI Guard per 1M input tokens $0.80–1.20</span></li>
+  <li><a class="t" href="https://www.truefoundry.com/blog/datadog-llm-observability-pricing" target="_blank" rel="noopener">TrueFoundry — Datadog LLM Observability Pricing: 2026 Breakdown (updated 2026-10-15)</a><span class="d">Renaming, pricing history, billable span definition, regional premium, AI Guard caveats</span></li>
+  <li><a class="t" href="https://arize.com/pricing/" target="_blank" rel="noopener">Arize AX Pricing</a><span class="d">Free 25k spans / 1 GB / 15 days / unlimited evals; Pro $50 (50k spans, 10 GB, 30 days); Enterprise custom</span></li>
+  <li><a class="t" href="https://arize.com/resources/ai-observability-pricing/" target="_blank" rel="noopener">Arize — AI Observability Pricing: Compare 5 Tools (2026-08-10)</a><span class="d">How Arize and Datadog meter spans, ingestion and evals</span></li>
+  <li><a class="t" href="https://arize.com/compare/arize-vs-datadog/" target="_blank" rel="noopener">Arize — Arize vs Datadog comparison (2026-11-11)</a><span class="d">LLM span billing and evaluator tracing caveats</span></li>
+  <li><a class="t" href="https://www.langfuse.com/pricing" target="_blank" rel="noopener">Langfuse Pricing — Hobby, Core, Pro and self-hosting</a><span class="d">50,000 units free, Core $29, Pro $199, MIT self-host</span></li>
+  <li><a class="t" href="https://www.braintrust.dev/pricing" target="_blank" rel="noopener">Braintrust Pricing — Starter and Pro</a><span class="d">1 GB + 10,000 scores free; Pro $249 (5 GB, 50k scores); overage rates</span></li>
+  <li><a class="t" href="https://www.usagepricing.com/blueprint/trends/observability-meters-the-agent" target="_blank" rel="noopener">UsagePricing — Observability incumbents meter the AI agent (Oct 2026)</a><span class="d">Datadog retention restated 2026-09-24; AI Guard rate added 2026-10-23</span></li>
+  <li><a class="t" href="llm-observability-tracing-pricing-2026.html">Companion guide (Korean) — LLM observability &amp; tracing pricing (LangSmith, Langfuse, Helicone, Braintrust, LangWatch)</a><span class="d">Korean-language comparison with LangSmith and Helicone</span></li>
+  <li><a class="t" href="llm-eval-guardrail-tools-2026.html">Companion guide (Korean) — LLM evaluation &amp; guardrail tools (Promptfoo, DeepEval, Ragas, NeMo Guardrails)</a><span class="d">Open-source eval frameworks and OpenAI Evals sunset</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language reference based on vendor pricing pages and documentation checked on 2026-12-20 (KST). AI platform pricing changes frequently — Datadog changed its card structure twice in 2026 — so confirm every figure on the vendor's live pricing page and get contract terms (billing unit, retention, regional pricing) in writing. Not procurement or legal advice.</div>

@@ -1,0 +1,135 @@
+<p class="lead">"Hometax API" is not one API. The National Tax Service (NTS) opens exactly one free data API — <b>business registration authenticity check and business status lookup</b> (사업자등록정보 진위확인 및 상태조회) — while <b>cash receipts (현금영수증) and e-tax invoices are issued through NTS-certified ASPs</b>, not through Hometax itself. This guide separates the two, gives the free API's quotas and response fields, and sets out the cash-receipt rules a checkout must enforce: mandatory-issuance industries under <b>Income Tax Enforcement Decree Annex 3-3 (amended 2026-02-27)</b> must issue for every <b>₩100,000+</b> cash payment, the designated-code fallback <b>010-000-1234</b> within 5 days, and penalties of up to <b>20%</b> of the omitted amount.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 20, 2026 (KST) · NTS guidance, data.go.kr API listing (no. 15081808), Income Tax Act Enforcement Decree Annex 3-3 (amended 2026-02-27), ASP pricing pages (Dec 18, 2026)</dd></div>
+  <div><dt>Free NTS open API</dt><dd>Business registration authenticity + status · <b>100 businesses per call · 1,000,000 calls/day</b> · free · auto-approved on data.go.kr · data synced every 30 minutes</dd></div>
+  <div><dt>What NTS does <i>not</i> expose</dt><dd>No public Hometax API for issuing e-tax invoices or cash receipts. Use Hometax manually, an NTS-certified ASP, or your own NTS standard-certified system.</dd></div>
+  <div><dt>Cash receipt API list price</dt><dd>Popbill general-member list: <b>₩0 per cash receipt</b> · Hometax cash-receipt collection <b>₩30,000/month</b> · account lookup ₩5,000/month · minimum top-up ₩11,000 (VAT incl.); API integration rates are negotiated</dd></div>
+  <div><dt>Mandatory issuance trigger</dt><dd>Mandatory-issuance industries: any <b>₩100,000 or more</b> (VAT incl.) cash transaction · issue even when the customer does not ask · if no identifier is given, use designated code <b>010-000-1234</b> within 5 days</dd></div>
+  <div><dt>Main penalties</dt><dd>Mandatory-industry non-issuance <b>20%</b> of the omitted amount · refusal / false issuance 5% of the amount (min ₩5,000) per case · failure to join as a merchant: 1% of revenue apportioned over the non-joined period</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="split">1. What the NTS actually exposes — and what it does not</h2>
+<p>Teams often start by searching for a "Hometax cash receipt API" and end up buying the wrong product. There are two completely different channels:</p>
+<div class="tbl"><table>
+<thead><tr><th>Need</th><th>Channel</th><th>Provider</th><th>Cost / limit</th></tr></thead>
+<tbody>
+<tr><td class="n">Check a business number is real</td><td>NTS Open API on data.go.kr (authenticity check)</td><td>National Tax Service</td><td>Free · 100 per call · 1M calls/day</td></tr>
+<tr><td class="n">Check whether a business is active, suspended or closed, and its VAT type</td><td>NTS Open API on data.go.kr (status lookup)</td><td>National Tax Service</td><td>Free · same quota</td></tr>
+<tr><td class="n">Issue / cancel a cash receipt</td><td>Certified ASP API, or Hometax manually, or self-built standard-certified system</td><td>Popbill, Barobill, CODEF, Smartbill, etc.</td><td>ASP per-receipt / monthly fee</td></tr>
+<tr><td class="n">Pull cash receipts already filed in Hometax</td><td>"Hometax collection" (홈택스수집) product — a separate SKU</td><td>Certified ASP</td><td>Popbill list ₩30,000/month (cash receipts)</td></tr>
+<tr><td class="n">Issue an e-tax invoice (전자세금계산서)</td><td>Certified ASP API or NTS standard certification</td><td>Certified ASP</td><td>See the e-tax invoice guide</td></tr>
+</tbody></table></div>
+<div class="warnbox"><b>Watch the SKU name.</b> "Hometax collection" (홈택스수집) is a <i>read</i> product that pulls tax invoices and cash receipts already filed with the NTS. It does not let you issue a cash receipt. Issuance and collection are sold separately.</div>
+
+<h2 id="status-api">2. Business registration status &amp; authenticity API</h2>
+<p>The single NTS open API on the Public Data Portal bundles two operations. Both are free, and developer accounts are approved automatically after you request utilisation.</p>
+<div class="tbl"><table>
+<thead><tr><th>Operation</th><th>Input</th><th>Returns</th></tr></thead>
+<tbody>
+<tr><td class="n">Status lookup (상태조회)</td><td>Business registration number (10 digits)</td><td>Taxpayer status (continuing business / suspended / closed), VAT taxable type (general / simplified / tax-exempt), closure date, date of most recent VAT-type change</td></tr>
+<tr><td class="n">Authenticity check (진위확인)</td><td>Business number + opening date + representative name (and address / business name where requested)</td><td>Whether the submitted registration details match the NTS record</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Quota:</b> up to <b>100 business numbers per request</b> and <b>1,000,000 requests per day</b>; production traffic can be raised after registering a usage case.</li>
+  <li><b>Freshness:</b> the service mirrors the NTS registry about every <b>30 minutes</b>. A business that opened today may not appear for 1–2 days.</li>
+  <li><b>Format:</b> REST, JSON or XML. A service key from data.go.kr is required; the key is issued per account, not per end user.</li>
+  <li><b>Not included:</b> revenue, credit status, whether the business can issue tax invoices beyond the VAT-type flag, or bank account holder verification (that is a separate service).</li>
+</ul>
+<h3>Reading the result correctly</h3>
+<div class="tbl"><table>
+<thead><tr><th>Value in the response</th><th>Meaning</th><th>What your flow should do</th></tr></thead>
+<tbody>
+<tr><td class="n">Continuing business (계속사업자)</td><td>Registration is active; no suspension or closure filed</td><td>Check the VAT type to decide whether a tax invoice or receipt can be expected</td></tr>
+<tr><td class="n">Suspended (휴업자)</td><td>Suspension reported to the tax office</td><td>Flag the counterparty and re-check on the transaction date</td></tr>
+<tr><td class="n">Closed (폐업자)</td><td>Closure filed, or the tax office cancelled the registration for de-facto closure</td><td>Block new tax invoices; compare the closure date with the transaction date</td></tr>
+<tr><td class="n">General taxable (일반과세자)</td><td>Standard VAT taxpayer</td><td>Can issue tax invoices</td></tr>
+<tr><td class="n">Simplified taxable, tax-invoice issuer (간이과세자(세금계산서 발급사업자))</td><td>Simplified taxpayer allowed to issue tax invoices</td><td>Tax invoice possible</td></tr>
+<tr><td class="n">Simplified taxable (간이과세자) without the bracket</td><td>Simplified taxpayer that issues receipts only</td><td>Request a cash receipt or card receipt instead</td></tr>
+<tr><td class="n">Business-unit taxation (사업자단위과세)</td><td>Old branch number may show as closed after consolidation</td><td>Ask the counterparty for the current head-office number</td></tr>
+</tbody></table></div>
+
+<h2 id="cash-rules">3. Cash receipt rules every integration must enforce</h2>
+<p>Cash receipts (현금영수증) have been mandatory since 2005, but in practice the failure mode is not "no API" — it is <b>missing a legally required issuance</b>. The key provisions:</p>
+<ul>
+  <li><b>Merchant registration duty.</b> Businesses in consumer-facing industries (Income Tax Enforcement Decree Annex 3-2) must join as a cash-receipt merchant once revenue reaches ₩24 million in a year, within 60 days; corporations within 3 months of incorporation. Mandatory-issuance industries (Annex 3-3) have their own registration timeline.</li>
+  <li><b>Issue when asked.</b> A registered merchant must issue when the customer requests it for a cash payment and must not refuse or falsify.</li>
+  <li><b>Mandatory-issuance industries (Annex 3-3, amended 2026-02-27).</b> For cash transactions of <b>₩100,000 or more including VAT</b>, the merchant must issue a cash receipt <b>even if the customer does not ask</b>. Annex 3-3 covers professions (lawyers, accountants, tax advisors, patent attorneys, customs brokers, etc.), hospitals and clinics, clinics in defined specialties, nursing/boarding, general and entertainment-licensed lodging, food service, private academies, golf courses, funeral halls, wedding halls, real-estate brokerage, postpartum care centres, jewellery/watches, skin and nail salons, massage shops, photo studios, pet shops, furniture and appliance retail, internet cafés, and more.</li>
+  <li><b>No identifier from the customer?</b> If the customer did not request a receipt or you do not know their details, issue it with the NTS designated code <b>010-000-1234</b> within <b>5 days</b> of receiving the cash.</li>
+  <li><b>Self-reporting relief.</b> If an issuance was missed by mistake, reporting voluntarily to the tax office or issuing the receipt within <b>10 days</b> reduces the penalty by 50%.</li>
+</ul>
+<div class="tbl"><table>
+<thead><tr><th>Violation</th><th>Consequence</th></tr></thead>
+<tbody>
+<tr><td class="n">Mandatory-industry merchant fails to issue for ₩100,000+ cash</td><td><b>20%</b> of the unissued amount</td></tr>
+<tr><td class="n">Refusal to issue, or issuing false details</td><td>5% of the amount + min. ₩5,000 per case (whichever is greater)</td></tr>
+<tr><td class="n">Fake / fabricated cash receipt</td><td>2% (or 3%) of the supply value</td></tr>
+<tr><td class="n">Failure to register as a merchant by the deadline</td><td>1% of revenue for the tax period, apportioned by non-registered days</td></tr>
+<tr><td class="n">Not displaying the merchant sticker</td><td>Fine up to ₩500,000 (small individual merchants under ₩24M revenue exempt)</td></tr>
+</tbody></table></div>
+
+<h2 id="routes">4. How to issue cash receipts from your system</h2>
+<div class="tbl"><table>
+<thead><tr><th>Route</th><th>How it works</th><th>Cost</th><th>Best fit</th></tr></thead>
+<tbody>
+<tr><td class="n">Certified ASP API</td><td>POST transaction data to a certified issuer; the ASP transmits to the NTS and returns status</td><td>Popbill list ₩0/receipt (general member), negotiated for API members; Barobill and CODEF quote-based</td><td>Almost every online/offline checkout</td></tr>
+<tr><td class="n">Hometax manual</td><td>A person logs in with the business's joint certificate and issues or cancels</td><td>Free</td><td>Very low volume</td></tr>
+<tr><td class="n">Own NTS standard-certified system</td><td>Build and obtain NTS standard certification, transmit directly</td><td>No NTS fee; development and operations cost</td><td>Very high volume with an in-house tax platform team</td></tr>
+</tbody></table></div>
+<p>Published ASP list prices for the cash-receipt SKU (checked Dec 18, 2026):</p>
+<ul>
+  <li><b>Popbill:</b> cash receipt <b>₩0 per case</b> on the general-member list; Hometax cash-receipt collection <b>₩30,000/month</b>; account lookup ₩5,000/month; minimum top-up <b>₩11,000 (VAT incl.)</b>; no API base fee or setup fee per the developer FAQ. API integration rates are negotiated — ask for a written quote.</li>
+  <li><b>Barobill:</b> tiered pricing, no public numbers; integration/setup/maintenance/support ₩0; free test before production.</li>
+  <li><b>CODEF:</b> free sandbox; one-month demo with 100 real-data calls/day; production billed per valid response with a separate quote; postpaid on the 10th of the following month. Polling model (no webhook confirmed).</li>
+  <li>The ₩0 figure is the <i>issuance</i> fee on Popbill's list — you still pay for collection, lookups and reconciliation. Compare quotes at the same volume, cancellation count and lookup count.</li>
+</ul>
+
+<h2 id="architecture">5. Integration architecture and reliability checklist</h2>
+<ol class="steps">
+  <li><b>Keep the API key server-side.</b> The NTS data.go.kr service key and every ASP key must stay in server environment variables or a secret manager. Never embed them in a browser or mobile client.</li>
+  <li><b>Cache business-status results deliberately.</b> Because NTS data refreshes every 30 minutes, caching a lookup for 30–60 minutes is safe. Do not cache "closed" indefinitely — re-check at each invoicing event.</li>
+  <li><b>Validate 100 numbers per call, not 100 calls of 1.</b> Batch the authenticity check at merchant onboarding, not on every payment.</li>
+  <li><b>Handle soft failures.</b> NTS and ASP endpoints can return temporary errors. Store the request, retry idempotently with a request key, and surface a queue rather than blocking checkout.</li>
+  <li><b>Design cancellations.</b> Cash-receipt cancellation rules differ by channel; many ASPs allow same-day cancellation only. Capture a cancellation window and reason code in your data model.</li>
+  <li><b>Log what was issued, not the customer's identifier.</b> Store a hashed or masked phone number if you need to reconcile; the receipt number and NTS response are enough for audit.</li>
+  <li><b>Reconcile with collection.</b> Buy the "Hometax collection" SKU only if you need to pull filed receipts back into your ERP for VAT and income reconciliation. It is not required to issue.</li>
+  <li><b>Check the merchant's own registration.</b> Your company must be registered as a cash-receipt merchant before issuing; the API will reject an unregistered business ID.</li>
+</ol>
+
+<h2 id="timeline">6. 2026–2027 rule changes to watch</h2>
+<div class="tbl"><table>
+<thead><tr><th>Date / status</th><th>Change</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td class="n">2026-02-27</td><td>Income Tax Enforcement Decree Annex 3-3 (mandatory-issuance industries) amended</td><td>Check that every business category you onboard is classified against the latest annex</td></tr>
+<tr><td class="n">2027-01-01</td><td>New minimum wage and social-insurance rates take effect (not a cash-receipt change, but affects ₩100,000 thresholds on service bills)</td><td>Re-check product price display and VAT-inclusive totals</td></tr>
+<tr><td class="n">Pending</td><td>Tax-law amendments passed 2026-12-02 apply mostly to 2027 income and spending</td><td>No cash-receipt API format change announced as of 2026-12-20; monitor NTS notices</td></tr>
+</tbody></table></div>
+
+<h2 id="faq">7. Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is there a Hometax API for issuing cash receipts?</summary><p>No. The NTS's only open API is the business registration authenticity check and status lookup on data.go.kr. Cash receipts are issued through Hometax manually, through an NTS-certified ASP API (Popbill, Barobill, CODEF and similar), or through your own NTS standard-certified system.</p></details>
+  <details><summary>What does the free NTS API return, and how many calls can I make?</summary><p>Given a business number, it returns paying status (continuing / suspended / closed), VAT taxable type, closure date and the last VAT-type change date. Authenticity check matches business number, opening date and representative name. Limits are 100 businesses per request, 1,000,000 requests per day, and data is refreshed about every 30 minutes.</p></details>
+  <details><summary>When must a cash receipt be issued even if the customer does not ask?</summary><p>Businesses in the mandatory-issuance industries listed in Income Tax Enforcement Decree Annex 3-3 must issue for every cash transaction of ₩100,000 or more including VAT. If the customer's identifier is unknown, issue under the NTS designated code 010-000-1234 within 5 days.</p></details>
+  <details><summary>What happens if we miss a mandatory issuance?</summary><p>The penalty is 20% of the unissued amount. If you voluntarily report to the tax office or issue the receipt within 10 days of receiving the payment, the penalty is reduced by 50%.</p></details>
+  <details><summary>Is the cash receipt API really free on Popbill?</summary><p>Popbill's general-member list price for cash receipt issuance is ₩0 per case, but API integration members are on negotiated pricing. Hometax cash-receipt collection is ₩30,000 per month on the list, with a minimum top-up of ₩11,000 (VAT incl.). Confirm the quote at your expected volume and cancellation count.</p></details>
+  <details><summary>Do we need the "Hometax collection" product to issue receipts?</summary><p>No. Collection is a separate read product that pulls receipts already filed with the NTS into your system for reconciliation. Issuance and collection are separate SKUs.</p></details>
+  <details><summary>Can we call the NTS API directly from a mobile app?</summary><p>Do not. The service key would be exposed and the API has no CORS contract for public clients. Proxy calls through your backend and cache results.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.data.go.kr/data/15081808/openapi.do" target="_blank" rel="noopener">Public Data Portal — NTS business registration authenticity check &amp; status lookup (no. 15081808)</a><span class="d">Two operations, quotas (100 per call / 1M per day), JSON/XML, free, auto-approved</span></li>
+  <li><a class="t" href="https://www.nts.go.kr/comm/nttFileDownload.do?fileKey=8502b49eb86fe403fcd03b69f430d0a5" target="_blank" rel="noopener">National Tax Service — cash receipt and business account system guide</a><span class="d">Merchant registration duties, mandatory-issuance industries, ₩100,000 threshold, 5-day designated code, penalties</span></li>
+  <li><a class="t" href="https://www.law.go.kr/LSW/flDownload.do?flSeq=169814681" target="_blank" rel="noopener">Income Tax Act Enforcement Decree Annex 3-3 — mandatory-issuance industries (amended 2026-02-27)</a><span class="d">Full industry list</span></li>
+  <li><a class="t" href="https://www.marketpilot.it/guide/column-tax/business-number-lookup" target="_blank" rel="noopener">MarketPilot — business number lookup guide (2026-11-27)</a><span class="d">Hometax screen lookup and how to read status, VAT type, closure date and simplified taxpayer brackets</span></li>
+  <li><a class="t" href="https://www.techbaekgwa.co.kr/hometax-api-integration/" target="_blank" rel="noopener">Technical overview of Hometax API integration (2026-10-03)</a><span class="d">Confirms the single NTS open API and the ASP issuance route</span></li>
+  <li><a class="t" href="en-korea-tax-invoice-vat-api-guide-2026.html">Companion guide — Korea e-tax invoice API &amp; VAT guide (en)</a><span class="d">E-tax invoice routes, prices and simplified VAT registration</span></li>
+  <li><a class="t" href="en-korea-business-registration-kyb-api-guide-2026.html">Companion guide — Korea KYB: business number checksum, NTS status &amp; corporate registry</a><span class="d">Checksum validation and KYB flow</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language reference based on NTS guidance, data.go.kr API metadata and the Income Tax Enforcement Decree Annex 3-3 as checked on 2026-12-20 (KST). Statutory thresholds, industries and penalties change with law and NTS notices; confirm with the NTS or a Korean tax professional before relying on any rate for tax filings. Not legal or tax advice.</div>

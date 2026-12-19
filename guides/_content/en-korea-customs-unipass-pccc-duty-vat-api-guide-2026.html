@@ -1,0 +1,172 @@
+<p class="lead">Korea Customs (KCS) runs its imports, exports, duty and tariff lookups through <b>UNI-PASS</b>, and its developer surface is broader than most teams expect: about <b>55 Open APIs</b> (cargo clearance status, export fulfilment, exchange rates, HS codes, tariff rates, PCCC validation). Two rules catch developers out. First, <b>every API needs its own key</b> (crkyCn) granted per API in UNI-PASS. Second, the <b>Personal Customs Clearance Code (PCCC, 개인통관고유부호)</b> validation endpoint is XML-only, returns <b>HTTP 200 even on failure</b>, and signals the result in <b>tCnt (1 / 0 / -1)</b>. From <b>2026-02-02</b> postal code became a de-facto validation field, and from <b>2026-08-28</b> new PCCC issuers must confirm an <b>one-time verification code</b> sent by the customs office. This guide covers the tax math, the API map, and a production PCCC checkout flow.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 20, 2026 (KST) · UNI-PASS OpenAPI guides (v3.9–v4.1), data.go.kr Customs listings, Presidential Decree / Customs Act rules, practitioner integration write-ups (2026)</dd></div>
+  <div><dt>Duty-free threshold</dt><dd>Goods value <b>$150</b> (US-origin <b>$200</b> under the KORUS FTA special rule) for list clearance · over the threshold, duty + 10% VAT apply to the <b>entire</b> dutiable value (goods + international freight + insurance)</dd></div>
+  <div><dt>PCCC</dt><dd><code>P</code> + 12 digits · issued free by UNI-PASS · issued from 2026: <b>1-year validity</b>; earlier holders expire on their 2027 birthday</dd></div>
+  <div><dt>PCCC validation endpoint</dt><dd><code>GET https://unipass.customs.go.kr:38010/ext/rest/persEcmQry/retrievePersEcm</code> · params: <code>crkyCn</code>, <code>persEcm</code>, <code>pltxNm</code>, <code>cralTelno</code>, <code>custPsno</code> (postal code)</dd></div>
+  <div><dt>Response contract</dt><dd>XML only · always HTTP 200 · <code>tCnt=1</code> valid, <code>0</code> mismatch, <code>-1</code> system error · error list <code>persEcmQryRtnErrInfoVo</code> can be 0..n</dd></div>
+  <div><dt>Access rules</dt><dd>UNI-PASS business member only for PCCC validation · per-API key · domain names only (no IP calls) · TLS 1.2+ · no CORS</dd></div>
+  <div><dt>Free data</dt><dd>Customs cargo clearance status (API001) · export fulfilment (API002) · customs FX (API012) · HS code (API018) · tariff rates (API030) · last 3 years of cargo data</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="tax">1. Clearance routes and the duty/VAT calculation</h2>
+<p>Before touching an API, make sure your pricing logic matches the route the parcel will actually take.</p>
+<div class="tbl"><table>
+<thead><tr><th>Route</th><th>Who / what</th><th>Procedure</th><th>Tax</th></tr></thead>
+<tbody>
+<tr><td class="n">List clearance (목록통관)</td><td>Personal use, goods value ≤ $150 (US origin ≤ $200), not an excluded item</td><td>Courier submits the clearance list; no import declaration</td><td>Duty and VAT exempt (liquor/tobacco excises still apply)</td></tr>
+<tr><td class="n">Simplified import declaration (간이수입신고)</td><td>Over $150 (US $200) and ≤ $2,000</td><td>Short-form declaration; customs reviews</td><td>Duty + 10% VAT on the total dutiable value</td></tr>
+<tr><td class="n">General import declaration (일반수입신고)</td><td>Over $2,000, commercial quantities, or excluded goods</td><td>Full declaration via a licensed customs broker</td><td>Duty + VAT + excises</td></tr>
+</tbody></table></div>
+<div class="tbl"><table>
+<thead><tr><th>Tax</th><th>Formula</th></tr></thead>
+<tbody>
+<tr><td class="n">Customs duty</td><td>Dutiable value × duty rate</td></tr>
+<tr><td class="n">Individual consumption tax</td><td>(Dutiable value + duty) × rate (liquor, perfume, luxury watches, jewellery, etc.)</td></tr>
+<tr><td class="n">Liquor tax</td><td>(Dutiable value + duty) × liquor tax rate</td></tr>
+<tr><td class="n">Education tax</td><td>(liquor tax or individual consumption tax) × rate</td></tr>
+<tr><td class="n">Rural special tax</td><td>Individual consumption tax × rate</td></tr>
+<tr><td class="n">VAT</td><td>(Dutiable value + duty + individual consumption tax + liquor tax + education tax + rural tax) × <b>10%</b></td></tr>
+</tbody></table></div>
+<p><b>Worked example.</b> A $200 garment (FX 1,350 → ₩270,000) plus ₩20,000 international shipping: dutiable value ₩290,000; duty 13% = ₩37,700; VAT 10% = ₩32,770; total ₩70,470. At $140 (≈₩189,000) the same garment falls under $150 and is duty- and VAT-exempt under list clearance.</p>
+<div class="warnbox"><b>Dutiable value includes freight.</b> For the $150 test, goods value means the price paid plus the seller country's taxes, inland freight and insurance — international freight to Korea is excluded only when separately identifiable. Once you cross $150, international freight and insurance are added to the dutiable value and taxed with the rest. Orders split from the same seller on the same day, or arriving on a single B/L or AWB, are aggregated.</div>
+
+<h2 id="api-map">2. The UNI-PASS Open API map</h2>
+<p>Application is inside UNI-PASS: <b>My Menu → Service Management → OpenAPI Usage Management → OPEN API Application</b>. Pick each API separately; approval is often immediate for data APIs, while PCCC validation requires a business member account with a business registration number and privacy consent.</p>
+<div class="tbl"><table>
+<thead><tr><th>API</th><th>ID / endpoint family</th><th>Purpose</th><th>Key inputs</th></tr></thead>
+<tbody>
+<tr><td class="n">Cargo clearance progress</td><td>API001 · <code>cargoCsclQry</code></td><td>Import clearance status, shed, event history</td><td><code>cargMtNo</code> or <code>hblNo</code> / <code>mblNo</code> + <code>blYy</code> (arrival year)</td></tr>
+<tr><td class="n">Export fulfilment</td><td>API002</td><td>Export declaration fulfilment / shipment status</td><td>Export declaration number</td></tr>
+<tr><td class="n">Customs exchange rate</td><td>API012 · <code>trifFxrtInfoQry</code></td><td>Weekly customs FX rates for import / export</td><td>Date, import/export flag</td></tr>
+<tr><td class="n">HS code</td><td>API018</td><td>HS code description, unit, tax classification</td><td>HS code / keyword</td></tr>
+<tr><td class="n">Tariff rate lookup</td><td>API030</td><td>Current tariff rates by HS code, including FTA conventional rates and specific duties</td><td>10-digit HS code, optional rate-type code (e.g. <code>FUS1</code>)</td></tr>
+<tr><td class="n">PCCC validation</td><td>persEcmQry / <code>retrievePersEcm</code></td><td>Verify a clearance code against name / phone / postal code</td><td><code>persEcm</code>, <code>pltxNm</code>, <code>cralTelno</code>, optional <code>custPsno</code></td></tr>
+<tr><td class="n">Container, sea arrival, etc.</td><td>API020 / API021 / others (≈55 total)</td><td>Container details, sea arrival report, and more</td><td>API-specific</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Keys are per API.</b> A key for API001 will not work for API012 or PCCC validation. Request only the ones you call and store each separately.</li>
+  <li><b>Host and port:</b> <code>unipass.customs.go.kr:38010</code>, custom port. The API does not allow CORS, so browser calls fail preflight.</li>
+  <li><b>Domain only.</b> The customs office requires calls by hostname, not IP address; TLS 1.2 or higher.</li>
+  <li><b>XML only.</b> Parse XML on the server and normalise to JSON before returning it to clients.</li>
+</ul>
+
+<h2 id="pccc">3. PCCC validation: the endpoint, the errors, the traps</h2>
+<p>A PCCC is the 13-character code (<code>P</code> + 12 digits) that identifies the personal importer. The validation API lets a shopping mall check it at checkout instead of discovering the mismatch days later at customs.</p>
+<h3>Request</h3>
+<div class="tbl"><table>
+<thead><tr><th>Parameter</th><th>Meaning</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n"><code>crkyCn</code></td><td>API key</td><td>Server-side only</td></tr>
+<tr><td class="n"><code>persEcm</code></td><td>Personal clearance code</td><td>13 characters</td></tr>
+<tr><td class="n"><code>pltxNm</code></td><td>Consignee / taxpayer name</td><td>Must match the name registered to the code</td></tr>
+<tr><td class="n"><code>cralTelno</code></td><td>Mobile phone number</td><td>Since the 2021 revision, name OR phone (last 4 digits accepted) can satisfy the check</td></tr>
+<tr><td class="n"><code>custPsno</code></td><td>Postal code of the delivery address</td><td>Optional in the spec, but <b>since 2026-02-02</b> a mismatch causes clearance delay or block — treat as required</td></tr>
+</tbody></table></div>
+<h3>Response</h3>
+<div class="tbl"><table>
+<thead><tr><th><code>tCnt</code></th><th>Meaning</th><th>Handling</th></tr></thead>
+<tbody>
+<tr><td class="n">1</td><td>Valid — includes validity start and expiry dates (<code>valtPridStrtDt</code>, <code>valtPridXpirDt</code>)</td><td>Allow the order; store the expiry to re-prompt the user</td></tr>
+<tr><td class="n">0</td><td>Information mismatch — one or more error messages in <code>persEcmQryRtnErrInfoVo</code></td><td>Read the error array (can be 1..n, and can be a dict or list after XML parsing) and show a user-friendly message</td></tr>
+<tr><td class="n">-1</td><td>System error / invalid key</td><td>Retry with backoff or fail over; do not tell the customer the code is wrong</td></tr>
+</tbody></table></div>
+<p>Typical error messages you will translate into UI text:</p>
+<div class="tbl"><table>
+<thead><tr><th>UNI-PASS message (Korean)</th><th>User-facing meaning</th></tr></thead>
+<tbody>
+<tr><td class="n">납세의무자 개인통관고유부호가 존재하지 않습니다</td><td>The code does not exist — check the 13 characters</td></tr>
+<tr><td class="n">현재 사용중이 아닌 개인통관고유부호 입니다</td><td>Code is not in use — check status with Customs</td></tr>
+<tr><td class="n">납세의무자명 … 성명과 일치하지 않습니다</td><td>Name does not match the code holder</td></tr>
+<tr><td class="n">납세의무자 전화번호가 일치하지 않습니다</td><td>Phone number does not match</td></tr>
+<tr><td class="n">우편번호 … 일치하지 않습니다</td><td>Postal code does not match the registered address (2026-02-02 rule)</td></tr>
+<tr><td class="n">유효기간이 만료 된 개인통관고유부호</td><td>Expired — reissue in UNI-PASS</td></tr>
+</tbody></table></div>
+<h3>2026 changes to design for</h3>
+<ul>
+  <li><b>Postal code check (2026-02-02):</b> submit <code>custPsno</code> from the delivery address and compare it to what the customer typed; mismatches now stall clearance.</li>
+  <li><b>One-time verification code (from 2026-08-28):</b> new applicants and anyone changing their PCCC details must enter a one-time code sent by Customs to their email when entering consignee details at the shopping mall. Existing holders are exempt until they change or renew.</li>
+  <li><b>Validity:</b> codes issued from 2026 are valid for <b>1 year</b> from issue; codes issued before 2026 expire on the holder's <b>2027 birthday</b>. Your checkout should show the expiry date returned by the API and warn before it lapses.</li>
+</ul>
+<h3>Implementation pattern</h3>
+<ol class="steps">
+  <li><b>Proxy through your backend.</b> The key is issued once per business and controls every client; a leaked key stops all services. Keep it in an environment variable and never in the response or logs.</li>
+  <li><b>Call on blur and on submit.</b> Validate when the customer leaves the field, then again at payment; block the pay button only after showing the specific mismatch.</li>
+  <li><b>Do not retry business mismatches.</b> Retry only timeouts and network errors (1–2 attempts, ~500 ms apart); treat <code>tCnt=0</code> as a final answer.</li>
+  <li><b>Normalise the error array.</b> XML-to-dict parsers return a dict for a single error and a list for multiple errors.</li>
+  <li><b>Set a short timeout.</b> UNI-PASS publishes no SLA; a 5-second timeout with a clear "verify later" fallback is a common production choice.</li>
+  <li><b>Do not log the PCCC in plain text.</b> Mask the middle digits; store the validity flags, not the full error payload.</li>
+</ol>
+
+<h2 id="cargo">4. Cargo clearance status (API001) and duty inputs</h2>
+<p>For logistics dashboards and customer-service tools, API001 returns where an import shipment is: progress status (<code>prgsStts</code>), clearance status (<code>csclPrgsStts</code>), arrival date, shed name and an event history (bonded-area entry, import declaration acceptance, release).</p>
+<ul>
+  <li><b>Lookup keys:</b> cargo management number (<code>cargMtNo</code>), or House B/L (<code>hblNo</code>) / Master B/L (<code>mblNo</code>) plus the arrival year (<code>blYy</code>).</li>
+  <li><b>History window:</b> only the last <b>3 years</b> of cargo data is retained.</li>
+  <li><b>Multi-shipment B/Ls:</b> if the response starts with <code>[N00]</code>, the B/L carries several consignments; re-query each cargo management number for detail.</li>
+  <li><b>Real-time-ish updates:</b> updated as events occur; the public data listing marks the update cycle as real-time.</li>
+</ul>
+<p>For landed-cost and duty estimates without hard-coding rates:</p>
+<div class="tbl"><table>
+<thead><tr><th>API</th><th>What it gives you</th><th>Refresh</th></tr></thead>
+<tbody>
+<tr><td class="n">API012 customs FX</td><td>Weekly customs exchange rates set by the Commissioner of Customs under Customs Act Art. 18 — average of the prior week's basic rate; applies from Sunday</td><td>Weekly</td></tr>
+<tr><td class="n">API018 HS code</td><td>HS code description, unit, and tax-classification flag</td><td>On request</td></tr>
+<tr><td class="n">API030 tariff rate</td><td>Currently applicable tariff rates by 10-digit HS code: basic rate, conventional/FTA rates (type codes starting <code>F</code>), specific duties per unit, validity dates</td><td>Current rates only — no historical date lookup</td></tr>
+</tbody></table></div>
+<p>Combine: <b>FX from API012 → HS code from API018 → rate from API030</b>, then compute duty and VAT. Cache FX for the week and tariff lookups by HS code; rates change by notice, not by the minute.</p>
+
+<h2 id="access">5. Access rules, limits and costs</h2>
+<div class="tbl"><table>
+<thead><tr><th>Item</th><th>Rule</th></tr></thead>
+<tbody>
+<tr><td class="n">Who can apply</td><td>UNI-PASS individual, business, corporate, institution or developer accounts. PCCC validation is limited to business accounts with a business registration number and privacy consent; individual accounts cannot use it.</td></tr>
+<tr><td class="n">Key issuance</td><td>Separate key per API. Some APIs are approved immediately; others require review and may have a quota.</td></tr>
+<tr><td class="n">Calls</td><td>Domain name only (no IP), TLS 1.2+, no CORS. Open API cost is free, but per-API call quotas apply.</td></tr>
+<tr><td class="n">Data retention</td><td>Cargo clearance status: 3 years. Tariff rates: currently applicable only.</td></tr>
+<tr><td class="n">Support</td><td>Customs UNI-PASS technical support centre 1544-1285; e-commerce clearance desk 042-481-7630.</td></tr>
+</tbody></table></div>
+
+<h2 id="checklist">6. Cross-border checkout checklist (2026–2027)</h2>
+<ol class="steps">
+  <li><b>Collect the PCCC as a required field</b> for personal imports and label it clearly as <code>P</code> + 12 digits.</li>
+  <li><b>Validate at checkout</b> with name, phone and the delivery postal code; show the specific mismatch, not the raw XML message.</li>
+  <li><b>Store validity dates</b> from a successful validation and warn the customer before expiry.</li>
+  <li><b>For new or updated PCCCs since 2026-08-28</b>, remind customers to enter the one-time verification code emailed by Customs.</li>
+  <li><b>Show a duty/VAT estimate</b> using the $150 (US $200) threshold and the "entire dutiable value" rule, including international freight once over the line.</li>
+  <li><b>Warn against order splitting</b> — same seller, same day, or one AWB triggers aggregation.</li>
+  <li><b>Check excluded categories</b> (medicines, health supplements, food, cosmetics with restricted ingredients, liquor, tobacco, wireless devices) that cannot use list clearance.</li>
+  <li><b>Keep keys per API server-side</b> and rotate them if a developer leaves or a repository is exposed.</li>
+  <li><b>Log the minimum</b>: masked PCCC, validity result, timestamp and error code — never the full personal data in analytics.</li>
+</ol>
+
+<h2 id="faq">7. Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is the UNI-PASS Open API free?</summary><p>Yes. UNI-PASS Open APIs are provided free to members, with per-API call quotas. You need a UNI-PASS account and a separate key for each API.</p></details>
+  <details><summary>Why does the PCCC API always return HTTP 200?</summary><p>UNI-PASS signals business results in the XML body. Check <code>tCnt</code>: 1 is valid, 0 is a mismatch (read the error list), -1 is a system or key error. Do not judge success from the HTTP status.</p></details>
+  <details><summary>What changed on 2026-02-02?</summary><p>The customs office began checking the consignee's postal code against the PCCC. The <code>custPsno</code> parameter is still documented as optional, but missing or mismatched postal codes cause clearance delays or blocks, so submit it.</p></details>
+  <details><summary>How long is a PCCC valid?</summary><p>Codes issued from 2026 are valid for one year from issue. Codes issued before 2026 expire on the holder's 2027 birthday. The validation response returns the exact start and expiry dates.</p></details>
+  <details><summary>Can I call API001 with an IP address?</summary><p>No. UNI-PASS requires hostname-based calls and TLS 1.2 or higher, and does not enable CORS. Call from a server.</p></details>
+  <details><summary>What is the duty-free threshold and does it include shipping?</summary><p>Goods value up to $150 (US-origin up to $200) for personal use. For the threshold, goods value is the price plus the seller country's taxes, inland freight and insurance; international freight to Korea can be excluded when separately identifiable. Over the threshold, international freight and insurance are included in the dutiable value and taxed.</p></details>
+  <details><summary>Does tariff API030 show historical rates?</summary><p>No. It returns currently applicable rates by HS code, including FTA conventional rates and validity dates. For a historical audit, keep the rate you used with its retrieval date.</p></details>
+</div>
+
+<h2 id="src">Official sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://unipass.customs.go.kr/csp/myc/custsppt/cmmn/NtarBrkdMtCtr/openMYC0605014Q.do?ntarId=202105241608" target="_blank" rel="noopener">Korea Customs Service — Open API notice: PCCC validation API028 (2021-05-24)</a><span class="d">Parameters persEcm, pltxNm, cralTelno; name or phone validation</span></li>
+  <li><a class="t" href="https://www.data.go.kr/data/15126268/openapi.do" target="_blank" rel="noopener">Public Data Portal — Korea Customs cargo clearance progress (no. 15126268)</a><span class="d">UNI-PASS member requirement, cargo number / B/L lookup, 3-year window, XML, free, real-time</span></li>
+  <li><a class="t" href="https://www.data.go.kr/data/15101230/openapi.do" target="_blank" rel="noopener">Public Data Portal — Korea Customs exchange rate information (GW)</a><span class="d">Customs Act Art. 18 weekly FX; endpoint and parameters</span></li>
+  <li><a class="t" href="https://www.aincustoms.com/news/16" target="_blank" rel="noopener">Ain Customs — How to query cargo with the Customs API (2026-10-15)</a><span class="d">UNI-PASS OpenAPI guide v4.1, 55 APIs, API001 parameters and response fields</span></li>
+  <li><a class="t" href="https://chahyunwoo.dev/blog/VS7Jjr3dZO" target="_blank" rel="noopener">Hyunwoo Cha — Real-time PCCC validation for a cross-border shopping mall (2026-04-22)</a><span class="d">Endpoint, parameters, tCnt, 8 mismatch messages, 2026-02-02 postal code rule, CORS and proxy design</span></li>
+  <li><a class="t" href="https://gseekshare.tistory.com/982" target="_blank" rel="noopener">UNI-PASS Open API application guide (2026-07-28)</a><span class="d">Account types, required documents, key issuance, per-API review</span></li>
+  <li><a class="t" href="korea-overseas-direct-purchase-customs-kc-guide-2026.html">Companion guide (Korean) — overseas direct purchase customs, duty/VAT and KC certification</a><span class="d">$150/$200 threshold, excluded items, KC rules</span></li>
+  <li><a class="t" href="en-korea-ecommerce-seller-api-guide-2026.html">Companion guide — Korea e-commerce seller API guide (Coupang Wing, Naver Commerce, Cafe24)</a><span class="d">Order and fulfilment integrations</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">English-language reference based on Korea Customs UNI-PASS documentation, data.go.kr metadata and practitioner write-ups checked on 2026-12-20 (KST). Customs API specifications, validation rules and duty rates change by notice; confirm the current UNI-PASS guide and Customs notice before production use. Not legal or tax advice.</div>
