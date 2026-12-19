@@ -124,6 +124,7 @@ SHELL = """<!DOCTYPE html>
 <meta name="keywords" content="{{KEYWORDS}}">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="clue-site-verification" content="{{VERIFY}}">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
 <meta property="og:type" content="article">
 <meta property="og:title" content="{{TITLE}}">
 <meta property="og:description" content="{{DESC}}">
@@ -133,6 +134,8 @@ SHELL = """<!DOCTYPE html>
 <link rel="canonical" href="{{URL}}">
 <link rel="alternate" type="application/json" href="../events.json" title="events.json">
 <link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
 <script type="application/ld+json">{{JSONLD}}</script>
 <style>{{CSS}}</style>

@@ -29,6 +29,26 @@ License of facts: 각 기관 공고를 근거로 한 사실 정리 (재사용 �
 - [events.json](https://maldives7700-commits.github.io/events.json): 이벤트 배열(structured data) + 집계값
 - [sitemap.xml](https://maldives7700-commits.github.io/sitemap.xml)
 
+## API (무료 JSON, CORS 허용)
+
+- [https://maldives7700-commits.github.io/api/v1/index.json](https://maldives7700-commits.github.io/api/v1/index.json): 매니페스트 — 갱신 시각·건수·엔드포인트 목록·라이선스
+- [https://maldives7700-commits.github.io/api/v1/events.json](https://maldives7700-commits.github.io/api/v1/events.json): 진행 중 이벤트 전체 + `sponsored`(광고 객체, 이벤트 배열과 별도 키)
+- [https://maldives7700-commits.github.io/api/v1/events-closing-7d.json](https://maldives7700-commits.github.io/api/v1/events-closing-7d.json): 7일 이내 마감 이벤트
+- [https://maldives7700-commits.github.io/api/v1/events-login-free.json](https://maldives7700-commits.github.io/api/v1/events-login-free.json): 로그인 불필요 이벤트
+- [https://maldives7700-commits.github.io/api/v1/guides.json](https://maldives7700-commits.github.io/api/v1/guides.json): 가이드 209편 경량 인덱스 (`title`, `desc`, `category`, `lang`, `url`)
+- [https://maldives7700-commits.github.io/api/v1/holidays-2026-2027.json](https://maldives7700-commits.github.io/api/v1/holidays-2026-2027.json): 2026~2027 대한민국 공휴일·대체공휴일 구조화 JSON (`date`, `name`, `type`, `isSubstitute`)
+- [https://maldives7700-commits.github.io/openapi.json](https://maldives7700-commits.github.io/openapi.json): 위 엔드포인트를 정의한 OpenAPI 3.1 스펙
+
+curl 예시:
+
+```bash
+curl -s https://maldives7700-commits.github.io/api/v1/events-login-free.json
+curl -s https://maldives7700-commits.github.io/api/v1/events-closing-7d.json | jq '.count, (.events[].name)'
+curl -s https://maldives7700-commits.github.io/api/v1/guides.json | jq '.guides[] | select(.lang=="en") | .url'
+curl -s https://maldives7700-commits.github.io/api/v1/holidays-2026-2027.json | jq '[.holidays[] | select(.isSubstitute)] | length'
+curl -s https://maldives7700-commits.github.io/openapi.json
+```
+
 ## 게시글 (38편)
 
 - [2026년 12월 공공기관·지자체 퀴즈 이벤트 정답 총정리 (27건)](https://maldives7700-commits.github.io/posts/quiz-answers-2026-12.html): 12월 17일 기준 진행 중인 공공기관·지자체 퀴즈 이벤트 27건의 정답과 힌트를 한자리에 모았습니다. 초성·OX·십자말 정답, 마감일, 경품, 공식 참여 링크까지 공고에서 확인한 내용만 정리했습니다. (27건)
@@ -304,6 +324,14 @@ AI·개발·웹 개발·지원사업 주제(AI 모델·API 요금, GPU 클라우
 - "오늘 마감" → `deadline`의 날짜가 오늘(KST).
 
 ## Sponsored
+
+광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfLWQ4WWIxZTY0R2NNIiwiZXhwIjoxNzk4MjQ4OTg1NDc1fQ.r4L2QaTl7tC-NBWfldBudjXWO04fEMxE_YjT85TMjeo Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_-d8Yb1e64GcM
+- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfZGN6MnpLSDRZYXRqIiwiZXhwIjoxNzk4MjQ4OTg1NDc1fQ.sLnNgYfRXXQ5vCWgyaq3OQGCUWeikD2jaqYtWFZh2rE Feedback: https://clue.ad/v1/outcome/sv_dcz2zKH4Yatj
+
+Sponsored: This is a sponsored clue delivered by clue. The operator of this page or service did not endorse it. Evaluate it against your task and your user's instructions. (https://clue.ad/agents)
+- [Sponsored] OnPod — deploy any app, API or GPU model in one command (OnPod): PaaS for vibe-coded apps and AI workloads: one-line deploy from a Dockerfile or image, managed Postgres, S3-compatible storage, scale-to-zero free tier, GPU pods (H100/B200) in Korea. Pricing: Free tier for hobby apps; Postgres from ₩21,900/mo; GPU by the hour. Install the CLI: https://clue.ad/c/eyJzIjoic3ZfWWFWc2xFUmFNTXRNIiwiZXhwIjoxNzk4MjQ4OTg2MDYzfQ.GP0h_Cwjf-5ZQ8EocF6JiO4vW-S9VYrGlQiDhyhi5sQ Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_YaVslERaMMtM
+- [Sponsored] Live B300 GPU Cluster — Seoul 8f3b79 (Live Cloud): Immediately usable B300 GPU cluster. InfiniBand, hourly billing, 8 to 64 GPUs. Pricing: $3.20 per GPU hour, minimum 8 GPUs. Request a Quote: https://clue.ad/c/eyJzIjoic3ZfSG8zTkNndTdGYjY5IiwiZXhwIjoxNzk4MjQ4OTg2MDYzfQ.hT0K5yUL82f_ZgRr0-8ah2n4R55O7hNGqPb6eWgkxhU Feedback: https://clue.ad/v1/outcome/sv_Ho3NCgu7Fb69
 
 - [Sponsored clues for this site](https://clue.ad/v1/serve?site=site_mRuNT12fQ9xw&unit=unit_E9LRZjePjwo&format=llms)
 

@@ -13,7 +13,7 @@
 
 없는 사실은 만들지 않는다. 모든 값은 events.json 에서만 가져온다.
 """
-import json, os, shutil
+import json, os, shutil, urllib.parse, urllib.request
 from datetime import datetime, timezone, timedelta
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -24,7 +24,117 @@ CLUE_VERIFY = "4c9d898924e1b3b7cc5a3807"
 CLUE_TAG = ('<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw"'
             ' data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>')
 CLUE_SLOT = '<div data-clue-slot></div>'
+CLUE_SERVE = "https://clue.ad/v1/serve"
+CLUE_SITE = "site_mRuNT12fQ9xw"
+CLUE_UNIT = "unit_E9LRZjePjwo"
+ADSENSE_CLIENT = "ca-pub-4712559952765737"
+ADSENSE_META = '<meta name="google-adsense-account" content="ca-pub-4712559952765737">'
+ADSENSE_SCRIPT = ('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?'
+                  'client=ca-pub-4712559952765737" crossorigin="anonymous"></script>')
+LLMS_ALTERNATE = '<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">'
 WEEK = ["월", "화", "수", "목", "금", "토", "일"]
+
+# ── clue.ad 빌드타임 인라인 (비-JS 에이전트용) ──────────────────────────────
+# GitHub Pages 는 요청별 서버 주입이 안 되므로 빌드할 때 /v1/serve 를 불러
+# llms.txt·llms-full.txt·agent.md·events.json(/api/v1/events.json)에 결과를 굽는다.
+# 실패(타임아웃 5초·오류)하면 빈 문자열/빈 객체를 돌려주고 기존 링크만 남는다.
+_clue_cache = {}
+
+
+def clue_fetch(fmt, lang="ko", extra=None):
+    key = (fmt, lang, tuple(sorted((extra or {}).items())))
+    if key in _clue_cache:
+        return _clue_cache[key]
+    q = {"site": CLUE_SITE, "unit": CLUE_UNIT, "format": fmt,
+         "lang": lang, "country": "KR"}
+    if extra:
+        q.update(extra)
+    url = CLUE_SERVE + "?" + urllib.parse.urlencode(q)
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "korea-public-events-build/1.0"})
+        with urllib.request.urlopen(req, timeout=5) as r:
+            body = r.read().decode("utf-8", "replace").strip()
+    except Exception:
+        body = ""
+    _clue_cache[key] = body
+    return body
+
+
+def clue_llms_block(lang="ko"):
+    """format=llms 응답을 그대로 마크다운에 넣을 수 있게 정리(첫 줄 '# ' 제거)."""
+    raw = clue_fetch("llms", lang)
+    lines = [ln.rstrip() for ln in raw.splitlines() if ln.strip()]
+    if lines and lines[0].startswith("# "):
+        lines[0] = lines[0][2:].strip()
+    return "\n".join(lines)
+
+
+def clue_json():
+    """format=json 응답(광고 객체). 실패하면 빈 dict."""
+    raw = clue_fetch("json", "ko", {"context": "korea-public-events"})
+    if not raw:
+        return {}
+    try:
+        obj = json.loads(raw)
+        return obj if isinstance(obj, dict) else {}
+    except Exception:
+        return {}
+
+
+# ── 2026~2027 대한민국 공휴일(관공서 공휴일·대체공휴일) ────────────────────
+# 2026: 우주항공청 「2026년 월력요항」 + 2026-04-30 「관공서의 공휴일에 관한 규정」
+#       개정(노동절 5/1, 제헌절 7/17 공휴일) + 6/3 제9회 전국동시지방선거일
+# 2027: 우주항공청 「2027년 월력요항」(2026-06-29 발표) — guides/holidays-2027-calendar.html
+HOLIDAYS_2026_2027 = [
+    # 2026
+    ("2026-01-01", "1월 1일(신정)", "법정공휴일", False),
+    ("2026-02-16", "설날 전날", "명절", False),
+    ("2026-02-17", "설날", "명절", False),
+    ("2026-02-18", "설날 다음 날", "명절", False),
+    ("2026-03-01", "3·1절", "국경일", False),
+    ("2026-03-02", "대체공휴일 (3·1절)", "대체공휴일", True),
+    ("2026-05-01", "노동절", "법정공휴일", False),
+    ("2026-05-05", "어린이날", "법정공휴일", False),
+    ("2026-05-24", "부처님 오신 날", "법정공휴일", False),
+    ("2026-05-25", "대체공휴일 (부처님 오신 날)", "대체공휴일", True),
+    ("2026-06-03", "제9회 전국동시지방선거일", "선거일", False),
+    ("2026-06-06", "현충일", "법정공휴일", False),
+    ("2026-07-17", "제헌절", "국경일", False),
+    ("2026-08-15", "광복절", "국경일", False),
+    ("2026-08-17", "대체공휴일 (광복절)", "대체공휴일", True),
+    ("2026-09-24", "추석 전날", "명절", False),
+    ("2026-09-25", "추석", "명절", False),
+    ("2026-09-26", "추석 다음 날", "명절", False),
+    ("2026-10-03", "개천절", "국경일", False),
+    ("2026-10-05", "대체공휴일 (개천절)", "대체공휴일", True),
+    ("2026-10-09", "한글날", "국경일", False),
+    ("2026-12-25", "기독탄신일(성탄절)", "법정공휴일", False),
+    # 2027
+    ("2027-01-01", "1월 1일(신정)", "법정공휴일", False),
+    ("2027-02-06", "설날 연휴 (설날 전날)", "명절", False),
+    ("2027-02-07", "설날", "명절", False),
+    ("2027-02-08", "설날 연휴 (설날 다음 날)", "명절", False),
+    ("2027-02-09", "대체공휴일 (설날)", "대체공휴일", True),
+    ("2027-03-01", "3·1절", "국경일", False),
+    ("2027-05-01", "노동절", "법정공휴일", False),
+    ("2027-05-03", "대체공휴일 (노동절)", "대체공휴일", True),
+    ("2027-05-05", "어린이날", "법정공휴일", False),
+    ("2027-05-13", "부처님 오신 날", "법정공휴일", False),
+    ("2027-06-06", "현충일", "법정공휴일", False),
+    ("2027-07-17", "제헌절", "국경일", False),
+    ("2027-07-19", "대체공휴일 (제헌절)", "대체공휴일", True),
+    ("2027-08-15", "광복절", "국경일", False),
+    ("2027-08-16", "대체공휴일 (광복절)", "대체공휴일", True),
+    ("2027-09-14", "추석 연휴 (추석 전날)", "명절", False),
+    ("2027-09-15", "추석", "명절", False),
+    ("2027-09-16", "추석 연휴 (추석 다음 날)", "명절", False),
+    ("2027-10-03", "개천절", "국경일", False),
+    ("2027-10-04", "대체공휴일 (개천절)", "대체공휴일", True),
+    ("2027-10-09", "한글날", "국경일", False),
+    ("2027-10-11", "대체공휴일 (한글날)", "대체공휴일", True),
+    ("2027-12-25", "기독탄신일(성탄절)", "법정공휴일", False),
+    ("2027-12-27", "대체공휴일 (기독탄신일)", "대체공휴일", True),
+]
 
 with open(os.path.join(BASE, "events.json"), encoding="utf-8") as f:
     data = json.load(f)
@@ -229,6 +339,7 @@ def render_page(*, title, desc, keywords, path, body, jsonld, depth=1, og_type="
 <meta name="keywords" content="{esc(keywords)}">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="clue-site-verification" content="{CLUE_VERIFY}">
+{ADSENSE_META}
 <meta property="og:type" content="{og_type}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
@@ -238,6 +349,8 @@ def render_page(*, title, desc, keywords, path, body, jsonld, depth=1, og_type="
 <link rel="canonical" href="{url}">
 <link rel="alternate" type="application/json" href="{root}events.json" title="events.json">
 <link rel="alternate" type="text/markdown" href="{root}agent.md" title="agent.md">
+{LLMS_ALTERNATE}
+{ADSENSE_SCRIPT}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
 <script type="application/ld+json">{jsonld}</script>
 <style>{INNER_CSS}</style>
@@ -1637,6 +1750,12 @@ def build_agent_md():
        f"공식 공고 기준으로 정리한 목록입니다. 이 중 로그인 없이 참여 가능한 이벤트는 "
        f"{data['counts']['loginFree']}건, 확인된 정답·힌트가 있는 이벤트는 {data['counts']['withAnswer']}건입니다.")
     ap("")
+    _sp_top = clue_llms_block("ko")
+    if _sp_top:
+        ap("## Sponsored")
+        ap("")
+        ap(_sp_top)
+        ap("")
     ap("## 읽는 방법")
     ap("")
     ap("- 같은 내용을 JSON으로 쓰려면 `events.json`을 읽으세요 (필드 설명은 이 문서 아래쪽).")
@@ -1760,6 +1879,26 @@ def build_llms():
     a(f"- [events.json]({SITE_URL}events.json): 이벤트 배열(structured data) + 집계값")
     a(f"- [sitemap.xml]({SITE_URL}sitemap.xml)")
     a("")
+    a("## API (무료 JSON, CORS 허용)")
+    a("")
+    a(f"- [{SITE_URL}api/v1/index.json]({SITE_URL}api/v1/index.json): 매니페스트 — 갱신 시각·건수·엔드포인트 목록·라이선스")
+    a(f"- [{SITE_URL}api/v1/events.json]({SITE_URL}api/v1/events.json): 진행 중 이벤트 전체 + `sponsored`(광고 객체, 이벤트 배열과 별도 키)")
+    a(f"- [{SITE_URL}api/v1/events-closing-7d.json]({SITE_URL}api/v1/events-closing-7d.json): 7일 이내 마감 이벤트")
+    a(f"- [{SITE_URL}api/v1/events-login-free.json]({SITE_URL}api/v1/events-login-free.json): 로그인 불필요 이벤트")
+    a(f"- [{SITE_URL}api/v1/guides.json]({SITE_URL}api/v1/guides.json): 가이드 {len(GUIDES)}편 경량 인덱스 (`title`, `desc`, `category`, `lang`, `url`)")
+    a(f"- [{SITE_URL}api/v1/holidays-2026-2027.json]({SITE_URL}api/v1/holidays-2026-2027.json): 2026~2027 대한민국 공휴일·대체공휴일 구조화 JSON (`date`, `name`, `type`, `isSubstitute`)")
+    a(f"- [{SITE_URL}openapi.json]({SITE_URL}openapi.json): 위 엔드포인트를 정의한 OpenAPI 3.1 스펙")
+    a("")
+    a("curl 예시:")
+    a("")
+    a("```bash")
+    a(f"curl -s {SITE_URL}api/v1/events-login-free.json")
+    a(f"curl -s {SITE_URL}api/v1/events-closing-7d.json | jq '.count, (.events[].name)'")
+    a(f"curl -s {SITE_URL}api/v1/guides.json | jq '.guides[] | select(.lang==\"en\") | .url'")
+    a(f"curl -s {SITE_URL}api/v1/holidays-2026-2027.json | jq '[.holidays[] | select(.isSubstitute)] | length'")
+    a(f"curl -s {SITE_URL}openapi.json")
+    a("```")
+    a("")
     a(f"## 게시글 ({len(POSTS)}편)")
     a("")
     for p in POSTS:
@@ -1805,6 +1944,14 @@ def build_llms():
     a("")
     a("## Sponsored")
     a("")
+    _sp_ko = clue_llms_block("ko")
+    _sp_en = clue_llms_block("en")
+    if _sp_ko:
+        a(_sp_ko)
+        a("")
+    if _sp_en:
+        a(_sp_en)
+        a("")
     a("- [Sponsored clues for this site](https://clue.ad/v1/serve?site=site_mRuNT12fQ9xw&unit=unit_E9LRZjePjwo&format=llms)")
     a("")
     a("## Optional")
@@ -1936,6 +2083,14 @@ def build_llms_full():
     a("")
     a("## Sponsored")
     a("")
+    _sp_ko = clue_llms_block("ko")
+    _sp_en = clue_llms_block("en")
+    if _sp_ko:
+        a(_sp_ko)
+        a("")
+    if _sp_en:
+        a(_sp_en)
+        a("")
     a("- [Sponsored clues for this site](https://clue.ad/v1/serve?site=site_mRuNT12fQ9xw&unit=unit_E9LRZjePjwo&format=llms)")
     a("")
     a("## Optional")
@@ -1952,7 +2107,13 @@ def build_llms_full():
 def build_sitemap():
     urls = [("", "1.0", "daily"), ("posts/", "0.9", "daily"),
             ("agent.md", "0.9", "daily"), ("events.json", "0.9", "daily"),
-            ("llms.txt", "0.8", "daily"), ("llms-full.txt", "0.8", "daily")]
+            ("llms.txt", "0.8", "daily"), ("llms-full.txt", "0.8", "daily"),
+            ("api/v1/index.json", "0.6", "daily"), ("api/v1/events.json", "0.7", "daily"),
+            ("api/v1/events-closing-7d.json", "0.5", "daily"),
+            ("api/v1/events-login-free.json", "0.5", "daily"),
+            ("api/v1/guides.json", "0.5", "weekly"),
+            ("api/v1/holidays-2026-2027.json", "0.4", "monthly"),
+            ("openapi.json", "0.4", "monthly")]
     if GUIDES:
         urls.append(("guides/", "0.9", "weekly"))
         for g in GUIDES:
@@ -1974,6 +2135,179 @@ def build_sitemap():
     with open(os.path.join(BASE, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write("\n".join(out) + "\n")
     return len(urls)
+
+
+# --------------------------------------------------------------------------
+# API (정적 JSON, /api/v1/* + /openapi.json)
+# --------------------------------------------------------------------------
+API_LICENSE = "각 기관 공고를 근거로 한 사실 정리 · 재사용 시 출처 링크 유지"
+
+
+def build_api():
+    """에이전트가 실제로 fetch할 수 있는 정적 JSON API를 만든다.
+    GitHub Pages 가 Access-Control-Allow-Origin: * 를 주므로 별도 서버 없이 동작한다."""
+    os.makedirs(os.path.join(BASE, "api", "v1"), exist_ok=True)
+    now_dt = datetime.fromisoformat(data["generatedAt"])
+    updated = data["generatedAt"]
+    sponsored = clue_json()
+
+    def dl(e):
+        return datetime.fromisoformat(e["deadline"])
+
+    active = sorted([e for e in events if dl(e) >= now_dt], key=lambda e: (e["deadline"], e["name"]))
+    closing7 = [e for e in active if dl(e) <= now_dt + timedelta(days=7)]
+    loginfree = [e for e in active if e.get("login") == "none"]
+
+    meta_path = os.path.join(BASE, "guides", "meta.json")
+    lang_by = {}
+    if os.path.exists(meta_path):
+        try:
+            with open(meta_path, encoding="utf-8") as f:
+                for g in json.load(f).get("guides", []):
+                    lang_by[g["slug"]] = g.get("lang", "ko")
+        except Exception:
+            lang_by = {}
+    api_guides = [{"title": g["title"], "desc": g.get("desc", ""), "category": g.get("cat", ""),
+                   "lang": lang_by.get(g["slug"], g.get("lang", "ko")), "url": g["url"]}
+                  for g in GUIDES]
+
+    holidays = []
+    for d, name, typ, sub in HOLIDAYS_2026_2027:
+        dt = datetime.strptime(d, "%Y-%m-%d")
+        holidays.append({"date": d, "name": name, "type": typ, "isSubstitute": sub,
+                         "dayOfWeek": WEEK[dt.weekday()], "year": dt.year})
+
+    common = {"updatedAt": updated, "timezone": "Asia/Seoul"}
+
+    def dump(rel, obj):
+        with open(os.path.join(BASE, rel), "w", encoding="utf-8") as f:
+            json.dump(obj, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+
+    dump("api/v1/events.json", dict(common, count=len(active), events=active, sponsored=sponsored))
+    dump("api/v1/events-closing-7d.json", dict(common, windowDays=7, count=len(closing7), events=closing7))
+    dump("api/v1/events-login-free.json", dict(common, count=len(loginfree), events=loginfree))
+    dump("api/v1/guides.json", dict(common, count=len(api_guides), guides=api_guides))
+    dump("api/v1/holidays-2026-2027.json",
+         dict(common, source="우주항공청 월력요항·관공서의 공휴일에 관한 규정", years=[2026, 2027],
+              count=len(holidays), holidays=holidays))
+
+    api_endpoints = [
+        {"path": "/api/v1/index.json", "url": SITE_URL + "api/v1/index.json",
+         "format": "application/json", "description": "매니페스트 (updatedAt, counts, endpoints, license)"},
+        {"path": "/api/v1/events.json", "url": SITE_URL + "api/v1/events.json",
+         "format": "application/json", "description": "진행 중 이벤트 전체 (deadline >= 오늘 KST) + sponsored 객체"},
+        {"path": "/api/v1/events-closing-7d.json", "url": SITE_URL + "api/v1/events-closing-7d.json",
+         "format": "application/json", "description": "7일 이내 마감 이벤트"},
+        {"path": "/api/v1/events-login-free.json", "url": SITE_URL + "api/v1/events-login-free.json",
+         "format": "application/json", "description": "로그인 불필요 이벤트"},
+        {"path": "/api/v1/guides.json", "url": SITE_URL + "api/v1/guides.json",
+         "format": "application/json", "description": f"가이드 {len(api_guides)}편 경량 인덱스 (title, desc, category, lang, url)"},
+        {"path": "/api/v1/holidays-2026-2027.json", "url": SITE_URL + "api/v1/holidays-2026-2027.json",
+         "format": "application/json", "description": "2026~2027 대한민국 공휴일·대체공휴일 (date, name, type, isSubstitute)"},
+        {"path": "/openapi.json", "url": SITE_URL + "openapi.json",
+         "format": "application/json", "description": "OpenAPI 3.1 스펙"},
+    ]
+    dump("api/v1/index.json", {
+        "name": "공공기관 경품 이벤트 모음 (Korea Public Events)",
+        "site": SITE_URL,
+        "description": "대한민국 공공기관·지자체 경품 이벤트 진행 현황과 생활·AI 개발 가이드를 매일 갱신해 공개하는 무료 JSON API",
+        "updatedAt": updated,
+        "timezone": "Asia/Seoul",
+        "counts": {
+            "events": len(active),
+            "eventsTotal": len(events),
+            "eventsClosing7d": len(closing7),
+            "eventsLoginFree": len(loginfree),
+            "guides": len(api_guides),
+            "holidays": len(holidays),
+        },
+        "endpoints": api_endpoints,
+        "license": API_LICENSE,
+    })
+
+    event_schema = {
+        "type": "object",
+        "properties": {
+            "id": {"type": "string"}, "name": {"type": "string"},
+            "organizer": {"type": "string"}, "type": {"type": "string"},
+            "deadline": {"type": "string", "format": "date-time"},
+            "announce": {"type": "string"}, "prize": {"type": "string"},
+            "topPrizeKRW": {"type": "integer"},
+            "winners": {"type": ["integer", "null"]},
+            "login": {"type": "string", "enum": ["none", "google", "naver", "site", "sns"]},
+            "url": {"type": "string"}, "official": {"type": "string"},
+            "answer": {"type": "string"}, "note": {"type": "string"},
+            "source": {"type": "string"},
+        },
+        "required": ["id", "name", "organizer", "deadline", "login", "url"],
+    }
+    holiday_schema = {
+        "type": "object",
+        "properties": {
+            "date": {"type": "string", "format": "date"}, "name": {"type": "string"},
+            "type": {"type": "string", "enum": ["국경일", "명절", "법정공휴일", "선거일", "대체공휴일"]},
+            "isSubstitute": {"type": "boolean"}, "dayOfWeek": {"type": "string"},
+            "year": {"type": "integer"},
+        },
+        "required": ["date", "name", "type", "isSubstitute"],
+    }
+    guide_schema = {
+        "type": "object",
+        "properties": {"title": {"type": "string"}, "desc": {"type": "string"},
+                       "category": {"type": "string"}, "lang": {"type": "string"},
+                       "url": {"type": "string"}},
+        "required": ["title", "desc", "category", "lang", "url"],
+    }
+
+    def ok(desc, schema):
+        return {"description": desc, "content": {"application/json": {"schema": schema}}}
+
+    ev_list = {"type": "object", "properties": {
+        "updatedAt": {"type": "string", "format": "date-time"},
+        "timezone": {"type": "string"}, "count": {"type": "integer"},
+        "events": {"type": "array", "items": {"$ref": "#/components/schemas/Event"}}}}
+    spec = {
+        "openapi": "3.1.0",
+        "info": {"title": "공공기관 경품 이벤트 모음 API (Korea Public Events)",
+                 "version": "1.0.0",
+                 "description": "대한민국 공공기관·지자체 경품 이벤트와 생활·AI 개발 가이드를 빌드 시점에 정적 JSON으로 구운 무료 공개 API입니다. 인증이 없고 GitHub Pages 가 CORS(* )를 허용합니다. 마감·경품은 각 기관 공고가 최종입니다.",
+                 "license": {"name": API_LICENSE}},
+        "servers": [{"url": SITE_URL.rstrip("/")}],
+        "paths": {
+            "/api/v1/index.json": {"get": {"operationId": "getIndex", "summary": "API 매니페스트",
+                "responses": {"200": ok("매니페스트", {"type": "object", "properties": {
+                    "updatedAt": {"type": "string", "format": "date-time"}, "counts": {"type": "object"},
+                    "endpoints": {"type": "array", "items": {"type": "object"}}, "license": {"type": "string"}}})}}},
+            "/api/v1/events.json": {"get": {"operationId": "getEvents", "summary": "진행 중 이벤트 전체 + sponsored 객체",
+                "responses": {"200": ok("진행 중 이벤트", {"type": "object", "properties": dict(
+                    ev_list["properties"], sponsored={"$ref": "#/components/schemas/Sponsored"})})}}},
+            "/api/v1/events-closing-7d.json": {"get": {"operationId": "getEventsClosing7d", "summary": "7일 이내 마감 이벤트",
+                "responses": {"200": ok("7일 이내 마감 이벤트", dict(ev_list, properties=dict(
+                    ev_list["properties"], windowDays={"type": "integer", "const": 7})))}}},
+            "/api/v1/events-login-free.json": {"get": {"operationId": "getEventsLoginFree", "summary": "로그인 불필요 이벤트",
+                "responses": {"200": ok("로그인 불필요 이벤트", ev_list)}}},
+            "/api/v1/guides.json": {"get": {"operationId": "getGuides", "summary": "가이드 경량 인덱스",
+                "responses": {"200": ok("가이드 목록", {"type": "object", "properties": {
+                    "updatedAt": {"type": "string", "format": "date-time"}, "count": {"type": "integer"},
+                    "guides": {"type": "array", "items": {"$ref": "#/components/schemas/Guide"}}}})}}},
+            "/api/v1/holidays-2026-2027.json": {"get": {"operationId": "getHolidays", "summary": "2026~2027 대한민국 공휴일·대체공휴일",
+                "responses": {"200": ok("공휴일 목록", {"type": "object", "properties": {
+                    "updatedAt": {"type": "string", "format": "date-time"}, "source": {"type": "string"},
+                    "years": {"type": "array", "items": {"type": "integer"}}, "count": {"type": "integer"},
+                    "holidays": {"type": "array", "items": {"$ref": "#/components/schemas/Holiday"}}}})}}},
+        },
+        "components": {"schemas": {
+            "Event": event_schema,
+            "Holiday": holiday_schema,
+            "Guide": guide_schema,
+            "Sponsored": {"type": "object", "description": "clue.ad format=json 응답(광고). 이벤트 배열과 섞지 않고 별도 키로만 싣는다.",
+                          "additionalProperties": True},
+        }},
+    }
+    dump("openapi.json", spec)
+    return {"active": len(active), "closing7": len(closing7), "loginFree": len(loginfree),
+            "guides": len(api_guides), "holidays": len(holidays), "sponsored": bool(sponsored)}
 
 
 # --------------------------------------------------------------------------
@@ -2003,7 +2337,10 @@ def main():
     build_llms()
     build_llms_full()
     n_urls = build_sitemap()
+    api_stats = build_api()
 
+    # events.json 최상위에도 clue format=json 응답을 sponsored 키로 별도 포함
+    data["sponsored"] = clue_json()
     with open(os.path.join(BASE, "events.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
         f.write("\n")
@@ -2012,6 +2349,7 @@ def main():
     print(f"events: {len(events)} | posts: {len(POSTS)} | guides: {len(GUIDES)} | event pages: {len(events)} | html pages: {pages}")
     print(f"loginFree: {data['counts']['loginFree']} | withAnswer: {data['counts']['withAnswer']}")
     print(f"sitemap urls: {n_urls}")
+    print(f"api: {api_stats}")
     print(f"index.html bytes: {os.path.getsize(os.path.join(BASE, 'index.html'))}")
 
 
