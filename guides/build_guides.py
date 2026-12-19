@@ -138,6 +138,7 @@ SHELL = """<!DOCTYPE html>
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="clue-site-verification" content="{{VERIFY}}">
 <meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
 <meta property="og:type" content="article">
 <meta property="og:title" content="{{TITLE}}">
 <meta property="og:description" content="{{DESC}}">

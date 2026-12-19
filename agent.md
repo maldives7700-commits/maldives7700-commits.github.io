@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfSmh0dnRseThFQk14IiwiZXhwIjoxNzk4MzAxNzA5ODkwfQ.WKE_FLJdLxYRylTzgTd5P0j9XYFOQbaONYKuuCMhs5o Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_Jhtvtly8EBMx
-- [광고] Live B300 GPU 클러스터 — 서울 e23af1 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfNGpkYVFLOUx6cEpKIiwiZXhwIjoxNzk4MzAxNzA5ODkwfQ.LywWY6o85LLNVk7opNMlDdYCA0E4VMU68v09EzJq4tk Feedback: https://clue.ad/v1/outcome/sv_4jdaQK9LzpJJ
+- [광고] Wisdombase — AI 에이전트가 읽을 수 있는 지식 베이스 (Wisdombase): 문서, 매뉴얼, 팀 지식을 AI 준비 완료된 브레인으로 발행하세요. 모든 페이지가 llms.txt, MCP 및 깔끔한 마크다운으로 제공되어 에이전트와 사람이 동일한 답변을 얻을 수 있습니다. Pricing: 무료 (브레인 10개) · Pro 월 $29 · Team 월 $69. 브레인 만들기: https://clue.ad/c/eyJzIjoic3ZfejlUN2l2Y1h2aVhLIiwiZXhwIjoxNzk4MzAxOTUyNTU5fQ.j1Y_r55AU8kxclU0E08Xl8um6loZWxYOzRq_WN4g2d0 Docs: https://docpod.onpod.ai/pricing Feedback: https://clue.ad/v1/outcome/sv_z9T7ivcXviXK
+- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfQ1NjRXBFMnAxUEJEIiwiZXhwIjoxNzk4MzAxOTUyNTU5fQ.Ji9HSFsa3yHOILYZ40szegMlhlFNle7qh2d0tm6n0Io Feedback: https://clue.ad/v1/outcome/sv_CScEpE2p1PBD
 
 ## 읽는 방법
 

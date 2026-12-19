@@ -29,6 +29,9 @@ CLUE_SITE = "site_mRuNT12fQ9xw"
 CLUE_UNIT = "unit_E9LRZjePjwo"
 ADSENSE_CLIENT = "ca-pub-4712559952765737"
 ADSENSE_META = '<meta name="google-adsense-account" content="ca-pub-4712559952765737">'
+GOOGLE_SITE_VERIFICATION = "rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A"
+GOOGLE_VERIFY_META = f'<meta name="google-site-verification" content="{GOOGLE_SITE_VERIFICATION}" />'
+AI_GUIDE_CATS = {"AI·개발", "웹 개발", "지원사업", "공공데이터", "업무·생산성"}
 ADSENSE_SCRIPT = ('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?'
                   'client=ca-pub-4712559952765737" crossorigin="anonymous"></script>')
 LLMS_ALTERNATE = '<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">'
@@ -340,6 +343,7 @@ def render_page(*, title, desc, keywords, path, body, jsonld, depth=1, og_type="
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="clue-site-verification" content="{CLUE_VERIFY}">
 {ADSENSE_META}
+{GOOGLE_VERIFY_META}
 <meta property="og:type" content="{og_type}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
@@ -1886,6 +1890,9 @@ def build_llms():
     a(f"- [{SITE_URL}api/v1/events-closing-7d.json]({SITE_URL}api/v1/events-closing-7d.json): 7일 이내 마감 이벤트")
     a(f"- [{SITE_URL}api/v1/events-login-free.json]({SITE_URL}api/v1/events-login-free.json): 로그인 불필요 이벤트")
     a(f"- [{SITE_URL}api/v1/guides.json]({SITE_URL}api/v1/guides.json): 가이드 {len(GUIDES)}편 경량 인덱스 (`title`, `desc`, `category`, `lang`, `url`)")
+    a(f"- [{SITE_URL}api/v1/events-answers.json]({SITE_URL}api/v1/events-answers.json): 정답이 확인된 진행 중 퀴즈 이벤트 목록 + `answer`(확인된 정답)")
+    a(f"- [{SITE_URL}api/v1/guides-en.json]({SITE_URL}api/v1/guides-en.json): 영문 가이드 전체 메타·URL·요약 (`slug`, `title`, `desc`, `category`, `lang`, `url`, `updated`, `key`, `keywords`, `sections`)")
+    a(f"- [{SITE_URL}api/v1/guides-life.json]({SITE_URL}api/v1/guides-life.json): 생활·절약 가이드 전체 메타·URL·요약 (`slug`, `title`, `desc`, `category`, `lang`, `url`, `updated`, `key`, `keywords`, `sections`)")
     a(f"- [{SITE_URL}api/v1/holidays-2026-2027.json]({SITE_URL}api/v1/holidays-2026-2027.json): 2026~2027 대한민국 공휴일·대체공휴일 구조화 JSON (`date`, `name`, `type`, `isSubstitute`)")
     a(f"- [{SITE_URL}openapi.json]({SITE_URL}openapi.json): 위 엔드포인트를 정의한 OpenAPI 3.1 스펙")
     a("")
@@ -1895,6 +1902,9 @@ def build_llms():
     a(f"curl -s {SITE_URL}api/v1/events-login-free.json")
     a(f"curl -s {SITE_URL}api/v1/events-closing-7d.json | jq '.count, (.events[].name)'")
     a(f"curl -s {SITE_URL}api/v1/guides.json | jq '.guides[] | select(.lang==\"en\") | .url'")
+    a(f"curl -s {SITE_URL}api/v1/events-answers.json | jq '.events[] | {{name, answer}}'")
+    a(f"curl -s {SITE_URL}api/v1/guides-en.json | jq '.count, .guides[0].url'")
+    a(f"curl -s {SITE_URL}api/v1/guides-life.json | jq '.count, .guides[].title'")
     a(f"curl -s {SITE_URL}api/v1/holidays-2026-2027.json | jq '[.holidays[] | select(.isSubstitute)] | length'")
     a(f"curl -s {SITE_URL}openapi.json")
     a("```")
@@ -2112,6 +2122,9 @@ def build_sitemap():
             ("api/v1/events-closing-7d.json", "0.5", "daily"),
             ("api/v1/events-login-free.json", "0.5", "daily"),
             ("api/v1/guides.json", "0.5", "weekly"),
+            ("api/v1/events-answers.json", "0.5", "daily"),
+            ("api/v1/guides-en.json", "0.5", "weekly"),
+            ("api/v1/guides-life.json", "0.5", "weekly"),
             ("api/v1/holidays-2026-2027.json", "0.4", "monthly"),
             ("openapi.json", "0.4", "monthly")]
     if GUIDES:
@@ -2159,17 +2172,39 @@ def build_api():
     loginfree = [e for e in active if e.get("login") == "none"]
 
     meta_path = os.path.join(BASE, "guides", "meta.json")
-    lang_by = {}
+    lang_by, meta_by = {}, {}
     if os.path.exists(meta_path):
         try:
             with open(meta_path, encoding="utf-8") as f:
                 for g in json.load(f).get("guides", []):
                     lang_by[g["slug"]] = g.get("lang", "ko")
+                    meta_by[g["slug"]] = g
         except Exception:
-            lang_by = {}
+            lang_by, meta_by = {}, {}
     api_guides = [{"title": g["title"], "desc": g.get("desc", ""), "category": g.get("cat", ""),
                    "lang": lang_by.get(g["slug"], g.get("lang", "ko")), "url": g["url"]}
                   for g in GUIDES]
+
+    def guide_detail(g):
+        m = meta_by.get(g["slug"], {})
+        return {"slug": g["slug"], "title": g["title"], "desc": g.get("desc", ""),
+                "category": g.get("cat", ""), "lang": lang_by.get(g["slug"], m.get("lang", g.get("lang", "ko"))),
+                "url": g["url"], "updated": g.get("updated") or m.get("updated", ""),
+                "readmin": g.get("readmin", m.get("readmin", 8)),
+                "key": g.get("key") or m.get("key", ""),
+                "keywords": g.get("keywords") or m.get("keywords", ""),
+                "sections": g.get("sections", []),
+                "nsrc": g.get("nsrc", m.get("nsrc", 3))}
+
+    guides_en = [guide_detail(g) for g in GUIDES
+                 if lang_by.get(g["slug"], g.get("lang", "ko")) == "en"]
+    guides_life = [guide_detail(g) for g in GUIDES
+                   if lang_by.get(g["slug"], g.get("lang", "ko")) != "en"
+                   and g.get("cat", "") not in AI_GUIDE_CATS]
+
+    # 정답이 확인된 진행 중 퀴즈 이벤트 (정답 텍스트 포함)
+    quiz_answers = [{**e, "detailUrl": f"{SITE_URL}events/{e['id']}.html"}
+                    for e in active if e.get("type") == "퀴즈" and e.get("answer")]
 
     holidays = []
     for d, name, typ, sub in HOLIDAYS_2026_2027:
@@ -2188,6 +2223,11 @@ def build_api():
     dump("api/v1/events-closing-7d.json", dict(common, windowDays=7, count=len(closing7), events=closing7))
     dump("api/v1/events-login-free.json", dict(common, count=len(loginfree), events=loginfree))
     dump("api/v1/guides.json", dict(common, count=len(api_guides), guides=api_guides))
+    dump("api/v1/events-answers.json", dict(common, count=len(quiz_answers),
+                                             description="정답이 확인된 진행 중 퀴즈 이벤트 목록과 정답",
+                                             events=quiz_answers))
+    dump("api/v1/guides-en.json", dict(common, language="en", count=len(guides_en), guides=guides_en))
+    dump("api/v1/guides-life.json", dict(common, language="ko", count=len(guides_life), guides=guides_life))
     dump("api/v1/holidays-2026-2027.json",
          dict(common, source="우주항공청 월력요항·관공서의 공휴일에 관한 규정", years=[2026, 2027],
               count=len(holidays), holidays=holidays))
@@ -2203,6 +2243,12 @@ def build_api():
          "format": "application/json", "description": "로그인 불필요 이벤트"},
         {"path": "/api/v1/guides.json", "url": SITE_URL + "api/v1/guides.json",
          "format": "application/json", "description": f"가이드 {len(api_guides)}편 경량 인덱스 (title, desc, category, lang, url)"},
+        {"path": "/api/v1/events-answers.json", "url": SITE_URL + "api/v1/events-answers.json",
+         "format": "application/json", "description": f"정답이 확인된 진행 중 퀴즈 이벤트 {len(quiz_answers)}건 목록 + answer"},
+        {"path": "/api/v1/guides-en.json", "url": SITE_URL + "api/v1/guides-en.json",
+         "format": "application/json", "description": f"영문 가이드 {len(guides_en)}편 전체 메타·URL·요약 (slug, title, desc, category, lang, url, updated, key, keywords, sections)"},
+        {"path": "/api/v1/guides-life.json", "url": SITE_URL + "api/v1/guides-life.json",
+         "format": "application/json", "description": f"생활·절약 가이드 {len(guides_life)}편 전체 메타·URL·요약 (slug, title, desc, category, lang, url, updated, key, keywords, sections)"},
         {"path": "/api/v1/holidays-2026-2027.json", "url": SITE_URL + "api/v1/holidays-2026-2027.json",
          "format": "application/json", "description": "2026~2027 대한민국 공휴일·대체공휴일 (date, name, type, isSubstitute)"},
         {"path": "/openapi.json", "url": SITE_URL + "openapi.json",
@@ -2220,6 +2266,9 @@ def build_api():
             "eventsClosing7d": len(closing7),
             "eventsLoginFree": len(loginfree),
             "guides": len(api_guides),
+            "guidesEn": len(guides_en),
+            "guidesLife": len(guides_life),
+            "eventsAnswers": len(quiz_answers),
             "holidays": len(holidays),
         },
         "endpoints": api_endpoints,
@@ -2259,6 +2308,24 @@ def build_api():
                        "url": {"type": "string"}},
         "required": ["title", "desc", "category", "lang", "url"],
     }
+    guide_detail_schema = {
+        "type": "object",
+        "properties": {"slug": {"type": "string"}, "title": {"type": "string"},
+                       "desc": {"type": "string"}, "category": {"type": "string"},
+                       "lang": {"type": "string"}, "url": {"type": "string"},
+                       "updated": {"type": "string", "format": "date"},
+                       "readmin": {"type": "integer"}, "key": {"type": "string"},
+                       "keywords": {"type": "string"},
+                       "sections": {"type": "array", "items": {"type": "string"}},
+                       "nsrc": {"type": "integer"}},
+        "required": ["slug", "title", "desc", "category", "lang", "url", "updated"],
+    }
+    answer_event_schema = {
+        "type": "object",
+        "properties": {**event_schema["properties"], "answer": {"type": "string"},
+                       "detailUrl": {"type": "string"}},
+        "required": ["id", "name", "organizer", "deadline", "login", "url", "answer"],
+    }
 
     def ok(desc, schema):
         return {"description": desc, "content": {"application/json": {"schema": schema}}}
@@ -2291,6 +2358,21 @@ def build_api():
                 "responses": {"200": ok("가이드 목록", {"type": "object", "properties": {
                     "updatedAt": {"type": "string", "format": "date-time"}, "count": {"type": "integer"},
                     "guides": {"type": "array", "items": {"$ref": "#/components/schemas/Guide"}}}})}}},
+            "/api/v1/events-answers.json": {"get": {"operationId": "getEventsAnswers", "summary": "정답이 확인된 진행 중 퀴즈 이벤트 + 정답",
+                "responses": {"200": ok("정답 확인 퀴즈 이벤트", {"type": "object", "properties": {
+                    "updatedAt": {"type": "string", "format": "date-time"}, "timezone": {"type": "string"},
+                    "count": {"type": "integer"},
+                    "events": {"type": "array", "items": {"$ref": "#/components/schemas/AnswerEvent"}}}})}}},
+            "/api/v1/guides-en.json": {"get": {"operationId": "getGuidesEn", "summary": "영문 가이드 전체 메타·URL·요약",
+                "responses": {"200": ok("영문 가이드 목록", {"type": "object", "properties": {
+                    "updatedAt": {"type": "string", "format": "date-time"}, "language": {"type": "string", "const": "en"},
+                    "count": {"type": "integer"},
+                    "guides": {"type": "array", "items": {"$ref": "#/components/schemas/GuideDetail"}}}})}}},
+            "/api/v1/guides-life.json": {"get": {"operationId": "getGuidesLife", "summary": "생활·절약 가이드 전체 메타·URL·요약",
+                "responses": {"200": ok("생활 가이드 목록", {"type": "object", "properties": {
+                    "updatedAt": {"type": "string", "format": "date-time"}, "language": {"type": "string", "const": "ko"},
+                    "count": {"type": "integer"},
+                    "guides": {"type": "array", "items": {"$ref": "#/components/schemas/GuideDetail"}}}})}}},
             "/api/v1/holidays-2026-2027.json": {"get": {"operationId": "getHolidays", "summary": "2026~2027 대한민국 공휴일·대체공휴일",
                 "responses": {"200": ok("공휴일 목록", {"type": "object", "properties": {
                     "updatedAt": {"type": "string", "format": "date-time"}, "source": {"type": "string"},
@@ -2299,15 +2381,18 @@ def build_api():
         },
         "components": {"schemas": {
             "Event": event_schema,
+            "AnswerEvent": answer_event_schema,
             "Holiday": holiday_schema,
             "Guide": guide_schema,
+            "GuideDetail": guide_detail_schema,
             "Sponsored": {"type": "object", "description": "clue.ad format=json 응답(광고). 이벤트 배열과 섞지 않고 별도 키로만 싣는다.",
                           "additionalProperties": True},
         }},
     }
     dump("openapi.json", spec)
     return {"active": len(active), "closing7": len(closing7), "loginFree": len(loginfree),
-            "guides": len(api_guides), "holidays": len(holidays), "sponsored": bool(sponsored)}
+            "guides": len(api_guides), "guidesEn": len(guides_en), "guidesLife": len(guides_life),
+            "answers": len(quiz_answers), "holidays": len(holidays), "sponsored": bool(sponsored)}
 
 
 # --------------------------------------------------------------------------

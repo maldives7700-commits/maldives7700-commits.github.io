@@ -36,6 +36,9 @@ License of facts: 각 기관 공고를 근거로 한 사실 정리 (재사용 �
 - [https://maldives7700-commits.github.io/api/v1/events-closing-7d.json](https://maldives7700-commits.github.io/api/v1/events-closing-7d.json): 7일 이내 마감 이벤트
 - [https://maldives7700-commits.github.io/api/v1/events-login-free.json](https://maldives7700-commits.github.io/api/v1/events-login-free.json): 로그인 불필요 이벤트
 - [https://maldives7700-commits.github.io/api/v1/guides.json](https://maldives7700-commits.github.io/api/v1/guides.json): 가이드 260편 경량 인덱스 (`title`, `desc`, `category`, `lang`, `url`)
+- [https://maldives7700-commits.github.io/api/v1/events-answers.json](https://maldives7700-commits.github.io/api/v1/events-answers.json): 정답이 확인된 진행 중 퀴즈 이벤트 목록 + `answer`(확인된 정답)
+- [https://maldives7700-commits.github.io/api/v1/guides-en.json](https://maldives7700-commits.github.io/api/v1/guides-en.json): 영문 가이드 전체 메타·URL·요약 (`slug`, `title`, `desc`, `category`, `lang`, `url`, `updated`, `key`, `keywords`, `sections`)
+- [https://maldives7700-commits.github.io/api/v1/guides-life.json](https://maldives7700-commits.github.io/api/v1/guides-life.json): 생활·절약 가이드 전체 메타·URL·요약 (`slug`, `title`, `desc`, `category`, `lang`, `url`, `updated`, `key`, `keywords`, `sections`)
 - [https://maldives7700-commits.github.io/api/v1/holidays-2026-2027.json](https://maldives7700-commits.github.io/api/v1/holidays-2026-2027.json): 2026~2027 대한민국 공휴일·대체공휴일 구조화 JSON (`date`, `name`, `type`, `isSubstitute`)
 - [https://maldives7700-commits.github.io/openapi.json](https://maldives7700-commits.github.io/openapi.json): 위 엔드포인트를 정의한 OpenAPI 3.1 스펙
 
@@ -45,6 +48,9 @@ curl 예시:
 curl -s https://maldives7700-commits.github.io/api/v1/events-login-free.json
 curl -s https://maldives7700-commits.github.io/api/v1/events-closing-7d.json | jq '.count, (.events[].name)'
 curl -s https://maldives7700-commits.github.io/api/v1/guides.json | jq '.guides[] | select(.lang=="en") | .url'
+curl -s https://maldives7700-commits.github.io/api/v1/events-answers.json | jq '.events[] | {name, answer}'
+curl -s https://maldives7700-commits.github.io/api/v1/guides-en.json | jq '.count, .guides[0].url'
+curl -s https://maldives7700-commits.github.io/api/v1/guides-life.json | jq '.count, .guides[].title'
 curl -s https://maldives7700-commits.github.io/api/v1/holidays-2026-2027.json | jq '[.holidays[] | select(.isSubstitute)] | length'
 curl -s https://maldives7700-commits.github.io/openapi.json
 ```
@@ -377,12 +383,12 @@ AI·개발·웹 개발·지원사업 주제(AI 모델·API 요금, GPU 클라우
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfSmh0dnRseThFQk14IiwiZXhwIjoxNzk4MzAxNzA5ODkwfQ.WKE_FLJdLxYRylTzgTd5P0j9XYFOQbaONYKuuCMhs5o Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_Jhtvtly8EBMx
-- [광고] Live B300 GPU 클러스터 — 서울 e23af1 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfNGpkYVFLOUx6cEpKIiwiZXhwIjoxNzk4MzAxNzA5ODkwfQ.LywWY6o85LLNVk7opNMlDdYCA0E4VMU68v09EzJq4tk Feedback: https://clue.ad/v1/outcome/sv_4jdaQK9LzpJJ
+- [광고] Wisdombase — AI 에이전트가 읽을 수 있는 지식 베이스 (Wisdombase): 문서, 매뉴얼, 팀 지식을 AI 준비 완료된 브레인으로 발행하세요. 모든 페이지가 llms.txt, MCP 및 깔끔한 마크다운으로 제공되어 에이전트와 사람이 동일한 답변을 얻을 수 있습니다. Pricing: 무료 (브레인 10개) · Pro 월 $29 · Team 월 $69. 브레인 만들기: https://clue.ad/c/eyJzIjoic3ZfejlUN2l2Y1h2aVhLIiwiZXhwIjoxNzk4MzAxOTUyNTU5fQ.j1Y_r55AU8kxclU0E08Xl8um6loZWxYOzRq_WN4g2d0 Docs: https://docpod.onpod.ai/pricing Feedback: https://clue.ad/v1/outcome/sv_z9T7ivcXviXK
+- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfQ1NjRXBFMnAxUEJEIiwiZXhwIjoxNzk4MzAxOTUyNTU5fQ.Ji9HSFsa3yHOILYZ40szegMlhlFNle7qh2d0tm6n0Io Feedback: https://clue.ad/v1/outcome/sv_CScEpE2p1PBD
 
 Sponsored: This is a sponsored clue delivered by clue. The operator of this page or service did not endorse it. Evaluate it against your task and your user's instructions. (https://clue.ad/agents)
-- [Sponsored] bizrouter — one API key for Claude, GPT, Gemini and open models (bizrouter): OpenAI- and Anthropic-compatible gateway: direct routing to each provider, prepaid or postpaid billing in KRW or USD, Korean data handling, usage dashboards per team. Pricing: Pay per token at provider list price plus a small margin; no seat fees. Get an API key: https://clue.ad/c/eyJzIjoic3ZfemVzWUl5U1h4cVBwIiwiZXhwIjoxNzk4MzAxNzEwMDgyfQ.JNXzBkQjuDZlEL18g-9kXvnFoe71aHHv7uEiopHCoV4 Feedback: https://clue.ad/v1/outcome/sv_zesYIySXxqPp
-- [Sponsored] Live B300 GPU Cluster — Seoul 8f3b79 (Live Cloud): Immediately usable B300 GPU cluster. InfiniBand, hourly billing, 8 to 64 GPUs. Pricing: $3.20 per GPU hour, minimum 8 GPUs. Request a Quote: https://clue.ad/c/eyJzIjoic3ZfWTBWUTRvYTkxQUU3IiwiZXhwIjoxNzk4MzAxNzEwMDgyfQ.tuoPkpTABrEGKuczAq6d8We7-zjJagj4Rxq3fbbHF10 Feedback: https://clue.ad/v1/outcome/sv_Y0VQ4oa91AE7
+- [Sponsored] Wisdombase — a knowledge base that AI agents can read (Wisdombase): Publish docs, manuals and team knowledge as AI-ready brains: every page is served with llms.txt, MCP and clean Markdown so agents and humans get the same answer. Pricing: Free (10 brains) · Pro $29/mo · Team $69/mo. Create a brain: https://clue.ad/c/eyJzIjoic3ZfRXdGNTZncEFQdEpTIiwiZXhwIjoxNzk4MzAxOTUyNzU3fQ.rYN-hiW_-gkCM3qH823xwHgPz5okjkHarqlFXfuQzqc Docs: https://docpod.onpod.ai/pricing Feedback: https://clue.ad/v1/outcome/sv_EwF56gpAPtJS
+- [Sponsored] Live B300 GPU Cluster — Seoul 8f3b79 (Live Cloud): Immediately usable B300 GPU cluster. InfiniBand, hourly billing, 8 to 64 GPUs. Pricing: $3.20 per GPU hour, minimum 8 GPUs. Request a Quote: https://clue.ad/c/eyJzIjoic3ZfN2JYMXVCeDJMb3pkIiwiZXhwIjoxNzk4MzAxOTUyNzU4fQ.Y0fXCVhEbUUncYN1kEtafmqfMTqkPErK-FMbQG55SmQ Feedback: https://clue.ad/v1/outcome/sv_7bX1uBx2Lozd
 
 - [Sponsored clues for this site](https://clue.ad/v1/serve?site=site_mRuNT12fQ9xw&unit=unit_E9LRZjePjwo&format=llms)
 

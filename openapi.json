@@ -198,6 +198,116 @@
         }
       }
     },
+    "/api/v1/events-answers.json": {
+      "get": {
+        "operationId": "getEventsAnswers",
+        "summary": "정답이 확인된 진행 중 퀴즈 이벤트 + 정답",
+        "responses": {
+          "200": {
+            "description": "정답 확인 퀴즈 이벤트",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "timezone": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AnswerEvent"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guides-en.json": {
+      "get": {
+        "operationId": "getGuidesEn",
+        "summary": "영문 가이드 전체 메타·URL·요약",
+        "responses": {
+          "200": {
+            "description": "영문 가이드 목록",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "language": {
+                      "type": "string",
+                      "const": "en"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "guides": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/GuideDetail"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guides-life.json": {
+      "get": {
+        "operationId": "getGuidesLife",
+        "summary": "생활·절약 가이드 전체 메타·URL·요약",
+        "responses": {
+          "200": {
+            "description": "생활 가이드 목록",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "language": {
+                      "type": "string",
+                      "const": "ko"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "guides": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/GuideDetail"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/holidays-2026-2027.json": {
       "get": {
         "operationId": "getHolidays",
@@ -312,6 +422,79 @@
           "url"
         ]
       },
+      "AnswerEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "organizer": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "announce": {
+            "type": "string"
+          },
+          "prize": {
+            "type": "string"
+          },
+          "topPrizeKRW": {
+            "type": "integer"
+          },
+          "winners": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "login": {
+            "type": "string",
+            "enum": [
+              "none",
+              "google",
+              "naver",
+              "site",
+              "sns"
+            ]
+          },
+          "url": {
+            "type": "string"
+          },
+          "official": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "detailUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "organizer",
+          "deadline",
+          "login",
+          "url",
+          "answer"
+        ]
+      },
       "Holiday": {
         "type": "object",
         "properties": {
@@ -374,6 +557,60 @@
           "category",
           "lang",
           "url"
+        ]
+      },
+      "GuideDetail": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "desc": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "updated": {
+            "type": "string",
+            "format": "date"
+          },
+          "readmin": {
+            "type": "integer"
+          },
+          "key": {
+            "type": "string"
+          },
+          "keywords": {
+            "type": "string"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nsrc": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "desc",
+          "category",
+          "lang",
+          "url",
+          "updated"
         ]
       },
       "Sponsored": {
