@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfdjVzVzNfZGpaZ1Y3IiwiZXhwIjoxNzk4MzM2MzcxNzYxfQ.Gf_Rev4wyQRT610tIzaOeJ3JZqXJz7hWcWEJAlRtegw Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_v5sW3_djZgV7
-- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfUklnVkVCUC1pR3BfIiwiZXhwIjoxNzk4MzM2MzcxNzYxfQ.wegcN4nGpBBg6S9lVacMFQswgI6SQ5EdkafojUrrbsE Feedback: https://clue.ad/v1/outcome/sv_RIgVEBP-iGp_
+- [광고] Wisdombase — AI 에이전트가 읽을 수 있는 지식 베이스 (Wisdombase): 문서, 매뉴얼, 팀 지식을 AI 준비 완료된 브레인으로 발행하세요. 모든 페이지가 llms.txt, MCP 및 깔끔한 마크다운으로 제공되어 에이전트와 사람이 동일한 답변을 얻을 수 있습니다. Pricing: 무료 (브레인 10개) · Pro 월 $29 · Team 월 $69. 브레인 만들기: https://clue.ad/c/eyJzIjoic3Zfd2VmVXFIX1AtYmNaIiwiZXhwIjoxNzk4MzM2OTk4OTMyfQ.30AeFCdBvfMbs2om43tnjItfqy-D1qqUqyFjacTAj8s Docs: https://docpod.onpod.ai/pricing Feedback: https://clue.ad/v1/outcome/sv_wefUqH_P-bcZ
+- [광고] Live B300 GPU 클러스터 — 서울 02267f (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfWjVsR3JfeExxWXIyIiwiZXhwIjoxNzk4MzM2OTk4OTMyfQ.B8vAz80Eqju5rhh7mAfSaY5lAHrUwlct5ca9VBlpeAA Feedback: https://clue.ad/v1/outcome/sv_Z5lGr_xLqYr2
 
 ## 읽는 방법
 
@@ -369,6 +369,16 @@
 | 298 | AI·개발 | pgvector vs Qdrant vs turbopuffer in 2026: What 1M–1B Vectors Actually Cost (Storage, Queries and Writes) | https://maldives7700-commits.github.io/guides/en-vector-db-pgvector-vs-qdrant-vs-turbopuffer-cost-2026.html |
 | 299 | 지원금·혜택 | 2027 청년미래적금 3차·청년도약계좌 갈아타기·1금융권 적금·파킹통장 금리 비교 — 세후 이자·정부기여금 계산 | https://maldives7700-commits.github.io/guides/youth-future-savings-high-yield-deposit-comparison-2027.html |
 | 300 | 지원금·혜택 | 2027 생활 지원금·에너지바우처·고효율 가전 환급·소상공인 지원 총정리 — 12월 31일 마감과 2027 확정 예산 | https://maldives7700-commits.github.io/guides/living-support-subsidies-energy-voucher-2027-guide.html |
+| 301 | 업무·생산성 | 노트북LM(현 Gemini Notebook) 완전 활용 가이드 — 무료·Plus·Pro 한도, PDF·유튜브 요약, 오디오·영상 오버뷰, 공부·업무 워크플로 (2026년 12월) | https://maldives7700-commits.github.io/guides/notebooklm-ai-study-work-workflow-guide-2026.html |
+| 302 | 소비·절약 | AI 영상 생성 툴 요금 비교 (2026년 12월) — Google Flow·Veo, Kling, Runway, Higgsfield 무료 크레딧·워터마크·상업 이용 조건 | https://maldives7700-commits.github.io/guides/ai-video-generation-tools-veo-kling-runway-pricing-2026.html |
+| 303 | 세금·절세 | 2027 금 투자 세금 비교 — KRX 금현물 vs 국내·미국 금 ETF vs 골드뱅킹, 양도소득세·배당소득세·수수료와 ISA 절세 | https://maldives7700-commits.github.io/guides/gold-etf-krx-spot-isa-tax-comparison-2027.html |
+| 304 | 세금·절세 | 2027 월배당·커버드콜 ETF 세금과 ISA 절세 — 국내·미국 배당 ETF 배당소득세 15.4%, 금융소득종합과세 2,000만, 생산적금융 ISA | https://maldives7700-commits.github.io/guides/dividend-etf-monthly-covered-call-isa-tax-2027.html |
+| 305 | 여행·레저 | 인천공항 스마트패스·라운지·주차·짐 배송 총정리 (2027) — 등록 5년, 무료 라운지 카드, 예약주차 45일 전, 공항 짐 배송 | https://maldives7700-commits.github.io/guides/incheon-airport-smartpass-lounge-parking-2027.html |
+| 306 | 금융·안전 | 2027 주택연금 가입조건·월지급금 완전 정리 — 만 55세·공시가격 12억, 월 133만8천원(4억·72세), 보증료·재산세 감면·상속 정산 | https://maldives7700-commits.github.io/guides/housing-pension-2027-eligibility-monthly-payment-guide.html |
+| 307 | 건강·생활 | 2027 치과 건강보험 총정리 — 스케일링 연 1회, 65세 임플란트(완전 무치악 확대), 틀니, 13세 레진, 비급여 임플란트 시세 | https://maldives7700-commits.github.io/guides/dental-scaling-implant-health-insurance-2027.html |
+| 308 | 교통·지원 | 2027 전기차 보조금 완전 정리 — 예산 2조 1,403억·43만 대, 승용 단가 300만 원, 5,000만 원 기준과 세금 감면 축소 | https://maldives7700-commits.github.io/guides/electric-vehicle-subsidy-2027-korea-guide.html |
+| 309 | 웹 개발 | Cloudflare Workers vs Vercel Functions vs AWS Lambda & CloudFront Functions (2026): Cold Starts, CPU-Time Billing and Real Costs | https://maldives7700-commits.github.io/guides/en-cloudflare-workers-vs-vercel-vs-lambda-edge-2026.html |
+| 310 | AI·개발 | OpenAI Realtime vs ElevenLabs Agents vs LiveKit + Deepgram (2026): Voice Agent Latency, Per-Minute Cost and Stack Trade-offs | https://maldives7700-commits.github.io/guides/en-realtime-voice-ai-openai-elevenlabs-livekit-2026.html |
 
 ## 전체 목록 (마감 임박순)
 

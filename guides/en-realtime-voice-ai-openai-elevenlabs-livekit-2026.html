@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenAI Realtime vs ElevenLabs Agents vs LiveKit + Deepgram (2026): Voice Agent Latency, Per-Minute Cost and Stack Trade-offs</title>
+<meta name="description" content="OpenAI gpt-realtime-2.1 audio $32/$64 per M ($0.40 cached), mini $10/$20, 10/20 audio tokens per sec, whole history re-sent per response: 5-min 10-turn call $0.895 uncached vs $0.244 cached ($0.179 vs $0.049/min). GPT-Live 1.2 $0.05/min active audio, $0.07 with video, $0.02 standby, per second, backend separate, 15 s WebRTC init credited. ElevenLabs Agents $0.08/min + LLM, $0.16 burst, 15/75/275/1,238 included min, 4/6/10/20 concurrency, vendor 570–620 ms first audio. Deepgram Voice Agent $0.075/min ($0.050 own LLM/TTS), Flux end-of-turn ~260 ms, Flux STT $0.0065/min. LiveKit Cloud $0.01/min after 1,000 free. Self-assembled LiveKit+Deepgram Flux+gpt-4.1-mini+ElevenLabs Flash+Twilio ≈$0.046/min. Latency: OpenAI Realtime 300–500 ms, LiveKit 500–800 ms, ElevenLabs 500–800 ms (400–600 low-latency).">
+<meta name="keywords" content="OpenAI Realtime API pricing 2026, gpt-realtime-2.1 price, GPT-Live $0.05 per minute, ElevenLabs Agents pricing $0.08, Deepgram Voice Agent API pricing, LiveKit Cloud pricing, voice agent latency 2026, speech-to-speech vs STT LLM TTS, realtime voice cost per minute, prompt caching realtime API, barge-in truncation cache, Twilio inbound per minute, voice AI agent cost comparison, Korean telephony compliance">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="OpenAI Realtime vs ElevenLabs Agents vs LiveKit + Deepgram (2026): Voice Agent Latency, Per-Minute Cost and Stack Trade-offs">
+<meta property="og:description" content="OpenAI gpt-realtime-2.1 audio $32/$64 per M ($0.40 cached), mini $10/$20, 10/20 audio tokens per sec, whole history re-sent per response: 5-min 10-turn call $0.895 uncached vs $0.244 cached ($0.179 vs $0.049/min). GPT-Live 1.2 $0.05/min active audio, $0.07 with video, $0.02 standby, per second, backend separate, 15 s WebRTC init credited. ElevenLabs Agents $0.08/min + LLM, $0.16 burst, 15/75/275/1,238 included min, 4/6/10/20 concurrency, vendor 570–620 ms first audio. Deepgram Voice Agent $0.075/min ($0.050 own LLM/TTS), Flux end-of-turn ~260 ms, Flux STT $0.0065/min. LiveKit Cloud $0.01/min after 1,000 free. Self-assembled LiveKit+Deepgram Flux+gpt-4.1-mini+ElevenLabs Flash+Twilio ≈$0.046/min. Latency: OpenAI Realtime 300–500 ms, LiveKit 500–800 ms, ElevenLabs 500–800 ms (400–600 low-latency).">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-realtime-voice-ai-openai-elevenlabs-livekit-2026.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-realtime-voice-ai-openai-elevenlabs-livekit-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"OpenAI Realtime vs ElevenLabs Agents vs LiveKit + Deepgram (2026): Voice Agent Latency, Per-Minute Cost and Stack Trade-offs","item":"https://maldives7700-commits.github.io/guides/en-realtime-voice-ai-openai-elevenlabs-livekit-2026.html"}]},{"@type":"Article","headline":"OpenAI Realtime vs ElevenLabs Agents vs LiveKit + Deepgram (2026): Voice Agent Latency, Per-Minute Cost and Stack Trade-offs","description":"OpenAI gpt-realtime-2.1 audio $32/$64 per M ($0.40 cached), mini $10/$20, 10/20 audio tokens per sec, whole history re-sent per response: 5-min 10-turn call $0.895 uncached vs $0.244 cached ($0.179 vs $0.049/min). GPT-Live 1.2 $0.05/min active audio, $0.07 with video, $0.02 standby, per second, backend separate, 15 s WebRTC init credited. ElevenLabs Agents $0.08/min + LLM, $0.16 burst, 15/75/275/1,238 included min, 4/6/10/20 concurrency, vendor 570–620 ms first audio. Deepgram Voice Agent $0.075/min ($0.050 own LLM/TTS), Flux end-of-turn ~260 ms, Flux STT $0.0065/min. LiveKit Cloud $0.01/min after 1,000 free. Self-assembled LiveKit+Deepgram Flux+gpt-4.1-mini+ElevenLabs Flash+Twilio ≈$0.046/min. Latency: OpenAI Realtime 300–500 ms, LiveKit 500–800 ms, ElevenLabs 500–800 ms (400–600 low-latency).","url":"https://maldives7700-commits.github.io/guides/en-realtime-voice-ai-openai-elevenlabs-livekit-2026.html","datePublished":"2026-12-20","dateModified":"2026-12-20","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-realtime-voice-ai-openai-elevenlabs-livekit-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is OpenAI Realtime API really cheaper than ElevenLabs Agents?","acceptedAnswer":{"@type":"Answer","text":"It depends entirely on token usage and cache hit rate. On a 5-minute, 10-turn call, gpt-realtime-2.1 costs about $0.895 with no cache and $0.244 with full caching, while ElevenLabs Agents lists at $0.40 for 5 minutes at $0.08/min plus LLM. gpt-live-1.2 at $0.05/min ($0.25 for 5 minutes) is cheaper than ElevenLabs per minute but bills backend LLM/tools separately. Always model your own turn count, speech seconds, and cache hit rate."}},{"@type":"Question","name":"Why does the whole conversation get billed again on every turn?","acceptedAnswer":{"@type":"Answer","text":"OpenAI's Realtime API keeps a server-side conversation and sends the whole conversation as input for each Response, so later turns cost more. Audio tokens are 10 tokens/s for caller audio and 20 tokens/s for assistant audio. Prompt caching reduces repeated input to $0.40/M (from $32/M audio input), which is why a fully cached call can cost about a quarter of an uncached one. Removing or changing conversation content busts the cache from that point."}},{"@type":"Question","name":"What latency should I expect from a voice agent in 2026?","acceptedAnswer":{"@type":"Answer","text":"Independent testing puts OpenAI Realtime at 300–500 ms end-of-speech to first audio, optimized LiveKit pipelines at 500–800 ms, and ElevenLabs Agents at 500–800 ms standard or 400–600 ms low-latency (vendor claims 570–620 ms time to first audio). Deepgram Flux detects end-of-turn in about 260 ms. Add tool-call time and network; measure your own median and p95 on the metrics that matter to callers."}},{"@type":"Question","name":"Is a self-hosted LiveKit stack still cheaper in 2026?","acceptedAnswer":{"@type":"Answer","text":"At list prices, yes: LiveKit Cloud $0.01/min + Deepgram Flux $0.0065 + small LLM ~$0.005 + ElevenLabs Flash ~$0.016 + Twilio $0.0085 comes to about $0.046/min, roughly half the $0.08–$0.10/min of hosted platforms. The trade is engineering: SIP/telephony setup, turn detection tuning, scaling, provider retries, recording, and monitoring — plus you still pay for someone to operate it."}},{"@type":"Question","name":"Does muting the microphone stop GPT-Live billing?","acceptedAnswer":{"@type":"Answer","text":"No. GPT-Live bills active time per second, including speech, silence before the idle timeout expires, and time waiting on backend work while inference is running. The $0.02/min standby rate applies only while inference is paused in a WebRTC session configured for standby. Close the session and collect final usage when the conversation ends."}},{"@type":"Question","name":"What extra costs should Korean teams plan for?","acceptedAnswer":{"@type":"Answer","text":"Telephony minutes and phone numbers (Twilio US inbound is around $0.0085/min; Korean carriers differ), LLM tokens on platforms that pass them through, data-residency pricing if required (OpenAI Realtime data residency is $35.20/M audio input), and compliance work for AI voice calls — caller-ID pre-registration and 070/080 number rules. See the related Korea voice telephony compliance guide."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>AI·개발</span></nav>
+<header class="post">
+<p class="kicker">REALTIME VOICE AI · LATENCY &amp; COST · 2026.12</p>
+<h1>OpenAI Realtime vs ElevenLabs Agents vs LiveKit + Deepgram (2026): Voice Agent Latency, Per-Minute Cost and Stack Trade-offs</h1>
+<p class="postmeta"><b>2026-12-20 확인</b> · 읽는 시간 약 12분 · 공식 출처 9곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">Voice agents in 2026 split into three architectures: <b>speech-to-speech</b> (OpenAI <code>gpt-realtime-2.1</code> and <code>gpt-live-1.2</code>; ElevenLabs Realtime), <b>hosted agent platforms</b> (ElevenLabs Agents, Deepgram Voice Agent API), and <b>open-source orchestration with best-of-breed providers</b> (LiveKit Agents or Pipecat + Deepgram STT + LLM + ElevenLabs/Cartesia TTS). Published end-of-speech-to-first-audio latencies cluster around <b>300–500 ms</b> for OpenAI Realtime, <b>400–800 ms</b> for ElevenLabs Agents and optimized LiveKit pipelines (vendor claims: ElevenLabs 570–620 ms time to first audio; Deepgram Flux end-of-turn ~260 ms), but vendors measure different things and none of these are end-to-end call guarantees. Cost diverges even more: on a 5-minute, 10-turn call, <code>gpt-realtime-2.1</code> costs <b>$0.895 with cache misses vs $0.244 with full prompt caching</b>; <code>gpt-live-1.2</code> costs <b>$0.05/min</b> active plus backend; ElevenLabs Agents list at <b>$0.08/min</b> plus LLM and telephony; Deepgram Voice Agent <b>$0.075/min</b> ($0.050 with your own LLM/TTS); and a self-assembled LiveKit + Deepgram Flux + ElevenLabs Flash + Twilio stack runs about <b>$0.046/min</b> before engineering. This guide lays out the per-minute math and the traps behind it.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>December 20, 2026 (KST) · OpenAI API pricing &amp; voice latency/cost guide, ElevenLabs Agents pricing/FAQ, Deepgram Voice Agent &amp; STT pricing, LiveKit Cloud pricing, Twilio/telco list rates, independent comparisons dated Aug–Dec 2026</dd></div>
+  <div><dt>OpenAI Realtime (<code>gpt-realtime-2.1</code>)</dt><dd>Audio <b>$32/M input · $64/M output · $0.40/M cached input</b> (text $4/$24) · mini $10/$20 · audio tokens 10/s user (1 per 100 ms), 20/s assistant (1 per 50 ms) · <b>whole conversation re-sent each response</b> · data residency $35.20/M audio input</dd></div>
+  <div><dt>OpenAI GPT-Live (<code>gpt-live-1.2</code>)</dt><dd>Session billed per second: <b>$0.05/min</b> active audio · <b>$0.07/min</b> with active video (+$0.02) · <b>$0.02/min</b> standby · backend LLM/tools billed separately · WebRTC init bills 15 s credited · streaming transcribe $0.017/min, translate $0.034/min</dd></div>
+  <div><dt>ElevenLabs Agents</dt><dd><b>$0.08/min</b> overage (LLM passed through separately) · burst $0.16/min above concurrency · plans include 15 / 75 / 275 / 1,238 min with 4 / 6 / 10 / 20 concurrent calls · text messages $0.003 · vendor latency 620 ms (Mini), 570 ms (Max) time to first audio · 90+ languages</dd></div>
+  <div><dt>LiveKit + Deepgram stack</dt><dd>LiveKit Cloud <b>$0.01/min</b> after 1,000 free min (Ship from $50/mo 5,000 min; Scale from $500/mo 50,000) · Deepgram Flux STT <b>$0.0065/min</b> (Nova-3 $0.0048 promo) · Deepgram Voice Agent <b>$0.075/min</b>, $0.050 with own LLM+TTS · Flux end-of-turn ~260 ms · Twilio US inbound ~$0.0085/min</dd></div>
+  <div><dt>Published latency (end of speech → first audio)</dt><dd>OpenAI Realtime <b>300–500 ms</b> · optimized LiveKit pipeline <b>500–800 ms</b> (low end with Deepgram + small LLM + Cartesia; high end with GPT-4o + ElevenLabs) · ElevenLabs Agents <b>500–800 ms</b> standard, 400–600 ms low-latency · vendor component numbers exclude network/tools</dd></div>
+  <div><dt>5-min call (10 turns) cost</dt><dd>OpenAI Realtime no cache <b>$0.895</b> ($0.179/min) · full cache <b>$0.244</b> ($0.049/min) · GPT-Live <b>$0.25</b> + backend · ElevenLabs Agents <b>$0.40</b> + LLM + telephony · Deepgram Voice Agent <b>$0.375</b> · self-hosted stack ~<b>$0.23</b> + telephony</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#arch">1. Three architectures — and what "latency" means</a></li>
+<li><a href="#pricing">2. Per-minute price math — tokens vs flat rates</a></li>
+<li><a href="#latency">3. Latency in practice — where the milliseconds go</a></li>
+<li><a href="#traps">4. Billing traps that surprise teams</a></li>
+<li><a href="#pick">5. Which stack fits which job</a></li>
+<li><a href="#checklist">6. Evaluation checklist before you pick</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="arch">1. Three architectures — and what "latency" means</h2>
+<div class="tbl"><table>
+<thead><tr><th>Architecture</th><th>Products</th><th>Latency pattern</th><th>Control vs speed</th></tr></thead>
+<tbody>
+<tr><td class="n">Native speech-to-speech</td><td>OpenAI <code>gpt-realtime-2.1</code>, <code>gpt-live-1.2</code>; ElevenLabs Realtime v1 Mini/Max</td><td>Single model consumes and emits audio: <b>300–500 ms</b> (OpenAI, independent test) · no STT→LLM→TTS pipeline</td><td>Fastest turn-taking, but model owns voice, reasoning, and tool policy</td></tr>
+<tr><td class="n">Managed agent platform</td><td>ElevenLabs Agents; Deepgram Voice Agent API</td><td>ElevenLabs <b>500–800 ms</b> standard, <b>400–600 ms</b> low-latency (vendor: 570–620 ms first audio); Deepgram Flux end-of-turn <b>~260 ms</b></td><td>Managed turn detection, barge-in, tools, telephony connectors; less per-component choice</td></tr>
+<tr><td class="n">Open-source orchestration</td><td>LiveKit Agents, Pipecat + Deepgram/AssemblyAI STT + any LLM + ElevenLabs/Cartesia TTS</td><td>Optimized pipeline <b>500–800 ms</b>; LiveKit's "&lt;250 ms" claim is media transport only, not answer time</td><td>Full control of models, prompts, TTS voice, self-hosting and data path — you own ops</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Measure the right event:</b> time from end of the caller's speech to the first <i>useful spoken answer</i>, excluding filler acknowledgements. Track median and <b>p95</b>; a good average can hide broken calls.</li>
+  <li><b>Component claims are not call latency:</b> ElevenLabs lists ~75 ms inference for Flash v2.5 and ~100 ms median for v4 Turbo — that is TTS only. Deepgram's ~260 ms is end-of-turn detection. Add transport, turn detection, LLM time to first token, tool calls, buffering, and client playback.</li>
+  <li><b>Higher reasoning effort increases latency:</b> OpenAI's <code>gpt-realtime-2.1</code> supports configurable reasoning effort; higher effort raises both latency and output tokens (cost). Use low effort for conversational turns and hand off complex work to tools/backend.</li>
+</ul>
+
+<h2 id="pricing">2. Per-minute price math — tokens vs flat rates</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider / product</th><th>Billing unit</th><th>List rate (Dec 2026, USD)</th><th>What is excluded</th></tr></thead>
+<tbody>
+<tr><td class="n">OpenAI <code>gpt-realtime-2.1</code></td><td>Tokens</td><td>Audio in $32/M · out $64/M · cached $0.40/M · text in $4/M · out $24/M</td><td>Backend tools, telephony</td></tr>
+<tr><td class="n">OpenAI <code>gpt-realtime-2.1-mini</code></td><td>Tokens</td><td>Audio in $10/M · out $20/M · cached $0.30/M</td><td>Backend tools, telephony</td></tr>
+<tr><td class="n">OpenAI <code>gpt-live-1.2</code></td><td>Seconds</td><td><b>$0.05/min</b> active · $0.07/min with video · $0.02/min standby</td><td>Backend LLM &amp; tools; 15 s init billed then credited</td></tr>
+<tr><td class="n">ElevenLabs Agents</td><td>Minutes</td><td><b>$0.08/min</b> overage · $0.16/min burst above concurrency · text $0.003</td><td>LLM, telephony; plan minutes 15/75/275/1,238</td></tr>
+<tr><td class="n">ElevenLabs Realtime v1 Mini/Max</td><td>Minutes</td><td>$0.08/min + LLM</td><td>LLM; 90+ languages; OpenAI Realtime-compatible wire format</td></tr>
+<tr><td class="n">Deepgram Voice Agent API</td><td>Minutes</td><td><b>$0.075/min</b> · $0.050/min with own LLM &amp; TTS</td><td>Telephony; $200 credit; 60+ STT languages</td></tr>
+<tr><td class="n">LiveKit Cloud</td><td>Agent session min</td><td><b>$0.01/min</b> after 1,000 free · Ship $50/mo (5,000) · Scale $500/mo (50,000)</td><td>STT, LLM, TTS, telephony; open source self-host</td></tr>
+<tr><td class="n">Pipecat Cloud</td><td>Active min</td><td>$0.01/min (agent-1x: 0.5 vCPU, 1 GB)</td><td>STT, LLM, TTS, telephony</td></tr>
+<tr><td class="n">Deepgram STT (Flux / Nova-3)</td><td>Minutes</td><td>Flux $0.0065/min · Nova-3 $0.0048/min (promo)</td><td>—</td></tr>
+<tr><td class="n">Twilio US local inbound</td><td>Minutes</td><td>~$0.0085/min</td><td>Number fees, carrier surcharges</td></tr>
+</tbody></table></div>
+<h3>Worked example — one 5-minute call, 10 turns</h3>
+<p>Each turn: 12 s caller speech + 15 s agent speech; system instructions 1,500 text tokens; LLM and telephony excluded unless stated. OpenAI audio token rule: caller audio 10 tokens/s (1 per 100 ms), agent audio 20 tokens/s (1 per 50 ms).</p>
+<div class="tbl"><table>
+<thead><tr><th>Line</th><th>Calculation</th><th>5-min cost</th><th>Per min</th></tr></thead>
+<tbody>
+<tr><td class="n">OpenAI Realtime, no cache</td><td>Output 10×300×$64/M=$0.192 · input re-reads all prior turns every response: 10 turns ≈ $0.703</td><td><b>$0.895</b></td><td>$0.179</td></tr>
+<tr><td class="n">OpenAI Realtime, full cache</td><td>Prior turns $0.40/M cached + new caller audio $32/M → input $0.052 + output $0.192</td><td><b>$0.244</b></td><td>$0.049</td></tr>
+<tr><td class="n">OpenAI GPT-Live 1.2</td><td>5 min × $0.05 + backend LLM tokens</td><td><b>$0.25</b> + backend</td><td>$0.05 + backend</td></tr>
+<tr><td class="n">ElevenLabs Agents</td><td>5 min × $0.08</td><td><b>$0.40</b> + LLM</td><td>$0.08 + LLM</td></tr>
+<tr><td class="n">Deepgram Voice Agent</td><td>5 min × $0.075 (or $0.050 with own LLM/TTS)</td><td><b>$0.375</b> ($0.25)</td><td>$0.075</td></tr>
+<tr><td class="n">Self-assembled stack</td><td>LiveKit $0.010 + Flux $0.0065 + gpt-4.1-mini ~$0.005 + ElevenLabs Flash ~$0.016 + Twilio $0.0085</td><td><b>≈$0.23</b></td><td><b>≈$0.046</b></td></tr>
+</tbody></table></div>
+<p class="postmeta">The self-assembled stack assumes about 12K input / 200 output tokens of LLM per minute and about 400 TTS characters per minute; your numbers will differ. Telephony adds ~$0.043 per 5-minute call at Twilio US inbound rates. The OpenAI example comes from an independent worked calculation (Evalgent, Sep 2026) using OpenAI's published token rules.</p>
+<div class="notebox"><b>The 3.7× caching gap:</b> on OpenAI Realtime token billing, the entire conversation is re-sent on every response. With cache misses the same call cost $0.895; with history fully cached it cost $0.244. OpenAI calls caching best-effort and says changing or removing conversation content busts the cache from that point — your barge-in truncation logic directly changes the bill.</div>
+
+<h2 id="latency">3. Latency in practice — where the milliseconds go</h2>
+<div class="tbl"><table>
+<thead><tr><th>Stage</th><th>Typical cost</th><th>How to cut it</th></tr></thead>
+<tbody>
+<tr><td class="n">Transport / network</td><td>WebRTC or SIP round trip; LiveKit advertises &lt;250 ms media transport</td><td>Use WebRTC for browser/app, SIP edge close to callers; avoid double media relays</td></tr>
+<tr><td class="n">Turn detection</td><td>Silence-based 500–700 ms; Deepgram Flux end-of-turn ~260 ms</td><td>Semantic/turn-prediction models, endpointing tuning, allow barge-in</td></tr>
+<tr><td class="n">STT (pipeline)</td><td>Streaming partials; Flux $0.0065/min, Nova-3 $0.0048/min</td><td>Stream partials into LLM, use flux-style turn events</td></tr>
+<tr><td class="n">LLM first token</td><td>50–400 ms depending on model and prompt size</td><td>Small models for chit-chat, prompt caching, tools for slow work</td></tr>
+<tr><td class="n">TTS first audio</td><td>Flash v2.5 ~75 ms, v4 Turbo ~100 ms (vendor component figures)</td><td>Streaming TTS, pre-warm voice, short first sentence</td></tr>
+<tr><td class="n">Native speech-to-speech</td><td>300–500 ms end-to-end (independent OpenAI Realtime measurement)</td><td>Lower reasoning effort, fewer instructions, keep context compact</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Don't chase a single benchmark:</b> PolyAI notes vendor latency claims measure different events and are not comparable; it ran no latency tests. Kanopy Labs lists ranges from independent testing: OpenAI Realtime 300–500 ms, optimized LiveKit 500–800 ms, ElevenLabs Agents 500–800 ms (400–600 ms low-latency).</li>
+  <li><b>Tool calls dominate p95:</b> a flight lookup or CRM write can add 500–2,000 ms. Speak a filler or stream partial results; measure "time to useful answer" as OpenAI recommends.</li>
+  <li><b>Barge-in:</b> ElevenLabs Realtime and LiveKit support interruption; ensure cancellation propagates to TTS and any in-flight LLM stream, and be aware truncating items can hurt OpenAI prompt-cache hit rate.</li>
+</ul>
+
+<h2 id="traps">4. Billing traps that surprise teams</h2>
+<ul>
+  <li><b>Token models re-read history:</b> on <code>gpt-realtime-2.1</code>, turn 10 pays for turns 1–9 again as input (discounted only if cached). Long calls get more expensive per minute; cap call length or summarize history.</li>
+  <li><b>Session minutes include silence and backend wait:</b> <code>gpt-live-1.2</code> active time includes speech, silence before idle timeout, and time waiting on backend work while inference runs; standby is $0.02/min only when inference is paused in a standby-configured WebRTC session. Muting the mic does not pause billing.</li>
+  <li><b>WebRTC init charges 15 seconds:</b> with default startup, <code>POST /v1/live/sessions</code> bills 15 s of voice duration, credited against duration once the session starts.</li>
+  <li><b>ElevenLabs burst:</b> when concurrent calls exceed plan concurrency, overage minutes bill at $0.16/min instead of $0.08/min. Check your plan's concurrency (4/6/10/20 on the listed tiers) and the 275/1,238-minute tiers before launching a campaign.</li>
+  <li><b>LLM is separate on most platforms:</b> ElevenLabs Agents, Deepgram (unless own LLM/TTS at $0.050/min), LiveKit, Pipecat, and GPT-Live all bill the reasoning model separately from the voice layer.</li>
+  <li><b>Telephony and numbers:</b> Twilio/SIP/carrier minutes, phone numbers, SMS, and Korean-specific telecom requirements (caller-ID pre-registration, 070/080 numbers) are additional cost and compliance work.</li>
+  <li><b>Data residency:</b> <code>gpt-realtime-2.1</code> with data residency is $35.20/M audio input (10% premium over $32), relevant for regulated Korean deployments.</li>
+  <li><b>Per-minute vs per-conversation:</b> compare cost per successfully completed task, not per connected minute; retries, transfers, and failed tool calls inflate the real number.</li>
+</ul>
+
+<h2 id="pick">5. Which stack fits which job</h2>
+<div class="tbl"><table>
+<thead><tr><th>Requirement</th><th>Best starting point</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">Lowest turn latency, simplest one-vendor build</td><td><b>OpenAI Realtime / GPT-Live</b></td><td>No STT→LLM→TTS pipeline; 300–500 ms measured; GPT-Live $0.05/min is predictable if backend is simple</td></tr>
+<tr><td class="n">Lifelike multilingual voice + no-code agent builder</td><td><b>ElevenLabs Agents</b></td><td>90+ languages, hosted MCP/plugins, Twilio/SIP connectors; $0.08/min + LLM; vendor 570–620 ms first audio</td></tr>
+<tr><td class="n">Flat per-minute managed pipeline with strong STT</td><td><b>Deepgram Voice Agent API</b></td><td>$0.075/min all-in (or $0.050 with own LLM/TTS), Flux end-of-turn ~260 ms, 60+ languages, $200 credit</td></tr>
+<tr><td class="n">Full control, self-host, best-of-breed components</td><td><b>LiveKit Agents + Deepgram + LLM + ElevenLabs/Cartesia</b></td><td>≈$0.046/min at list prices; open source; own data path and telephony; you run turn detection, retries, monitoring</td></tr>
+<tr><td class="n">Korean PSTN / caller-ID compliance</td><td>LiveKit SIP / Twilio + local SIP trunk</td><td>Korea requires caller-ID pre-registration and 070/080 handling for AI voice calls — see the related Korea telephony compliance guide</td></tr>
+<tr><td class="n">Budget-sensitive internal voice bot</td><td>OpenAI Realtime mini or Deepgram with small LLM</td><td>mini audio $10/$20 per M; small LLM + Deepgram $0.050/min with own LLM/TTS</td></tr>
+</tbody></table></div>
+
+<h2 id="checklist">6. Evaluation checklist before you pick</h2>
+<ol class="steps">
+  <li>Define the task and measure <b>time to useful spoken answer</b> (median and p95), not component latency.</li>
+  <li>Build a 20–50 call test script with real accents, noise, interruptions, and tool calls; record failure and transfer rates.</li>
+  <li>Estimate average turns, caller/agent seconds per turn, and system-prompt size to project token costs on OpenAI Realtime.</li>
+  <li>Decide on prompt caching strategy and how barge-in truncation affects cache hits; compare cached vs uncached scenarios.</li>
+  <li>Check whether your platform bills silence/backend wait (GPT-Live active time) or only speech/CPU.</li>
+  <li>Confirm concurrency limits and burst pricing (ElevenLabs plans; OpenAI GPT-Live concurrent sessions by tier).</li>
+  <li>Add LLM, telephony, numbers, and data-residency costs to get a true per-minute and per-task cost.</li>
+  <li>For Korea, verify caller-ID pre-registration, 070/080 numbers, and recording/consent requirements before dialing.</li>
+  <li>Measure p95 under peak concurrency; ensure tool timeouts and a graceful handoff to a human.</li>
+  <li>Re-check vendor pricing pages — Realtime model prices, GPT-Live rates, Deepgram promos, and ElevenLabs plan minutes changed several times in 2026.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is OpenAI Realtime API really cheaper than ElevenLabs Agents?</summary><p>It depends entirely on token usage and cache hit rate. On a 5-minute, 10-turn call, <code>gpt-realtime-2.1</code> costs about $0.895 with no cache and $0.244 with full caching, while ElevenLabs Agents lists at $0.40 for 5 minutes at $0.08/min plus LLM. <code>gpt-live-1.2</code> at $0.05/min ($0.25 for 5 minutes) is cheaper than ElevenLabs per minute but bills backend LLM/tools separately. Always model your own turn count, speech seconds, and cache hit rate.</p></details>
+  <details><summary>Why does the whole conversation get billed again on every turn?</summary><p>OpenAI's Realtime API keeps a server-side conversation and sends the whole conversation as input for each Response, so later turns cost more. Audio tokens are 10 tokens/s for caller audio and 20 tokens/s for assistant audio. Prompt caching reduces repeated input to $0.40/M (from $32/M audio input), which is why a fully cached call can cost about a quarter of an uncached one. Removing or changing conversation content busts the cache from that point.</p></details>
+  <details><summary>What latency should I expect from a voice agent in 2026?</summary><p>Independent testing puts OpenAI Realtime at 300–500 ms end-of-speech to first audio, optimized LiveKit pipelines at 500–800 ms, and ElevenLabs Agents at 500–800 ms standard or 400–600 ms low-latency (vendor claims 570–620 ms time to first audio). Deepgram Flux detects end-of-turn in about 260 ms. Add tool-call time and network; measure your own median and p95 on the metrics that matter to callers.</p></details>
+  <details><summary>Is a self-hosted LiveKit stack still cheaper in 2026?</summary><p>At list prices, yes: LiveKit Cloud $0.01/min + Deepgram Flux $0.0065 + small LLM ~$0.005 + ElevenLabs Flash ~$0.016 + Twilio $0.0085 comes to about $0.046/min, roughly half the $0.08–$0.10/min of hosted platforms. The trade is engineering: SIP/telephony setup, turn detection tuning, scaling, provider retries, recording, and monitoring — plus you still pay for someone to operate it.</p></details>
+  <details><summary>Does muting the microphone stop GPT-Live billing?</summary><p>No. GPT-Live bills active time per second, including speech, silence before the idle timeout expires, and time waiting on backend work while inference is running. The $0.02/min standby rate applies only while inference is paused in a WebRTC session configured for standby. Close the session and collect final usage when the conversation ends.</p></details>
+  <details><summary>What extra costs should Korean teams plan for?</summary><p>Telephony minutes and phone numbers (Twilio US inbound is around $0.0085/min; Korean carriers differ), LLM tokens on platforms that pass them through, data-residency pricing if required (OpenAI Realtime data residency is $35.20/M audio input), and compliance work for AI voice calls — caller-ID pre-registration and 070/080 number rules. See the related Korea voice telephony compliance guide.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener">OpenAI — API Pricing</a><span class="d"><code>gpt-realtime-2.1</code> audio $32/$64 per M, cached $0.40, mini $10/$20; <code>gpt-live-1.2</code> $0.05/min active audio, $0.07/min with video, $0.02/min standby; transcribe $0.017/min, translate $0.034/min</span></li>
+  <li><a class="t" href="https://developers.openai.com/api/docs/guides/voice-latency-cost" target="_blank" rel="noopener">OpenAI — Voice latency and cost guide</a><span class="d">GPT-Live per-second billing (active vs standby), WebRTC init 15 s credited, Realtime whole-conversation re-sent per response, audio token rates 10/s user and 20/s assistant</span></li>
+  <li><a class="t" href="https://poly.ai/blog/best-voice-agent-api" target="_blank" rel="noopener">PolyAI — Best Voice Agent APIs for Developers (2026-11-09)</a><span class="d">Comparison table: LiveKit $0.01/min after 1,000 free ("under 250ms" media transport), OpenAI Realtime $32/$64, GPT-Live $0.05/min + backend, ElevenLabs Agents $0.08/min + LLM, 620/570 ms first audio, Deepgram Voice Agent $0.075/$0.050, Flux ~260 ms end-of-turn</span></li>
+  <li><a class="t" href="https://poly.ai/blog/best-speech-to-speech-api" target="_blank" rel="noopener">PolyAI — Best Speech-to-Speech APIs (2026-11-09)</a><span class="d">ElevenLabs Realtime v1 Mini/Max $0.08/min + LLM, 620/570 ms; Deepgram managed pipeline $0.075/$0.050; OpenAI-compatible wire format, 90+ languages</span></li>
+  <li><a class="t" href="https://kanopylabs.com/blog/openai-realtime-api-vs-livekit-agents-vs-elevenlabs" target="_blank" rel="noopener">Kanopy Labs — OpenAI Realtime API vs LiveKit Agents vs ElevenLabs (2026-08-22)</a><span class="d">End-of-speech to first response audio: OpenAI 300–500 ms, optimized LiveKit 500–800 ms, ElevenLabs 500–800 ms standard / 400–600 ms low-latency; component choices that move latency</span></li>
+  <li><a class="t" href="https://www.evalgent.com/blog/evaluate-realtime-voice-api" target="_blank" rel="noopener">Evalgent — How to Evaluate Realtime Voice API Providers (2026-09-18)</a><span class="d">5-min 10-turn worked example: OpenAI Realtime $0.895 uncached vs $0.244 cached ($0.179 vs $0.049/min), 3.7× gap, Deepgram $0.375, ElevenLabs $0.40, token-per-minute rules</span></li>
+  <li><a class="t" href="https://dev.to/shubhampalriwala/voice-ai-agent-cost-per-minute-2026-stt-llm-tts-telephony-and-platform-fees-worked-out-33ce" target="_blank" rel="noopener">DEV Community — Voice AI agent cost per minute (2026-12-15)</a><span class="d">Component list prices Dec 13, 2026: LiveKit $0.01/min, Pipecat $0.01, Deepgram Flux $0.0065, Nova-3 $0.0048, gpt-4.1-mini, ElevenLabs Flash, Twilio $0.0085 → ~$0.046/min self-hosted stack</span></li>
+  <li><a class="t" href="https://sekin.in/which-voice-agent-api-is-best-in-2026-accuracy-cost-latency-and-architecture-compared/" target="_blank" rel="noopener">Sekin — Best Voice Agent API in 2026 (2026-10-26)</a><span class="d">ElevenLabs Agents plan minutes/concurrency (15/75/275/1,238; 4/6/10/20), $0.08/min, $0.16 burst, $0.003 text; Deepgram $4.50/hour; latency events to measure; Flash v2.5 ~75 ms / v4 Turbo ~100 ms component figures</span></li>
+  <li><a class="t" href="https://tradeswithai.com/guides/openai-realtime-api-pricing/" target="_blank" rel="noopener">Fieldnote Labs — OpenAI Realtime API pricing in 2026 (2026-10-26)</a><span class="d">Realtime and GPT-Live rates read 2026-12-13, audio token table, data residency premium</span></li>
+  <li><a class="t" href="https://lexicost.com/voice-agents/openai-realtime-cost" target="_blank" rel="noopener">Lexicost — OpenAI Realtime API cost per minute (2026-11-14)</a><span class="d">Token billing mechanics, 10/20 audio tokens per second, whole history re-sent, data residency $35.20/M audio input, GPT-Live $0.05/min and concurrency tiers</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="speech-stt-tts-api-pricing-2026.html"><span class="gcat">AI·개발</span><span class="gt">음성 STT·TTS API 단가 비교 — OpenAI·Deepgram·ElevenLabs·네이버 CLOVA (2026년 12월)</span><span class="gd">2026년 12월 공식 요금표 기준. OpenAI gpt-transcribe $0.0045/분·gpt-live-transcribe $0.0…</span></a>
+<a class="gcard" href="realtime-voice-agent-api-webrtc-2026.html"><span class="gcat">AI·개발</span><span class="gt">실시간 음성 AI 에이전트 API·WebRTC 비교 (2026년 12월) — OpenAI Realtime·LiveKit·Daily·Twilio Media Streams 단가와 구조</span><span class="gd">gpt-realtime-2.1은 오디오 입력 $32·출력 $64/100만 토큰(캐시 $0.40)으로 절반씩 말하는 분당 $0.048, 미니…</span></a>
+<a class="gcard" href="webrtc-video-sdk-sfu-pricing-comparison-2026.html"><span class="gcat">웹 개발</span><span class="gt">화상회의·WebRTC SFU 영상통화 SDK 단가 비교 (2026년 12월) — Agora·LiveKit Cloud·100ms·Zoom Video SDK</span><span class="gd">Agora는 매월 10,000 표준분 무료(오디오 $0.99/1,000분, HD 영상 $3.99/1,000분=표준분 4배), LiveKit…</span></a>
+<a class="gcard" href="ai-avatar-dubbing-voice-clone-api-pricing-2026.html"><span class="gcat">AI·개발</span><span class="gt">AI 아바타·더빙·음성 복제 API 단가 비교 (2026년 12월) — HeyGen·Synthesia·ElevenLabs Dubbing·Cartesia 분당·크레딧 요금</span><span class="gd">HeyGen API Avatar III $0.60/분~Avatar V $7.20/분, Synthesia 더빙 API $0.40(음성만)·$…</span></a>
+<a class="gcard" href="en-korea-voice-ai-telephony-caller-id-pre-registration-compliance-2026.html"><span class="gcat">웹 개발</span><span class="gt">Korea Telephony Compliance for AI Voice Agents: Caller-ID Pre-Registration, 070/080 Numbers &amp; SIP Trunk Pricing (2026–2027)</span><span class="gd">Caller-ID spoofing ban (up to 3 years/₩100M) and the MSIT approval route (onl…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 245편(AI API 요금·GPU·게이트웨이·RAG·임베딩·생성 AI API·결제·인증·세금계산서·이메일·무료 클라우드·컨테이너·스토리지·워크플로우·엣지 SQL·검색·음성 API·브라우저 자동화·음성 에이전트·파인튜닝·AI 메모리·문서 파싱·MoR 결제·OpenTelemetry·IaC·봇 방어·앱스토어 수수료·LLM 추론 엔진·쿠버네티스·웹훅·API 문서 포털·LLM 평가·모바일 OTA·인증 SaaS·알림 인프라·기능 플래그·웹 분석·헤드리스 CMS·BaaS·업타임 모니터링·HTML→PDF·이메일 인증·생성형 AI 약관·런칭 법무·원격 MCP 인증·Core Web Vitals·폼·대기열·AI 코드 리뷰·SAST·번역 API·지도 API·동영상·이미지 CDN·셀프 호스팅 PaaS·실시간 협업·세션 리플레이·고객지원 챗봇·1인 사업자 세무·정책자금·에이전트 샌드박스·주거지 프록시·ETL/ELT·BI 대시보드·API 게이트웨이·GraphQL/tRPC·CI 가속·E2E 테스트·이커머스 수수료·오픈뱅킹·정기결제·ISMS-P·CSAP·PIA·온디바이스 AI·로그·메트릭 비용·데이터 웨어하우스·SQL 요금·컴퓨터 제어·GUI 자동화·사용량 빌링·미터링·도메인·DNS·이메일 포워딩·한국 전자서명 API·GEO·llms.txt·IndexNow·공급망 보안·시크릿 스캐닝·패키지 레지스트리·TLS·SSL 인증서·뉴스레터 플랫폼·LLM 가드레일·PII 마스킹 API·대용량·리서머블 업로드·OTP/SMS/2FA API·메시지 브로커·블록 에디터 SDK·데스크톱 프레임워크·코드 사이닝·내부 툴 빌더·고객 피드백·로드맵·체인지로그·한국 벤처기업확인·이노비즈·기업부설연구소·gRPC/Protobuf/OpenAPI 코드젠·API 클라이언트·팀 협업 도구·ORM/DB 스키마 마이그레이션·서버리스 크론 스케줄러·React UI 컴포넌트·라이선스·개인사업자 vs 1인 법인 세금·4대보험·WebRTC SFU 영상통화 SDK·딥링크·모바일 어트리뷰션·SOC 2·ISO 27001 자동화·한국 상표·특허·저작권 출원 비용·LLM 툴콜·Structured Outputs 스펙·제로트러스트 터널·MLOps 실험 추적·로컬퍼스트 동기화·롱컨텍스트 vs RAG·프리랜서 원천징수·웹 접근성·DB 브랜칭·Python 툴체인·이메일 마케팅·워드프레스 호스팅·인앱 채팅 SDK·DB 백업·PITR·프로젝트 관리·이슈 트래커·한국 외화 수취·해외 송금·채용 지원금·스톡옵션 세제·구독 Dunning·차지백·HTTP 캐싱·CDN 퍼지·Origin Shield·API 모킹·계약 테스트·모바일 크래시·APM·스팟·선점형 인스턴스·AI 코딩 노트북·GPU 워크벤치·AI 아바타·더빙·음성 복제 API·스크린샷·OG 이미지 API·글로벌 DNS·헬스체크·지오 라우팅·PostgreSQL 커넥션 풀링·RLS·프록시·풀스택 웹 프레임워크·크로스플랫폼 모바일 프레임워크·한국 HR·근태·경비·법인카드 SaaS·AI 기본법·고영향 AI·한국 기업신용·등기부등본·공시지가 API·비전 LLM 이미지·영상 토큰 과금(OpenAI·Claude·Gemini)·AI 검색·SERP API(Perplexity Sonar·Search API·SerpApi·Serper·DataForSEO)·부하 테스트 도구·클라우드(Grafana Cloud k6·Locust·Artillery·Gatling)·클라우드 KMS·HSM(AWS KMS·Cloud KMS·Azure Key Vault·HCP Vault Dedicated)·엣지 서버리스 런타임(Cloudflare Workers·Deno Deploy·Fastly Compute·Vercel Fluid Compute)·오픈 테이블 포맷·레이크하우스(Apache Iceberg·Delta Lake·S3 Tables·Cloudflare Basin Catalog)·자동 세금 계산 API(Stripe Tax·TaxJar·Avalara·Anrok)·인앱 온보딩·제품 투어·NPS(Pendo·Appcues·Userpilot·PostHog Surveys)·한국 최저임금·주휴수당·4대보험·퇴직금·IRP 인건비 계산·구독 다크패턴·중도해지·자동결제 고지 체크리스트·클라우드 개발환경(GitHub Codespaces·Coder·DevPod)·워크플로 오케스트레이션(Temporal Cloud·Prefect Cloud·Dagster+·AWS Step Functions)·컨테이너 이미지·SBOM 보안 스캔(Trivy·Docker Scout·Syft/Grype·Snyk Container·Amazon Inspector)·클라우드 비용 관리 FinOps(Vantage·CloudZero·Finout·IBM Kubecost)·인시던트 관리·온콜(PagerDuty·incident.io·FireHydrant·Rootly·Better Stack·All Quiet)·고객 데이터 플랫폼 CDP(Twilio Segment·RudderStack·Tealium·mParticle·Snowplow)·브라우저·실기기 테스트 클라우드(BrowserStack·Sauce Labs·TestMu AI·Firebase Test Lab)·로컬라이제이션 TMS(Crowdin·Lokalise·Phrase·XTM Transifex)·한국 전자금융업 등록(선불·PG 자본금·별도관리·외부관리)·한국 해외직구·역직구 통관·관부가세·KC인증·한국 은행 마감·결제시간·영업일 API(en)·한국 PIPA 국내대리인·국외이전·72시간 유출신고(en)·서버리스 LLM 추론 vs 전용 GPU 손익분기(en)·외국인 창업 법인설립·가상오피스·법인계좌(en)·에이전틱 결제 프로토콜 x402·AP2·ACP·MPP(en)·한국 홈택스 사업자 상태·현금영수증 API(en)·한국 관세청 UNI-PASS 통관·PCCC API(en)·AI 에이전트 관측·가드레일·평가 플랫폼 요금(en)·한국 클라우드·GPU 리전 비교(en)·한국 노동법·4대보험·퇴직금(IRP)·급여 API(en)·한국 부가통신·LBS 위치정보 신고(en)·한국 게임 등급분류·확률형 공개(en)·한국 AI 음성전화 발신번호·SIP 요금(en)·외국법인 원천세·조세조약·부가세 대리납부(en)·vLLM·SGLang Kubernetes 운영(en), 한국 PG 정산·에스크로·환불 대금(en), AI 코딩 에이전트 토큰 비용 벤치마크(en), 한국 B2B SaaS 보안·조달 체크리스트(en), 엣지 CDN AI 크롤러·봇 관리(en), 한국 핀테크·오픈뱅킹·마이데이터 허가·수수료(en), 2027 주택청약·청년주택드림 통장·대출, 2027 트래블카드·해외결제·해외직구, 2027 가족돌봄휴가·육아기 단축·출산육아 급여, 자취·신혼 가전·가구 절약·폐기물 수수료, 2027 국가건강검진·추가검사·실손, LLM 429 재시도·멀티 프로바이더 폴백 아키텍처(en), GPU VRAM·KV 캐시·양자화 산정(en), Ingress-NGINX→Gateway API 마이그레이션(en), PostgreSQL 18/19 EXPLAIN·autovacuum·REPACK 튜닝(en), Docker BuildKit 멀티아치·캐시·distroless(en), 겨울 자동차 배터리·타이어 공기압·부동액·블랙아이스, USB-C PD 3.1 EPR·5A 케이블·GaN 65~240W 충전기·USB4 멀티허브, 겨울 실내 적정 습도·가습기 방식별 전기요금·화상·세균·결로·곰팡이, 가상자산 과세 2029년 유예·의제취득가액·손실 이월공제, 증여세 10년 공제·혼인출산 1억·신고기한, 2027 실업급여 하한 68,480원·상한 역전·국민내일배움카드 300~500만 원, 전입신고·확정일자·임대차신고 과태료·HUG·HF·SGI 전세보증금반환보증 보증료율, 개인통관고유부호 2027 생일 만료·일회용 인증번호·해외직구 반품 관세환급, 2027 운전면허 적성검사·갱신·모바일 운전면허증·모바일 주민등록증, 2027 황금연휴 연차 캘린더·항공권·숙소 예매 타이밍, 인천공항 입국·K-ETA 면제 연장·SES·eSIM·택스리펀드(en), 외국인 티머니·기후동행카드 단기권·와우패스·네이버맵·k.ride(en), LLM Structured Outputs·JSON Schema 제약·재시도 설계(en), Redis 8·Valkey·Dragonfly 라이선스·eviction·관리형 비용(en), Playwright CI 샤딩·blob 리포트·브라우저 캐시·GitHub Actions 비용(en), 연말정산 의료비·난임·미숙아·교육비·보장성보험료, 정치자금·특례·일반기부금 세액공제, 맞벌이·중도입사·이직·중도퇴사 연말정산, 헤드리스 AI 코딩 에이전트(claude -p·codex exec·copilot -p·agent -p), 추론(thinking) 토큰 과금·effort 제어, MCP vs A2A v1.0, OpenAI Assistants API 종료·Responses 이전, pgvector vs Qdrant vs turbopuffer 비용, 2027 청년미래적금·적금·파킹통장 금리, 2027 에너지바우처·고효율 가전·소상공인 지원, 노트북LM·Gemini Notebook 활용·요금 한도, AI 영상 생성 툴(Google Flow·Veo·Kling·Runway·Higgsfield) 요금·워터마크, KRX 금현물 vs 금 ETF·골드뱅킹 세금·ISA, 월배당·커버드콜 ETF 세금·금융소득종합과세·생산적금융 ISA, 인천공항 스마트패스·라운지·예약주차·짐 배송, 2027 주택연금 가입조건·월지급금·보증료·상속, 2027 치과 건강보험(스케일링·임플란트·레진), 2027 전기차 보조금·43만 대·5,000만 원 기준, Cloudflare Workers vs Vercel vs AWS Lambda·CloudFront Functions 콜드스타트·요금(en), OpenAI Realtime vs ElevenLabs Agents vs LiveKit·Deepgram 음성 AI 지연시간·비용(en))과 생활 65편</span></li></ul>
+
+<div class="disclaimer">This guide is general cost and architecture information checked on December 20, 2026 (KST), not a quote or recommendation of any vendor. Latency figures come from vendors and independent tests that measure different events; run your own evaluation. Voice AI prices, concurrency limits, and model versions change frequently, so verify on each provider's pricing page and model page before budgeting. Telephony compliance (including Korea's caller-ID and 070/080 rules) is separate from platform pricing.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-20 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>
