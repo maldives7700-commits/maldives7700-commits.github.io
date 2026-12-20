@@ -488,6 +488,21 @@
 | 418 | 건강·생활 | 갑상선·유방 초음파·조직검사 건강보험·실손 완전 정리 — 급여 조건, 세침·총생검·맘모톰 비용, 4·5세대 실손 청구 (2026~2027) | https://maldives7700-commits.github.io/guides/thyroid-breast-ultrasound-biopsy-insurance-2027-guide.html |
 | 419 | 금융·안전 | 아파트 층간소음 법적 기준·측정·조정·손해배상 완전 정리 — 주간 39dB·야간 34dB, 이웃사이센터 1661-2642, 위자료 판례 (2026~2027) | https://maldives7700-commits.github.io/guides/apartment-floor-noise-decibel-mediation-lawsuit-2027.html |
 | 420 | 여행·레저 | 2027 해외여행 전자여행허가 총정리 — 미국 ESTA 40.62달러·영국 ETA 20파운드·캐나다 eTA 7달러·유럽 ETIAS·일본 비짓재팬웹·JESTA (2026~2027) | https://maldives7700-commits.github.io/guides/overseas-eta-esta-etias-electronic-travel-auth-2027.html |
+| 421 | 업무·생산성 | Procore vs Buildertrend vs JobTread vs CoConstruct in 2026: Volume Quotes vs Per-User Seats — Real Prices and 4- and 20-Person Builder Bills | https://maldives7700-commits.github.io/guides/en-construction-pm-procore-buildertrend-jobtread-pricing-2026.html |
+| 422 | 업무·생산성 | AppFolio vs Buildium vs DoorLoop vs TurboTenant in 2026: Per-Unit Rates, Minimums and What 20, 60 and 100 Units Really Cost | https://maldives7700-commits.github.io/guides/en-property-management-appfolio-buildium-doorloop-turbotenant-2026.html |
+| 423 | 업무·생산성 | Samsara vs Motive vs Geotab vs Verizon Connect in 2026: Fleet GPS + ELD Pricing From Procurement Records, Resellers and the GSA Schedule | https://maldives7700-commits.github.io/guides/en-fleet-gps-samsara-motive-geotab-verizon-connect-pricing-2026.html |
+| 424 | 업무·생산성 | Ramp vs Brex vs Expensify vs Navan in 2026: Free Tiers, Conditional $9 Seats and What 8 or 50 Expense Submitters Actually Pay | https://maldives7700-commits.github.io/guides/en-expense-management-ramp-brex-expensify-navan-pricing-2026.html |
+| 425 | 업무·생산성 | Lattice vs Culture Amp vs Leapsome vs 15Five in 2026: Reviews + Goals + Engagement From $16 to $22 a Month — and the $4,000 Minimum | https://maldives7700-commits.github.io/guides/en-performance-management-lattice-cultureamp-leapsome-15five-2026.html |
+| 426 | 업무·생산성 | Printful vs Printify vs Gelato vs Prodigi in 2026: Base Prices, Shipping and the Subscription Break-even on Tees, Hoodies and Wall Art | https://maldives7700-commits.github.io/guides/en-print-on-demand-printful-printify-gelato-prodigi-pricing-2026.html |
+| 427 | 업무·생산성 | Onshape vs Autodesk Fusion vs Shapr3D vs SOLIDWORKS in 2026: Annual Licence Prices From $199.99 to $4,716 and 5-Seat 3-Year TCO | https://maldives7700-commits.github.io/guides/en-cad-software-onshape-fusion-shapr3d-solidworks-pricing-2026.html |
+| 428 | 업무·생산성 | Luma vs Eventbrite vs Humanitix vs Cvent in 2026: Ticket Fees on $25–$100 Tickets, the $1,180 Luma Plus Break-even and Quote-Only Cvent | https://maldives7700-commits.github.io/guides/en-event-ticketing-luma-eventbrite-humanitix-cvent-pricing-2026.html |
+| 429 | 금융·안전 | 전세사기 피해자 지원 특별법 완전 정리 (2027) — 결정 신청 2027년 5월 31일 마감, 경·공매 유예·LH 피해주택 매입·최우선변제금 대출·저리 대환대출 | https://maldives7700-commits.github.io/guides/jeonse-fraud-special-law-lh-purchase-relief-2027-guide.html |
+| 430 | 금융·안전 | 새출발기금 완전 정리 (2027) — 신청기한 2027년 12월 31일 연장·대상 2020년 4월~2026년 6월, 원금 0~80% 감면·이자유예·신용회복위 워크아웃 비교 | https://maldives7700-commits.github.io/guides/new-start-fund-small-business-debt-adjustment-2027-guide.html |
+| 431 | 교통·지원 | 2027 전기차 급속·완속 충전 요금 완전 정리 — 공공 5단계 295~393.1원·민간 회원가/로밍·한전 자가소비용·아파트 충전기 보조금과 2027 인프라 예산 | https://maldives7700-commits.github.io/guides/ev-charging-rate-home-charger-subsidy-roaming-2027-guide.html |
+| 432 | 건강·생활 | 2027 치과 비용 완전 정리 — 매복 사랑니 발치·신경치료+크라운(지르코니아·PFM·골드)·치아교정 비용과 치아보험 면책 90일·감액기간·발치일 기준 | https://maldives7700-commits.github.io/guides/wisdom-tooth-root-canal-crown-dental-insurance-2027-guide.html |
+| 433 | 교통·지원 | 2027 고속도로 하이패스 통행료 할인 완전 정리 — 전기·수소차 20% 인하·2027년 12월 31일 종료, 출퇴근 20~50%·경차 50%·다자녀 10~20%·화물차 심야 | https://maldives7700-commits.github.io/guides/highway-toll-hipass-ev-commute-discount-2027-guide.html |
+| 434 | 지원금·혜택 | 2027 국가유공자·보훈보상대상자 완전 정리 — 등록 절차·구비서류, 보상금 5% 인상·참전명예수당 59만 원, 보훈병원 감면·취업·교육·교통 지원 | https://maldives7700-commits.github.io/guides/national-merit-veteran-registration-pension-medical-2027.html |
+| 435 | 금융·안전 | 전월세 수선유지의무 완전 정리 (2027) — 보일러·누수·결로·곰팡이·에어컨·도배장판 집주인 vs 세입자 부담 기준, 필요비 청구·원상회복·분쟁조정 | https://maldives7700-commits.github.io/guides/rental-repair-duty-boiler-leak-mold-landlord-tenant-2027.html |
 
 ## 전체 목록 (마감 임박순)
 
