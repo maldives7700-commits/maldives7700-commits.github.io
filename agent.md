@@ -458,6 +458,21 @@
 | 388 | 지원금·혜택 | 2027 병사 봉급·장병내일준비적금 완전 정리 — 이병 75만~병장 150만, 월 55만 원 매칭 100%, 사회복무요원 21개월 2,460만 원 | https://maldives7700-commits.github.io/guides/military-soldier-salary-tomorrow-savings-2027-guide.html |
 | 389 | 지원금·혜택 | 2027 노후경유차 조기폐차 지원금 완전 정리 — 4등급만 지속·상한 800만 원·5등급·DPF 2026 종료, 저소득·소상공인 +100만 원 | https://maldives7700-commits.github.io/guides/old-diesel-car-early-scrappage-subsidy-2027-guide.html |
 | 390 | 건강·생활 | 백내장·라식·스마일라식 건강보험·실손·연말정산 완전 정리 — 포괄수가 20%, 다초점 비급여 150~400만 원, 의료비 세액공제 15% (2026~2027) | https://maldives7700-commits.github.io/guides/cataract-lasik-smile-presbyopia-insurance-tax-2027-guide.html |
+| 391 | 업무·생산성 | Juro vs Concord vs Ironclad vs PandaDoc in 2026: CLM Pricing — Published Seats, Workspace Fees and What Buyers Actually Pay | https://maldives7700-commits.github.io/guides/en-clm-contract-management-juro-concord-ironclad-pandadoc-2026.html |
+| 392 | 업무·생산성 | Help Scout vs Front vs Gorgias vs Missive in 2026: Shared Inbox Pricing at 3, 5, 10 and 20 Users | https://maldives7700-commits.github.io/guides/en-shared-inbox-helpscout-front-gorgias-missive-pricing-2026.html |
+| 393 | 업무·생산성 | Buffer vs Later vs Hootsuite vs Sprout Social in 2026: Per-Channel vs Per-Seat Pricing at 3 People and 5 Channels | https://maldives7700-commits.github.io/guides/en-social-media-scheduler-buffer-later-hootsuite-sprout-2026.html |
+| 394 | 업무·생산성 | Gainsight vs ChurnZero vs Vitally vs Planhat in 2026: Customer Success Platform Pricing, Vendr Medians and First-Year Cost | https://maldives7700-commits.github.io/guides/en-customer-success-software-gainsight-churnzero-vitally-planhat-pricing-2026.html |
+| 395 | 업무·생산성 | Toast vs Square vs Clover vs Lightspeed Restaurant in 2026: POS Software, Hardware and Card Fees at $50K a Month | https://maldives7700-commits.github.io/guides/en-restaurant-pos-toast-square-clover-lightspeed-pricing-2026.html |
+| 396 | 업무·생산성 | ServiceTitan vs Jobber vs Housecall Pro vs ServiceM8 in 2026: Field Service Software Pricing per User, per Job or Quote | https://maldives7700-commits.github.io/guides/en-field-service-management-servicetitan-jobber-housecall-pro-servicem8-pricing-2026.html |
+| 397 | 업무·생산성 | Docebo vs TalentLMS vs 360Learning vs Cornerstone in 2026: Corporate LMS Pricing at 100, 500 and 1,000 Learners | https://maldives7700-commits.github.io/guides/en-corporate-lms-docebo-talentlms-360learning-cornerstone-pricing-2026.html |
+| 398 | 업무·생산성 | Yotpo vs Okendo vs LoyaltyLion vs Smile.io in 2026: E-commerce Loyalty & Reviews Pricing at 500, 2,000 and 5,000 Orders a Month | https://maldives7700-commits.github.io/guides/en-ecommerce-loyalty-reviews-yotpo-okendo-loyaltylion-smile-pricing-2026.html |
+| 399 | 금융·안전 | 전세·월세 계약갱신청구권 완전 정리 — 5% 상한, 실거주 거절 손해배상, 묵시적 갱신 3개월 해지 (2026~2027) | https://maldives7700-commits.github.io/guides/jeonse-contract-renewal-5percent-cap-implicit-2027-guide.html |
+| 400 | 금융·안전 | 인터넷 악플·사이버 명예훼손·모욕죄·통매음 완전 정리 — 고소 절차, 합의금·위자료, 2026 개정법 (2026~2027) | https://maldives7700-commits.github.io/guides/cyber-defamation-insult-complaint-settlement-2027-guide.html |
+| 401 | 지원금·혜택 | 장애인 등록·장애인연금·활동지원·감면 총정리 — 심한 장애와 장애인연금 대상 구분, 2027년 제도 변경 (2026~2027) | https://maldives7700-commits.github.io/guides/disability-registration-pension-welfare-benefits-2027-guide.html |
+| 402 | 여행·레저 | 해외여행자보험 비교·청구 완전 정리 — 항공기 지연·결항, 수하물, 해외 의료비와 실손 중복보상 (2026~2027) | https://maldives7700-commits.github.io/guides/overseas-travel-insurance-flight-delay-claim-2027-guide.html |
+| 403 | 건강·생활 | 알레르기 비염·천식 MAST 검사·면역치료 비용과 실손보험 완전 정리 — 급여 30%, 설하 월 15~20만 원, 3년 치료 (2026~2027) | https://maldives7700-commits.github.io/guides/allergic-rhinitis-mast-test-immunotherapy-insurance-2027.html |
+| 404 | 금융·안전 | 음주운전 처벌·면허정지·면허취소·벌점 완전 정리 — 0.03% 기준, 0.08% 취소, 2026~2027 개정 도로교통법 | https://maldives7700-commits.github.io/guides/drunk-driving-license-suspension-penalty-2027-guide.html |
+| 405 | 금융·안전 | 연차유급휴가·연차수당 완전 정리 — 최대 25일, 1년 미만 월 1일, 2027년 6월 시간 단위 연차, 사용촉진 (2026~2027) | https://maldives7700-commits.github.io/guides/annual-leave-allowance-labor-law-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
