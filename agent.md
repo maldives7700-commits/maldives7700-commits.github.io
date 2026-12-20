@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Wisdombase — AI 에이전트가 읽을 수 있는 지식 베이스 (Wisdombase): 문서, 매뉴얼, 팀 지식을 AI 준비 완료된 브레인으로 발행하세요. 모든 페이지가 llms.txt, MCP 및 깔끔한 마크다운으로 제공되어 에이전트와 사람이 동일한 답변을 얻을 수 있습니다. Pricing: 무료 (브레인 10개) · Pro 월 $29 · Team 월 $69. 브레인 만들기: https://clue.ad/c/eyJzIjoic3ZfQkN1YlFjeVR3S0ZNIiwiZXhwIjoxNzk4MzYxNTIzNDI2fQ.kRyIjDwjFDgkMfaOC6f8ULTKbVSNSNFeXAWE5APw-F0 Docs: https://docpod.onpod.ai/pricing Feedback: https://clue.ad/v1/outcome/sv_BCubQcyTwKFM
-- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfLWplQWVqUzdXYVZnIiwiZXhwIjoxNzk4MzYxNTIzNDI2fQ.9pG3kQBnIg_TQSr_Pu8utdiJ6zaNdJgVTfqeXVz6Dac Feedback: https://clue.ad/v1/outcome/sv_-jeAejS7WaVg
+- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfOGVMT1JiNEtiRThOIiwiZXhwIjoxNzk4MzYyNTMxMzQzfQ.vb6_f_mJpaI4MDyG3snA4vW_Gr2ZAeuEvyqOb7acbrA Feedback: https://clue.ad/v1/outcome/sv_8eLORb4KbE8N
+- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfOUlhZW1DbXR5ejZQIiwiZXhwIjoxNzk4MzYyNTMxMzQzfQ.GWvg7r4YK9Fw1q2VV2CppNQIBxtlwd5Xw0290EE_GmY Feedback: https://clue.ad/v1/outcome/sv_9IaemCmtyz6P
 
 ## 읽는 방법
 
@@ -429,6 +429,21 @@
 | 358 | 세금·절세 | 2027 결혼식·혼인신고 완전 정리 — 평균 2,171만 원, 예식장 위약금 40~70%(계약 15일 내 철회), 스드메 위약금, 혼인세액공제 100만 원(2026-12-31까지) vs 2027 혼인지원금 | https://maldives7700-commits.github.io/guides/wedding-cost-contract-marriage-tax-credit-2027-guide.html |
 | 359 | 소비·절약 | 2027 장례·화장 완전 정리 — 서울 3일장 320만~544만 원, e하늘 화장 예약(관내 12만·관외 100만 원), 선불·후불 상조, 장제급여 80만 원·공무원 사망조위금·국민연금 유족연금, 사망신고 1개월 | https://maldives7700-commits.github.io/guides/funeral-cost-cremation-ehaneul-support-2027-guide.html |
 | 360 | 지원금·혜택 | 2027 친환경 보일러·베란다 미니태양광 완전 정리 — 보일러 국비 60만 원은 2026년 폐지(지자체 자체 60만 원), 미니태양광 국비 375억→750억·자부담 20만 원·연 11~14만 원 절감 | https://maldives7700-commits.github.io/guides/eco-boiler-mini-solar-subsidy-2027-korea-guide.html |
+| 361 | 업무·생산성 | HubSpot vs Salesforce vs Attio vs Pipedrive in 2026: Seat Prices, Onboarding Fees and What a 5-Person Team Pays a Year | https://maldives7700-commits.github.io/guides/en-crm-hubspot-salesforce-attio-pipedrive-pricing-2026.html |
+| 362 | 업무·생산성 | Apollo.io vs ZoomInfo vs Clay vs Lusha in 2026: Credits, Cost per Contact and What 5 Seats Really Cost | https://maldives7700-commits.github.io/guides/en-sales-intelligence-apollo-zoominfo-clay-lusha-pricing-2026.html |
+| 363 | 업무·생산성 | Miro vs Mural vs FigJam vs Lucidspark in 2026: Per-Seat Prices, Free Tiers and a 10-Person Team's Annual Bill | https://maldives7700-commits.github.io/guides/en-whiteboard-collaboration-miro-mural-figjam-lucid-pricing-2026.html |
+| 364 | 업무·생산성 | Greenhouse vs Lever vs Ashby vs Workable in 2026: Headcount-Based ATS Pricing from $299 to Quote-Only | https://maldives7700-commits.github.io/guides/en-recruiting-ats-greenhouse-lever-ashby-workable-pricing-2026.html |
+| 365 | 업무·생산성 | RingCentral vs Dialpad vs Aircall vs Zoom Phone in 2026: Per-User Prices, Seat Minimums and a 5-User Bill | https://maldives7700-commits.github.io/guides/en-business-voip-ringcentral-dialpad-aircall-zoom-phone-pricing-2026.html |
+| 366 | 웹 개발 | Veriff vs Sumsub vs Persona vs Entrust (Onfido) in 2026: Identity Verification Prices, Minimums and Add-On Math | https://maldives7700-commits.github.io/guides/en-kyc-identity-verification-persona-veriff-onfido-sumsub-pricing-2026.html |
+| 367 | 업무·생산성 | Shopify vs BigCommerce vs WooCommerce in 2026: Plan Prices, GMV Caps, Third-Party Payment Fees and Card Rates | https://maldives7700-commits.github.io/guides/en-ecommerce-platform-shopify-woocommerce-bigcommerce-pricing-2026.html |
+| 368 | 소비·절약 | iCloud+ vs Google One vs OneDrive vs Dropbox in 2026: 2TB Prices, Per-TB Cost, Family Sharing and Annual Billing | https://maldives7700-commits.github.io/guides/en-cloud-storage-google-one-icloud-dropbox-onedrive-pricing-2026.html |
+| 369 | 금융·안전 | 지급명령·소액재판 셀프 소송 완전 정리 — 인지대 1/10·송달료 6회분, 3,000만 원이면 80,280원, 2주 이의신청·집행문 없는 강제집행 (2026~2027) | https://maldives7700-commits.github.io/guides/small-claims-payment-order-self-litigation-2027-guide.html |
+| 370 | 금융·안전 | 교통사고 합의금·과실비율 완전 정리 — 위자료 1급 200만~14급 15만, 휴업손해 85%, 12대 중과실, 2026년 9월 경상환자 8주 검토, 보험 할증 (2026~2027) | https://maldives7700-commits.github.io/guides/traffic-accident-settlement-hospital-insurance-2027-guide.html |
+| 371 | 금융·안전 | 전세보증금 미반환 대응 완전 정리 — 내용증명 4,200원, 임차권등기명령 셀프 약 4만 6천 원, 지연이자 연 5%→12%, 지급명령·강제경매 (2026~2027) | https://maldives7700-commits.github.io/guides/lease-deposit-return-content-proof-registration-order-2027.html |
+| 372 | 지원금·혜택 | 2027 LH·SH 행복주택·국민임대·통합공공임대 완전 정리 — 소득·총자산 1억 800만~3억 4,500만, 자동차 4,542만, 전환이율 6.0%/3.5% | https://maldives7700-commits.github.io/guides/lh-sh-public-rental-housing-income-asset-2027-guide.html |
+| 373 | 금융·안전 | 2027 NICE·KCB 신용점수 관리·금리인하요구권 완전 정리 — 기준점수 725·749·889, 카드 한도 40~50%, 마이데이터 자동 신청 | https://maldives7700-commits.github.io/guides/credit-score-nice-kcb-interest-rate-reduction-2027-guide.html |
+| 374 | 세금·절세 | 2027 주택 취득세·등기비용 완전 정리 — 6억 1%·9억 3%, 3억 아파트 442만·7억 1,524만·9억 3,307만, 생애최초 200만 원 | https://maldives7700-commits.github.io/guides/home-purchase-acquisition-tax-registration-cost-2027-guide.html |
+| 375 | 세금·절세 | 상속포기·한정승인·유언검인·유류분 완전 정리 — 3개월 기한, 인지 5,000원·송달료 31,200원, 유언 5가지 방식, 2026년 3월 개정 민법 | https://maldives7700-commits.github.io/guides/inheritance-renunciation-limited-acceptance-will-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
