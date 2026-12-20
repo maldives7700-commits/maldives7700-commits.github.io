@@ -1,7 +1,7 @@
 {
   "updatedAt": "2026-12-19T10:35:00+09:00",
   "timezone": "Asia/Seoul",
-  "count": 280,
+  "count": 290,
   "guides": [
     {
       "title": "AI 모델·API 요금 비교 (2026년 12월) — Claude·GPT·Gemini·오픈 웨이트 단가와 실제 비용",
@@ -1962,6 +1962,76 @@
       "category": "웹 개발",
       "lang": "en",
       "url": "https://maldives7700-commits.github.io/guides/en-playwright-ci-flaky-tests-sharding-github-actions-cost-2026.html"
+    },
+    {
+      "title": "vLLM vs SGLang vs TensorRT-LLM in 2026: TTFT, ITL, Throughput per GPU and Memory Efficiency Benchmarks",
+      "desc": "vLLM v0.34.0 (16 Nov 2026), SGLang v1.0.0 (4 Dec), TensorRT-LLM v1.3.0 (20 Nov). L40S Qwen3-32B-FP8 at c64: TensorRT-LLM 298.7 tok/s, SGLang 283.3, vLLM 228.9; ITL at c32 70.2 / 76.1 / 98.5 ms; KV budget 35,328 full at c32 (21-25 running). H100 Llama-3.1-8B at c256: vLLM 5,333 tok/s, SGLang 5,235, TRT-LLM 4,813; TRT-LLM lowest TTFT (504 ms at 4,029) up to ~4,000 tok/s. Prefix granularity 64 / 32 / token blocks; TensorRT-LLM PyTorch-only, chunked prefill off by default; KV bytes/token formula; goodput; benchmark checklist.",
+      "category": "AI·개발",
+      "lang": "en",
+      "url": "https://maldives7700-commits.github.io/guides/en-vllm-sglang-tensorrt-llm-serving-latency-throughput-2026.html"
+    },
+    {
+      "title": "Prompt Caching Cost Math in 2026: Anthropic vs OpenAI vs Gemini Write/Read Multipliers, TTLs and Hit-Rate Break-even",
+      "desc": "Claude: 5m write 1.25x, 1h write 2x, read 0.1x (0.05x Opus 5.5/Sonnet 5.5, 0.025x Fable/Mythos 5.2); Sonnet 5.5 $2 -> $2.50/$4/$0.10 per MTok; min 512-4,096 tokens, 4 breakpoints, 20-block lookback. OpenAI: 30m write 1.25x, 12h write 2.5x, cached 0.05x on Astra/Sol/Terra; Astra $8 -> $0.40/$10/$20; min 1,024 tokens. Gemini 4 implicit 95% off, 4,096 min; from 12 Jan 2027 writes 1.25x with 5-minute TTL. Break-even: N* > (cw-cr)/(1-cr) -> 2 uses for 5m/30m, 3 for 1h/12h; read share r* > (cw-1)/(cw-cr) -> 21.7% / 52.6% / 20.8% / 61.2%. Worked 80k-token prefix examples.",
+      "category": "AI·개발",
+      "lang": "en",
+      "url": "https://maldives7700-commits.github.io/guides/en-anthropic-openai-prompt-caching-cost-math-hit-rate-2026.html"
+    },
+    {
+      "title": "Batch API Cost and Queue Design in 2026: OpenAI, Anthropic and Gemini Batch vs Realtime, JSONL Chunking and Retry Architecture",
+      "desc": "50% off at all three. OpenAI: 24h only, 50,000 req / 200 MB, 2,000 batches/hour, queued-token pool, expired partial billed, output deleted after 30 days; background 2h 30% off / 8h 40% off. Anthropic: 100,000 req or 256 MB, most under 1h, 24h expiry unbilled, results 29 days, tier batch RPM/queue limits. Gemini: inline <20 MB or JSONL up to 2 GB, 48h expiry, 6-week results, 20 GB storage, 100 concurrent jobs. Job 200M in + 10M out: $250 on GPT-6.1-sol / Sonnet 5.5 batch vs $500 realtime. JSONL shapes, deterministic custom_id, chunking, polling backoff, per-item error classes, retry caps, dead-letter; cache multipliers stack.",
+      "category": "AI·개발",
+      "lang": "en",
+      "url": "https://maldives7700-commits.github.io/guides/en-openai-anthropic-batch-api-async-queue-cost-guide-2026.html"
+    },
+    {
+      "title": "AWS Bedrock vs Azure AI Foundry vs Google Vertex AI Pricing in 2026: Pay-per-Token, Provisioned Throughput (PTU/GSU) and Cache Break-even",
+      "desc": "Same-model prices nearly identical: Claude Sonnet 5.5 $2/$10 on Bedrock and Vertex; GPT-6.1-sol $2/$10 short context on Foundry; Gemini 4 Carbon $4/$20 after Argon promo; Gemini 3.8 Flash promo ends 31 Dec 2026 (doubles 1 Jan 2027). Flex/Batch 50% off; Bedrock Sonnet 5.5 Standard only. For committed capacity only: Foundry PTU $1.00/hr, $260/PTU-month, $2,652/PTU-year; Vertex GSU $7.14 (1w) to $2.74 (1y); 1 GSU = 3,360 tokens/s; 1-year break-even 75.5-81.5% for Gemini 3.5 Flash-Lite, 1-week/1-month >100%. Caching: Bedrock explicit $0.10 read, Foundry ~10%, Vertex implicit 90-95% off. Rule: commit only above ~$5,000/month per model family. Worked 100M+20M invoice.",
+      "category": "AI·개발",
+      "lang": "en",
+      "url": "https://maldives7700-commits.github.io/guides/en-aws-bedrock-vs-azure-ai-foundry-vs-vertex-ai-pricing-2026.html"
+    },
+    {
+      "title": "Hybrid RAG Search in 2026: BM25 + RRF, pgvector HNSW/DiskANN vs Qdrant vs Pinecone, and Cross-Encoder Reranker Latency & Cost",
+      "desc": "Adding a BM25 arm with RRF lifts nDCG@10 by +0.030 to +0.067 across engines (2.25M vectors, bge-m3). SciFact 300 queries: dense 0.6484, BM25 0.6854, Postgres ts_rank 0.5807 (no IDF), RRF dense+BM25 0.7168, recall@100 0.9550; DBSF 0.7278 vs RRF 0.7174 (CI crosses zero). Hybrid QPS: Milvus 340 native vs pgvector 12 client-side. pgvector 0.8.x HNSW/IVFFlat in-memory; DiskANN only via pgvectorscale StreamingDiskANN; BM25 via pg_search (Tantivy) or pg_textsearch. SIFT1M: Qdrant 4.55 ms P50 (P99/P50 1.85), pgvector tightest tail 1.63. RRF k=60 SQL, reranker candidate budget, architectures by scale.",
+      "category": "AI·개발",
+      "lang": "en",
+      "url": "https://maldives7700-commits.github.io/guides/en-rag-hybrid-search-bm25-reranker-pgvector-qdrant-2026.html"
+    },
+    {
+      "title": "OAuth 2.1 in 2026: PKCE, Refresh Token Rotation and Reuse Detection, DPoP for SPA, Mobile and MCP Clients",
+      "desc": "OAuth 2.1 draft-ietf-oauth-v2-1-18 (11 Dec 2026) and RFC 9700 (Jan 2025): public clients MUST use PKCE S256; refresh tokens for public clients MUST be sender-constrained (DPoP RFC 9449 / mTLS RFC 8705) or rotated on every refresh. Rotation family design (family_id, generation, hash, status), reuse revokes active token and grant; lost-response grace window 30-60 s or DPoP; DPoP proof JWT htm/htu/iat/jti/ath/nonce; token storage (SPA memory + BFF HttpOnly cookie, native keychain); resource indicators RFC 8707; MCP 2026-07-28 spec (RFC 9728, stateless, Client ID Metadata Documents). 10 implementation mistakes.",
+      "category": "웹 개발",
+      "lang": "en",
+      "url": "https://maldives7700-commits.github.io/guides/en-oauth2-pkce-refresh-token-rotation-security-guide-2026.html"
+    },
+    {
+      "title": "Terraform vs OpenTofu State Locking in 2026: S3 Native Locking (use_lockfile), DynamoDB Migration, Workspaces and Drift Detection",
+      "desc": "Terraform 1.10 experimental -> 1.11 GA S3 native locking (use_lockfile = true writes .tflock via If-None-Match); DynamoDB locking deprecated and will be removed. OpenTofu 1.10 added the same, keeps DynamoDB fully supported. Versions: Terraform 1.17.3 (2 Dec 2026), OpenTofu 1.13.12 (17 Dec 2026); OpenTofu built-in state/plan encryption (AES-GCM, KMS/PBKDF2, enforced, fallback). IAM needs Get/Put/Delete on .tflock; bucket versioning + lifecycle. Safe migration: enable both locks, bake, remove dynamodb_table, init -reconfigure. Workspace path env://; Terraform 1.15 workspace-mismatch apply error; plan -detailed-exitcode drift checks.",
+      "category": "웹 개발",
+      "lang": "en",
+      "url": "https://maldives7700-commits.github.io/guides/en-terraform-opentofu-state-locking-s3-native-2026.html"
+    },
+    {
+      "title": "직장인 부업·N잡 종합소득세 신고 가이드 (2027년 5월) — 블로그·애드센스·쿠팡파트너스 수익의 사업소득·기타소득 구분, 단순경비율·2,000만 원 기준",
+      "desc": "2026년에 번 부업 소득은 2027년 5월 1~31일 신고(31일이 월요일이라 연장 없음). 블로그 애드센스·쿠팡파트너스·애드포스트·협찬은 계속·반복적이면 사업소득(원천징수 없음), 일회성 원고료·강연료는 기타소득(8.8%, 필요경비 60%, 기타소득금액 300만 원 이하 분리과세 선택). 3.3%는 최종세율이 아니고 5월 합산 정산 — 수입 1,200만·단순경비율 70% 가정 시 사업소득금액 360만, 15% 구간이면 산출세액 +54만 vs 기납부 36만으로 약 18만 원 추가. 2,000만 원은 건강보험 피부양자 기준이지 신고 기준 아님. 단순경비율 기준(가군 6,000만·나군 3,600만·다군 2,400만, 인적용역은 나군 판정·다군 기장), 배율 상한 2.8/3.4배(2027-12-31까지), 기준경비율, 홈택스 순서, 비용 처리, 절세 체크리스트.",
+      "category": "세금·절세",
+      "lang": "ko",
+      "url": "https://maldives7700-commits.github.io/guides/korean-freelancer-side-income-comprehensive-tax-2027.html"
+    },
+    {
+      "title": "2027년 건강보험 피부양자 자격·지역가입자·임의계속가입 완전 정리 — 소득 2,000만·재산 5.4억 기준과 보험료 비교",
+      "desc": "2027년 건강보험료율 7.19% 동결(2026-09-08 건정심), 직장가입자 본인 부담 3.595%, 지역 재산점수당 211.5원 동결. 피부양자: 소득 합계 연 2,000만 원 이하(공적연금도 전액 포함, 월 166만이면 1,992만), 사업소득 없음(사업자등록 없으면 500만까지 예외, 주택임대소득 제외), 재산세 과세표준 5.4억 이하(5.4억 초과~9억 이하이면 소득 1,000만 이하), 9억 초과 탈락, 형제자매 1.8억. 기혼자는 부부 모두 충족. 자료 반영: 1~10월 전전년도, 11~12월 전년도, 연금은 전년도. 임의계속가입: 퇴직 전 18개월 중 통산 1년, 첫 지역보험료 납부기한+2개월 전 신청, 36개월, 평균 보수월액×7.19%×50% 경감(400만→월 143,800원), 피부양자 등재 가능, 2개월 미납 시 상실. 지역가입자 소득분·재산분과 손익분기.",
+      "category": "건강·생활",
+      "lang": "ko",
+      "url": "https://maldives7700-commits.github.io/guides/health-insurance-dependent-regional-premium-2027-guide.html"
+    },
+    {
+      "title": "2027년 자동차세 1월 연납 가이드 — 1월 16일~2월 1일, 실효 4.58% 공제 계산·위택스/이택스 신청·환급",
+      "desc": "2027년 1월 연납 기간은 1월 16일~2월 1일(월) — 법정 1/31이 일요일이라 지방세기본법 제24조로 2/1까지, 2026년에는 2/4까지 연장 사례. 시행령 제125조 제6항 이자율 5%를 2월 1일~12월 31일 334일분에만 적용해 연세액 대비 실효 약 4.58%; 3월 3.77%, 6월 2.5%, 9월 1.25%. 지방교육세 30%도 함께 감면. 예시: 2,000cc·2023-03 등록(차령 5년, 15% 경감) 연세액 34만 → 공제 15,556원 → 총 421,777원 vs 442,000원(20,223원 절감). cc당 80/140/200원, 차령 3년째부터 매년 5% 최대 50%, 전기차 정액 10만 원. 서울 이택스·STAX, 그 외 위택스, 자동이체 불가, 기존 연납자도 직접 납부. 매도·폐차 일할 환급·양수인 승계·이사 재부과 없음, 10만 원 이하 차량 제128조 제4항.",
+      "category": "세금·절세",
+      "lang": "ko",
+      "url": "https://maldives7700-commits.github.io/guides/car-tax-annual-prepayment-january-2027-guide.html"
     }
   ]
 }

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vLLM vs SGLang vs TensorRT-LLM in 2026: TTFT, ITL, Throughput per GPU and Memory Efficiency Benchmarks</title>
+<meta name="description" content="vLLM v0.34.0 (16 Nov 2026), SGLang v1.0.0 (4 Dec), TensorRT-LLM v1.3.0 (20 Nov). L40S Qwen3-32B-FP8 at c64: TensorRT-LLM 298.7 tok/s, SGLang 283.3, vLLM 228.9; ITL at c32 70.2 / 76.1 / 98.5 ms; KV budget 35,328 full at c32 (21-25 running). H100 Llama-3.1-8B at c256: vLLM 5,333 tok/s, SGLang 5,235, TRT-LLM 4,813; TRT-LLM lowest TTFT (504 ms at 4,029) up to ~4,000 tok/s. Prefix granularity 64 / 32 / token blocks; TensorRT-LLM PyTorch-only, chunked prefill off by default; KV bytes/token formula; goodput; benchmark checklist.">
+<meta name="keywords" content="vLLM vs SGLang vs TensorRT-LLM 2026, TTFT benchmark, ITL TPOT, vLLM 0.34 extensible KV cache block size 64, SGLang 1.0 radix prefix cache lpm, TensorRT-LLM 1.3 PyTorch backend, chunked prefill, KV cache formula, tokens per second per GPU, goodput, LLM serving latency benchmark">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="vLLM vs SGLang vs TensorRT-LLM in 2026: TTFT, ITL, Throughput per GPU and Memory Efficiency Benchmarks">
+<meta property="og:description" content="vLLM v0.34.0 (16 Nov 2026), SGLang v1.0.0 (4 Dec), TensorRT-LLM v1.3.0 (20 Nov). L40S Qwen3-32B-FP8 at c64: TensorRT-LLM 298.7 tok/s, SGLang 283.3, vLLM 228.9; ITL at c32 70.2 / 76.1 / 98.5 ms; KV budget 35,328 full at c32 (21-25 running). H100 Llama-3.1-8B at c256: vLLM 5,333 tok/s, SGLang 5,235, TRT-LLM 4,813; TRT-LLM lowest TTFT (504 ms at 4,029) up to ~4,000 tok/s. Prefix granularity 64 / 32 / token blocks; TensorRT-LLM PyTorch-only, chunked prefill off by default; KV bytes/token formula; goodput; benchmark checklist.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-vllm-sglang-tensorrt-llm-serving-latency-throughput-2026.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-vllm-sglang-tensorrt-llm-serving-latency-throughput-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"vLLM vs SGLang vs TensorRT-LLM in 2026: TTFT, ITL, Throughput per GPU and Memory Efficiency Benchmarks","item":"https://maldives7700-commits.github.io/guides/en-vllm-sglang-tensorrt-llm-serving-latency-throughput-2026.html"}]},{"@type":"Article","headline":"vLLM vs SGLang vs TensorRT-LLM in 2026: TTFT, ITL, Throughput per GPU and Memory Efficiency Benchmarks","description":"vLLM v0.34.0 (16 Nov 2026), SGLang v1.0.0 (4 Dec), TensorRT-LLM v1.3.0 (20 Nov). L40S Qwen3-32B-FP8 at c64: TensorRT-LLM 298.7 tok/s, SGLang 283.3, vLLM 228.9; ITL at c32 70.2 / 76.1 / 98.5 ms; KV budget 35,328 full at c32 (21-25 running). H100 Llama-3.1-8B at c256: vLLM 5,333 tok/s, SGLang 5,235, TRT-LLM 4,813; TRT-LLM lowest TTFT (504 ms at 4,029) up to ~4,000 tok/s. Prefix granularity 64 / 32 / token blocks; TensorRT-LLM PyTorch-only, chunked prefill off by default; KV bytes/token formula; goodput; benchmark checklist.","url":"https://maldives7700-commits.github.io/guides/en-vllm-sglang-tensorrt-llm-serving-latency-throughput-2026.html","datePublished":"2026-12-20","dateModified":"2026-12-20","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-vllm-sglang-tensorrt-llm-serving-latency-throughput-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which engine is fastest for LLM serving in 2026?","acceptedAnswer":{"@type":"Answer","text":"There is no single winner. On L40S with Qwen3-32B-FP8 at concurrency 64, TensorRT-LLM led at 299 tok/s vs SGLang 283 and vLLM 229, and had the lowest ITL. On H100 with Llama-3.1-8B at high concurrency, vLLM reached the highest peak (5,333 tok/s) while TensorRT-LLM had the lowest TTFT up to about 4,000 tok/s. Choose by your latency SLO and concurrency, then measure with your own traffic."}},{"@type":"Question","name":"Why did throughput stop growing after concurrency 32?","acceptedAnswer":{"@type":"Answer","text":"Because the KV cache was full. In the L40S run the 35,328-token budget held about 21–25 running requests at c32; adding 32 more clients only lengthened the queue, so throughput rose less than 1.5% while TTFT grew 3.7–4.8×. Increase the KV budget (FP8 KV, more GPU memory, shorter context, or separate prefill/decode) before raising concurrency."}},{"@type":"Question","name":"SGLang or vLLM for AI agents with a long shared system prompt?","acceptedAnswer":{"@type":"Answer","text":"SGLang is usually the better first try: its radix-tree cache matches prefixes token by token by default and --schedule-policy lpm serves the longest cached prefix first. vLLM also caches prefixes but in 64-token blocks by default in 0.34.0 (16 with --block-size 16), so short differing tails still hit if they align to blocks. TensorRT-LLM has prefix-aware scheduling on by default with 32-token blocks."}},{"@type":"Question","name":"Do I still need trtllm-build for TensorRT-LLM?","acceptedAnswer":{"@type":"Answer","text":"No. Since TensorRT-LLM 1.2 the TensorRT-engine backend is gone and PyTorch is the only backend as of 1.3.0. You run trtllm-serve &lt;hf-model&gt; directly; there is no ahead-of-time engine build step."}},{"@type":"Question","name":"What are the most common benchmarking mistakes?","acceptedAnswer":{"@type":"Answer","text":"Comparing TTFT without stating whether queue wait is included; ignoring arrival patterns (synchronized waves); leaving prefix caching on for unique prompts; using one fixed prompt length; comparing different KV budgets or quantization; and reporting average TTFT instead of p99. Also check whether a tool folds the first token into TPOT — otherwise numbers are not comparable."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>AI·개발</span></nav>
+<header class="post">
+<p class="kicker">vLLM vs SGLang vs TensorRT-LLM · 2026.12</p>
+<h1>vLLM vs SGLang vs TensorRT-LLM in 2026: TTFT, ITL, Throughput per GPU and Memory Efficiency Benchmarks</h1>
+<p class="postmeta"><b>2026-12-20 확인</b> · 읽는 시간 약 15분 · 공식 출처 8곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">Picking the fastest engine by a single headline number is how teams end up with a slower endpoint. What matters in production is the <b>latency–throughput frontier</b> at your operating point: <b>TTFT</b> (time to first token, including queueing and prefill), <b>ITL/TPOT</b> (gap between streamed tokens), and <b>output tokens per second per GPU</b> once the KV cache is full. On a single <b>L40S 48 GB</b> with Qwen3-32B-FP8 (Aug 2026 benchmark), at concurrency 64 <b>TensorRT-LLM 1.2.1 served 299 tok/s</b>, <b>SGLang 0.5.9 283 tok/s</b> and <b>vLLM 0.32.0 229 tok/s</b>, while ITL at c32 was <b>70.2 ms / 76.1 ms / 98.5 ms</b>. On <b>H100 80 GB</b> with Llama-3.1-8B (Jun 2026), <b>vLLM kept scaling to 5,333 tok/s at c256</b> and held the high-throughput end, while <b>TensorRT-LLM had the lowest TTFT through ~4,000 tok/s</b> (235 ms at 2,978 tok/s vs 514 ms for vLLM). This guide covers the metrics, the 2026 releases (<b>vLLM v0.34.0, SGLang v1.0.0, TensorRT-LLM v1.3.0</b>), the flags that actually move TTFT and memory, and how to run a fair benchmark on your own traffic.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>20 December 2026 (KST) · vLLM v0.34.0 release notes (16 Nov 2026), SGLang v1.0.0 release (4 Dec 2026), TensorRT-LLM v1.3.0 release (20 Nov 2026), L40S/H100 practitioner benchmarks (Jun–Nov 2026)</dd></div>
+  <div><dt>Versions</dt><dd><b>vLLM v0.34.0</b> (16 Nov 2026) · <b>SGLang v1.0.0</b> (4 Dec 2026; 0.5.23 was the last 0.5 release) · <b>TensorRT-LLM v1.3.0</b> (20 Nov 2026; PyTorch backend only, the TensorRT-engine build CLI is gone)</dd></div>
+  <div><dt>Prefix reuse granularity</dt><dd>vLLM <b>64-token blocks</b> by default (16 before 0.34.0; <code>--block-size 16</code> restores it) · SGLang <b>token-by-token radix tree</b> by default · TensorRT-LLM <b>32-token blocks</b></dd></div>
+  <div><dt>L40S · Qwen3-32B-FP8 · c64</dt><dd>TensorRT-LLM <b>298.7 tok/s</b> · SGLang <b>283.3</b> · vLLM <b>228.9</b> · ITL avg at c32: TRT-LLM 70.2 ms · SGLang 76.1 ms · vLLM 98.5 ms · KV budget 35,328 tokens was full at c32</dd></div>
+  <div><dt>H100 · Llama-3.1-8B BF16 · c256</dt><dd>vLLM <b>5,333 tok/s</b> (TTFT p50 2,221 ms) · SGLang <b>5,235</b> (2,543 ms) · TensorRT-LLM <b>4,813</b> (2,848 ms) · TensorRT-LLM lowest TTFT up to ~4,000 tok/s (504 ms at 4,029 vs 790 ms vLLM, 997 ms SGLang)</dd></div>
+  <div><dt>Memory formula</dt><dd>KV bytes/token = 2 × layers × KV heads × head_dim × dtype bytes · concurrency ≈ KV budget ÷ (tokens per request × KV bytes/token) · vLLM 0.34 sizes KV from memory free after warmup (extensible KV cache on by default)</dd></div>
+  <div><dt>Main flags</dt><dd>Max context <code>--max-model-len</code>/<code>--context-length</code>/<code>--max_seq_len</code> · concurrency <code>--max-num-seqs</code>/<code>--max-running-requests</code>/<code>--max_batch_size</code> · step budget <code>--max-num-batched-tokens</code>/<code>--max-prefill-tokens</code>/<code>--max_num_tokens</code></dd></div>
+  <div><dt>Quick pick</dt><dd>Mixed GPU fleet or max throughput at high concurrency → <b>vLLM</b> · shared prefixes (agents, RAG preamble, multi-turn) → <b>SGLang</b> · NVIDIA-only, FP8/NVFP4, lowest latency below its ceiling → <b>TensorRT-LLM</b></dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#metrics">What to measure — TTFT, ITL/TPOT, throughput and goodput</a></li>
+<li><a href="#l40s">Benchmark 1 — L40S 48 GB, Qwen3-32B-FP8 (Aug 2026)</a></li>
+<li><a href="#h100">Benchmark 2 — H100 80 GB, Llama-3.1-8B BF16 (Jun 2026)</a></li>
+<li><a href="#engines">What changed in the 2026 releases (and which flags matter)</a></li>
+<li><a href="#memory">Memory efficiency — how the KV budget decides everything</a></li>
+<li><a href="#pick">Decision table by workload</a></li>
+<li><a href="#benchmark">How to benchmark your own serving stack (10-step checklist)</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#sources">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="metrics">What to measure — TTFT, ITL/TPOT, throughput and goodput</h2>
+<ul>
+  <li><b>TTFT (time to first token)</b>: from sending the request to the first streamed token. It includes queue wait, scheduler admission and prefill — not just prefill speed. At high concurrency, queue wait dominates (in the L40S run at c64, both vLLM and SGLang spent ~27–28 s of a ~40 s TTFT waiting for a slot).</li>
+  <li><b>ITL (inter-token latency) / TPOT (time per output token)</b>: average gap between consecutive tokens while decoding. Some harnesses include the first token in TPOT and some exclude it, so numbers from different tools are not directly comparable.</li>
+  <li><b>Output throughput (tok/s per GPU)</b>: total generated tokens per second across all concurrent requests. Request throughput (req/s) is just tok/s ÷ average output length.</li>
+  <li><b>Goodput</b>: requests that finish inside your SLO (e.g. TTFT ≤ 2 s and ITL ≤ 100 ms) per second. This is the number to optimize — a 299 tok/s engine that only meets SLO for 60% of requests can lose to a 200 tok/s engine at 95%.</li>
+  <li><b>Memory efficiency</b>: tokens of KV cache held per GB of GPU, and how many concurrent requests actually run once the cache is full. In the L40S test with the same 35,328-token budget, all three engines settled at <b>21–25 running requests</b> at c32 — so the 30% throughput gap at c64 was per-step speed, not capacity.</li>
+</ul>
+
+<h2 id="l40s">Benchmark 1 — L40S 48 GB, Qwen3-32B-FP8 (Aug 2026)</h2>
+<p>Single L40S (AWS g6e.2xlarge), CUDA 13.0, AIPerf 0.11.0, streaming OpenAI-compatible <code>/v1/chat/completions</code>, input 1,024 / output 256 tokens, FP8 KV cache, 35,328-token KV budget. Versions: vLLM 0.32.0, SGLang 0.5.9, TensorRT-LLM 1.2.1.</p>
+<div class="tbl"><table>
+<thead><tr><th>Engine</th><th>Conc.</th><th>req/s</th><th>Output tok/s</th><th>TTFT avg</th><th>TTFT p99</th><th>ITL avg</th></tr></thead>
+<tbody>
+<tr><td class="n">vLLM</td><td class="num">8</td><td class="num">0.47</td><td class="num">119.2</td><td class="num">4,202 ms</td><td class="num">6,724 ms</td><td class="num">50.1 ms</td></tr>
+<tr><td class="n">vLLM</td><td class="num">32</td><td class="num">0.90</td><td class="num">230.3</td><td class="num">9,181 ms</td><td class="num">16,569 ms</td><td class="num">98.5 ms</td></tr>
+<tr><td class="n">vLLM</td><td class="num">64</td><td class="num">0.89</td><td class="num">228.9</td><td class="num">40,408 ms</td><td class="num">63,466 ms</td><td class="num">99.2 ms</td></tr>
+<tr><td class="n">SGLang</td><td class="num">8</td><td class="num">0.46</td><td class="num">118.0</td><td class="num">2,365 ms</td><td class="num">2,640 ms</td><td class="num">58.0 ms</td></tr>
+<tr><td class="n">SGLang</td><td class="num">32</td><td class="num">1.10</td><td class="num">282.1</td><td class="num">9,080 ms</td><td class="num">28,291 ms</td><td class="num">76.1 ms</td></tr>
+<tr><td class="n">SGLang</td><td class="num">64</td><td class="num">1.11</td><td class="num">283.3</td><td class="num">34,020 ms</td><td class="num">53,361 ms</td><td class="num">77.5 ms</td></tr>
+<tr><td class="n">TensorRT-LLM</td><td class="num">8</td><td class="num">0.47</td><td class="num">119.4</td><td class="num">1,122 ms</td><td class="num">1,824 ms</td><td class="num">54.7 ms</td></tr>
+<tr><td class="n">TensorRT-LLM</td><td class="num">32</td><td class="num">1.15</td><td class="num">295.1</td><td class="num">6,336 ms</td><td class="num">23,384 ms</td><td class="num">70.2 ms</td></tr>
+<tr><td class="n">TensorRT-LLM</td><td class="num">64</td><td class="num">1.17</td><td class="num">298.7</td><td class="num">30,137 ms</td><td class="num">46,226 ms</td><td class="num">71.5 ms</td></tr>
+</tbody></table></div>
+<p><b>How to read it</b>: at c8 all three are identical (118–119 tok/s) because the requests fit in cache and the engines are decode-bound. TensorRT-LLM leads at c32–c64 by 30% over vLLM and 5% over SGLang, with the lowest ITL under load. Past c32 <b>nobody gains throughput</b> (+1.5% at most from c32 to c64) while TTFT grows 3.7–4.8× — the KV budget was already full, so the extra 32 clients only lengthened the queue. Two caveats from the author: at c8 requests arrived in synchronized waves (8 × 1,024 tokens prefilled together) so the c8 TTFT ranking is rough; and TensorRT-LLM ran in waves of ~4, making its 1.1 s TTFT not directly comparable.</p>
+
+<h2 id="h100">Benchmark 2 — H100 80 GB, Llama-3.1-8B BF16 (Jun 2026)</h2>
+<p>Single H100, unique prompts (prefix caching off), 1,024 input / 256 output, concurrency 1–256. Versions at the time: vLLM 0.23.0, SGLang 0.5.13, TensorRT-LLM 1.2.1. Self-reported by the tester; raw repeats are not public, so treat it as directional.</p>
+<div class="tbl"><table>
+<thead><tr><th>Concurrency</th><th>vLLM tok/s</th><th>SGLang tok/s</th><th>TensorRT-LLM tok/s</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td class="num">158</td><td class="num">153</td><td class="num">152</td></tr>
+<tr><td class="num">8</td><td class="num">1,096</td><td class="num">1,005</td><td class="num">1,027</td></tr>
+<tr><td class="num">32</td><td class="num">2,921</td><td class="num">2,730</td><td class="num">2,978</td></tr>
+<tr><td class="num">64</td><td class="num">4,040</td><td class="num">3,898</td><td class="num">4,029</td></tr>
+<tr><td class="num">128</td><td class="num">4,943</td><td class="num">4,816</td><td class="num">4,774</td></tr>
+<tr><td class="num">256</td><td class="num"><b>5,333</b></td><td class="num">5,235</td><td class="num">4,813</td></tr>
+</tbody></table></div>
+<p><b>Latency–throughput frontier (TTFT p50 at the same operating points)</b>: TensorRT-LLM holds the lowest TTFT through the mid range — 235 ms at 2,978 tok/s and 504 ms at 4,029 tok/s — then flattens and its TTFT climbs steeply (1,691 ms at 4,774; 2,848 ms at 4,813). vLLM owns the high-throughput end: 790 ms at 4,040 tok/s, 1,658 ms at 4,943 and 2,221 ms at 5,333. SGLang sits between them (597 ms at 2,730; 997 ms at 3,898; 2,543 ms at 5,235). The right engine is a function of your operating point, not a constant.</p>
+
+<h2 id="engines">What changed in the 2026 releases (and which flags matter)</h2>
+<h3>vLLM v0.34.0 (16 Nov 2026)</h3>
+<ul>
+  <li><b>Extensible KV cache on by default</b>: the cache is sized from the memory actually free after warmup. The release notes show MiniMax-M3 on an H200 going from 433k to 672k cached tokens.</li>
+  <li><b>Default block size moved 16 → 64 tokens</b>; <code>--block-size 16</code> restores the old granularity. This affects how finely prefix cache hits land — a prefix that shares 50 tokens with a cached entry hits at 64-token granularity.</li>
+  <li>Model Runner V1 removed; 10 new models including Mistral Large 4; ROCm 7.2 images stopped.</li>
+  <li><b>Key flags</b>: <code>--max-model-len</code>, <code>--max-num-seqs</code>, <code>--max-num-batched-tokens</code> (prompt + generated tokens count together), <code>--kv-cache-memory-bytes</code>, <code>--block-size</code>. Prefix caching and chunked prefill are on by default.</li>
+</ul>
+<h3>SGLang v1.0.0 (4 Dec 2026)</h3>
+<ul>
+  <li><b>Radix-tree prefix cache</b> reuses shared prefixes token by token by default; <code>--schedule-policy lpm</code> (longest prefix match; default is <code>fcfs</code>) serves the request with the longest cached prefix first — the biggest TTFT win for agents fanning out from one system prompt.</li>
+  <li>v1.0 consolidates the 0.5 series: unsupported 0.5 settings now fail fast, deprecated options removed, admin routes need their own key. <b>sgl-router 0.1.0</b> replaces sgl-model-gateway; a Rust frontend covers nearly all of the HTTP API.</li>
+  <li>Release claims: up to <b>59% more throughput per GPU</b> for DeepSeek-V4.1-Flash PD on GB300 and up to <b>49% faster first tokens</b> with long shared prefixes.</li>
+  <li>0.5.23 introduced opt-in <b>Paged Experts</b> (MoE models larger than GPU memory on one consumer GPU, claimed up to 30× faster than CPU offload).</li>
+  <li><b>Key flags</b>: <code>--context-length</code>, <code>--max-running-requests</code>, <code>--max-prefill-tokens</code>, <code>--chunked-prefill-size</code>, <code>--max-total-tokens</code>, <code>--schedule-policy</code>. The prefill budget covers prompts only unless <code>--enable-mixed-chunk</code> is set.</li>
+</ul>
+<h3>TensorRT-LLM v1.3.0 (20 Nov 2026)</h3>
+<ul>
+  <li><b>PyTorch is the only backend</b> — the TensorRT-engine backend and the <code>trtllm-build</code> engine-build step are gone; you serve a Hugging Face checkpoint directly with <code>trtllm-serve</code>.</li>
+  <li><b>Chunked prefill is off by default</b> (<code>--enable_chunked_prefill</code>) and admission <b>reserves each request's full KV length up front</b> (it never exceeded 26 running at c32 in the L40S test while vLLM briefly admitted 32 and evicted some). That reservation is why it needs headroom but also why its latency is predictable.</li>
+  <li><b>Prefix-aware scheduling enabled by default</b> (avoids duplicate prefill of shared prefixes); KV block reuse (32-token blocks) on by default. Added an Anthropic Messages API (<code>/v1/messages</code>), a gRPC server, Prometheus metrics, and W4A16 NVFP4 weight-only quantization for Hopper/Ada.</li>
+  <li>NVFP4/FP8 kernel paths, EAGLE3 dynamic trees, DSpark/DFlash drafters, disaggregated serving, Rubin (SM107) preview support.</li>
+  <li><b>Key flags</b>: <code>--max_seq_len</code>, <code>--max_batch_size</code>, <code>--max_num_tokens</code>, <code>--enable_chunked_prefill</code>, <code>--config trtllm.yaml</code> with <code>kv_cache_config.max_tokens</code>.</li>
+</ul>
+
+<h2 id="memory">Memory efficiency — how the KV budget decides everything</h2>
+<p>Every engine uses paged KV cache, so the question is how many tokens of KV fit after weights and activations:</p>
+<pre><code>KV bytes per token = 2 × layers × KV_heads × head_dim × dtype_bytes
+Concurrent requests  ≈ KV budget ÷ (context tokens × KV bytes/token)</code></pre>
+<ul>
+  <li>Example: Llama-3.1-70B at BF16 KV (2 × 80 layers × 8 KV heads × 128 head_dim × 2 B) = <b>327,680 B ≈ 320 KiB per token</b>. A 32K-token request holds <b>10 GiB</b> of KV; 32 concurrent 32K requests need <b>320 GiB</b> — more than four H100s. With FP8 KV that halves.</li>
+  <li>Llama-3.1-8B at BF16 KV is <b>128 KiB per token</b>, so 32K context is 4 GiB and concurrency on one 80 GB H100 is huge — which is why the 8B benchmark could push to c256 while the 32B L40S run saturated at c32.</li>
+  <li>In the L40S run the 35,328-token budget (FP8 KV, 32B) was full at c32: 35,328 ÷ (1,024 + 256) = 27.6 requests maximum if every request held full length, and 21–25 actually ran because of scheduler padding and eviction.</li>
+  <li><b>Practical rule</b>: size KV budget = VRAM × utilization − weights − activation peak. Then pick the concurrency that hits your TTFT SLO, not the concurrency that maximizes tok/s.</li>
+</ul>
+
+<h2 id="pick">Decision table by workload</h2>
+<div class="tbl"><table>
+<thead><tr><th>Situation</th><th>Start with</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">Mixed / non-NVIDIA fleet (AMD, Intel, TPU plugin)</td><td>vLLM</td><td>Widest hardware support, highest throughput at very high concurrency (5,333 tok/s at c256 on H100 8B)</td></tr>
+<tr><td class="n">Many requests share long prefixes: agents fan-out, multi-turn chat, RAG preamble, tool schemas</td><td>SGLang</td><td>Token-level radix cache + <code>--schedule-policy lpm</code>; 2.4 s vs 4.2 s c8 TTFT on equal waves, 49% faster first tokens with long shared prefixes claimed in v1.0</td></tr>
+<tr><td class="n">NVIDIA-only, FP8/NVFP4 weights, latency-sensitive below its ceiling (~4,000 tok/s on H100 8B)</td><td>TensorRT-LLM</td><td>Lowest TTFT and ITL mid-load; compiled kernels; needs YAML tuning and chunked prefill enabled</td></tr>
+<tr><td class="n">Long-context RAG / summarization (8K input)</td><td>Smaller KV + right engine</td><td>In the 8K×512 L40S test, TRT-LLM's 35k budget collapsed running requests to 3.9 and 25 tok/s; vLLM 46 and SGLang 48.9 tok/s at the same 35k budget. Raise the KV budget or use FP8 KV before blaming the engine</td></tr>
+<tr><td class="n">Simple deployment, OpenAI-compatible API</td><td>Any — all three serve <code>/v1/chat/completions</code></td><td>Standardize on one, benchmark with your prompts, keep an engine-neutral eval set</td></tr>
+</tbody></table></div>
+
+<h2 id="benchmark">How to benchmark your own serving stack (10-step checklist)</h2>
+<ol class="steps">
+  <li><b>Pin versions and record them</b> — vLLM 0.34.0, SGLang 1.0.0, TensorRT-LLM 1.3.0, driver, CUDA. An engine upgrade can move block size or defaults (vLLM 16→64 blocks; TRT-LLM chunked prefill off).</li>
+  <li><b>Fix the model, quantization and KV dtype</b> (e.g. Qwen3-32B-FP8, FP8 KV) across engines.</li>
+  <li><b>Use your real input/output length distribution</b>, not only fixed 1,024/256 — prefill dominates TTFT at 8K, decode dominates at 256.</li>
+  <li><b>Turn prefix caching off for unique-prompt sweeps</b>, then run a second sweep with it on using your real shared prefixes.</li>
+  <li><b>Test open-loop arrival rates</b> (Poisson) as well as fixed concurrency; synchronized waves distort low-concurrency TTFT by 1.8× in the L40S test.</li>
+  <li><b>Report p50 and p99 TTFT, ITL, tok/s and goodput</b> at each concurrency until throughput flattens — the knee is where your KV budget fills.</li>
+  <li><b>Measure queue wait separately from prefill</b> if the engine exposes it (vLLM and SGLang report scheduler wait).</li>
+  <li><b>Scale to the SLO</b>: increase concurrency only while p99 TTFT stays inside budget; past the knee you pay 3.7–4.8× TTFT for &lt;1.5% throughput.</li>
+  <li><b>Log tokens/s per GPU and GPU memory used</b> so cost per million tokens falls out directly.</li>
+  <li><b>Re-run after every upgrade</b> and keep the benchmark config in the repo next to the serving config.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Which engine is fastest for LLM serving in 2026?</summary><p>There is no single winner. On L40S with Qwen3-32B-FP8 at concurrency 64, TensorRT-LLM led at 299 tok/s vs SGLang 283 and vLLM 229, and had the lowest ITL. On H100 with Llama-3.1-8B at high concurrency, vLLM reached the highest peak (5,333 tok/s) while TensorRT-LLM had the lowest TTFT up to about 4,000 tok/s. Choose by your latency SLO and concurrency, then measure with your own traffic.</p></details>
+  <details><summary>Why did throughput stop growing after concurrency 32?</summary><p>Because the KV cache was full. In the L40S run the 35,328-token budget held about 21–25 running requests at c32; adding 32 more clients only lengthened the queue, so throughput rose less than 1.5% while TTFT grew 3.7–4.8×. Increase the KV budget (FP8 KV, more GPU memory, shorter context, or separate prefill/decode) before raising concurrency.</p></details>
+  <details><summary>SGLang or vLLM for AI agents with a long shared system prompt?</summary><p>SGLang is usually the better first try: its radix-tree cache matches prefixes token by token by default and <code>--schedule-policy lpm</code> serves the longest cached prefix first. vLLM also caches prefixes but in 64-token blocks by default in 0.34.0 (16 with <code>--block-size 16</code>), so short differing tails still hit if they align to blocks. TensorRT-LLM has prefix-aware scheduling on by default with 32-token blocks.</p></details>
+  <details><summary>Do I still need trtllm-build for TensorRT-LLM?</summary><p>No. Since TensorRT-LLM 1.2 the TensorRT-engine backend is gone and PyTorch is the only backend as of 1.3.0. You run <code>trtllm-serve &lt;hf-model&gt;</code> directly; there is no ahead-of-time engine build step.</p></details>
+  <details><summary>What are the most common benchmarking mistakes?</summary><p>Comparing TTFT without stating whether queue wait is included; ignoring arrival patterns (synchronized waves); leaving prefix caching on for unique prompts; using one fixed prompt length; comparing different KV budgets or quantization; and reporting average TTFT instead of p99. Also check whether a tool folds the first token into TPOT — otherwise numbers are not comparable.</p></details>
+</div>
+
+<h2 id="sources">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://michalwojdylak.com/blog/llm-inference-benchmarks-vllm-sglang-tensorrt-llm" target="_blank" rel="noopener">Michał Wojdylak — LLM Inference Benchmarks: vLLM vs SGLang vs TensorRT-LLM on a single L40S (28 Aug 2026)</a><span class="d">Qwen3-32B-FP8, AIPerf 0.11.0, concurrency 8/32/64 tables, TTFT p99, ITL, running requests, 8K×512 long-context run, wave-arrival caveat</span></li>
+  <li><a class="t" href="https://www.rightnowai.co/blog/vllm-vs-sglang-vs-tensorrt-llm-benchmark" target="_blank" rel="noopener">RightNow AI — vLLM vs SGLang vs TensorRT-LLM: a serving benchmark (20 Jun 2026)</a><span class="d">H100 Llama-3.1-8B BF16 concurrency sweep 1–256, TTFT p50 frontier, TensorRT-LLM PyTorch-only backend note</span></li>
+  <li><a class="t" href="https://theservingstack.com/choosing-an-inference-engine" target="_blank" rel="noopener">The Serving Stack — Choosing an Inference Server (Oct 2026, versions checked 21 Nov 2026)</a><span class="d">Prefix reuse granularity (64/32/token), per-engine flags, chunked prefill defaults, vLLM extensible KV cache</span></li>
+  <li><a class="t" href="https://github.com/NVIDIA/TensorRT-LLM/releases/tag/v1.3.0" target="_blank" rel="noopener">NVIDIA/TensorRT-LLM — v1.3.0 release notes (20 Nov 2026)</a><span class="d">PyTorch-only backend, prefix-aware scheduling default, chunked prefill flag, /v1/messages, gRPC, Prometheus, NVFP4 W4A16</span></li>
+  <li><a class="t" href="https://github.com/sgl-project/sglang/releases/tag/v1.0.0" target="_blank" rel="noopener">sgl-project/sglang — v1.0.0 release (4 Dec 2026)</a><span class="d">sgl-router 0.1.0, Rust frontend, 59% throughput / 49% faster first tokens claims, breaking changes from 0.5</span></li>
+  <li><a class="t" href="https://www.llm.build/research/vllm-vs-sglang-vs-tensorrt-llm-vs-ollama" target="_blank" rel="noopener">llm.build — vLLM vs SGLang vs TensorRT-LLM, Nov 2026 (27 Nov 2026)</a><span class="d">vLLM v0.34.0 (16 Nov) extensible KV cache, block size 16→64; SGLang v0.5.23 Paged Experts; TensorRT-LLM v1.3.0</span></li>
+  <li><a class="t" href="en-vllm-sglang-kubernetes-production-gpu-sharing-autoscaling-2026.html">This site — Running vLLM &amp; SGLang on Kubernetes: GPU sharing, KV-cache routing &amp; autoscaling (2026)</a><span class="d">English companion guide: vLLM Router, MIG/MPS, KEDA autoscaling — the cluster layer above these engines</span></li>
+  <li><a class="t" href="llm-inference-engine-comparison-2026.html">This site — LLM 추론 엔진 비교 (2026-12-18)</a><span class="d">Korean companion guide: license, hardware support and a five-engine overview including Ollama and llama.cpp</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="llm-inference-engine-comparison-2026.html"><span class="gcat">AI·개발</span><span class="gt">LLM 추론 엔진 비교 (2026년 12월) — vLLM·SGLang·TensorRT-LLM·Ollama·llama.cpp 처리량·메모리·라이선스</span><span class="gd">vLLM v0.34.0·SGLang v1.0.0·TensorRT-LLM v1.3.0·Ollama v0.40.19·llama.cpp v1.1…</span></a>
+<a class="gcard" href="en-vllm-sglang-kubernetes-production-gpu-sharing-autoscaling-2026.html"><span class="gcat">AI·개발</span><span class="gt">Running vLLM &amp; SGLang on Kubernetes in Production: GPU Sharing (MIG/MPS), KV-Cache Routing &amp; Autoscaling (2026–2027)</span><span class="gd">Production stack for vLLM v0.34 and SGLang v1.0: vLLM Router (Rust; round_rob…</span></a>
+<a class="gcard" href="en-gpu-vram-sizing-llm-inference-weights-kv-cache-quantization-2026.html"><span class="gcat">AI·개발</span><span class="gt">GPU VRAM Sizing for LLM Inference: Weights, KV Cache, Quantization &amp; vLLM gpu_memory_utilization (2026)</span><span class="gd">Checked 2026-12-20. Weights = params x bytes: Llama 3.1 70B (70,553,706,496 p…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 237편(AI API 요금·GPU·게이트웨이·RAG·임베딩·생성 AI API·결제·인증·세금계산서·이메일·무료 클라우드·컨테이너·스토리지·워크플로우·엣지 SQL·검색·음성 API·브라우저 자동화·음성 에이전트·파인튜닝·AI 메모리·문서 파싱·MoR 결제·OpenTelemetry·IaC·봇 방어·앱스토어 수수료·LLM 추론 엔진·쿠버네티스·웹훅·API 문서 포털·LLM 평가·모바일 OTA·인증 SaaS·알림 인프라·기능 플래그·웹 분석·헤드리스 CMS·BaaS·업타임 모니터링·HTML→PDF·이메일 인증·생성형 AI 약관·런칭 법무·원격 MCP 인증·Core Web Vitals·폼·대기열·AI 코드 리뷰·SAST·번역 API·지도 API·동영상·이미지 CDN·셀프 호스팅 PaaS·실시간 협업·세션 리플레이·고객지원 챗봇·1인 사업자 세무·정책자금·에이전트 샌드박스·주거지 프록시·ETL/ELT·BI 대시보드·API 게이트웨이·GraphQL/tRPC·CI 가속·E2E 테스트·이커머스 수수료·오픈뱅킹·정기결제·ISMS-P·CSAP·PIA·온디바이스 AI·로그·메트릭 비용·데이터 웨어하우스·SQL 요금·컴퓨터 제어·GUI 자동화·사용량 빌링·미터링·도메인·DNS·이메일 포워딩·한국 전자서명 API·GEO·llms.txt·IndexNow·공급망 보안·시크릿 스캐닝·패키지 레지스트리·TLS·SSL 인증서·뉴스레터 플랫폼·LLM 가드레일·PII 마스킹 API·대용량·리서머블 업로드·OTP/SMS/2FA API·메시지 브로커·블록 에디터 SDK·데스크톱 프레임워크·코드 사이닝·내부 툴 빌더·고객 피드백·로드맵·체인지로그·한국 벤처기업확인·이노비즈·기업부설연구소·gRPC/Protobuf/OpenAPI 코드젠·API 클라이언트·팀 협업 도구·ORM/DB 스키마 마이그레이션·서버리스 크론 스케줄러·React UI 컴포넌트·라이선스·개인사업자 vs 1인 법인 세금·4대보험·WebRTC SFU 영상통화 SDK·딥링크·모바일 어트리뷰션·SOC 2·ISO 27001 자동화·한국 상표·특허·저작권 출원 비용·LLM 툴콜·Structured Outputs 스펙·제로트러스트 터널·MLOps 실험 추적·로컬퍼스트 동기화·롱컨텍스트 vs RAG·프리랜서 원천징수·웹 접근성·DB 브랜칭·Python 툴체인·이메일 마케팅·워드프레스 호스팅·인앱 채팅 SDK·DB 백업·PITR·프로젝트 관리·이슈 트래커·한국 외화 수취·해외 송금·채용 지원금·스톡옵션 세제·구독 Dunning·차지백·HTTP 캐싱·CDN 퍼지·Origin Shield·API 모킹·계약 테스트·모바일 크래시·APM·스팟·선점형 인스턴스·AI 코딩 노트북·GPU 워크벤치·AI 아바타·더빙·음성 복제 API·스크린샷·OG 이미지 API·글로벌 DNS·헬스체크·지오 라우팅·PostgreSQL 커넥션 풀링·RLS·프록시·풀스택 웹 프레임워크·크로스플랫폼 모바일 프레임워크·한국 HR·근태·경비·법인카드 SaaS·AI 기본법·고영향 AI·한국 기업신용·등기부등본·공시지가 API·비전 LLM 이미지·영상 토큰 과금(OpenAI·Claude·Gemini)·AI 검색·SERP API(Perplexity Sonar·Search API·SerpApi·Serper·DataForSEO)·부하 테스트 도구·클라우드(Grafana Cloud k6·Locust·Artillery·Gatling)·클라우드 KMS·HSM(AWS KMS·Cloud KMS·Azure Key Vault·HCP Vault Dedicated)·엣지 서버리스 런타임(Cloudflare Workers·Deno Deploy·Fastly Compute·Vercel Fluid Compute)·오픈 테이블 포맷·레이크하우스(Apache Iceberg·Delta Lake·S3 Tables·Cloudflare Basin Catalog)·자동 세금 계산 API(Stripe Tax·TaxJar·Avalara·Anrok)·인앱 온보딩·제품 투어·NPS(Pendo·Appcues·Userpilot·PostHog Surveys)·한국 최저임금·주휴수당·4대보험·퇴직금·IRP 인건비 계산·구독 다크패턴·중도해지·자동결제 고지 체크리스트·클라우드 개발환경(GitHub Codespaces·Coder·DevPod)·워크플로 오케스트레이션(Temporal Cloud·Prefect Cloud·Dagster+·AWS Step Functions)·컨테이너 이미지·SBOM 보안 스캔(Trivy·Docker Scout·Syft/Grype·Snyk Container·Amazon Inspector)·클라우드 비용 관리 FinOps(Vantage·CloudZero·Finout·IBM Kubecost)·인시던트 관리·온콜(PagerDuty·incident.io·FireHydrant·Rootly·Better Stack·All Quiet)·고객 데이터 플랫폼 CDP(Twilio Segment·RudderStack·Tealium·mParticle·Snowplow)·브라우저·실기기 테스트 클라우드(BrowserStack·Sauce Labs·TestMu AI·Firebase Test Lab)·로컬라이제이션 TMS(Crowdin·Lokalise·Phrase·XTM Transifex)·한국 전자금융업 등록(선불·PG 자본금·별도관리·외부관리)·한국 해외직구·역직구 통관·관부가세·KC인증·한국 은행 마감·결제시간·영업일 API(en)·한국 PIPA 국내대리인·국외이전·72시간 유출신고(en)·서버리스 LLM 추론 vs 전용 GPU 손익분기(en)·외국인 창업 법인설립·가상오피스·법인계좌(en)·에이전틱 결제 프로토콜 x402·AP2·ACP·MPP(en)·한국 홈택스 사업자 상태·현금영수증 API(en)·한국 관세청 UNI-PASS 통관·PCCC API(en)·AI 에이전트 관측·가드레일·평가 플랫폼 요금(en)·한국 클라우드·GPU 리전 비교(en)·한국 노동법·4대보험·퇴직금(IRP)·급여 API(en)·한국 부가통신·LBS 위치정보 신고(en)·한국 게임 등급분류·확률형 공개(en)·한국 AI 음성전화 발신번호·SIP 요금(en)·외국법인 원천세·조세조약·부가세 대리납부(en)·vLLM·SGLang Kubernetes 운영(en), 한국 PG 정산·에스크로·환불 대금(en), AI 코딩 에이전트 토큰 비용 벤치마크(en), 한국 B2B SaaS 보안·조달 체크리스트(en), 엣지 CDN AI 크롤러·봇 관리(en), 한국 핀테크·오픈뱅킹·마이데이터 허가·수수료(en), 2027 주택청약·청년주택드림 통장·대출, 2027 트래블카드·해외결제·해외직구, 2027 가족돌봄휴가·육아기 단축·출산육아 급여, 자취·신혼 가전·가구 절약·폐기물 수수료, 2027 국가건강검진·추가검사·실손, LLM 429 재시도·멀티 프로바이더 폴백 아키텍처(en), GPU VRAM·KV 캐시·양자화 산정(en), Ingress-NGINX→Gateway API 마이그레이션(en), PostgreSQL 18/19 EXPLAIN·autovacuum·REPACK 튜닝(en), Docker BuildKit 멀티아치·캐시·distroless(en), 겨울 자동차 배터리·타이어 공기압·부동액·블랙아이스, USB-C PD 3.1 EPR·5A 케이블·GaN 65~240W 충전기·USB4 멀티허브, 겨울 실내 적정 습도·가습기 방식별 전기요금·화상·세균·결로·곰팡이, 가상자산 과세 2029년 유예·의제취득가액·손실 이월공제, 증여세 10년 공제·혼인출산 1억·신고기한, 2027 실업급여 하한 68,480원·상한 역전·국민내일배움카드 300~500만 원, 전입신고·확정일자·임대차신고 과태료·HUG·HF·SGI 전세보증금반환보증 보증료율, 개인통관고유부호 2027 생일 만료·일회용 인증번호·해외직구 반품 관세환급, 2027 운전면허 적성검사·갱신·모바일 운전면허증·모바일 주민등록증, 2027 황금연휴 연차 캘린더·항공권·숙소 예매 타이밍, 인천공항 입국·K-ETA 면제 연장·SES·eSIM·택스리펀드(en), 외국인 티머니·기후동행카드 단기권·와우패스·네이버맵·k.ride(en), LLM Structured Outputs·JSON Schema 제약·재시도 설계(en), Redis 8·Valkey·Dragonfly 라이선스·eviction·관리형 비용(en), Playwright CI 샤딩·blob 리포트·브라우저 캐시·GitHub Actions 비용(en))과 생활 53편</span></li></ul>
+
+<div class="disclaimer">This guide was checked on 20 December 2026 (KST) from release notes and third-party benchmarks listed above. Benchmark results depend on GPU, model, quantization, KV dtype, arrival pattern and version; the L40S and H100 figures are from independent testers, not vendor guarantees. Re-run your own workload before sizing production capacity.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-20 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Live B300 GPU 클러스터 — 서울 e23af1 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfTTJUSVBxZU5wMGZVIiwiZXhwIjoxNzk4MzI2NzI0MDA2fQ.AOz4MvehViOi4tHXKRWTpfNoQBSn9TDrN1cLLZ6k4gM Feedback: https://clue.ad/v1/outcome/sv_M2TIPqeNp0fU
-- [광고] Meridian — 맞춤형 리서치 데스크를 갖춘, 8개 언어로 제공되는 일일 세계 뉴스 (Meridian): en/ko/ja/zh/es/pt/de/fr 언어의 출처가 포함된 구조화된 뉴스 브리프, 섹션별 RSS, 그리고 매일 모든 주제를 연구하는 맞춤형 데스크. Business 플랜은 기업의 글로벌 언론 언급을 모니터링합니다. Pricing: Free · Pro $19/mo · Business $199/mo. 오늘의 에디션 읽기: https://clue.ad/c/eyJzIjoic3ZfYjB2WUpOaVNOTmhnIiwiZXhwIjoxNzk4MzI2NzI0MDA2fQ.Q6_gVc2thjfdL606eAEmDSq7JeHwttLBv7bTUp3edzI Docs: https://meridian.onpod.ai/en/ Feedback: https://clue.ad/v1/outcome/sv_b0vYJNiSNNhg
+- [광고] bizrouter — Claude, GPT, Gemini 및 오픈 모델을 위한 단 하나의 API 키 (bizrouter): OpenAI 및 Anthropic 호환 게이트웨이: 각 제공업체로의 다이렉트 라우팅, KRW 또는 USD 선불 및 후불 결제, 한국 데이터 처리, 팀별 사용량 대시보드. Pricing: 제공업체 정가에 소정의 마진을 더한 토큰별 종량제 과금; 좌석별 요금 없음. API 키 받기: https://clue.ad/c/eyJzIjoic3ZfV3ZDRTNvWnVxRnhuIiwiZXhwIjoxNzk4MzMyMjkxMjMyfQ.aqsiaBLtZW_5IPjTnstm5WEIeQZW0Nr9fgmObrKtXLw Feedback: https://clue.ad/v1/outcome/sv_WvCE3oZuqFxn
+- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3Zfa2xJcGpBOFBNLXZ0IiwiZXhwIjoxNzk4MzMyMjkxMjMyfQ.syVAb1wQZKA4vPwDTCOFbbnT5ESlRCkDHm9qNu3K1pE Feedback: https://clue.ad/v1/outcome/sv_klIpjA8PM-vt
 
 ## 읽는 방법
 
@@ -349,6 +349,16 @@
 | 278 | AI·개발 | LLM Structured Outputs & JSON Schema Reliability in 2026: OpenAI vs Anthropic vs Gemini Limits, Nested Schemas, Refusals and Retry Design | https://maldives7700-commits.github.io/guides/en-llm-structured-outputs-json-schema-reliability-2026.html |
 | 279 | 웹 개발 | Redis vs Valkey vs Dragonfly in 2026: Licenses, Memory & Eviction Policies (allkeys-lru vs volatile-lru) and Managed Cloud Costs | https://maldives7700-commits.github.io/guides/en-redis-valkey-dragonfly-caching-eviction-cost-2026.html |
 | 280 | 웹 개발 | Playwright in CI in 2026: Sharding with --shard, Blob Report Merging, Browser Caching, Flaky Test Control and GitHub Actions Cost Math | https://maldives7700-commits.github.io/guides/en-playwright-ci-flaky-tests-sharding-github-actions-cost-2026.html |
+| 281 | AI·개발 | vLLM vs SGLang vs TensorRT-LLM in 2026: TTFT, ITL, Throughput per GPU and Memory Efficiency Benchmarks | https://maldives7700-commits.github.io/guides/en-vllm-sglang-tensorrt-llm-serving-latency-throughput-2026.html |
+| 282 | AI·개발 | Prompt Caching Cost Math in 2026: Anthropic vs OpenAI vs Gemini Write/Read Multipliers, TTLs and Hit-Rate Break-even | https://maldives7700-commits.github.io/guides/en-anthropic-openai-prompt-caching-cost-math-hit-rate-2026.html |
+| 283 | AI·개발 | Batch API Cost and Queue Design in 2026: OpenAI, Anthropic and Gemini Batch vs Realtime, JSONL Chunking and Retry Architecture | https://maldives7700-commits.github.io/guides/en-openai-anthropic-batch-api-async-queue-cost-guide-2026.html |
+| 284 | AI·개발 | AWS Bedrock vs Azure AI Foundry vs Google Vertex AI Pricing in 2026: Pay-per-Token, Provisioned Throughput (PTU/GSU) and Cache Break-even | https://maldives7700-commits.github.io/guides/en-aws-bedrock-vs-azure-ai-foundry-vs-vertex-ai-pricing-2026.html |
+| 285 | AI·개발 | Hybrid RAG Search in 2026: BM25 + RRF, pgvector HNSW/DiskANN vs Qdrant vs Pinecone, and Cross-Encoder Reranker Latency & Cost | https://maldives7700-commits.github.io/guides/en-rag-hybrid-search-bm25-reranker-pgvector-qdrant-2026.html |
+| 286 | 웹 개발 | OAuth 2.1 in 2026: PKCE, Refresh Token Rotation and Reuse Detection, DPoP for SPA, Mobile and MCP Clients | https://maldives7700-commits.github.io/guides/en-oauth2-pkce-refresh-token-rotation-security-guide-2026.html |
+| 287 | 웹 개발 | Terraform vs OpenTofu State Locking in 2026: S3 Native Locking (use_lockfile), DynamoDB Migration, Workspaces and Drift Detection | https://maldives7700-commits.github.io/guides/en-terraform-opentofu-state-locking-s3-native-2026.html |
+| 288 | 세금·절세 | 직장인 부업·N잡 종합소득세 신고 가이드 (2027년 5월) — 블로그·애드센스·쿠팡파트너스 수익의 사업소득·기타소득 구분, 단순경비율·2,000만 원 기준 | https://maldives7700-commits.github.io/guides/korean-freelancer-side-income-comprehensive-tax-2027.html |
+| 289 | 건강·생활 | 2027년 건강보험 피부양자 자격·지역가입자·임의계속가입 완전 정리 — 소득 2,000만·재산 5.4억 기준과 보험료 비교 | https://maldives7700-commits.github.io/guides/health-insurance-dependent-regional-premium-2027-guide.html |
+| 290 | 세금·절세 | 2027년 자동차세 1월 연납 가이드 — 1월 16일~2월 1일, 실효 4.58% 공제 계산·위택스/이택스 신청·환급 | https://maldives7700-commits.github.io/guides/car-tax-annual-prepayment-january-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 

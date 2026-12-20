@@ -1,0 +1,125 @@
+<p class="lead">When AWS Bedrock, Azure AI Foundry (Microsoft Foundry) and Google Vertex AI list the same model, their token prices are almost identical — the labs set the floor and the clouds add little margin. The bill diverges in the <b>billing mechanics</b>: what each cloud calls pay-as-you-go, which cheaper delayed lanes exist (Flex and Batch at 50% off), how caching is charged, and how committed capacity is sold. <b>Bedrock</b> sells Provisioned Throughput by model unit and a Reserved tier priced per 1K tokens-per-minute (minimum 100k input / 10k output TPM, 1 or 3 months, overflow to Standard). <b>Azure</b> sells Provisioned Throughput Units (PTU) at <b>$1.00 per PTU-hour</b> global, with reservations at <b>$260 per PTU-month</b> or <b>$2,652 per PTU-year</b>. <b>Vertex</b> sells generative AI scale units (GSU) from <b>$7.14/GSU-hour on a 1-week term down to $2.74 on a 1-year term</b>; one GSU carries 3,360 burndown-adjusted tokens/second (12.10M tokens/hour), and a 1-year Global commitment for Gemini 3.5 Flash-Lite breaks even at <b>75.5–81.5% utilization</b> — a 1-week or 1-month commitment never beats list-price tokens. This guide compares the modes, same-model prices, caching, promos and the utilization math, with a worked monthly invoice.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>20 December 2026 (KST) · billing mechanics read from vendor pages 5–6 Dec 2026 (SOMA AI, FinOps working group), price tables from vendor docs and ComputingForGeeks (Nov 2026)</dd></div>
+  <div><dt>Pay-per-token names</dt><dd>Bedrock <b>Standard</b> (default) · Foundry <b>Global Standard / Data Zone Standard / Standard</b> · Vertex <b>Standard PayGo</b></dd></div>
+  <div><dt>Delayed lanes</dt><dd><b>Flex</b> 50% off on all three (Microsoft preview; Google limited to Gemini 3.8 Flash and earlier) · <b>Batch</b> 50% off file-based on all three · Bedrock Claude Sonnet 5.5 card marks <b>Standard only</b> (no Priority, Flex, Reserved or Batch)</dd></div>
+  <div><dt>Same-model prices (/MTok in → out)</dt><dd>Claude Sonnet 5.5: Bedrock $2.00 → $10.00 (US East, Global CRIS) · Vertex $2.00 → $10.00 (global endpoint) · Foundry: Marketplace offer metered separately<br>GPT-6.1-sol on Foundry: <b>$2.00 → $10.00</b> short context, $4.00 → $15.00 long · GPT-6-luna $0.10 → $0.50 · Gemini 4 Carbon $4.00 → $20.00 (after the Argon promo ended 30 Nov 2026) · Nova 2 Pro preview $1.375 → $11.00 · Nova 2 Lite $0.33 → $2.75 · gpt-oss-120b Bedrock $0.15 → $0.60, Vertex $0.09 → $0.36</dd></div>
+  <div><dt>Cache</dt><dd>Bedrock: explicit cache-write and cache-read rates (Sonnet 5.5 read $0.10) · Foundry: cached input ≈ 10% of input · Vertex: implicit caching on by default at 90% off (95% on Gemini 4), no setup call</dd></div>
+  <div><dt>Committed capacity</dt><dd>Bedrock Provisioned Throughput by model unit (no commitment / 1m / 6m; Anthropic pricing via account team) + Reserved tier per 1K TPM (min 100k in / 10k out TPM) · Foundry PTU $1.00/PTU-hr global, Data Zone ~$1.10–1.20, reservations $260/PTU-mo, $2,652/PTU-yr, spillover to PAYG · Vertex GSU $7.14 (1w) / $3.6986 (1m) / $3.2877 (3m) / $2.7397 (1y) per hour global; non-global ×1.1; overage billed at Standard</dd></div>
+  <div><dt>Break-even utilization (Vertex)</dt><dd>1-week 196.8–212.5% · 1-month 101.9–110.1% · 3-month 90.6–97.8% · 1-year 75.5–81.5% (Gemini 3.5 Flash-Lite, Global, all-input vs all-output token mix)</dd></div>
+  <div><dt>Rule of thumb</dt><dd>Model committed capacity only once monthly spend on a single model family passes roughly <b>$5,000</b> — below that, pay-per-token with batch and caching beats reservations; FinOps estimates put Azure PTU costs at +27% (GPT-4.1) to +67% (GPT-5) above pay-as-you-go at 100% utilization</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="modes">How each cloud names the same billing mode</h2>
+<div class="tbl"><table>
+<thead><tr><th>Mode</th><th>Amazon Bedrock</th><th>Microsoft Foundry (Azure)</th><th>Google Vertex AI</th></tr></thead>
+<tbody>
+<tr><td class="n">Pay per token</td><td>Standard tier (default when none set)</td><td>Global Standard · Data Zone Standard · Standard ("pay-per-token")</td><td>Standard PayGo</td></tr>
+<tr><td class="n">Delayed / cheaper lane</td><td><b>Flex</b> 50% off; <b>Batch</b> 50% off (file-based)</td><td><b>Flex</b> 50% off (preview); <b>Batch</b> 50% off</td><td><b>Flex</b> 50% off (Gemini 3.8 Flash and earlier); <b>Batch</b> 50% off</td></tr>
+<tr><td class="n">Reserved tier</td><td>Reserved: fixed price per 1K TPM, 1 or 3 months, min 100k input + 10k output TPM, 99.5% uptime, overflows to Standard</td><td>PTU with Azure Reservations (1 month or 1 year), excess PTUs charged hourly</td><td>Provisioned Throughput by GSU (1 week Google models only, 1m, 3m, 1y), overage at Standard</td></tr>
+<tr><td class="n">Classic provisioned</td><td>Provisioned Throughput by model unit (no commitment / 1m / 6m; billing continues until deleted)</td><td>PTU billed hourly ($1.00 global)</td><td>GSU-hour by term</td></tr>
+<tr><td class="n">Priority / fast</td><td>Priority tier; Reserved overflow</td><td>—</td><td>—</td></tr>
+</tbody></table></div>
+<p><b>Traps verified in the docs:</b> Bedrock <b>inference profiles (CRIS) do not support Provisioned Throughput</b> — a cross-region-routed workload cannot sit on a PT commitment. On Bedrock, each model card marks supported tiers: Claude Sonnet 5.5 is <b>Standard only</b>, with no Priority, Flex, Reserved or Batch. On Vertex, Provisioned Throughput for Claude needs a regional endpoint and serves Sonnet 4.6 and earlier. On Foundry, the deployed PTUs in scope of a reservation are covered; excess is charged hourly.</p>
+
+<h2 id="prices">Same-model price table (Nov–Dec 2026)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Bedrock (US East list)</th><th>Foundry</th><th>Vertex</th></tr></thead>
+<tbody>
+<tr><td class="n">Claude Sonnet 5.5</td><td>$2.00 / $10.00 (Global CRIS)</td><td>Marketplace offer, metered separately</td><td>$2.00 / $10.00 (global endpoint)</td></tr>
+<tr><td class="n">First-party flagship</td><td>Nova 2 Pro preview $1.375 / $11.00</td><td>GPT-6.1-sol ShortCo $2.00 / $10.00, LongCo $4.00 / $15.00</td><td>Gemini 4 Carbon $4.00 / $20.00 (Argon promo $2/$10 ended 30 Nov 2026)</td></tr>
+<tr><td class="n">Budget tier</td><td>Nova 2 Lite $0.33 / $2.75</td><td>GPT-6-luna ShortCo $0.10 / $0.50</td><td>Gemini 3.8 Flash promo $0.75 / $3.75 until 31 Dec 2026, then $1.50 / $7.50 on 1 Jan 2027</td></tr>
+<tr><td class="n">Open weights</td><td>gpt-oss-120b $0.15 / $0.60 · Llama 4 Scout $0.17 / $0.66</td><td>GPT family focus; open models via partners</td><td>gpt-oss-120b $0.09 / $0.36 · Llama 4 Scout $0.25 / $0.70</td></tr>
+<tr><td class="n">Cached input</td><td>Sonnet 5.5 cache read $0.10 (halved Oct 2026)</td><td>≈ 10% of the input meter</td><td>Implicit caching 90% off by default (95% on Gemini 4)</td></tr>
+</tbody></table></div>
+<p><b>Watch the promo clock.</b> Vertex headline prices are time-boxed: Gemini 4 Argon's $2/$10 held only through 30 November 2026 and now routes to Carbon at $4/$20; Gemini 3.8 Flash's promo ends 31 December 2026, and its list price doubles on 1 January 2027. Any budget modeled on promo rates doubles when the promo lapses.</p>
+
+<h2 id="cache">Caching and hidden output tokens move the invoice more than the headline</h2>
+<ul>
+  <li><b>Bedrock</b>: explicit cache-write and cache-read rates; structure prompts with tools → system → messages and a breakpoint at the end of the static block. Claude Sonnet 5.5 cache read is $0.10/MTok (5% of input).</li>
+  <li><b>Foundry</b>: cached input metered at roughly one tenth of the input price; the same prompt layout rule applies.</li>
+  <li><b>Vertex</b>: implicit caching is on by default with no setup call or storage fee — 90% off on Gemini 3.x and <b>95% off on Gemini 4</b>; entries expire within 24 hours. On Gemini 3.1 Pro Preview the 90% applies to Standard/Priority, 80% to Flex/Batch.</li>
+  <li><b>Hidden output tokens</b>: thinking/reasoning models bill output tokens you never see. The cheapest headline input price rarely produces the cheapest run — always price total output tokens including reasoning.</li>
+</ul>
+
+<h2 id="vertex">Vertex GSU break-even math (the only fully published one)</h2>
+<p>One GSU carries <b>3,360 burndown-adjusted tokens per second</b> = 12.10M tokens/hour. For Gemini 3.5 Flash-Lite ($0.30 input / $2.50 output per MTok; one output token burns 9 units):</p>
+<pre><code>Hour value, all input  = 12.10M × $0.30 = $3.6288
+Hour value, all output = (12.10M ÷ 9) × $2.50 = 1.34M × $2.50 = $3.3600</code></pre>
+<div class="tbl"><table>
+<thead><tr><th>Term (Global)</th><th>GSU-hour</th><th>Break-even, all input</th><th>Break-even, all output</th></tr></thead>
+<tbody>
+<tr><td class="n">1 week</td><td class="num">$7.1400</td><td class="num">196.8%</td><td class="num">212.5%</td></tr>
+<tr><td class="n">1 month</td><td class="num">$3.6986</td><td class="num">101.9%</td><td class="num">110.1%</td></tr>
+<tr><td class="n">3 months</td><td class="num">$3.2877</td><td class="num">90.6%</td><td class="num">97.8%</td></tr>
+<tr><td class="n">1 year</td><td class="num">$2.7397</td><td class="num">75.5%</td><td class="num">81.5%</td></tr>
+</tbody></table></div>
+<p>Break-even is model-specific, not a Vertex constant: throughput per GSU across 31 Google model rows ranges from <b>260 tokens/s (Gemini 4 Carbon)</b> to <b>8,070 tokens/s (Gemini 2.5 Flash-Lite)</b>, and output weights range from 1.4 to 120. Non-Global endpoints cost 1.1×, pushing break-even up by a tenth. Google's own example: 17 GSUs for a week = $20,400/week; a one-year commitment = $34,000/month ($2,000 per GSU-month).</p>
+<p><b>Azure PTU and Bedrock reservations are not published the same way.</b> FinOps Foundation working-group estimates measured Azure PTU at about <b>+27% above pay-as-you-go for GPT-4.1 and +67% above for GPT-5</b> at 100% utilization — PTU only pays off if your real utilization is high and your spillover is low. Bedrock does not publish Anthropic Provisioned Throughput prices (they go through your account team) and its Reserved tier is quoted per 1K TPM, so a quote in one cloud cannot be read in another.</p>
+
+<h2 id="example">Worked monthly invoice — 100M input + 20M output tokens</h2>
+<div class="tbl"><table>
+<thead><tr><th>Scenario</th><th>Calculation</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">Claude Sonnet 5.5, pay-as-you-go (Bedrock or Vertex)</td><td>100M × $2 + 20M × $10</td><td class="num">$200 + $200 = <b>$400</b></td></tr>
+<tr><td class="n">Claude Sonnet 5.5, Batch (−50%)</td><td>100M × $1 + 20M × $5</td><td class="num"><b>$200</b></td></tr>
+<tr><td class="n">Claude Sonnet 5.5 with 80% cache reads (ignoring write premium)</td><td>80M × $0.10 + 20M × $2 + 20M × $10</td><td class="num">$8 + $40 + $200 = <b>$248</b></td></tr>
+<tr><td class="n">GPT-6.1-sol on Foundry, short context PAYG</td><td>100M × $2 + 20M × $10</td><td class="num"><b>$400</b></td></tr>
+<tr><td class="n">GPT-6.1-sol on Foundry with ~90% cached input</td><td>90M × $0.20 + 10M × $2 + 20M × $10</td><td class="num">$18 + $20 + $200 = <b>$238</b></td></tr>
+<tr><td class="n">Gemini 4 Carbon, PAYG</td><td>100M × $4 + 20M × $20</td><td class="num">$400 + $400 = <b>$800</b></td></tr>
+<tr><td class="n">Gemini 4 Carbon, Batch</td><td>100M × $2 + 20M × $10</td><td class="num"><b>$400</b></td></tr>
+<tr><td class="n">Gemini 4 Carbon with 90% implicit cache hits</td><td>90M × $0.20 + 10M × $4 + 20M × $20</td><td class="num">$18 + $40 + $400 = <b>$458</b></td></tr>
+</tbody></table></div>
+<p>At $400/month, no commitment is worth modeling — the rule of thumb is roughly <b>$5,000/month on a single model family</b> before reservations, PTUs or GSUs can beat pay-as-you-go plus batch and caching. At $5,000+, compute the break-even utilization for your actual token mix (output weights, context length) before signing a 1-month or 1-year term.</p>
+
+<h2 id="pick">Choosing by situation</h2>
+<div class="tbl"><table>
+<thead><tr><th>Situation</th><th>Lean toward</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td class="n">Already on AWS, mixed models (Claude, Nova, Llama, gpt-oss)</td><td>Bedrock</td><td>Broadest catalogue; Standard + Batch; cache read $0.10 on Sonnet 5.5</td></tr>
+<tr><td class="n">Microsoft enterprise agreement, GPT-6 family</td><td>Foundry</td><td>GPT-6.1-sol $2/$10 short context; PTU option when utilization is proven high</td></tr>
+<tr><td class="n">Gemini 4 workloads, cache-heavy</td><td>Vertex</td><td>Implicit caching 95% off on Gemini 4; GSU break-even published per model</td></tr>
+<tr><td class="n">Large non-urgent batch jobs</td><td>Any cloud's Batch</td><td>50% off on all three; on Bedrock check the model card (Sonnet 5.5 is Standard only)</td></tr>
+<tr><td class="n">Steady high utilization on one model for a year</td><td>1-year GSU / PTU reservation / Reserved tier</td><td>Only after proving &gt; break-even utilization; keep overflow-to-Standard in the budget</td></tr>
+<tr><td class="n">Unpredictable or low volume (&lt; $5,000/month)</td><td>Pay-per-token + caching + batch</td><td>Commitments lose below break-even; promo prices can double on 1 Jan 2027</td></tr>
+</tbody></table></div>
+
+<h2 id="checklist">Procurement checklist</h2>
+<ol class="steps">
+  <li>Normalize every quote to <b>cost per million tokens at your input/output mix</b> — never compare a model unit, PTU and GSU directly.</li>
+  <li>Confirm which <b>tier</b> the price is for (Standard vs Flex vs Batch vs Priority) and which models support it.</li>
+  <li>Check the model card or channel for <b>promo end dates</b> (Gemini 3.8 Flash doubles on 1 Jan 2027; Argon already routes to Carbon).</li>
+  <li>Assume cache reads only for the prefix share that really repeats; verify with your logs.</li>
+  <li>Include <b>hidden reasoning/output tokens</b> in the output-token estimate.</li>
+  <li>For any commitment, compute break-even utilization with your token mix and add the overflow rate (Standard/Flex prices).</li>
+  <li>Remember cross-region inference profiles do not support Bedrock Provisioned Throughput; Claude provisioned capacity needs regional endpoints.</li>
+  <li>Re-check the invoice after one month before considering a 1-year term.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Are Bedrock, Foundry and Vertex prices for the same model the same?</summary><p>Where they overlap, essentially yes — the labs set list prices. Claude Sonnet 5.5 is $2/$10 per MTok on both Bedrock (US East, Global CRIS) and Vertex (global endpoint). Differences come from tier availability, caching meters, regional multipliers (Vertex non-Global ×1.1) and promos.</p></details>
+  <details><summary>When does committed capacity (PTU, GSU, Reserved tier) pay off?</summary><p>Only at high utilization. For Vertex's Gemini 3.5 Flash-Lite a 1-year Global commitment breaks even at 75.5–81.5% utilization; a 3-month at 90.6–97.8%; a 1-week or 1-month term needs more than 100% and never beats list tokens. As a rule, model commitments only above roughly $5,000/month on one model family.</p></details>
+  <details><summary>What is the cheapest way to run a large batch job across these clouds?</summary><p>File-based Batch at 50% off on all three. Flex is also 50% off but has narrower model support (preview on Microsoft, limited to Gemini 3.8 Flash and earlier on Google). On Bedrock, check whether the model card supports Batch — Claude Sonnet 5.5 is Standard-only there.</p></details>
+  <details><summary>Which cloud has the best prompt caching on these platforms?</summary><p>Vertex is the simplest: implicit caching is on by default at 90% off (95% on Gemini 4) with no setup. Bedrock uses explicit cache-write and read rates (Sonnet 5.5 read $0.10/MTok). Foundry meters cached input at roughly a tenth of the input price. In every case you only save if prompts are structured so the prefix actually repeats.</p></details>
+  <details><summary>What changes on 1 January 2027?</summary><p>Gemini 3.8 Flash's promo price ($0.75/$3.75 input/output) ends 31 December 2026 and the list rises to $1.50/$7.50 on 1 January 2027; its batch price rises from $0.375/$1.875 to $0.75/$3.75. Re-check every Vertex budget that assumed promo rates.</p></details>
+</div>
+
+<h2 id="sources">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://somaai.earth/ai-footprint/guides/amazon-bedrock-vs-azure-ai-foundry-vs-vertex-ai-pricing" target="_blank" rel="noopener">SOMA AI — Bedrock vs Azure AI Foundry vs Vertex AI: Pricing (5 Dec 2026)</a><span class="d">Billing mode names per cloud, Reserved tier / Provisioned Throughput / PTU / GSU definitions, Flex and Batch availability, 17 GSU weekly example</span></li>
+  <li><a class="t" href="https://computingforgeeks.com/bedrock-vs-azure-ai-foundry-vs-vertex-ai/" target="_blank" rel="noopener">ComputingForGeeks — AWS Bedrock vs Azure AI Foundry vs Vertex AI (2026) (14 Nov 2026)</a><span class="d">Same-model price table, promo end dates, cache behavior, PTU $1.00/hr, $260/PTU-month, $2,652/PTU-year, GSU $7.14→$2.74, $5,000/month rule</span></li>
+  <li><a class="t" href="https://somaai.earth/ai-footprint/guides/provisioned-throughput-vs-pay-as-you-go-llm" target="_blank" rel="noopener">SOMA AI — Provisioned Throughput vs Pay-as-you-go (6 Dec 2026)</a><span class="d">Vertex GSU break-even table (1w/1m/3m/1y), 3,360 tokens/s per GSU, burndown weights, Azure reservation terms, Bedrock Reserved tier minimums</span></li>
+  <li><a class="t" href="https://www.finops.org/wg/genai-capacity-options/" target="_blank" rel="noopener">FinOps Foundation — Navigating GenAI Capacity Options (4 Feb 2026)</a><span class="d">When provisioned capacity beats pay-as-you-go by workload utilization</span></li>
+  <li><a class="t" href="https://www.optimnow.io/post/buying-ai-models-through-cloud-bedrock-foundry-vertex" target="_blank" rel="noopener">OptimNow — Bedrock vs Azure AI Foundry vs Vertex AI (6 Sep 2026)</a><span class="d">FinOps estimates: Azure PTU +27% over PAYG on GPT-4.1 and +67% on GPT-5 at 100% utilization</span></li>
+  <li><a class="t" href="en-serverless-inference-vs-dedicated-gpu-break-even-2026.html">This site — Serverless GPU &amp; per-token APIs vs Dedicated GPU clusters: break-even calculator (2026–2027)</a><span class="d">English companion guide: when dedicated GPUs beat any per-token cloud platform</span></li>
+  <li><a class="t" href="en-multi-llm-router-api-gateway-comparison-2026.html">This site — Multi-LLM router &amp; unified API gateway comparison (2026)</a><span class="d">English companion guide: routing across these clouds through one API</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This guide was checked on 20 December 2026 (KST) from the third-party comparisons and vendor pages listed above. Cloud pricing, model cards, tier availability and promo end dates change often; some figures (Anthropic Provisioned Throughput prices) are not publicly listed. Worked invoices are illustrative calculations with stated assumptions and not a quote. Verify current prices and tier support in each cloud's own console before committing.</div>

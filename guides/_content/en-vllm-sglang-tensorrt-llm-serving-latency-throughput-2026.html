@@ -1,0 +1,141 @@
+<p class="lead">Picking the fastest engine by a single headline number is how teams end up with a slower endpoint. What matters in production is the <b>latency–throughput frontier</b> at your operating point: <b>TTFT</b> (time to first token, including queueing and prefill), <b>ITL/TPOT</b> (gap between streamed tokens), and <b>output tokens per second per GPU</b> once the KV cache is full. On a single <b>L40S 48 GB</b> with Qwen3-32B-FP8 (Aug 2026 benchmark), at concurrency 64 <b>TensorRT-LLM 1.2.1 served 299 tok/s</b>, <b>SGLang 0.5.9 283 tok/s</b> and <b>vLLM 0.32.0 229 tok/s</b>, while ITL at c32 was <b>70.2 ms / 76.1 ms / 98.5 ms</b>. On <b>H100 80 GB</b> with Llama-3.1-8B (Jun 2026), <b>vLLM kept scaling to 5,333 tok/s at c256</b> and held the high-throughput end, while <b>TensorRT-LLM had the lowest TTFT through ~4,000 tok/s</b> (235 ms at 2,978 tok/s vs 514 ms for vLLM). This guide covers the metrics, the 2026 releases (<b>vLLM v0.34.0, SGLang v1.0.0, TensorRT-LLM v1.3.0</b>), the flags that actually move TTFT and memory, and how to run a fair benchmark on your own traffic.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>20 December 2026 (KST) · vLLM v0.34.0 release notes (16 Nov 2026), SGLang v1.0.0 release (4 Dec 2026), TensorRT-LLM v1.3.0 release (20 Nov 2026), L40S/H100 practitioner benchmarks (Jun–Nov 2026)</dd></div>
+  <div><dt>Versions</dt><dd><b>vLLM v0.34.0</b> (16 Nov 2026) · <b>SGLang v1.0.0</b> (4 Dec 2026; 0.5.23 was the last 0.5 release) · <b>TensorRT-LLM v1.3.0</b> (20 Nov 2026; PyTorch backend only, the TensorRT-engine build CLI is gone)</dd></div>
+  <div><dt>Prefix reuse granularity</dt><dd>vLLM <b>64-token blocks</b> by default (16 before 0.34.0; <code>--block-size 16</code> restores it) · SGLang <b>token-by-token radix tree</b> by default · TensorRT-LLM <b>32-token blocks</b></dd></div>
+  <div><dt>L40S · Qwen3-32B-FP8 · c64</dt><dd>TensorRT-LLM <b>298.7 tok/s</b> · SGLang <b>283.3</b> · vLLM <b>228.9</b> · ITL avg at c32: TRT-LLM 70.2 ms · SGLang 76.1 ms · vLLM 98.5 ms · KV budget 35,328 tokens was full at c32</dd></div>
+  <div><dt>H100 · Llama-3.1-8B BF16 · c256</dt><dd>vLLM <b>5,333 tok/s</b> (TTFT p50 2,221 ms) · SGLang <b>5,235</b> (2,543 ms) · TensorRT-LLM <b>4,813</b> (2,848 ms) · TensorRT-LLM lowest TTFT up to ~4,000 tok/s (504 ms at 4,029 vs 790 ms vLLM, 997 ms SGLang)</dd></div>
+  <div><dt>Memory formula</dt><dd>KV bytes/token = 2 × layers × KV heads × head_dim × dtype bytes · concurrency ≈ KV budget ÷ (tokens per request × KV bytes/token) · vLLM 0.34 sizes KV from memory free after warmup (extensible KV cache on by default)</dd></div>
+  <div><dt>Main flags</dt><dd>Max context <code>--max-model-len</code>/<code>--context-length</code>/<code>--max_seq_len</code> · concurrency <code>--max-num-seqs</code>/<code>--max-running-requests</code>/<code>--max_batch_size</code> · step budget <code>--max-num-batched-tokens</code>/<code>--max-prefill-tokens</code>/<code>--max_num_tokens</code></dd></div>
+  <div><dt>Quick pick</dt><dd>Mixed GPU fleet or max throughput at high concurrency → <b>vLLM</b> · shared prefixes (agents, RAG preamble, multi-turn) → <b>SGLang</b> · NVIDIA-only, FP8/NVFP4, lowest latency below its ceiling → <b>TensorRT-LLM</b></dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="metrics">What to measure — TTFT, ITL/TPOT, throughput and goodput</h2>
+<ul>
+  <li><b>TTFT (time to first token)</b>: from sending the request to the first streamed token. It includes queue wait, scheduler admission and prefill — not just prefill speed. At high concurrency, queue wait dominates (in the L40S run at c64, both vLLM and SGLang spent ~27–28 s of a ~40 s TTFT waiting for a slot).</li>
+  <li><b>ITL (inter-token latency) / TPOT (time per output token)</b>: average gap between consecutive tokens while decoding. Some harnesses include the first token in TPOT and some exclude it, so numbers from different tools are not directly comparable.</li>
+  <li><b>Output throughput (tok/s per GPU)</b>: total generated tokens per second across all concurrent requests. Request throughput (req/s) is just tok/s ÷ average output length.</li>
+  <li><b>Goodput</b>: requests that finish inside your SLO (e.g. TTFT ≤ 2 s and ITL ≤ 100 ms) per second. This is the number to optimize — a 299 tok/s engine that only meets SLO for 60% of requests can lose to a 200 tok/s engine at 95%.</li>
+  <li><b>Memory efficiency</b>: tokens of KV cache held per GB of GPU, and how many concurrent requests actually run once the cache is full. In the L40S test with the same 35,328-token budget, all three engines settled at <b>21–25 running requests</b> at c32 — so the 30% throughput gap at c64 was per-step speed, not capacity.</li>
+</ul>
+
+<h2 id="l40s">Benchmark 1 — L40S 48 GB, Qwen3-32B-FP8 (Aug 2026)</h2>
+<p>Single L40S (AWS g6e.2xlarge), CUDA 13.0, AIPerf 0.11.0, streaming OpenAI-compatible <code>/v1/chat/completions</code>, input 1,024 / output 256 tokens, FP8 KV cache, 35,328-token KV budget. Versions: vLLM 0.32.0, SGLang 0.5.9, TensorRT-LLM 1.2.1.</p>
+<div class="tbl"><table>
+<thead><tr><th>Engine</th><th>Conc.</th><th>req/s</th><th>Output tok/s</th><th>TTFT avg</th><th>TTFT p99</th><th>ITL avg</th></tr></thead>
+<tbody>
+<tr><td class="n">vLLM</td><td class="num">8</td><td class="num">0.47</td><td class="num">119.2</td><td class="num">4,202 ms</td><td class="num">6,724 ms</td><td class="num">50.1 ms</td></tr>
+<tr><td class="n">vLLM</td><td class="num">32</td><td class="num">0.90</td><td class="num">230.3</td><td class="num">9,181 ms</td><td class="num">16,569 ms</td><td class="num">98.5 ms</td></tr>
+<tr><td class="n">vLLM</td><td class="num">64</td><td class="num">0.89</td><td class="num">228.9</td><td class="num">40,408 ms</td><td class="num">63,466 ms</td><td class="num">99.2 ms</td></tr>
+<tr><td class="n">SGLang</td><td class="num">8</td><td class="num">0.46</td><td class="num">118.0</td><td class="num">2,365 ms</td><td class="num">2,640 ms</td><td class="num">58.0 ms</td></tr>
+<tr><td class="n">SGLang</td><td class="num">32</td><td class="num">1.10</td><td class="num">282.1</td><td class="num">9,080 ms</td><td class="num">28,291 ms</td><td class="num">76.1 ms</td></tr>
+<tr><td class="n">SGLang</td><td class="num">64</td><td class="num">1.11</td><td class="num">283.3</td><td class="num">34,020 ms</td><td class="num">53,361 ms</td><td class="num">77.5 ms</td></tr>
+<tr><td class="n">TensorRT-LLM</td><td class="num">8</td><td class="num">0.47</td><td class="num">119.4</td><td class="num">1,122 ms</td><td class="num">1,824 ms</td><td class="num">54.7 ms</td></tr>
+<tr><td class="n">TensorRT-LLM</td><td class="num">32</td><td class="num">1.15</td><td class="num">295.1</td><td class="num">6,336 ms</td><td class="num">23,384 ms</td><td class="num">70.2 ms</td></tr>
+<tr><td class="n">TensorRT-LLM</td><td class="num">64</td><td class="num">1.17</td><td class="num">298.7</td><td class="num">30,137 ms</td><td class="num">46,226 ms</td><td class="num">71.5 ms</td></tr>
+</tbody></table></div>
+<p><b>How to read it</b>: at c8 all three are identical (118–119 tok/s) because the requests fit in cache and the engines are decode-bound. TensorRT-LLM leads at c32–c64 by 30% over vLLM and 5% over SGLang, with the lowest ITL under load. Past c32 <b>nobody gains throughput</b> (+1.5% at most from c32 to c64) while TTFT grows 3.7–4.8× — the KV budget was already full, so the extra 32 clients only lengthened the queue. Two caveats from the author: at c8 requests arrived in synchronized waves (8 × 1,024 tokens prefilled together) so the c8 TTFT ranking is rough; and TensorRT-LLM ran in waves of ~4, making its 1.1 s TTFT not directly comparable.</p>
+
+<h2 id="h100">Benchmark 2 — H100 80 GB, Llama-3.1-8B BF16 (Jun 2026)</h2>
+<p>Single H100, unique prompts (prefix caching off), 1,024 input / 256 output, concurrency 1–256. Versions at the time: vLLM 0.23.0, SGLang 0.5.13, TensorRT-LLM 1.2.1. Self-reported by the tester; raw repeats are not public, so treat it as directional.</p>
+<div class="tbl"><table>
+<thead><tr><th>Concurrency</th><th>vLLM tok/s</th><th>SGLang tok/s</th><th>TensorRT-LLM tok/s</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td class="num">158</td><td class="num">153</td><td class="num">152</td></tr>
+<tr><td class="num">8</td><td class="num">1,096</td><td class="num">1,005</td><td class="num">1,027</td></tr>
+<tr><td class="num">32</td><td class="num">2,921</td><td class="num">2,730</td><td class="num">2,978</td></tr>
+<tr><td class="num">64</td><td class="num">4,040</td><td class="num">3,898</td><td class="num">4,029</td></tr>
+<tr><td class="num">128</td><td class="num">4,943</td><td class="num">4,816</td><td class="num">4,774</td></tr>
+<tr><td class="num">256</td><td class="num"><b>5,333</b></td><td class="num">5,235</td><td class="num">4,813</td></tr>
+</tbody></table></div>
+<p><b>Latency–throughput frontier (TTFT p50 at the same operating points)</b>: TensorRT-LLM holds the lowest TTFT through the mid range — 235 ms at 2,978 tok/s and 504 ms at 4,029 tok/s — then flattens and its TTFT climbs steeply (1,691 ms at 4,774; 2,848 ms at 4,813). vLLM owns the high-throughput end: 790 ms at 4,040 tok/s, 1,658 ms at 4,943 and 2,221 ms at 5,333. SGLang sits between them (597 ms at 2,730; 997 ms at 3,898; 2,543 ms at 5,235). The right engine is a function of your operating point, not a constant.</p>
+
+<h2 id="engines">What changed in the 2026 releases (and which flags matter)</h2>
+<h3>vLLM v0.34.0 (16 Nov 2026)</h3>
+<ul>
+  <li><b>Extensible KV cache on by default</b>: the cache is sized from the memory actually free after warmup. The release notes show MiniMax-M3 on an H200 going from 433k to 672k cached tokens.</li>
+  <li><b>Default block size moved 16 → 64 tokens</b>; <code>--block-size 16</code> restores the old granularity. This affects how finely prefix cache hits land — a prefix that shares 50 tokens with a cached entry hits at 64-token granularity.</li>
+  <li>Model Runner V1 removed; 10 new models including Mistral Large 4; ROCm 7.2 images stopped.</li>
+  <li><b>Key flags</b>: <code>--max-model-len</code>, <code>--max-num-seqs</code>, <code>--max-num-batched-tokens</code> (prompt + generated tokens count together), <code>--kv-cache-memory-bytes</code>, <code>--block-size</code>. Prefix caching and chunked prefill are on by default.</li>
+</ul>
+<h3>SGLang v1.0.0 (4 Dec 2026)</h3>
+<ul>
+  <li><b>Radix-tree prefix cache</b> reuses shared prefixes token by token by default; <code>--schedule-policy lpm</code> (longest prefix match; default is <code>fcfs</code>) serves the request with the longest cached prefix first — the biggest TTFT win for agents fanning out from one system prompt.</li>
+  <li>v1.0 consolidates the 0.5 series: unsupported 0.5 settings now fail fast, deprecated options removed, admin routes need their own key. <b>sgl-router 0.1.0</b> replaces sgl-model-gateway; a Rust frontend covers nearly all of the HTTP API.</li>
+  <li>Release claims: up to <b>59% more throughput per GPU</b> for DeepSeek-V4.1-Flash PD on GB300 and up to <b>49% faster first tokens</b> with long shared prefixes.</li>
+  <li>0.5.23 introduced opt-in <b>Paged Experts</b> (MoE models larger than GPU memory on one consumer GPU, claimed up to 30× faster than CPU offload).</li>
+  <li><b>Key flags</b>: <code>--context-length</code>, <code>--max-running-requests</code>, <code>--max-prefill-tokens</code>, <code>--chunked-prefill-size</code>, <code>--max-total-tokens</code>, <code>--schedule-policy</code>. The prefill budget covers prompts only unless <code>--enable-mixed-chunk</code> is set.</li>
+</ul>
+<h3>TensorRT-LLM v1.3.0 (20 Nov 2026)</h3>
+<ul>
+  <li><b>PyTorch is the only backend</b> — the TensorRT-engine backend and the <code>trtllm-build</code> engine-build step are gone; you serve a Hugging Face checkpoint directly with <code>trtllm-serve</code>.</li>
+  <li><b>Chunked prefill is off by default</b> (<code>--enable_chunked_prefill</code>) and admission <b>reserves each request's full KV length up front</b> (it never exceeded 26 running at c32 in the L40S test while vLLM briefly admitted 32 and evicted some). That reservation is why it needs headroom but also why its latency is predictable.</li>
+  <li><b>Prefix-aware scheduling enabled by default</b> (avoids duplicate prefill of shared prefixes); KV block reuse (32-token blocks) on by default. Added an Anthropic Messages API (<code>/v1/messages</code>), a gRPC server, Prometheus metrics, and W4A16 NVFP4 weight-only quantization for Hopper/Ada.</li>
+  <li>NVFP4/FP8 kernel paths, EAGLE3 dynamic trees, DSpark/DFlash drafters, disaggregated serving, Rubin (SM107) preview support.</li>
+  <li><b>Key flags</b>: <code>--max_seq_len</code>, <code>--max_batch_size</code>, <code>--max_num_tokens</code>, <code>--enable_chunked_prefill</code>, <code>--config trtllm.yaml</code> with <code>kv_cache_config.max_tokens</code>.</li>
+</ul>
+
+<h2 id="memory">Memory efficiency — how the KV budget decides everything</h2>
+<p>Every engine uses paged KV cache, so the question is how many tokens of KV fit after weights and activations:</p>
+<pre><code>KV bytes per token = 2 × layers × KV_heads × head_dim × dtype_bytes
+Concurrent requests  ≈ KV budget ÷ (context tokens × KV bytes/token)</code></pre>
+<ul>
+  <li>Example: Llama-3.1-70B at BF16 KV (2 × 80 layers × 8 KV heads × 128 head_dim × 2 B) = <b>327,680 B ≈ 320 KiB per token</b>. A 32K-token request holds <b>10 GiB</b> of KV; 32 concurrent 32K requests need <b>320 GiB</b> — more than four H100s. With FP8 KV that halves.</li>
+  <li>Llama-3.1-8B at BF16 KV is <b>128 KiB per token</b>, so 32K context is 4 GiB and concurrency on one 80 GB H100 is huge — which is why the 8B benchmark could push to c256 while the 32B L40S run saturated at c32.</li>
+  <li>In the L40S run the 35,328-token budget (FP8 KV, 32B) was full at c32: 35,328 ÷ (1,024 + 256) = 27.6 requests maximum if every request held full length, and 21–25 actually ran because of scheduler padding and eviction.</li>
+  <li><b>Practical rule</b>: size KV budget = VRAM × utilization − weights − activation peak. Then pick the concurrency that hits your TTFT SLO, not the concurrency that maximizes tok/s.</li>
+</ul>
+
+<h2 id="pick">Decision table by workload</h2>
+<div class="tbl"><table>
+<thead><tr><th>Situation</th><th>Start with</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">Mixed / non-NVIDIA fleet (AMD, Intel, TPU plugin)</td><td>vLLM</td><td>Widest hardware support, highest throughput at very high concurrency (5,333 tok/s at c256 on H100 8B)</td></tr>
+<tr><td class="n">Many requests share long prefixes: agents fan-out, multi-turn chat, RAG preamble, tool schemas</td><td>SGLang</td><td>Token-level radix cache + <code>--schedule-policy lpm</code>; 2.4 s vs 4.2 s c8 TTFT on equal waves, 49% faster first tokens with long shared prefixes claimed in v1.0</td></tr>
+<tr><td class="n">NVIDIA-only, FP8/NVFP4 weights, latency-sensitive below its ceiling (~4,000 tok/s on H100 8B)</td><td>TensorRT-LLM</td><td>Lowest TTFT and ITL mid-load; compiled kernels; needs YAML tuning and chunked prefill enabled</td></tr>
+<tr><td class="n">Long-context RAG / summarization (8K input)</td><td>Smaller KV + right engine</td><td>In the 8K×512 L40S test, TRT-LLM's 35k budget collapsed running requests to 3.9 and 25 tok/s; vLLM 46 and SGLang 48.9 tok/s at the same 35k budget. Raise the KV budget or use FP8 KV before blaming the engine</td></tr>
+<tr><td class="n">Simple deployment, OpenAI-compatible API</td><td>Any — all three serve <code>/v1/chat/completions</code></td><td>Standardize on one, benchmark with your prompts, keep an engine-neutral eval set</td></tr>
+</tbody></table></div>
+
+<h2 id="benchmark">How to benchmark your own serving stack (10-step checklist)</h2>
+<ol class="steps">
+  <li><b>Pin versions and record them</b> — vLLM 0.34.0, SGLang 1.0.0, TensorRT-LLM 1.3.0, driver, CUDA. An engine upgrade can move block size or defaults (vLLM 16→64 blocks; TRT-LLM chunked prefill off).</li>
+  <li><b>Fix the model, quantization and KV dtype</b> (e.g. Qwen3-32B-FP8, FP8 KV) across engines.</li>
+  <li><b>Use your real input/output length distribution</b>, not only fixed 1,024/256 — prefill dominates TTFT at 8K, decode dominates at 256.</li>
+  <li><b>Turn prefix caching off for unique-prompt sweeps</b>, then run a second sweep with it on using your real shared prefixes.</li>
+  <li><b>Test open-loop arrival rates</b> (Poisson) as well as fixed concurrency; synchronized waves distort low-concurrency TTFT by 1.8× in the L40S test.</li>
+  <li><b>Report p50 and p99 TTFT, ITL, tok/s and goodput</b> at each concurrency until throughput flattens — the knee is where your KV budget fills.</li>
+  <li><b>Measure queue wait separately from prefill</b> if the engine exposes it (vLLM and SGLang report scheduler wait).</li>
+  <li><b>Scale to the SLO</b>: increase concurrency only while p99 TTFT stays inside budget; past the knee you pay 3.7–4.8× TTFT for &lt;1.5% throughput.</li>
+  <li><b>Log tokens/s per GPU and GPU memory used</b> so cost per million tokens falls out directly.</li>
+  <li><b>Re-run after every upgrade</b> and keep the benchmark config in the repo next to the serving config.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Which engine is fastest for LLM serving in 2026?</summary><p>There is no single winner. On L40S with Qwen3-32B-FP8 at concurrency 64, TensorRT-LLM led at 299 tok/s vs SGLang 283 and vLLM 229, and had the lowest ITL. On H100 with Llama-3.1-8B at high concurrency, vLLM reached the highest peak (5,333 tok/s) while TensorRT-LLM had the lowest TTFT up to about 4,000 tok/s. Choose by your latency SLO and concurrency, then measure with your own traffic.</p></details>
+  <details><summary>Why did throughput stop growing after concurrency 32?</summary><p>Because the KV cache was full. In the L40S run the 35,328-token budget held about 21–25 running requests at c32; adding 32 more clients only lengthened the queue, so throughput rose less than 1.5% while TTFT grew 3.7–4.8×. Increase the KV budget (FP8 KV, more GPU memory, shorter context, or separate prefill/decode) before raising concurrency.</p></details>
+  <details><summary>SGLang or vLLM for AI agents with a long shared system prompt?</summary><p>SGLang is usually the better first try: its radix-tree cache matches prefixes token by token by default and <code>--schedule-policy lpm</code> serves the longest cached prefix first. vLLM also caches prefixes but in 64-token blocks by default in 0.34.0 (16 with <code>--block-size 16</code>), so short differing tails still hit if they align to blocks. TensorRT-LLM has prefix-aware scheduling on by default with 32-token blocks.</p></details>
+  <details><summary>Do I still need trtllm-build for TensorRT-LLM?</summary><p>No. Since TensorRT-LLM 1.2 the TensorRT-engine backend is gone and PyTorch is the only backend as of 1.3.0. You run <code>trtllm-serve &lt;hf-model&gt;</code> directly; there is no ahead-of-time engine build step.</p></details>
+  <details><summary>What are the most common benchmarking mistakes?</summary><p>Comparing TTFT without stating whether queue wait is included; ignoring arrival patterns (synchronized waves); leaving prefix caching on for unique prompts; using one fixed prompt length; comparing different KV budgets or quantization; and reporting average TTFT instead of p99. Also check whether a tool folds the first token into TPOT — otherwise numbers are not comparable.</p></details>
+</div>
+
+<h2 id="sources">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://michalwojdylak.com/blog/llm-inference-benchmarks-vllm-sglang-tensorrt-llm" target="_blank" rel="noopener">Michał Wojdylak — LLM Inference Benchmarks: vLLM vs SGLang vs TensorRT-LLM on a single L40S (28 Aug 2026)</a><span class="d">Qwen3-32B-FP8, AIPerf 0.11.0, concurrency 8/32/64 tables, TTFT p99, ITL, running requests, 8K×512 long-context run, wave-arrival caveat</span></li>
+  <li><a class="t" href="https://www.rightnowai.co/blog/vllm-vs-sglang-vs-tensorrt-llm-benchmark" target="_blank" rel="noopener">RightNow AI — vLLM vs SGLang vs TensorRT-LLM: a serving benchmark (20 Jun 2026)</a><span class="d">H100 Llama-3.1-8B BF16 concurrency sweep 1–256, TTFT p50 frontier, TensorRT-LLM PyTorch-only backend note</span></li>
+  <li><a class="t" href="https://theservingstack.com/choosing-an-inference-engine" target="_blank" rel="noopener">The Serving Stack — Choosing an Inference Server (Oct 2026, versions checked 21 Nov 2026)</a><span class="d">Prefix reuse granularity (64/32/token), per-engine flags, chunked prefill defaults, vLLM extensible KV cache</span></li>
+  <li><a class="t" href="https://github.com/NVIDIA/TensorRT-LLM/releases/tag/v1.3.0" target="_blank" rel="noopener">NVIDIA/TensorRT-LLM — v1.3.0 release notes (20 Nov 2026)</a><span class="d">PyTorch-only backend, prefix-aware scheduling default, chunked prefill flag, /v1/messages, gRPC, Prometheus, NVFP4 W4A16</span></li>
+  <li><a class="t" href="https://github.com/sgl-project/sglang/releases/tag/v1.0.0" target="_blank" rel="noopener">sgl-project/sglang — v1.0.0 release (4 Dec 2026)</a><span class="d">sgl-router 0.1.0, Rust frontend, 59% throughput / 49% faster first tokens claims, breaking changes from 0.5</span></li>
+  <li><a class="t" href="https://www.llm.build/research/vllm-vs-sglang-vs-tensorrt-llm-vs-ollama" target="_blank" rel="noopener">llm.build — vLLM vs SGLang vs TensorRT-LLM, Nov 2026 (27 Nov 2026)</a><span class="d">vLLM v0.34.0 (16 Nov) extensible KV cache, block size 16→64; SGLang v0.5.23 Paged Experts; TensorRT-LLM v1.3.0</span></li>
+  <li><a class="t" href="en-vllm-sglang-kubernetes-production-gpu-sharing-autoscaling-2026.html">This site — Running vLLM &amp; SGLang on Kubernetes: GPU sharing, KV-cache routing &amp; autoscaling (2026)</a><span class="d">English companion guide: vLLM Router, MIG/MPS, KEDA autoscaling — the cluster layer above these engines</span></li>
+  <li><a class="t" href="llm-inference-engine-comparison-2026.html">This site — LLM 추론 엔진 비교 (2026-12-18)</a><span class="d">Korean companion guide: license, hardware support and a five-engine overview including Ollama and llama.cpp</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This guide was checked on 20 December 2026 (KST) from release notes and third-party benchmarks listed above. Benchmark results depend on GPU, model, quantization, KV dtype, arrival pattern and version; the L40S and H100 figures are from independent testers, not vendor guarantees. Re-run your own workload before sizing production capacity.</div>

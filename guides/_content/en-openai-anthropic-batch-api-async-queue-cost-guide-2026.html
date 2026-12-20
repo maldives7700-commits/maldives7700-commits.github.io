@@ -1,0 +1,124 @@
+<p class="lead">All three major labs sell the same deal in 2026: <b>50% off for work nobody is waiting on</b>, returned within a 24-hour window. <b>OpenAI Batch</b> takes 50,000 requests or 200 MB per batch with a fixed <code>24h</code> window; <b>Anthropic Message Batches</b> takes 100,000 requests or 256 MB, says most batches finish within an hour, and does not bill expired requests; <b>Gemini Batch</b> takes inline requests under 20 MB or a JSONL file up to 2 GB and expires jobs after 48 hours. The discount is identical, so what decides your bill and your operations is the fine print: limits, expiry, result retention, rate-limit pools — and how you chunk, match and retry JSONL lines. Example: a job of <b>200M input + 10M output tokens</b> costs <b>$250</b> on GPT-6.1-sol batch or Claude Sonnet 5.5 batch ($1/$5 per MTok) versus $500 in real time, and <b>$500</b> on Gemini 4 Carbon batch ($2/$10). This guide compares the three APIs, does the cost math, and lays out an async queue design with chunking, idempotent writes and per-item retry that survives expired and out-of-order results.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>20 December 2026 (KST) · OpenAI Batch guide &amp; pricing, Anthropic Message Batches docs, Gemini Batch docs (cookbook), third-party batch comparison (Oct–Dec 2026)</dd></div>
+  <div><dt>Common discount</dt><dd><b>50%</b> on input and output at OpenAI, Anthropic and Google · Anthropic cache multipliers stack with the batch discount · OpenAI's batch table shows halved cache-write rates too</dd></div>
+  <div><dt>OpenAI Batch</dt><dd>Window <code>24h</code> only · 50,000 requests / 200 MB per batch · 2,000 batches per hour · own queued-token pool (not standard rate limits) · expired: unfinished cancelled, finished billed · output deleted 30 days after completion</dd></div>
+  <div><dt>Anthropic Message Batches</dt><dd>Most finish within 1 h, hard expiry 24 h · 100,000 requests or 256 MB · expired requests not billed · results downloadable 29 days · Start 1,000 batch RPM / 200k queued, Build 2,000 / 300k, Scale 4,000 / 500k · Fast mode excluded</dd></div>
+  <div><dt>Gemini Batch</dt><dd>Target 24 h, expires after 48 h · inline &lt; 20 MB or JSONL up to 2 GB · 20 GB file storage, 100 concurrent jobs · results kept 6 weeks · <code>batches.create_embeddings</code> for embeddings · file-based uses <code>key</code>, inline uses requests list</dd></div>
+  <div><dt>Middle tier (OpenAI)</dt><dd>Background mode: <b>2-hour</b> window 30% below Standard, <b>8-hour</b> window 40% below, for GPT-6.3 Astra, 6.2 Astra/Sol, 6.1 Terra and 6 Luna</dd></div>
+  <div><dt>Batch price examples (/MTok in → out)</dt><dd>GPT-6.3 Astra $4 → $20 · GPT-6.2 Sol $1 → $5 · GPT-6.1 Terra $0.50 → $2.50 · GPT-6 Luna $0.05 → $0.25 · Gemini 4 Carbon $2 → $10 · Gemini 4 Hydrogen $0.75 → $3.75 · Gemini 3.8 Flash $0.375 → $1.875 (list returns to $0.75/$3.75 on 1 Jan 2027)</dd></div>
+  <div><dt>SLA rule of thumb</dt><dd>Batch is for results needed <b>tomorrow</b>, not in an hour · budget 24 h (48 h on Gemini before expiry) · poll with exponential backoff · never block a user request on a batch</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="compare">OpenAI vs Anthropic vs Gemini Batch — the fine print</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>OpenAI Batch API</th><th>Anthropic Message Batches</th><th>Google Gemini Batch API</th></tr></thead>
+<tbody>
+<tr><td class="n">Discount</td><td>50%</td><td>50% (input &amp; output)</td><td>50%</td></tr>
+<tr><td class="n">Turnaround</td><td>24 h (only value accepted); often faster</td><td>Up to 24 h; most batches within 1 h</td><td>Target 24 h; "much quicker" in most cases</td></tr>
+<tr><td class="n">Max batch size</td><td>50,000 requests / 200 MB</td><td>100,000 requests or 256 MB, whichever first</td><td>No request count stated; inline &lt; 20 MB; JSONL file up to 2 GB</td></tr>
+<tr><td class="n">Rate limits</td><td>Separate queued-input-token pool; 2,000 batches created per hour; no output-token limit</td><td>Start 1,000 batch RPM, 200k queued; Build 2,000 / 300k; Scale 4,000 / 500k</td><td>Enqueued tokens per model per tier; 20 GB file storage; 100 concurrent jobs</td></tr>
+<tr><td class="n">If it runs late</td><td>Expires; unfinished requests cancelled, completed ones returned and billed</td><td>Expires at 24 h; expired requests are <b>not billed</b></td><td>Job pending/running over 48 h moves to EXPIRED</td></tr>
+<tr><td class="n">Result retention</td><td>Output file deleted 30 days after completion</td><td>Downloadable for 29 days</td><td>Results kept 6 weeks</td></tr>
+<tr><td class="n">How input is sent</td><td>Upload JSONL via Files API, then create batch by file ID</td><td>Request list inside the API call</td><td>Inline list (&lt; 20 MB) or uploaded JSONL file</td></tr>
+<tr><td class="n">Supported work</td><td>Responses, Chat Completions, Embeddings, Completions, Moderations, Images generate/edit · one model per file</td><td>All active models except Fast mode · each request needs <code>max_tokens</code> ≥ 1</td><td>Range of Gemini models; embeddings through <code>batches.create_embeddings</code></td></tr>
+<tr><td class="n">ID field</td><td><code>custom_id</code> (unique per batch)</td><td><code>custom_id</code></td><td><code>key</code> (file-based)</td></tr>
+</tbody></table></div>
+
+<h2 id="cost">Cost math — what 50% actually saves</h2>
+<p>Because all three providers halve the list price, the batch price follows the model. Batch beats real time by the same percentage at every tier; the absolute saving scales with volume and model price.</p>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Standard (in / out)</th><th>Batch (in / out)</th><th>Job: 200M in + 10M out</th></tr></thead>
+<tbody>
+<tr><td class="n">GPT-6.3 Astra</td><td class="num">$8 / $40</td><td class="num">$4 / $20</td><td class="num">$800 + $200 = $1,000 (vs $2,000)</td></tr>
+<tr><td class="n">GPT-6.2 Sol</td><td class="num">$2 / $10</td><td class="num">$1 / $5</td><td class="num">$200 + $50 = $250 (vs $500)</td></tr>
+<tr><td class="n">GPT-6.1 Terra</td><td class="num">$1 / $5</td><td class="num">$0.50 / $2.50</td><td class="num">$100 + $25 = $125 (vs $250)</td></tr>
+<tr><td class="n">GPT-6 Luna</td><td class="num">$0.10 / $0.50</td><td class="num">$0.05 / $0.25</td><td class="num">$10 + $2.50 = $12.50 (vs $25)</td></tr>
+<tr><td class="n">Claude Sonnet 5.5</td><td class="num">$2 / $10</td><td class="num">$1 / $5</td><td class="num">$200 + $50 = $250 (vs $500)</td></tr>
+<tr><td class="n">Claude Haiku 5.5 (≤100k)</td><td class="num">$0.10 / $0.50</td><td class="num">$0.05 / $0.25</td><td class="num">$10 + $2.50 = $12.50 (vs $25)</td></tr>
+<tr><td class="n">Gemini 4 Carbon</td><td class="num">$4 / $20</td><td class="num">$2 / $10</td><td class="num">$400 + $100 = $500 (vs $1,000)</td></tr>
+<tr><td class="n">Gemini 4 Hydrogen</td><td class="num">$1.50 / $7.50</td><td class="num">$0.75 / $3.75</td><td class="num">$150 + $37.50 = $187.50 (vs $375)</td></tr>
+<tr><td class="n">Gemini 3.8 Flash (promo)</td><td class="num">$0.75 / $3.75</td><td class="num">$0.375 / $1.875</td><td class="num">$75 + $18.75 = $93.75 (promo; list $187.50 from 1 Jan 2027)</td></tr>
+</tbody></table></div>
+<p><b>Hidden discounts that stack:</b> on Anthropic, prompt-cache multipliers (5-minute write 1.25×, read 0.1× or lower) stack with the 50% batch discount — a shared system prompt inside a batch can cut the input portion by more than half again. On OpenAI, the batch pricing table already lists halved cache-write and cached-input rates (GPT-6.3 Astra batch cached input $0.20, 30m write $5, 12h write $10). Gemini 4 applies its full 95% implicit-cache discount across the Batch tier.</p>
+<p><b>Middle tier:</b> if 24 hours is too slow but real time is too expensive, OpenAI background mode is 30% off with a 2-hour window and 40% off with an 8-hour window for its GPT-6 family. Anthropic and Google expose a Flex/delayed tier (preview on Microsoft, limited on Google's side), and all three clouds print Batch at 50% off.</p>
+
+<h2 id="jsonl">JSONL shapes — one line, one request</h2>
+<p><b>OpenAI</b> (<code>custom_id</code>, <code>method</code>, <code>url</code>, <code>body</code>; one model per file):</p>
+<pre><code>{"custom_id":"ticket-000123","method":"POST","url":"/v1/responses",
+ "body":{"model":"gpt-6.1-terra","input":"Classify: ...","max_output_tokens":200}}
+{"custom_id":"ticket-000124","method":"POST","url":"/v1/responses",
+ "body":{"model":"gpt-6.1-terra","input":"Classify: ...","max_output_tokens":200}}</code></pre>
+<p><b>Anthropic</b> (<code>custom_id</code> + <code>params</code>; <code>max_tokens</code> at least 1):</p>
+<pre><code>{"custom_id":"ticket-000123","params":{"model":"claude-sonnet-5-5","max_tokens":200,
+ "messages":[{"role":"user","content":"Classify: ..."}]}}</code></pre>
+<p><b>Gemini</b> (file-based: <code>key</code> + <code>request</code>):</p>
+<pre><code>{"key":"ticket-000123","request":{"contents":[{"parts":[{"text":"Classify: ..."}]}]}}</code></pre>
+<p><b>Results come back out of order</b> at all three providers. Never map by position — join on <code>custom_id</code> (or <code>key</code>) and upsert into your database.</p>
+
+<h2 id="queue">Async queue architecture — chunk, match, retry</h2>
+<ol class="steps">
+  <li><b>Stage the work in a table first</b> (Postgres or similar): <code>job_id, item_id, payload_hash, status, attempt, batch_id, result_ref</code>. The file is just a projection of the table; if the batch expires you can rebuild it.</li>
+  <li><b>Derive a deterministic <code>custom_id</code></b> such as <code>{job_id}:{item_id}</code>, or a content hash for deduplication. A rerun must not create two results for the same item.</li>
+  <li><b>Chunk by tokens, not rows.</b> Stay under 80–85% of the byte cap (OpenAI 200 MB, Anthropic 256 MB, Gemini 2 GB) and under the request cap (50k / 100k). Tokenize or estimate at 4 chars ≈ 1 token and keep a manifest of each chunk's expected IDs.</li>
+  <li><b>One model per batch</b> (required by OpenAI; cleaner everywhere). Split mixed-model work into separate queues.</li>
+  <li><b>Submit and record the batch ID immediately.</b> If the process dies after submitting, the next run must find the in-flight batch via the stored ID instead of submitting again.</li>
+  <li><b>Poll with backoff</b>: start at 30 s, double to a 5–10 minute cap. Anthropic often finishes within the hour; OpenAI and Gemini can take most of the 24 h window — do not time a user request against it.</li>
+  <li><b>Stream results, validate every line.</b> Each result line can be a success, a per-request error (bad schema, content filter, max-token stop) or missing because the batch expired. Parse line by line, check the manifest for missing IDs, and write successes idempotently (<code>ON CONFLICT DO NOTHING/UPDATE</code>).</li>
+  <li><b>Classify failures before retrying:</b> <i>permanent</i> (400 invalid body, prompt too long, policy refusal) → dead-letter table for a human or prompt fix; <i>transient</i> (5xx, rate limit, expired/unfinished) → requeue into a retry batch with only the missing IDs.</li>
+  <li><b>Cap retries at 2–3</b> with jitter and a growing delay; do not re-submit completed IDs. OpenAI bills completed requests even if the batch expires, so re-sending them pays twice.</li>
+  <li><b>Archived outputs must be copied</b>: OpenAI deletes output files 30 days after completion, Anthropic keeps 29 days, Gemini 6 weeks. Download into your own storage on the day the batch completes.</li>
+</ol>
+
+<h2 id="decision">Which lane for which job?</h2>
+<div class="tbl"><table>
+<thead><tr><th>Workload</th><th>Best lane</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">Nightly classification of yesterday's tickets / reviews</td><td>Batch (50% off)</td><td>Nobody waits until morning; volume is large; schema is fixed</td></tr>
+<tr><td class="n">Eval runs and dataset labelling (thousands of prompts)</td><td>Batch</td><td>Standard per-minute limits do not apply; cost halves</td></tr>
+<tr><td class="n">Backfilling embeddings for a repo or catalogue</td><td>Batch embeddings</td><td>OpenAI <code>/v1/embeddings</code>, Gemini <code>batches.create_embeddings</code>; order irrelevant with IDs</td></tr>
+<tr><td class="n">Result needed within 1–2 hours, not user-facing</td><td>OpenAI background 2h (30% off) or Flex tier</td><td>Middle tier trades price for a shorter window; Batch is 24 h only</td></tr>
+<tr><td class="n">User waiting on the answer / agent tool call</td><td>Real-time API</td><td>Batch has no latency guarantee and 24 h expiry; latency is the product</td></tr>
+<tr><td class="n">Urgent but bursty over standard rate limits</td><td>Batch as overflow</td><td>Batch has its own queued-token pool and does not count against standard per-model limits</td></tr>
+</tbody></table></div>
+
+<h2 id="checklist">Batch job pre-flight checklist</h2>
+<ul>
+  <li>Each batch under the byte and request caps (OpenAI 200 MB / 50k; Anthropic 256 MB / 100k; Gemini 2 GB).</li>
+  <li>Unique, deterministic <code>custom_id</code> / <code>key</code> on every line; manifest saved next to the file.</li>
+  <li>Model name pinned and validated; one model per batch; no Fast mode on Anthropic.</li>
+  <li>Results download job scheduled before the retention deadline (30 days OpenAI, 29 days Anthropic, 6 weeks Gemini).</li>
+  <li>DB upsert keyed on item ID; missing-ID check against the manifest; dead-letter table.</li>
+  <li>Retry only transient errors; at most 3 attempts; completed items never re-submitted.</li>
+  <li>Timeout/expiry handler: rebuild the missing IDs from the manifest and open a retry batch.</li>
+  <li>Budget check for promo expirations (Gemini 3.8 Flash list price rises on 1 Jan 2027; Gemini 4 Argon routed to Carbon after Dec 2026).</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is Batch API really 50% cheaper than real-time?</summary><p>Yes at all three providers: OpenAI, Anthropic and Google discount both input and output tokens by 50% for batch work. The batch price is simply half the standard list price, so the saving in dollars scales with the model tier. On Anthropic, prompt-cache multipliers stack with the batch discount; on OpenAI the batch table already halves cache-write and cached-input rates.</p></details>
+  <details><summary>What happens if a batch does not finish within 24 hours?</summary><p>It depends on the provider. OpenAI expires the batch, cancels unfinished requests, and still returns and bills the completed ones. Anthropic expires at 24 hours but does not bill expired requests. Gemini expires jobs still running after 48 hours. In all cases you should resubmit only the unfinished IDs.</p></details>
+  <details><summary>Can I send 100,000 requests in one batch?</summary><p>Not at OpenAI, which caps a batch at 50,000 requests and 200 MB; Anthropic allows 100,000 requests or 256 MB; Gemini does not state a request cap but limits an inline request to under 20 MB and a JSONL file to 2 GB.</p></details>
+  <details><summary>Do batch results arrive in the same order as the input?</summary><p>No. Every provider returns results with their IDs and may return them out of order. Join on <code>custom_id</code> (OpenAI, Anthropic) or <code>key</code> (Gemini) and upsert, never by line position.</p></details>
+  <details><summary>How long do I have to download results?</summary><p>OpenAI deletes the output file 30 days after batch completion, Anthropic keeps results downloadable for 29 days, and Gemini keeps them for 6 weeks. Copy them into your own storage as soon as the batch completes.</p></details>
+</div>
+
+<h2 id="sources">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://developers.openai.com/api/docs/guides/batch" target="_blank" rel="noopener">OpenAI API — Batch API guide</a><span class="d">50% discount, 24h window only, 50,000 requests / 200 MB, 2,000 batches per hour, queued-token pool, expiration rules, supported endpoints</span></li>
+  <li><a class="t" href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener">OpenAI API — Pricing</a><span class="d">Batch table for GPT-6.3 Astra / 6.2 Sol / 6.1 Terra / 6 Luna, cached input and write rates, background 2h/8h discounts (30%/40%)</span></li>
+  <li><a class="t" href="https://limitdigest.com/guides/batch-api-pricing/" target="_blank" rel="noopener">LimitDigest — Batch API pricing: OpenAI vs Claude vs Gemini vs Grok (19 Dec 2026)</a><span class="d">Batch price table, turnaround, max batch size, expiry behavior, Gemini 3.8 Flash price rise on 1 Jan 2027</span></li>
+  <li><a class="t" href="https://divero.pro/blog/ai-dev-tools/batch-api-comparison/" target="_blank" rel="noopener">Divero — Batch APIs Compared: OpenAI, Anthropic and Gemini (31 Oct 2026)</a><span class="d">Request caps, file sizes, result retention (30 days / 29 days / 6 weeks), Anthropic tier rate limits, Gemini 20 GB and 100 concurrent jobs</span></li>
+  <li><a class="t" href="https://github.com/google-gemini/cookbook/blob/1b4ce85e/quickstarts/Batch_mode.ipynb" target="_blank" rel="noopener">Google Gemini Cookbook — Batch mode</a><span class="d">50% discount, 24h SLO, file-based (<code>src</code> JSONL) vs inline request modes, <code>key</code> field</span></li>
+  <li><a class="t" href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener">Claude Platform Docs — Prompt caching</a><span class="d">Cache multipliers stack with Batch API discount and long-context pricing</span></li>
+  <li><a class="t" href="llm-caching-batch-cost-guide-2026.html">This site — LLM 비용 절감 실전: 프롬프트 캐시·배치 API (2026-12-18)</a><span class="d">Korean companion guide: when batch fits, 24h window, and a small calculation example</span></li>
+  <li><a class="t" href="en-anthropic-openai-prompt-caching-cost-math-hit-rate-2026.html">This site — Prompt Caching Cost Math (2026-12-20)</a><span class="d">English companion guide: write/read multipliers, TTL choice and hit-rate break-even that stack with batch pricing</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This guide was checked on 20 December 2026 (KST) from provider documentation and third-party comparisons listed above. Batch limits, model names, prices and promo end dates change frequently; token estimates and cost examples are illustrative with stated assumptions and not a quote. Confirm current limits and rates on each provider's batch page before building a pipeline around them.</div>

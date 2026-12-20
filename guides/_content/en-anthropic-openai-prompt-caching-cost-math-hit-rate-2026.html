@@ -1,0 +1,134 @@
+<p class="lead">Prompt caching is not a discount you turn on — it is a <b>bet that the same prefix will come back</b>. Every provider charges a premium to write the cache (or gives it away for now) and a fraction of the input price to read it. The question that decides your bill is arithmetic: for a Claude Sonnet 5.5 prefix (base input $2/MTok, 5-minute write $2.50, read $0.10) you break even at <b>2 total requests</b> — write once, read once — and a 1-hour TTL at <b>3</b>. With OpenAI GPT-6.3 Astra (cached input 0.05×) the 30-minute write pays off from the <b>2nd</b> use and the 12-hour write (2.5×) from the <b>3rd</b>. Across a mixed traffic stream, caching beats no caching only when the <b>read share of eligible requests</b> clears <b>21.7%</b> (Claude 5-min), <b>52.6%</b> (Claude 1-hour), <b>20.8%</b> (OpenAI 30-min on a 0.05× model) or <b>61.2%</b> (OpenAI 12-hour). This guide works through the 2026 price tables, the hit-rate formulas, TTL choice by request cadence, and the prompt layout rules that decide whether your cache hits at all.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>20 December 2026 (KST) · Claude Platform pricing &amp; prompt-caching docs, OpenAI API pricing &amp; prompt-caching guide, Gemini API / Vertex context-caching docs (updated 18 Dec 2026)</dd></div>
+  <div><dt>Claude multipliers</dt><dd>5-minute write <b>1.25×</b> · 1-hour write <b>2×</b> · read <b>0.1×</b> (0.05× on Opus 5.5 &amp; Sonnet 5.5; 0.025× on Fable 5.2 &amp; Mythos 5.2) · tiers stack with Batch API discount and long context</dd></div>
+  <div><dt>Claude prices / MTok (in → 5m write / 1h write / read)</dt><dd>Fable 5.2 $8 → $10 / $16 / $0.20 · Opus 5.5 $4 → $5 / $8 / $0.20 · Sonnet 5.5 $2 → $2.50 / $4 / $0.10 · Haiku 5.5 $0.10 (≤100k) or $0.50 (&gt;100k) → $0.125 / $0.20 / $0.01 (or $0.625 / $1 / $0.05)</dd></div>
+  <div><dt>OpenAI multipliers</dt><dd>30-minute write <b>1.25×</b> · 12-hour write <b>2.5×</b> · cached input <b>0.05×</b> on Astra/Sol/Terra (0.1× on GPT-6 Luna and most older) · enabled by default · min 1,024 tokens (GPT-5.6+) · write is not an additive fee</dd></div>
+  <div><dt>OpenAI prices / MTok (in → cached / 30m write / 12h write)</dt><dd>GPT-6.3 Astra $8 → $0.40 / $10 / $20 · GPT-6.2 Sol $2 → $0.10 / $2.50 / $5 · GPT-6.1 Terra $1 → $0.05 / $1.25 / $2.50 · GPT-6 Luna $0.10 → $0.01 / $0.125 / $0.25</dd></div>
+  <div><dt>Gemini implicit caching</dt><dd>On by default · Gemini 4 (Neon/Carbon/Helium/Hydrogen) min <b>4,096</b> tokens, <b>95% off</b> (0.05×) · 3.8 / 3.6 Flash 90% off · no storage fee for implicit · entries expire ≤ 24 h · <b>from 12 Jan 2027</b>: Gemini 4 writes bill 1.25× with default 5-minute TTL</dd></div>
+  <div><dt>Break-even requests</dt><dd>N* &gt; (c<sub>w</sub> − c<sub>r</sub>) ÷ (1 − c<sub>r</sub>) → 1.25/0.1 ⇒ <b>2</b> · 2/0.1 ⇒ <b>3</b> · 1.25/0.05 ⇒ <b>2</b> · 2.5/0.05 ⇒ <b>3</b></dd></div>
+  <div><dt>Break-even read share</dt><dd>r* &gt; (c<sub>w</sub> − 1) ÷ (c<sub>w</sub> − c<sub>r</sub>) → 1.25/0.1 ⇒ <b>21.7%</b> · 2/0.1 ⇒ <b>52.6%</b> · 1.25/0.05 ⇒ <b>20.8%</b> · 2/0.05 ⇒ <b>51.3%</b> · 2.5/0.05 ⇒ <b>61.2%</b></dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="tables">2026 price tables — what a cached token costs</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Input / MTok</th><th>5m write (1.25×)</th><th>1h write (2×)</th><th>Read</th><th>Read multiplier</th></tr></thead>
+<tbody>
+<tr><td class="n">Claude Fable 5.2</td><td class="num">$8</td><td class="num">$10</td><td class="num">$16</td><td class="num">$0.20</td><td class="num">0.025×</td></tr>
+<tr><td class="n">Claude Opus 5.5</td><td class="num">$4</td><td class="num">$5</td><td class="num">$8</td><td class="num">$0.20</td><td class="num">0.05×</td></tr>
+<tr><td class="n">Claude Sonnet 5.5</td><td class="num">$2</td><td class="num">$2.50</td><td class="num">$4</td><td class="num">$0.10</td><td class="num">0.05×</td></tr>
+<tr><td class="n">Claude Haiku 5.5 (≤100k)</td><td class="num">$0.10</td><td class="num">$0.125</td><td class="num">$0.20</td><td class="num">$0.01</td><td class="num">0.1×</td></tr>
+<tr><td class="n">Claude Sonnet 4.6 (older)</td><td class="num">$3</td><td class="num">$3.75</td><td class="num">$6</td><td class="num">$0.30</td><td class="num">0.1×</td></tr>
+</tbody></table></div>
+<div class="tbl"><table>
+<thead><tr><th>OpenAI model</th><th>Input / MTok</th><th>Cached input</th><th>30m write</th><th>12h write</th><th>Output</th></tr></thead>
+<tbody>
+<tr><td class="n">gpt-6.3-astra</td><td class="num">$8.00</td><td class="num">$0.40 (0.05×)</td><td class="num">$10.00</td><td class="num">$20.00</td><td class="num">$40.00</td></tr>
+<tr><td class="n">gpt-6.2-sol</td><td class="num">$2.00</td><td class="num">$0.10 (0.05×)</td><td class="num">$2.50</td><td class="num">$5.00</td><td class="num">$10.00</td></tr>
+<tr><td class="n">gpt-6.1-terra</td><td class="num">$1.00</td><td class="num">$0.05 (0.05×)</td><td class="num">$1.25</td><td class="num">$2.50</td><td class="num">$5.00</td></tr>
+<tr><td class="n">gpt-6-luna</td><td class="num">$0.10</td><td class="num">$0.01 (0.1×)</td><td class="num">$0.125</td><td class="num">$0.25</td><td class="num">$0.50</td></tr>
+</tbody></table></div>
+<p>All rows are Short-context rates (≤272k input tokens). Above 272k input, Long rates apply to <b>all</b> input and output in that request (Astra $16 in / $60 out). Batch API halves these rates (Astra batch: $4 in / $20 out, cached $0.20, 30m write $5, 12h write $10). OpenAI's 2-hour background window is 30% below Standard and the 8-hour window 40% below, for GPT-6 models. Claude's cache multipliers stack with the Batch API discount and long-context pricing.</p>
+
+<h2 id="math">The two formulas you need</h2>
+<p>Let a prefix be processed <b>N</b> times. Without caching each pass costs 1 unit (the base input rate). With caching one pass writes (c<sub>w</sub>) and the remaining N−1 read (c<sub>r</sub>):</p>
+<pre><code>Cost per pass with cache = (c_w + (N − 1) · c_r) ÷ N
+Break-even uses       N* &gt; (c_w − c_r) ÷ (1 − c_r)
+
+For a mixed stream with read share r = reads ÷ (reads + writes):
+Cost ratio = (1 − r) · c_w + r · c_r
+Break-even read share r* &gt; (c_w − 1) ÷ (c_w − c_r)</code></pre>
+<div class="tbl"><table>
+<thead><tr><th>Setting</th><th>c<sub>w</sub></th><th>c<sub>r</sub></th><th>Min uses to save</th><th>Cost at 10 uses vs 10×</th><th>Break-even read share</th></tr></thead>
+<tbody>
+<tr><td class="n">Claude 5-minute TTL (0.1× read)</td><td class="num">1.25</td><td class="num">0.10</td><td class="num">2</td><td class="num">2.15 vs 10 (78.5% off)</td><td class="num">21.7%</td></tr>
+<tr><td class="n">Claude 5-minute TTL (0.05× read: Opus 5.5, Sonnet 5.5)</td><td class="num">1.25</td><td class="num">0.05</td><td class="num">2</td><td class="num">1.70 vs 10 (83% off)</td><td class="num">20.8%</td></tr>
+<tr><td class="n">Claude 1-hour TTL (0.1× read)</td><td class="num">2.00</td><td class="num">0.10</td><td class="num">3</td><td class="num">2.90 vs 10 (71% off)</td><td class="num">52.6%</td></tr>
+<tr><td class="n">OpenAI 30-minute TTL (0.05× read)</td><td class="num">1.25</td><td class="num">0.05</td><td class="num">2</td><td class="num">1.70 vs 10 (83% off)</td><td class="num">20.8%</td></tr>
+<tr><td class="n">OpenAI 12-hour TTL (0.05× read)</td><td class="num">2.50</td><td class="num">0.05</td><td class="num">3</td><td class="num">2.95 vs 10 (70.5% off)</td><td class="num">61.2%</td></tr>
+<tr><td class="n">Gemini 4 implicit (until 12 Jan 2027)</td><td class="num">0</td><td class="num">0.05</td><td class="num">1</td><td class="num">0.45 vs 10 (95% off)</td><td class="num">0%</td></tr>
+<tr><td class="n">Gemini 4 implicit (from 12 Jan 2027)</td><td class="num">1.25</td><td class="num">0.05</td><td class="num">2</td><td class="num">1.70 vs 10 (83% off)</td><td class="num">20.8%</td></tr>
+</tbody></table></div>
+<p>Claude's own docs say the same thing in one line: the 5-minute cache saves money after one read, the 1-hour cache after two. OpenAI's guide shows the 0.1× version: write once and read once costs 1.35× versus 2× without caching; across ten requests, one write and nine reads cost 2.15× versus 10×.</p>
+
+<h2 id="ttl">TTL choice — cadence decides, not price</h2>
+<p>The cache lifetime starts at the <b>beginning of the request that writes or reads it</b>, not when the response ends. A 4-minute streamed answer consumes 4 of the 5 minutes; and each read refreshes the 5-minute window for free.</p>
+<div class="tbl"><table>
+<thead><tr><th>Gap between uses of the same prefix</th><th>5-minute TTL</th><th>1-hour TTL</th></tr></thead>
+<tbody>
+<tr><td class="n">≤ 5 minutes (chat, agent loop, batch fan-out)</td><td><b>Use 5m</b>: one write, every later read refreshes it free</td><td>Wastes 2× writes; no gain</td></tr>
+<tr><td class="n">5 minutes – 1 hour (user returns later, side agent)</td><td>Every request is a fresh 1.25× write — costs 25% more than no cache</td><td><b>Use 1h</b>: break-even at 3 requests, saves up to 52%+</td></tr>
+<tr><td class="n">More than 1 hour (daily report, weekly digest)</td><td>No hits</td><td>Usually no hits — rely on Batch API instead</td></tr>
+</tbody></table></div>
+<p><b>Worked example (Claude Sonnet 5.5, 80,000-token stable prefix, $2/MTok input):</b></p>
+<ul>
+  <li>No cache, 200 requests/hour: 200 × 80k × $2/M = <b>$32.00/hour</b>.</li>
+  <li>5-minute cache, 200 requests/hour (one every 18 s): 1 write 80k × $2.50/M = $0.20, then 199 reads × 80k × $0.10/M = $1.592 → <b>$1.79/hour</b> (94.4% saved).</li>
+  <li>1-hour cache, same traffic: $0.32 write + $1.592 reads = $1.91/hour — slightly worse, because the 5-minute cache was already being refreshed for free.</li>
+  <li>Same prefix used only every 10 minutes (6/hour): 5-minute cache → 6 writes × $0.20 = <b>$1.20/hour</b> vs <b>$0.96/hour</b> uncached — <b>25% more expensive</b>. 1-hour cache → 1 write $0.32 + 5 reads $0.04 = <b>$0.36/hour</b> (62.5% saved).</li>
+</ul>
+
+<h2 id="hit">Why caches miss — and the layout rules that keep hit rate high</h2>
+<ul>
+  <li><b>Cache covers the full prefix in the order tools → system → messages.</b> Anything that changes at or before the breakpoint changes the cumulative hash and turns the whole prefix into a miss. Put timestamps, user names, request IDs and the new question <b>after</b> the breakpoint.</li>
+  <li><b>Claude has up to 4 breakpoints and a 20-block lookback.</b> A write happens only at the block you mark; reads walk backward up to 20 content blocks to find a prior write. In a growing conversation, a single breakpoint at the end works while each turn adds fewer than 20 blocks; otherwise add a second breakpoint. Automatic caching (one top-level <code>cache_control</code>) uses one of the 4 slots and is not available on Amazon Bedrock.</li>
+  <li><b>Mortar between bricks</b>: a single changed token inside the prefix — a new date, a shuffled tool list, a re-ordered JSON schema — invalidates everything after it. Serialize JSON with stable key order.</li>
+  <li><b>Below the minimum, nothing is cached and no error is returned.</b> Claude minimums: <b>512 tokens</b> for Fable 5.2/5.1/5, Mythos 5.2/5.1/5, Opus 5.5/5, Sonnet 5.5, Haiku 5.5; 1,024 for Opus 4.8/4.1, Sonnet 5/4.6; 2,048 for Opus 4.7; 4,096 for Opus 4.6/4.5 and Haiku 4.5. OpenAI: 1,024 for GPT-5.6 and later. Gemini 4: 4,096. If a reused prompt is slightly short, padding it to the minimum can cost less than paying full price each time.</li>
+  <li><b>A cache entry exists only after the first response starts.</b> Parallel requests sent at the same instant all miss; wait for the first response, then fan out.</li>
+  <li><b>Mixing TTLs</b>: longer TTL entries must appear before shorter ones. A 5-minute hit does not count if a later 1-hour block misses; a read on a 5-minute entry restarts its 5-minute life even if the request sets 1h.</li>
+  <li><b>Verify from the usage fields</b>, not from hope: Claude returns <code>cache_creation_input_tokens</code> and <code>cache_read_input_tokens</code> (both 0 means too short or a miss); OpenAI reports cached input tokens; use OpenAI's Prompt Caching Dashboard / Cache Diagnostics to find why misses happen.</li>
+</ul>
+
+<h2 id="providers">Provider differences worth knowing</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Anthropic Claude</th><th>OpenAI</th><th>Google Gemini</th></tr></thead>
+<tbody>
+<tr><td class="n">Enablement</td><td>Explicit <code>cache_control</code> breakpoints or top-level automatic caching</td><td>Automatic, on by default</td><td>Implicit on by default; explicit caching with storage fees</td></tr>
+<tr><td class="n">Write cost</td><td>1.25× (5m) / 2× (1h)</td><td>1.25× (30m) / 2.5× (12h)</td><td>Free today; 1.25× from 12 Jan 2027 (Gemini 4)</td></tr>
+<tr><td class="n">Read cost</td><td>0.025×–0.1×</td><td>0.05× or 0.1×</td><td>0.05× (Gemini 4) / 0.1× (3.x)</td></tr>
+<tr><td class="n">Min tokens</td><td>512–4,096 by model</td><td>1,024 (GPT-5.6+)</td><td>4,096 (Gemini 4 / 3.8 / 3.6 Flash)</td></tr>
+<tr><td class="n">TTL</td><td>5 min (free refresh) or 1 h</td><td>30 min or 12 h</td><td>≤24 h; 5-minute default window from 12 Jan 2027</td></tr>
+<tr><td class="n">Stacks with Batch?</td><td>Yes, multipliers stack</td><td>Yes — batch rates already half, cache write also halved</td><td>Yes — Gemini 4 applies full discount across Standard/Flex/Batch/Priority</td></tr>
+</tbody></table></div>
+
+<h2 id="checklist">Prompt-caching cost checklist</h2>
+<ol class="steps">
+  <li><b>Log the cadence</b> of each reusable prefix: how many requests per hour and the gap between them. This picks the TTL before anything else.</li>
+  <li><b>Compute your read share</b> r = reads ÷ (reads + writes) and compare it with the table above. If your prefix is used once per session, caching loses money.</li>
+  <li><b>Put static blocks first</b> (tools, system instructions, long documents, few-shot examples) and dynamic blocks last.</li>
+  <li><b>Place the breakpoint on the last identical block</b>, not on the varying tail. Use a second breakpoint if the conversation grows more than 20 blocks past the last write.</li>
+  <li><b>Pad to the minimum token length</b> if you are slightly under (512–4,096 depending on model).</li>
+  <li><b>Warm the cache once</b> before a parallel fan-out; do not fire 50 requests into an empty cache.</li>
+  <li><b>Watch the usage fields weekly</b>: cache_write ÷ (cache_write + cache_read) should sit far below your read-share target; if not, a timestamp or reordered key is leaking into the prefix.</li>
+  <li><b>Combine with Batch</b> for non-urgent jobs — on Anthropic the 50% batch discount stacks with cache multipliers; on OpenAI the batch table already shows halved write rates.</li>
+  <li><b>Re-price on 12 January 2027</b> for Gemini 4 workloads: free writes become 1.25×, default 5-minute TTL; you can opt out of cache writes per request.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How many times must a prompt be reused for caching to pay off?</summary><p>For Claude's 5-minute cache (1.25× write, 0.1× or 0.05× read) and OpenAI's 30-minute cache (1.25× write, 0.05× read), <b>2 total uses</b>: one write plus one read. For 1-hour Claude TTL (2× write) or OpenAI's 12-hour TTL (2.5× write), <b>3 total uses</b>: one write plus two reads.</p></details>
+  <details><summary>Is a 1-hour cache better than the 5-minute cache?</summary><p>Only if requests are spaced more than 5 minutes apart. With requests every 5 minutes or less, the 5-minute cache is refreshed free on every hit, so the extra cost of the 1-hour write (2× vs 1.25×) buys nothing. The 1-hour cache is for prompts reused less often than every 5 minutes but more often than every hour — or when you want hits not to count against rate limits.</p></details>
+  <details><summary>What happens if my prefix is shorter than the minimum?</summary><p>The request is processed normally at the full input price, with no error, and the usage fields show zero cache creation and zero cache reads. Minimums are model-specific: 512 tokens on the newest Claude models (Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5), 1,024 on GPT-5.6 and later, and 4,096 on Gemini 4.</p></details>
+  <details><summary>Does prompt caching work with the Batch API?</summary><p>Yes. Claude's docs state cache multipliers stack with the Batch API discount, long-context pricing and data residency. OpenAI's Batch table halves both the base and the cache rates (GPT-6.3 Astra batch: $4 input, $0.20 cached, $5 30m write). Gemini 4 applies its 95% discount across Standard, Flex, Batch and Priority tiers.</p></details>
+  <details><summary>What changes for Gemini in January 2027?</summary><p>Starting 12 January 2027, all Gemini 4 models bill cache writes at 1.25× the base input rate and give written context a default minimum 5-minute TTL at the 95% read discount (0.05×). Automatic caching stays on by default and you can opt out of cache writes on any request. Gemini 3 and earlier are unchanged.</p></details>
+</div>
+
+<h2 id="sources">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener">Claude Platform Docs — Prompt caching</a><span class="d">Per-model price table, multipliers, 5m/1h TTL, refresh on use, 20-block lookback, 4 breakpoints, minimum lengths, automatic caching, Bedrock limitation</span></li>
+  <li><a class="t" href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Claude Platform Docs — Pricing</a><span class="d">Feature pricing table (1.25×/2×/0.025×–0.1×), 5-minute saves after one read, 1-hour after two, stacking with Batch API</span></li>
+  <li><a class="t" href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener">OpenAI API — Pricing</a><span class="d">GPT-6.3 Astra / 6.2 Sol / 6.1 Terra / 6 Luna standard and batch tables, cached input, 30m and 12h write rates, long-context rows</span></li>
+  <li><a class="t" href="https://developers.openai.com/api/docs/guides/prompt-caching" target="_blank" rel="noopener">OpenAI API — Prompt caching guide</a><span class="d">Enabled by default, 1,024-token minimum for GPT-5.6+, 1.25×/2.5× writes, 0.1×/0.05× reads, 1.35× vs 2× example, dashboard and diagnostics</span></li>
+  <li><a class="t" href="https://aistudio.google.com/docs/caching" target="_blank" rel="noopener">Gemini API — Context caching</a><span class="d">Gemini 4 95% discount, 4,096 minimum, implicit-only for Gemini 4, 12 Jan 2027 write pricing and 5-minute TTL change</span></li>
+  <li><a class="t" href="https://docs.cloud.google.com/gemini/platform/models/capabilities/context-caching" target="_blank" rel="noopener">Google Cloud Docs — Context caching overview (18 Dec 2026)</a><span class="d">Implicit vs explicit caching, in-memory and durable tiers, ≤24 h expiry, 95%/90%/75% discount by model generation</span></li>
+  <li><a class="t" href="llm-caching-batch-cost-guide-2026.html">This site — LLM 비용 절감 실전: 프롬프트 캐시·배치 API (2026-12-18)</a><span class="d">Korean companion guide: 5-minute vs 1-hour, batch 50%, OpenAI differences and measurement fields</span></li>
+  <li><a class="t" href="long-context-vs-rag-vs-cache-cost-breakeven-2026.html">This site — 롱컨텍스트 vs RAG vs 프롬프트 캐시 손익분기 (2026-12-18)</a><span class="d">Korean companion guide: when caching loses to RAG or long context for a 100k-token document</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This guide was checked on 20 December 2026 (KST) from the official Anthropic, OpenAI and Google documentation listed above. Prices and multipliers change; Gemini 4 caching pricing changes on 12 January 2027. Worked examples are illustrative calculations with stated assumptions (80,000-token prefix, Sonnet 5.5 list prices, no output tokens priced here) and not a quote. Verify current rates before committing a budget.</div>

@@ -1,0 +1,124 @@
+<p class="lead">OAuth 2.1 is the packaged version of RFC 9700 (the OAuth 2.0 Security Best Current Practice, Jan 2025) and it leaves little room for debate: <b>public clients MUST use PKCE with S256</b>, implicit and password grants are gone, and every refresh token issued to a public client <b>MUST be sender-constrained (DPoP or mTLS) or rotated on every use</b>. Rotation adds the detection power: the server issues a new refresh token with each access-token refresh, invalidates the previous one, and keeps the link between them — if the old token is presented again, the server knows the grant leaked and <b>revokes the active token and the whole grant</b>. The trap on the client side is delivery: if a refresh response is lost in transit, a client that rotates strictly can be left holding only an invalidated token and must re-authenticate. This guide covers PKCE, refresh-token rotation and reuse detection (families, grace windows, idempotency), DPoP, token storage for SPA and mobile, resource indicators, and the OAuth 2.1 requirements MCP servers inherit in 2026.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>20 December 2026 (KST) · OAuth 2.1 draft-ietf-oauth-v2-1-18 (11 Dec 2026), RFC 9700 (30 Jan 2025), RFC 7636 (PKCE), RFC 9449 (DPoP), RFC 8705 (mTLS), RFC 8707 (resource indicators), RFC 9728 (protected resource metadata), RFC 8252 (native apps)</dd></div>
+  <div><dt>PKCE</dt><dd>Public clients <b>MUST</b> use PKCE; <b>S256</b> only (plain exposes the verifier); authorization servers MUST support PKCE and reject a token request with <code>code_verifier</code> when no <code>code_challenge</code> was sent (downgrade protection); publish <code>code_challenge_methods_supported</code> in metadata (RFC 8414)</dd></div>
+  <div><dt>Refresh tokens (public clients)</dt><dd>RFC 9700 §2.2.2 &amp; §4.14.2 and OAuth 2.1 draft §4.3.1: <b>sender-constrained</b> (DPoP RFC 9449 or mTLS RFC 8705) <b>or refresh token rotation</b> — one of the two MUST be used to detect replay</dd></div>
+  <div><dt>Rotation rule</dt><dd>New refresh token every refresh response; old one invalidated immediately; server retains the relationship (family/grant); reuse of an invalidated token → revoke the active refresh token <b>and</b> the authorization grant; client MUST discard the old token and replace it with the new one</dd></div>
+  <div><dt>Delivery failure</dt><dd>OAuth 2.1 draft notes a lost refresh response can leave the client holding only an invalidated token, forcing a new authorization flow; sender-constrained tokens avoid that failure mode, or the server can use a short idempotent grace window</dd></div>
+  <div><dt>DPoP proof (RFC 9449)</dt><dd>Signed JWT per request: <code>htm</code>, <code>htu</code>, <code>iat</code>, <code>jti</code>, optional <code>ath</code> (access-token hash) and server <code>nonce</code>; asymmetric algorithms only; server keeps a <code>jti</code> replay cache; token bound via <code>cnf.jkt</code> (JWK thumbprint)</dd></div>
+  <div><dt>Token storage</dt><dd>SPA: access token in memory, refresh token in <code>__Host-</code> HttpOnly Secure SameSite cookie via a BFF (backend-for-frontend) — never localStorage · native: OS keychain/keystore · never in URLs, logs or analytics</dd></div>
+  <div><dt>MCP (2026-07-28 spec)</dt><dd>HTTP server = OAuth 2.1 resource server · RFC 9728 metadata · 401 <code>WWW-Authenticate</code> · RFC 8707 <code>resource</code> parameter with audience validation · stateless Streamable HTTP (no sessions) · Client ID Metadata Documents replace dynamic client registration</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="pkce">PKCE — the authorization code is not a bearer secret you can skip</h2>
+<p>An authorization code travels through the browser (front channel) and can leak from history, referrers or a malicious app registered for the same custom scheme. PKCE binds the code to the client that started the flow:</p>
+<ol class="steps">
+  <li><b>Client creates <code>code_verifier</code></b>: a high-entropy random string, 43–128 characters from the unreserved set (RFC 7636). Generate a fresh verifier for <b>every</b> authorization request; never reuse a constant value — authorization servers are encouraged to detect constant challenges.</li>
+  <li><b>Client computes <code>code_challenge</code></b> = BASE64URL(SHA-256(code_verifier)) and sends <code>code_challenge_method=S256</code> with the authorization request, together with <code>state</code> bound to the user agent session (a hash of the state stored in a cookie is the standard check).</li>
+  <li><b>Server stores the challenge with the code.</b> The code is single-use and short-lived; it is bound to <code>client_id</code>, the exact <code>redirect_uri</code> and the challenge.</li>
+  <li><b>Client exchanges the code</b> at the token endpoint with the original <code>code_verifier</code>. The server recomputes the hash and rejects on mismatch. A token request carrying a verifier is accepted only if a challenge was present in the authorization request — this blocks PKCE downgrade attacks.</li>
+  <li><b>Server enforces</b>: authorization servers MUST support PKCE and MUST enforce correct verifier use whenever a challenge was sent; they SHOULD advertise <code>code_challenge_methods_supported: ["S256"]</code> in authorization-server metadata so clients can detect support.</li>
+</ol>
+<pre><code>GET /authorize?response_type=code&amp;client_id=web-app&amp;redirect_uri=https%3A%2F%2Fapp.example.com%2Fcallback
+  &amp;scope=openid%20profile&amp;state=s8Fk2...&amp;code_challenge=Q1x9...&amp;code_challenge_method=S256
+
+POST /token
+Content-Type: application/x-www-form-urlencoded
+grant_type=authorization_code&amp;code=...&amp;redirect_uri=https%3A%2F%2Fapp.example.com%2Fcallback
+  &amp;client_id=web-app&amp;code_verifier=dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk</code></pre>
+<ul>
+  <li><b>Redirect URIs match exactly</b> — no wildcards, no subpath matching. Native apps use loopback redirects (<code>http://127.0.0.1:{port}/callback</code>, any port allowed per RFC 8252) or claimed HTTPS schemes; custom schemes are last resort because any app can claim one.</li>
+  <li><b>No implicit or resource-owner password grants.</b> OAuth 2.1 removes both; the authorization code + PKCE flow is the only browser/native flow.</li>
+  <li><b>Confidential clients</b> (server-side) SHOULD also use PKCE — RFC 9700 recommends it even when a client secret exists, because it stops code injection and CSRF.</li>
+</ul>
+
+<h2 id="rotation">Refresh token rotation and reuse detection — the server-side design</h2>
+<p>Rotation only protects you if the server keeps the lineage. Model each authorization grant as a <b>family</b>:</p>
+<div class="tbl"><table>
+<thead><tr><th>Field</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td class="n"><code>family_id</code> (grant id)</td><td>Shared by every refresh token descended from one authorization; reuse revokes all of them</td></tr>
+<tr><td class="n"><code>token_hash</code></td><td>Store a SHA-256 hash of the refresh token, never the token itself</td></tr>
+<tr><td class="n"><code>generation</code></td><td>Monotonic counter within the family; the currently valid token is the highest generation</td></tr>
+<tr><td class="n"><code>status</code></td><td>active · rotated · revoked · expired</td></tr>
+<tr><td class="n"><code>client_id</code>, <code>sub</code>, <code>scope</code>, <code>resource</code></td><td>Binding to the client, user, scope and audience; scope cannot widen on refresh</td></tr>
+<tr><td class="n"><code>expires_at</code>, <code>absolute_expires_at</code>, <code>last_used_at</code></td><td>Inactivity expiry and hard maximum lifetime; rotation resets inactivity but not the absolute cap</td></tr>
+<tr><td class="n"><code>dpop_jkt</code></td><td>JWK thumbprint of the DPoP key when the token is sender-constrained</td></tr>
+</tbody></table></div>
+<ol class="steps">
+  <li><b>On refresh request</b>: look up the hash. If it is the active token of its family, issue a new access token and a <b>new refresh token</b>, mark the old one <code>rotated</code>, increment the generation, and return both.</li>
+  <li><b>On reuse</b> (a token with status <code>rotated</code> or <code>revoked</code> is presented): treat the grant as compromised. <b>Revoke the currently active refresh token and the entire authorization grant</b> (OAuth 2.1 draft §4.3.1 — the server cannot tell which party is the attacker, so it stops both). Log the event and optionally notify the user.</li>
+  <li><b>Bind to the client</b>: refresh tokens can only be used by the client they were issued to; validate <code>client_id</code>, the DPoP proof thumbprint (<code>dpop_jkt</code>) and the <code>resource</code> on every refresh. Never let a refresh widen scope.</li>
+  <li><b>Handle lost responses</b>: a network error after the server rotated leaves the client with an invalid token. Two safe mitigations: (a) sender-constrain the refresh token with DPoP so the server never needs to rotate to detect replay (the draft explicitly points to this), or (b) a short <b>idempotent grace window</b> — for 30–60 seconds, a second presentation of the just-rotated token from the same client and DPoP key returns the same new token pair instead of triggering family revocation. Keep the window small; outside it, revoke.</li>
+  <li><b>Expiry and revocation</b>: expire refresh tokens after inactivity (e.g. 30–90 days) with an absolute cap (e.g. 1 year); revoke the family on logout, password change, or account recovery. Encrypt or hash stored tokens; enforce one active refresh token per family.</li>
+  <li><b>Race in the client</b>: serialize refreshes in the browser (single-flight promise) and in mobile apps (a mutex) so two tabs or background tasks never refresh with the same token concurrently — that looks exactly like replay.</li>
+</ol>
+
+<h2 id="dpop">DPoP — sender-constraining access and refresh tokens (RFC 9449)</h2>
+<ul>
+  <li><b>Why</b>: a stolen bearer token works from anywhere. A DPoP-bound token only works with the private key that bound it; the public key thumbprint is stored in the token's <code>cnf.jkt</code> claim.</li>
+  <li><b>Proof JWT</b> sent in the <code>DPoP</code> header on every token and resource request: <code>htm</code> (HTTP method), <code>htu</code> (URI without query/fragment), <code>iat</code>, <code>jti</code>, and <code>ath</code> (base64url SHA-256 of the access token) on resource requests; <code>typ: dpop+jwt</code>; asymmetric key only (ES256, RS256, EdDSA) — symmetric algorithms are rejected.</li>
+  <li><b>Server checks</b>: proof signature matches the <code>jkt</code>, method and URI match, <code>iat</code> is fresh (e.g. ±60 s), <code>jti</code> not seen before (replay cache), and the server-issued <code>nonce</code> when it requires one (returned as <code>DPoP-Nonce</code>; client retries once with the nonce).</li>
+  <li><b>When to use</b>: refresh tokens for public clients should be sender-constrained or rotated (RFC 9700 §2.2.2) — doing both is defense in depth. Google's best-practice guidance strongly recommends DPoP for apps accessing highly sensitive data or high-value APIs. mTLS (RFC 8705) is the equivalent for confidential clients that can hold certificates.</li>
+</ul>
+
+<h2 id="storage">Where tokens live — SPA, mobile and MCP</h2>
+<div class="tbl"><table>
+<thead><tr><th>Client</th><th>Access token</th><th>Refresh token</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">SPA (browser)</td><td>In memory only</td><td>Not in JS: held by a <b>BFF</b> in a <code>__Host-</code> HttpOnly Secure SameSite cookie, or DPoP-bound in memory with no refresh</td><td><code>localStorage</code>/<code>sessionStorage</code> are readable by any XSS; avoid</td></tr>
+<tr><td class="n">Mobile / desktop</td><td>In memory</td><td>OS keychain / keystore</td><td>Loopback redirect for auth; system browser only (never embedded webviews); DPoP preferred</td></tr>
+<tr><td class="n">Server-side / confidential</td><td>Server memory or short cache</td><td>Server-side store, encrypted</td><td>Client secret + PKCE (recommended) + mTLS optional</td></tr>
+<tr><td class="n">MCP client to remote MCP server</td><td>In the MCP client's store</td><td>Per the authorization server's policy</td><td>See below: audience-bound tokens, no token passthrough</td></tr>
+</tbody></table></div>
+
+<h2 id="mcp">What MCP clients and servers must do under OAuth 2.1 (2026-07-28 spec)</h2>
+<ul>
+  <li>The HTTP MCP server is an <b>OAuth 2.1 resource server</b>: it publishes RFC 9728 Protected Resource Metadata, answers unauthenticated calls with <b>401 + <code>WWW-Authenticate</code></b> naming the resource metadata URL, and validates that the token's audience matches itself.</li>
+  <li><b>Resource indicators (RFC 8707)</b>: the client sends <code>resource=&lt;MCP server URL&gt;</code> at authorization and token time so the access token cannot be replayed against a different API. Servers must reject tokens whose audience is not them.</li>
+  <li><b>No token passthrough</b>: a server must not forward the client's token downstream; use a separate grant for downstream calls.</li>
+  <li><b>Stateless Streamable HTTP</b>: the initialize handshake and <code>Mcp-Session-Id</code> are gone; DCR is replaced by <b>Client ID Metadata Documents</b> as the recommended client-registration mechanism.</li>
+  <li>Deployment patterns (Cloudflare Workers free 100k requests/day, Vercel <code>mcp-handler</code>) are covered in the companion remote MCP guide.</li>
+</ul>
+
+<h2 id="mistakes">Ten implementation mistakes that break OAuth 2.1 compliance</h2>
+<ol>
+  <li>Accepting PKCE <code>plain</code> or reusing one <code>code_verifier</code> across flows.</li>
+  <li>Not rejecting a token request with a verifier when the authorization request had no challenge (downgrade).</li>
+  <li>Allowing redirect URI prefix or wildcard matches.</li>
+  <li>Issuing refresh tokens to public clients with neither rotation nor DPoP/mTLS.</li>
+  <li>Rotating refresh tokens but not keeping the family link — reuse goes undetected.</li>
+  <li>Revoking only the presented old token on reuse instead of the active token and the grant.</li>
+  <li>Storing refresh tokens in plaintext or returning them in URLs.</li>
+  <li>Two concurrent refreshes in one client (two tabs, background task) tripping reuse detection — serialize with single-flight.</li>
+  <li>Allowing scope escalation or audience change on refresh.</li>
+  <li>Accepting asymmetric-only DPoP rules loosely: symmetric <code>alg</code>, missing <code>ath</code> on resource calls, no <code>jti</code> replay cache, or ignoring server nonces.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is PKCE required for confidential clients too?</summary><p>Not strictly — RFC 9700 says public clients MUST use PKCE and confidential clients SHOULD. It is strongly recommended for confidential clients as well because it prevents authorization-code injection and CSRF even when a client secret is present.</p></details>
+  <details><summary>Why does refresh token rotation revoke the whole grant on reuse?</summary><p>When an invalidated refresh token is presented, the server cannot tell whether the attacker or the legitimate client is making the request. Revoking the active refresh token and the associated authorization grant stops the attacker at the cost of forcing the legitimate user to authorize again (OAuth 2.1 draft §4.3.1).</p></details>
+  <details><summary>What if the network drops the refresh response?</summary><p>A strict rotation design can leave the client holding only an invalidated token. The OAuth 2.1 draft names this failure mode and points to sender-constrained tokens (DPoP) as the alternative; many implementations also allow a short idempotent grace window (30–60 seconds) where the immediately previous token from the same client and DPoP key returns the same new pair. Outside any grace window, reuse should revoke.</p></details>
+  <details><summary>Do I need DPoP if I already rotate refresh tokens?</summary><p>No single mechanism is required — public clients must use sender-constrained refresh tokens OR rotation. Combining both is defense in depth: rotation detects replay, DPoP ensures a stolen token cannot be used without the client's private key. DPoP is strongly recommended for high-value APIs.</p></details>
+  <details><summary>What does OAuth 2.1 change for MCP servers?</summary><p>The 2026-07-28 MCP spec makes the HTTP server an OAuth 2.1 resource server: RFC 9728 metadata, 401 with <code>WWW-Authenticate</code>, RFC 8707 <code>resource</code> parameter with audience validation, no token passthrough, stateless Streamable HTTP without sessions, and Client ID Metadata Documents as the recommended registration method.</p></details>
+</div>
+
+<h2 id="sources">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/" target="_blank" rel="noopener">IETF Datatracker — The OAuth 2.1 Authorization Framework, draft-ietf-oauth-v2-1-18 (11 Dec 2026)</a><span class="d">Refresh token grant §4.3, rotation and reuse detection, delivery-failure note, PKCE and sender-constraining requirements</span></li>
+  <li><a class="t" href="https://www.rfc-editor.org/info/rfc9700/" target="_blank" rel="noopener">RFC 9700 — Best Current Practice for OAuth 2.0 Security (30 Jan 2025)</a><span class="d">§2.1.1 PKCE MUST for public clients, S256 only, downgrade mitigation, metadata; §2.2.2 refresh tokens sender-constrained or rotated; §4.14 refresh token recommendations</span></li>
+  <li><a class="t" href="https://cheatsheetseries.owasp.org/cheatsheets/OAuth2_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP Cheat Sheet Series — OAuth 2.0 / OAuth 2.1</a><span class="d">Refresh token rotation combined with DPoP for defense in depth; device and cross-device flow notes</span></li>
+  <li><a class="t" href="https://developers.google.com/identity/protocols/oauth2/resources/best-practices" target="_blank" rel="noopener">Google Identity — OAuth 2.0 best practices (19 Nov 2026)</a><span class="d">DPoP works alongside PKCE; strongly recommended for highly sensitive data or high-value APIs</span></li>
+  <li><a class="t" href="remote-mcp-server-oauth-deploy-guide-2026.html">This site — 원격 MCP 서버 인증(OAuth 2.1)·툴 설계·배포 실무 가이드 (2026-12-19)</a><span class="d">Korean companion guide: 2026-07-28 MCP spec, RFC 9728, RFC 8707, stateless Streamable HTTP, Client ID Metadata Documents, Workers/Vercel deployment</span></li>
+  <li><a class="t" href="auth-architecture-jwt-oauth2-passkey-2026.html">This site — JWT·OAuth2·세션·패스키 인증 설계 체크리스트 (2026-12-19)</a><span class="d">Korean companion guide: session cookies, JWT validation checklist, WebAuthn, token storage comparison</span></li>
+  <li><a class="t" href="kakao-naver-social-login-oauth2-2026.html">This site — 카카오·네이버 소셜 로그인 OAuth2 연동 가이드 (2026-12-19)</a><span class="d">Korean companion guide: Korean provider-specific OAuth 2.0 integration</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This guide was checked on 20 December 2026 (KST) from the IETF drafts, RFCs and vendor guidance listed above. OAuth 2.1 is still an Internet-Draft; the exact requirements of the final RFC may change. The code fragments are illustrative and not a complete, audited implementation. Threat-model your own clients and authorization server before relying on any single control.</div>

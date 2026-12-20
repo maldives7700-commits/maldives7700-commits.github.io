@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terraform vs OpenTofu State Locking in 2026: S3 Native Locking (use_lockfile), DynamoDB Migration, Workspaces and Drift Detection</title>
+<meta name="description" content="Terraform 1.10 experimental -&gt; 1.11 GA S3 native locking (use_lockfile = true writes .tflock via If-None-Match); DynamoDB locking deprecated and will be removed. OpenTofu 1.10 added the same, keeps DynamoDB fully supported. Versions: Terraform 1.17.3 (2 Dec 2026), OpenTofu 1.13.12 (17 Dec 2026); OpenTofu built-in state/plan encryption (AES-GCM, KMS/PBKDF2, enforced, fallback). IAM needs Get/Put/Delete on .tflock; bucket versioning + lifecycle. Safe migration: enable both locks, bake, remove dynamodb_table, init -reconfigure. Workspace path env://; Terraform 1.15 workspace-mismatch apply error; plan -detailed-exitcode drift checks.">
+<meta name="keywords" content="Terraform S3 native state locking use_lockfile 2026, tflock If-None-Match, DynamoDB locking deprecated, OpenTofu 1.10 S3 locking, Terraform 1.17, OpenTofu 1.13 state encryption, OpenTofu AES-GCM encryption block, S3 backend IAM tflock, workspace_key_prefix env:, terraform init -reconfigure, drift detection detailed-exitcode">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="Terraform vs OpenTofu State Locking in 2026: S3 Native Locking (use_lockfile), DynamoDB Migration, Workspaces and Drift Detection">
+<meta property="og:description" content="Terraform 1.10 experimental -&gt; 1.11 GA S3 native locking (use_lockfile = true writes .tflock via If-None-Match); DynamoDB locking deprecated and will be removed. OpenTofu 1.10 added the same, keeps DynamoDB fully supported. Versions: Terraform 1.17.3 (2 Dec 2026), OpenTofu 1.13.12 (17 Dec 2026); OpenTofu built-in state/plan encryption (AES-GCM, KMS/PBKDF2, enforced, fallback). IAM needs Get/Put/Delete on .tflock; bucket versioning + lifecycle. Safe migration: enable both locks, bake, remove dynamodb_table, init -reconfigure. Workspace path env://; Terraform 1.15 workspace-mismatch apply error; plan -detailed-exitcode drift checks.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-terraform-opentofu-state-locking-s3-native-2026.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-terraform-opentofu-state-locking-s3-native-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Terraform vs OpenTofu State Locking in 2026: S3 Native Locking (use_lockfile), DynamoDB Migration, Workspaces and Drift Detection","item":"https://maldives7700-commits.github.io/guides/en-terraform-opentofu-state-locking-s3-native-2026.html"}]},{"@type":"Article","headline":"Terraform vs OpenTofu State Locking in 2026: S3 Native Locking (use_lockfile), DynamoDB Migration, Workspaces and Drift Detection","description":"Terraform 1.10 experimental -> 1.11 GA S3 native locking (use_lockfile = true writes .tflock via If-None-Match); DynamoDB locking deprecated and will be removed. OpenTofu 1.10 added the same, keeps DynamoDB fully supported. Versions: Terraform 1.17.3 (2 Dec 2026), OpenTofu 1.13.12 (17 Dec 2026); OpenTofu built-in state/plan encryption (AES-GCM, KMS/PBKDF2, enforced, fallback). IAM needs Get/Put/Delete on .tflock; bucket versioning + lifecycle. Safe migration: enable both locks, bake, remove dynamodb_table, init -reconfigure. Workspace path env://; Terraform 1.15 workspace-mismatch apply error; plan -detailed-exitcode drift checks.","url":"https://maldives7700-commits.github.io/guides/en-terraform-opentofu-state-locking-s3-native-2026.html","datePublished":"2026-12-20","dateModified":"2026-12-20","inLanguage":"en","isAccessibleForFree":true,"articleSection":"웹 개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-terraform-opentofu-state-locking-s3-native-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I still need a DynamoDB table for Terraform state locking?","acceptedAnswer":{"@type":"Answer","text":"No on current Terraform (1.11+) or OpenTofu (1.10+). Set use_lockfile = true on the S3 backend and Terraform/OpenTofu locks via a &lt;key&gt;.tflock object using S3 conditional writes. On Terraform the DynamoDB arguments are deprecated and will be removed; on OpenTofu both remain supported."}},{"@type":"Question","name":"How do I migrate without risking concurrent applies?","acceptedAnswer":{"@type":"Answer","text":"Add use_lockfile = true alongside dynamodb_table first and run init -reconfigure. Both locks are then acquired (the lock counts as held only if both succeed). After a baking period covering CI, laptops and PR plans, remove dynamodb_table and run init -reconfigure again."}},{"@type":"Question","name":"What IAM permissions does the lock file need?","acceptedAnswer":{"@type":"Answer","text":"In addition to s3:ListBucket on the bucket and s3:GetObject/s3:PutObject on the state key, the identity needs s3:GetObject, s3:PutObject and s3:DeleteObject on &lt;key&gt;.tflock (and the corresponding path under env:/&lt;workspace&gt;/ for workspaces)."}},{"@type":"Question","name":"Is OpenTofu a drop-in replacement for Terraform in 2026?","acceptedAnswer":{"@type":"Answer","text":"Mostly — both use the same HCL and the S3 backend with use_lockfile = true. Differences to check: OpenTofu keeps DynamoDB locking and adds built-in state/plan encryption; Terraform has features like Stacks and newer CLI additions (1.15+). Test a plan in a non-production workspace before switching a whole team."}},{"@type":"Question","name":"How do I detect drift automatically?","acceptedAnswer":{"@type":"Answer","text":"Run terraform plan -detailed-exitcode (or tofu plan -detailed-exitcode) on a schedule in CI: exit code 0 means no differences, 2 means changes. Send the JSON output or plan summary to your alert channel and triage console changes versus tag noise."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="./">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <span>웹 개발</span></nav>
+<header class="post">
+<p class="kicker">TERRAFORM vs OPENTOFU · S3 LOCKING · 2026.12</p>
+<h1>Terraform vs OpenTofu State Locking in 2026: S3 Native Locking (use_lockfile), DynamoDB Migration, Workspaces and Drift Detection</h1>
+<p class="postmeta"><b>2026-12-20 확인</b> · 읽는 시간 약 14분 · 공식 출처 8곳 대조</p>
+<p class="postmeta">웹 개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">The DynamoDB table that existed only to lock Terraform state is on its way out. <b>Terraform</b> introduced S3-native locking as experimental in <b>1.10</b> and made it generally available in <b>1.11.0</b>, deprecating the <code>dynamodb_table</code> arguments; setting <code>use_lockfile = true</code> makes Terraform write a lock file at <code>&lt;key&gt;.tflock</code> next to the state object using S3 conditional writes (<code>If-None-Match</code>). <b>OpenTofu</b> added the same <code>use_lockfile = true</code> in <b>1.10</b>, calls S3 locking the preferred mechanism, and still fully supports DynamoDB locking with no plans to deprecate either. The two projects have otherwise diverged: Terraform is at <b>1.17.3</b> (2 Dec 2026) under BUSL 1.1 and points state encryption to HCP Terraform; OpenTofu is at <b>1.13.12</b> (17 Dec 2026) under MPL 2.0 with built-in <b>state and plan encryption</b>. This guide gives the exact backend config and IAM permissions, the safe DynamoDB-to-S3 migration path, workspace path rules, drift detection, and the OpenTofu encryption setup.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>20 December 2026 (KST) · HashiCorp Terraform S3 backend docs &amp; 1.11/1.15 changelogs, OpenTofu S3 backend docs &amp; v1.12/1.13 release notes, Terraform releases (1.17.3, 2 Dec 2026), OpenTofu releases (1.13.12, 17 Dec 2026)</dd></div>
+  <div><dt>Versions</dt><dd>Terraform <b>1.17.3</b> (2 Dec 2026) · OpenTofu <b>1.13.12</b> (17 Dec 2026); OpenTofu 1.12.0 (14 May 2026) added dynamic <code>prevent_destroy</code>, <code>destroy = false</code> lifecycle, <code>-json-into</code>, concurrent provider install</dd></div>
+  <div><dt>S3 native locking</dt><dd>Terraform 1.10 experimental → <b>1.11.0 GA</b>; OpenTofu <b>1.10</b> · <code>use_lockfile = true</code> · lock object <code>&lt;key&gt;.tflock</code> (or <code>env:/&lt;workspace&gt;/&lt;key&gt;.tflock</code>) · S3 conditional write <code>If-None-Match</code></dd></div>
+  <div><dt>DynamoDB locking</dt><dd><b>Terraform</b>: <code>dynamodb_table</code>, <code>dynamodb_endpoint</code> deprecated; "will be removed in a future minor version" · <b>OpenTofu</b>: fully supported, no deprecation plans; both can run at once (lock acquired only when both succeed)</dd></div>
+  <div><dt>IAM for <code>use_lockfile</code></dt><dd><code>s3:ListBucket</code> on bucket · <code>s3:GetObject</code>, <code>s3:PutObject</code> on state key · <b>plus <code>s3:GetObject</code>, <code>s3:PutObject</code>, <code>s3:DeleteObject</code> on <code>&lt;key&gt;.tflock</code></b> · DeleteObject is not needed on the state file itself</dd></div>
+  <div><dt>Bucket settings</dt><dd>Enable <b>versioning</b> (recovery from accidental deletion); lockfile acquire/release adds many writes → lifecycle rule to expire old versions of lock objects; default SSE encryption or OpenTofu state encryption</dd></div>
+  <div><dt>Workspace path</dt><dd>Default workspace = <code>&lt;key&gt;</code> · others = <code>&lt;workspace_key_prefix&gt;/&lt;workspace&gt;/&lt;key&gt;</code>, default prefix <code>env:</code> · lock file sits next to its state object · backend changes require <code>terraform init -reconfigure</code> / <code>tofu init -reconfigure</code></dd></div>
+  <div><dt>Drift</dt><dd><code>plan -detailed-exitcode</code>: 0 = no changes, 1 = error, 2 = changes · refresh-only plan/apply · scheduled CI job · Terraform 1.15 raises an explicit error if a plan file for one workspace is applied against another</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#config">The 2026 S3 backend config and permissions</a></li>
+<li><a href="#migrate">Migrating from DynamoDB locking to S3-native locking</a></li>
+<li><a href="#workspaces">Workspaces, state isolation and drift management</a></li>
+<li><a href="#tofu">Terraform vs OpenTofu in December 2026</a></li>
+<li><a href="#encryption">OpenTofu state encryption — minimum working setup</a></li>
+<li><a href="#checklist">State backend hardening checklist</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#sources">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="config">The 2026 S3 backend config and permissions</h2>
+<pre><code>terraform {
+  backend "s3" {
+    bucket        = "my-terraform-state"
+    key           = "prod/app/terraform.tfstate"
+    region        = "ap-northeast-2"
+    encrypt       = true
+    use_lockfile  = true      # S3-native locking: writes &lt;key&gt;.tflock
+    # dynamodb_table = "terraform-locks"   # legacy — remove after migration
+  }
+}</code></pre>
+<div class="tbl"><table>
+<thead><tr><th>Action</th><th>Resource</th><th>Needed for</th></tr></thead>
+<tbody>
+<tr><td class="n">s3:ListBucket</td><td><code>arn:aws:s3:::my-terraform-state</code></td><td>Listing the state path (and workspace prefix)</td></tr>
+<tr><td class="n">s3:GetObject, s3:PutObject</td><td><code>…/prod/app/terraform.tfstate</code></td><td>Reading and writing state</td></tr>
+<tr><td class="n">s3:GetObject, s3:PutObject, s3:DeleteObject</td><td><code>…/prod/app/terraform.tfstate.tflock</code></td><td>Acquiring and releasing the lock file</td></tr>
+<tr><td class="n">s3:ListBucket, s3:GetObject, s3:PutObject</td><td>workspace state paths (<code>env:/*/…</code>)</td><td>Only if you use workspaces; add the lock file under each workspace path too</td></tr>
+</tbody></table></div>
+<p>Restrict these with a tighter condition if possible; do not grant <code>s3:*</code> on the bucket. Enable <b>versioning</b> on the bucket — the docs call for it so state can be recovered from accidental deletion or human error. Because every acquire/release writes a lock object, versioning-enabled buckets accumulate versions fast; add a lifecycle rule to expire noncurrent versions of <code>*.tflock</code> objects.</p>
+
+<h2 id="migrate">Migrating from DynamoDB locking to S3-native locking</h2>
+<ol class="steps">
+  <li><b>Bake first (both enabled).</b> In the backend block add <code>use_lockfile = true</code> while keeping <code>dynamodb_table</code>. Both Terraform and OpenTofu will try the S3 lock first and then the DynamoDB lock; the lock is considered acquired only when both succeed. This keeps older copies of the config (other machines, PR pipelines) safe.</li>
+  <li><b>Run <code>init -reconfigure</code></b> after the backend block changes (required for any backend change in both tools).</li>
+  <li><b>Watch a baking period</b> — at least one full apply cycle from every place that runs Terraform (CI, laptops, PR plans) to confirm they all use the new config.</li>
+  <li><b>Remove <code>dynamodb_table</code></b> and run <code>init -reconfigure</code> again. You now lock only in S3; the DynamoDB table can be deleted once no config references it.</li>
+  <li><b>Do not skip step 1</b> if multiple places can run at once. If one copy still uses DynamoDB and another already uses S3 only, they can acquire incompatible locks and touch state concurrently. Also note that after switching directly, the state digest stored in DynamoDB for consistency checks becomes stale — going back to DynamoDB later needs manual cleanup.</li>
+</ol>
+<p><b>Cost angle:</b> S3-native locking removes the DynamoDB table entirely (no on-demand table, no capacity planning) at the price of a few extra S3 PUT/GET/DELETE requests per operation — negligible next to the state reads and writes you already pay for. HCP Terraform is billed by resources under management (500 free); that comparison is in the companion IaC pricing guide.</p>
+
+<h2 id="workspaces">Workspaces, state isolation and drift management</h2>
+<ul>
+  <li><b>Workspaces share one backend and the same credentials.</b> The state path changes (<code>env:/&lt;workspace&gt;/&lt;key&gt;</code>) but configuration and IAM are shared — a wrong <code>workspace select</code> is one command away. Terraform 1.15 added a safety net: applying a plan file generated for one workspace against another raises an explicit error.</li>
+  <li><b>Stronger isolation</b>: separate directories with separate backend keys and separate IAM roles per environment (prod / staging) or separate AWS accounts. Use workspaces for ephemeral copies of the same stack (per-PR, per-feature), where shared credentials are acceptable.</li>
+  <li><b>Lock file with workspaces</b>: S3-native locking stores the lock file right next to the workspace's state object, so each workspace locks independently without extra config.</li>
+  <li><b>Drift detection in CI</b>: run <code>terraform plan -detailed-exitcode</code> on a schedule (daily or hourly); exit code <b>2</b> means the real infrastructure differs from the configuration, <b>0</b> means in sync, <b>1</b> is an error. Use <code>-refresh-only</code> plan/apply to bring state up to date without changing infrastructure, and <code>-json</code> output for machine parsing.</li>
+  <li><b>Drift triage</b>: distinguish real changes made in the console (import or revert) from deleted resources (plan recreates) and from tag or metadata noise (<code>ignore_tags</code> / <code>lifecycle</code>). Record known-intentional diffs in the PR that introduces them.</li>
+  <li><b>Simultaneous CI runs</b>: a plan job takes a lock only briefly; an apply holds it for its duration. Queue applies per environment rather than fighting over the lock; if a lock is stuck after a crashed run, confirm no apply is running before force-unlocking.</li>
+</ul>
+
+<h2 id="tofu">Terraform vs OpenTofu in December 2026</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Terraform (HashiCorp / IBM)</th><th>OpenTofu (Linux Foundation)</th></tr></thead>
+<tbody>
+<tr><td class="n">License</td><td>BUSL 1.1</td><td>MPL 2.0</td></tr>
+<tr><td class="n">Latest (Dec 2026)</td><td>1.17.3 (2 Dec 2026)</td><td>1.13.12 security release (17 Dec 2026); 1.12.0 (14 May 2026)</td></tr>
+<tr><td class="n">S3 native locking</td><td>1.10 experimental, <b>1.11 GA</b></td><td><b>1.10</b>; preferred mechanism</td></tr>
+<tr><td class="n">DynamoDB locking</td><td>Deprecated, future removal</td><td>Fully supported, no deprecation plans; both can be enabled together</td></tr>
+<tr><td class="n">State/plan encryption at rest</td><td>Not in the CLI backend; HCP Terraform / Enterprise manage encryption</td><td><b>Built-in</b>: <code>encryption { }</code> block, AES-GCM, KMS or passphrase key providers, remote state and plan encryption, <code>enforced = true</code></td></tr>
+<tr><td class="n">Notable recent features</td><td>1.15: workspace-mismatch apply guard, <code>aws login</code> S3 auth, deprecated attribute on variables/outputs, Stacks improvements</td><td>1.12: dynamic <code>prevent_destroy</code>, <code>destroy = false</code> lifecycle, <code>-json-into</code>, concurrent provider installation, full provider checksums</td></tr>
+</tbody></table></div>
+
+<h2 id="encryption">OpenTofu state encryption — minimum working setup</h2>
+<pre><code>terraform {
+  encryption {
+    key_provider "aws_kms" "state" { key_id = "arn:aws:kms:ap-northeast-2:111122223333:key/…" }
+    method "aes_gcm" "state" { keys = key_provider.aws_kms.state }
+    state { method = method.aes_gcm.state }
+    plan  { method = method.aes_gcm.state }
+  }
+}</code></pre>
+<ul>
+  <li><b>Existing unencrypted state</b>: OpenTofu refuses to read plaintext once encryption is on. Add an <code>unencrypted</code> method for the migration, apply once, then remove it. Keep a backup and the keys safe — losing the key makes state unrecoverable.</li>
+  <li><b>Key rollover</b>: rename or replace key providers only with a <code>fallback</code> block; without it, OpenTofu cannot decrypt old data. Use <code>encrypted_metadata_alias</code> if you must rename a provider.</li>
+  <li><b>AES-GCM key saturation</b>: use a KMS with automatic rotation or a PBKDF2-derived key from a long passphrase; short static keys degrade. <code>state { enforced = true }</code> prevents writing plaintext when the env var config is missing.</li>
+  <li><b>Threat model</b>: at-rest encryption protects against someone reading the state file; it does not protect against the person running <code>tofu</code>, nor against replay of an older state file. Run production applies from CI to keep keys out of developer laptops.</li>
+</ul>
+
+<h2 id="checklist">State backend hardening checklist</h2>
+<ol class="steps">
+  <li>Bucket versioning on; lifecycle rule pruning old <code>*.tflock</code> versions; block public access; SSE enabled.</li>
+  <li><code>use_lockfile = true</code> and <code>encrypt = true</code> in the backend block; <code>dynamodb_table</code> removed after the baking period.</li>
+  <li>IAM role scoped to bucket list + state get/put + lock get/put/delete; separate roles per environment.</li>
+  <li>One backend key per environment; workspaces only where shared credentials are acceptable.</li>
+  <li>Scheduled CI drift plan with <code>-detailed-exitcode</code> and alerting on exit code 2.</li>
+  <li>Plan files stored per run and applied only from the same workspace (guard added in Terraform 1.15).</li>
+  <li>OpenTofu users: encryption block with KMS or passphrase, fallback tested, backup of keys and state verified.</li>
+  <li>Upgrade pinned versions in CI (Terraform 1.17.x / OpenTofu 1.13.x) and review changelogs before bumping.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Do I still need a DynamoDB table for Terraform state locking?</summary><p>No on current Terraform (1.11+) or OpenTofu (1.10+). Set <code>use_lockfile = true</code> on the S3 backend and Terraform/OpenTofu locks via a <code>&lt;key&gt;.tflock</code> object using S3 conditional writes. On Terraform the DynamoDB arguments are deprecated and will be removed; on OpenTofu both remain supported.</p></details>
+  <details><summary>How do I migrate without risking concurrent applies?</summary><p>Add <code>use_lockfile = true</code> alongside <code>dynamodb_table</code> first and run <code>init -reconfigure</code>. Both locks are then acquired (the lock counts as held only if both succeed). After a baking period covering CI, laptops and PR plans, remove <code>dynamodb_table</code> and run <code>init -reconfigure</code> again.</p></details>
+  <details><summary>What IAM permissions does the lock file need?</summary><p>In addition to <code>s3:ListBucket</code> on the bucket and <code>s3:GetObject</code>/<code>s3:PutObject</code> on the state key, the identity needs <code>s3:GetObject</code>, <code>s3:PutObject</code> and <code>s3:DeleteObject</code> on <code>&lt;key&gt;.tflock</code> (and the corresponding path under <code>env:/&lt;workspace&gt;/</code> for workspaces).</p></details>
+  <details><summary>Is OpenTofu a drop-in replacement for Terraform in 2026?</summary><p>Mostly — both use the same HCL and the S3 backend with <code>use_lockfile = true</code>. Differences to check: OpenTofu keeps DynamoDB locking and adds built-in state/plan encryption; Terraform has features like Stacks and newer CLI additions (1.15+). Test a plan in a non-production workspace before switching a whole team.</p></details>
+  <details><summary>How do I detect drift automatically?</summary><p>Run <code>terraform plan -detailed-exitcode</code> (or <code>tofu plan -detailed-exitcode</code>) on a schedule in CI: exit code 0 means no differences, 2 means changes. Send the JSON output or plan summary to your alert channel and triage console changes versus tag noise.</p></details>
+</div>
+
+<h2 id="sources">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://developer.hashicorp.com/terraform/language/backend/s3" target="_blank" rel="noopener">HashiCorp Developer — Terraform S3 backend</a><span class="d"><code>use_lockfile</code> (default false), <code>&lt;key&gt;.tflock</code>, conditional writes, IAM permissions, workspace path layout, DynamoDB deprecation, versioning recommendation</span></li>
+  <li><a class="t" href="https://opentofu.org/docs/language/settings/backends/s3/" target="_blank" rel="noopener">OpenTofu Docs — Backend Type: s3</a><span class="d">S3 locking via <code>If-None-Match</code> with <code>use_lockfile=true</code>; DynamoDB fully supported; migration steps; lockfile version-accumulation note</span></li>
+  <li><a class="t" href="https://jaytank.hashnode.dev/slug-statelock-terraform-state-lock-s3-backend-key-collision" target="_blank" rel="noopener">Jay Tank — Terraform S3 backend state locking and key collisions (2 Dec 2026)</a><span class="d">Terraform 1.10 experimental → 1.11 GA, DynamoDB deprecation, OpenTofu 1.10, key collision cases</span></li>
+  <li><a class="t" href="https://opentofu.org/docs/v1.12/language/state/encryption/" target="_blank" rel="noopener">OpenTofu Docs v1.12 — State and Plan Encryption</a><span class="d">Encryption block, AES-GCM, key providers, enforced, fallback rollover, unencrypted migration method, threat model</span></li>
+  <li><a class="t" href="https://opentofu.org/blog/opentofu-1-12-0/" target="_blank" rel="noopener">OpenTofu — v1.12.0 release (14 May 2026)</a><span class="d">Dynamic <code>prevent_destroy</code>, <code>destroy = false</code> lifecycle, <code>-json-into</code>, concurrent provider install, checksums</span></li>
+  <li><a class="t" href="https://github.com/opentofu/opentofu/releases" target="_blank" rel="noopener">OpenTofu releases (17 Dec 2026)</a><span class="d">v1.13.12 and v1.12.14 security releases (CVE-2026-88922, CVE-2026-19585, CVE-2026-97053)</span></li>
+  <li><a class="t" href="https://github.com/hashicorp/terraform/releases" target="_blank" rel="noopener">HashiCorp Terraform releases</a><span class="d">v1.17.3 (2 Dec 2026); 1.15.x changelog (workspace-mismatch apply error, <code>aws login</code> S3 auth)</span></li>
+  <li><a class="t" href="iac-secrets-management-comparison-2026.html">This site — IaC·시크릿·환경변수 관리 비교 (2026-12-16)</a><span class="d">Korean companion guide: HCP Terraform free tier (500 resources), OpenTofu, Pulumi, Doppler, Infisical pricing</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="github-actions-free-minutes-cache-2026.html"><span class="gcat">웹 개발</span><span class="gt">GitHub Actions 무료 사용량·CI 캐시 최적화 (2026년 12월) — 공개 저장소 무료, 사설은 $12 상당</span><span class="gd">공개 저장소 표준 러너는 무료이고, 사설 저장소는 GitHub Free에 월 $12 상당 컴퓨트(리눅스 2코어 분당 $0.006, macO…</span></a>
+<a class="gcard" href="iac-secrets-management-comparison-2026.html"><span class="gcat">웹 개발</span><span class="gt">IaC·시크릿·환경변수 관리 비교 (2026년 12월) — Terraform Cloud·OpenTofu·Pulumi·Doppler·Infisical</span><span class="gd">HCP Terraform 무료는 관리 리소스 500개까지이고 그 이상은 Essentials $0.10/리소스/월입니다. OpenTofu는 …</span></a>
+<a class="gcard" href="en-docker-buildkit-multiarch-cache-distroless-image-optimization-2026.html"><span class="gcat">웹 개발</span><span class="gt">Docker BuildKit in 2026: Multi-Platform Builds, Registry Cache, SBOM/Provenance and Distroless Image Optimization Guide</span><span class="gd">Checked 2026-12-20. Multi-platform manifest lists for linux/amd64+arm64: Dock…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 237편(AI API 요금·GPU·게이트웨이·RAG·임베딩·생성 AI API·결제·인증·세금계산서·이메일·무료 클라우드·컨테이너·스토리지·워크플로우·엣지 SQL·검색·음성 API·브라우저 자동화·음성 에이전트·파인튜닝·AI 메모리·문서 파싱·MoR 결제·OpenTelemetry·IaC·봇 방어·앱스토어 수수료·LLM 추론 엔진·쿠버네티스·웹훅·API 문서 포털·LLM 평가·모바일 OTA·인증 SaaS·알림 인프라·기능 플래그·웹 분석·헤드리스 CMS·BaaS·업타임 모니터링·HTML→PDF·이메일 인증·생성형 AI 약관·런칭 법무·원격 MCP 인증·Core Web Vitals·폼·대기열·AI 코드 리뷰·SAST·번역 API·지도 API·동영상·이미지 CDN·셀프 호스팅 PaaS·실시간 협업·세션 리플레이·고객지원 챗봇·1인 사업자 세무·정책자금·에이전트 샌드박스·주거지 프록시·ETL/ELT·BI 대시보드·API 게이트웨이·GraphQL/tRPC·CI 가속·E2E 테스트·이커머스 수수료·오픈뱅킹·정기결제·ISMS-P·CSAP·PIA·온디바이스 AI·로그·메트릭 비용·데이터 웨어하우스·SQL 요금·컴퓨터 제어·GUI 자동화·사용량 빌링·미터링·도메인·DNS·이메일 포워딩·한국 전자서명 API·GEO·llms.txt·IndexNow·공급망 보안·시크릿 스캐닝·패키지 레지스트리·TLS·SSL 인증서·뉴스레터 플랫폼·LLM 가드레일·PII 마스킹 API·대용량·리서머블 업로드·OTP/SMS/2FA API·메시지 브로커·블록 에디터 SDK·데스크톱 프레임워크·코드 사이닝·내부 툴 빌더·고객 피드백·로드맵·체인지로그·한국 벤처기업확인·이노비즈·기업부설연구소·gRPC/Protobuf/OpenAPI 코드젠·API 클라이언트·팀 협업 도구·ORM/DB 스키마 마이그레이션·서버리스 크론 스케줄러·React UI 컴포넌트·라이선스·개인사업자 vs 1인 법인 세금·4대보험·WebRTC SFU 영상통화 SDK·딥링크·모바일 어트리뷰션·SOC 2·ISO 27001 자동화·한국 상표·특허·저작권 출원 비용·LLM 툴콜·Structured Outputs 스펙·제로트러스트 터널·MLOps 실험 추적·로컬퍼스트 동기화·롱컨텍스트 vs RAG·프리랜서 원천징수·웹 접근성·DB 브랜칭·Python 툴체인·이메일 마케팅·워드프레스 호스팅·인앱 채팅 SDK·DB 백업·PITR·프로젝트 관리·이슈 트래커·한국 외화 수취·해외 송금·채용 지원금·스톡옵션 세제·구독 Dunning·차지백·HTTP 캐싱·CDN 퍼지·Origin Shield·API 모킹·계약 테스트·모바일 크래시·APM·스팟·선점형 인스턴스·AI 코딩 노트북·GPU 워크벤치·AI 아바타·더빙·음성 복제 API·스크린샷·OG 이미지 API·글로벌 DNS·헬스체크·지오 라우팅·PostgreSQL 커넥션 풀링·RLS·프록시·풀스택 웹 프레임워크·크로스플랫폼 모바일 프레임워크·한국 HR·근태·경비·법인카드 SaaS·AI 기본법·고영향 AI·한국 기업신용·등기부등본·공시지가 API·비전 LLM 이미지·영상 토큰 과금(OpenAI·Claude·Gemini)·AI 검색·SERP API(Perplexity Sonar·Search API·SerpApi·Serper·DataForSEO)·부하 테스트 도구·클라우드(Grafana Cloud k6·Locust·Artillery·Gatling)·클라우드 KMS·HSM(AWS KMS·Cloud KMS·Azure Key Vault·HCP Vault Dedicated)·엣지 서버리스 런타임(Cloudflare Workers·Deno Deploy·Fastly Compute·Vercel Fluid Compute)·오픈 테이블 포맷·레이크하우스(Apache Iceberg·Delta Lake·S3 Tables·Cloudflare Basin Catalog)·자동 세금 계산 API(Stripe Tax·TaxJar·Avalara·Anrok)·인앱 온보딩·제품 투어·NPS(Pendo·Appcues·Userpilot·PostHog Surveys)·한국 최저임금·주휴수당·4대보험·퇴직금·IRP 인건비 계산·구독 다크패턴·중도해지·자동결제 고지 체크리스트·클라우드 개발환경(GitHub Codespaces·Coder·DevPod)·워크플로 오케스트레이션(Temporal Cloud·Prefect Cloud·Dagster+·AWS Step Functions)·컨테이너 이미지·SBOM 보안 스캔(Trivy·Docker Scout·Syft/Grype·Snyk Container·Amazon Inspector)·클라우드 비용 관리 FinOps(Vantage·CloudZero·Finout·IBM Kubecost)·인시던트 관리·온콜(PagerDuty·incident.io·FireHydrant·Rootly·Better Stack·All Quiet)·고객 데이터 플랫폼 CDP(Twilio Segment·RudderStack·Tealium·mParticle·Snowplow)·브라우저·실기기 테스트 클라우드(BrowserStack·Sauce Labs·TestMu AI·Firebase Test Lab)·로컬라이제이션 TMS(Crowdin·Lokalise·Phrase·XTM Transifex)·한국 전자금융업 등록(선불·PG 자본금·별도관리·외부관리)·한국 해외직구·역직구 통관·관부가세·KC인증·한국 은행 마감·결제시간·영업일 API(en)·한국 PIPA 국내대리인·국외이전·72시간 유출신고(en)·서버리스 LLM 추론 vs 전용 GPU 손익분기(en)·외국인 창업 법인설립·가상오피스·법인계좌(en)·에이전틱 결제 프로토콜 x402·AP2·ACP·MPP(en)·한국 홈택스 사업자 상태·현금영수증 API(en)·한국 관세청 UNI-PASS 통관·PCCC API(en)·AI 에이전트 관측·가드레일·평가 플랫폼 요금(en)·한국 클라우드·GPU 리전 비교(en)·한국 노동법·4대보험·퇴직금(IRP)·급여 API(en)·한국 부가통신·LBS 위치정보 신고(en)·한국 게임 등급분류·확률형 공개(en)·한국 AI 음성전화 발신번호·SIP 요금(en)·외국법인 원천세·조세조약·부가세 대리납부(en)·vLLM·SGLang Kubernetes 운영(en), 한국 PG 정산·에스크로·환불 대금(en), AI 코딩 에이전트 토큰 비용 벤치마크(en), 한국 B2B SaaS 보안·조달 체크리스트(en), 엣지 CDN AI 크롤러·봇 관리(en), 한국 핀테크·오픈뱅킹·마이데이터 허가·수수료(en), 2027 주택청약·청년주택드림 통장·대출, 2027 트래블카드·해외결제·해외직구, 2027 가족돌봄휴가·육아기 단축·출산육아 급여, 자취·신혼 가전·가구 절약·폐기물 수수료, 2027 국가건강검진·추가검사·실손, LLM 429 재시도·멀티 프로바이더 폴백 아키텍처(en), GPU VRAM·KV 캐시·양자화 산정(en), Ingress-NGINX→Gateway API 마이그레이션(en), PostgreSQL 18/19 EXPLAIN·autovacuum·REPACK 튜닝(en), Docker BuildKit 멀티아치·캐시·distroless(en), 겨울 자동차 배터리·타이어 공기압·부동액·블랙아이스, USB-C PD 3.1 EPR·5A 케이블·GaN 65~240W 충전기·USB4 멀티허브, 겨울 실내 적정 습도·가습기 방식별 전기요금·화상·세균·결로·곰팡이, 가상자산 과세 2029년 유예·의제취득가액·손실 이월공제, 증여세 10년 공제·혼인출산 1억·신고기한, 2027 실업급여 하한 68,480원·상한 역전·국민내일배움카드 300~500만 원, 전입신고·확정일자·임대차신고 과태료·HUG·HF·SGI 전세보증금반환보증 보증료율, 개인통관고유부호 2027 생일 만료·일회용 인증번호·해외직구 반품 관세환급, 2027 운전면허 적성검사·갱신·모바일 운전면허증·모바일 주민등록증, 2027 황금연휴 연차 캘린더·항공권·숙소 예매 타이밍, 인천공항 입국·K-ETA 면제 연장·SES·eSIM·택스리펀드(en), 외국인 티머니·기후동행카드 단기권·와우패스·네이버맵·k.ride(en), LLM Structured Outputs·JSON Schema 제약·재시도 설계(en), Redis 8·Valkey·Dragonfly 라이선스·eviction·관리형 비용(en), Playwright CI 샤딩·blob 리포트·브라우저 캐시·GitHub Actions 비용(en))과 생활 53편</span></li></ul>
+
+<div class="disclaimer">This guide was checked on 20 December 2026 (KST) from the official Terraform and OpenTofu documentation and release notes listed above. Backend arguments, deprecation timelines and IAM requirements can change between minor versions; test configuration changes in a non-production state first and keep state backups before migrating locking.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-20 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="./">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>
+</div>
+</body>
+</html>

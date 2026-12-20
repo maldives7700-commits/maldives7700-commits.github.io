@@ -1,0 +1,138 @@
+<p class="lead">Dense-only retrieval is fast and semantic, but it misses exact terms: product codes, error strings, episode numbers, names, statutes. Adding a <b>BM25 keyword arm</b> and fusing it with the vector arm through <b>Reciprocal Rank Fusion (RRF)</b> lifted nDCG@10 by <b>+0.030 to +0.067</b> across every engine that has a keyword arm in a 2026 open-source benchmark. On a 300-query SciFact benchmark (5,183 abstracts, MiniLM 384-dim), dense alone scored <b>0.6484</b>, BM25 alone <b>0.6854</b>, and RRF of the two <b>0.7168</b> with recall@100 at <b>0.9550</b> — while Postgres <code>ts_rank</code> scored only <b>0.5807</b> because it has no collection-wide IDF. The engine gap is in <b>where fusion happens and where the index lives</b>: Qdrant, Milvus, Weaviate and LanceDB fuse natively (Milvus reached <b>340 QPS</b> hybrid in the open-source test), while stock pgvector fuses client-side at about <b>12 QPS</b> and keeps HNSW in memory; <b>DiskANN</b> only enters Postgres through the separate <code>pgvectorscale</code> extension (StreamingDiskANN). This guide compares pgvector HNSW/StreamingDiskANN vs Qdrant vs Pinecone, shows the fusion math and SQL, and puts latency budgets around embedding, BM25 and cross-encoder reranking.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>20 December 2026 (KST) · AI Multiple 7-engine benchmark (17 Jul 2026), SciFact RRF measurement (7 Nov 2026), arXiv 2608.12812 ANN benchmark (Aug 2026), Tiger Data / ParadeDB / Qdrant docs</dd></div>
+  <div><dt>Hybrid lift</dt><dd>BM25 + dense via RRF (k=60): <b>+0.030 to +0.067 nDCG@10</b> across engines (AI Multiple, 2.25M vectors, bge-m3 1024-dim) · SciFact: dense 0.6484 → RRF 0.7168 (+0.068), BM25 alone 0.6854</dd></div>
+  <div><dt>Postgres keyword arm</dt><dd><code>ts_rank</code> has no IDF (0.5807 vs 0.6854 BM25) · real BM25 in Postgres via <code>pg_search</code> (ParadeDB, Tantivy) or <code>pg_textsearch</code> (Tiger Data) · pgvector has no server-side fusion API</dd></div>
+  <div><dt>Vector index types</dt><dd>pgvector 0.8.x: <b>HNSW</b> and IVFFlat, both in-memory; <b>DiskANN</b> = <code>pgvectorscale</code> <b>StreamingDiskANN</b> (disk-based, Statistical Binary Quantization) · Qdrant v1.18.1 HNSW + named dense/sparse vectors · Pinecone managed (pricing in companion guide)</dd></div>
+  <div><dt>Native hybrid QPS</dt><dd>Milvus 340 · Qdrant, Weaviate, LanceDB fuse natively · Redis native BM25+KNN but client-side fusion · <b>pgvector 12 QPS</b> (client-side fusion, Postgres <code>ts_rank</code> OR scan)</dd></div>
+  <div><dt>Latency reference (SIFT1M)</dt><dd>Qdrant fastest P50 <b>4.55 ms</b>, P99/P50 1.85 · pgvector tightest tail ratio <b>1.63</b> (more consistent tails despite higher median) · FAISS sub-2 ms all percentiles</dd></div>
+  <div><dt>RRF formula</dt><dd>score(d) = Σ 1 / (k + rank<sub>i</sub>(d)) · k=60 common · Qdrant default k=2 with zero-based ranks, configurable since v1.16.0 · DBSF is Qdrant's alternative fusion</dd></div>
+  <div><dt>Practical ceiling</dt><dd>&lt; 5M vectors: pgvector alone · 10–100M with memory pressure: pgvector + StreamingDiskANN · names/codes + prose: pgvector + pg_search (or Qdrant native hybrid) · sub-20 ms p99 at billions: dedicated engine</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="why">Why hybrid — the measured lift from a keyword arm</h2>
+<p>In the 300-query SciFact benchmark (5,183 scientific abstracts, 300 claims with human relevance judgments, all-MiniLM-L6-v2 embeddings), every fusion beat either single leg with 95% paired bootstrap intervals excluding zero:</p>
+<div class="tbl"><table>
+<thead><tr><th>Run</th><th>nDCG@10</th><th>Recall@10</th><th>Recall@100</th></tr></thead>
+<tbody>
+<tr><td class="n">Dense (MiniLM, exact cosine)</td><td class="num">0.6484</td><td class="num">0.7883</td><td class="num">0.9250</td></tr>
+<tr><td class="n">BM25 (Okapi, k1 1.5, b 0.75)</td><td class="num">0.6854</td><td class="num">0.8235</td><td class="num">0.9260</td></tr>
+<tr><td class="n">Postgres <code>ts_rank</code> (OR terms)</td><td class="num">0.5807</td><td class="num">0.7138</td><td class="num">0.8489</td></tr>
+<tr><td class="n">RRF: dense + BM25</td><td class="num"><b>0.7168</b></td><td class="num">0.8503</td><td class="num">0.9550</td></tr>
+<tr><td class="n">RRF: dense + Postgres <code>ts_rank</code></td><td class="num">0.6809</td><td class="num">0.8021</td><td class="num">0.9393</td></tr>
+<tr><td class="n">Score fusion (0.5/0.5, min-max): dense + BM25</td><td class="num">0.7205</td><td class="num">0.8433</td><td class="num">0.9550</td></tr>
+</tbody></table></div>
+<ul>
+  <li>RRF of dense + BM25 beat BM25 alone by <b>+0.0314</b> (95% CI 0.0090–0.0545) and dense alone by <b>+0.0684</b> (0.0460–0.0917). BM25 alone beat dense by +0.0370 on this dataset.</li>
+  <li><b>Postgres <code>ts_rank</code> is not BM25</b>: the docs say it uses no collection-wide information (no IDF). Hybrid with <code>ts_rank</code> was statistically indistinguishable from BM25 alone (difference −0.0046, CI crosses zero). If you want the keyword arm inside Postgres, use a real BM25 extension (<code>pg_search</code> from ParadeDB or <code>pg_textsearch</code> from Tiger Data).</li>
+  <li>Fusion method barely mattered: RRF vs min-max score fusion differed by +0.0037 (CI crosses zero). Qdrant's <b>DBSF</b> scored 0.7278 vs RRF 0.7174 (+0.0104, CI −0.0038 to 0.0250 — not proven better on this bench). RRF is the safe default because it only needs ranks, so you never have to calibrate cosine and BM25 scales.</li>
+</ul>
+<p>In the larger 7-engine benchmark (2.25M vectors, bge-m3, real medical and technical queries), adding a BM25 arm with RRF raised nDCG@10 by <b>0.030–0.067 for every engine</b>. Engines with weaker keyword arms gained less: pgvector (keyword arm <code>ts_rank</code> 0.740) and Weaviate (0.782) sat at the low end of the lift; no engine's hybrid fell below its dense arm.</p>
+
+<h2 id="engines">Index and engine landscape — pgvector HNSW/StreamingDiskANN vs Qdrant vs Pinecone</h2>
+<div class="tbl"><table>
+<thead><tr><th>Stack</th><th>Vector index</th><th>Keyword / BM25</th><th>Fusion</th><th>Best fit</th></tr></thead>
+<tbody>
+<tr><td class="n">pgvector alone (0.8.x)</td><td>HNSW (in-memory), IVFFlat</td><td>None (or <code>ts_rank</code>, no IDF)</td><td>Client-side SQL/Python</td><td>&lt; 5M vectors; RAG where single-digit to low-double-digit ms latency is fine and you already run Postgres (Supabase, Neon, RDS, Cloud SQL)</td></tr>
+<tr><td class="n">pgvector + pgvectorscale</td><td><b>StreamingDiskANN</b> (DiskANN-inspired, on disk) + Statistical Binary Quantization + label-filtered search</td><td>Still needs pg_search / pg_textsearch</td><td>SQL</td><td>10–100M vectors when HNSW no longer fits RAM</td></tr>
+<tr><td class="n">pgvector + pg_search (ParadeDB)</td><td>HNSW / IVFFlat</td><td><b>BM25</b> via Tantivy (single-column; generated column for title+body)</td><td>RRF in one SQL query</td><td>Exact terms (codes, names, errors) plus semantic recall in one Postgres</td></tr>
+<tr><td class="n">Qdrant (v1.18.1)</td><td>HNSW; dense + sparse named vectors</td><td>Sparse vectors with BM25 weights (you compute) or payload text index</td><td><b>Native</b>: <code>prefetch</code> + <code>FusionQuery</code> (RRF or DBSF)</td><td>&gt; 10M vectors or sub-20 ms p99 targets; self-hosted or Qdrant Cloud</td></tr>
+<tr><td class="n">Pinecone</td><td>Managed vector index</td><td>Managed sparse vector support</td><td>Hybrid alpha weighting / rerank</td><td>Fully managed scale without running servers (free tier and read-unit pricing: see companion pricing guide)</td></tr>
+<tr><td class="n">Milvus / Weaviate / LanceDB</td><td>HNSW / IVF, native BM25/sparse</td><td>Native BM25 arm</td><td>Native (Milvus 340 QPS hybrid measured)</td><td>Large self-hosted clusters, strongest native hybrid throughput in the 2026 test</td></tr>
+</tbody></table></div>
+<p><b>DiskANN note:</b> stock pgvector has no disk-based ANN or GPU index. DiskANN-style search in Postgres comes from the <code>pgvectorscale</code> extension (<code>USING diskann (embedding vector_cosine_ops)</code>); Tiger Data also has an early-alpha next-generation index (<code>pg_vectorsearch</code>) that is not production-ready. Do not plan around a "pgvector DiskANN" feature that core pgvector does not ship.</p>
+
+<h2 id="latency">Latency and throughput — what the benchmarks show</h2>
+<ul>
+  <li><b>Open-source 7-engine test</b> (single Hetzner CCX53, 32 vCPU / 128 GB RAM, bge-m3 1024-dim, Recall@10 = 0.95 at matched recall, k=10): Qdrant v1.18.1, Milvus v2.6.0, Weaviate 1.38.0, pgvector 0.8.x on Postgres 17, Chroma 1.5.0, Redis/RediSearch 8.2, LanceDB 0.34.0. Hybrid QPS: <b>Milvus 340 native</b>, <b>pgvector 12</b> (client-side fusion, Postgres keyword arm at 0.740). Redis runs native BM25 and KNN but no server-side fusion at that version (two round trips); Chroma self-hosted has no ranked keyword arm (BM25 is cloud-only).</li>
+  <li><b>ANN latency at SIFT1M</b> (arXiv 2608.12812, Aug 2026): Qdrant fastest at <b>4.55 ms P50</b> with P99/P50 = 1.85; pgvector higher absolute latency but the <b>tightest tail ratio 1.63</b> — proportionally its p99 is closest to its median, useful for SLA-bound apps. FAISS stays under 2 ms at all percentiles.</li>
+  <li><b>Qdrant client local-mode latencies</b> in the SciFact run (dense 11 ms, sparse 262 ms, hybrid 281 ms) are in-process Python scans of 5,183 points — they say nothing about a Qdrant server and should not be used for sizing.</li>
+  <li><b>Latency budget for a hybrid pipeline (typical, order of magnitude)</b>: query embedding 20–50 ms (API) or 5–20 ms (local GPU) → dense ANN 5–30 ms → BM25 5–20 ms → fusion &lt; 1 ms → cross-encoder rerank top 30–50 candidates 50–300 ms → LLM generation. Reranking is usually the largest non-LLM term; budget it explicitly or cap the candidate count.</li>
+</ul>
+
+<h2 id="rrf">RRF and the SQL to run it in Postgres</h2>
+<pre><code>-- score(d) = Σ 1 / (k + rank_i(d))  with k = 60 (typical)
+WITH bm25 AS (
+  SELECT id, ROW_NUMBER() OVER (ORDER BY body &lt;@&gt; 'hybrid search latency') AS rank
+  FROM docs ORDER BY body &lt;@&gt; 'hybrid search latency' LIMIT 50
+), dense AS (
+  SELECT id, ROW_NUMBER() OVER (ORDER BY embedding &lt;=&gt; $1) AS rank
+  FROM docs ORDER BY embedding &lt;=&gt; $1 LIMIT 50
+)
+SELECT d.id,
+       COALESCE(1.0 / (60 + b.rank), 0) + COALESCE(1.0 / (60 + v.rank), 0) AS rrf
+FROM docs d
+LEFT JOIN bm25 b ON b.id = d.id
+LEFT JOIN dense v ON v.id = d.id
+WHERE b.id IS NOT NULL OR v.id IS NOT NULL
+ORDER BY rrf DESC
+LIMIT 10;</code></pre>
+<ul>
+  <li><code>&lt;@&gt;</code> is the ParadeDB <code>pg_search</code> BM25 operator; <code>&lt;=&gt;</code> is pgvector cosine distance. With <code>pg_textsearch</code> the BM25 operator and index differ, but the CTE structure is the same.</li>
+  <li>Retrieve <b>top 50–100 per leg</b> before fusion; fusing top 10 lists loses the candidates the other leg would have rescued.</li>
+  <li>For <b>Qdrant</b>, the server-side equivalent is one <code>query_points</code> call with two <code>Prefetch</code> lists (dense and sparse, limit 100 each) and <code>FusionQuery(fusion=RRF)</code>. Qdrant's RRF constant defaults to k=2 (zero-based ranks; top hit contributes 1/2) and became configurable in v1.16.0; the SciFact test with k=1 and k=60 scored 0.7173 vs 0.7168.</li>
+  <li>Keep <b>k=60</b> unless you measure otherwise; the difference between fusion methods was within noise on the benchmark.</li>
+</ul>
+
+<h2 id="rerank">Adding a cross-encoder reranker without wrecking latency</h2>
+<ol class="steps">
+  <li><b>Retrieve wide</b>: top 50–100 from each leg (or 50 hybrid), fused into one candidate list.</li>
+  <li><b>Rerank narrow</b>: send the top 30–50 candidates to a cross-encoder reranker (e.g. Cohere Rerank, Voyage rerank, or a self-hosted bge-reranker / ms-marco MiniLM). Score pairs of (query, passage) — this is where the big precision gain over bi-encoder retrieval usually comes from.</li>
+  <li><b>Cut to top 8–10</b> for the LLM context. Fewer, better passages also shrink prompt tokens and cost.</li>
+  <li><b>Cache rerank results per (query hash, doc hash)</b> and reuse across retries; the rerank stage is deterministic.</li>
+  <li><b>Set a latency cap</b>: if reranking exceeds your budget (e.g. 300 ms), reduce candidates rather than skipping rerank entirely — quality loss from dropping 50→20 candidates is usually smaller than dropping the reranker.</li>
+  <li><b>Measure recall@50 before and after</b> the keyword arm; if your corpus is prose without codes or names, the BM25 arm adds less and you can keep it as fallback only.</li>
+</ol>
+<p>API pricing for embedding and rerank models is covered in the companion guide; a cross-encoder call typically costs more per candidate than the embedding, so the candidate count is the main cost lever.</p>
+
+<h2 id="arch">Reference architectures by scale</h2>
+<div class="tbl"><table>
+<thead><tr><th>Scale / need</th><th>Stack</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">&lt; 5M vectors, already on Postgres</td><td>pgvector HNSW + pg_search / pg_textsearch BM25 + RRF SQL + reranker</td><td>No new service; single-digit to low-double-digit ms ANN; hybrid measured at 12 QPS in the benchmark — fine for most internal RAG</td></tr>
+<tr><td class="n">10–100M vectors, memory pressure</td><td>pgvector + pgvectorscale StreamingDiskANN + BM25 extension</td><td>Index on disk; Statistical Binary Quantization shrinks vectors; label-filtered search</td></tr>
+<tr><td class="n">High QPS hybrid, sub-20 ms p99</td><td>Qdrant (native prefetch + RRF/DBSF) or Milvus</td><td>Server-side fusion; Milvus 340 QPS native hybrid; Qdrant fastest P50 at SIFT1M</td></tr>
+<tr><td class="n">Managed, no servers</td><td>Pinecone + rerank API</td><td>Managed scale; check read-unit pricing before large scans (companion guide)</td></tr>
+<tr><td class="n">Billions, sub-20 ms p99</td><td>Dedicated distributed engine</td><td>Beyond Postgres practical ceiling</td></tr>
+</tbody></table></div>
+
+<h2 id="checklist">Hybrid search launch checklist</h2>
+<ol class="steps">
+  <li>Build a 100–300 query eval set with human relevance labels before changing the index.</li>
+  <li>Measure dense-only, BM25-only and hybrid nDCG@10 / recall@50 on the same set.</li>
+  <li>Use real BM25 (pg_search / pg_textsearch / Qdrant sparse), not <code>ts_rank</code>, for the keyword arm.</li>
+  <li>Fuse top 50–100 per leg with RRF k=60; only tune k or try DBSF if the eval shows a gap.</li>
+  <li>Add a cross-encoder reranker over top 30–50 and cap the total retrieval + rerank budget.</li>
+  <li>Keep filters (tenant, date, permission) in both legs — a filtered ANN that post-filters can silently return too few candidates.</li>
+  <li>Log query text, per-leg ranks, fused rank and final LLM citations for offline tuning.</li>
+  <li>Re-run the eval after any embedding model, chunking or extension upgrade.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Does hybrid search really beat dense-only retrieval?</summary><p>In 2026 benchmarks, yes when the corpus has exact terms. Adding a BM25 arm fused with RRF raised nDCG@10 by 0.030 to 0.067 across seven engines (2.25M vectors, bge-m3), and on SciFact RRF of dense + BM25 scored 0.7168 vs 0.6484 dense-only and 0.6854 BM25-only. No engine's hybrid fell below its dense arm.</p></details>
+  <details><summary>Should I use Postgres <code>ts_rank</code> as my keyword arm?</summary><p>Not if you want BM25 quality. Postgres <code>ts_rank</code> has no collection-wide IDF: it scored 0.5807 nDCG@10 on SciFact versus 0.6854 for BM25, and hybrid with <code>ts_rank</code> was no better than BM25 alone. Use <code>pg_search</code> (ParadeDB) or <code>pg_textsearch</code> for real BM25 inside Postgres.</p></details>
+  <details><summary>Does pgvector support DiskANN?</summary><p>Not in core pgvector 0.8.x, which ships HNSW and IVFFlat, both memory-resident. DiskANN-style disk-based indexing comes from the <code>pgvectorscale</code> extension's StreamingDiskANN index. For 10–100M vectors that no longer fit comfortably in RAM, pgvector + pgvectorscale is the path; for billions, a dedicated engine.</p></details>
+  <details><summary>Qdrant or pgvector for a hybrid RAG?</summary><p>pgvector + BM25 extension is simpler if you already run Postgres and traffic is modest (about 12 QPS hybrid in the 2026 test, client-side fusion). Qdrant fuses dense and sparse natively in one call and was the fastest at P50 latency in the SIFT1M ANN benchmark (4.55 ms). Choose Qdrant when you need server-side hybrid at high QPS or sub-20 ms p99.</p></details>
+  <details><summary>What RRF k should I use?</summary><p>k=60 is the common default and what the benchmark used. Qdrant's default is k=2 with zero-based ranks (configurable since v1.16.0). On the SciFact bench, k=1/2 and k=60 scored within 0.001 of each other; fusion method choice mattered less than adding the BM25 arm at all.</p></details>
+</div>
+
+<h2 id="sources">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aiandsoftwarehub.com/blog/hybrid-search-postgres-full-text-bm25-and-vectors-with-rrf-measured-on-300-queries" target="_blank" rel="noopener">AI &amp; Software Hub — Hybrid Search With RRF, Measured: Postgres, BM25, Qdrant (7 Nov 2026)</a><span class="d">SciFact 300-query table: dense 0.6484, BM25 0.6854, ts_rank 0.5807, RRF 0.7168, Qdrant DBSF/RRF, bootstrap intervals, k setting</span></li>
+  <li><a class="t" href="https://aimultiple.com/open-source-vector-databases" target="_blank" rel="noopener">AI Multiple — Vector Database Benchmark: 7 Open-Source Engines for RAG (17 Jul 2026)</a><span class="d">2.25M vectors, bge-m3, hybrid lift 0.030–0.067, Milvus 340 QPS vs pgvector 12 QPS, native vs client-side fusion, versions</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2608.12812" target="_blank" rel="noopener">arXiv 2608.12812 — A Comprehensive Empirical Evaluation of Vector Database Systems for ANN Search (13 Aug 2026)</a><span class="d">SIFT1M P50/P99 latency: Qdrant 4.55 ms P50, P99/P50 1.85; pgvector tail ratio 1.63; FAISS sub-2 ms</span></li>
+  <li><a class="t" href="https://www.tigerdata.com/docs/learn/search/pgvector-pgvectorsearch" target="_blank" rel="noopener">Tiger Data Docs — Understand pgvector and pgvectorscale</a><span class="d">HNSW/IVFFlat vs StreamingDiskANN, Statistical Binary Quantization, label-based filtered search</span></li>
+  <li><a class="t" href="https://www.tigerdata.com/docs/learn/tutorials/hybrid-search" target="_blank" rel="noopener">Tiger Data Docs — Build hybrid search with BM25 and vector similarity</a><span class="d"><code>USING bm25</code> index, <code>USING diskann</code> index, RRF SQL with k=60 over BM25 + vector CTEs</span></li>
+  <li><a class="t" href="https://ecorpit.com/postgres-vector-search-pgvector-pgvectorscale-paradedb-lantern-2026/" target="_blank" rel="noopener">ECorpIT — Postgres vector search: 4 options compared (2026) (2 Aug 2026)</a><span class="d">pgvector 0.8.2 HNSW/IVFFlat limits, pgvectorscale StreamingDiskANN, ParadeDB pg_search BM25 (Tantivy), Lantern</span></li>
+  <li><a class="t" href="rag-vector-db-comparison-2026.html">This site — RAG·벡터 DB 가격 비교 (2026-12-14)</a><span class="d">Korean companion guide: Pinecone, Qdrant, Weaviate, pgvector, Milvus free tiers and read-unit pricing</span></li>
+  <li><a class="t" href="embedding-rerank-api-pricing-2026.html">This site — 임베딩·리랭커 API 요금·차원 비교 (2026-12-14)</a><span class="d">Korean companion guide: OpenAI, Cohere, Voyage AI, Jina embedding and reranker prices</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This guide was checked on 20 December 2026 (KST) from the benchmarks and documentation listed above. Benchmark results depend on dataset, embeddings, index parameters, hardware and recall targets; the SciFact and SIFT1M figures are from independent testers and should not be read as guarantees. Re-run an evaluation on your own corpus before switching engines or fusion settings.</div>

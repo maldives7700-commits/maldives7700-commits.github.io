@@ -1,0 +1,121 @@
+<p class="lead">The DynamoDB table that existed only to lock Terraform state is on its way out. <b>Terraform</b> introduced S3-native locking as experimental in <b>1.10</b> and made it generally available in <b>1.11.0</b>, deprecating the <code>dynamodb_table</code> arguments; setting <code>use_lockfile = true</code> makes Terraform write a lock file at <code>&lt;key&gt;.tflock</code> next to the state object using S3 conditional writes (<code>If-None-Match</code>). <b>OpenTofu</b> added the same <code>use_lockfile = true</code> in <b>1.10</b>, calls S3 locking the preferred mechanism, and still fully supports DynamoDB locking with no plans to deprecate either. The two projects have otherwise diverged: Terraform is at <b>1.17.3</b> (2 Dec 2026) under BUSL 1.1 and points state encryption to HCP Terraform; OpenTofu is at <b>1.13.12</b> (17 Dec 2026) under MPL 2.0 with built-in <b>state and plan encryption</b>. This guide gives the exact backend config and IAM permissions, the safe DynamoDB-to-S3 migration path, workspace path rules, drift detection, and the OpenTofu encryption setup.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>20 December 2026 (KST) · HashiCorp Terraform S3 backend docs &amp; 1.11/1.15 changelogs, OpenTofu S3 backend docs &amp; v1.12/1.13 release notes, Terraform releases (1.17.3, 2 Dec 2026), OpenTofu releases (1.13.12, 17 Dec 2026)</dd></div>
+  <div><dt>Versions</dt><dd>Terraform <b>1.17.3</b> (2 Dec 2026) · OpenTofu <b>1.13.12</b> (17 Dec 2026); OpenTofu 1.12.0 (14 May 2026) added dynamic <code>prevent_destroy</code>, <code>destroy = false</code> lifecycle, <code>-json-into</code>, concurrent provider install</dd></div>
+  <div><dt>S3 native locking</dt><dd>Terraform 1.10 experimental → <b>1.11.0 GA</b>; OpenTofu <b>1.10</b> · <code>use_lockfile = true</code> · lock object <code>&lt;key&gt;.tflock</code> (or <code>env:/&lt;workspace&gt;/&lt;key&gt;.tflock</code>) · S3 conditional write <code>If-None-Match</code></dd></div>
+  <div><dt>DynamoDB locking</dt><dd><b>Terraform</b>: <code>dynamodb_table</code>, <code>dynamodb_endpoint</code> deprecated; "will be removed in a future minor version" · <b>OpenTofu</b>: fully supported, no deprecation plans; both can run at once (lock acquired only when both succeed)</dd></div>
+  <div><dt>IAM for <code>use_lockfile</code></dt><dd><code>s3:ListBucket</code> on bucket · <code>s3:GetObject</code>, <code>s3:PutObject</code> on state key · <b>plus <code>s3:GetObject</code>, <code>s3:PutObject</code>, <code>s3:DeleteObject</code> on <code>&lt;key&gt;.tflock</code></b> · DeleteObject is not needed on the state file itself</dd></div>
+  <div><dt>Bucket settings</dt><dd>Enable <b>versioning</b> (recovery from accidental deletion); lockfile acquire/release adds many writes → lifecycle rule to expire old versions of lock objects; default SSE encryption or OpenTofu state encryption</dd></div>
+  <div><dt>Workspace path</dt><dd>Default workspace = <code>&lt;key&gt;</code> · others = <code>&lt;workspace_key_prefix&gt;/&lt;workspace&gt;/&lt;key&gt;</code>, default prefix <code>env:</code> · lock file sits next to its state object · backend changes require <code>terraform init -reconfigure</code> / <code>tofu init -reconfigure</code></dd></div>
+  <div><dt>Drift</dt><dd><code>plan -detailed-exitcode</code>: 0 = no changes, 1 = error, 2 = changes · refresh-only plan/apply · scheduled CI job · Terraform 1.15 raises an explicit error if a plan file for one workspace is applied against another</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="config">The 2026 S3 backend config and permissions</h2>
+<pre><code>terraform {
+  backend "s3" {
+    bucket        = "my-terraform-state"
+    key           = "prod/app/terraform.tfstate"
+    region        = "ap-northeast-2"
+    encrypt       = true
+    use_lockfile  = true      # S3-native locking: writes &lt;key&gt;.tflock
+    # dynamodb_table = "terraform-locks"   # legacy — remove after migration
+  }
+}</code></pre>
+<div class="tbl"><table>
+<thead><tr><th>Action</th><th>Resource</th><th>Needed for</th></tr></thead>
+<tbody>
+<tr><td class="n">s3:ListBucket</td><td><code>arn:aws:s3:::my-terraform-state</code></td><td>Listing the state path (and workspace prefix)</td></tr>
+<tr><td class="n">s3:GetObject, s3:PutObject</td><td><code>…/prod/app/terraform.tfstate</code></td><td>Reading and writing state</td></tr>
+<tr><td class="n">s3:GetObject, s3:PutObject, s3:DeleteObject</td><td><code>…/prod/app/terraform.tfstate.tflock</code></td><td>Acquiring and releasing the lock file</td></tr>
+<tr><td class="n">s3:ListBucket, s3:GetObject, s3:PutObject</td><td>workspace state paths (<code>env:/*/…</code>)</td><td>Only if you use workspaces; add the lock file under each workspace path too</td></tr>
+</tbody></table></div>
+<p>Restrict these with a tighter condition if possible; do not grant <code>s3:*</code> on the bucket. Enable <b>versioning</b> on the bucket — the docs call for it so state can be recovered from accidental deletion or human error. Because every acquire/release writes a lock object, versioning-enabled buckets accumulate versions fast; add a lifecycle rule to expire noncurrent versions of <code>*.tflock</code> objects.</p>
+
+<h2 id="migrate">Migrating from DynamoDB locking to S3-native locking</h2>
+<ol class="steps">
+  <li><b>Bake first (both enabled).</b> In the backend block add <code>use_lockfile = true</code> while keeping <code>dynamodb_table</code>. Both Terraform and OpenTofu will try the S3 lock first and then the DynamoDB lock; the lock is considered acquired only when both succeed. This keeps older copies of the config (other machines, PR pipelines) safe.</li>
+  <li><b>Run <code>init -reconfigure</code></b> after the backend block changes (required for any backend change in both tools).</li>
+  <li><b>Watch a baking period</b> — at least one full apply cycle from every place that runs Terraform (CI, laptops, PR plans) to confirm they all use the new config.</li>
+  <li><b>Remove <code>dynamodb_table</code></b> and run <code>init -reconfigure</code> again. You now lock only in S3; the DynamoDB table can be deleted once no config references it.</li>
+  <li><b>Do not skip step 1</b> if multiple places can run at once. If one copy still uses DynamoDB and another already uses S3 only, they can acquire incompatible locks and touch state concurrently. Also note that after switching directly, the state digest stored in DynamoDB for consistency checks becomes stale — going back to DynamoDB later needs manual cleanup.</li>
+</ol>
+<p><b>Cost angle:</b> S3-native locking removes the DynamoDB table entirely (no on-demand table, no capacity planning) at the price of a few extra S3 PUT/GET/DELETE requests per operation — negligible next to the state reads and writes you already pay for. HCP Terraform is billed by resources under management (500 free); that comparison is in the companion IaC pricing guide.</p>
+
+<h2 id="workspaces">Workspaces, state isolation and drift management</h2>
+<ul>
+  <li><b>Workspaces share one backend and the same credentials.</b> The state path changes (<code>env:/&lt;workspace&gt;/&lt;key&gt;</code>) but configuration and IAM are shared — a wrong <code>workspace select</code> is one command away. Terraform 1.15 added a safety net: applying a plan file generated for one workspace against another raises an explicit error.</li>
+  <li><b>Stronger isolation</b>: separate directories with separate backend keys and separate IAM roles per environment (prod / staging) or separate AWS accounts. Use workspaces for ephemeral copies of the same stack (per-PR, per-feature), where shared credentials are acceptable.</li>
+  <li><b>Lock file with workspaces</b>: S3-native locking stores the lock file right next to the workspace's state object, so each workspace locks independently without extra config.</li>
+  <li><b>Drift detection in CI</b>: run <code>terraform plan -detailed-exitcode</code> on a schedule (daily or hourly); exit code <b>2</b> means the real infrastructure differs from the configuration, <b>0</b> means in sync, <b>1</b> is an error. Use <code>-refresh-only</code> plan/apply to bring state up to date without changing infrastructure, and <code>-json</code> output for machine parsing.</li>
+  <li><b>Drift triage</b>: distinguish real changes made in the console (import or revert) from deleted resources (plan recreates) and from tag or metadata noise (<code>ignore_tags</code> / <code>lifecycle</code>). Record known-intentional diffs in the PR that introduces them.</li>
+  <li><b>Simultaneous CI runs</b>: a plan job takes a lock only briefly; an apply holds it for its duration. Queue applies per environment rather than fighting over the lock; if a lock is stuck after a crashed run, confirm no apply is running before force-unlocking.</li>
+</ul>
+
+<h2 id="tofu">Terraform vs OpenTofu in December 2026</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Terraform (HashiCorp / IBM)</th><th>OpenTofu (Linux Foundation)</th></tr></thead>
+<tbody>
+<tr><td class="n">License</td><td>BUSL 1.1</td><td>MPL 2.0</td></tr>
+<tr><td class="n">Latest (Dec 2026)</td><td>1.17.3 (2 Dec 2026)</td><td>1.13.12 security release (17 Dec 2026); 1.12.0 (14 May 2026)</td></tr>
+<tr><td class="n">S3 native locking</td><td>1.10 experimental, <b>1.11 GA</b></td><td><b>1.10</b>; preferred mechanism</td></tr>
+<tr><td class="n">DynamoDB locking</td><td>Deprecated, future removal</td><td>Fully supported, no deprecation plans; both can be enabled together</td></tr>
+<tr><td class="n">State/plan encryption at rest</td><td>Not in the CLI backend; HCP Terraform / Enterprise manage encryption</td><td><b>Built-in</b>: <code>encryption { }</code> block, AES-GCM, KMS or passphrase key providers, remote state and plan encryption, <code>enforced = true</code></td></tr>
+<tr><td class="n">Notable recent features</td><td>1.15: workspace-mismatch apply guard, <code>aws login</code> S3 auth, deprecated attribute on variables/outputs, Stacks improvements</td><td>1.12: dynamic <code>prevent_destroy</code>, <code>destroy = false</code> lifecycle, <code>-json-into</code>, concurrent provider installation, full provider checksums</td></tr>
+</tbody></table></div>
+
+<h2 id="encryption">OpenTofu state encryption — minimum working setup</h2>
+<pre><code>terraform {
+  encryption {
+    key_provider "aws_kms" "state" { key_id = "arn:aws:kms:ap-northeast-2:111122223333:key/…" }
+    method "aes_gcm" "state" { keys = key_provider.aws_kms.state }
+    state { method = method.aes_gcm.state }
+    plan  { method = method.aes_gcm.state }
+  }
+}</code></pre>
+<ul>
+  <li><b>Existing unencrypted state</b>: OpenTofu refuses to read plaintext once encryption is on. Add an <code>unencrypted</code> method for the migration, apply once, then remove it. Keep a backup and the keys safe — losing the key makes state unrecoverable.</li>
+  <li><b>Key rollover</b>: rename or replace key providers only with a <code>fallback</code> block; without it, OpenTofu cannot decrypt old data. Use <code>encrypted_metadata_alias</code> if you must rename a provider.</li>
+  <li><b>AES-GCM key saturation</b>: use a KMS with automatic rotation or a PBKDF2-derived key from a long passphrase; short static keys degrade. <code>state { enforced = true }</code> prevents writing plaintext when the env var config is missing.</li>
+  <li><b>Threat model</b>: at-rest encryption protects against someone reading the state file; it does not protect against the person running <code>tofu</code>, nor against replay of an older state file. Run production applies from CI to keep keys out of developer laptops.</li>
+</ul>
+
+<h2 id="checklist">State backend hardening checklist</h2>
+<ol class="steps">
+  <li>Bucket versioning on; lifecycle rule pruning old <code>*.tflock</code> versions; block public access; SSE enabled.</li>
+  <li><code>use_lockfile = true</code> and <code>encrypt = true</code> in the backend block; <code>dynamodb_table</code> removed after the baking period.</li>
+  <li>IAM role scoped to bucket list + state get/put + lock get/put/delete; separate roles per environment.</li>
+  <li>One backend key per environment; workspaces only where shared credentials are acceptable.</li>
+  <li>Scheduled CI drift plan with <code>-detailed-exitcode</code> and alerting on exit code 2.</li>
+  <li>Plan files stored per run and applied only from the same workspace (guard added in Terraform 1.15).</li>
+  <li>OpenTofu users: encryption block with KMS or passphrase, fallback tested, backup of keys and state verified.</li>
+  <li>Upgrade pinned versions in CI (Terraform 1.17.x / OpenTofu 1.13.x) and review changelogs before bumping.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Do I still need a DynamoDB table for Terraform state locking?</summary><p>No on current Terraform (1.11+) or OpenTofu (1.10+). Set <code>use_lockfile = true</code> on the S3 backend and Terraform/OpenTofu locks via a <code>&lt;key&gt;.tflock</code> object using S3 conditional writes. On Terraform the DynamoDB arguments are deprecated and will be removed; on OpenTofu both remain supported.</p></details>
+  <details><summary>How do I migrate without risking concurrent applies?</summary><p>Add <code>use_lockfile = true</code> alongside <code>dynamodb_table</code> first and run <code>init -reconfigure</code>. Both locks are then acquired (the lock counts as held only if both succeed). After a baking period covering CI, laptops and PR plans, remove <code>dynamodb_table</code> and run <code>init -reconfigure</code> again.</p></details>
+  <details><summary>What IAM permissions does the lock file need?</summary><p>In addition to <code>s3:ListBucket</code> on the bucket and <code>s3:GetObject</code>/<code>s3:PutObject</code> on the state key, the identity needs <code>s3:GetObject</code>, <code>s3:PutObject</code> and <code>s3:DeleteObject</code> on <code>&lt;key&gt;.tflock</code> (and the corresponding path under <code>env:/&lt;workspace&gt;/</code> for workspaces).</p></details>
+  <details><summary>Is OpenTofu a drop-in replacement for Terraform in 2026?</summary><p>Mostly — both use the same HCL and the S3 backend with <code>use_lockfile = true</code>. Differences to check: OpenTofu keeps DynamoDB locking and adds built-in state/plan encryption; Terraform has features like Stacks and newer CLI additions (1.15+). Test a plan in a non-production workspace before switching a whole team.</p></details>
+  <details><summary>How do I detect drift automatically?</summary><p>Run <code>terraform plan -detailed-exitcode</code> (or <code>tofu plan -detailed-exitcode</code>) on a schedule in CI: exit code 0 means no differences, 2 means changes. Send the JSON output or plan summary to your alert channel and triage console changes versus tag noise.</p></details>
+</div>
+
+<h2 id="sources">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://developer.hashicorp.com/terraform/language/backend/s3" target="_blank" rel="noopener">HashiCorp Developer — Terraform S3 backend</a><span class="d"><code>use_lockfile</code> (default false), <code>&lt;key&gt;.tflock</code>, conditional writes, IAM permissions, workspace path layout, DynamoDB deprecation, versioning recommendation</span></li>
+  <li><a class="t" href="https://opentofu.org/docs/language/settings/backends/s3/" target="_blank" rel="noopener">OpenTofu Docs — Backend Type: s3</a><span class="d">S3 locking via <code>If-None-Match</code> with <code>use_lockfile=true</code>; DynamoDB fully supported; migration steps; lockfile version-accumulation note</span></li>
+  <li><a class="t" href="https://jaytank.hashnode.dev/slug-statelock-terraform-state-lock-s3-backend-key-collision" target="_blank" rel="noopener">Jay Tank — Terraform S3 backend state locking and key collisions (2 Dec 2026)</a><span class="d">Terraform 1.10 experimental → 1.11 GA, DynamoDB deprecation, OpenTofu 1.10, key collision cases</span></li>
+  <li><a class="t" href="https://opentofu.org/docs/v1.12/language/state/encryption/" target="_blank" rel="noopener">OpenTofu Docs v1.12 — State and Plan Encryption</a><span class="d">Encryption block, AES-GCM, key providers, enforced, fallback rollover, unencrypted migration method, threat model</span></li>
+  <li><a class="t" href="https://opentofu.org/blog/opentofu-1-12-0/" target="_blank" rel="noopener">OpenTofu — v1.12.0 release (14 May 2026)</a><span class="d">Dynamic <code>prevent_destroy</code>, <code>destroy = false</code> lifecycle, <code>-json-into</code>, concurrent provider install, checksums</span></li>
+  <li><a class="t" href="https://github.com/opentofu/opentofu/releases" target="_blank" rel="noopener">OpenTofu releases (17 Dec 2026)</a><span class="d">v1.13.12 and v1.12.14 security releases (CVE-2026-88922, CVE-2026-19585, CVE-2026-97053)</span></li>
+  <li><a class="t" href="https://github.com/hashicorp/terraform/releases" target="_blank" rel="noopener">HashiCorp Terraform releases</a><span class="d">v1.17.3 (2 Dec 2026); 1.15.x changelog (workspace-mismatch apply error, <code>aws login</code> S3 auth)</span></li>
+  <li><a class="t" href="iac-secrets-management-comparison-2026.html">This site — IaC·시크릿·환경변수 관리 비교 (2026-12-16)</a><span class="d">Korean companion guide: HCP Terraform free tier (500 resources), OpenTofu, Pulumi, Doppler, Infisical pricing</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This guide was checked on 20 December 2026 (KST) from the official Terraform and OpenTofu documentation and release notes listed above. Backend arguments, deprecation timelines and IAM requirements can change between minor versions; test configuration changes in a non-production state first and keep state backups before migrating locking.</div>
