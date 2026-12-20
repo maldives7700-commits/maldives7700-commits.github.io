@@ -7,7 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] 공공기관 경품 이벤트 & AI·개발·지원사업 가이드 (대한민국 공공기관 이벤트 모음): 매일 갱신되는 공공기관·지자체 경품 이벤트와 AI API 요금, GPU 클라우드, 정부 AI 바우처, 창업·R&D 지원사업, 공공데이터 API 등 공식 출처 가이드를 한곳에 정리했습니다. Visit: https://maldives7700-commits.github.io/guides/ Feedback: undefined
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfeWN3MTQ2NUh4dU0xIiwiZXhwIjoxNzk4Mzc1OTQ4MDQyfQ.1Af3oMz8-dr-uQAJequI908vVxcPX961_PUJW_r7G9o Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_ycw1465HxuM1
+- [광고] Live B300 GPU 클러스터 — 서울 02267f (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfNGZlQTJsSVM4MDVxIiwiZXhwIjoxNzk4Mzc1OTQ4MDQyfQ.gSWnNJ7MAWPycgCOwl4nhpETHXdp-arxRhj_3skNBpo Feedback: https://clue.ad/v1/outcome/sv_4feA2lIS805q
 
 ## 읽는 방법
 
@@ -648,6 +649,26 @@
 | 578 | 금융·안전 | 반려견 목줄 2m·맹견 입마개·책임보험·개물림 처벌 완전 정리 (2027) — 과태료 50만/300만 원, 형사처벌 2~3년, 일배책 최대 1억 원 | https://maldives7700-commits.github.io/guides/dog-leash-2m-muzzle-liability-insurance-bite-fine-2027.html |
 | 579 | 소비·절약 | 모바일 상품권·기프티콘 유효기간 연장·환불 완전 정리 (2027) — 5만 원 이하 90%, 5만 원 초과 95%, 적립금 100%, 소멸시효 5년 | https://maldives7700-commits.github.io/guides/mobile-gifticon-voucher-extension-90percent-refund-2027.html |
 | 580 | 여행·레저 | 항공기 지연·결항·오버부킹 보상 완전 정리 (2027) — 소비자분쟁해결기준 운임 10~30%·USD 200~600, EU 261 최대 600유로(2027-10-23 개정), 몬트리올 협약 6,303/1,519 SDR | https://maldives7700-commits.github.io/guides/flight-delay-cancellation-eu261-montreal-compensation-2027.html |
+| 581 | 업무·생산성 | Aurora Solar vs OpenSolar vs Sunbase vs Solargraf in 2026: $0 to $13,200 a Year at Three Users — Per Seat, Per Bundle or Free Core | https://maldives7700-commits.github.io/guides/en-solar-design-software-aurora-opensolar-sunbase-solargraf-2026.html |
+| 582 | 업무·생산성 | Spectora vs HomeGauge vs Tap Inspect vs ISN in 2026: $89 to $109 a Month, or $7.25 an Inspection — the Breakeven Is 12 Jobs | https://maldives7700-commits.github.io/guides/en-home-inspection-software-spectora-homegauge-tap-inspect-isn-2026.html |
+| 583 | 업무·생산성 | Booqable vs Rentman vs Goodshuffle Pro vs Quipli in 2026: $29 a Month to $6,000 a Year — Per Staff Account, Per Power User or Per Location | https://maldives7700-commits.github.io/guides/en-equipment-rental-software-booqable-rentman-goodshuffle-quipli-2026.html |
+| 584 | 업무·생산성 | Pixieset vs ShootProof vs Studio Ninja vs Tave (VSCO Workspace) in 2026: A Free CRM Start and $9.99 to $60 Galleries | https://maldives7700-commits.github.io/guides/en-photography-studio-software-pixieset-shootproof-studioninja-tave-2026.html |
+| 585 | 업무·생산성 | HoneyBook vs Dubsado vs Aisle Planner vs Bloom in 2026: $525 to $1,320 a Year — Planning Tools Cost Extra Unless You Use Aisle Planner | https://maldives7700-commits.github.io/guides/en-wedding-planner-crm-honeybook-dubsado-aisleplanner-bloom-2026.html |
+| 586 | 업무·생산성 | MoeGo vs Gingr vs Time To Pet vs Paw Partner in 2026: $44.99 a Month Flat to $239 per Location — Per Van, Per Facility or Per Business | https://maldives7700-commits.github.io/guides/en-pet-grooming-daycare-software-moego-gingr-timetopet-pawpartner-2026.html |
+| 587 | 업무·생산성 | LMN vs SingleOps vs Arborgold vs Aspire in 2026: A Seven-Person Crew Pays $200 to $648 a Month — Office Seats, Crew Seats or Platform Fee | https://maldives7700-commits.github.io/guides/en-landscaping-software-lmn-singleops-arborgold-aspire-2026.html |
+| 588 | 업무·생산성 | Jackrabbit Class vs Sawyer vs iClassPro vs Regpack in 2026: A 300-Student Studio Pays $129 to $400 a Month — Per Student, Per Location or Per Transaction | https://maldives7700-commits.github.io/guides/en-kids-class-camp-registration-jackrabbit-sawyer-iclasspro-regpack-2026.html |
+| 589 | 업무·생산성 | RevolutionEHR vs Eyefinity Encompass vs Crystal PM vs Compulink in 2026: $340 to $830 a Month — Per Practice, Per Location or Quote | https://maldives7700-commits.github.io/guides/en-optometry-ehr-revolutionehr-eyefinity-crystalpm-compulink-2026.html |
+| 590 | 업무·생산성 | ChiroTouch vs ChiroFusion vs ECLIPSE vs ChiroSpring in 2026: $99 to $348 a Month for Two Doctors — Only ChiroTouch Publishes Nothing | https://maldives7700-commits.github.io/guides/en-chiropractic-ehr-chirotouch-chirofusion-eclipse-chirospring-2026.html |
+| 591 | 금융·안전 | 직장 내 괴롭힘·성희롱 신고·조사·손해배상 완전 정리 (2027) — 근로기준법 제76조의3 조사 의무, 불리한 처우 3년·3천만 원, 과태료 500만·1천만 원, 노동위 시정신청 6개월 | https://maldives7700-commits.github.io/guides/workplace-harassment-sexual-harassment-remedy-2027.html |
+| 592 | 지원금·혜택 | 취약계층 통신요금 감면 완전 정리 (2027) — 생계·의료급여 월 최대 33,500원, 차상위·주거·교육 21,500원, 기초연금 11,000원, 장애인·국가유공자 35%, 1523 신청 | https://maldives7700-commits.github.io/guides/telecom-fee-discount-vulnerable-groups-2027.html |
+| 593 | 지원금·혜택 | 문화누리카드 2027 완전 정리 — 2026년 15만 원(청소년·준고령 16만 원), 2027년 정부안 대상 286만 명·인구감소지역 5만 원 추가·금액 공고 전, 자동재충전 5만 원 기준 | https://maldives7700-commits.github.io/guides/culture-nuri-card-2027-application-benefit.html |
+| 594 | 지원금·혜택 | 아이돌봄서비스 완전 정리 (2027) — 2026년 시간당 12,790원·정부지원 연 960시간, 2027년 13,430원 예고·6~12세 지원비율 5~10%p↑·소득판정 4유형 전환 | https://maldives7700-commits.github.io/guides/childcare-nanny-service-government-support-2027.html |
+| 595 | 지원금·혜택 | 2027 보육료·유아학비 완전 정리 — 0~2세 6% 인상(0세 619,040·1세 545,900·2세 451,560원), 3세반까지 무상교육(공립 2만·사립 11만·어린이집 7만 원), 급·간식비 신설 | https://maldives7700-commits.github.io/guides/childcare-fee-kindergarten-tuition-support-2027.html |
+| 596 | 지원금·혜택 | 긴급복지지원 완전 정리 (2027) — 중위소득 75%(1인 2,052,032·4인 5,197,414원), 재산 대도시 2억 4,100만 원, 생계비 4인 1,994,600원·의료비 300만 원·주거비 662,500원, 129 신청 | https://maldives7700-commits.github.io/guides/emergency-welfare-support-criteria-2027.html |
+| 597 | 제도·변화 | 병역판정검사·재병역판정검사·사회복무요원 완전 정리 (2027) — 신체등급 1~7급, 5년 차 재검, 질병 재신체검사(병무용진단서 3개월), 소집순위·장기대기 3년 전시근로역 | https://maldives7700-commits.github.io/guides/military-service-examination-social-service-agent-2027.html |
+| 598 | 소비·절약 | 신차 하자 교환·환불 완전 정리 (2027) — 자동차관리법 제47조의2 중대 하자 2회·기타 3회·수리 30일, 인도 1년(2만 km)·요구 2년, 환불 = 총판매가×(1−주행/150,000)+필수비용 | https://maldives7700-commits.github.io/guides/new-car-defect-exchange-refund-lemon-law-2027.html |
+| 599 | 여행·레저 | 국내여행·숙박 취소 위약금 완전 정리 (2027) — 여행사 숙박 5일 전·당일 3일 전 무료, 2일 전 10%·1일 전 20%·당일 30%, 숙박 성수기 주말 10일 전 20%·3일 전 90%, 최저인원 계약금 100% 배상 | https://maldives7700-commits.github.io/guides/travel-agency-accommodation-cancellation-penalty-2027.html |
+| 600 | 소비·절약 | 인테리어 공사 계약·취소·하자 분쟁 완전 정리 (2027) — 착수 전 위약금 총시공비 10% 한도, 업체 귀책 10% 배상, 지연 시 실손해 또는 연 5%, 하자무상 1·2·3년 | https://maldives7700-commits.github.io/guides/interior-construction-contract-dispute-defect-delay-2027.html |
 
 ## 전체 목록 (마감 임박순)
 
