@@ -473,6 +473,21 @@
 | 403 | 건강·생활 | 알레르기 비염·천식 MAST 검사·면역치료 비용과 실손보험 완전 정리 — 급여 30%, 설하 월 15~20만 원, 3년 치료 (2026~2027) | https://maldives7700-commits.github.io/guides/allergic-rhinitis-mast-test-immunotherapy-insurance-2027.html |
 | 404 | 금융·안전 | 음주운전 처벌·면허정지·면허취소·벌점 완전 정리 — 0.03% 기준, 0.08% 취소, 2026~2027 개정 도로교통법 | https://maldives7700-commits.github.io/guides/drunk-driving-license-suspension-penalty-2027-guide.html |
 | 405 | 금융·안전 | 연차유급휴가·연차수당 완전 정리 — 최대 25일, 1년 미만 월 1일, 2027년 6월 시간 단위 연차, 사용촉진 (2026~2027) | https://maldives7700-commits.github.io/guides/annual-leave-allowance-labor-law-2027-guide.html |
+| 406 | 업무·생산성 | Zoom Workplace vs Google Meet vs Microsoft Teams vs Whereby in 2026: Per-User vs Per-Host Pricing — Free Limits, Recording Gates and a 10-Person Team Bill | https://maldives7700-commits.github.io/guides/en-video-conferencing-zoom-meet-teams-whereby-pricing-2026.html |
+| 407 | 업무·생산성 | Canto vs Brandfolder vs Bynder vs Frontify in 2026: DAM Pricing — Quote-Only Listings, Vendr Medians and What 10 Users with 1 TB Pay | https://maldives7700-commits.github.io/guides/en-dam-brand-portal-canto-brandfolder-bynder-frontify-2026.html |
+| 408 | 업무·생산성 | NetSuite vs Odoo vs Acumatica vs Microsoft Dynamics 365 Business Central in 2026: ERP Pricing — Per-User Lists, Platform Fees and What 30 Users Cost | https://maldives7700-commits.github.io/guides/en-erp-netsuite-odoo-acumatica-dynamics-365-pricing-2026.html |
+| 409 | 업무·생산성 | Rewardful vs FirstPromoter vs Tolt vs PartnerStack in 2026: SaaS Affiliate Pricing — Revenue Bands, Payout Fees and Cost at $5K, $15K and $40K a Month | https://maldives7700-commits.github.io/guides/en-affiliate-software-rewardful-firstpromoter-tolt-partnerstack-2026.html |
+| 410 | 웹 개발 | Wasabi vs Backblaze B2 vs Acronis Cyber Protect vs Veeam in 2026: Cloud Backup Storage per TB, Egress and Restore Costs | https://maldives7700-commits.github.io/guides/en-cloud-backup-wasabi-backblaze-acronis-veeam-pricing-2026.html |
+| 411 | 업무·생산성 | Riverside vs StreamYard vs Restream vs SquadCast in 2026: Recording vs Live-Streaming Studio Pricing, Track Caps and Hour Limits | https://maldives7700-commits.github.io/guides/en-podcast-video-studio-riverside-streamyard-restream-squadcast-2026.html |
+| 412 | 업무·생산성 | Cin7 Core vs Katana vs inFlow vs Zoho Inventory in 2026: Inventory Software Pricing at 500 and 2,000 Orders a Month | https://maldives7700-commits.github.io/guides/en-inventory-software-cin7-katana-inflow-zoho-inventory-2026.html |
+| 413 | 업무·생산성 | Jane App vs SimplePractice vs Vagaro vs Mindbody in 2026: Clinic Booking & EMR Pricing — Subscriptions, Card Fees and Marketplace Commissions | https://maldives7700-commits.github.io/guides/en-clinic-wellness-booking-janeapp-simplepractice-vagaro-mindbody-2026.html |
+| 414 | 세금·절세 | 2026년 귀속 연말정산 월세 세액공제·전세대출·주택담보대출 이자 공제 완전 정리 — 12월 31일 전입신고, 2027년 1,400만 원·청년 17% (2026~2027) | https://maldives7700-commits.github.io/guides/year-end-tax-monthly-rent-housing-interest-credit-2026.html |
+| 415 | 세금·절세 | 재건축·재개발 조합원 입주권 vs 일반 분양권 세금 완전 정리 — 취득세·양도세 60/70% vs 기본세율, 비과세 특례, 청산금·이주비 대출 (2026~2027) | https://maldives7700-commits.github.io/guides/reconstruction-redevelopment-membership-right-tax-2027.html |
+| 416 | 금융·안전 | 2027 속도위반·신호위반·스쿨존 범칙금·과태료·벌점 완전 정리 — 40점 면허정지, 착한운전 마일리지 10점 감경, 2027년 6월 3회 가중과태료 (2026~2027) | https://maldives7700-commits.github.io/guides/traffic-fine-speeding-school-zone-penalty-points-2027.html |
+| 417 | 금융·안전 | 2027 연장·야간·휴일근로 가산수당 완전 정리 — 주 52시간, 1.5배·2배·2.5배 계산, 5인 미만 예외, 통상임금·포괄임금제 (2026~2027) | https://maldives7700-commits.github.io/guides/overtime-night-holiday-allowance-52hours-2027-guide.html |
+| 418 | 건강·생활 | 갑상선·유방 초음파·조직검사 건강보험·실손 완전 정리 — 급여 조건, 세침·총생검·맘모톰 비용, 4·5세대 실손 청구 (2026~2027) | https://maldives7700-commits.github.io/guides/thyroid-breast-ultrasound-biopsy-insurance-2027-guide.html |
+| 419 | 금융·안전 | 아파트 층간소음 법적 기준·측정·조정·손해배상 완전 정리 — 주간 39dB·야간 34dB, 이웃사이센터 1661-2642, 위자료 판례 (2026~2027) | https://maldives7700-commits.github.io/guides/apartment-floor-noise-decibel-mediation-lawsuit-2027.html |
+| 420 | 여행·레저 | 2027 해외여행 전자여행허가 총정리 — 미국 ESTA 40.62달러·영국 ETA 20파운드·캐나다 eTA 7달러·유럽 ETIAS·일본 비짓재팬웹·JESTA (2026~2027) | https://maldives7700-commits.github.io/guides/overseas-eta-esta-etias-electronic-travel-auth-2027.html |
 
 ## 전체 목록 (마감 임박순)
 
