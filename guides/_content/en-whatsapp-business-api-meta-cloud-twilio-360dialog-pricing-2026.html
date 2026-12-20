@@ -1,0 +1,89 @@
+<p class="lead">Since July 1, 2025, Meta charges the WhatsApp Business Platform <b>per delivered message</b>, not per 24-hour conversation, and only for messages sent by a business to a user. Rates depend on the message category (marketing, utility, authentication, service, plus Meta Business Agent from July 1, 2026) and the recipient's country calling code. From October 1, 2026, US and Canada rates are <b>$0.025 for marketing</b> and <b>$0.0034 for utility, authentication and service</b>; the UK is £0.0458 and £0.0159, Singapore $0.0732 and $0.016, India ₹0.8631 and ₹0.115. Each business phone number gets <b>1,000 free service messages a month</b>, utility/authentication have monthly volume tiers, and messages from users to businesses are free. Going direct on Meta's Cloud API costs Meta's rates only; <b>Twilio adds $0.005 per message</b> (inbound and outbound, plus $0.001 for failed messages), <b>360dialog charges €49/$59 per number a month</b> plus a 7% surcharge on marketing sent through Cloud API, and <b>Gupshup charges $0.001 per message</b>.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>December 20, 2026 (KST) · Meta WhatsApp Business Platform pricing documentation (rates effective 2026-10-01), Twilio pricing (current as of 2026-09), 360dialog pricing comparison (2026-12-04), aissist.io (2026-10-21), vibidsoft (2026-11-25)</dd></div>
+  <div><dt>Meta per-message rates (effective 2026-10-01)</dt><dd><b>US &amp; Canada</b>: marketing <b>$0.025</b>, utility/authentication/service <b>$0.0034</b> · <b>UK</b>: £0.0458 / £0.0159 · <b>Singapore</b>: $0.0732 / $0.016 · <b>India</b>: ₹0.8631 / ₹0.115 (authentication-international ₹2.4971) · <b>UAE</b>: AED 0.2115 / 0.0576 (auth-international 0.1872) · Korea-specific rates are on Meta's rate card and were not among the values verified here — look them up by Korea country calling code (+82) before budgeting</dd></div>
+  <div><dt>What Meta does not charge</dt><dd>Messages from users to businesses · undelivered messages · <b>first 1,000 service messages per business phone number per month</b> (resets monthly, no rollover) · all marketing, utility, authentication and service messages inside a <b>free entry point window</b> (Meta Business Agent messages stay charged) · conversation-based pricing was deprecated on 2025-07-01</dd></div>
+  <div><dt>Message categories</dt><dd><b>Marketing</b>: business-initiated template for promotions, offers, surveys · <b>Utility</b>: template for transactions, orders, billing, post-purchase · <b>Authentication</b>: one-time passcodes · <b>Service</b>: non-template reply inside the 24-hour customer service window (opened and reset by each user message) · <b>Meta Business Agent</b>: non-template messages powered by Meta's Business Agent Platform (added 2026-07-01) · Cloud API stops carrying marketing messages on <b>2027-10-13</b>; marketing moves to the separate Marketing Messages API</dd></div>
+  <div><dt>Volume tiers</dt><dd>Utility and authentication messages only: per-message rates drop at monthly volume tiers that reset each month · marketing has no volume tier on Cloud API (Marketing Messages API can use a max-price feature) · India-billed businesses must move to INR billing by 2026-12-31</dd></div>
+  <div><dt>Meta Cloud API direct</dt><dd>No separate platform or hosting fee listed — you pay Meta's per-message rates only · best for teams with developers who can build and host the bot, webhook and template management themselves · Meta does not charge for failed or undelivered messages</dd></div>
+  <div><dt>Twilio</dt><dd><b>$0.005 per message</b> inbound or outbound, plus Meta's template fees passed through · <b>$0.001 per failed message</b> · no platform fee · utility and authentication rates "start at $0.0034/message" plus Twilio fee · 24-hour customer service window rules apply · inbound messages are charged the $0.005 fee</dd></div>
+  <div><dt>360dialog</dt><dd>Official Meta Solution Partner · <b>Regular €49 / $59 per number/month</b> (tiers €49 / €99 / €500 per number/month) · Meta fees billed at Meta's rates · <b>7% surcharge on marketing messages sent through Cloud API</b> (including automatic fallback from Marketing Messages API) · <b>0% markup</b> on marketing sent through the Marketing Messages API · no fee on incoming messages</dd></div>
+  <div><dt>Gupshup and others</dt><dd>Gupshup Self Serve: <b>no monthly fee</b>, Meta's fee at cost plus <b>$0.001 per message</b> (inbound too), $0.00375 extra per Brazil marketing message outside the Marketing Messages API · India all-in rates: marketing ₹1.15, others ₹0.145 · Infobip, Sinch and Wati per-message rates are behind a sales call or login · BSP premiums overall range from $0.0001 to $0.005 per message or €49–€500 licence per number</dd></div>
+  <div><dt>Worked example — 10,000 US marketing + 5,000 utility/auth + 3,000 service</dt><dd>Meta fees alone: 10,000×$0.025 = $250 + 5,000×$0.0034 = $17 + 2,000×$0.0034 = $6.80 (after 1,000 free service) = <b>$273.80</b> · <b>Cloud API direct: $273.80</b> · <b>Gupshup</b>: + $0.001 × 18,000 = $18 → <b>$291.80</b> · <b>360dialog</b>: + $59 + 7% × $250 ($17.50) = $76.50 → <b>$350.30</b> · <b>Twilio</b>: + $0.005 × 18,000 outbound = $90 → <b>$363.80</b> plus $0.005 per inbound customer message</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="meta">1. How Meta charges — per delivered message, by category and country</h2>
+<p>Meta replaced conversation-based pricing with per-message pricing on July 1, 2025. A business-to-user message has exactly one category and can incur at most one charge; only <b>delivered</b> messages are billed, and user-to-business messages are free. Rates vary by category and market, and Meta publishes them as a rate card. Template messages (marketing, utility, authentication) can be sent at any time; non-template messages (service, Meta Business Agent) can only be sent inside an open <b>24-hour customer service window</b> that opens and resets with each user message.</p>
+<div class="tbl"><table>
+<thead><tr><th>Market</th><th>Marketing</th><th>Utility / Authentication / Service</th></tr></thead>
+<tbody>
+<tr><td class="n">US &amp; Canada</td><td>$0.0250</td><td>$0.0034</td></tr>
+<tr><td class="n">United Kingdom</td><td>£0.0458</td><td>£0.0159</td></tr>
+<tr><td class="n">Singapore</td><td>$0.0732</td><td>$0.016</td></tr>
+<tr><td class="n">India</td><td>₹0.8631</td><td>₹0.115 (auth-international ₹2.4971)</td></tr>
+<tr><td class="n">UAE</td><td>AED 0.2115</td><td>AED 0.0576 (auth-international AED 0.1872)</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>Two sources of free messages:</b> each business phone number gets <b>1,000 free service messages per month</b> (no rollover; charges start at the 1,001st), and all marketing, utility, authentication and service messages inside a <b>free entry point window</b> are free. Utility and authentication have monthly volume tiers that lower the per-message price; marketing does not on Cloud API.</div>
+
+<h2 id="providers">2. BSP fees on top of Meta</h2>
+<p>Business Solution Providers add their own fee — per message, per number per month, or nothing — on top of Meta's rates. The right choice depends on volume and how much you want to build yourself.</p>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Monthly fee</th><th>Per-message fee</th><th>Marketing surcharge</th><th>Inbound messages</th></tr></thead>
+<tbody>
+<tr><td class="n">Meta Cloud API (direct)</td><td>None listed</td><td>Meta rates only</td><td>Meta rates</td><td>Free</td></tr>
+<tr><td class="n">Twilio</td><td>None</td><td>Meta rates + <b>$0.005</b> (in/out); $0.001 failed</td><td>Meta rates</td><td>$0.005/message</td></tr>
+<tr><td class="n">360dialog</td><td><b>€49 / $59</b> per number (tiers €99 / €500)</td><td>Meta rates</td><td><b>7%</b> on Cloud API marketing; 0% on Marketing Messages API</td><td>No fee</td></tr>
+<tr><td class="n">Gupshup</td><td>None</td><td>Meta rates + <b>$0.001</b></td><td>Meta rates + $0.00375 extra on Brazil marketing outside MM API</td><td>$0.001/message</td></tr>
+<tr><td class="n">Infobip / Sinch / Wati</td><td>Quote (Wati plans $49–$299 reported)</td><td>Quote / login</td><td>Quote</td><td>Quote</td></tr>
+</tbody></table></div>
+<p><b>Twilio</b> is the simplest pay-as-you-go option if you already use Twilio for SMS and voice: $0.005 per message in or out plus Meta's pass-through fees, with a $0.001 fee on messages that end in Failed status. At 18,000 outbound messages a month that is $90 in Twilio fees alone. <b>360dialog</b> charges a flat monthly fee per phone number and no markup on Meta's utility, authentication or service rates, but adds a 7% surcharge on marketing sent through Cloud API; marketing sent through the dedicated Marketing Messages API has no markup. Its flat fee pays off at high volume: a number sending 40,000 messages a month pays $59 + 7% of marketing rather than $0.005 × 40,000 = $200 on Twilio. <b>Gupshup</b> is the cheapest per-message BSP here at $0.001, with India all-in rates of ₹1.15 marketing and ₹0.145 other categories.</p>
+
+<h2 id="calc">3. Worked example — 18,000 messages a month</h2>
+<p>Assume 10,000 US marketing templates, 5,000 US utility/authentication templates and 3,000 US service messages in a month. The first 1,000 service messages are free, so 2,000 service messages are charged. Meta's own fees: $250.00 + $17.00 + $6.80 = <b>$273.80</b>.</p>
+<div class="tbl"><table>
+<thead><tr><th>Route</th><th>Meta fees</th><th>Provider fees</th><th>Monthly total</th></tr></thead>
+<tbody>
+<tr><td class="n">Meta Cloud API (direct)</td><td>$273.80</td><td>$0</td><td><b>$273.80</b></td></tr>
+<tr><td class="n">Gupshup</td><td>$273.80</td><td>$18.00 ($0.001 × 18,000)</td><td>$291.80</td></tr>
+<tr><td class="n">360dialog</td><td>$273.80</td><td>$59 + $17.50 (7% × $250)</td><td>$350.30</td></tr>
+<tr><td class="n">Twilio</td><td>$273.80</td><td>$90.00 ($0.005 × 18,000)</td><td>$363.80 + inbound</td></tr>
+</tbody></table></div>
+<p>If the same business sends only utility and authentication messages (no marketing), 360dialog's 7% surcharge disappears: the total is $273.80 + $59 = $332.80, still above Gupshup's $291.80 and direct Cloud API's $273.80. If marketing volume doubles to 30,000 messages, Twilio adds $150 (total $573.80), 360dialog adds $111.50 in surcharge (total $485.30), and Gupshup adds $30 (total $453.80) — direct Cloud API stays at Meta's rates.</p>
+
+<h2 id="choose">4. How to choose</h2>
+<ol class="steps">
+  <li><b>Have developers and high volume?</b> Use Meta Cloud API direct: Meta's per-message rates only. You build template management, the webhook and opt-in handling.</li>
+  <li><b>Need support and a dashboard, low volume?</b> Gupshup at $0.001 per message adds the least; a number sending 5,000 messages a month pays $5.</li>
+  <li><b>Sending mostly utility/authentication at high volume?</b> 360dialog's flat $59 per number beats Twilio's $0.005 above roughly 12,000 messages a month.</li>
+  <li><b>Already on Twilio?</b> Pay-as-you-go at $0.005/message is convenient for SMS + WhatsApp together, but inbound messages are charged too — count both directions.</li>
+  <li><b>Marketing after October 13, 2027:</b> Cloud API stops carrying marketing messages; plan to move marketing to Meta's Marketing Messages API (360dialog charges 0% markup there).</li>
+</ol>
+<div class="warnbox"><b>Watch out:</b> Rates are per market and per category — Korea (+82) rates were not among the values verified here, so look them up on Meta's rate card before budgeting. Failed messages are free on Meta but Twilio charges $0.001 for them. Inbound customer messages are free on Meta and on 360dialog, but Twilio charges $0.005 and Gupshup $0.001. Profile, template and opt-in quality rules still apply regardless of provider.</div>
+
+<h2 id="faq">FAQ</h2>
+<div class="faq">
+  <details><summary>How much does WhatsApp Business API cost per message?</summary><p>Meta charges per delivered business-to-user message, by category and market. From October 1, 2026, US and Canada: $0.025 marketing, $0.0034 utility/authentication/service; UK £0.0458/£0.0159; Singapore $0.0732/$0.016; India ₹0.8631/₹0.115. The first 1,000 service messages per business phone number each month are free.</p></details>
+  <details><summary>Is WhatsApp Business API free for user-initiated messages?</summary><p>Yes. Meta does not charge for messages from users to businesses. Businesses may also reply with service messages inside the 24-hour customer service window; the first 1,000 service messages per number per month are free, then $0.0034 in the US.</p></details>
+  <details><summary>Does 360dialog charge more than Meta?</summary><p>360dialog charges a flat €49/$59 per number per month (tiers €99/€500) plus Meta's rates, adds a 7% surcharge on marketing sent through Cloud API, and no markup on marketing sent through the Marketing Messages API. No fee on incoming messages.</p></details>
+  <details><summary>What does Twilio charge on top of Meta?</summary><p>Twilio charges $0.005 per WhatsApp message inbound or outbound, passes through Meta's template fees, and charges $0.001 per failed message. There is no platform fee.</p></details>
+  <details><summary>How much does Gupshup cost?</summary><p>No monthly fee on Self Serve; Meta's fee at cost plus $0.001 per message (inbound too). India all-in rates are about ₹1.15 for marketing and ₹0.145 for other categories.</p></details>
+  <details><summary>What happens to marketing messages in October 2027?</summary><p>Meta's Cloud API stops carrying marketing messages on October 13, 2027; marketing moves to the dedicated Marketing Messages API. 360dialog charges no markup on marketing sent through the Marketing Messages API.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing" target="_blank" rel="noopener">Meta — Pricing on the WhatsApp Business Platform (rates effective 2026-10-01)</a><span class="d">Per-message pricing since 2025-07-01, charged only for delivered business-to-user messages; 5 categories (marketing, utility, authentication, service, Meta Business Agent from 2026-07-01); 1,000 free service messages per business phone number/month; free entry point window; utility/authentication volume tiers; Cloud API marketing ends 2027-10-13; conversation-based pricing deprecated</span></li>
+  <li><a class="t" href="https://www.twilio.com/en-us/whatsapp/pricing" target="_blank" rel="noopener">Twilio — WhatsApp messaging pricing (current as of September 2026)</a><span class="d">$0.005 per message inbound or outbound, Meta template fees passed through, utility/authentication from $0.0034/message, $0.001 failed-message fee, 24-hour customer service window, 1,000 free service messages/month</span></li>
+  <li><a class="t" href="https://360dialog.com/blog/whatsapp-api-pricing-comparison/" target="_blank" rel="noopener">360dialog — WhatsApp API pricing compared: 360dialog vs 9 providers (2026-12-04)</a><span class="d">Ten providers' pricing pages read 2026-12-02: 360dialog Regular €49/$59 per number, Meta rates, 7% Cloud API marketing surcharge, 0% on MM API; Gupshup $0.001 per message and $0.001 inbound; Twilio Meta + $0.005; Cloud API marketing end date 2027-10-13</span></li>
+  <li><a class="t" href="https://aissist.io/insights/whatsapp-business-api-pricing" target="_blank" rel="noopener">Aissist — WhatsApp Business API pricing 2026: rates and providers (2026-10-21)</a><span class="d">Rates by market (North America $0.025 marketing / $0.0034 others), provider fees Oct 2026: 360dialog €49/€99/€500 per number, Twilio $0.005, Gupshup $0.001; Infobip/Sinch/Wati behind login</span></li>
+  <li><a class="t" href="https://www.vibidsoft.com/whatsapp-business-api-providers" target="_blank" rel="noopener">Vibidsoft — WhatsApp Business API pricing &amp; providers (2026-11-25)</a><span class="d">Meta rate card effective 2026-10-01: India, UAE, UK, US/Canada, Singapore marketing and utility/authentication/service rates; Meta Cloud API direct, Twilio, Gupshup fee structures; India INR billing deadline 2026-12-31</span></li>
+  <li><a class="t" href="https://speedsharma.com/blog/whatsapp-cloud-api-vs-bsp" target="_blank" rel="noopener">SpeedSharma — WhatsApp Cloud API vs BSP (Twilio, 360dialog, Gupshup) cost calculator (2026-09-13)</a><span class="d">Twilio $0.005 per message sent or received plus $0.001 failed; Gupshup $0.001 per template and session message in either direction</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This guide is general pricing information checked on December 20, 2026 (KST) from Meta's pricing documentation, provider pricing pages and independent reviews dated September–December 2026, not a quote or recommendation. WhatsApp rates change by pricing calendar and market, and Korea-specific rates were not among the values verified here. Confirm current rates on Meta's WhatsApp rate card and with your chosen provider before budgeting.</div>

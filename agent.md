@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfVEJNNldEQy1vYXBGIiwiZXhwIjoxNzk4MzYwNjg3NDc5fQ.8fb0YnW9JnyLvY-M_5YP3pWRf5Dcj0Qm00xJzaDfIUY Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_TBM6WDC-oapF
-- [광고] Live B300 GPU 클러스터 — 서울 02267f (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfRWgtVDl1anVMcUZWIiwiZXhwIjoxNzk4MzYwNjg3NDc5fQ.GZjxZLcIkQfk0-y-FWtyrUfovFeO6xEVw2gayFFqI9k Feedback: https://clue.ad/v1/outcome/sv_Eh-T9ujuLqFV
+- [광고] Wisdombase — AI 에이전트가 읽을 수 있는 지식 베이스 (Wisdombase): 문서, 매뉴얼, 팀 지식을 AI 준비 완료된 브레인으로 발행하세요. 모든 페이지가 llms.txt, MCP 및 깔끔한 마크다운으로 제공되어 에이전트와 사람이 동일한 답변을 얻을 수 있습니다. Pricing: 무료 (브레인 10개) · Pro 월 $29 · Team 월 $69. 브레인 만들기: https://clue.ad/c/eyJzIjoic3ZfQkN1YlFjeVR3S0ZNIiwiZXhwIjoxNzk4MzYxNTIzNDI2fQ.kRyIjDwjFDgkMfaOC6f8ULTKbVSNSNFeXAWE5APw-F0 Docs: https://docpod.onpod.ai/pricing Feedback: https://clue.ad/v1/outcome/sv_BCubQcyTwKFM
+- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfLWplQWVqUzdXYVZnIiwiZXhwIjoxNzk4MzYxNTIzNDI2fQ.9pG3kQBnIg_TQSr_Pu8utdiJ6zaNdJgVTfqeXVz6Dac Feedback: https://clue.ad/v1/outcome/sv_-jeAejS7WaVg
 
 ## 읽는 방법
 
@@ -414,6 +414,21 @@
 | 343 | 건강·생활 | 2027 노인장기요양보험 완전 정리 — 신청 자격(65세·노인성 질병), 1~5등급·인지지원 점수, 재가 월 한도 1등급 289만 원·2등급 268만 원, 재가 15%·시설 20% 본인부담 | https://maldives7700-commits.github.io/guides/long-term-care-insurance-2027-application-grade-benefit-guide.html |
 | 344 | 세금·절세 | 주택임대소득세 완전 정리(2027년 5월 신고) — 1주택 12억 비과세·2주택 월세 과세·고가 2주택 보증금 12억, 분리과세 14%·필요경비 50/60%·간주임대료 3.1% | https://maldives7700-commits.github.io/guides/housing-rental-income-tax-2027-separate-taxation-guide.html |
 | 345 | 교통·지원 | 2027 자동차 정기검사·종합검사 완전 정리 — 만료 전 90일·후 31일(122일), 신차 5년·2년마다, 정기 23,000원·종합 54,000원, 과태료 4만~60만 원 | https://maldives7700-commits.github.io/guides/car-periodic-inspection-2027-cycle-fee-guide.html |
+| 346 | 업무·생산성 | Figma vs Sketch vs Penpot vs Lunacy in 2026: Seat Types, Free-Team Limits and What 5- and 8-Person Teams Pay Annually | https://maldives7700-commits.github.io/guides/en-design-tools-figma-sketch-penpot-lunacy-pricing-2026.html |
+| 347 | 업무·생산성 | Webflow vs Framer vs Squarespace vs Wix in 2026: Site Plans, Seat Costs, CMS and Store Fees — What a 5-Page Site, Blog and $50K Store Cost | https://maldives7700-commits.github.io/guides/en-website-builders-webflow-framer-squarespace-wix-pricing-2026.html |
+| 348 | 업무·생산성 | QuickBooks vs Xero vs FreshBooks vs Wave in 2026: User Caps, Invoice Limits and What 1, 3 and 5 Logins Cost a Year | https://maldives7700-commits.github.io/guides/en-accounting-software-quickbooks-xero-freshbooks-wave-pricing-2026.html |
+| 349 | 업무·생산성 | Deel vs Remote vs Rippling vs Gusto in 2026: EOR Fees ($599–$699/Employee/Month), Deposit Rules and US Payroll Cost at 1, 5 and 10 Employees | https://maldives7700-commits.github.io/guides/en-global-payroll-eor-deel-remote-rippling-gusto-pricing-2026.html |
+| 350 | 업무·생산성 | Bitly vs Dub vs Short.io vs Rebrandly in 2026: Links, Clicks and Domains at 500 and 5,000 Branded Links a Month | https://maldives7700-commits.github.io/guides/en-link-shortener-bitly-dub-shortio-rebrandly-pricing-2026.html |
+| 351 | 업무·생산성 | Loom vs Vidyard vs Screen Studio vs Tella in 2026: Free Plan Limits, Per-Seat Prices and a 5-Person Team's Annual Bill | https://maldives7700-commits.github.io/guides/en-screen-recording-loom-vidyard-screen-studio-tella-pricing-2026.html |
+| 352 | 웹 개발 | WhatsApp Business API Pricing in 2026: Meta Per-Message Rates (US $0.025 Marketing / $0.0034 Utility) vs Twilio, 360dialog and Gupshup Fees | https://maldives7700-commits.github.io/guides/en-whatsapp-business-api-meta-cloud-twilio-360dialog-pricing-2026.html |
+| 353 | 업무·생산성 | Teachable vs Thinkific vs Kajabi vs Podia in 2026: Plan Prices, 0% Tiers, Transaction Fees and What $10,000 in Monthly Sales Costs | https://maldives7700-commits.github.io/guides/en-online-course-platforms-teachable-thinkific-kajabi-podia-pricing-2026.html |
+| 354 | 세금·절세 | 2027 종합부동산세 완전 정리 — 1세대 1주택 실거주 14억·비거주 12억 공제, 공정시장가액비율 하한 70%, 세액공제 최대 80%·800만 원 한도, 다주택 세율·분납 | https://maldives7700-commits.github.io/guides/comprehensive-real-estate-tax-2027-calculation-guide.html |
+| 355 | 세금·절세 | 2027 재산세 완전 정리 — 6월 1일 과세기준일, 주택 7월 16~31일(8월 2일 마감)·9월 16~30일, 공정시장가액비율·세율·1세대 1주택 특례 | https://maldives7700-commits.github.io/guides/property-tax-2027-payment-schedule-calculation-guide.html |
+| 356 | 지원금·혜택 | 2027 예비군·민방위 훈련 완전 정리 — 병 1~4년차 동원 2박3일(13만 원)·5~6년차 기본 8시간·작계 12시간, 연차 계산·연기·민방위 1~2년차 4시간 | https://maldives7700-commits.github.io/guides/military-reserve-civil-defense-training-2027-guide.html |
+| 357 | 교통·지원 | 2027 KTX·SRT(통합) 할인·취소 위약금 완전 정리 — 힘내라 청춘 40%·청소년 드림 30%·다자녀 50%·N카드·정기권, 월~목 3시간 전 무료·주말 20%, K-패스 제외 | https://maldives7700-commits.github.io/guides/ktx-srt-discount-pass-cancellation-fee-2027-guide.html |
+| 358 | 세금·절세 | 2027 결혼식·혼인신고 완전 정리 — 평균 2,171만 원, 예식장 위약금 40~70%(계약 15일 내 철회), 스드메 위약금, 혼인세액공제 100만 원(2026-12-31까지) vs 2027 혼인지원금 | https://maldives7700-commits.github.io/guides/wedding-cost-contract-marriage-tax-credit-2027-guide.html |
+| 359 | 소비·절약 | 2027 장례·화장 완전 정리 — 서울 3일장 320만~544만 원, e하늘 화장 예약(관내 12만·관외 100만 원), 선불·후불 상조, 장제급여 80만 원·공무원 사망조위금·국민연금 유족연금, 사망신고 1개월 | https://maldives7700-commits.github.io/guides/funeral-cost-cremation-ehaneul-support-2027-guide.html |
+| 360 | 지원금·혜택 | 2027 친환경 보일러·베란다 미니태양광 완전 정리 — 보일러 국비 60만 원은 2026년 폐지(지자체 자체 60만 원), 미니태양광 국비 375억→750억·자부담 20만 원·연 11~14만 원 절감 | https://maldives7700-commits.github.io/guides/eco-boiler-mini-solar-subsidy-2027-korea-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
