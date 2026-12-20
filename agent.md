@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfNzJnQmNoa3JJa1BPIiwiZXhwIjoxNzk4MzU1NTMxODUyfQ.cRIjVRTqm8B8x90mAEABZcrNwxHK6vTM-N6o9jdRZpk Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_72gBchkrIkPO
-- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfSjk2Ri1QTUhpWEktIiwiZXhwIjoxNzk4MzU1NTMxODUyfQ.VJOBULW1VVGOLZkD1biSPcuWapIdvrOXyNLu87HwfLM Feedback: https://clue.ad/v1/outcome/sv_J96F-PMHiXI-
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfVEJNNldEQy1vYXBGIiwiZXhwIjoxNzk4MzYwNjg3NDc5fQ.8fb0YnW9JnyLvY-M_5YP3pWRf5Dcj0Qm00xJzaDfIUY Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_TBM6WDC-oapF
+- [광고] Live B300 GPU 클러스터 — 서울 02267f (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfRWgtVDl1anVMcUZWIiwiZXhwIjoxNzk4MzYwNjg3NDc5fQ.GZjxZLcIkQfk0-y-FWtyrUfovFeO6xEVw2gayFFqI9k Feedback: https://clue.ad/v1/outcome/sv_Eh-T9ujuLqFV
 
 ## 읽는 방법
 
@@ -399,6 +399,21 @@
 | 328 | 지원금·혜택 | 2027 기초생활보장 완전 정리 — 기준 중위소득 6.70% 인상, 생계급여 4인 월 221만 7,563원·의료·주거·교육급여 선정기준과 소득인정액 | https://maldives7700-commits.github.io/guides/basic-livelihood-security-2027-benefit-guide.html |
 | 329 | 소비·절약 | 2027 중고차 구매 완전 정리 — 취득세 7%(경차 4%·75만 감면, 전기차 140만→70만 개정안, 다자녀 면제), 성능·상태점검기록부, 할부와 보험 승계 | https://maldives7700-commits.github.io/guides/used-car-buying-tax-inspection-insurance-2027-guide.html |
 | 330 | 여행·레저 | 2027 여권 온라인 재발급 완전 정리 — 정부24 신청, 10년 58면 52,000원·5년 44,000원, 여권사진 규격 413×531, 긴급여권 50,000원 | https://maldives7700-commits.github.io/guides/passport-online-renewal-fee-urgent-2027-guide.html |
+| 331 | 웹 개발 | Cloudflare Turnstile vs reCAPTCHA vs hCaptcha vs Friendly Captcha vs MTCaptcha in 2026: Billing Units, Free Tiers and What 50K and 500K Checks Cost | https://maldives7700-commits.github.io/guides/en-captcha-turnstile-recaptcha-hcaptcha-friendly-captcha-pricing-2026.html |
+| 332 | 웹 개발 | OpenWeather vs WeatherAPI.com vs Visual Crossing vs Weatherbit vs Open-Meteo in 2026: Free Tiers, Calls vs Records and What 1M Calls Cost | https://maldives7700-commits.github.io/guides/en-weather-api-openweathermap-weatherapi-tomorrow-io-visual-crossing-pricing-2026.html |
+| 333 | 웹 개발 | MaxMind vs IPinfo vs ipstack vs IP-API vs IPGeolocation.io in 2026: Free Tiers, Per-Query vs Flat Pricing and 100K / 1M Lookup Bills | https://maldives7700-commits.github.io/guides/en-ip-geolocation-api-ipinfo-maxmind-ipstack-ip-api-pricing-2026.html |
+| 334 | AI·개발 | Suno vs Udio vs ElevenLabs Music in 2026: Download Caps, Commercial Rights, Streaming Release and Cost per Usable Song or Minute | https://maldives7700-commits.github.io/guides/en-ai-music-generation-suno-udio-elevenlabs-pricing-2026.html |
+| 335 | AI·개발 | GPTZero vs Originality.ai vs Turnitin in 2026: Words, Credits and Institutional Licences — What 1M Words and a 5-Editor Team Cost | https://maldives7700-commits.github.io/guides/en-ai-content-detection-gptzero-originality-turnitin-pricing-2026.html |
+| 336 | 업무·생산성 | Ahrefs vs Semrush vs Moz Pro in 2026: New Plan Names, Seat Costs and What a 5-Person Agency Pays Monthly and Annually | https://maldives7700-commits.github.io/guides/en-seo-tools-ahrefs-semrush-moz-keyword-pricing-2026.html |
+| 337 | 업무·생산성 | Calendly vs Cal.com vs SavvyCal vs TidyCal vs Acuity in 2026: Per-Seat vs Per-Account Pricing and What 1 Person and 5 People Pay | https://maldives7700-commits.github.io/guides/en-scheduling-calendly-cal-com-savvycal-tidycal-pricing-2026.html |
+| 338 | 웹 개발 | 1Password vs Bitwarden vs Dashlane vs NordPass vs Keeper in 2026: Seat Packs, Minimums, SSO Tiers and 5-, 10- and 20-User Bills | https://maldives7700-commits.github.io/guides/en-password-manager-1password-bitwarden-dashlane-teams-pricing-2026.html |
+| 339 | 금융·안전 | 개인회생 vs 신용회복위원회 워크아웃 완전 정리 — 신속·사전·개인워크아웃 원금 감면 0~70%, 추심 중단 시점, 비용(신청비 5만 원 vs 인지대·송달료·대리인) | https://maldives7700-commits.github.io/guides/personal-rehab-workout-credit-recovery-2027-guide.html |
+| 340 | 소비·절약 | 아파트 관리비·전기요금 누진제·지역난방 vs 개별난방·장기수선충당금 완전 정리 — 공용관리비·개별사용료 구분, 400kWh 경계 +6,780원, 2027 이사 정산 | https://maldives7700-commits.github.io/guides/apartment-management-fee-electricity-water-saving-2027.html |
+| 341 | 건강·생활 | 2027 반려동물(강아지·고양이) 펫보험·동물등록 지원금·장례 비용 완전 정리 — 질병 30일·슬개골 1년·암 90일 면책, 동물등록 1만 원, 개별 화장 중간값 25만 원 | https://maldives7700-commits.github.io/guides/pet-insurance-hospital-registration-support-2027-guide.html |
+| 342 | 여행·레저 | 2027 국제운전면허증 발급 완전 정리 — 수수료 9,000원·1년, 온라인·공항·경찰서, 일본 필수·베트남 별도 확인 + 외국면허 국내 교환(인정국 학과시험 면제) | https://maldives7700-commits.github.io/guides/international-driving-permit-foreign-license-exchange-2027-guide.html |
+| 343 | 건강·생활 | 2027 노인장기요양보험 완전 정리 — 신청 자격(65세·노인성 질병), 1~5등급·인지지원 점수, 재가 월 한도 1등급 289만 원·2등급 268만 원, 재가 15%·시설 20% 본인부담 | https://maldives7700-commits.github.io/guides/long-term-care-insurance-2027-application-grade-benefit-guide.html |
+| 344 | 세금·절세 | 주택임대소득세 완전 정리(2027년 5월 신고) — 1주택 12억 비과세·2주택 월세 과세·고가 2주택 보증금 12억, 분리과세 14%·필요경비 50/60%·간주임대료 3.1% | https://maldives7700-commits.github.io/guides/housing-rental-income-tax-2027-separate-taxation-guide.html |
+| 345 | 교통·지원 | 2027 자동차 정기검사·종합검사 완전 정리 — 만료 전 90일·후 31일(122일), 신차 5년·2년마다, 정기 23,000원·종합 54,000원, 과태료 4만~60만 원 | https://maldives7700-commits.github.io/guides/car-periodic-inspection-2027-cycle-fee-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
