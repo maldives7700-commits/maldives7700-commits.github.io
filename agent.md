@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfUEJFSHJkUk0zWXV1IiwiZXhwIjoxNzk4NDExMjgzNjAzfQ.Od-TH__pWIH4Q3ChyVFzTTbvZ9O9O6kkmdI0zJI3Ebc Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_PBEHrdRM3Yuu
-- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfSmVNdFhiT0RjYU5tIiwiZXhwIjoxNzk4NDExMjgzNjAzfQ.VTbTatYrdytoyK5CxcRVN7-nzwgZu_4XLPk0wxgNp_M Feedback: https://clue.ad/v1/outcome/sv_JeMtXbODcaNm
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfV1hUNXdCNWExZXFLIiwiZXhwIjoxNzk4NDEyOTYxNjI1fQ.nmWwdAtDun6gPYu8ElRiRv-3Dm6fTlBeTv-wE-s_vjU Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_WXT5wB5a1eqK
+- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfWkxXSjZ3ZGNvUGEwIiwiZXhwIjoxNzk4NDEyOTYxNjI1fQ.XvGfTnRQ2ObdPRxVuRvDDz3MVCAWZxTYw_i9c08a4Cw Feedback: https://clue.ad/v1/outcome/sv_ZLWJ6wdcoPa0
 
 ## 읽는 방법
 
@@ -689,6 +689,26 @@
 | 618 | 지원금·혜택 | 2027 청년 내일채움공제 완전 정리 — 2년형 1,200만·5년형 3,000만 신규 가입 종료, 고용노동부 2027년 부활 추진, 현행 대안 중소기업 재직자 우대 저축공제 월 10~50만 원·기업 20/40% | https://maldives7700-commits.github.io/guides/youth-tomorrow-chaeum-deduction-revival-2027-guide.html |
 | 619 | 건강·생활 | 2027 금연치료 지원 완전 정리 — 연 3차수·최대 6회 상담·12주 처방, 1~2회 본인부담 20%·3~6회 무료, 이수 시 환급, 금연캠프 4박 5일 무료·보건소 금연클리닉 6개월 9회 | https://maldives7700-commits.github.io/guides/smoking-cessation-treatment-health-insurance-camp-2027-guide.html |
 | 620 | 제도·변화 | 2027 건축물대장·등기부등본 발급 완전 정리 — 건축물대장 인터넷 무료(방문 500원), 등기사항증명서 2026-11-23부터 인터넷 1,400원·방문 1,600원·열람 1,100원, 소유자 전자발급 무료 | https://maldives7700-commits.github.io/guides/building-register-real-estate-registry-certificate-2027-guide.html |
+| 621 | 업무·생산성 | ArcGIS Online vs Mapbox vs CARTO vs Felt in 2026: Quote-Only Enterprises, $5 per 1,000 Map Loads and a $199-a-Month Team Plan | https://maldives7700-commits.github.io/guides/en-gis-geospatial-platform-arcgis-mapbox-carto-felt-2026.html |
+| 622 | 업무·생산성 | Talkdesk vs Five9 vs NICE CXone vs Genesys Cloud in 2026: $75 to $249 per Agent — and Five9's 50-Seat Floor | https://maldives7700-commits.github.io/guides/en-ccaas-contact-center-talkdesk-five9-nice-cxone-genesys-2026.html |
+| 623 | 업무·생산성 | KnowBe4 vs Proofpoint vs Hoxhunt vs Riot in 2026: $19.56 to $82.68 per Employee — and KnowBe4's 25-Seat, Three-Year Catch | https://maldives7700-commits.github.io/guides/en-security-awareness-training-knowbe4-proofpoint-hoxhunt-riot-2026.html |
+| 624 | 업무·생산성 | Rentle vs HQ Rental Software vs TSD vs FlexiRent in 2026: $120 a Month vs €99 a Month vs Quote-Only | https://maldives7700-commits.github.io/guides/en-car-rental-software-rentle-hq-rental-tsd-flexirent-2026.html |
+| 625 | 업무·생산성 | WellSky vs AlayaCare vs MatrixCare vs AxisCare in 2026: Quote-Only Platforms, $35-per-User Listings and $300–$3,000 a Month Estimates | https://maldives7700-commits.github.io/guides/en-home-care-software-wellsky-alayacare-matrixcare-axiscare-2026.html |
+| 626 | 업무·생산성 | ICE Encompass vs LendingPad vs Arive vs MeridianLink in 2026: $40–$79 per Seat for Brokers vs $500–$1,500 per User for Enterprises | https://maldives7700-commits.github.io/guides/en-mortgage-los-encompass-lendingpad-arive-meridianlink-2026.html |
+| 627 | 업무·생산성 | Ruby vs Smith.ai vs AnswerConnect vs LEX Reception in 2026: $255 for 50 Minutes vs $300 for 30 Calls — Two Different Meters | https://maldives7700-commits.github.io/guides/en-answering-service-ruby-smith-ai-answerconnect-lex-reception-2026.html |
+| 628 | 업무·생산성 | Filestage vs Ziflow vs ReviewStudio vs GoVisually in 2026: $2,388 a Year per Team vs $12 a User — Flat Plans and Seat Plans | https://maldives7700-commits.github.io/guides/en-online-proofing-filestage-ziflow-reviewstudio-govisually-2026.html |
+| 629 | 업무·생산성 | Monte Carlo vs Bigeye vs Sifflet vs Datafold in 2026: $45,000–$50,000 a Year on AWS Marketplace vs $3,000 per Developer | https://maldives7700-commits.github.io/guides/en-data-observability-monte-carlo-bigeye-sifflet-datafold-2026.html |
+| 630 | 업무·생산성 | Watershed vs Persefoni vs Sweep vs Greenly in 2026: €1,400 a Year to $260,000 — a 180× Spread | https://maldives7700-commits.github.io/guides/en-carbon-accounting-watershed-persefoni-sweep-greenly-2026.html |
+| 631 | 금융·안전 | 착오송금 반환지원 완전 정리 (2027) — 건당 5만~1억 원, 잘못 보낸 날부터 1년, 은행 반환요청 후 예금보험공사 신청, 회수비용 8~18% | https://maldives7700-commits.github.io/guides/wrong-bank-transfer-return-kdic-procedure-2027-guide.html |
+| 632 | 금융·안전 | 보이스피싱 피해금 환급 완전 정리 (2027) — 지급정지 3영업일·채권소멸 공고 2개월·환급 14일, 2026년 10월부터 가상자산까지 | https://maldives7700-commits.github.io/guides/voice-phishing-account-freeze-refund-procedure-2027-guide.html |
+| 633 | 제도·변화 | 학교폭력 조치 1~9호 학생부 보존·삭제 완전 정리 (2027) — 1~3호 졸업 즉시 삭제, 4·5호 2년, 6~8호 4년, 8호 심의 불가, 전 전형 대입 반영 | https://maldives7700-commits.github.io/guides/school-violence-record-deletion-college-admission-2027-guide.html |
+| 634 | 세금·절세 | 2027 지방세 분할납부·카드 무이자·자동이체 세액공제 완전 정리 — 재산세 250만 원 초과 3개월 분납, 카드 수수료 0원, 자동이체·전자송달 250~1,600원 | https://maldives7700-commits.github.io/guides/local-tax-installment-card-auto-pay-discount-2027-guide.html |
+| 635 | 지원금·혜택 | 2027 노인일자리 130만 개 완전 정리 — 공익활동 월 29만 원·역량활용 주휴 포함 월 77만 원, 12월 24일 집중 모집, 60세 이상 공동체사업단 | https://maldives7700-commits.github.io/guides/senior-employment-social-activity-support-2027-guide.html |
+| 636 | 건강·생활 | 임신 산전검사·NIPT(니프티) 비용 완전 정리 (2027) — 초음파 7회 급여, NIPT 30만~85만 원 비급여, 주수별 일정·국민행복카드·지자체 지원 | https://maldives7700-commits.github.io/guides/prenatal-checkup-nipt-ultrasound-health-insurance-2027-guide.html |
+| 637 | 건강·생활 | 2027 추나요법·첩약 건강보험 완전 정리 — 추나 연 20회·본인부담 50%(복잡추나 80%), 첩약 6개 질환·한의원 30%·연 2개 질환 20일분, 시범사업 2026-12-31 종료 예정 | https://maldives7700-commits.github.io/guides/chuna-manual-therapy-herbal-medicine-insurance-2027-guide.html |
+| 638 | 건강·생활 | 도수치료·체외충격파·증식치료 실손보험 완전 정리 (2027) — 2026년 7월부터 도수치료 1회 43,850원 급여, 3·4세대 연 350만 원·50회, 5세대는 2,083원 | https://maldives7700-commits.github.io/guides/physical-therapy-shockwave-silson-insurance-2027-guide.html |
+| 639 | 금융·안전 | 2027 햇살론 완전 정리 — 일반보증 1,500만 원·특례 1,000만 원·유스 1,200만 원, 1년 성실상환 이자 50% 페이백 예정, 민생지킴대출·청년기회자금 신설 | https://maldives7700-commits.github.io/guides/sunshine-loan-personal-finance-low-credit-2027-guide.html |
+| 640 | 교통·지원 | 2027 화물차 유가보조금 완전 정리 — 유류세 연동 경유 213원/ℓ·LPG 115.14원, 유가연동 1,700원 초과분 70%, 1톤 683ℓ~12톤 4,308ℓ, 유류구매카드 의무 | https://maldives7700-commits.github.io/guides/oil-subsidy-truck-bus-forklift-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
