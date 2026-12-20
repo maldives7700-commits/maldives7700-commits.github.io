@@ -1,0 +1,108 @@
+<p class="lead">Cloud rendering prices cannot be compared line by line because each provider bills in a different unit: <b>Fox Renderfarm</b> charges per <b>node-hour</b> (CPU $1.224/hour on the Ordinary tier, down to $0.734 after $10,000 in top-ups; GPU $1.80 down to $0.90), <b>RebusFarm</b> bills per <b>GHz-hour</b> on CPU (1.20 euro cents, about 1.41 US cents) and per <b>OctaneBench-hour</b> on GPU (0.45 euro cents, about 0.53 US cents), <b>Chaos Cloud</b> sells <b>Chaos Credits</b> for V-Ray scenes (30,000 credits for $625/year; 60,000 for $1,050/year), and <b>Vast.ai</b> rents raw GPUs by the second (<b>RTX 4090 from $0.29–$0.43 per GPU-hour, typical $0.46–$0.48; RTX 5090 from $0.39–$0.45, typical $0.61–$0.73; H100 from $1.60, typical $1.74</b>, storage and transfer extra). Managed farms include the software setup, scheduler and plugin support; Vast.ai gives you a GPU and you install and licence everything yourself. For a 33-GPU-hour job on one RTX 4090, Vast.ai on-demand at the typical $0.46/hour is about <b>$15</b>, while Fox's GPU rate starts at <b>$0.90/hour ($30+)</b> and carries managed-farm overhead in the price.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>December 20, 2026 (KST) · RadarRender best render farms (2026-11-25) and cloud rendering guide (2026-12-07) · ArchiVinci 17 cloud rendering services (updated October 2026) · mnml.ai render farm guide (2026-11-18, vendor pages read 2026-09-30 and rechecked 2026-11-17/18) · Vast.ai live GPU pricing (2026-11-13 and pricing page) · Aliteq Vast.ai hourly read (2026-12-20 09:20 UTC) · ToolStandard cloud GPU prices (read 2026-12-20) · GPU Ledger Vast.ai prices (2026-12-20 09:35 UTC). USD unless marked.</dd></div>
+  <div><dt>Fox Renderfarm</dt><dd>CPU node-hour: <b>$1.224 Ordinary</b>, $1.102 after $500 top-ups, $0.979 after $2,000, $0.857 after $5,000, <b>$0.734 after $10,000 (Diamond)</b>; 64 GB RAM per CPU node by default, some software surcharged · GPU node-hour: <b>$1.80 / $1.44 / $1.26 / $1.08 / $0.90</b> by tier · <b>$25 free trial</b> and up to 40% bonus on first top-up · TPN and ISO 27001 · says it runs 30,000 CPU and GPU servers · supports Blender, 3ds Max, Maya, Cinema 4D, Houdini, Unreal Engine, Nuke, V-Ray, Arnold · 24/7 support · NDA available · GPU models not always named.</dd></div>
+  <div><dt>RebusFarm</dt><dd>Germany, farm since 2006 · prepaid RenderPoints, <b>1 RP = $1.18</b> (€1) · <b>CPU 1.20 euro cents per GHz-hour</b> (≈1.41 US cents); <b>GPU 0.45 euro cents per OctaneBench-hour</b> (≈0.53 US cents) · <b>25 free RenderPoints</b> (€25 / valued $29.38) · volume discounts <b>5% at 500 RP up to 60% at 50,000 RP</b> · RenderPoints never expire; uploads, downloads and storage free · Farminizer plugin submits from 3ds Max, Maya, Cinema 4D, Blender, SketchUp, Rhino, Revit · supports V-Ray, Corona, Redshift, Octane, Arnold, Maxwell · version support up to 3ds Max/Maya 2027 and V-Ray 7 · GPU node size described differently across pages.</dd></div>
+  <div><dt>Chaos Cloud</dt><dd>Built into V-Ray — one-click rendering without leaving the scene · paid with Chaos Credits: <b>30,000 credits $625/year</b>, <b>60,000 credits $1,050/year</b>, shared across floating-licence users · includes licences, transfers and storage · Smart Sync, Live View · <b>V-Ray only</b> — Corona is not on the supported list (Corona scenes go to a farm such as RebusFarm or GarageFarm) · supports V-Ray for 3ds Max, Maya, SketchUp, Rhino, Revit, Houdini, Modo, Unreal, Cinema 4D · V-Ray itself from $540/year (Solo), $778.80 (Premium), $886.80 (Collection); Corona Solo $414/year.</dd></div>
+  <div><dt>Vast.ai</dt><dd>Marketplace of 40+ data centres; <b>per-second billing</b>, on-demand or interruptible · <b>RTX 4090 24 GB</b>: on-demand from $0.29–$0.43, typical $0.46–$0.48; interruptible from $0.15–$0.32, typical $0.39 · <b>RTX 5090 32 GB</b>: on-demand from $0.39–$0.45, typical $0.61–$0.73; interruptible from $0.20, typical $0.53 · H100 SXM: from $1.60, typical $1.74 · RTX 3090 from $0.07–$0.21 typical · A100 SXM4 $0.34 from, $0.74 typical · storage billed on top and keeps charging while stopped; data transfer set per host; you install Blender/Cycles, Redshift, Octane etc. and manage licences and job setup yourself.</dd></div>
+  <div><dt>Other anchors</dt><dd>GarageFarm: CPU $0.024/$0.036/$0.072 per GHz-h (low/medium/high), GPU $0.004/$0.006/$0.012 per OB-h, $25 trial · Ranch Computing: €0.011–€0.015 per GHz-h CPU, €0.005–€0.009 per OB-h GPU, €30 trial · iRender machine-hour: RTX 4090 $8.20/hr, RTX 5090 $10.80/hr, 8× RTX 4090 $52/hr.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="units">1. Four billing units — why the headline number lies</h2>
+<div class="tbl"><table>
+<thead><tr><th>Unit</th><th>What it measures</th><th>Listed example</th><th>Watch out for</th></tr></thead>
+<tbody>
+<tr><td class="n">Node-hour</td><td>One render node for one hour</td><td>Fox CPU $0.734–$1.224; GPU $0.90–$1.80</td><td>Node specs not always published; software surcharges</td></tr>
+<tr><td class="n">GHz-hour</td><td>CPU speed × render hours</td><td>RebusFarm 1.20 euro cents; GarageFarm $0.024–$0.072</td><td>Definitions of GHz vary by farm</td></tr>
+<tr><td class="n">OctaneBench-hour</td><td>OctaneBench score × render hours</td><td>RebusFarm 0.45 euro cents; GarageFarm $0.004–$0.012</td><td>GPU model and size can differ</td></tr>
+<tr><td class="n">Machine-hour / GPU-hour</td><td>Whole machine or GPU time, including idle and setup</td><td>Vast.ai RTX 4090 $0.46 typical; iRender $8.20–$52</td><td>Keep every GPU busy; storage and transfer extra</td></tr>
+<tr><td class="n">Credits</td><td>Prepaid farm currency converted to money</td><td>Chaos 30,000 credits $625/yr; RebusFarm 1 RP $1.18</td><td>Convert to dollars first; credits never expire at RebusFarm</td></tr>
+</tbody></table></div>
+<p>The only reliable comparison is to run the same test scene on each farm's free trial and compare the final invoices. A cheaper unit price can still cost more per frame if the hardware is slower.</p>
+
+<h2 id="fox">2. Fox Renderfarm: tier math on CPU and GPU</h2>
+<div class="tbl"><table>
+<thead><tr><th>Tier (total top-ups)</th><th>CPU per node-hour</th><th>GPU per node-hour</th></tr></thead>
+<tbody>
+<tr><td class="n">Ordinary</td><td>$1.224</td><td>$1.80</td></tr>
+<tr><td class="n">After $500</td><td>$1.102</td><td>$1.44</td></tr>
+<tr><td class="n">After $2,000</td><td>$0.979</td><td>$1.26</td></tr>
+<tr><td class="n">After $5,000</td><td>$0.857</td><td>$1.08</td></tr>
+<tr><td class="n">After $10,000 (Diamond)</td><td>$0.734</td><td>$0.90</td></tr>
+</tbody></table></div>
+<p>A studio that renders 1,000 CPU node-hours in a month pays $1,224 at Ordinary rates, or $734 once it has reached Diamond. Because rates depend on cumulative top-ups, larger studios should consolidate spending on one account. Fox also offers a $25 trial and up to 40% bonus on the first top-up, and holds TPN and ISO 27001 credentials that studio and broadcast contracts often require.</p>
+
+<h2 id="rebus">3. RebusFarm: RenderPoints and the 60% volume discount</h2>
+<p>RebusFarm sells prepaid RenderPoints (1 RP = $1.18) and bills CPU by GHz-hour (1.20 euro cents) and GPU by OctaneBench-hour (0.45 euro cents). New accounts get 25 free RenderPoints (€25). Volume discounts start at 5% for 500 RP and rise to 60% at 50,000 RP; points never expire, and upload, download and storage are free. The Farminizer plugin submits from inside 3ds Max, Maya, Cinema 4D, Blender, SketchUp, Rhino and Revit and supports V-Ray, Corona, Redshift, Octane, Arnold and Maxwell. Ask which GPU node size your job will use — pages describe GPU configurations differently.</p>
+
+<h2 id="chaos">4. Chaos Cloud: credit packs, V-Ray only</h2>
+<p>Chaos Cloud is the path of least friction for V-Ray users: one button in the scene, Smart Sync to upload only changes, Live View for progress, and licence, transfer and storage included in the credit price. 30,000 Chaos Credits cost $625/year and 60,000 cost $1,050/year, shared across users of a floating licence. The limit is scope: Corona is not supported, so Corona scenes go to a farm such as RebusFarm or GarageFarm; Enscape uses Chaos Cloud for reviews and sharing. V-Ray itself is licensed separately from $540/year (Solo) to $886.80 (Collection).</p>
+
+<h2 id="vast">5. Vast.ai: cheap per hour, DIY setup</h2>
+<div class="tbl"><table>
+<thead><tr><th>GPU</th><th>On-demand from</th><th>On-demand typical</th><th>Interruptible from</th><th>Interruptible typical</th></tr></thead>
+<tbody>
+<tr><td class="n">RTX 4090 24 GB</td><td>$0.29–$0.43</td><td>$0.46–$0.48</td><td>$0.15–$0.32</td><td>$0.39</td></tr>
+<tr><td class="n">RTX 5090 32 GB</td><td>$0.39–$0.45</td><td>$0.61–$0.73</td><td>$0.20</td><td>$0.53</td></tr>
+<tr><td class="n">H100 SXM 80 GB</td><td>$1.60</td><td>$1.74</td><td>$0.45</td><td>$1.60</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Interruptible instances</b> can be reclaimed at any time — good for a batch of renders that can resume, not for a deadline render you are waiting on.</li>
+  <li><b>Storage</b> is billed on top and keeps charging while an instance is stopped; delete what you no longer need.</li>
+  <li><b>Data transfer</b> is set by each host per byte and varies widely; there is no single rate or free allowance.</li>
+  <li><b>Software</b> is your responsibility: install Blender/Cycles, Octane or Redshift, supply licences, configure the scene and manage output transfer.</li>
+  <li>Prices are market statistics from verified hosts, not one data centre — the median matters as much as the cheapest listing.</li>
+</ul>
+<div class="warnbox"><b>Watch out:</b> Vast.ai on-demand listings can vary a lot from host to host (an RTX 4090 "from" of $0.29 versus a median around $0.47). The cheapest listing may be slow to connect or in an inconvenient region. Treat the median as your planning number.</div>
+
+<h2 id="example">6. Worked example: 100 frames on one RTX 4090</h2>
+<p>Assume 100 frames at 20 minutes each on one RTX 4090 = 33.3 GPU-hours.</p>
+<div class="tbl"><table>
+<thead><tr><th>Route</th><th>Rate</th><th>Est. cost</th><th>What you also pay for</th></tr></thead>
+<tbody>
+<tr><td class="n">Vast.ai on-demand RTX 4090</td><td>$0.46/hr typical</td><td><b>~$15.3</b> + storage/transfer</td><td>Your time to set up software and licences</td></tr>
+<tr><td class="n">Vast.ai interruptible</td><td>$0.39/hr typical</td><td><b>~$13.0</b></td><td>Risk of interruption; resumable renders only</td></tr>
+<tr><td class="n">Fox Renderfarm GPU (Ordinary)</td><td>$1.80/node-hr</td><td><b>$60.0</b></td><td>Managed plugins, scheduler, support</td></tr>
+<tr><td class="n">Fox Renderfarm GPU (Diamond)</td><td>$0.90/node-hr</td><td><b>$30.0</b></td><td>Requires $10,000+ cumulative top-ups</td></tr>
+<tr><td class="n">Chaos Cloud</td><td>Credit packs</td><td>Consumes credits from $625/yr pack</td><td>V-Ray license; V-Ray scenes only</td></tr>
+<tr><td class="n">RebusFarm</td><td>0.53 US cents/OB-h</td><td>Compute on your test scene</td><td>Managed plugins; needs OctaneBench score</td></tr>
+</tbody></table></div>
+<p>Run the same 5-frame test on Fox, RebusFarm and your own Vast.ai machine, and compare the final invoice per frame. Include your labour for Vast.ai setup if you are billing your time.</p>
+
+<h2 id="choose">7. How to choose</h2>
+<div class="tbl"><table>
+<thead><tr><th>Situation</th><th>Likely fit</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td class="n">V-Ray studio, wants one-click</td><td>Chaos Cloud</td><td>Inside V-Ray; licence, transfer, storage included</td></tr>
+<tr><td class="n">Mix of renderers, plugin submission</td><td>RebusFarm or GarageFarm</td><td>GPU by OctaneBench-hour; volume discounts; never-expiring points</td></tr>
+<tr><td class="n">Large animation, security paperwork</td><td>Fox Renderfarm</td><td>TPN, ISO 27001, 30,000 servers, tiered rates</td></tr>
+<tr><td class="n">Technical team, flexible batch jobs</td><td>Vast.ai</td><td>Cheapest GPU-hour; DIY setup; interruptible option</td></tr>
+</tbody></table></div>
+
+<h2 id="faq">FAQ</h2>
+<div class="faq">
+  <details><summary>Why can't I compare a Fox node-hour with a RebusFarm GHz-hour?</summary><p>They measure different things: a Fox CPU node-hour is one 64 GB node for an hour, while a RebusFarm GHz-hour is CPU speed multiplied by render hours. A faster or larger node costs more per hour but finishes sooner. Compare cost per frame on your own test scene.</p></details>
+  <details><summary>How much does Fox Renderfarm cost?</summary><p>CPU is $1.224 per node-hour on the Ordinary tier, falling to $0.734 on the Diamond tier after $10,000 in top-ups; GPU is $1.80 down to $0.90 per GPU-hour by tier. New users get a $25 trial and up to 40% bonus on the first top-up.</p></details>
+  <details><summary>Does Chaos Cloud support Corona?</summary><p>No. Chaos Cloud is built into V-Ray and supports V-Ray hosts (3ds Max, Maya, SketchUp, Rhino, Revit, Houdini, Modo, Unreal, Cinema 4D); Corona is not on its supported list, so Corona scenes go to a farm such as RebusFarm or GarageFarm.</p></details>
+  <details><summary>Is Vast.ai cheaper than a render farm?</summary><p>Per GPU-hour, usually much cheaper: an RTX 4090 is around $0.46/hour typical on demand versus Fox's GPU rate of $0.90–$1.80. But Vast.ai is unmanaged — you install software, supply licences and manage transfers — and storage and data transfer cost extra.</p></details>
+  <details><summary>What is the cheapest Vast.ai price?</summary><p>On December 20, 2026 reads, RTX 4090 on-demand listings started at $0.29–$0.43 (typical $0.46–$0.48) and RTX 5090 at $0.39–$0.45 (typical $0.61–$0.73); interruptible RTX 4090 started at $0.15–$0.32 (typical $0.39). Prices update hourly.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://radarrender.com/best-render-farms/" target="_blank" rel="noopener">RadarRender — Best Render Farms 2026: 5 Services Ranked by Use Case (prices as listed November 2026)</a><span class="d">Fox Renderfarm CPU $0.734–$1.224 per node-hour, GPU from $0.90/hr, $25 trial, TPN and ISO 27001; RebusFarm 1.20 euro cents/GHz-h, 0.45 euro cents/OB-h (1.41 and 0.53 US cents), 25 free RenderPoints, volume discounts 5%–60%; Chaos Cloud 30,000 credits $625/year; V-Ray $540–$886.80/year</span></li>
+  <li><a class="t" href="https://www.archivinci.com/blogs/top-cloud-rendering-softwares" target="_blank" rel="noopener">ArchiVinci — 17 Cloud Rendering Services &amp; Render Farms (updated October 2026)</a><span class="d">RebusFarm €25 trial, CPU 1.20 euro cents/GHz-h, GPU 0.45 euro cents/OB-h, volume discounts 5%–60%, free transfer and storage; Fox $25 trial, CPU $1.224 Ordinary to $0.734 after $10,000, 64 GB RAM default; Chaos Cloud 30,000 credits $625/year, 60,000 $1,050/year, Corona not supported</span></li>
+  <li><a class="t" href="https://mnml.ai/blog/render-farm" target="_blank" rel="noopener">mnml.ai — Render Farm Guide 2026: How It Works and Costs (2026-11-18)</a><span class="d">Fox CPU $1.224 down to $0.734, GPU $1.80/$1.44/$1.26/$1.08/$0.90; RebusFarm 1.41 US cents/GHz-h, 0.53 US cents/OB-h; GarageFarm $0.024–$0.072/GHz-h, $0.004–$0.012/OB-h; Ranch €0.011–€0.015; iRender RTX 4090 $8.20/hr, RTX 5090 $10.80/hr, 8× RTX 4090 $52/hr; Chaos Cloud 30,000 credits $625/year, 60,000 $1,050/year</span></li>
+  <li><a class="t" href="https://vast.ai/pricing" target="_blank" rel="noopener">Vast.ai — GPU Pricing: Live Platform Rates (live, December 2026)</a><span class="d">RTX 5090 from $0.39/hr, median $0.61; RTX 4090 from $0.09/hr listing, median $0.46; per-second billing; on-demand, interruptible and reserved tiers</span></li>
+  <li><a class="t" href="https://aliteq.com/vast-ai-pricing" target="_blank" rel="noopener">Aliteq — Vast.ai GPU prices, H100 from $1.60, typical $1.74 (read 2026-12-20 09:20 UTC)</a><span class="d">On-demand: H100 SXM from $1.60 / typical $1.74; RTX 4090 from $0.43 (25th percentile) / typical $0.46; RTX 5090 from $0.39 / typical $0.63; interruptible RTX 4090 from $0.32 typical $0.39; RTX 5090 from $0.20 typical $0.53</span></li>
+  <li><a class="t" href="https://toolstandard.com/gpu-prices/" target="_blank" rel="noopener">ToolStandard — Cloud GPU Prices (read 2026-12-20)</a><span class="d">Vast.ai RTX 4090 cheapest $0.29/hr on-demand, median $0.48, interruptible from $0.15; RTX 5090 cheapest $0.45, median $0.73, interruptible from $0.20; per-second billing; storage and data transfer billed separately</span></li>
+  <li><a class="t" href="https://gpuledger.dev/providers/vast/" target="_blank" rel="noopener">GPU Ledger — Vast.ai GPU rental prices (read 2026-12-20 09:35 UTC)</a><span class="d">RTX 4090 lowest $0.29, median $0.47; RTX 5090 lowest $0.47, median $0.73; per-second billing; host-set data transfer; terms read 2026-10-27</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This article compares published rates and live marketplace reads checked on December 20, 2026 and is general information, not procurement advice. Render farm rates depend on tier, node specs and software surcharges, and Vast.ai prices update hourly. Run a test scene on each provider's trial before committing a production job.</div>
