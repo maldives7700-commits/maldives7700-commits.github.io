@@ -1,0 +1,139 @@
+<p class="lead">"Open weights" is not one license. In late 2026 the strongest open models split into three tiers: <b>plain open-source licenses (MIT, Apache 2.0, OpenMDW-1.1)</b> that need only the notice kept — <b>DeepSeek V4.1 Flash (MIT)</b>, <b>Qwen3.8-27B (Apache 2.0)</b>, <b>OpenAI gpt-oss (Apache 2.0 + a one-line usage policy)</b>, <b>Google Gemma 4 (Apache 2.0)</b>, <b>GLM-5.3-Flash</b>, <b>MiMo-V2.6</b>, <b>NVIDIA Nemotron 3.5</b>; <b>custom licenses with conditions</b> — <b>Llama 4's Community License</b> (700M monthly-user gate, "Built with Llama", Llama-prefixed derivative names, EU exclusion for multimodal weights), <b>Qwen3.8 Max / Flash-Next</b>, <b>Mistral Large 4</b> (a separate commercial license for any model-as-a-service business); and <b>revenue-capped or research-only</b> licenses — <b>Mistral Medium 3.5 / Devstral 2</b> (Modified MIT, no rights above $20M/month revenue) and older Mistral releases (research only). This guide reads the actual license texts checked in November–December 2026 and turns them into a selection checklist for SaaS builders, internal deployments and resellers.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>December 20, 2026 (KST) · license texts read by Berges AI (2026-12-02), GPUwerk (2026-11-07), Second Talent (2026-12-01) and llms.blog (2026-11-19); general information, not legal advice</dd></div>
+  <div><dt>No conditions beyond notice (MIT / Apache 2.0 / OpenMDW-1.1)</dt><dd>DeepSeek V4.1 Flash (MIT) · Qwen3.8-27B, Qwen3.5/3.6 lines (Apache 2.0) · OpenAI gpt-oss-120b/20b and gpt-oss-safeguard (Apache 2.0 + short usage policy) · Google Gemma 4 (Apache 2.0, April 2026) · GLM-5.3-Flash · MiMo-V2.6 · NVIDIA Nemotron 3.5 · Mistral Small 4, Large 3, Ministral 3, Devstral Small 2 (Apache 2.0) · Meta Muse Glimmer (Apache 2.0)</dd></div>
+  <div><dt>Custom conditions</dt><dd><b>Llama 4</b>: over <b>700M MAU</b> at release → request a license (Meta's discretion); display "Built with Llama"; derivatives named "Llama…"; Llama 4 AUP; multimodal weights not licensed to EU-based licensees. <b>Qwen3.8 Max</b>: separate license for MaaS / standalone coding or office assistants once company + affiliates exceed <b>$50M in 12 months</b>; name display above <b>100M MAU or $20M/month revenue</b>. <b>Qwen3.8 Flash-Next</b>: separate license for MaaS / AI Work Assistant at any size; same display threshold. <b>Mistral Large 4</b>: separate commercial license for any MaaS business; internal use exempt</dd></div>
+  <div><dt>Revenue caps / restricted</dt><dd><b>Mistral Medium 3.5, Devstral 2</b> (Modified MIT): no rights if the company or employer had more than <b>$20M</b> consolidated revenue in the previous month, cap covers derivatives. <b>LFM Open License</b>: commercial use only under <b>US$10M/year</b>. <b>Baidu ERNIE 5.5 Flash Base</b>: excludes the <b>EU, UK and South Korea</b>. Older Mistral Large 2407/2411, Pixtral Large, Ministral 8B, Mistral Small 2409: <b>Mistral AI Research License — non-commercial only</b></dd></div>
+  <div><dt>Gemma 1–3 (before Gemma 4)</dt><dd>Gemma Terms of Use + Prohibited Use Policy; commercial use with conditions; distillation or training on Gemma outputs counts as a <b>Gemma derivative</b>; notice file required when sharing copies</dd></div>
+  <div><dt>Key principle</dt><dd>Licenses apply <b>per release</b>. A family can switch licenses between versions (Gemma 3 → Gemma 4 moved from custom terms to Apache 2.0; Qwen 3.8 added custom licenses for Max and Flash-Next). Always read the LICENSE file of the exact checkpoint you download</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="tiers">1. Three tiers of open-weight licenses</h2>
+<div class="tbl"><table>
+<thead><tr><th>Tier</th><th>What it allows</th><th>Models in this tier (Dec 2026)</th><th>What you must do</th></tr></thead>
+<tbody>
+<tr><td class="n">Plain open source<br>(MIT, Apache 2.0, OpenMDW-1.1)</td><td>Any commercial use, modification, fine-tuning, distillation, redistribution, hosting</td><td>DeepSeek V4.1 Flash · Qwen3.8-27B, Qwen3.5/3.6 · gpt-oss-120b/20b · Gemma 4 · GLM-5.3-Flash · MiMo-V2.6 · Nemotron 3.5 · Mistral Small 4, Large 3, Ministral 3, Devstral Small 2 · Meta Muse Glimmer</td><td>Keep the copyright and license notice; mark files you changed (Apache 2.0)</td></tr>
+<tr><td class="n">Custom community license</td><td>Commercial use yes, with conditions (user or revenue thresholds, naming, use policy, geography, MaaS exclusions)</td><td>Llama 4 (and Llama 3.3) · Qwen3.8 Max · Qwen3.8 Flash-Next · Mistral Large 4 · Mistral Medium 3.5 / Devstral 2 · Meta Muse Spark Open · Kimi K3.1 Pro · MiniMax · Liquid LFM</td><td>Check thresholds against <b>your</b> company, display attribution, honor the use policy, get a separate license if you resell models</td></tr>
+<tr><td class="n">Research-only / legacy</td><td>Non-commercial research and evaluation only</td><td>Mistral Large 2407, 2411 · Pixtral Large · Ministral 8B · Mistral Small 2409 (Mistral AI Research License)</td><td>Do not deploy in products; move to a newer checkpoint with an Apache 2.0 or commercial license</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>MIT and Apache 2.0 are the safest default for production</b>: no user thresholds, no naming rules, no use policy baked into the license. DeepSeek states that R1 and later chat models under MIT support commercial use and distillation.</li>
+  <li><b>gpt-oss is Apache 2.0 plus a separate policy.</b> The license itself does not refer to it, but OpenAI's help center says the grant is "subject to our gpt-oss usage policy," which asks users to comply with applicable law. Treat both documents as a package.</li>
+  <li><b>OpenMDW-1.1</b> appears alongside MIT and Apache 2.0 as an OSI-approved open-source license for model weights and is used by some of the no-condition releases listed above.</li>
+</ul>
+
+<h2 id="families">2. Family-by-family license map</h2>
+<h3>DeepSeek</h3>
+<ul>
+  <li><b>V4.1 Flash (October 2026): MIT.</b> Commercial use, fine-tuning, distillation and redistribution allowed with the notice kept. The plain MIT text covers both the repository and the weights.</li>
+  <li>The earliest DeepSeek-V3 weights (December 2024) used DeepSeek's own license with restrictions; only models from R1 (January 2025) onward use MIT.</li>
+</ul>
+<h3>Qwen (Alibaba)</h3>
+<div class="tbl"><table>
+<thead><tr><th>Checkpoint</th><th>License</th><th>Commercial use</th><th>Gate / condition</th></tr></thead>
+<tbody>
+<tr><td class="n">Qwen3.8-27B, Qwen3.5, Qwen3.6</td><td><b>Apache 2.0</b></td><td>Yes</td><td>None — keep notice</td></tr>
+<tr><td class="n">Qwen3.8 Max (open flagship)</td><td>Qwen3.8-Max License</td><td>Yes, with conditions</td><td>MaaS or standalone coding/office assistant → separate license once company + affiliates exceed <b>$50M in any 12 months</b>; internal use exempt; display model name above 100M MAU or $20M monthly revenue</td></tr>
+<tr><td class="n">Qwen3.8 Flash-Next</td><td>Qwen Community License 1.0</td><td>Yes, with conditions</td><td>MaaS or AI Work Assistant → separate license <b>at any size</b>; display model name above 100M MAU or $20M monthly revenue</td></tr>
+</tbody></table></div>
+<h3>OpenAI gpt-oss</h3>
+<ul>
+  <li><b>gpt-oss-120b and gpt-oss-20b (August 2025), gpt-oss-safeguard (October 2025): Apache 2.0.</b> Commercial use allowed; a short usage policy asks users to follow applicable law; keep notices and mark modified files.</li>
+</ul>
+<h3>Google Gemma</h3>
+<ul>
+  <li><b>Gemma 4 (April 2026, later variants): Apache 2.0.</b> Commercial use with notice only; development of other models allowed without restriction.</li>
+  <li><b>Gemma 1–3 and variants</b> (CodeGemma, PaliGemma, ShieldGemma, first EmbeddingGemma, etc.): Gemma Terms of Use + Prohibited Use Policy. Commercial use allowed with conditions; a model trained to perform like Gemma — including by distillation or on Gemma's synthetic outputs — counts as a <b>Gemma derivative</b> and carries the terms; shared copies need a notice file. Outputs themselves are yours. Google reserves the right to restrict use it believes breaks the terms.</li>
+</ul>
+<h3>Meta — Llama 4 and Muse</h3>
+<div class="tbl"><table>
+<thead><tr><th>Condition</th><th>Llama 4 Community License (April 5, 2025; Llama 3.3 has matching terms)</th><th>Meta Muse (2026)</th></tr></thead>
+<tbody>
+<tr><td class="n">Commercial use</td><td>Yes, below the MAU gate</td><td>Muse Glimmer: Apache 2.0; Muse Spark Open: own license</td></tr>
+<tr><td class="n">User threshold</td><td>Products with over <b>700 million monthly active users</b> at the release date must request a license; Meta may grant it at its discretion</td><td>See the specific Muse license</td></tr>
+<tr><td class="n">Attribution</td><td>Display <b>"Built with Llama"</b>; shared derivatives must be named starting with <b>"Llama"</b></td><td>—</td></tr>
+<tr><td class="n">Use policy</td><td>Llama 4 Acceptable Use Policy is made part of the license</td><td>—</td></tr>
+<tr><td class="n">Derivatives and outputs</td><td>Models trained, fine-tuned or improved with Llama or its outputs count and need the Llama prefix when shared</td><td>—</td></tr>
+<tr><td class="n">Geography</td><td>Rights to multimodal Llama 4 models (<b>Scout, Maverick</b>) are withheld from people and companies based in the <b>European Union</b>; end users of products are not affected</td><td>—</td></tr>
+</tbody></table></div>
+<h3>Mistral AI</h3>
+<div class="tbl"><table>
+<thead><tr><th>Checkpoint</th><th>License</th><th>Commercial use</th><th>Condition</th></tr></thead>
+<tbody>
+<tr><td class="n">Mistral Small 4, Large 3, Ministral 3, Devstral Small 2, most current releases</td><td><b>Apache 2.0</b></td><td>Yes</td><td>Notice only</td></tr>
+<tr><td class="n">Mistral Large 4 (October 2026)</td><td>Mistral Ecosystem Open-Weight License</td><td>Yes, except MaaS</td><td>Any model-as-a-service business (directly or via affiliate) needs a separate commercial license from Mistral before commercial use, whatever its size; internal use and Mistral's own products exempt</td></tr>
+<tr><td class="n">Mistral Medium 3.5, Devstral 2</td><td>Modified MIT</td><td>Only below the cap</td><td>No rights at all if the company or employer had over <b>$20M</b> consolidated revenue in the previous month; the cap covers derivatives</td></tr>
+<tr><td class="n">Older releases (Large 2407/2411, Pixtral Large, Ministral 8B, Small 2409)</td><td>Mistral AI Research License</td><td>No</td><td>Personal, scientific or academic research only, including outputs</td></tr>
+</tbody></table></div>
+<h3>Other 2026 families worth knowing</h3>
+<ul>
+  <li><b>Z.ai GLM-5.3-Flash, Xiaomi MiMo-V2.6, NVIDIA Nemotron 3.5</b>: MIT / Apache 2.0 / OpenMDW-1.1 — notice only.</li>
+  <li><b>Kimi K3.1 Pro, MiniMax, Liquid LFM</b>: custom terms. Liquid's LFM Open License caps commercial use at <b>US$10M/year</b> revenue; MiniMax adds revenue limits; Kimi K3.1 Pro adds a model-as-a-service clause.</li>
+  <li><b>Baidu ERNIE 5.5 Flash Base</b> excludes the <b>EU, UK and South Korea</b> outright — a geographic restriction, not a threshold.</li>
+</ul>
+
+<h2 id="triggers">3. The seven clauses that actually trigger obligations</h2>
+<div class="tbl"><table>
+<thead><tr><th>Clause</th><th>Who it hits</th><th>Examples</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td class="n">MAU gate</td><td>Consumer products with very large user bases</td><td>Llama 4: 700M MAU at release date</td><td>If you are above the gate, request a license from Meta before shipping</td></tr>
+<tr><td class="n">Revenue cap</td><td>Companies (including affiliates) above a revenue line</td><td>Mistral Medium 3.5 / Devstral 2: $20M in the previous month; LFM: $10M/year</td><td>Count <b>whole-company</b> revenue, not revenue from the model; pick an Apache 2.0 checkpoint instead</td></tr>
+<tr><td class="n">Model-as-a-Service clause</td><td>Anyone reselling access to the model via API, or building a coding/office assistant on it</td><td>Mistral Large 4 (all sizes), Qwen3.8 Flash-Next (all sizes), Qwen3.8 Max ($50M), Kimi K3.1 Pro</td><td>Get a separate commercial license, or use an Apache 2.0 model for the hosted product</td></tr>
+<tr><td class="n">Attribution and naming</td><td>Products and shared derivatives</td><td>"Built with Llama"; Llama-prefixed names; Gemma notice file; Qwen display above 100M MAU or $20M/month</td><td>Add attribution to the product UI/README and name derivatives correctly</td></tr>
+<tr><td class="n">Use policy</td><td>All users</td><td>Llama 4 AUP; Gemma Prohibited Use Policy; gpt-oss usage policy</td><td>Pass the policy downstream in your terms; avoid prohibited uses</td></tr>
+<tr><td class="n">Derivatives and distillation</td><td>Teams that fine-tune or train on synthetic outputs</td><td>Gemma 1–3: distilled models count as Gemma derivatives; Llama 4: output-trained models need the Llama prefix</td><td>Treat a fine-tune or distillation of a restricted model as the same license tier</td></tr>
+<tr><td class="n">Geography</td><td>Licensees based in excluded countries</td><td>Llama 4 multimodal (Scout/Maverick) withheld from EU-based licensees; ERNIE 5.5 Flash Base excludes EU, UK, South Korea</td><td>Check where your legal entity is established; a US subsidiary does not erase a restricted use</td></tr>
+</tbody></table></div>
+
+<h2 id="scenarios">4. Which license fits which business model</h2>
+<div class="tbl"><table>
+<thead><tr><th>Your situation</th><th>Safest picks</th><th>Avoid or check first</th></tr></thead>
+<tbody>
+<tr><td class="n">Internal tool or back office (no external users)</td><td>Anything, including Qwen3.8 Max and Mistral Large 4 (internal use is exempt), gpt-oss, Gemma 4, DeepSeek</td><td>Research-only Mistral checkpoints (no commercial deployment at all)</td></tr>
+<tr><td class="n">SaaS that embeds a model in a larger product</td><td>MIT / Apache 2.0 models: DeepSeek V4.1 Flash, Qwen3.8-27B, gpt-oss, Gemma 4, Mistral Small 4/Large 3</td><td>Mistral Medium 3.5 / Devstral 2 above $20M/month revenue; Llama 4 if you are near 700M MAU</td></tr>
+<tr><td class="n">Hosted inference API (you resell model access)</td><td>DeepSeek (MIT), Qwen3.8-27B, gpt-oss, Gemma 4, Mistral Small 4 / Large 3 (Apache 2.0)</td><td>Mistral Large 4, Qwen3.8 Flash-Next (separate license at any size), Qwen3.8 Max above $50M, Llama 4 multimodal in the EU</td></tr>
+<tr><td class="n">AI coding or office assistant built on the model as the main product</td><td>Apache 2.0 models</td><td>Qwen3.8 Flash-Next and Qwen3.8 Max MaaS clauses name "coding or office assistant" explicitly</td></tr>
+<tr><td class="n">Fine-tuning and distillation</td><td>MIT / Apache 2.0 models (DeepSeek states distillation is allowed)</td><td>Gemma 1–3 distilled outputs stay Gemma derivatives; Mistral cap "covers derivatives"</td></tr>
+<tr><td class="n">EU-based company using multimodal models</td><td>Gemma 4, Qwen3.8-27B, gpt-oss, DeepSeek</td><td>Llama 4 Scout/Maverick — rights withheld for EU-based licensees; ERNIE 5.5 Flash Base also excludes the EU</td></tr>
+<tr><td class="n">Revenue above $20M/month (whole company)</td><td>MIT / Apache 2.0 models</td><td>Mistral Medium 3.5 / Devstral 2 (no rights at all), LFM ($10M/year cap)</td></tr>
+</tbody></table></div>
+
+<h2 id="compliance">5. Compliance checklist before you ship</h2>
+<ol class="steps">
+  <li><b>Read the LICENSE file of the exact checkpoint.</b> Do not rely on the model family's reputation — Gemma 3 and Gemma 4 use different licenses, and Qwen 3.8 has three different licenses across Max, Flash-Next and 27B.</li>
+  <li><b>Check the company thresholds.</b> Count consolidated revenue of the company and affiliates (Mistral Medium 3.5 / Devstral 2: $20M in the previous month) and monthly users at the release date (Llama 4: 700M).</li>
+  <li><b>Decide whether you are a model-as-a-service.</b> Selling API access to the model, or shipping a standalone coding/office assistant, triggers separate-license clauses in Mistral Large 4, Qwen3.8 Flash-Next and Qwen3.8 Max.</li>
+  <li><b>Ship the attribution.</b> Keep LICENSE and NOTICE files; mark modified files; add "Built with Llama" where required; start shared derivative names with "Llama"; include the Gemma notice file for Gemma 1–3 derivatives.</li>
+  <li><b>Carry the use policy downstream.</b> Llama 4 AUP, Gemma Prohibited Use Policy and the gpt-oss usage policy should be echoed in your terms of service.</li>
+  <li><b>Track derivatives.</b> Record whether any fine-tune or synthetic-data training touches a restricted model (Gemma 1–3, Mistral cap, Llama 4) and apply the same tier.</li>
+  <li><b>Check geography.</b> EU-based entities: avoid Llama 4 multimodal weights; ERNIE 5.5 Flash Base excludes EU, UK and South Korea.</li>
+  <li><b>Save evidence.</b> Keep a dated copy of the license text, model card and download record so a future license change cannot retroactively blur what you agreed to.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Which open-weight models can I use commercially with no conditions beyond keeping the notice?</summary><p>As of November–December 2026: DeepSeek V4.1 Flash (MIT), Qwen3.8-27B and the Qwen3.5/3.6 lines (Apache 2.0), OpenAI gpt-oss-120b/20b (Apache 2.0 plus a short usage policy), Google Gemma 4 (Apache 2.0), GLM-5.3-Flash, MiMo-V2.6, NVIDIA Nemotron 3.5, and Mistral Small 4, Large 3, Ministral 3 and Devstral Small 2 (Apache 2.0). Keep the copyright and license notice and mark changed files.</p></details>
+  <details><summary>Can I build a paid API that resells Llama 4 or Mistral Large 4?</summary><p>Not without a separate agreement. Mistral Large 4 uses the Mistral Ecosystem Open-Weight License: any model-as-a-service business needs a separate commercial license from Mistral, regardless of size. Llama 4 allows commercial use below the 700M MAU gate, but its use policy and attribution/naming rules apply, and the multimodal Scout/Maverick weights are not licensed to EU-based licensees.</p></details>
+  <details><summary>Is Gemma 4 really Apache 2.0 now?</summary><p>Yes. Gemma 4, released in April 2026, moved to Apache 2.0; the Gemma Terms of Use now direct Gemma 4 users to that license. Earlier Gemma 1–3 releases and variants remain under the Gemma Terms of Use and Prohibited Use Policy, and models distilled from Gemma 1–3 outputs count as Gemma derivatives.</p></details>
+  <details><summary>What does the $20M cap on Mistral Medium 3.5 and Devstral 2 mean?</summary><p>Those checkpoints use a Modified MIT license: if your company, or your employer, had more than $20 million in consolidated revenue in the previous month, you have no rights to use them at all, and the cap covers derivatives. The revenue test looks at the whole company and affiliates, not just the model's revenue.</p></details>
+  <details><summary>Are outputs from an open-weight model mine to use?</summary><p>Generally yes — for example Gemma's terms state outputs themselves are yours — but restrictions on outputs differ. Gemma 1–3 treat a model trained to perform like Gemma on synthetic outputs as a Gemma derivative, and Llama 4 counts models trained on its outputs, requiring the Llama prefix when shared. Read the exact clause before using outputs for distillation.</p></details>
+  <details><summary>Can the license change for a model I already downloaded?</summary><p>A new release can carry a different license — Gemma 3 → Gemma 4 and Qwen 3.8's Max/Flash-Next are recent examples. Licenses attach per release, so keep a dated copy of the license text and download record for the exact checkpoint you use.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://berges.ai/open-weights-licenses" target="_blank" rel="noopener">Berges AI — Open-weights AI model licenses compared (last checked 2026-12-02)</a><span class="d">License text read per family: DeepSeek MIT, Gemma 4 Apache 2.0 vs Gemma 1–3 terms, gpt-oss Apache 2.0 + policy, Llama 4 Community License (700M MAU, Built with Llama, Llama-prefix, EU multimodal exclusion), Mistral Apache 2.0 vs Large 4 Ecosystem license vs Medium 3.5/Devstral 2 Modified MIT $20M cap vs research licenses, Qwen 3.8 27B Apache 2.0, Max license $50M, Flash-Next Community License 1.0, Muse Glimmer Apache 2.0</span></li>
+  <li><a class="t" href="https://gpuwerk.com/blog/open-weight-model-licenses/" target="_blank" rel="noopener">GPUwerk — Open-weight LLM licenses for commercial use: 17 compared (2026-11-07)</a><span class="d">No-condition list (MIT, Apache 2.0, OpenMDW-1.1): DeepSeek-V4.1-Flash, GLM-5.3-Flash, MiMo-V2.6, Qwen3.8-27B, gpt-oss, Gemma 4, Nemotron 3.5; MaaS clauses (Kimi K3.1 Pro, Qwen3.8-Flash-Next, Mistral Large 4); revenue caps (LFM $10M/yr, Mistral Modified MIT $20M/month); ERNIE 5.5 Flash Base excludes EU, UK, South Korea</span></li>
+  <li><a class="t" href="https://www.secondtalent.com/resources/open-weight-llms/" target="_blank" rel="noopener">Second Talent — Open-Weight LLMs in 2026: Every Major Model and Licence (2026-12-01)</a><span class="d">License depends on the checkpoint: Qwen3.5/3.6 and 3.8-27B Apache 2.0; Qwen3.8 Max license; Qwen3.8 Flash-Next Qwen Community License 1.0</span></li>
+  <li><a class="t" href="https://www.llms.blog/posts/open-weights-read-the-fine-print-what-model-licenses-actually-permit-in-late-2026" target="_blank" rel="noopener">LLMs Blog — Open Weight Licenses 2026: MIT, Apache &amp; Bespoke Terms (2026-11-19)</a><span class="d">gpt-oss weights Apache 2.0 but grant subject to usage policy; Llama large-company license request at Meta's discretion</span></li>
+  <li><a class="t" href="https://shattered.io/open-weight-models-license-comparison-6-families-16gb-2026/" target="_blank" rel="noopener">Shattered — Open Weight Models: 6 Licenses Compared (2026-10-29)</a><span class="d">Six-family comparison of 16 GB-class models; gpt-oss commercial use with usage policy; attribution flow-down for Llama deployments</span></li>
+  <li><a class="t" href="https://www.meta.com/llama/" target="_blank" rel="noopener">Meta — Llama models and license</a><span class="d">Llama 4 Community License and Acceptable Use Policy reference (license terms summarized above from the 2026 readings)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This guide is a reading of open-weight license texts as reported on December 2, 2026 (KST) and is general information, not legal advice. Licenses differ per release and can change; thresholds apply to whole companies and affiliates. For any commercial deployment, read the LICENSE file of the exact checkpoint and, where thresholds or model-as-a-service clauses are close, consult counsel.</div>

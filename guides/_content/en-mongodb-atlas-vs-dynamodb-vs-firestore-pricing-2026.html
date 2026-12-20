@@ -1,0 +1,160 @@
+<p class="lead">MongoDB Atlas, Amazon DynamoDB and Google Cloud Firestore all store JSON-like documents, but they bill three completely different meters. <b>Atlas</b> sells a cluster (a fixed RAM/CPU tier priced per hour, with the smallest dedicated M10 at <b>$56.94/month</b> and a Flex tier capped at <b>$30/month</b> for 5 GB and 500 ops/sec). <b>DynamoDB on-demand</b> sells requests: <b>$0.125 per million reads</b> and <b>$0.625 per million writes</b> in US East, plus <b>$0.25/GB-month</b> storage, with 25 GB free. <b>Firestore Standard</b> sells documents: in Iowa (<code>us-central1</code>) <b>$0.30 per million reads</b> and <b>$0.90 per million writes</b>, with a daily free tier of 50,000 reads and 20,000 writes — and exactly <b>double</b> those rates in the <code>nam5</code> US multi-region (<b>$0.60 / $1.80</b>), which is where new databases often land by default. This guide puts the December 2026 rate cards side by side, works three realistic monthly bills, and shows where the cheapest option flips.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>December 20, 2026 (KST) · mongodb.com/pricing, MongoDB Atlas billing docs (Flex costs, cluster configuration costs, data transfer), AWS DynamoDB pricing (via Activepieces and Playxoft rate tables checked Oct–Dec 2026), Google Cloud / Firebase Firestore Standard and Enterprise edition pricing pages (last updated 2026-12-18)</dd></div>
+  <div><dt>MongoDB Atlas</dt><dd>Free M0 <b>512 MB</b> · Flex <b>$8–$30/month</b> (5 GB storage, 100–500 ops/sec bands, unlimited transfer) · Dedicated <b>M10 $0.08/hr = $56.94/month</b> (2 vCPU, 2 GB RAM, 10–128 GB storage) · data out on dedicated <b>$0.01/GB</b> same region, <b>$0.02/GB</b> cross-region, <b>$0.09/GB</b> internet · backups billed separately</dd></div>
+  <div><dt>Amazon DynamoDB (US East)</dt><dd>On-demand Standard <b>$0.125/million RRU</b> · <b>$0.625/million WRU</b> · storage <b>$0.25/GB-month</b> (first 25 GB free) · provisioned <b>$0.00013/RCU-hour</b> · <b>$0.00065/WCU-hour</b> (25 RCU + 25 WCU free) · Standard-IA table class <b>$0.155/M RRU</b>, <b>$0.78/M WRU</b>, <b>$0.10/GB-month</b> storage · global tables and PITR/backups billed on top</dd></div>
+  <div><dt>Firestore Standard (us-central1)</dt><dd>Reads <b>$0.30/million</b> (per document) · writes <b>$0.90/million</b> · deletes <b>$0.10/million</b> · stored data <b>$0.000205479/GiB-hour ≈ $0.15/GiB-month</b> · free daily <b>50,000 reads / 20,000 writes / 20,000 deletes / 1 GiB</b> · real-time listeners billed as reads · <b>nam5 multi-region is 2× on operations</b> ($0.60 / $1.80 / $0.20) and storage $0.18/GiB-month</dd></div>
+  <div><dt>Firestore Enterprise</dt><dd>Read units <b>$0.05/million</b> (4 KiB tranches) · write units <b>$0.26/million</b> (1 KiB tranches, index writes count) · real-time updates separate SKU <b>$0.30/million read units</b> · stored <b>$0.00032/GiB-hour ≈ $0.234/GiB-month</b> · free daily 50,000 reads / 40,000 writes / 1 GiB · <code>nam5</code> doubles operation rates</dd></div>
+  <div><dt>Worked bill — 100M reads, 20M writes, 50 GB</dt><dd>DynamoDB on-demand <b>$31.25</b> · Firestore regional <b>$54.35</b> · Firestore <code>nam5</code>/multi-region <b>$102.81</b> · Atlas M10 <b>$56.94</b> base (10 GB included; capacity is fixed, not per-request)</dd></div>
+  <div><dt>Worked bill — 1B reads, 200M writes, 500 GB</dt><dd>DynamoDB on-demand <b>$368.75</b> · Firestore <code>nam5</code> <b>$1,047.81</b> · Firestore regional <b>≈$554</b> (our arithmetic from the same regional rates) · Atlas needs a much larger provisioned tier, so compare in the Atlas calculator</dd></div>
+  <div><dt>Provisioned DynamoDB break-even</dt><dd>Provisioned capacity costs about <b>29%</b> of the on-demand rate per unit-hour ($0.00013 vs $0.00045 for reads, $0.00065 vs $0.00225 for writes) — it wins once average utilization stays above roughly <b>29–30%</b></dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="models">1. Three billing models — and why headline prices mislead</h2>
+<div class="tbl"><table>
+<thead><tr><th>What you pay for</th><th>MongoDB Atlas</th><th>Amazon DynamoDB</th><th>Cloud Firestore</th></tr></thead>
+<tbody>
+<tr><td class="n">Primary meter</td><td>Cluster tier (RAM/CPU) per hour + storage, transfer, backups</td><td>Read/write request units (on-demand) or provisioned RCU/WCU per hour</td><td>Document reads, writes, deletes (or KiB tranches in Enterprise) + storage</td></tr>
+<tr><td class="n">Idle cost</td><td>M10+ bills 24/7; Free pauses itself, Flex is capped at $30</td><td>On-demand ≈ $0 when idle; provisioned bills even when unused</td><td>≈ $0 when idle (storage only)</td></tr>
+<tr><td class="n">Traffic spikes</td><td>Fixed tier — you resize, or pay the read/write cost inside the tier</td><td>On-demand scales automatically at a higher per-request rate</td><td>Automatic; every extra read/write is metered</td></tr>
+<tr><td class="n">Free tier</td><td>M0: 512 MB, shared, no backups</td><td>25 GB storage + 25 RCU / 25 WCU (provisioned only); on-demand has no free requests</td><td>Daily 50k reads / 20k writes / 20k deletes, 1 GiB (per day, resets midnight Pacific)</td></tr>
+<tr><td class="n">Entry paid price</td><td>Flex $8–$30/mo · M10 $56.94/mo</td><td>Pay per request from the first request</td><td>Pay per document from the first request above the daily free quota</td></tr>
+<tr><td class="n">Cheapest when…</td><td>Steady, moderate traffic with complex queries and one fixed bill</td><td>Spiky or very high-throughput key-value workloads, already on AWS</td><td>Low-to-moderate request volume, real-time listeners, mobile/web sync</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>A small always-on cluster can cost more than millions of requests.</b> Atlas M10 is $56.94/month before storage or transfer. The same $56.94 buys about 91 million DynamoDB writes or 455 million reads on-demand — or 20 million Firestore reads in <code>nam5</code>.</li>
+  <li><b>Firestore's region is a permanent pricing decision.</b> Rates in <code>nam5</code> (US multi-region) are double <code>us-central1</code> on reads, writes and deletes, and storage goes from $0.15 to $0.18 per GiB-month. The location is chosen when the database is created; changing it later means exporting to a new database.</li>
+  <li><b>DynamoDB writes cost five times reads.</b> At $0.625 vs $0.125 per million units, the write path decides the bill. A design that writes on every page view pays for it; one that batches or caches writes does not.</li>
+</ul>
+
+<h2 id="rates">2. The verified rate card (December 2026)</h2>
+<h3>MongoDB Atlas</h3>
+<div class="tbl"><table>
+<thead><tr><th>Tier</th><th>RAM / compute</th><th>Storage</th><th>Price</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">Free (M0)</td><td>Shared RAM / shared vCPU</td><td>512 MB</td><td><b>$0</b></td><td>No backups; for learning and prototypes</td></tr>
+<tr><td class="n">Flex</td><td>Shared</td><td>5 GB (hard cap)</td><td><b>$8 → $30/month</b> by ops/sec band: 0–100 ops/s $8 (0.0110/hr) · 100–200 +$7 · 200–300 +$6 · 300–400 +$5 · 400–500 +$4</td><td>Unlimited data transfer included; hard limit at 500 ops/sec; no backup tier like Dedicated</td></tr>
+<tr><td class="n">Dedicated M10</td><td>2 vCPU, 2 GB RAM</td><td>10–128 GB (10 GB default)</td><td><b>$0.08/hr = $56.94/month</b></td><td>Production features, granular backups; storage above default and transfer billed separately</td></tr>
+</tbody></table></div>
+<p>Atlas Dedicated data transfer is free inbound, <b>$0.01/GB</b> same-region, <b>$0.02/GB</b> cross-region and <b>$0.09/GB</b> to the internet on AWS (Google Cloud $0.12–$0.23/GB to the internet, Azure $0.087–$0.181/GB). Free and Flex clusters are not charged for outgoing data. Backups (snapshots + oplog), Atlas Search nodes, Stream Processing and support subscriptions are separate line items — read them in the Atlas console before budgeting a dedicated cluster.</p>
+
+<h3>Amazon DynamoDB (US East, Standard table class)</h3>
+<div class="tbl"><table>
+<thead><tr><th>Meter</th><th>On-demand</th><th>Provisioned</th><th>Free allowance</th></tr></thead>
+<tbody>
+<tr><td class="n">Reads</td><td><b>$0.125 / million RRU</b></td><td><b>$0.00013 / RCU-hour</b> (≈ $0.0949/RCU-month)</td><td>25 RCU (provisioned)</td></tr>
+<tr><td class="n">Writes</td><td><b>$0.625 / million WRU</b></td><td><b>$0.00065 / WCU-hour</b> (≈ $0.4745/WCU-month)</td><td>25 WCU (provisioned)</td></tr>
+<tr><td class="n">Storage</td><td colspan="2"><b>$0.25 / GB-month</b> (Standard) · Standard-IA $0.10 / GB-month</td><td>25 GB</td></tr>
+<tr><td class="n">Standard-IA requests</td><td colspan="2">$0.155 / million RRU · $0.78 / million WRU (IA storage is cheaper, requests are dearer)</td><td>—</td></tr>
+<tr><td class="n">Billed on top</td><td colspan="3">Backups and PITR ($/GB-month), DynamoDB Streams, global tables (replicated writes billed per region), data transfer out, export to S3</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Units are sized by item size and consistency.</b> One write unit = up to 1 KB per write. One read unit = up to 4 KB for a strongly consistent read, or 8 KB for eventually consistent. Items larger than that consume multiple units, so a 6 KB write is 6 WRU ($3.75 per million writes).</li>
+  <li><b>Maximum item size is 400 KB</b> — the smallest ceiling of the three. Firestore documents can reach 1 MiB; MongoDB documents 16 MB.</li>
+  <li><b>Provisioned vs on-demand math:</b> 1 RCU serves 3,600 reads/hour (262.8M/month) for $0.00013/hr = $0.0949/month, vs $32.85/month on-demand — provisioned is about 29% of the on-demand rate per unit. If your average utilization is below ~29%, on-demand is cheaper; above it, provisioned or a reserved capacity commitment saves money.</li>
+</ul>
+
+<h3>Cloud Firestore — Standard vs Enterprise editions</h3>
+<div class="tbl"><table>
+<thead><tr><th>Meter (us-central1)</th><th>Standard edition</th><th>Enterprise edition</th></tr></thead>
+<tbody>
+<tr><td class="n">Reads</td><td><b>$0.30 / million reads</b> (per document; $0.03 per 100k)</td><td><b>$0.05 / million read units</b> (4 KiB tranches)</td></tr>
+<tr><td class="n">Writes</td><td><b>$0.90 / million writes</b> (per document; $0.09 per 100k)</td><td><b>$0.26 / million write units</b> (1 KiB tranches; each indexed field adds units)</td></tr>
+<tr><td class="n">Deletes</td><td><b>$0.10 / million deletes</b></td><td>Billed as write units</td></tr>
+<tr><td class="n">Real-time updates</td><td>Billed as document reads ($0.30 / million)</td><td>Separate SKU: <b>$0.30 / million read units</b></td></tr>
+<tr><td class="n">Stored data</td><td>$0.000205479 / GiB-hour (≈ $0.15 / GiB-month)</td><td>$0.00032 / GiB-hour (≈ $0.234 / GiB-month)</td></tr>
+<tr><td class="n">Backups / PITR</td><td>Backup $0.00004/GiB-hr; PITR $0.00020/GiB-hr; restore $0.20/GiB</td><td>Same backup and PITR rates</td></tr>
+<tr><td class="n">Free quota (per day)</td><td>50k reads · 20k writes · 20k deletes · 1 GiB</td><td>50k reads · 40k writes · 50k real-time read units · 1 GiB</td></tr>
+<tr><td class="n">nam5 multi-region</td><td colspan="2"><b>2× operation rates</b>: Standard $0.60 reads / $1.80 writes / $0.20 deletes, storage $0.18/GiB-month; Enterprise $0.10 read units / $0.52 write units</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Standard charges per document; Enterprise charges by bytes.</b> A 1 KiB document read costs $0.30/million in Standard but $0.05/million in Enterprise (one 4 KiB unit covers it). A scan of 20 documents of 1 KiB each costs 20 Standard reads ($6.00/million-document equivalent) vs 5 Enterprise read units ($0.25/million-unit equivalent) — Enterprise is dramatically cheaper on small documents and collection scans.</li>
+  <li><b>Enterprise makes indexes cost money.</b> Each indexed field adds write units: a 5 KiB document with five single-field indexes = 10 write units (5 for data + 5 for indexes), while Standard counts one write per document. Large documents with many indexes can cost more in Enterprise.</li>
+  <li><b>Real-time listeners count as reads</b> in Standard: every document added or changed in a listener's result set is one read. A dashboard with 50 users each receiving 1,000 updates/day is 1.5M reads/day = $13.50/day at $0.30/million before the free quota.</li>
+  <li><b>Storage is per GiB-hour</b> and includes indexes. Budget roughly $0.15/GiB-month in regional Standard and $0.18 in <code>nam5</code>.</li>
+</ul>
+
+<h2 id="worked">3. Worked monthly bills — three volumes</h2>
+<p>Usage assumptions: strongly consistent single-document reads of ≤4 KB (DynamoDB 1 RRU each) and writes ≤1 KB (1 WRU each); Firestore Standard documents ≤4 KiB; free allowances applied; no backups, streams or egress. DynamoDB and Firestore figures match an independent calculator checked October 14, 2026; Atlas figures are list prices from December 18, 2026.</p>
+<div class="tbl"><table>
+<thead><tr><th>Monthly workload</th><th>DynamoDB on-demand</th><th>Firestore Standard regional (us-central1)</th><th>Firestore Standard nam5</th><th>MongoDB Atlas</th></tr></thead>
+<tbody>
+<tr><td class="n">10M reads · 1M writes · 5 GB</td><td><b>$1.88</b> (reads $1.25 + writes $0.625; storage free under 25 GB)</td><td><b>≈$3.51</b> (reads $2.55 + writes $0.36 + storage $0.60 after daily free tier)</td><td><b>$6.51</b></td><td><b>$8–$30/mo Flex</b> (5 GB fits; 11M ops/month ≈ 4 ops/sec average, inside the 100 ops/sec base at $8)</td></tr>
+<tr><td class="n">100M reads · 20M writes · 50 GB</td><td><b>$31.25</b> ($12.50 reads + $12.50 writes + $6.25 storage after 25 GB free)</td><td><b>$54.35</b></td><td><b>$102.81</b></td><td><b>$56.94+</b> M10 (10 GB default included; 50 GB needs a larger storage setting/tier)</td></tr>
+<tr><td class="n">1B reads · 200M writes · 500 GB</td><td><b>$368.75</b></td><td><b>≈$554</b> (our arithmetic: $299.55 reads + $179.46 writes + $74.85 storage)</td><td><b>$1,047.81</b></td><td>Provisioned tier (M30/M40+) — price depends on RAM/CPU, not request count; model in the Atlas calculator</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>DynamoDB is the cheapest pure-request bill in all three scenarios</b>, by about 1.7× to 2.8× over regional Firestore. On <code>nam5</code> the gap widens to roughly 3.5×.</li>
+  <li><b>Firestore's regional rate is competitive with an M10 cluster</b> ($54.35 vs $56.94 at 100M reads / 20M writes), but <code>nam5</code> pushes the same workload to $102.81 — nearly double the cluster.</li>
+  <li><b>Atlas wins on the small low-traffic bill only if you must stay on MongoDB.</b> At 11M ops/month a Flex cluster at $8 is cheapest of any managed option, but it caps at 5 GB and 500 ops/sec and lacks dedicated hardware.</li>
+</ul>
+
+<h2 id="flip">4. Where the cheapest option flips</h2>
+<div class="tbl"><table>
+<thead><tr><th>Signal</th><th>Moves cost toward…</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">Idle or very low traffic (&lt; 5M ops/month)</td><td>Atlas Flex $8 · DynamoDB ≈$0 · Firestore free tier</td><td>Atlas M10's $56.94 floor is ~7× Flex; pay-per-request starts at zero</td></tr>
+<tr><td class="n">Steady 30%+ utilization of provisioned capacity</td><td>DynamoDB provisioned</td><td>Unit price is 29% of on-demand; reserved capacity (1–3 yr) cuts further</td></tr>
+<tr><td class="n">Write-heavy workloads (more than 5:1 writes to reads)</td><td>Atlas Dedicated or Firestore Enterprise</td><td>DynamoDB writes are 5× reads; Firestore Standard writes are 3× reads; Atlas absorbs writes in a fixed cluster</td></tr>
+<tr><td class="n">Real-time listeners on many dashboards</td><td>Atlas or DynamoDB Streams</td><td>Firestore Standard bills each listener update as a document read</td></tr>
+<tr><td class="n">Small documents (1–2 KiB), collection scans and analytics-style queries</td><td>Firestore Enterprise</td><td>KiB-tranche read units ($0.05/M) beat per-document reads ($0.30/M) by up to 6×</td></tr>
+<tr><td class="n">Large documents (5–16 KB) or rich ad-hoc queries and indexes</td><td>MongoDB Atlas</td><td>16 MB document limit, rich query language and indexes; DynamoDB needs GSIs and strict key design</td></tr>
+<tr><td class="n">Multi-region writes</td><td>DynamoDB global tables or Firestore multi-region</td><td>Global tables bill replicated writes per region; Firestore <code>nam5</code> doubles rates</td></tr>
+<tr><td class="n">4 KB+ items written frequently</td><td>Firestore (1 MiB docs) or Atlas</td><td>DynamoDB multiplies units by item size; a 6 KB write is 6 WRU</td></tr>
+</tbody></table></div>
+
+<h2 id="traps">5. Traps that change the bill after month one</h2>
+<ul>
+  <li><b>Firestore location is forever.</b> Creating a database in <code>nam5</code> doubles the operation rate versus <code>us-central1</code>. Check the location dropdown — and its rate card — before writing the first document.</li>
+  <li><b>DynamoDB "on-demand" has no free requests.</b> The always-free tier covers 25 GB storage and 25 RCU/WCU in provisioned mode only. A new table in on-demand mode pays from request one.</li>
+  <li><b>Global tables, streams, PITR and exports are extra meters.</b> Global tables replicate every write to each region and each region bills writes again. PITR and backups are per GB-month on both DynamoDB and Atlas (Atlas Free has none).</li>
+  <li><b>Atlas storage above the default is not included cheaply.</b> M10 defaults to 10 GB; custom storage is billed in full at the cluster's rate rather than only for the delta. Data out to the internet on Dedicated is $0.09–$0.16/GB on AWS.</li>
+  <li><b>Firestore Enterprise indexes cost write units.</b> Fields with indexes add write units on every write; a hot collection with many single-field indexes can double or triple write units.</li>
+  <li><b>Vendor lock-in is a real line item.</b> DynamoDB's query model (partition/sort key, GSIs) and Firestore's document model have no portable engines; Atlas is MongoDB-compatible and runs on AWS, Google Cloud or Azure, so self-managed MongoDB Community or a different cloud is a viable exit.</li>
+</ul>
+
+<h2 id="checklist">6. Decision checklist</h2>
+<ol class="steps">
+  <li><b>Estimate monthly reads and writes</b> from real logs (not peak × 2): average item size, consistency needs, and whether reads are point lookups or scans.</li>
+  <li><b>Pick the region before the database.</b> For Firestore, compare <code>us-central1</code> regional rates against <code>nam5</code> multi-region (2×) and latency needs.</li>
+  <li><b>Run the 100M / 20M / 50 GB scenario on all three calculators</b> and check whether the answer is below the $56.94 Atlas floor or above it.</li>
+  <li><b>Check item size limits:</b> 400 KB (DynamoDB), 1 MiB (Firestore), 16 MB (MongoDB). Large documents change the unit math.</li>
+  <li><b>Model DynamoDB provisioned vs on-demand</b> with average utilization: provisioned wins above ~29–30%.</li>
+  <li><b>Add the hidden meters:</b> backups/PITR, global tables/replicas, streams, egress, Atlas data transfer, Firestore listener reads and Enterprise index writes.</li>
+  <li><b>Check free-tier fit:</b> Atlas M0 512 MB; DynamoDB 25 GB storage + 25 RCU/WCU; Firestore 50k reads / 20k writes per day.</li>
+  <li><b>Plan the exit:</b> schema export, query rewrite cost, and whether an open engine (MongoDB, PostgreSQL) matters more than the monthly bill.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What is the cheapest option for 100 million reads and 20 million writes a month with 50 GB stored?</summary><p>DynamoDB on-demand is $31.25/month in US East (after 25 GB free storage), Firestore Standard in us-central1 is $54.35, Firestore in nam5 is $102.81, and MongoDB Atlas M10 starts at $56.94 for a provisioned cluster with 10 GB default storage. If your average utilization exceeds ~30%, DynamoDB provisioned capacity is cheaper than on-demand.</p></details>
+  <details><summary>Is MongoDB Atlas Flex really $8 a month?</summary><p>Yes — Flex starts at $8/month for 100 ops/sec and 5 GB storage, and rises in $7/$6/$5/$4 steps for each additional 100 ops/sec band up to a hard cap of $30/month at 500 ops/sec. It is a shared, capped tier: 5 GB is the maximum storage and throughput above 500 ops/sec is not allowed.</p></details>
+  <details><summary>Why is Firestore twice as expensive in nam5?</summary><p>Firestore's multi-region locations (nam5, nam7) carry double the operation rates of regional locations like us-central1: $0.60 per million reads and $1.80 per million writes versus $0.30 and $0.90; stored data rises from $0.15 to $0.18 per GiB-month. The database location is fixed at creation, so choose regionally unless multi-region durability is a hard requirement.</p></details>
+  <details><summary>When is Firestore Enterprise cheaper than Standard?</summary><p>Enterprise bills reads in 4 KiB read units at $0.05/million and writes in 1 KiB write units at $0.26/million, versus per-document pricing of $0.30 read / $0.90 write in Standard. Because units are cheap, small documents and collection scans are often cheaper in Enterprise — but every indexed field adds write units, so large documents with many indexes can cost more.</p></details>
+  <details><summary>Does DynamoDB's free tier apply in on-demand mode?</summary><p>No. The always-free tier gives 25 GB of storage and 25 RCU / 25 WCU of provisioned capacity. On-demand requests are billed from the first request: $0.125 per million RRU and $0.625 per million WRU in US East.</p></details>
+  <details><summary>What are the item size limits?</summary><p>DynamoDB: 400 KB per item (and each 1 KB written counts as a write unit). Firestore: 1 MiB per document. MongoDB: 16 MB per document. Sizes above a request unit's base (1 KB write, 4 KB strongly consistent read on DynamoDB) multiply the units charged.</p></details>
+  <details><summary>Is there a hidden cost in real-time listeners?</summary><p>In Firestore Standard, real-time listeners are billed as document reads: every document added or updated in the listener's result set counts as one read. In Enterprise there is a separate real-time update SKU at $0.30/million read units.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.mongodb.com/pricing" target="_blank" rel="noopener">MongoDB — Pricing</a><span class="d">Free M0 512 MB; Flex from $0.01/hour (up to $30/month, 5 GB); Dedicated from $0.08/hour ($56.94/month, 10 GB–4 TB, 2–768 GB RAM); cost factors (storage, data transfer, backups, add-ons)</span></li>
+  <li><a class="t" href="https://www.mongodb.com/docs/atlas/billing/atlas-flex-costs/" target="_blank" rel="noopener">MongoDB Docs — Estimate Atlas Flex Cluster Costs and Usage</a><span class="d">Flex $8–$30/month in bands: 0–100 ops/s $8, 100–200 $15, 200–300 $21, 300–400 $26, 400–500 $30; 5 GB cap; 500 ops/sec hard limit; unlimited data transfer included</span></li>
+  <li><a class="t" href="https://www.mongodb.com/docs/atlas/billing/cluster-configuration-costs/" target="_blank" rel="noopener">MongoDB Docs — Atlas Cluster Configuration Costs</a><span class="d">M10 defaults to 10 GB storage (can increase up to 120 GB); custom storage is charged in full rather than only the delta</span></li>
+  <li><a class="t" href="https://askgpu.com/mongodb-atlas-pricing/" target="_blank" rel="noopener">AskGPU — MongoDB Atlas Pricing: Free M0, Flex and Dedicated Costs (2026-12-18)</a><span class="d">Rates checked Dec 18, 2026: M10 $0.08/hr, $56.94/mo; AWS data out $0.09–$0.16/GB to internet; cross-region $0.02–$0.15/GB; backups separate</span></li>
+  <li><a class="t" href="https://deploymanage.com/mongodb-atlas-pricing" target="_blank" rel="noopener">DeployManage — MongoDB Atlas Pricing 2026 (checked 2026-09-02)</a><span class="d">Atlas data transfer $0.01/GB same region, $0.02/GB cross-region, $0.09/GB internet; Free, Flex, M10–tier table (rates from mongodb.com)</span></li>
+  <li><a class="t" href="https://playxoft.com/tools/cloud-pricing/dynamodb-vs-firestore" target="_blank" rel="noopener">Playxoft — DynamoDB vs Firestore (Firebase) Pricing (official list prices checked 2026-10-14)</a><span class="d">DynamoDB $0.125/M reads, $0.625/M writes, 25 GB free storage; Firestore $0.60/M reads, $1.80/M writes in us-east1 (multi-region) vs $0.30/$0.90 us-central1; monthly scenarios $1.88/$31.25/$368.75 (DynamoDB) and $6.51/$102.81/$1,047.81 (Firestore us-east1); us-west1 $54.35 at 100M reads</span></li>
+  <li><a class="t" href="https://www.activepieces.com/blog/dynamodb-pricing-guide-costs-and-tips-2026" target="_blank" rel="noopener">Activepieces — DynamoDB Pricing Guide: Costs and Tips (2026-12-12)</a><span class="d">On-demand $0.125/M RRU, $0.625/M WRU; writes cost 5× reads; capacity modes; backups, PITR, global tables and streams billed separately</span></li>
+  <li><a class="t" href="https://firebase.google.com/docs/firestore/enterprise/pricing" target="_blank" rel="noopener">Firebase — Firestore Enterprise edition pricing (updated 2026-12-18)</a><span class="d">us-central1: read units $0.05/M (4 KiB tranches), write units $0.26/M (1 KiB, index writes count), real-time updates $0.30/M read units, stored $0.00032/GiB-hr; free daily 50k reads / 40k writes</span></li>
+  <li><a class="t" href="https://cloud.google.com/firestore/pricing" target="_blank" rel="noopener">Google Cloud — Firestore Standard edition pricing</a><span class="d">us-central1: reads $0.03/100k ($0.30/M), writes $0.09/100k ($0.90/M), deletes $0.01/100k, stored $0.000205479/GiB-hour; free daily 50k reads / 20k writes / 20k deletes, 1 GiB</span></li>
+  <li><a class="t" href="https://parible.co/tools/firebase/pricing" target="_blank" rel="noopener">Parible — Firebase Pricing December 2026 (2026-12-02)</a><span class="d">Firestore nam5 multi-region doubles operations ($0.06/$0.18/$0.02 per 100k) and storage $0.15 → $0.18/GiB-month; location is permanent at creation</span></li>
+  <li><a class="t" href="https://firebase.google.com/docs/firestore/compare-editions-for-native-mode" target="_blank" rel="noopener">Firebase — Native mode support in Firestore Standard and Enterprise editions (2026-12-18)</a><span class="d">Standard: per-document reads/writes, real-time updates billed as reads; Enterprise: KiB-tranche read/write units, separate real-time update SKU</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This guide is general pricing information checked on December 20, 2026 (KST), not a quote. Cloud list prices vary by region, and AWS, Google Cloud and MongoDB change rates, free tiers and metering rules. Figures exclude support plans, taxes, committed-use or reserved-capacity discounts and most backups. Re-check each provider's pricing page and calculator for your region and workload before committing.</div>

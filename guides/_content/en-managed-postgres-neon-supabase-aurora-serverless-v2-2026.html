@@ -1,0 +1,190 @@
+<p class="lead">Four managed PostgreSQL options dominate 2026 discussions, and they bill four different things: <b>Neon</b> sells CU-hours that stop when nobody queries (<b>$0.106/CU-hour</b> Launch, <b>$0.222</b> Scale, scale-to-zero after 5 minutes idle, storage <b>$0.35/GB-month</b>); <b>Supabase</b> sells a platform plan (<b>$25/month Pro</b> including <b>$10 compute credits</b>, Micro $10 to 16XL $3,730 a month, paid projects never pause); <b>Aurora Serverless v2</b> sells ACU-hours (<b>$0.12/ACU-hour</b>, 1 ACU ≈ 2 GB RAM, optional scale-to-zero only if you set the minimum to <b>0 ACU</b>, resume ~15 s, storage $0.10/GB-month); and <b>Cloud SQL Enterprise</b> sells provisioned vCPU and RAM per hour (<b>$0.0413/vCPU-hour</b> + <b>$0.007/GiB-hour</b>, storage ~$0.17/GiB-month, HA doubles the bill, no scale-to-zero). This guide converts all four into the same monthly bills — a small app, a steady 8 vCPU/32 GB production database, and a bursty dev workload — and covers connection pooling, cold-start behavior and the hidden meters that decide the total.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>December 20, 2026 (KST) · Prisma serverless Postgres comparison (updated 2026-12-16), Neon docs/FAQs, Supabase pricing &amp; compute/disk docs (updated 2026-12-18), Google Cloud SQL pricing page (checked Dec 4, 2026), ClickHouse Cloud SQL alternatives (2026-11-24), FluentDB comparator (rates verified 2026-08-01)</dd></div>
+  <div><dt>Neon</dt><dd>Launch <b>$0.106/CU-hour</b> · Scale <b>$0.222/CU-hour</b> · storage <b>$0.35/GB-month</b> · instant restore <b>$0.20/GB-month</b> · 1 CU ≈ 4 GB RAM · suspends after <b>5 minutes</b> idle (fixed on Free; 1 min–always-on configurable on Scale) · wake in a few hundred ms · Free: 100 CU-hours + 1 GB per project, 100 projects, 20 GB total · no monthly minimum on Launch/Scale</dd></div>
+  <div><dt>Supabase</dt><dd>Pro <b>$25/month</b> incl. <b>$10 compute credits</b>, 100k MAU, 8 GB disk/project, 250 GB egress, 7-day backups · compute Micro $10 (1 GB) · Small $15 (2 GB) · Medium $60 (4 GB) · Large $110 (2 vCPU/8 GB) · XL $210 (4/16) · 2XL $410 (8/32) · 4XL $960 (16/64) · disk over 8 GB <b>$0.125/GB</b> · paid projects <b>never pause</b> · Free: 2 projects, 500 MB, pauses after 1 week idle</dd></div>
+  <div><dt>Aurora Serverless v2</dt><dd><b>$0.12/ACU-hour</b> billed per second + storage <b>$0.10/GB-month</b> (US East) + I/O on Standard · 1 ACU ≈ 2 GB RAM · scale-to-zero only with min <b>0 ACU</b> (auto-pause after 5 min–1 day idle, configurable) · typical resume <b>~15 s</b>, 30 s+ after a day paused · requires Aurora PostgreSQL 16.3 / 15.7 / 14.12 / 13.15 or later · RDS Proxy, logical replication or a global database writer keeps it awake</dd></div>
+  <div><dt>Cloud SQL (Enterprise, us-central1)</dt><dd>vCPU <b>$0.0413/hour</b> · memory <b>$0.007/GiB-hour</b> · HA doubles both ($0.0826 / $0.014) · SSD storage ~<b>$0.17/GiB-month</b> (HA ~$0.34) · backups ~$0.08/GiB-month · shared-core db-f1-micro (0.6 GB) $0.0105/hr · db-g1-small (1.7 GB) $0.035/hr (no SLA) · <b>no scale-to-zero</b>; stopped instances keep billing storage · 3-year CUD cuts vCPU to $0.019824/hr and memory to $0.00336/GiB-hr</dd></div>
+  <div><dt>Worked bill — small app: 0.25 CU (≈1 GB), 9 h/day, 20 GB</dt><dd>Neon Launch <b>$14.16</b> ($7.16 compute + $7.00 storage) · Supabase Pro + Micro <b>$26.50</b> (always on) · Cloud SQL db-g1-small <b>$28.95</b> (always on, 1.7 GB) · Aurora Serverless v2 <b>$18.20</b> with 0-ACU pause ($16.20 compute + $2.00 storage) or <b>$45.80</b> if kept on at 0.5 ACU minimum</dd></div>
+  <div><dt>Worked bill — steady 8 vCPU / 32 GB, 500 GB, HA</dt><dd>Cloud SQL Enterprise <b>~$979</b>($482 compute + $327 memory + $170 storage, HA) · Neon Scale always-on <b>~$1,471</b> (8 CU × $0.222 × 730 + storage; no compute standby) · Supabase 2XL <b>~$487</b> (8 vCPU / 32 GB, no HA) · Aurora Serverless v2 16 ACU writer + reader <b>~$2,853</b> + I/O</dd></div>
+  <div><dt>Pooling</dt><dd>Supabase pooler (Supavisor) 200–9,000 client connections depending on compute size vs 60–500 direct · Neon pooler up to 10,000 pooled connections per compute · Cloud SQL Enterprise Plus includes managed connection pooling · Aurora needs RDS Proxy (<b>$0.015/vCPU-hour</b>, ~$21.90/month for 2 vCPU) — which keeps an auto-paused instance awake</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="models">1. Four billing models in one table</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Neon</th><th>Supabase</th><th>Aurora Serverless v2</th><th>Cloud SQL Enterprise</th></tr></thead>
+<tbody>
+<tr><td class="n">Meter</td><td>CU-hours (per-second metering, CU-hour price) + storage per GB-month</td><td>Plan + compute add-on billed hourly (partial hour = full hour) + disk + egress</td><td>ACU-hours (per-second, range you set) + storage + I/O (Standard)</td><td>vCPU-hour + GiB-hour + storage + backups</td></tr>
+<tr><td class="n">Scales to zero?</td><td><b>Yes</b> — after 5 min idle (default); configurable 1 min–always on on Scale; &gt;16 CU never suspends</td><td><b>No</b> on paid (never pause); Free pauses after 1 week idle</td><td><b>Only</b> if you set minimum to 0 ACU; pause after 5 min–1 day</td><td><b>No</b> (stopping the instance is manual downtime)</td></tr>
+<tr><td class="n">Warm-up after idle</td><td>Few hundred ms</td><td>None (always on)</td><td>~15 s (30 s+ after a day)</td><td>n/a</td></tr>
+<tr><td class="n">Minimum always-on</td><td>$0 on Free; Launch has no monthly minimum</td><td>$25 Pro floor (includes $10 compute credit)</td><td>$43.80/mo at 0.5 ACU 24/7 (if not paused)</td><td>db-f1-micro $7.67/mo (no SLA); db-g1-small $25.55/mo</td></tr>
+<tr><td class="n">Price at ~8 GB RAM, 24/7</td><td>Launch 2 CU: $154.76 compute ($0.106 × 2 × 730)</td><td>Large $110 compute (+ $15 after credit with Pro)</td><td>4 ACU: $350.40 compute ($0.12 × 4 × 730)</td><td>4 vCPU / 16 GB: $202.36 compute</td></tr>
+<tr><td class="n">HA / standby</td><td>No compute standby in GA; branching + PITR instead</td><td>No automatic compute standby in GA; read replicas add-on</td><td>Writer + reader = 2× ACUs (or Multi-AZ)</td><td>Regional HA = 2× vCPU, memory and storage</td></tr>
+<tr><td class="n">Included extras</td><td>Copy-on-write branching, instant restore history</td><td>Auth (100k MAU), storage, Realtime, Edge Functions, backups</td><td>AWS ecosystem (IAM, VPC, Global Database), up to 15 replicas</td><td>Google Cloud IAM, Private IP, CUDs, Enterprise Plus upgrades</td></tr>
+<tr><td class="n">Regions / clouds</td><td>AWS (Launch/Scale); Google Cloud via Lakebase</td><td>AWS regions only</td><td>AWS regions</td><td>Google Cloud regions</td></tr>
+</tbody></table></div>
+
+<h2 id="rates">2. Verified rate cards</h2>
+<h3>Neon</h3>
+<div class="tbl"><table>
+<thead><tr><th>Plan</th><th>Compute</th><th>Storage / other</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">Free</td><td>100 CU-hours per project/month</td><td>1 GB per project · 100 projects · 20 GB total</td><td>Scale-to-zero fixed at 5 min</td></tr>
+<tr><td class="n">Launch</td><td><b>$0.106 / CU-hour</b></td><td><b>$0.35 / GB-month</b> · instant restore $0.20/GB-month</td><td>No monthly minimum; can disable scale-to-zero</td></tr>
+<tr><td class="n">Scale</td><td><b>$0.222 / CU-hour</b></td><td>Same storage rates</td><td>Scale-to-zero timeout 1 min → always on; higher limits</td></tr>
+</tbody></table></div>
+<p>Sizing rule: <b>1 CU ≈ 4 GB RAM</b> plus proportional CPU and local SSD; a 0.25 CU compute is about 1 GB RAM. Usage is metered per second and priced per CU-hour (<code>compute size in CU × hours running = CU-hours</code>). Example from Neon's own documentation: a 0.25 CU compute active 9 hours a day uses 67.5 CU-hours (0.25 × 9 × 30) → <b>$7.16/month</b> on Launch plus $0.35/GB-month storage. Computes larger than 16 CU do not scale to zero.</p>
+
+<h3>Supabase</h3>
+<div class="tbl"><table>
+<thead><tr><th>Compute size</th><th>Monthly price</th><th>Hardware</th><th>Direct / pooler connections</th></tr></thead>
+<tbody>
+<tr><td class="n">Micro</td><td>$10</td><td>Shared, 1 GB RAM</td><td>60 / 200</td></tr>
+<tr><td class="n">Small</td><td>$15</td><td>Shared, 2 GB RAM</td><td>90 / 400</td></tr>
+<tr><td class="n">Medium</td><td>$60</td><td>Shared, 4 GB RAM</td><td>120 / 600</td></tr>
+<tr><td class="n">Large</td><td>$110</td><td>2 vCPU dedicated, 8 GB RAM</td><td>160 / 800</td></tr>
+<tr><td class="n">XL</td><td>$210</td><td>4 vCPU dedicated, 16 GB RAM</td><td>240 / 1,000</td></tr>
+<tr><td class="n">2XL</td><td>$410</td><td>8 vCPU dedicated, 32 GB RAM</td><td>380 / 1,500</td></tr>
+<tr><td class="n">4XL</td><td>$960</td><td>16 vCPU dedicated, 64 GB RAM</td><td>480 / 3,000</td></tr>
+<tr><td class="n">8XL</td><td>$1,870</td><td>32 vCPU dedicated, 128 GB RAM</td><td>490 / 6,000</td></tr>
+</tbody></table></div>
+<p>Pro is <b>$25/month</b> for the first project (additional projects from $10/month), including <b>$10/month of compute credits</b> that cover one Micro instance, 100,000 MAU, 8 GB disk per project, 250 GB egress (then $0.09/GB), 250 GB cached egress ($0.03/GB) and 100 GB file storage. Disk above 8 GB is <b>$0.125/GB</b> (general purpose gp3; high-performance io2 $0.195/GB). Compute is billed hourly and a partial hour counts as a full hour. Paid projects <b>never pause</b>; Free projects pause after one week of inactivity and store 500 MB each (2 active projects).</p>
+
+<h3>Amazon Aurora Serverless v2</h3>
+<ul>
+  <li><b>Compute: $0.12 per ACU-hour</b> in US East, metered per second within a min–max ACU range you configure. <b>1 ACU ≈ 2 GB RAM</b> with proportional CPU.</li>
+  <li><b>Storage: $0.10/GB-month</b> (billed continuously, including while the instance is paused); I/O is billed separately on the Standard configuration, while I/O-Optimized shifts the cost into storage pricing.</li>
+  <li><b>Scale-to-zero is opt-in:</b> you must set the minimum capacity to <b>0 ACU</b> and enable auto-pause. Idle timeout is configurable from 5 minutes up to 1 day. AWS notes a typical resume of about 15 seconds and 30 seconds or more after a day paused — fine for internal tools, risky for user-facing latency SLAs. Requires a recent engine version (Aurora PostgreSQL 16.3, 15.7, 14.12 or 13.15+).</li>
+  <li><b>What keeps it awake:</b> an attached RDS Proxy, logical replication, or being the writer in a global database all silently defeat auto-pause. New AWS accounts on the credits-based Free plan can use Aurora Serverless v2 up to 4 ACUs and 1 GiB per cluster.</li>
+</ul>
+
+<h3>Google Cloud SQL for PostgreSQL (Enterprise edition, us-central1)</h3>
+<div class="tbl"><table>
+<thead><tr><th>Line item</th><th>Zonal (on-demand)</th><th>HA (regional)</th><th>3-year CUD (zonal)</th></tr></thead>
+<tbody>
+<tr><td class="n">vCPU</td><td>$0.0413 / vCPU-hour</td><td>$0.0826 / vCPU-hour</td><td>$0.019824 / vCPU-hour</td></tr>
+<tr><td class="n">Memory</td><td>$0.007 / GiB-hour</td><td>$0.014 / GiB-hour</td><td>$0.00336 / GiB-hour</td></tr>
+<tr><td class="n">SSD storage</td><td>~$0.17 / GiB-month</td><td>~$0.34 / GiB-month</td><td>not discounted</td></tr>
+<tr><td class="n">Backups (used)</td><td colspan="2">~$0.08 / GiB-month</td><td>not discounted</td></tr>
+<tr><td class="n">Shared-core</td><td colspan="2">db-f1-micro (0.6 GB) $0.0105/hr ≈ $7.67/mo · db-g1-small (1.7 GB) $0.035/hr ≈ $25.55/mo — not covered by the Cloud SQL SLA</td><td>—</td></tr>
+</tbody></table></div>
+<p>Cloud SQL bills for every second the instance is running; there is <b>no scale-to-zero</b>. Stopping an instance ends compute charges but storage keeps billing, and the instance cannot serve traffic while stopped. A zonal 4 vCPU / 16 GiB instance with 100 GiB SSD is about <b>$202.36 + $17 = $219.36/month</b>; the same with HA and 500 GiB SSD plus 400 GiB backups reaches <b>$606.71/month</b> (vCPU $241.19 + memory $163.52 + SSD $170 + backups $32). Enterprise Plus runs about 30% higher with nearer 1:8 shapes, adds data cache, managed connection pooling, read pools and a 99.99% SLA.</p>
+
+<h2 id="worked">3. Worked monthly bills</h2>
+<h3>Scenario A — small app: 0.25 CU (≈1 GB RAM), active 9 h/day, 20 GB storage</h3>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Compute</th><th>Storage</th><th>Monthly total</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">Neon Launch (scales to zero)</td><td>0.25 × 9 × 30 = 67.5 CU-h × $0.106 = <b>$7.16</b></td><td>20 GB × $0.35 = $7.00</td><td><b>$14.16</b></td><td>5-min idle suspend; few-hundred-ms wake</td></tr>
+<tr><td class="n">Supabase Pro + Micro</td><td>Micro covered by $10 compute credit</td><td>8 GB incl. + 12 GB × $0.125 = $1.50</td><td><b>$26.50</b></td><td>$25 plan floor, always on, 250 GB egress incl.</td></tr>
+<tr><td class="n">Cloud SQL db-f1-micro</td><td>$0.0105 × 730 = $7.67</td><td>SSD $0.17 × 20 = $3.40</td><td><b>$11.07</b></td><td>0.6 GB shared core, no SLA</td></tr>
+<tr><td class="n">Cloud SQL db-g1-small</td><td>$0.035 × 730 = $25.55</td><td>$3.40</td><td><b>$28.95</b></td><td>1.7 GB shared core, always on</td></tr>
+<tr><td class="n">Aurora Serverless v2 (0-ACU pause)</td><td>0.5 ACU min × 9 h/day ≈ 135 ACU-h × $0.12 = <b>$16.20</b></td><td>$0.10 × 20 = $2.00</td><td><b>$18.20</b></td><td>~15 s resume — not for latency-sensitive apps</td></tr>
+<tr><td class="n">Aurora Serverless v2 (always on, 0.5 ACU)</td><td>0.5 × 730 × $0.12 = <b>$43.80</b></td><td>$2.00</td><td><b>$45.80</b></td><td>Minimum capacity not set to zero</td></tr>
+</tbody></table></div>
+
+<h3>Scenario B — steady production: 8 vCPU / 32 GB RAM, 500 GB storage, HA on, 730 h</h3>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Compute</th><th>Storage</th><th>Monthly total</th><th>HA?</th></tr></thead>
+<tbody>
+<tr><td class="n">Cloud SQL Enterprise</td><td>8 × $0.0826 × 730 = $482.38 + 32 × $0.014 × 730 = $327.04</td><td>500 GiB × $0.34 = $170.00</td><td><b>~$979</b></td><td>Yes (standby billed 2×)</td></tr>
+<tr><td class="n">Neon Scale (always on)</td><td>8 CU × $0.222 × 730 = $1,296.48</td><td>500 GB × $0.35 = $175.00</td><td><b>~$1,471</b></td><td>No compute standby</td></tr>
+<tr><td class="n">Supabase 2XL</td><td>$410 compute (+ $15 after Pro credit)</td><td>8 GB incl. + 492 GB × $0.125 = $61.50</td><td><b>~$487</b></td><td>No compute standby in GA</td></tr>
+<tr><td class="n">Aurora Serverless v2 (16 ACU × 2 for HA)</td><td>32 ACU × 730 × $0.12 = $2,803.20</td><td>500 GB × $0.10 = $50.00</td><td><b>~$2,853</b> + I/O</td><td>Yes (writer + reader) or Multi-AZ</td></tr>
+</tbody></table></div>
+<p>These figures line up with an independent comparison checked November 23, 2026 (Cloud SQL Enterprise ~$979, Neon Scale ~$1,471, Supabase 2XL ~$487, Aurora pinned at 16 ACU writer + reader ~$2,853 plus I/O). With a 3-year committed use discount, Cloud SQL Enterprise drops to roughly <b>$559/month</b> at this size; memory and vCPU discounts do not apply to storage.</p>
+
+<h3>Scenario C — bursty dev/preview workload: 2 CU (≈8 GB), 9 h/day, 100 GB</h3>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Monthly total</th><th>How it gets there</th></tr></thead>
+<tbody>
+<tr><td class="n">Neon Scale (auto-suspend)</td><td><b>$154.88</b></td><td>2 × 9 × 30 = 540 CU-h × $0.222 = $119.88 + 100 GB × $0.35 = $35.00</td></tr>
+<tr><td class="n">Supabase Pro + Medium</td><td><b>$86.50</b></td><td>$25 plan + ($60 compute − $10 credit) = $75 + (100 − 8) GB × $0.125 = $11.50</td></tr>
+<tr><td class="n">Cloud SQL 2 vCPU / 8 GB (zonal)</td><td><b>$118.18</b></td><td>(2 × $0.0413 + 8 × $0.007) × 730 = $101.18 + 100 GiB × $0.17 = $17.00</td></tr>
+<tr><td class="n">Aurora Serverless v2 (4 ACU, 9 h/day)</td><td><b>$139.60</b></td><td>4 × 9 × 30 = 1,080 ACU-h × $0.12 = $129.60 + 100 GB × $0.10 = $10.00 (not paused)</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>The scale-to-zero saving depends on idle hours, not on the hourly rate.</b> Neon at 9 h/day costs about 33% less than Neon always on (9/24 of compute). Aurora with a 0-ACU minimum saves the same fraction but adds a ~15-second resume stall; Cloud SQL has no equivalent and Supabase paid plans never pause, so their cost is the same at 1 h/day or 24 h/day. For bursty CI and preview databases, <b>branching</b> (Neon copy-on-write branches, billed like any other compute) and Supabase preview branches are often the bigger lever than the pause timeout.</div>
+
+<h2 id="idle">4. Cold starts, scale-to-zero and what actually wakes the database</h2>
+<div class="tbl"><table>
+<thead><tr><th>Behavior</th><th>Neon</th><th>Supabase</th><th>Aurora Serverless v2</th><th>Cloud SQL</th></tr></thead>
+<tbody>
+<tr><td class="n">Default idle behavior</td><td>Suspend after 5 min inactivity</td><td>Paid: never pauses; Free: pause after 1 week</td><td>Stays at minimum ACU unless min = 0 ACU</td><td>Always running until manually stopped</td></tr>
+<tr><td class="n">Configurable?</td><td>Free: fixed 5 min · Launch: can disable · Scale: 1 min → always on</td><td>n/a</td><td>Idle pause 5 min → 1 day (when min = 0)</td><td>No</td></tr>
+<tr><td class="n">Resume time</td><td>A few hundred ms</td><td>None</td><td>~15 s (30 s+ after a day paused)</td><td>n/a</td></tr>
+<tr><td class="n">Still billed while idle?</td><td>Storage only ($0.35/GB-month) + restore history</td><td>Full compute + disk (no pause)</td><td>Storage ($0.10/GB-month) + I/O of paused state</td><td>Compute + storage (or storage only if stopped, no traffic)</td></tr>
+<tr><td class="n">What silently prevents scaling to zero</td><td>Computes larger than 16 CU</td><td>Paid plan model</td><td>RDS Proxy attached, logical replication, global database writer</td><td>Always-on design</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Aurora's 15-second resume is the number that kills scale-to-zero for consumer apps.</b> For internal dashboards, batch jobs or staging environments it is fine; for an API with a p95 latency budget, keep a minimum capacity (0.5 ACU = $43.80/month 24/7) or use Neon.</li>
+  <li><b>Supabase's paid plans trade elasticity for predictability.</b> $25/month buys no cold starts, 100k MAU of Auth, storage and Realtime, which often replaces a separate auth vendor and object store on the other stacks.</li>
+  <li><b>Cloud SQL stopped instances are not scale-to-zero.</b> The instance stays provisioned and unavailable; a stopped instance cannot serve a single query until restarted.</li>
+</ul>
+
+<h2 id="pooling">5. Connection pooling — the cost line nobody prices in</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Pooler</th><th>Connection limits</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td class="n">Supabase</td><td>Supavisor (shared) / PgBouncer</td><td>Direct 60–500 · Pooler 200 (Micro) to 9,000 (12XL)</td><td>Included in Pro ($25+)</td></tr>
+<tr><td class="n">Neon</td><td>Neon Pooler (PgBouncer-compatible)</td><td>Up to 10,000 pooled connections per compute</td><td>Included</td></tr>
+<tr><td class="n">Cloud SQL</td><td>Managed connection pooling (Enterprise Plus)</td><td>Pool size configured per instance</td><td>Built into Enterprise Plus pricing (~30% over Enterprise)</td></tr>
+<tr><td class="n">Aurora</td><td>RDS Proxy</td><td>Managed proxy in front of the cluster</td><td><b>$0.015/vCPU-hour</b> (~$21.90/month for 2 vCPU) — and it keeps a paused cluster awake</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Serverless app platforms exhaust direct connections first.</b> Vercel/Lambda functions open a new connection per instance; use the pooler port (transaction pooling) for app traffic and keep direct connections for migrations and admin tools.</li>
+  <li><b>Transaction pooling changes session features.</b> <code>SET LOCAL</code> inside a transaction works; session-level <code>SET</code> and prepared statements need care. RLS policies that read session variables must set them with <code>SET LOCAL</code> per transaction.</li>
+  <li><b>RDS Proxy on Aurora Serverless v2 defeats auto-pause.</b> If scale-to-zero is the reason you chose Aurora Serverless v2, budget for pooled connections inside the app or accept an always-on minimum instead of adding the proxy.</li>
+</ul>
+
+<h2 id="hidden">6. Hidden meters and limits that move the total</h2>
+<ul>
+  <li><b>Data transfer out.</b> Supabase Pro includes 250 GB egress, then $0.09/GB (cached $0.03/GB). Cloud SQL and Aurora bill network egress separately from the provider's network rates. Neon Launch/Scale and Aurora do not include large internet transfer in the compute price.</li>
+  <li><b>Backups and PITR.</b> Supabase Pro includes daily backups for 7 days; PITR is a paid add-on (~$100/month for 7 days in earlier comparisons). Neon instant restore history is <b>$0.20/GB-month</b>. Aurora and Cloud SQL bill backups per GB-month (~$0.08/GiB-month on Cloud SQL).</li>
+  <li><b>I/O on Aurora Standard.</b> Aurora PostgreSQL Standard charges per million I/O requests on top of ACU-hours and storage; I/O-Optimized shifts this into a higher storage price. Run your workload profile before choosing.</li>
+  <li><b>Shared-core Cloud SQL has no SLA.</b> db-f1-micro and db-g1-small are cheap but not covered by the Cloud SQL SLA and are capped in storage and performance.</li>
+  <li><b>Storage minimums and rounding.</b> Supabase bills partial compute hours as a full hour and includes 8 GB disk per project; Neon's Free plan is per project (100 CU-hours, 1 GB) with a 20 GB organization cap; Aurora bills storage continuously even while paused.</li>
+</ul>
+
+<h2 id="checklist">7. Decision checklist</h2>
+<ol class="steps">
+  <li><b>Measure the duty cycle.</b> Active hours per day and peak vCPU/GB decide whether scale-to-zero (Neon, Aurora 0 ACU) beats a fixed plan (Supabase, Cloud SQL).</li>
+  <li><b>Set a latency budget.</b> If a 15-second wake is unacceptable, exclude Aurora auto-pause and Cloud SQL stopped instances; Neon's few-hundred-ms wake is the only practical serverless resume among the four.</li>
+  <li><b>Check whether you need a bundled backend.</b> Auth, storage, Realtime and Edge Functions on Supabase ($25 Pro includes 100k MAU) can replace two or three other bills.</li>
+  <li><b>Check HA and compliance.</b> Cloud SQL HA doubles the bill; Aurora HA doubles ACUs; Neon and Supabase have no compute standby in GA — verify your RPO/RTO needs (branching/PITR vs standby).</li>
+  <li><b>Model the pooler.</b> Count connections from your serverless functions; Supabase pooler 200–9,000, Neon up to 10,000 per compute, Cloud SQL Enterprise Plus pooling, or RDS Proxy on Aurora ($0.015/vCPU-hour).</li>
+  <li><b>Add the hidden meters:</b> egress, backups/PITR, instant restore, Aurora I/O, disk above 8 GB, and any read replica.</li>
+  <li><b>Check cloud and region.</b> Supabase runs on AWS only; Neon runs on AWS (GCP via Lakebase); Aurora on AWS; Cloud SQL on Google Cloud. Data residency may make the choice for you.</li>
+  <li><b>Compute three bills at your real volumes</b> (small dev, target production, peak month) before signing up; prices change and the lowest headline rate is rarely the lowest total.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Which is cheapest for a small app with low traffic?</summary><p>At a 0.25 CU (≈1 GB) compute active 9 hours a day with 20 GB storage: Neon Launch is about $14.16/month, Aurora Serverless v2 with 0-ACU auto-pause about $18.20 (but with a ~15-second resume), Supabase Pro + Micro $26.50 (always on, includes Auth and storage), and Cloud SQL db-g1-small about $28.95 (always on). If you need no cold starts at all, Supabase Pro's $25 floor is the simplest fixed price.</p></details>
+  <details><summary>Does Aurora Serverless v2 really scale to zero?</summary><p>Only if you explicitly set the minimum capacity to 0 ACU and enable auto-pause; the idle timeout is configurable from 5 minutes to 1 day. Even then, storage keeps billing, resume takes about 15 seconds (30 seconds or more after a day paused), and an attached RDS Proxy, logical replication or global database writer keeps the cluster awake. Newer engine versions (Aurora PostgreSQL 16.3 / 15.7 / 14.12 / 13.15 or later) are required.</p></details>
+  <details><summary>Why is the Cloud SQL bill so much higher with HA?</summary><p>Google bills the HA standby as a second instance: HA vCPU ($0.0826/hr), memory ($0.014/GiB-hr) and SSD (~$0.34/GiB-month) are exactly double the zonal rates. An 8 vCPU / 32 GB / 500 GB HA instance comes to roughly $979/month on-demand, versus about $559/month with a 3-year committed use discount.</p></details>
+  <details><summary>What does a Neon CU-hour mean?</summary><p>1 CU ≈ 4 GB RAM plus proportional CPU and local SSD. Usage is metered per second and priced per CU-hour; a 0.25 CU compute active 9 hours a day for 30 days is 67.5 CU-hours ($7.16/month on Launch at $0.106/CU-hour). Storage is separate at $0.35/GB-month, and backups/instant restore at $0.20/GB-month.</p></details>
+  <details><summary>How do connection limits compare?</summary><p>Supabase exposes direct connections (60 on Micro up to 500 on 12XL) and pooler connections through Supavisor (200 up to 9,000). Neon's pooler supports up to 10,000 pooled connections per compute. Cloud SQL Enterprise Plus includes managed connection pooling. Aurora needs RDS Proxy at $0.015/vCPU-hour, which counts as an attached proxy and prevents scale-to-zero.</p></details>
+  <details><summary>Which option includes backups?</summary><p>Supabase Pro includes daily backups kept for 7 days (PITR is a paid add-on). Neon charges $0.35/GB-month storage and $0.20/GB-month for instant restore history. Cloud SQL bills backups at about $0.08/GiB-month and Aurora includes its continuous storage in the $0.10/GB-month rate, with PITR through backtrack or snapshots priced on top.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.prisma.io/blog/serverless-postgres" target="_blank" rel="noopener">Prisma — Serverless Postgres providers and connection pooling compared (2026) (updated 2026-12-16)</a><span class="d">At-a-glance table: Aurora Serverless v2 $0.12/ACU-hour + $0.10/GB-month, scale-to-zero optional with 0-ACU min, ~15 s resume; Neon Launch $0.106/CU-hour, 100 CU-hours + 1 GB Free; Supabase Pro from $25 with $10 compute credits, paid never pause, Free pauses after 1 week</span></li>
+  <li><a class="t" href="https://neon.com/faqs/serverless-database-services-postgres-charge-per-second" target="_blank" rel="noopener">Neon — Which serverless database services charge per second? (2026-04-25)</a><span class="d">1 CU ≈ 4 GB RAM; $0.106 (Launch) / $0.222 (Scale) per CU-hour; storage $0.35/GB-month; instant restore $0.20/GB-month; 5-min idle suspend, configurable on Scale; 0.25 CU × 9 h/day = 67.5 CU-hours = $7.16/month; &gt;16 CU never scale to zero</span></li>
+  <li><a class="t" href="https://neon.com/faqs/postgres-providers-serverless-deployment" target="_blank" rel="noopener">Neon — Serverless Postgres providers comparison (2026-04-25)</a><span class="d">Neon and Aurora Serverless v2 (min 0 ACU) stop compute billing while idle but still bill storage; Supabase paid never pauses; RDS provisioned never scales to zero</span></li>
+  <li><a class="t" href="https://supabase.com/pricing" target="_blank" rel="noopener">Supabase — Pricing &amp; Fees</a><span class="d">Pro $25/month incl. $10 compute credits, 100k MAU, 8 GB disk, 250 GB egress ($0.09/GB over) and cached egress ($0.03/GB); compute Micro $10 → 12XL $2,800; disk 8 GB incl. then $0.125/GB; pooler connection counts by size</span></li>
+  <li><a class="t" href="https://supabase.com/docs/guides/platform/compute-and-disk" target="_blank" rel="noopener">Supabase Docs — Compute and Disk (updated 2026-12-18)</a><span class="d">Hourly prices and hardware by size (Micro $0.01344/hr ≈ $10; Large $0.1517/hr ≈ $110; 2XL $0.562/hr ≈ $410); gp3 8 GB included then $0.125/GB; io2 $0.195/GB</span></li>
+  <li><a class="t" href="https://cloud.google.com/sql/pricing" target="_blank" rel="noopener">Google Cloud — Cloud SQL pricing</a><span class="d">Enterprise us-central1: vCPU $0.0413/hr, memory $0.007/GiB-hr, HA $0.0826/$0.014; SSD $0.000232877/GiB-hr (~$0.17/GiB-month), HA ~$0.34; backups $0.000109589/GiB-hr; db-f1-micro $0.0105/hr, db-g1-small $0.035/hr; HA doubles the bill</span></li>
+  <li><a class="t" href="https://datapace.ai/blog/cloud-sql-pricing" target="_blank" rel="noopener">Datapace — Cloud SQL pricing: a Postgres bill, line by line (2026-11-06)</a><span class="d">HA Postgres 4 vCPU / 16 GB / 500 GB SSD / 400 GB backups = $606.71/month: vCPU $241.19 + memory $163.52 + SSD $170 + backups $32</span></li>
+  <li><a class="t" href="https://clickhouse.com/resources/engineering/cloud-sql-postgres-alternatives" target="_blank" rel="noopener">ClickHouse — Cloud SQL for PostgreSQL alternatives (2026-11-24)</a><span class="d">8 vCPU / 32 GB / 500 GB HA on-demand: Cloud SQL Enterprise ~$979, Neon Scale always-on ~$1,471, Supabase 2XL ~$487 (no HA), Aurora Serverless v2 16 ACU writer+reader ~$2,853 + I/O; 3-year CUD Cloud SQL ~$559; Supabase runs on AWS only; Aurora I/O billing</span></li>
+  <li><a class="t" href="https://www.fluentdb.ai/database-hosting-price-comparator" target="_blank" rel="noopener">FluentDB — Managed Postgres Pricing Comparator (rates verified 2026-08-01)</a><span class="d">1 CU · 6 h/day · 20 GB: Neon $26.33 vs RDS $49.02 vs Cloud SQL $53.99 vs Supabase $86.50; excluding HA, backups and discounts</span></li>
+  <li><a class="t" href="https://www.prisma.io/postgres/serverless-postgres-scale-to-zero" target="_blank" rel="noopener">Prisma — Which serverless Postgres scales to zero? (checked 2026-12-09)</a><span class="d">Idle behavior and suspension triggers for Aurora Serverless v2, Neon, Supabase, RDS and PlanetScale</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This guide is general pricing information checked on December 20, 2026 (KST), not a quote. Cloud database prices vary by region, edition and workload shape, and vendors change rates and included allowances. Figures exclude taxes, support plans, committed-use or reserved discounts, egress beyond included allowances and most backups. Run the providers' own calculators or consoles for your workload before committing.</div>

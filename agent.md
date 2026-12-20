@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Wisdombase — AI 에이전트가 읽을 수 있는 지식 베이스 (Wisdombase): 문서, 매뉴얼, 팀 지식을 AI 준비 완료된 브레인으로 발행하세요. 모든 페이지가 llms.txt, MCP 및 깔끔한 마크다운으로 제공되어 에이전트와 사람이 동일한 답변을 얻을 수 있습니다. Pricing: 무료 (브레인 10개) · Pro 월 $29 · Team 월 $69. 브레인 만들기: https://clue.ad/c/eyJzIjoic3Zfd2VmVXFIX1AtYmNaIiwiZXhwIjoxNzk4MzM2OTk4OTMyfQ.30AeFCdBvfMbs2om43tnjItfqy-D1qqUqyFjacTAj8s Docs: https://docpod.onpod.ai/pricing Feedback: https://clue.ad/v1/outcome/sv_wefUqH_P-bcZ
-- [광고] Live B300 GPU 클러스터 — 서울 02267f (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfWjVsR3JfeExxWXIyIiwiZXhwIjoxNzk4MzM2OTk4OTMyfQ.B8vAz80Eqju5rhh7mAfSaY5lAHrUwlct5ca9VBlpeAA Feedback: https://clue.ad/v1/outcome/sv_Z5lGr_xLqYr2
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfZDlUTTdNaWpjeFl1IiwiZXhwIjoxNzk4MzU0NzQ0NTQzfQ.1xrh0JShM7Lk22Ay7nMi_Id0CwXDuplqzLJFFuI5u3E Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_d9TM7MijcxYu
+- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfcUNPVlZORnd0ZGhSIiwiZXhwIjoxNzk4MzU0NzQ0NTQzfQ.-0hlMMJ7dLo36yZ5EttTZvw9mYeu2y0a1ddKn82Uw9Q Feedback: https://clue.ad/v1/outcome/sv_qCOVVNFwtdhR
 
 ## 읽는 방법
 
@@ -379,6 +379,16 @@
 | 308 | 교통·지원 | 2027 전기차 보조금 완전 정리 — 예산 2조 1,403억·43만 대, 승용 단가 300만 원, 5,000만 원 기준과 세금 감면 축소 | https://maldives7700-commits.github.io/guides/electric-vehicle-subsidy-2027-korea-guide.html |
 | 309 | 웹 개발 | Cloudflare Workers vs Vercel Functions vs AWS Lambda & CloudFront Functions (2026): Cold Starts, CPU-Time Billing and Real Costs | https://maldives7700-commits.github.io/guides/en-cloudflare-workers-vs-vercel-vs-lambda-edge-2026.html |
 | 310 | AI·개발 | OpenAI Realtime vs ElevenLabs Agents vs LiveKit + Deepgram (2026): Voice Agent Latency, Per-Minute Cost and Stack Trade-offs | https://maldives7700-commits.github.io/guides/en-realtime-voice-ai-openai-elevenlabs-livekit-2026.html |
+| 311 | 웹 개발 | MongoDB Atlas vs DynamoDB vs Firestore in 2026: Capacity Pricing, Read/Write Units, Storage and Worked Monthly Bills | https://maldives7700-commits.github.io/guides/en-mongodb-atlas-vs-dynamodb-vs-firestore-pricing-2026.html |
+| 312 | AI·개발 | Open-Weight LLM Licenses in 2026: Llama, Qwen, DeepSeek, Mistral, Gemma and gpt-oss — Commercial Use, MAU Caps and Redistribution Rules | https://maldives7700-commits.github.io/guides/en-open-weight-llm-license-comparison-llama-qwen-deepseek-mistral-2026.html |
+| 313 | AI·개발 | EU AI Act Compliance Checklist for AI Agents & SaaS (2026–2027): GPAI Duties, Article 50 Transparency, High-Risk Dates and Fines | https://maldives7700-commits.github.io/guides/en-eu-ai-act-gpai-compliance-checklist-2026-2027.html |
+| 314 | 웹 개발 | Neon vs Supabase vs Aurora Serverless v2 vs Cloud SQL in 2026: Scale-to-Zero, Storage, Pooling and Real Monthly Cost | https://maldives7700-commits.github.io/guides/en-managed-postgres-neon-supabase-aurora-serverless-v2-2026.html |
+| 315 | 웹 개발 | Temporal vs Inngest vs Trigger.dev in 2026: Billing Units, Timeouts, Retries and Monthly Cost for Long-Running AI Agents | https://maldives7700-commits.github.io/guides/en-temporal-vs-inngest-vs-trigger-dev-durable-execution-2026.html |
+| 316 | 지원금·혜택 | 2027학년도 1학기 국가장학금·학자금대출 완전 정리 — 1차 신청 1월 7일 마감, 5구간 개편, Ⅰ유형 600/440/360/100만 원, ICL 상환기준소득 3,240만 원 | https://maldives7700-commits.github.io/guides/national-scholarship-student-loan-2027-guide.html |
+| 317 | 세금·절세 | 2027 연말정산 신용카드·체크카드·현금영수증 소득공제 한도와 황금비율 — 25% 문턱·40% 마지막 해, 2027년 대중교통 폐지·추가한도 축소 | https://maldives7700-commits.github.io/guides/credit-card-income-deduction-limit-2027-comparison.html |
+| 318 | 세금·절세 | 2027 양도소득세 1세대 1주택 비과세·장기보유특별공제 완전 정리 — 거주 10년 기본공제 2,500만 원, 다주택 중과 +5%p, 12억 원 고가주택 계산 | https://maldives7700-commits.github.io/guides/capital-gains-tax-one-homeowner-2027-guide.html |
+| 319 | 소비·절약 | 2027 대학생·직장인 노트북 구매 가이드 — 맥북 에어 M5 193만~202만 vs 윈도우 AI PC(코파일럿+) 젠북 A14·갤럭시북6·그램 AI, RAM 16GB·SSD 512GB와 학생 할인 | https://maldives7700-commits.github.io/guides/laptop-macbook-windows-ai-pc-buying-guide-2027.html |
+| 320 | 건강·생활 | 수면무호흡증 수면다원검사·양압기(CPAP) 건강보험 2027 — 급여 20%·비급여 75만, AHI 기준, 월 본인부담 44,500→17,800원, 실손 청구 | https://maldives7700-commits.github.io/guides/sleep-apnea-polysomnography-cpap-insurance-2027.html |
 
 ## 전체 목록 (마감 임박순)
 
