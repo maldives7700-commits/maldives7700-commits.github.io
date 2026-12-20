@@ -1,0 +1,126 @@
+<p class="lead">Infrastructure-as-code platforms all run <code>terraform plan</code> and <code>apply</code>, but they bill four different things: <b>managed resources</b> (HCP Terraform, Pulumi), <b>a plan + workers</b> (Spacelift), <b>runs or environments</b> (env zero, Scalr) or <b>workflow minutes</b> (Pulumi Cloud). For a 10-engineer team with about 2,000 managed resources and 500 runs a month, the December 2026 list prices come out to <b>$187.20/month for HCP Terraform Essentials</b> (resource-hours), <b>from $399 for Spacelift Starter</b>, <b>$400 for Pulumi Pro</b> and a quote for env zero (its free tier stops at 250 runs a month). The unit you pay for decides whether a large, rarely changed estate is cheap or whether a small estate that deploys all day is cheap.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>December 20, 2026 (KST) · vendor pricing pages and comparisons as of 2026-10-24 (Toolverly), 2026-11-21 (Toolradar), 2026-12-01 (Pulumi's alternatives comparison) and env zero's 2026 comparison</dd></div>
+  <div><dt>HCP Terraform (HashiCorp)</dt><dd>Free: up to <b>500 managed resources</b>, 1 concurrent remote run (legacy free plan retired 2026-03-31) · <b>Essentials $0.00013 per resource-hour</b> (≈$0.094–0.10 per resource-month; 2,000 resources × 720 h = <b>$187.20/mo</b>), 3 concurrent remote runs · <b>Standard $0.47/resource-month</b> (≈$0.00064/resource-hour): drift detection, policy sets, cost estimation · <b>Premium $0.99/resource-month</b> (≈$0.00135/resource-hour): audit logging and governance · metered hourly on the <b>peak</b> number of resources in each hour; each resource in state counts · Terraform Enterprise is the self-hosted version · policy: Sentinel, OPA or Terraform policy · HCL only</dd></div>
+  <div><dt>Pulumi Cloud</dt><dd>Free: 1 user, 500 workflow minutes/month, unlimited managed resources · <b>Essentials $40/mo</b>: 40 credits, up to 500 managed resources, unlimited users, advisory policy results · <b>Pro $400/mo</b>: 400 credits, up to 2,000 resources, unlimited users, organization-managed policy enforcement, preventative policies, drift detection, SAML/SSO, audit logs · <b>Enterprise $2,000/mo</b>: 2,000 credits, up to 4,750 resources, self-hosting · 1 credit = $1; usage beyond the included credits bills at resource-hour / workflow-minute rates · runs Pulumi programs (TypeScript/JS, Python, Go, .NET, Java, YAML, HCL) and Terraform/OpenTofu configurations (remote runs use OpenTofu)</dd></div>
+  <div><dt>Spacelift</dt><dd>Free: 2 users · <b>Starter from $399/mo</b>: 10 users and 2 public workers, adds the policy engine and private module registry · Starter Plus includes 1 private worker and policy tooling · Business (more private workers, blueprints, drift detection) and Enterprise by quote; self-hosted/air-gapped options in Enterprise Plus · some 2026 pages now show paid cards as quote-only — confirm the Starter price · supports Terraform (up to 1.5), OpenTofu, Terragrunt, Pulumi, CloudFormation, Kubernetes, Ansible · OPA policy · a private worker is an execution component, not a private control plane</dd></div>
+  <div><dt>env zero (formerly env0)</dt><dd>Free: <b>250 runs/month</b> and <b>30 active environments</b>, 1 concurrent run, 20-minute run cap, 1 self-hosted runner; runs count applies, destroys and drift detections · <b>EZ Deploy from $1,000/mo billed annually</b> (1,000 runs/month, volume pricing above) per env zero's own comparison; EZ Control (formerly Cloud Navigator/Pilot) is custom-priced on cloud assets and in early access · paid "successful deployment" definition excludes PR plans, drift detection and destroy · supports Terraform (up to 1.5), OpenTofu, Terragrunt, Pulumi, CloudFormation, Kubernetes, Helm, Ansible · OPA approval policies, scheduling, TTL, cost monitoring, self-hosted agents</dd></div>
+  <div><dt>Scalr and open source</dt><dd>Scalr: per run <b>$0.99</b>, first 50 runs a month free; quote-based enterprise · Atlantis and OpenTofu are open-source and self-hosted for the price of the infrastructure you run them on · Terraform Enterprise is quote-based</dd></div>
+  <div><dt>Worked example — 10 engineers · 2,000 resources · 500 runs/month</dt><dd>HCP Terraform Essentials <b>$187.20</b> ($0.00013 × 2,000 × 720 h) · Spacelift Starter <b>from $399</b> (includes 10 users and 2 public workers) · Pulumi Pro <b>$400</b> (includes up to 2,000 resources) · env zero paid <b>quote</b> (free tier stops at 250 runs/month) · Scalr at $0.99 × 450 billable runs ≈ <b>$445.50</b> · Atlantis/OpenTofu <b>$0 licence</b> + your runners</dd></div>
+  <div><dt>What makes the bill grow</dt><dd>HCP Terraform: <b>resources</b> (hourly peak) — a large estate that rarely changes still pays every hour · Pulumi: <b>edition + resources + workflow minutes</b> · Spacelift: <b>plan and workers</b> (user cap on Free/Starter) · env zero and Scalr: <b>runs</b> (applies, destroys, drift) — a small estate deploying all day pays more per run</dd></div>
+  <div><dt>Feature gates inside the price</dt><dd>HCP Terraform: policy enforcement and cost estimation need Standard; audit logging Premium · Pulumi: Pro adds preventative policies, SSO, audit logs; Essentials has advisory policy only · Spacelift: drift detection needs Business or higher and private workers · env zero: paid features quoted by successful apply or environment</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="models">1. Four billing models on one screen</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>HCP Terraform</th><th>Pulumi Cloud</th><th>Spacelift</th><th>env zero</th></tr></thead>
+<tbody>
+<tr><td class="n">What you pay for</td><td>Managed resources, metered hourly on peak</td><td>Edition + credits, then resources / workflow minutes</td><td>Plan (users + workers)</td><td>Runs (EZ Deploy) or cloud assets (EZ Control)</td></tr>
+<tr><td class="n">Runs Terraform / OpenTofu</td><td>Terraform (HCL) only</td><td>Terraform/OpenTofu configurations + Pulumi programs</td><td>Terraform (up to 1.5), OpenTofu, Terragrunt, Pulumi, CloudFormation, Kubernetes, Ansible</td><td>Terraform (up to 1.5), OpenTofu, Terragrunt, Pulumi, CloudFormation, Kubernetes, Helm, Ansible</td></tr>
+<tr><td class="n">Policy as code</td><td>Sentinel, OPA, Terraform policy</td><td>TypeScript/JS, Python or OPA (enforcement Pro+)</td><td>OPA</td><td>OPA</td></tr>
+<tr><td class="n">Free tier</td><td>500 resources, 1 concurrent remote run</td><td>1 user, 500 workflow minutes, unlimited resources</td><td>2 users</td><td>250 runs/mo, 30 active environments, 1 concurrency, 20-min runs</td></tr>
+<tr><td class="n">Entry paid</td><td>Essentials $0.00013/resource-hour</td><td>Essentials $40/mo (500 resources)</td><td>Starter from $399/mo (10 users, 2 public workers)</td><td>EZ Deploy from $1,000/mo annual (1,000 runs)</td></tr>
+<tr><td class="n">Team tier</td><td>Standard $0.47/resource-month</td><td>Pro $400/mo (2,000 resources)</td><td>Business quote</td><td>EZ Control custom on cloud assets</td></tr>
+<tr><td class="n">Top tier</td><td>Premium $0.99/resource-month · Terraform Enterprise self-hosted</td><td>Enterprise $2,000/mo (4,750 resources, self-host)</td><td>Enterprise Plus (self-hosted, air-gapped)</td><td>Quote</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>Per-resource vs per-run:</b> a large estate that rarely changes costs more when you pay per resource every hour (HCP Terraform, Pulumi); a small estate that deploys all day costs more when you pay per run or per plan (Scalr, env zero, Spacelift). The example team at 2,000 resources and 500 runs lands almost on the break-even — HCP Terraform Essentials is cheapest, but the moment you need Standard-tier policy features ($0.47/resource-month ≈ $940/mo at 2,000 resources) the flat plans pull ahead.</div>
+
+<h2 id="hcp">2. HCP Terraform — resource-hours and concurrency</h2>
+<ul>
+  <li><b>Free:</b> up to 500 managed resources with one concurrent remote run; manages state for you and runs as SaaS, with optional self-hosted agents. HashiCorp retired the legacy free plan on 2026-03-31 and moved remaining organizations to this tier.</li>
+  <li><b>Paid plans:</b> Essentials, Standard and Premium charge <b>per resource, metered hourly on the peak number of managed resources in each hour</b>. Toolradar's November 21 read: Essentials <b>$0.00013/resource-hour</b> (≈$0.094 per resource-month; 2,000 resources × 720 h = $187.20) with 3 concurrent remote runs; a January 2026 Spacelift summary gives Essentials $0.10, Standard $0.47 and Premium $0.99 per resource per month (≈$0.00064 and $0.00135 per hour). Each resource in Terraform state counts as a managed resource.</li>
+  <li><b>Feature gates:</b> drift detection and policy sets connected to version control need Standard or Premium; policy enforcement and cost estimation sit in Standard and Premium; audit logging appears in Premium. The overview's free-tier description sometimes mentions policy enforcement while the detailed feature table excludes it — resolve that entitlement question in the offer.</li>
+  <li><b>Worked bill:</b> 2,000 resources × $0.00013 × 720 hours = <b>$187.20/month</b> on Essentials. At Standard's $0.47 per resource-month, the same estate is about <b>$940/month</b>.</li>
+</ul>
+
+<h2 id="pulumi">3. Pulumi Cloud — editions, credits and workflow minutes</h2>
+<ul>
+  <li><b>Free:</b> 1 user, 500 workflow minutes a month, no limit on managed resources.</li>
+  <li><b>Essentials $40/month:</b> 40 credits, up to 500 managed resources, unlimited users, advisory policy results only.</li>
+  <li><b>Pro $400/month:</b> 400 credits, up to 2,000 managed resources, unlimited users, organization-managed policy enforcement, preventative policies, drift handling, SAML/SSO and audit logs.</li>
+  <li><b>Enterprise $2,000/month:</b> 2,000 credits, up to 4,750 managed resources, self-hosting and compliance administration.</li>
+  <li><b>How credits work:</b> 1 credit = $1; each resource in Terraform state counts as a managed resource, and remote runs use workflow minutes. Cards should not be read as fixed all-inclusive subscriptions — resource-hour, workflow-minute, secrets and API usage rates sit alongside them.</li>
+  <li><b>What it runs:</b> native Pulumi programs in TypeScript/JavaScript, Python, Go, .NET, Java, YAML or HCL, plus Terraform and OpenTofu configurations (remote runs use OpenTofu).</li>
+  <li><b>Worked bill for the example team:</b> Pro <b>$400/month</b> covers up to 2,000 resources and unlimited users. An existing Terraform estate should price the migration effort, not only the subscription.</li>
+</ul>
+
+<h2 id="spacelift">4. Spacelift — people, workers and policy</h2>
+<ul>
+  <li><b>Free:</b> 2 users. <b>Starter:</b> 10 users and 2 public workers, and adds the policy engine and private module registry. env zero's 2026 comparison lists <b>Starter from $399/month</b> and Business and Enterprise by quote; Toolverly's October 24 check found the current paid cards requesting a quote rather than printing a dependable monthly amount — verify the Starter list price when you ask.</li>
+  <li><b>Private workers:</b> Starter Plus adds one private worker and policy tooling; Business adds more private workers, blueprints and advanced scheduling. A private worker is an execution component, not proof that the whole control plane sits inside your network — state, source credentials, logs and workflow metadata deserve their own boundary review.</li>
+  <li><b>Drift detection</b> needs Business or higher with private workers; self-hosted and air-gapped options are Enterprise Plus.</li>
+  <li><b>What it runs:</b> Terraform (up to 1.5), OpenTofu, Terragrunt, Pulumi, CloudFormation, Kubernetes and Ansible under one approval flow with OPA policy — the reason to pick Spacelift is a mixed-tool estate, not a single Terraform workspace.</li>
+</ul>
+
+<h2 id="envzero">5. env zero and Scalr — per run or per environment</h2>
+<ul>
+  <li><b>env zero Free:</b> 250 runs a month, 30 active environments, 1 self-hosted runner, 1 concurrent run and a 20-minute run cap; runs count applies, destroys and drift detections. The page-wide “unlimited concurrency” headline does not override the Free row.</li>
+  <li><b>env zero paid:</b> EZ Deploy from <b>$1,000/month billed annually</b> for 1,000 runs a month with volume pricing above (env zero's own comparison); EZ Control (cloud asset inventory, early access) is custom-priced on cloud assets. The paid “successful deployment” definition excludes PR plans, drift detection and destroy — useful for review-heavy teams, but confirm the counting rules in the quote.</li>
+  <li><b>env zero focus:</b> self-service environments with scheduling, time-to-live policies, cost monitoring and OPA approval policies, plus self-hosted agents and a remote backend (or keep your own).</li>
+  <li><b>Scalr:</b> per run <b>$0.99</b> with the first 50 runs a month free. At 500 runs a month that is 450 billable runs × $0.99 = <b>$445.50/month</b>.</li>
+  <li><b>Atlantis / OpenTofu:</b> open-source, self-hosted; licence $0 but you operate the runners and state.</li>
+</ul>
+
+<h2 id="worked">6. Worked example — 10 engineers, 2,000 resources, 500 runs a month</h2>
+<div class="tbl"><table>
+<thead><tr><th>Tool and plan</th><th>Unit</th><th>Monthly cost</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td class="n">HCP Terraform Essentials</td><td>Resource-hour</td><td><b>$187.20</b></td><td>$0.00013 × 2,000 resources × 720 h; 3 concurrent remote runs</td></tr>
+<tr><td class="n">Spacelift Starter</td><td>Plan</td><td><b>from $399</b></td><td>Includes 10 users and 2 public workers; policy engine and private module registry</td></tr>
+<tr><td class="n">Pulumi Pro</td><td>Credits</td><td><b>$400</b></td><td>Includes up to 2,000 resources, unlimited users, SSO, audit logs, preventative policy</td></tr>
+<tr><td class="n">Scalr</td><td>Per run ($0.99)</td><td><b>~$445.50</b></td><td>450 billable runs after the free 50</td></tr>
+<tr><td class="n">env zero</td><td>Quote (EZ Deploy)</td><td><b>quote</b></td><td>Free stops at 250 runs/mo and 30 environments; paid from $1,000/mo annual for 1,000 runs</td></tr>
+<tr><td class="n">HCP Terraform Standard</td><td>Per resource-month ($0.47)</td><td><b>~$940</b></td><td>Only if you need Standard-tier drift detection, policy sets and cost estimation</td></tr>
+<tr><td class="n">Atlantis / OpenTofu</td><td>Self-hosted</td><td><b>$0 licence</b> + runners</td><td>You operate the control plane, state locking and security</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>The ranking flips with the workload.</b> At 2,000 resources and 500 runs, HCP Terraform Essentials is the cheapest by less than half the flat plans — but at 500 resources it is under $50/month while Spacelift and Pulumi Pro stay at $399–$400. Conversely, if your estate grows to 10,000 resources, per-resource billing makes HCP Terraform much more expensive while per-run platforms stay flat. Model your own resource count × hours against runs × $0.99 before choosing.</div>
+
+<h2 id="choose">7. Which platform fits which team</h2>
+<div class="tbl"><table>
+<thead><tr><th>Team shape</th><th>Best fit</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">Terraform-only team on HCL, small estate</td><td>HCP Terraform Essentials (or Free under 500 resources)</td><td>Cheapest per resource-hour; managed state, remote runs, Sentinel/OPA available on higher tiers</td></tr>
+<tr><td class="n">Team writing Pulumi programs in TypeScript/Python/Go</td><td>Pulumi Cloud</td><td>Native programming-model platform; Pro $400 includes 2,000 resources, SSO and preventative policies</td></tr>
+<tr><td class="n">Mixed Terraform + OpenTofu + Kubernetes + Ansible with one approval flow</td><td>Spacelift</td><td>Policy engine, private workers, blueprints across tools; Starter from $399 includes 10 users</td></tr>
+<tr><td class="n">Review-heavy self-service environments with TTL and cost monitoring</td><td>env zero</td><td>Environment lifecycle focus, OPA policies, self-hosted agents; free tier 250 runs/30 environments</td></tr>
+<tr><td class="n">Large estate that rarely changes, finance wants variable cost</td><td>Scalr or env zero</td><td>Per-run billing — an estate that deploys rarely pays little</td></tr>
+<tr><td class="n">Maximum control, no vendor control plane</td><td>Atlantis / OpenTofu, or Terraform Enterprise / Spacelift Enterprise Plus</td><td>Self-hosted and air-gapped options; you carry operations and security</td></tr>
+</tbody></table></div>
+
+<h2 id="checklist">8. Decision checklist</h2>
+<ol class="steps">
+  <li><b>Count resources in state and multiply by 720 hours.</b> HCP Terraform meters peak resources per hour; a 2,000-resource estate costs $187.20/month on Essentials and about $940 on Standard.</li>
+  <li><b>Count runs per month (applies, destroys, drift detections).</b> Per-run platforms charge for every one; env zero Free caps at 250 runs and 30 environments.</li>
+  <li><b>Check the feature you actually need.</b> Drift detection, preventative policy enforcement, SSO and audit logs sit on higher tiers on HCP Terraform (Standard/Premium), Pulumi (Pro) and Spacelift (Business/Enterprise).</li>
+  <li><b>Check user limits.</b> HCP Terraform Essentials/Standard and Pulumi have unlimited users; Spacelift Free is 2 users and Starter 10.</li>
+  <li><b>Check what languages and tools your team uses.</b> Pulumi is the only one that runs both Pulumi programs and Terraform/OpenTofu; Spacelift and env zero cover the widest tool list.</li>
+  <li><b>Ask about private workers and execution boundaries.</b> A private worker is not a private control plane; review where state, credentials and logs live.</li>
+  <li><b>Price the migration.</b> Moving from an existing Terraform estate to Pulumi or another control plane is a project, not just a subscription change.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does HCP Terraform cost for 2,000 resources?</summary><p>On the Essentials plan metered at $0.00013 per resource-hour, 2,000 resources × 720 hours = $187.20 a month (about $0.094 per resource-month). Standard is about $0.47 per resource-month (roughly $940 at 2,000 resources) and adds drift detection, policy sets and cost estimation; Premium adds audit logging and governance. Free covers up to 500 resources with one concurrent remote run.</p></details>
+  <details><summary>What does Pulumi Cloud include at each tier?</summary><p>Free: 1 user, 500 workflow minutes a month, unlimited managed resources. Essentials $40/month: 40 credits, up to 500 resources, unlimited users, advisory policy only. Pro $400/month: 400 credits, up to 2,000 resources, SSO, audit logs, preventative policy enforcement and drift detection. Enterprise $2,000/month: 2,000 credits, up to 4,750 resources and self-hosting. One credit equals $1.</p></details>
+  <details><summary>How much is Spacelift?</summary><p>Spacelift Free covers 2 users. Starter is listed from $399 a month for 10 users and 2 public workers and adds the policy engine and private module registry. Business and Enterprise are quoted; Starter Plus adds one private worker and policy tooling, and drift detection needs Business or higher with private workers. Some 2026 pricing pages show quote-only cards, so confirm the Starter price directly.</p></details>
+  <details><summary>What does env zero cost?</summary><p>env zero (formerly env0) Free includes 250 runs a month, 30 active environments, one concurrent run and a 20-minute run cap. EZ Deploy is from $1,000 a month billed annually for 1,000 runs a month with volume pricing above, per env zero's own comparison; EZ Control (cloud assets) is custom-quoted. Runs count applies, destroys and drift detections.</p></details>
+  <details><summary>Which is cheapest for a small team?</summary><p>Under 500 managed resources, HCP Terraform Free (or Essentials at under $50 a month) and Pulumi Essentials at $40 a month are the cheapest. Spacelift Starter and Pulumi Pro are $399–$400 a month, so a small team should only move up for the governance features they include. Open-source Atlantis or OpenTofu has no licence fee but you run it yourself.</p></details>
+  <details><summary>Per resource or per run — which model is better?</summary><p>Per-resource billing (HCP Terraform, Pulumi) is better for a small estate that deploys often, because the hourly resource count stays low. Per-run or per-plan billing (Scalr at $0.99 per run, env zero, Spacelift) is better for a large estate that rarely changes. Model your own resource count × 720 hours and your monthly run count before choosing.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://toolradar.com/guides/infrastructure-as-code-pricing-compared" target="_blank" rel="noopener">Toolradar — Infrastructure as Code Pricing 2026: Cost at 2,000 Resources (2026-12-03)</a><span class="d">Methodology: 10 engineers, 2,000 resources, 500 runs/month; HCP Terraform Essentials $0.00013/resource-hour → $187.20/mo, Standard $0.00064, Premium $0.00135; Free 500 resources, 3 concurrent runs on Essentials; Spacelift Starter from $399 (10 users, 2 public workers); Pulumi Essentials $40 (500 resources), Pro $400 (2,000 resources); env0 no list price, free 250 runs/30 environments; Scalr, Terramate, Atlantis, OpenTofu included</span></li>
+  <li><a class="t" href="https://www.pulumi.com/topics/infrastructure-as-code/terraform-cloud-alternatives/" target="_blank" rel="noopener">Pulumi — Terraform Cloud (HCP Terraform) alternatives compared (2026-12-01)</a><span class="d">Platform table (languages, policy engines, what each charges for); HCP Terraform hourly peak metering and Standard/Premium gates; Pulumi Free 1 user/500 workflow minutes, Essentials $40 up to 500 resources, Pro $400 up to 2,000, Enterprise $2,000 up to 4,750; Spacelift Free 2 users/Starter 10 users and 2 public workers; env zero Free 250 runs/30 environments and EZ Deploy/EZ Control model</span></li>
+  <li><a class="t" href="https://www.envzero.com/insights/env0-vs-spacelift-vs-scalr-vs-terraform-enterprise-an-honest-2026-comparison" target="_blank" rel="noopener">env zero — env zero vs Spacelift vs Scalr vs Terraform Enterprise (2026 comparison)</a><span class="d">Pricing models: EZ Deploy from $1,000/month billed annually (1,000 runs/month, volume pricing above); Spacelift Starter from $399/month; Scalr per run $0.99 with first 50 free; Terraform Enterprise quote-based</span></li>
+  <li><a class="t" href="https://toolverly.com/blog/infrastructure-as-code-platforms" target="_blank" rel="noopener">Toolverly — Infrastructure as Code Platforms in 2026: HCP Terraform vs Pulumi Cloud vs Spacelift vs env zero vs Scalr (2026-10-24)</a><span class="d">Governance/execution boundaries; HCP Terraform policy and audit gates and concurrency on Free; Pulumi Essentials $40/Pro $400/Enterprise $2,000 with credit allowances; Spacelift Starter Plus private worker, quote-only cards; env zero free limits and paid definition (PR plans, drift, destroy excluded); private worker vs private control plane</span></li>
+  <li><a class="t" href="https://spacelift.io/blog/env-zero-vs-terraform-cloud" target="_blank" rel="noopener">Spacelift — Env0 (env zero) vs. Terraform Cloud (HCP Terraform) (2026-01-08)</a><span class="d">HashiCorp retirement of the legacy free plan on 2026-03-31 and move to the 500-resource tier; paid tiers Essentials $0.10, Standard $0.47, Premium $0.99 per managed resource per month with volume discounts on annual billing</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This guide is general pricing and architecture information checked on December 20, 2026 (KST) from vendor pricing pages and third-party comparisons dated October 2026–December 2026, not a quote or recommendation. Infrastructure-as-code vendors change plan structure, feature gates and list prices frequently, and some plans are quote-only. Verify current prices, limits and contract terms with each vendor before budgeting.</div>

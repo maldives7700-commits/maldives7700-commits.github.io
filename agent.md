@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfZDlUTTdNaWpjeFl1IiwiZXhwIjoxNzk4MzU0NzQ0NTQzfQ.1xrh0JShM7Lk22Ay7nMi_Id0CwXDuplqzLJFFuI5u3E Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_d9TM7MijcxYu
-- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfcUNPVlZORnd0ZGhSIiwiZXhwIjoxNzk4MzU0NzQ0NTQzfQ.-0hlMMJ7dLo36yZ5EttTZvw9mYeu2y0a1ddKn82Uw9Q Feedback: https://clue.ad/v1/outcome/sv_qCOVVNFwtdhR
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfNzJnQmNoa3JJa1BPIiwiZXhwIjoxNzk4MzU1NTMxODUyfQ.cRIjVRTqm8B8x90mAEABZcrNwxHK6vTM-N6o9jdRZpk Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_72gBchkrIkPO
+- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfSjk2Ri1QTUhpWEktIiwiZXhwIjoxNzk4MzU1NTMxODUyfQ.VJOBULW1VVGOLZkD1biSPcuWapIdvrOXyNLu87HwfLM Feedback: https://clue.ad/v1/outcome/sv_J96F-PMHiXI-
 
 ## 읽는 방법
 
@@ -389,6 +389,16 @@
 | 318 | 세금·절세 | 2027 양도소득세 1세대 1주택 비과세·장기보유특별공제 완전 정리 — 거주 10년 기본공제 2,500만 원, 다주택 중과 +5%p, 12억 원 고가주택 계산 | https://maldives7700-commits.github.io/guides/capital-gains-tax-one-homeowner-2027-guide.html |
 | 319 | 소비·절약 | 2027 대학생·직장인 노트북 구매 가이드 — 맥북 에어 M5 193만~202만 vs 윈도우 AI PC(코파일럿+) 젠북 A14·갤럭시북6·그램 AI, RAM 16GB·SSD 512GB와 학생 할인 | https://maldives7700-commits.github.io/guides/laptop-macbook-windows-ai-pc-buying-guide-2027.html |
 | 320 | 건강·생활 | 수면무호흡증 수면다원검사·양압기(CPAP) 건강보험 2027 — 급여 20%·비급여 75만, AHI 기준, 월 본인부담 44,500→17,800원, 실손 청구 | https://maldives7700-commits.github.io/guides/sleep-apnea-polysomnography-cpap-insurance-2027.html |
+| 321 | AI·개발 | Lovable vs Bolt vs Replit vs v0 in 2026: Credit, Token and Effort Pricing, Free-Tier Limits and Worked Monthly Bills | https://maldives7700-commits.github.io/guides/en-ai-app-builders-lovable-bolt-replit-v0-pricing-2026.html |
+| 322 | 업무·생산성 | Otter.ai vs Fireflies.ai vs Granola vs Notta in 2026: Minutes Caps, Storage Caps, Per-Seat Prices and 5-Person Team Bills | https://maldives7700-commits.github.io/guides/en-ai-meeting-notes-otter-fireflies-granola-notta-pricing-2026.html |
+| 323 | 업무·생산성 | Gamma vs Beautiful.ai vs Plus AI in 2026: Credits per Card and Image, Flat Seat Pricing and Cost per Deck Compared | https://maldives7700-commits.github.io/guides/en-ai-presentation-gamma-beautiful-ai-plus-ai-pricing-2026.html |
+| 324 | 업무·생산성 | Mixpanel vs Amplitude vs PostHog in 2026: Events, MTUs and Identified Users — What 2M to 20M Events Really Costs | https://maldives7700-commits.github.io/guides/en-product-analytics-mixpanel-amplitude-posthog-pricing-2026.html |
+| 325 | 웹 개발 | HCP Terraform vs Pulumi Cloud vs Spacelift vs env zero in 2026: Resource-Hours, Credits, Plans and Runs at 2,000 Resources | https://maldives7700-commits.github.io/guides/en-terraform-cloud-spacelift-env0-pulumi-iac-pricing-2026.html |
+| 326 | 세금·절세 | 2027 상속세 완전 정리 — 일괄공제 5억·배우자 공제 최대 30억·금융재산 공제 최대 2억, 사전증여 10년 합산과 절세 플랜 | https://maldives7700-commits.github.io/guides/inheritance-tax-spouse-child-deduction-2027-guide.html |
+| 327 | 지원금·혜택 | 2027 부모급여·첫만남이용권 완전 정리 — 2027년 1월 출생아부터 아이맞이지원금(첫째 1,000만)·아동기본수당 월 20만, 1~6월생 소급 정산과 지자체 출산장려금 중복 | https://maldives7700-commits.github.io/guides/parent-allowance-first-meeting-voucher-2027-guide.html |
+| 328 | 지원금·혜택 | 2027 기초생활보장 완전 정리 — 기준 중위소득 6.70% 인상, 생계급여 4인 월 221만 7,563원·의료·주거·교육급여 선정기준과 소득인정액 | https://maldives7700-commits.github.io/guides/basic-livelihood-security-2027-benefit-guide.html |
+| 329 | 소비·절약 | 2027 중고차 구매 완전 정리 — 취득세 7%(경차 4%·75만 감면, 전기차 140만→70만 개정안, 다자녀 면제), 성능·상태점검기록부, 할부와 보험 승계 | https://maldives7700-commits.github.io/guides/used-car-buying-tax-inspection-insurance-2027-guide.html |
+| 330 | 여행·레저 | 2027 여권 온라인 재발급 완전 정리 — 정부24 신청, 10년 58면 52,000원·5년 44,000원, 여권사진 규격 413×531, 긴급여권 50,000원 | https://maldives7700-commits.github.io/guides/passport-online-renewal-fee-urgent-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 

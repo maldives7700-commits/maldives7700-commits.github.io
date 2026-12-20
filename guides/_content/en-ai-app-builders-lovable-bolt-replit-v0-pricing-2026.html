@@ -1,0 +1,135 @@
+<p class="lead">Prompt-to-app builders look identical in a demo and bill in four completely different ways. <b>Lovable</b> sells <b>credits per message</b> scaled by how complex the change is (about 0.50 credit to recolour a button, 1.20 for authentication, 2.00 for a landing page). <b>Bolt.new</b> bills <b>tokens</b>, and most tokens go to re-syncing your project files with every prompt, so each message gets more expensive as the project grows. <b>v0 by Vercel</b> converts <b>tokens into dollar credits</b> at per-model rates. <b>Replit Agent</b> charges by <b>effort</b> — one checkpoint per request, priced by how much work it did. This guide compares the entry plans, free-tier traps, rollover rules and worked monthly costs for a solo builder and a small team as checked in November–December 2026.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>December 20, 2026 (KST) · vendor pricing pages and docs as reported 2026-11-20 to 2026-12-12 (Sydla 11-20, Built This Week 11-21, 9io 12-09, StartCrate 12-12, BestBots 10-18, FutureAITechX 10-23). Prompt-to-app builders change credit rules frequently — re-check the pricing page before buying a year.</dd></div>
+  <div><dt>Lovable</dt><dd>Free <b>$0</b>: 5 build credits/day (up to 30/month) + 20 Cloud credits/month, <code>lovable.app</code> domains only · Pro <b>$25/month</b>: 100 Pro credits + 5 daily build credits, custom domains, credits roll over and expire 2 months after issue · Business from <b>$50/month</b>: 100 Business credits + daily credits, team workspace, SSO · top-ups $15 per 50 credits (valid 12 months); larger tiers 200 credits $50, 400 credits $100, up to $2,250/month for 10,000 credits · unlimited workspace members (priced by credits, not seats)</dd></div>
+  <div><dt>Bolt.new</dt><dd>Free <b>$0</b>: 1M tokens/month, 300K tokens/day · Pro <b>$25/month</b>: from <b>10M tokens/month</b>, no daily token limit · Pro 50 $50 (26M tokens), Pro 100 $100 (55M tokens) · Teams <b>$30/member/month</b> (tokens are not shared between members) · tokens roll over one extra month · extra tokens purchasable only on the top monthly Pro tier or annual plans · hosting included: Free 10 GB bandwidth + 333,333 requests/month, Pro 30 GB + 1M requests (pay-as-you-go above)</dd></div>
+  <div><dt>v0 (Vercel)</dt><dd>Free <b>$0</b>: 7 messages/day (new users also get a one-time $5 credit) · Plus <b>$30/user/month</b>: $30 of credits + <b>$2 daily login credits</b> · Business <b>$100/user/month</b> with the same credits, training on your data off by default · billed in dollar credits at model token rates: roughly <b>$0.20 in / $1.20 out per million tokens (v0 Mini)</b> up to about <b>$4–10 in / $20–50 out (v0 Max / Max Fast)</b> depending on the model and the day's price card · monthly credits roll over and expire after 65 days, daily credits expire at midnight UTC · hosting runs on your Vercel plan (Hobby is non-commercial only)</dd></div>
+  <div><dt>Replit</dt><dd>Starter Free: limited monthly cloud credits, daily Free Mode AI allowance, 1 published app, 1 GiB production database · Core <b>$20/month</b> ($18/month annual): $20 of credits toward stronger models, 1 parallel task, up to 5 collaborators · Pro <b>$100/month</b> ($90/month annual): $100 of credits, up to 10 parallel tasks, 15 collaborators · Agent is <b>effort-based</b> (one checkpoint per request, asks before paid work) · Free Mode on Core up to 30 hours of chat and 60 projects, resetting every 5 hours with weekly caps · credits also pay publishing and databases; Core credits reset monthly, Pro rolls over 2 months · from 2026-08-01 Autoscale deployments $0.60 per million compute units + $0.40 per million requests, production DB storage $0.35/GiB-month</dd></div>
+  <div><dt>Also compared</dt><dd>Base44: Free 25 message credits/month (max 5/day) · Starter <b>$20/month</b> for 100 message credits · Builder $50, Pro $100, Elite $200; integration credits are spent when a live app calls its AI/email. Emergent: Free 10 credits (cannot publish) · Standard <b>$20/month</b> for 100 credits · Pro $200/month for 750 credits; purchased top-ups never expire. Annual billing: Lovable two months off, Base44 20%, Emergent ~15%, Replit up to 10%; Bolt's page says up to 28% and its billing docs say 10%.</dd></div>
+  <div><dt>Unit economics</dt><dd>Lovable Pro credits work out to <b>$0.25</b> each (100 credits for $25) and Business credits to $0.50; a 12-slide style landing page at 2 credits ≈ $0.50. Bolt: 10M tokens for $25 = <b>$2.50 per million tokens</b>. v0: pass-through at model rates, so cost tracks conversation length and attached files. Replit: $20 buys $20 of credits, so cost equals model usage plus hosting.</dd></div>
+  <div><dt>Pick by billing meter</dt><dd>Small iterated edits and non-coders → <b>Lovable</b> (complexity-metered credits) · large codebases and heavy file context → <b>Replit</b> or buying tokens on <b>Bolt</b> only when project size is modest · Next.js + Vercel deployment → <b>v0</b> · a live app that calls AI/email itself → watch <b>Base44</b> integration credits and <b>Replit</b> hosting credits</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="meters">1. What each builder actually meters</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Lovable</th><th>Bolt.new</th><th>v0</th><th>Replit Agent</th></tr></thead>
+<tbody>
+<tr><td class="n">Billing meter</td><td><b>Credits per message</b>, scaled to work complexity; Plan mode 1 credit per message</td><td><b>Tokens</b> in + out, including project files re-sent each message</td><td><b>Dollar credits</b> converted from model token rates</td><td><b>Effort per checkpoint</b> (one checkpoint per request) + hosting/DB credits</td></tr>
+<tr><td class="n">Published unit prices</td><td>0.50 credit recolour a button · 1.20 add authentication · 2.00 landing page; $0.25/credit on Pro</td><td>No per-prompt price; 10M tokens for $25 ($2.50/M)</td><td>v0 Mini from about $0.20 in / $1.20 out per 1M tokens; v0 Max / Max Fast up to roughly $4–10 in / $20–50 out</td><td>No fixed rate; Core $20 buys $20 of credits, Pro $100 buys $100</td></tr>
+<tr><td class="n">Free plan</td><td>5 credits/day (max 30/month) + 20 Cloud credits/month</td><td>1M tokens/month, 300K/day</td><td>7 messages/day (+ one-time $5 for new users)</td><td>Limited monthly credits + daily Free Mode; 1 published app</td></tr>
+<tr><td class="n">Entry paid</td><td>$25/month (Pro, 100 credits + 5 daily)</td><td>$25/month (Pro, 10M tokens)</td><td>$30/user/month ($30 credits + $2/day login)</td><td>$20/month (Core, $20 credits)</td></tr>
+<tr><td class="n">Second tier</td><td>Business from $50 (100 credits + daily, SSO)</td><td>Pro 50 $50 (26M tokens), Pro 100 $100 (55M)</td><td>Business $100/user ($30 credits)</td><td>Pro $100/month ($100 credits, 10 parallel tasks)</td></tr>
+<tr><td class="n">Unused allowance</td><td>Rolls over, expires 2 months after issue</td><td>Rolls over for a second month</td><td>Monthly credits roll over, expire after 65 days; daily credits expire 00:00 UTC</td><td>Core resets monthly; Pro rolls over 2 months</td></tr>
+<tr><td class="n">Seats / team</td><td>Unlimited workspace members; priced by credits</td><td>Teams $30/member; tokens not shared</td><td>Per user; extra credits shared across team</td><td>Core 5 collaborators; Pro 15</td></tr>
+<tr><td class="n">Code &amp; hosting</td><td>Git sync (GitHub/GitLab/Bitbucket) all plans; code download from Pro; published hosting free; Lovable Cloud paid from credits</td><td>Hosting included with bandwidth/request caps; pay-as-you-go above</td><td>Deploys to your Vercel account; GitHub sync on Free</td><td>Credits cover publishing, Autoscale compute and production DB</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>The meter decides who pays more.</b> Lovable's complexity pricing rewards small, surgical prompts — a 2-credit request costs about $0.50 on Pro. Bolt's token meter punishes large projects because every prompt re-sends context; a solo MVP and a 300-file app can use wildly different tokens for the same feature. v0 behaves like an LLM chat bill (long conversations and big attachments cost more). Replit bundles hosting and databases into the same credit wallet, so a deployed app keeps spending credits even in weeks you do not edit code.</div>
+
+<h2 id="lovable">2. Lovable — credits by complexity</h2>
+<ul>
+  <li><b>Plans (checked Nov 21–Dec 12, 2026):</b> Free $0 (5 build credits/day, up to 30/month + 20 Cloud credits/month, <code>lovable.app</code> subdomain only); Pro <b>$25/month</b> (100 Pro credits/month + 5 daily build credits, custom domain, code download, credits roll over 2 months); Business from <b>$50/month</b> (100 Business credits + daily credits, team workspace, SSO, roles); Enterprise custom (SCIM, audit logs, custom SLA). Annual billing takes about two months off.</li>
+  <li><b>How a message is priced:</b> credits depend on the work the message does. Lovable's docs give examples: <b>0.50 credit</b> to recolour a button, <b>1.20 credits</b> to add sign-in, <b>2.00 credits</b> for a landing page with generated images; a message in Plan Mode costs <b>1 credit</b> plus any research it runs.</li>
+  <li><b>Credit value:</b> 100 credits for $25 → <b>$0.25 per Pro credit</b>; 200 credits for $50 and 400 for $100 keep the same rate; larger tiers run up to 10,000 credits for $2,250 (about $0.225 each). Business credits work out to about $0.50 because the tier bundles team features. Top-ups are $15 per 50 credits and valid 12 months.</li>
+  <li><b>Cloud and hosting:</b> hosting a published app is free on <code>lovable.app</code>; custom domains need Pro. Lovable Cloud (database, storage, compute) draws on separate credits with 20 free per month; AI features inside the deployed app also draw from the same balance.</li>
+  <li><b>Team model:</b> every plan allows unlimited workspace members — you pay for credits, not seats.</li>
+</ul>
+
+<h2 id="bolt">3. Bolt.new — tokens that grow with the project</h2>
+<ul>
+  <li><b>Plans (Nov 21–Dec 12, 2026):</b> Free $0 with <b>1M tokens/month</b> and a 300K/day cap; Pro <b>$25/month</b> starting at <b>10M tokens/month</b> with no daily limit; Pro 50 $50 (26M tokens), Pro 100 $100 (55M tokens); Teams <b>$30/member/month</b> with tokens not shared between members; Enterprise custom. Yearly billing saves up to 28% per the pricing page (billing docs say 10% — check at checkout).</li>
+  <li><b>Why tokens grow:</b> Bolt counts tokens both in and out, and most of them go on syncing the project's files to the model. Each message costs more as the project grows.</li>
+  <li><b>Extras:</b> extra tokens can be bought only on the top monthly Pro tier or an annual Pro plan, and they do not expire. Unused monthly tokens roll over for one extra month.</li>
+  <li><b>Hosting:</b> Free includes 10 GB of bandwidth and 333,333 requests/month; if a site exceeds that it stops serving until the next cycle. Pro includes 30 GB and 1M requests with pay-as-you-go above that.</li>
+  <li><b>Best for:</b> projects that stay small-to-medium; if you keep one big app going all year, compare the token burn against Replit Pro or Lovable's complexity credits before upgrading tiers.</li>
+</ul>
+
+<h2 id="v0">4. v0 by Vercel — pass-through token credits</h2>
+<ul>
+  <li><b>Plans (Nov 21–Dec 12, 2026):</b> Free $0 with 7 messages/day and GitHub sync; new users also receive a one-time $5 credit. Plus <b>$30/user/month</b> includes $30 of credits plus <b>$2 of free credits each day you log in</b>. Business <b>$100/user/month</b> keeps the same credits with training on your data off by default. Enterprise custom. The pricing page has shown Plus at $30 with $90 struck through and no end date.</li>
+  <li><b>Model rates:</b> usage is billed in dollar credits per million tokens by model. Sources consulted in October–December 2026 put <b>v0 Mini around $0.20 in / $1.20 out</b> and the top <b>v0 Max / Max Fast at roughly $4–10 in / $20–50 out</b> (vendor price cards and third-party checks disagree in the second digit — confirm on the page before a large run). Chat history and project files count as input.</li>
+  <li><b>Rollover:</b> monthly credits roll over on paid plans and expire after <b>65 days</b>; daily login credits expire at midnight UTC.</li>
+  <li><b>Hosting:</b> runs on your own Vercel plan. Vercel's free Hobby plan is for non-commercial personal use only, so a commercial app needs a paid Vercel plan on top of the v0 seat.</li>
+  <li><b>Best for:</b> Next.js teams already on Vercel who want to deploy straight into their own project and pay model-rate pricing.</li>
+</ul>
+
+<h2 id="replit">5. Replit — effort checkpoints plus hosting in one wallet</h2>
+<ul>
+  <li><b>Plans (Nov 21–Dec 12, 2026):</b> Starter Free with limited monthly cloud credits, a daily Free Mode AI allowance, 1 published app and 1 GiB production database; Core <b>$20/month</b> ($18/month annual) with $20 of credits toward stronger models, 1 parallel task and up to 5 collaborators; Pro <b>$100/month</b> ($90/month annual) with $100 of credits, up to 10 parallel tasks and 15 collaborators; Enterprise custom (SSO, SCIM, audit logs).</li>
+  <li><b>Effort-based Agent:</b> each request ends in one checkpoint priced by how much work it took; Replit asks before paid work starts. Core and Pro include a Free Mode allowance for everyday work (Core: up to 30 hours of chat and 60 projects, resetting every 5 hours with weekly limits).</li>
+  <li><b>Hosting and database costs (from 2026-08-01):</b> Autoscale deployments cost <b>$0.60 per million compute units</b> and <b>$0.40 per million requests</b>; production database storage <b>$0.35 per GiB-month</b>. These are paid from the same credit balance, so a live app has a running monthly cost.</li>
+  <li><b>Rollover:</b> Core credits reset monthly (no rollover); Pro credits roll over for two months.</li>
+</ul>
+
+<h2 id="others">6. Base44 and Emergent — two more meters to know</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Base44</th><th>Emergent</th></tr></thead>
+<tbody>
+<tr><td class="n">Free</td><td>25 message credits/month, max 5/day</td><td>10 credits, cannot publish to production</td></tr>
+<tr><td class="n">Entry paid</td><td>Starter $20/month for 100 message credits</td><td>Standard $20/month for 100 credits</td></tr>
+<tr><td class="n">Higher tiers</td><td>Builder $50, Pro $100, Elite $200</td><td>Pro $200/month for 750 credits; Business and Enterprise on request</td></tr>
+<tr><td class="n">What is metered</td><td>Message credits to build, plus <b>integration credits</b> spent when a live app uses its AI or email</td><td>Credits per prompt (from a handful to hundreds) plus a monthly fee per live app</td></tr>
+<tr><td class="n">Unused allowance</td><td>Expires at each reset</td><td>Expires each billing cycle; bought top-ups never expire</td></tr>
+</tbody></table></div>
+
+<h2 id="worked">7. Worked monthly bills</h2>
+<h3>Solo builder — one app, about 60 prompts a month</h3>
+<div class="tbl"><table>
+<thead><tr><th>Builder</th><th>Assumption</th><th>Monthly list cost</th></tr></thead>
+<tbody>
+<tr><td class="n">Lovable Pro</td><td>60 messages averaging 1.5 credits = 90 credits (fits the 100 included) + 5 daily build credits</td><td><b>$25</b></td></tr>
+<tr><td class="n">Bolt Pro</td><td>Small-to-medium project, under 10M tokens total</td><td><b>$25</b></td></tr>
+<tr><td class="n">v0 Plus</td><td>$30 credits ($30) + ~$2/day login credits not relied on</td><td><b>$30</b> + Vercel plan</td></tr>
+<tr><td class="n">Replit Core</td><td>$20 credits ≈ model usage; add hosting (e.g., 1M requests at $0.40 + compute units)</td><td><b>$20</b> + hosting credits</td></tr>
+<tr><td class="n">Base44 Starter</td><td>100 message credits; live-app AI/email spends integration credits on top</td><td><b>$20</b> + integration credits</td></tr>
+</tbody></table></div>
+<h3>Heavy month — about 300 prompts with big context</h3>
+<div class="tbl"><table>
+<thead><tr><th>Builder</th><th>Arithmetic</th><th>Monthly list cost</th></tr></thead>
+<tbody>
+<tr><td class="n">Lovable Pro + top-up</td><td>~450 credits needed (300 × 1.5) − 100 included = 350; top-up 400 credits $100, or upgrade to 400-credit tier $100</td><td><b>~$100–125</b></td></tr>
+<tr><td class="n">Bolt Pro 100</td><td>Large project burning ~50M tokens</td><td><b>$100</b></td></tr>
+<tr><td class="n">v0 Plus + extra credits</td><td>$30 included + extra credits at model rates; long chats and big files add up quickly</td><td><b>$30 + usage</b></td></tr>
+<tr><td class="n">Replit Pro</td><td>$100 credits covers heavy Agent use and includes 10 parallel tasks</td><td><b>$100</b></td></tr>
+<tr><td class="n">Emergent Pro</td><td>750 credits + per-app monthly fee</td><td><b>$200</b> + app fees</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>Three habits that cut the bill on every builder:</b> (1) plan before generating — Lovable's Plan Mode costs 1 credit instead of a 2-credit build; (2) keep projects small or start a fresh project for a new feature so Bolt and v0 re-send less context; (3) use the free daily allowances (Lovable 5 build credits/day, v0 $2/day login credit, Replit Free Mode) before touching the paid monthly allowance — they expire, the monthly credits roll over two months.</div>
+
+<h2 id="checklist">8. Decision checklist</h2>
+<ol class="steps">
+  <li><b>Estimate prompts per month and average complexity.</b> If most changes are small edits, Lovable's 0.5–1.2-credit messages are cheap; if every prompt rewrites many files, token meters (Bolt, v0) climb fast.</li>
+  <li><b>Check whether your app needs a backend.</b> Replit and Lovable Cloud charge for databases and hosting from credits; Bolt has bandwidth/request caps; v0 puts hosting on your Vercel bill. Add that line to the comparison.</li>
+  <li><b>Check the free-tier trap.</b> Lovable Free is 5 credits a day (max 30/month) and subdomain only; Bolt Free is 1M tokens/month with a 300K/day cap; v0 Free is 7 messages/day; Replit Free allows 1 published app and 1 GiB database.</li>
+  <li><b>Check rollover before upgrading.</b> Lovable 2 months, Bolt 1 extra month, v0 65 days, Replit Core none / Pro 2 months. If your use is bursty, rollover is worth more than a slightly lower price.</li>
+  <li><b>Check teams.</b> Lovable charges by credits with unlimited members; Bolt Teams is $30/member with unshared tokens; v0 and Plus AI-style seats are per user; Replit caps collaborators by tier.</li>
+  <li><b>Check data and code portability.</b> Lovable offers Git sync on all plans with code download from Pro; v0 syncs to GitHub and deploys to your Vercel project; Bolt lets you export to GitHub; confirm export before building anything you intend to keep.</li>
+  <li><b>Re-check annual discounts at checkout.</b> Lovable ~2 months off, Replit up to 10%, Base44 20%, Emergent ~15%; Bolt's page and docs disagree (28% vs 10%).</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Lovable Pro cost and how many credits do I get?</summary><p>Lovable Pro is $25/month for 100 Pro credits plus 5 build credits a day, with unlimited workspace members and custom domains. Messages cost credits by complexity — about 0.50 to recolour a button, 1.20 to add authentication and 2.00 for a landing page with images. Unused credits roll over and expire two months after issue; top-ups are $15 per 50 credits.</p></details>
+  <details><summary>Why does Bolt.new get more expensive as my project grows?</summary><p>Bolt bills tokens in and out, and most tokens go on syncing the project's files to the model, so each prompt sends more context as the project grows. Pro starts at $25/month for 10M tokens with no daily limit; larger tiers are Pro 50 ($50, 26M tokens) and Pro 100 ($100, 55M tokens). Extra tokens can only be bought on the top monthly tier or annual plans.</p></details>
+  <details><summary>What does v0 Plus include?</summary><p>v0 Plus is $30 per user per month and includes $30 of credits plus $2 of free credits each day you log in. Usage is converted from model token rates (roughly $0.20 in / $1.20 out per million tokens on v0 Mini up to about $4–10 in / $20–50 out on v0 Max / Max Fast). Monthly credits roll over and expire after 65 days; daily credits expire at midnight UTC. Hosting runs on your Vercel plan.</p></details>
+  <details><summary>How does Replit Agent pricing work?</summary><p>Replit bills Agent by effort: each request ends in one checkpoint priced by how much work it took, and Replit asks before paid work starts. Core is $20/month with $20 of credits; Pro is $100/month with $100 of credits. The same credits pay for publishing, Autoscale compute ($0.60 per million compute units, $0.40 per million requests since 2026-08-01) and production database storage ($0.35 per GiB-month).</p></details>
+  <details><summary>Which builder is cheapest for a solo founder?</summary><p>For one app with about 60 small prompts a month, Lovable Pro, Bolt Pro and Replit Core all land at $20–$25 a month in list price; v0 Plus is $30 plus a Vercel plan. The ranking changes with prompt style: small surgical edits favour Lovable's complexity credits, large file-heavy projects favour Replit Pro or Lovable top-ups, and apps with running backends must add hosting credits or Vercel fees.</p></details>
+  <details><summary>Do unused credits carry over?</summary><p>Lovable: roll over while subscribed and expire two months after issue. Bolt: roll over for one extra month. v0: monthly credits roll over and expire after 65 days, daily credits expire at midnight UTC. Replit: Core credits reset monthly, Pro rolls over two months. Base44: expires at each reset. Emergent: monthly credits expire each cycle, but purchased top-ups never expire.</p></details>
+  <details><summary>Are there free tiers worth using?</summary><p>Yes, but each has a specific catch: Lovable Free gives 5 credits a day (max 30/month) and only lovable.app subdomains; Bolt Free gives 1M tokens/month with a 300K/day cap; v0 Free gives 7 messages a day; Replit Free gives limited cloud credits, a daily Free Mode allowance and 1 published app; Base44 Free gives 25 message credits a month with a 5/day cap; Emergent Free gives 10 credits and cannot publish to production.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://sydla.com/blog/lovable-bolt-v0-replit-vs-claude-code-2026" target="_blank" rel="noopener">Sydla — Lovable vs Bolt vs v0 vs Replit: Credit Costs 2026 (2026-11-20)</a><span class="d">Entry plans and meters: Lovable Pro $25 for 100 credits + 5 build credits/day, 0.50/1.20/2.00-credit examples, top-ups $15/50; Bolt Pro $25 from 10M tokens, no daily limit; v0 Plus $30 + $2 daily credits, token rates; Replit Core $20 with $20 credits, effort per checkpoint; rollover rules (2 months, 1 month, 65 days)</span></li>
+  <li><a class="t" href="https://www.builtthisweek.com/stacks/ai-app-builders" target="_blank" rel="noopener">Built This Week — Replit vs Lovable vs Bolt vs v0: Pricing and What Broke (2026-11-21)</a><span class="d">Plan tables checked 2026-11-21: Replit Starter/Core $20/Pro $100 and limits; Lovable Free/Pro $25/Business $50; Bolt Free 1M tokens + 300K/day, Pro $25 from 10M, Teams $30/member; v0 Free 7 messages/day, Plus $30, Business $100</span></li>
+  <li><a class="t" href="https://9io.ai/blog/lovable-vs-bolt-vs-replit-vs-v0" target="_blank" rel="noopener">9io — Lovable vs Bolt vs Replit vs v0: AI app builders compared for 2026 (updated 2026-12-09)</a><span class="d">Comparison with Base44 and Emergent; annual discounts (Lovable 2 months, Base44 20%, Emergent ~15%, Replit up to 10%, Bolt page 28% vs docs 10%); Lovable credit value $0.25/$0.50; Bolt hosting caps 10 GB/333,333 requests; Replit Autoscale $0.60/M compute units + $0.40/M requests, DB $0.35/GiB-month; v0 token ranges; Base44/Emergent plans and metres</span></li>
+  <li><a class="t" href="https://startcrate.app/compare/ai-app-builders" target="_blank" rel="noopener">StartCrate — Lovable vs Bolt vs v0 vs Replit: prices and free tiers (2026-12-12)</a><span class="d">Plan limits: Lovable Free 5/day max 30, Pro credits roll over 2 months, Git sync all plans, download from Pro; Replit Core $18 annual, Free Mode 30 hours/60 projects, reset every 5 hours, Core no rollover; v0 Free 7 messages/day, Plus $30 + $2/day, monthly credits 65-day expiry; Bolt 1M free tokens, 300K/day</span></li>
+  <li><a class="t" href="https://bestbots.com/best-ai-app-builders" target="_blank" rel="noopener">BestBots — 5 Best AI App Builders (2026): Credits and Prices Compared (2026-10-18)</a><span class="d">Lovable credit tiers (100/200/400/800 credits, $0.25 → $0.225 at 5,000) and v0 per-model token rates from v0 Mini to v0 Max Fast</span></li>
+  <li><a class="t" href="https://futureaitechx.com/tools/compare/bolt-new-vs-lovable-vs-replit-vs-v0" target="_blank" rel="noopener">FutureAITechX — Bolt.new vs Lovable vs Replit vs v0 Comparison (checked 2026-10-23)</a><span class="d">Bolt Pro $25 with at least 10M tokens and no daily cap, Teams $30/member; Lovable Free 5 daily build credits up to 30/month</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This guide is general pricing information checked on December 20, 2026 (KST) from vendor pricing pages and third-party checks dated October–December 2026, not a quote or recommendation. Prompt-to-app builders change credit rules, model rates and rollover windows frequently, and per-model v0 token rates are adjusted without notice. Verify current prices, limits and data-handling terms on each vendor's own pages before purchasing a subscription.</div>
