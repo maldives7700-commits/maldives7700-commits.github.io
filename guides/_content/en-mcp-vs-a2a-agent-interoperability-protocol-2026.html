@@ -1,0 +1,89 @@
+<p class="lead">Two open protocols dominate agent infrastructure in 2026, and they solve different problems. The <b>Model Context Protocol (MCP)</b> is <b>vertical</b>: it connects one agent to its tools, data sources and APIs. The <b>Agent2Agent Protocol (A2A)</b> is <b>horizontal</b>: it lets independently built agents from different teams, vendors or organizations discover each other, negotiate and delegate tasks. Both now sit under the Linux Foundation's Agentic AI Foundation (AAIF). A2A reached a stable <b>v1.0</b> specification in early 2026 and passed 150 supporting organizations by April; MCP has grown to more than 10,000 active public servers and is embedded in mainstream developer tooling. Yet the honest adoption picture is uneven: in a Stacklok/AAIF survey of 100 senior engineers, 41% reported MCP "in production environments", but 86% of usage was still experimentation or local development and only 5% reported governed, enterprise-wide production deployments. Most systems marketed as "multi-agent" are one orchestrator calling tools — an MCP problem, not an A2A one. This guide compares the two protocols, their objects and security models, and gives a composition checklist.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>December 20, 2026 (KST) · Linux Foundation, A2A Protocol docs, AAIF and independent analyses dated Apr–Dec 2026</dd></div>
+  <div><dt>MCP</dt><dd>Model Context Protocol (Anthropic, Nov 2024) — agent ↔ tools/data. Donated to the Agentic AI Foundation at the Linux Foundation in Dec 2025. 2026-07-28 spec revision (stateless Streamable HTTP, OAuth 2.1). 10,000+ active public servers; Python/TypeScript SDKs at 97M monthly downloads (Anthropic ecosystem reporting)</dd></div>
+  <div><dt>A2A</dt><dd>Agent2Agent Protocol (Google, Apr 2025) — agent ↔ agent. Linux Foundation project; v1.0 stable in early 2026; 150+ supporting organizations (AWS, Cisco, Google, IBM, Microsoft, Salesforce, SAP, ServiceNow); 22,000+ GitHub stars; 5 production SDK languages (Python, JavaScript, Java, Go, .NET); Signed Agent Cards; multi-protocol support; integrated in Azure AI Foundry, Copilot Studio and Amazon Bedrock AgentCore Runtime</dd></div>
+  <div><dt>AAIF governance</dt><dd>Agentic AI Foundation launched Dec 2025; founding platinum members include Amazon, Google, Microsoft, Bloomberg, Cloudflare; membership grew from 146 organizations (Feb 2026) to 247 (Aug 2026); houses MCP, Goose and AGENTS.md</dd></div>
+  <div><dt>Payments</dt><dd>AP2 (Agent Payments Protocol) extends A2A into economic coordination; 60+ payments/financial organizations support it; UCP is compatible with AP2 via AP2 mandates</dd></div>
+  <div><dt>Adoption reality</dt><dd>MCP: 41% report production use, 86% of usage still experimentation/local dev, 5% governed enterprise-wide production (Stacklok/AAIF survey, n=100 senior engineers US/UK). A2A: standardized and increasingly deployed, but genuine cross-organization agent traffic remains rare</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="compare">MCP vs A2A at a glance</h2>
+<div class="tbl"><table>
+<thead><tr><th>Dimension</th><th>MCP (Model Context Protocol)</th><th>A2A (Agent2Agent Protocol)</th></tr></thead>
+<tbody>
+<tr><td class="n">Direction</td><td>Vertical — deepens one agent with tools, resources, prompts</td><td>Horizontal — connects agents across team, vendor and org boundaries</td></tr>
+<tr><td class="n">What it standardizes</td><td>How an agent calls tools, reads resources and uses prompts; structured inputs/outputs</td><td>How opaque agents discover each other, negotiate, manage shared tasks and exchange context/data</td></tr>
+<tr><td class="n">Core objects</td><td>Tools, resources, prompts (server capabilities)</td><td>Agent Card (identity, skills, endpoints), Task, Message, Artifact</td></tr>
+<tr><td class="n">Discovery</td><td>Server configuration / registries (remote HTTP or local stdio)</td><td>Agent Card published by the remote agent; signed cards for cryptographic identity</td></tr>
+<tr><td class="n">Interaction style</td><td>Mostly stateless, well-defined tool calls</td><td>Stateful, multi-turn, long-running collaborative tasks</td></tr>
+<tr><td class="n">Security</td><td>OAuth 2.1 (2026-07-28 spec), scoped tokens, resource indicators, tool-level permissions</td><td>Signed Agent Cards, modernized enterprise security flows, multi-tenancy</td></tr>
+<tr><td class="n">Typical use</td><td>Query a database, call a billing API, search documents, run code, read a CRM record</td><td>Customer-service agent delegating a billing inquiry to a billing agent; travel agent coordinating flight, hotel and activity agents</td></tr>
+<tr><td class="n">Maturity (Dec 2026)</td><td>Mature and nearly ubiquitous in dev tooling</td><td>Stable v1.0 and adopted by clouds; cross-org traffic still early</td></tr>
+</tbody></table></div>
+
+<h2 id="mcp">MCP — give each agent depth</h2>
+<p>MCP defines how an AI agent uses individual tools and resources such as a database or an API. A server exposes capabilities; an agent (host/client) connects to one or more servers and calls them in structured form, much like function calling with a discovery layer. Every MCP connection hands the agent another tool, resource or skill.</p>
+<ul>
+  <li><b>Governance:</b> Anthropic donated MCP to the AAIF at the Linux Foundation in December 2025, alongside Block's Goose framework and OpenAI's AGENTS.md specification. AAIF provides vendor-neutral stewardship; that addresses protocol governance, not deployment governance — enterprises still have to govern the agents and servers they run.</li>
+  <li><b>Scale:</b> more than 10,000 active public MCP servers by mid-2026 and 97M monthly SDK downloads for Python and TypeScript, according to Anthropic's ecosystem reporting cited by Arion Research. The 2026-07-28 spec revision moved remote servers toward stateless Streamable HTTP and OAuth 2.1.</li>
+  <li><b>Reality check:</b> the Stacklok/AAIF survey found 41% of respondents reporting MCP in production environments, but 86% of MCP usage is still experimentation or local development and only 5% report governed, enterprise-wide production deployments. The gap between "we use MCP" and "we run MCP in production at scale under governance" is wide.</li>
+</ul>
+
+<h2 id="a2a">A2A — give the system reach</h2>
+<p>A2A standardizes how independent, often opaque agents communicate and collaborate as peers. It gives agents an application-level protocol to discover each other, negotiate interactions, manage shared tasks and exchange conversational context and complex data — without sharing internal memory, tools or prompts.</p>
+<ul>
+  <li><b>v1.0 and adoption:</b> the Linux Foundation announced in April 2026 that A2A passed 150 supporting organizations, reached production-ready v1.0, grew the core repository past 22,000 GitHub stars, and expanded from a single Python SDK to five production-ready languages (JavaScript, Java, Go and .NET in addition to Python).</li>
+  <li><b>Cloud integrations:</b> Microsoft integrated A2A into Azure AI Foundry and Copilot Studio; AWS added support through Amazon Bedrock AgentCore Runtime. Agents built on different frameworks — for example LangGraph or CrewAI — can delegate sub-tasks and coordinate workflows without sharing internal memory.</li>
+  <li><b>Agent Cards and security:</b> v1.0 introduced Signed Agent Cards for cryptographic identity verification, multi-tenancy, modernized security flows and a migration path for early adopters. A web-aligned architecture supports familiar load-balancing and security patterns.</li>
+  <li><b>Beyond messaging:</b> the Agent Payments Protocol (AP2) enables secure agent-driven transactions, with 60+ organizations across payments and financial services supporting it. UCP is compatible with AP2 through AP2 mandates, capturing cryptographic evidence of user consent to purchase.</li>
+  <li><b>Reality check:</b> most systems called "multi-agent" today are one team's orchestrator calling a sequence of tools it owns — an MCP problem in multi-agent clothing. Genuine cross-organization, cross-framework agent traffic where one company's agent negotiates with a stranger's agent discovered via an Agent Card is still the exception.</li>
+</ul>
+
+<h2 id="together">Using both: MCP inside, A2A between</h2>
+<p>The protocols are designed to be complementary. A typical architecture uses A2A to reach other agents and MCP inside each agent to work with its own tools and data.</p>
+<ul>
+  <li><b>Example:</b> a travel agent receives a request, calls its own MCP servers for maps, flight search and payments, and uses A2A to delegate to a hotel partner's agent and a local activity agent. Each remote agent keeps its own MCP tools and internal memory private.</li>
+  <li><b>Bridging:</b> an A2A server can expose some skills as MCP-compatible resources when the skill is well-defined and callable in a stateless, tool-like way. That is useful for discovery, but A2A's strength remains stateful collaboration.</li>
+  <li><b>Decision rule:</b> if the capability is a function with structured inputs and outputs (a calculator, a database query, a weather lookup), model it as an MCP tool. If it is an autonomous system that reasons, plans, keeps state over a long interaction and can negotiate, model it as an A2A agent.</li>
+</ul>
+
+<h2 id="checklist">Implementation and security checklist</h2>
+<ol class="steps">
+  <li><b>Inventory both layers:</b> list every MCP server and every A2A agent in use, with owner, data access, scopes and version. The 5% "governed production" figure is the gap to close.</li>
+  <li><b>Scope MCP tokens:</b> use OAuth 2.1 with resource indicators and least-privilege scopes per server. Never hand one server-wide token to every tool; log tool calls with arguments redacted where needed.</li>
+  <li><b>Treat tool descriptions and remote agent output as untrusted:</b> a malicious MCP server or remote A2A agent can attempt prompt injection through tool descriptions, task artifacts or messages. Validate outputs, restrict which tools an agent may call, and require human approval for irreversible actions such as payments or deletions.</li>
+  <li><b>Verify Agent Cards:</b> require Signed Agent Cards for partner agents, pin allowed origins and keys, and re-verify on key rotation. Use version negotiation and reject unknown protocol versions.</li>
+  <li><b>Keep memory and secrets separated:</b> A2A is designed so agents do not share internal memory. Pass only the task context a remote agent needs, and never include credentials in messages or artifacts.</li>
+  <li><b>Rate limit and audit:</b> apply per-caller rate limits, quotas and audit logs at both the MCP gateway and the A2A endpoint. Alert on unusual task delegation volume or new counterparties.</li>
+  <li><b>Plan for payments separately:</b> if agents transact, use AP2 mandates or a comparable payment protocol with explicit user consent evidence and spending caps; do not let an agent charge a card from a free-text instruction.</li>
+  <li><b>Test multi-framework interoperability:</b> exercise A2A between agents built on different frameworks (for example LangGraph and CrewAI) and MCP servers across hosts before committing to a vendor.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is A2A replacing MCP?</summary><p>No. A2A is horizontal (agent-to-agent) and MCP is vertical (agent-to-tool/data). Both are Linux Foundation projects and are designed to be used together: A2A connects agents to each other, MCP connects each agent to its own tools.</p></details>
+  <details><summary>What is an Agent Card?</summary><p>An Agent Card is how an A2A agent publishes its identity, skills and endpoint so other agents can discover and negotiate with it. A2A v1.0 introduced Signed Agent Cards for cryptographic identity verification.</p></details>
+  <details><summary>How many organizations support A2A?</summary><p>The Linux Foundation reported more than 150 supporting organizations in April 2026, including AWS, Cisco, Google, IBM, Microsoft, Salesforce, SAP and ServiceNow, with v1.0 released and five production SDK languages.</p></details>
+  <details><summary>Is MCP really used in production?</summary><p>Partly. 41% of senior engineers surveyed by Stacklok and AAIF reported MCP in production environments, but 86% of MCP usage was experimentation or local development and only 5% reported governed, enterprise-wide production deployments. Treat adoption claims with that gap in mind.</p></details>
+  <details><summary>How does AP2 fit in?</summary><p>AP2 (Agent Payments Protocol) extends A2A into economic coordination so agents can transact securely with cryptographic evidence of user consent. More than 60 payments and financial-services organizations support AP2, and UCP is compatible through AP2 mandates.</p></details>
+  <details><summary>Should I build an MCP server or an A2A agent?</summary><p>If you are exposing a discrete tool, database query or API with structured inputs and outputs, build an MCP server. If you are exposing an autonomous agent that holds state, plans and collaborates over multiple turns across an organizational boundary, expose it via A2A — and keep MCP for its internal tools.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.linuxfoundation.org/press/a2a-protocol-surpasses-150-organizations-lands-in-major-cloud-platforms-and-sees-enterprise-production-use-in-first-year" target="_blank" rel="noopener">Linux Foundation — A2A Protocol surpasses 150 organizations (2026-04-09)</a><span class="d">v1.0, Signed Agent Cards, multi-tenancy, Azure AI Foundry / Bedrock AgentCore Runtime, AP2, SDK languages</span></li>
+  <li><a class="t" href="https://a2a-protocol.org/latest/topics/a2a-and-mcp/" target="_blank" rel="noopener">A2A Protocol — A2A and MCP: detailed comparison</a><span class="d">Vertical vs horizontal layers, tools vs autonomous agents, representing A2A agents as MCP resources</span></li>
+  <li><a class="t" href="https://www.arionresearch.com/blog/a2a-mcp-and-the-standards-landscape" target="_blank" rel="noopener">Arion Research — A2A, MCP, and the standards landscape (2026-10-23)</a><span class="d">AAIF launch, membership 146→247, 10,000+ MCP servers, 97M SDK downloads, 41%/86%/5% survey figures</span></li>
+  <li><a class="t" href="https://www.utilix.tech/blog/mcp-vs-a2a-agent-protocols-compared" target="_blank" rel="noopener">Utilix — MCP vs A2A: what each agent protocol actually standardizes (2026-10-26)</a><span class="d">Adoption reality: MCP ubiquitous, A2A standardized but cross-org traffic still rare</span></li>
+  <li><a class="t" href="https://redis.io/blog/mcp-vs-a2a-which-protocol-do-you-need.md" target="_blank" rel="noopener">Redis — MCP vs A2A: which protocol do you need?</a><span class="d">Practical comparison and exploratory A2A usage</span></li>
+  <li><a class="t" href="https://www.systemdesign.academy/a2a-vs-mcp" target="_blank" rel="noopener">System Design Academy — A2A vs MCP (2026-12-01)</a><span class="d">Timeline: A2A announced June 2025, Linux Foundation April 2026 150+ orgs and v1.0; MCP governance moved to AAIF Dec 2025</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This guide is general technical information checked on December 20, 2026. Protocol specifications, adoption figures and cloud integrations change; consult the official MCP and A2A specifications and your security team before deploying cross-organization agent traffic. Updated 2026-12-20.</div>

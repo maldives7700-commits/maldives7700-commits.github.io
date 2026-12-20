@@ -1,0 +1,126 @@
+<p class="lead">Reasoning models do not have a separate “thinking” price list. On OpenAI, Anthropic and Google, <b>thinking tokens are billed as output tokens</b> — and output is typically 5× the input rate. The trap is that the three APIs <b>report</b> those tokens differently. OpenAI and Claude include reasoning inside the billed output count; Gemini reports <code>candidatesTokenCount</code> and <code>thoughtsTokenCount</code> separately and bills their sum. Adding reasoning to output on OpenAI/Claude double-counts; using only <code>candidatesTokenCount</code> on Gemini under-counts by 3–4× in typical runs. This guide explains where each API reports thinking tokens, how the new effort/thinking controls work (Claude effort levels, OpenAI <code>reasoning.effort</code>, Gemini <code>thinking_level</code>), what frontier models cost in December 2026 — GPT-6.3 Astra, Claude Opus 5.5 / Sonnet 5.5, Gemini 3.8 Flash — and how to cap the bill with worked examples.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>December 20, 2026 (KST) · vendor docs, pricing pages and trackers dated Dec 9–19, 2026</dd></div>
+  <div><dt>Billing rule</dt><dd>Thinking/reasoning tokens are charged at the model's <b>output token</b> rate on OpenAI, Anthropic and Google; batch (50% off) applies because reasoning is output</dd></div>
+  <div><dt>Usage fields</dt><dd>OpenAI <code>usage.output_tokens_details.reasoning_tokens</code> (included) · Claude <code>usage.output_tokens_details.thinking_tokens</code> (included) · Gemini <code>usageMetadata.thoughtsTokenCount</code> + <code>candidatesTokenCount</code> (add once)</dd></div>
+  <div><dt>Controls</dt><dd>Claude <code>effort</code>: max / xhigh / high / medium / low · OpenAI <code>reasoning.effort</code>: none / minimal / low / medium / high / xhigh / max (model-dependent; GPT-6 Astra rejects <code>none</code>) · Gemini <code>thinking_level</code> on Gemini 3+ (cannot be turned off)</dd></div>
+  <div><dt>December 2026 list prices (USD / 1M tokens, standard)</dt><dd>GPT-6.3 Astra $8 in / $40 out · GPT-6.2 Sol $2 / $10 · GPT-6 Luna $0.10 / $0.50 · Claude Fable 5.1 $10 / $50 · Opus 5.5 $4 / $20 · Sonnet 5.5 $2 / $10 · Haiku 5.5 $0.10 / $0.50 · Gemini 3.8 Flash $0.75 / $3.75 (through 2026-12-31; $1.50 / $7.50 from 2027-01-01) · Gemini 3.1 Pro Preview $2 / $12 (≤200K)</dd></div>
+  <div><dt>Biggest tracker bug</dt><dd>Adding reasoning tokens to an output count that already includes them (overstates cost), or treating Gemini <code>totalTokenCount</code> as output (bills prompt tokens at the output rate)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="reporting">Where each API reports reasoning tokens</h2>
+<div class="tbl"><table>
+<thead><tr><th>API</th><th>Billed output field</th><th>Reasoning breakdown</th><th>Add reasoning to output?</th></tr></thead>
+<tbody>
+<tr><td class="n">OpenAI Responses</td><td><code>usage.output_tokens</code></td><td><code>usage.output_tokens_details.reasoning_tokens</code></td><td>No — already included</td></tr>
+<tr><td class="n">OpenAI Chat Completions</td><td><code>usage.completion_tokens</code></td><td><code>usage.completion_tokens_details.reasoning_tokens</code></td><td>No — already included</td></tr>
+<tr><td class="n">Claude Messages</td><td><code>usage.output_tokens</code></td><td><code>usage.output_tokens_details.thinking_tokens</code></td><td>No — already included</td></tr>
+<tr><td class="n">Gemini <code>generateContent</code></td><td><code>candidatesTokenCount</code> + <code>thoughtsTokenCount</code></td><td><code>usageMetadata.thoughtsTokenCount</code></td><td>Yes — add once</td></tr>
+<tr><td class="n">Gemini Interactions API</td><td><code>total_output_tokens</code> + <code>total_thought_tokens</code></td><td><code>usage.total_thought_tokens</code></td><td>Yes — add once</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>OpenAI example:</b> <code>input_tokens 75, output_tokens 1186, reasoning_tokens 1024</code> means you are billed for 1,186 output tokens (1,024 of them reasoning) and <code>75 + 1,186 = 1,261</code> total tokens. Computing <code>1,186 + 1,024 = 2,210</code> overstates output by 1,024.</li>
+  <li><b>Claude example:</b> <code>output_tokens 348, thinking_tokens 312</code> bills 348 output tokens, not 660. The breakdown is read-only and can be missing in older SDKs or through intermediaries; <code>output_tokens</code> is still the right number to bill. Billing is the same whether thinking is returned as a summary (<code>display: "summarized"</code>) or hidden (<code>display: "omitted"</code>); summary generation costs nothing extra, and the visible thinking text never matches the billed count.</li>
+  <li><b>Gemini example:</b> <code>promptTokenCount 200, candidatesTokenCount 300, thoughtsTokenCount 900, totalTokenCount 1400</code> → billed output is <code>300 + 900 = 1,200</code>. Using candidates alone misses 75% of output; treating <code>totalTokenCount</code> as output charges prompt tokens at the output rate; adding thoughts to total counts them twice. Also note <code>promptTokenCount</code> includes cached content, which has its own rate.</li>
+</ul>
+
+<h2 id="controls">Effort and thinking controls in 2026</h2>
+<h3>Anthropic Claude — effort levels, not a token budget</h3>
+<p>Claude's current thinking controls use <b>adaptive thinking with <code>effort</code></b>. Anthropic's docs state you do not set a thinking token budget in adaptive mode; effort is soft guidance on how much of the output budget Claude allocates to thinking.</p>
+<div class="tbl"><table>
+<thead><tr><th>Effort</th><th>Behavior</th></tr></thead>
+<tbody>
+<tr><td class="n"><code>max</code></td><td>Thinks most readily and deepest, no constraint on thinking length</td></tr>
+<tr><td class="n"><code>xhigh</code></td><td>More readily and deeper than high; extended exploration</td></tr>
+<tr><td class="n"><code>high</code></td><td>Thinks on most requests that benefit; deep reasoning on complex tasks</td></tr>
+<tr><td class="n"><code>medium</code></td><td>Moderate thinking; may skip thinking for simple queries</td></tr>
+<tr><td class="n"><code>low</code></td><td>Minimizes thinking; skips for simple, speed-first tasks</td></tr>
+</tbody></table></div>
+<ul>
+  <li>The model sets the default (<code>high</code> or <code>medium</code>) and whether <code>max</code>/<code>xhigh</code> are available.</li>
+  <li><b>Hard cap:</b> <code>max_tokens</code> caps thinking + response text combined. In a tool-use loop each request has its own <code>max_tokens</code>, so it does not bound the whole turn's spend. If you see <code>stop_reason: "max_tokens"</code>, either raise <code>max_tokens</code> (to leave room for both) or lower effort.</li>
+  <li><b>Context carry-over:</b> thinking blocks from prior assistant turns that remain in context are billed as input tokens — all turns by default on keep-all models, only the last turn elsewhere.</li>
+</ul>
+<h3>OpenAI — <code>reasoning.effort</code> and <code>pro</code> mode</h3>
+<ul>
+  <li><code>reasoning.effort</code> in Responses (or <code>reasoning_effort</code> in Chat Completions) accepts model-dependent values across <code>none</code>, <code>minimal</code>, <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code>, <code>max</code>. GPT-6 Sol, GPT-6 Luna and GPT-5.6 default to <code>medium</code> and accept <code>none</code>; GPT-6 Astra rejects <code>none</code> with HTTP 400.</li>
+  <li>Lower effort favors speed and lower token usage. Setting <code>reasoning.mode</code> to <code>pro</code> does more work per answer and is billed at the model's standard token rates.</li>
+  <li>Responses API can store encrypted reasoning across turns for stateless reasoning chains; that context still counts as tokens when replayed.</li>
+</ul>
+<h3>Google Gemini — <code>thinking_level</code> cannot be switched off on Gemini 3</h3>
+<ul>
+  <li>Gemini 3 and later use <code>thinking_level</code> (<code>thinkingLevel</code> in <code>generateContent</code>) with levels such as <code>minimal</code>, <code>low</code>, <code>medium</code>, <code>high</code>. Defaults: <code>medium</code> for Gemini 3.8 Flash and 3.6 Flash, <code>minimal</code> for 3.5 Flash-Lite, <code>high</code> for Gemini 3.1 Pro Preview.</li>
+  <li>Through the OpenAI-compatible endpoint, <code>reasoning_effort</code> maps to Google's thinking level. Thinking cannot be switched off for Gemini 3 models, and the actual number of tokens consumed is determined internally by Google.</li>
+</ul>
+
+<h2 id="prices">December 2026 prices — the output rate is what thinking costs</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Input $/1M</th><th>Cached input $/1M</th><th>Output $/1M (incl. reasoning)</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">OpenAI GPT-6.3 Astra</td><td class="n">$8.00</td><td class="n">$0.40</td><td class="n">$40.00</td><td>&gt;272K input: $16 / $0.80 / $60 · batch $4 / $20 · Fast $16 / $80 · released Dec 11, 2026</td></tr>
+<tr><td class="n">OpenAI GPT-6.2 Sol</td><td class="n">$2.00</td><td class="n">—</td><td class="n">$10.00</td><td>default effort medium</td></tr>
+<tr><td class="n">OpenAI GPT-6.1 Terra</td><td class="n">$1.00</td><td class="n">—</td><td class="n">$5.00</td><td>—</td></tr>
+<tr><td class="n">OpenAI GPT-6 Luna</td><td class="n">$0.10</td><td class="n">—</td><td class="n">$0.50</td><td>cheap classification/extraction</td></tr>
+<tr><td class="n">Claude Fable 5.1</td><td class="n">$10.00</td><td class="n">—</td><td class="n">$50.00</td><td>frontier tier</td></tr>
+<tr><td class="n">Claude Opus 5.5</td><td class="n">$4.00</td><td class="n">$0.20</td><td class="n">$20.00</td><td>batch $2 / $10 · 1M context</td></tr>
+<tr><td class="n">Claude Sonnet 5.5</td><td class="n">$2.00</td><td class="n">$0.10</td><td class="n">$10.00</td><td>batch $1 / $5</td></tr>
+<tr><td class="n">Claude Haiku 5.5</td><td class="n">$0.10</td><td class="n">—</td><td class="n">$0.50</td><td>prompts up to 100K; $0.50 / $2.50 above</td></tr>
+<tr><td class="n">Gemini 3.8 Flash</td><td class="n">$0.75</td><td class="n">$0.075</td><td class="n">$3.75</td><td>through 2026-12-31; $1.50 / $7.50 from 2027-01-01</td></tr>
+<tr><td class="n">Gemini 3.1 Pro Preview</td><td class="n">$2.00</td><td class="n">—</td><td class="n">$12.00</td><td>prompts up to 200K</td></tr>
+</tbody></table></div>
+<p>All three vendors offer Batch processing at 50% off, and the discount applies to reasoning because reasoning is output. Cached input, cache writes (OpenAI $10/1M for 30 minutes, $20 for 12 hours on GPT-6.3 Astra), long-context tiers, Gemini Priority and cloud marketplaces (Bedrock, Vertex AI, Foundry) have their own rates. Note the <b>January 1, 2027 Gemini 3.8 Flash increase</b> — a 1M-output-token workload that costs $3.75 today costs $7.50 in 2027.</p>
+
+<h2 id="worked">Worked cost examples</h2>
+<p>Assumption: 100,000 requests, each with 2,000 input tokens, 500 visible answer tokens and 1,000 thinking tokens.</p>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Input cost / request</th><th>Output (1,500 incl. thinking)</th><th>Cost / request</th><th>100K requests</th></tr></thead>
+<tbody>
+<tr><td class="n">GPT-6.3 Astra</td><td class="num">$0.016</td><td class="num">$0.060</td><td class="num">$0.076</td><td class="num">$7,600 (batch $3,800)</td></tr>
+<tr><td class="n">Claude Opus 5.5</td><td class="num">$0.008</td><td class="num">$0.030</td><td class="num">$0.038</td><td class="num">$3,800 (batch $1,900)</td></tr>
+<tr><td class="n">Claude Sonnet 5.5</td><td class="num">$0.004</td><td class="num">$0.015</td><td class="num">$0.019</td><td class="num">$1,900</td></tr>
+<tr><td class="n">Gemini 3.8 Flash (Dec 2026)</td><td class="num">$0.0015</td><td class="num">$0.00563</td><td class="num">$0.00713</td><td class="num">$713 (from 2027: $1,425)</td></tr>
+<tr><td class="n">GPT-6 Luna</td><td class="num">$0.0002</td><td class="num">$0.00075</td><td class="num">$0.00095</td><td class="num">$95</td></tr>
+</tbody></table></div>
+<p><b>Effect of effort:</b> on Claude Opus 5.5, lowering thinking from 1,000 to 200 tokens per request cuts output from 1,500 to 700 tokens. Cost per request falls from $0.038 to $0.022 (about 42% lower), and 100K requests drop from $3,800 to $2,200. <b>Effect of a tracker bug:</b> if your dashboard adds <code>reasoning_tokens</code> to <code>output_tokens</code> on GPT-6.3 Astra, it reports $0.116/request instead of $0.076 — a 53% overstatement. If your Gemini tracker uses only <code>candidatesTokenCount</code> (300 instead of 1,200 output tokens), it reports $0.0026/request instead of $0.0071 — a 63% understatement that will surprise you on the invoice.</p>
+
+<h2 id="cap">How to cap reasoning spend</h2>
+<ol class="steps">
+  <li><b>Set effort per task, not globally:</b> use <code>low</code>/<code>minimal</code>/<code>none</code> for classification, extraction, routing and simple edits; reserve <code>high</code>/<code>max</code> for planning, debugging and math-heavy work. Log the effort level with each request so you can compare quality and cost.</li>
+  <li><b>Cap output correctly:</b> Claude's <code>max_tokens</code> must cover thinking + answer; a cap sized for the answer alone truncates with <code>stop_reason: max_tokens</code>. Track the truncation rate and adjust effort or cap.</li>
+  <li><b>Read the right usage field:</b> bill OpenAI on <code>output_tokens</code> (or <code>completion_tokens</code>), Claude on <code>output_tokens</code>, Gemini on <code>candidatesTokenCount + thoughtsTokenCount</code>. Store <code>reasoning_tokens</code>/<code>thinking_tokens</code> as a breakdown column, not an addition.</li>
+  <li><b>Use batch for offline work:</b> evaluations, backfills, summaries and nightly jobs get 50% off on all three vendors, including reasoning tokens. Reserve realtime for user-facing turns.</li>
+  <li><b>Cache what repeats:</b> long instructions, documents and tool schemas are cheaper as cached input (OpenAI $0.40 vs $8 on GPT-6.3 Astra; Claude $0.20 vs $4 on Opus 5.5; Gemini $0.075 vs $0.75). Cache writes cost more than normal input on OpenAI, so cache only content reused several times.</li>
+  <li><b>Prune thinking history:</b> on Claude, prior thinking blocks kept in context are billed as input; on OpenAI Responses, stored reasoning replayed into later turns counts toward input. Start new chains or pass only what is needed.</li>
+  <li><b>Route by difficulty:</b> send easy tasks to GPT-6 Luna ($0.10/$0.50) or Gemini 3.8 Flash and escalate only failures to Opus 5.5 or GPT-6.3 Astra. A two-tier router often saves 70–90% versus frontier-only.</li>
+  <li><b>Budget per tenant and per run:</b> enforce monthly token budgets at the gateway, alert on daily spend spikes, and record model, effort, input, output and reasoning tokens per request for audit.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Are reasoning tokens really billed as output tokens?</summary><p>Yes, on OpenAI, Anthropic and Google. OpenAI's docs say reasoning tokens are billed as output tokens; Anthropic's thinking docs say thinking is billed as output tokens and <code>output_tokens</code> is the inclusive authoritative total; Google's output price includes thinking tokens. Batch discounts apply because reasoning is output.</p></details>
+  <details><summary>Why is my dashboard double-counting Claude or OpenAI costs?</summary><p>Because <code>reasoning_tokens</code> (OpenAI) and <code>thinking_tokens</code> (Claude) are breakdowns already inside <code>output_tokens</code>. Add them only for Gemini's <code>thoughtsTokenCount</code>, which is reported separately from <code>candidatesTokenCount</code>.</p></details>
+  <details><summary>Can I turn thinking off for Gemini 3 models?</summary><p>No. Google's Gemini 3 thinking cannot be switched off. You can only lower <code>thinking_level</code> (for example to <code>minimal</code> or <code>low</code> on models that support it). Gemini 3.5 Flash, 3.7 Flash and 3.5 Flash-Lite were deprecated on October 8, 2026 and routed to 3.6/3.8 Flash.</p></details>
+  <details><summary>Does hiding the thinking text save money?</summary><p>No. On Claude, <code>display: "omitted"</code> and <code>display: "summarized"</code> cost the same — you are billed for the full internal thinking regardless of what is shown, and the summary itself is free.</p></details>
+  <details><summary>What happens if Claude hits <code>max_tokens</code> mid-thinking?</summary><p>The response stops with <code>stop_reason: "max_tokens"</code>. Raise <code>max_tokens</code> to leave room for thinking plus the answer, or lower <code>effort</code> so less of the budget goes to thinking. In tool-use loops each request has its own <code>max_tokens</code>.</p></details>
+  <details><summary>Which model is cheapest for high-volume reasoning in December 2026?</summary><p>At list prices, Gemini 3.8 Flash ($0.75/$3.75 per 1M through Dec 31, 2026; doubling Jan 1, 2027) and GPT-6 Luna ($0.10/$0.50) are the cheapest paid tiers listed here. Claude Haiku 5.5 ($0.10/$0.50 up to 100K prompt tokens) is comparable. Verify reasoning quality on your own eval set before routing production traffic.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost" target="_blank" rel="noopener">Anthropic — Steering thinking and cost</a><span class="d">Effort levels, max_tokens hard cap, output_tokens/thinking_tokens billing, summarized vs omitted, context carry-over</span></li>
+  <li><a class="t" href="https://platform.claude.com/docs/en/build-with-claude/thinking" target="_blank" rel="noopener">Anthropic — Thinking (adaptive vs extended)</a><span class="d">Adaptive thinking and effort vs manual thinking budget</span></li>
+  <li><a class="t" href="https://www.aifreeapi.com/en/posts/reasoning-token-billing" target="_blank" rel="noopener">AI Free API — Are reasoning tokens billed? OpenAI, Claude and Gemini costs</a><span class="d">Usage field comparison, Gemini thoughtsTokenCount addition, effort/thinking_level controls, price table (2026-09/10)</span></li>
+  <li><a class="t" href="https://costfluent.com/handbook/ai/reasoning-tokens" target="_blank" rel="noopener">Costfluent — Reasoning tokens and how providers bill them</a><span class="d">Provider billing table (2026-12-04)</span></li>
+  <li><a class="t" href="https://www.scriptbyai.com/gpt-gemini-claude-pricing/" target="_blank" rel="noopener">ScriptByAI — AI LLM API pricing 2026: GPT-6.3, Gemini 4, Claude 5.5 &amp; more</a><span class="d">Standard, batch, fast, cache and long-context rate tables (2026-12-18)</span></li>
+  <li><a class="t" href="https://plancaps.com/compare/ai-api-prices/" target="_blank" rel="noopener">PlanCaps — AI API prices per million tokens</a><span class="d">GPT-6.3 Astra, Claude Opus 5.5/Sonnet 5.5/Haiku 5.5, Gemini 3.8 Flash (2026-12-18)</span></li>
+  <li><a class="t" href="https://aibriefing.io/trackers/api-pricing/" target="_blank" rel="noopener">AI Briefing — LLM API pricing tracker (December 2026)</a><span class="d">Model release dates, GPT-6.3 Astra persistent mode, Gemini 3.8 Flash Jan 1 2027 price change (2026-12-16)</span></li>
+  <li><a class="t" href="https://openrouter.ai/docs/guides/best-practices/reasoning-tokens-providers" target="_blank" rel="noopener">OpenRouter — Provider-specific reasoning</a><span class="d">Mapping of reasoning.effort to Google thinking levels; token consumption determined by Google</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This guide is general cost information checked on December 20, 2026, not financial advice. Model prices, deprecations and promotional end dates change frequently; verify on each vendor's official pricing page before committing a budget. Worked examples are illustrative arithmetic on list prices. Updated 2026-12-20.</div>

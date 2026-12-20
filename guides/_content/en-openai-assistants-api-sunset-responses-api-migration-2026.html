@@ -1,0 +1,94 @@
+<p class="lead">OpenAI shut down the <b>Assistants API on August 26, 2026</b>. Calls to Assistants, Threads and Runs no longer work; new integrations must use the <b>Responses API</b>, and existing ones need a migration. The mental model changes in four places: Assistants become <b>Responses request configuration</b> kept in your code, Threads become <b>Conversations</b>, Runs become <b>Responses</b>, and Run steps become <b>Items</b>. In return, Responses gives you built-in tools (web search, file search, computer use, code interpreter, remote MCP), an agentic loop in one request, stateful context with <code>store: true</code>, encrypted reasoning and typed output items. For apps that need handoffs, guardrails, sessions and tracing, the <b>OpenAI Agents SDK</b> supplies the runtime and calls Responses by default; OpenAI also offers a managed <b>Agents API</b> that runs the Codex harness. This guide maps the old objects to the new ones, lists the code-level changes and helps you choose Responses API vs Agents SDK vs Agents API.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>December 20, 2026 (KST) · OpenAI API docs, migration guide, Help Center FAQ (updated 2026-12-06) and pricing pages checked 2026-12-14–18</dd></div>
+  <div><dt>Sunset date</dt><dd><b>August 26, 2026</b> — the Assistants API is no longer available; Assistants, Threads and Runs endpoints no longer work</dd></div>
+  <div><dt>Object mapping</dt><dd>Assistants → Responses request configuration · Threads → Conversations · Runs → Responses · Run steps → Items</dd></div>
+  <div><dt>Key API changes</dt><dd><code>response_format</code> → <code>text.format</code> · tool outputs include <code>call_id</code> · streaming returns typed Events · state via <code>previous_response_id</code>, replayed output Items, or the Conversations API</dd></div>
+  <div><dt>Runtime choices</dt><dd>Responses API (you control the loop) · Agents SDK (in-app runner with handoffs, guardrails, sessions, tracing) · Agents API (OpenAI-managed Codex harness with saved sessions, compaction, sandbox)</dd></div>
+  <div><dt>Current flagship price</dt><dd>GPT-6.3 Astra $8 in / $40 out per 1M tokens (cached $0.40; &gt;272K input $16 / $60; batch $4 / $20; released 2026-12-11, replaces GPT-6.2 Astra at the same price)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="mapping">What replaced what</h2>
+<div class="tbl"><table>
+<thead><tr><th>Assistants API (retired)</th><th>Responses API (current)</th><th>Why it changed</th></tr></thead>
+<tbody>
+<tr><td class="n">Assistants</td><td>Responses request configuration (<code>model</code>, <code>instructions</code>, <code>tools</code>)</td><td>Keep configuration in your application and pass it in each request</td></tr>
+<tr><td class="n">Threads</td><td>Conversations</td><td>Streams of items, not just messages — can hold tool calls and outputs</td></tr>
+<tr><td class="n">Runs</td><td>Responses</td><td>Send input items, receive output items; tool-call loops are explicitly managed</td></tr>
+<tr><td class="n">Run steps</td><td>Items</td><td>Generalized objects: messages, tool calls, outputs and more</td></tr>
+</tbody></table></div>
+<p>Responses is also an evolution of Chat Completions. Chat Completions remains supported, but OpenAI recommends Responses for all new projects and says Responses is the future direction for building agents on its platform.</p>
+
+<h2 id="benefits">What Responses adds</h2>
+<ul>
+  <li><b>Built-in tools:</b> web search, file search, computer use, code interpreter and remote MCP servers — plus your own custom function tools — can be called inside one API request (an agentic loop by default).</li>
+  <li><b>Stateful context:</b> <code>store: true</code> keeps state from turn to turn, preserving reasoning and tool context. Standing rules go in a <code>developer</code> message in <code>input</code>; per-response guidance goes in top-level <code>instructions</code> on the current request only.</li>
+  <li><b>Flexible inputs:</b> pass a string or a list of messages as <code>input</code>, and read a typed <code>output</code> array.</li>
+  <li><b>Encrypted reasoning:</b> use advanced reasoning without storing state.</li>
+  <li><b>Multimodal:</b> native text and image input.</li>
+  <li><b>Structured outputs:</b> schema moves from <code>response_format</code> to <code>text.format</code>.</li>
+</ul>
+
+<h2 id="migrate">Step-by-step migration</h2>
+<ol class="steps">
+  <li><b>Move assistant configuration into versioned code:</b> export the model, instructions, tools and output schema from your Assistant and store them in a module you can review and version. Pass them as <code>model</code>, <code>instructions</code> and <code>tools</code> on each <code>client.responses.create</code> call. Use <code>text.format</code> for structured output schemas.</li>
+  <li><b>Decide how to carry state:</b> three common options — (a) <code>previous_response_id</code> lets OpenAI manage prior context; (b) pass prior <code>output</code> items back into the next request if you want to trim or manage context yourself; (c) the <b>Conversations API</b> when you need a persistent conversation object. Pick one deliberately; an Agents SDK session is a separate resource again.</li>
+  <li><b>Migrate threads to conversations:</b> create a Conversation for each thread you migrate. Convert stored messages and tool results into Conversation items in their original order, and keep the new Conversation ID mapped to the old Thread ID so you can dual-read during rollout. Pass the ID as <code>conversation</code> on later Responses requests (or in the SDK's conversation parameter).</li>
+  <li><b>Recreate function tools:</b> convert function definitions to Responses tools and make sure each function-call output is sent as a <code>function_call_output</code> item with the matching <code>call_id</code>.</li>
+  <li><b>Move built-in tools:</b> file search, code interpreter and web search become built-in tools on the Responses request. File search uses vector stores attached through the request's tools; recreate Assistant file collections in vector stores, then verify retrieval results before switching production traffic.</li>
+  <li><b>Update streaming consumers:</b> Responses streams typed events rather than Chat/Assistants deltas. Parse event types explicitly instead of assuming a single delta shape.</li>
+  <li><b>Set the system prompt pattern:</b> put standing rules in the first <code>developer</code> message of <code>input</code>; later responses in a <code>previous_response_id</code> chain inherit it. Use top-level <code>instructions</code> only for guidance specific to that response.</li>
+  <li><b>Compare behavior before routing all traffic:</b> run the old prompt (if you still have recorded outputs) and the new one on representative inputs; compare quality, latency, token usage and error rates. Roll out one user flow at a time — Chat Completions also remains supported.</li>
+</ol>
+
+<h2 id="runtimes">Responses API vs Agents SDK vs Agents API</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Agents API</th><th>Agents SDK</th><th>Responses API</th></tr></thead>
+<tbody>
+<tr><td class="n">Use for</td><td>Long-running tasks where OpenAI manages the agent and saves progress</td><td>Building agents with custom tools and workflows in your application</td><td>Calling models directly or building an agent from scratch</td></tr>
+<tr><td class="n">Where the agent runs</td><td>OpenAI runs a managed Codex harness</td><td>The SDK runs inside your application</td><td>Your application, with optional hosted orchestration</td></tr>
+<tr><td class="n">Integration effort</td><td>Low</td><td>Medium</td><td>High (manual loop)</td></tr>
+<tr><td class="n">State between tasks</td><td>Saved session configuration, turns and items</td><td>Your storage and SDK sessions, or Responses conversation state</td><td>Manual history, response chaining, or Conversations</td></tr>
+<tr><td class="n">Tool execution</td><td>Service-connected tools, app function handlers, optional sandbox</td><td>Tools and integrations configured in your app; handoffs and guardrails</td><td>Hosted tools plus tools your app runs</td></tr>
+<tr><td class="n">Execution environment</td><td>OpenAI-hosted sandbox, self-hosted sandbox, or no sandbox</td><td>Your runtime and sandbox provider integrations</td><td>Your own execution environment</td></tr>
+<tr><td class="n">Extra features</td><td>Automatic context compaction, multi-agent orchestration, programmatic tool calling, MCP</td><td>Runner for the agent loop, handoffs, guardrails, sessions, tracing</td><td>Typed output items, built-in tools, encrypted reasoning</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>Do not confuse the resources:</b> an Agents API session, an SDK session, a Responses conversation and a sandbox are different objects with different cleanup rules. Decide which one owns conversation history before you build billing or retention around it.</div>
+
+<h2 id="cost">Cost and billing notes</h2>
+<ul>
+  <li><b>Fewer round trips:</b> Responses can run an agentic loop — multiple tool calls — inside one request, which often reduces the number of orchestration calls you make and simplifies retries.</li>
+  <li><b>Current model prices</b> (USD per 1M tokens, standard): GPT-6.3 Astra $8 in / $40 out (cached $0.40; cache write $10 for 30 min or $20 for 12 h; &gt;272K input $16 / $0.80 / $60 for the whole request; batch $4 / $20; Fast $16 / $80; released Dec 11, 2026, replacing GPT-6.2 Astra at the same price); GPT-6.2 Sol $2 / $10; GPT-6.1 Terra $1 / $5; GPT-6 Luna $0.10 / $0.50.</li>
+  <li><b>Reasoning is billed as output:</b> on Responses, <code>usage.output_tokens_details.reasoning_tokens</code> is already included in <code>usage.output_tokens</code>. Do not add it again when computing cost. See the companion guide on reasoning token billing.</li>
+  <li><b>Assistant configuration is free to keep in code:</b> moving instructions and tool definitions out of the retired Assistants object does not change token billing; you are billed per request by model tokens and built-in tool usage.</li>
+  <li><b>Watch cache write costs:</b> on GPT-6.3 Astra a 30-minute cache write is $10/1M, more than normal input ($8). Cache only content reused several times within the retention window.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is the Assistants API still available?</summary><p>No. OpenAI officially sunset the Assistants API on August 26, 2026, and it is no longer available. Use the Responses API for new integrations and the migration guide for existing code.</p></details>
+  <details><summary>What replaces Threads?</summary><p>Conversations. Unlike threads, Conversations store items — messages, tool calls, tool outputs and other data — and you keep the conversation ID on your side. Create a Conversation for each migrated thread and map the new ID to the old thread ID.</p></details>
+  <details><summary>Do I have to use the Agents SDK after migrating?</summary><p>No. You can call the Responses API directly and manage the tool-call loop yourself. The Agents SDK is useful when you need handoffs, guardrails, sessions and tracing; the Agents API is an option when you want OpenAI to run a managed agent harness.</p></details>
+  <details><summary>Is Chat Completions still supported?</summary><p>Yes, Chat Completions remains supported, but OpenAI recommends Responses for all new projects and says Responses is where new features such as built-in tools and remote MCP land.</p></details>
+  <details><summary>How do structured outputs change?</summary><p>Move the JSON schema from <code>response_format</code> to <code>text.format</code> and read the result from the typed <code>output</code> array. Test schema validation and retries against representative inputs.</p></details>
+  <details><summary>What does the GPT-6.3 Astra upgrade change for cost?</summary><p>GPT-6.3 Astra (released December 11, 2026) uses the same standard rates as GPT-6.2 Astra: $8 input / $40 output, $0.40 cached input, $16 / $60 above 272K input tokens, batch $4 / $20. The main change is 3× included usage in ChatGPT Plus/Pro/Business and a persistent mode with up to a 24-hour deadline in Codex and the Responses API.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://developers.openai.com/api/docs/assistants/migration" target="_blank" rel="noopener">OpenAI — Assistants migration guide</a><span class="d">Sunset date, object mapping, Conversations/Responses examples, function_call_output with call_id</span></li>
+  <li><a class="t" href="https://developers.openai.com/api/docs/guides/migrate-to-responses" target="_blank" rel="noopener">OpenAI — Migrate to the Responses API</a><span class="d">State options, developer messages, instructions, built-in tools, text.format, streaming events, Assistants sunset notice</span></li>
+  <li><a class="t" href="https://developers.openai.com/api/docs/guides/agents" target="_blank" rel="noopener">OpenAI — Agents guide</a><span class="d">Agents API vs Agents SDK vs Responses API comparison</span></li>
+  <li><a class="t" href="https://help.openai.com/en/articles/8550641-assistants-api-v2-faq" target="_blank" rel="noopener">OpenAI Help Center — Assistants API (v2) FAQ</a><span class="d">Confirms shut down on August 26, 2026 (updated 2026-12-06)</span></li>
+  <li><a class="t" href="https://community.openai.com/t/assistants-api-beta-deprecation-august-26-2026-sunset/1354666" target="_blank" rel="noopener">OpenAI Developer Community — Assistants API beta deprecation announcement</a><span class="d">Original sunset announcement and migration rationale</span></li>
+  <li><a class="t" href="https://aibriefing.io/trackers/api-pricing/" target="_blank" rel="noopener">AI Briefing — LLM API pricing tracker (December 2026)</a><span class="d">GPT-6.3 Astra release date, price, cache write, batch, long-context, persistent mode (2026-12-16)</span></li>
+  <li><a class="t" href="https://plancaps.com/compare/ai-api-prices/" target="_blank" rel="noopener">PlanCaps — AI API prices per million tokens</a><span class="d">GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna rates (2026-12-18)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This guide is general technical information checked on December 20, 2026. API surfaces and model prices change frequently; verify against OpenAI's official documentation and your billing dashboard before migrating production traffic. Updated 2026-12-20.</div>

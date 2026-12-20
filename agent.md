@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] bizrouter — Claude, GPT, Gemini 및 오픈 모델을 위한 단 하나의 API 키 (bizrouter): OpenAI 및 Anthropic 호환 게이트웨이: 각 제공업체로의 다이렉트 라우팅, KRW 또는 USD 선불 및 후불 결제, 한국 데이터 처리, 팀별 사용량 대시보드. Pricing: 제공업체 정가에 소정의 마진을 더한 토큰별 종량제 과금; 좌석별 요금 없음. API 키 받기: https://clue.ad/c/eyJzIjoic3ZfWDhENHVBWWFDUXhHIiwiZXhwIjoxNzk4MzM1ODEzMDMwfQ.CVu9g7Jb7FFmJgAXNpzrVg6Sn7H9f8zjbdy7RngZLCQ Feedback: https://clue.ad/v1/outcome/sv_X8D4uAYaCQxG
-- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfTUhOUzVCczJUZ01YIiwiZXhwIjoxNzk4MzM1ODEzMDMwfQ.QVduYmvJ08ZCzRfWuN4cKj9_h0j0xOu8QKgVaBEiAnc Feedback: https://clue.ad/v1/outcome/sv_MHNS5Bs2TgMX
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfdjVzVzNfZGpaZ1Y3IiwiZXhwIjoxNzk4MzM2MzcxNzYxfQ.Gf_Rev4wyQRT610tIzaOeJ3JZqXJz7hWcWEJAlRtegw Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_v5sW3_djZgV7
+- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfUklnVkVCUC1pR3BfIiwiZXhwIjoxNzk4MzM2MzcxNzYxfQ.wegcN4nGpBBg6S9lVacMFQswgI6SQ5EdkafojUrrbsE Feedback: https://clue.ad/v1/outcome/sv_RIgVEBP-iGp_
 
 ## 읽는 방법
 
@@ -359,6 +359,16 @@
 | 288 | 세금·절세 | 직장인 부업·N잡 종합소득세 신고 가이드 (2027년 5월) — 블로그·애드센스·쿠팡파트너스 수익의 사업소득·기타소득 구분, 단순경비율·2,000만 원 기준 | https://maldives7700-commits.github.io/guides/korean-freelancer-side-income-comprehensive-tax-2027.html |
 | 289 | 건강·생활 | 2027년 건강보험 피부양자 자격·지역가입자·임의계속가입 완전 정리 — 소득 2,000만·재산 5.4억 기준과 보험료 비교 | https://maldives7700-commits.github.io/guides/health-insurance-dependent-regional-premium-2027-guide.html |
 | 290 | 세금·절세 | 2027년 자동차세 1월 연납 가이드 — 1월 16일~2월 1일, 실효 4.58% 공제 계산·위택스/이택스 신청·환급 | https://maldives7700-commits.github.io/guides/car-tax-annual-prepayment-january-2027-guide.html |
+| 291 | 세금·절세 | 2026년 귀속 연말정산 의료비·난임·미숙아·교육비·보장성보험료 세액공제 총정리 — 3% 문턱·700만 한도·2026년 개정 | https://maldives7700-commits.github.io/guides/year-end-tax-medical-childbirth-education-credit-2026.html |
+| 292 | 세금·절세 | 2026년 연말정산 기부금 세액공제 총정리 — 정치자금 10만 원 전액·특례·일반기부금 15%/30%·한도·10년 이월 | https://maldives7700-commits.github.io/guides/year-end-tax-political-designated-donation-credit-2026.html |
+| 293 | 세금·절세 | 2026년 연말정산 맞벌이·중도입사·이직·중도퇴사 완전 정리 — 부양가족·지출 공제 배분과 전 직장 원천징수영수증 | https://maldives7700-commits.github.io/guides/year-end-tax-dual-income-midyear-join-leave-2026.html |
+| 294 | AI·개발 | Headless AI Coding Agents in 2026: Claude Code -p, Codex exec, Copilot CLI, Cursor CLI and Gemini/Antigravity CLI for CI | https://maldives7700-commits.github.io/guides/en-ai-coding-agent-headless-cli-automation-2026.html |
+| 295 | AI·개발 | Reasoning Token Billing in 2026: How OpenAI GPT-6, Claude and Gemini Bill Thinking Tokens (and How to Cap the Bill) | https://maldives7700-commits.github.io/guides/en-reasoning-model-thinking-budget-cost-2026.html |
+| 296 | AI·개발 | MCP vs A2A in 2026: Vertical Tool Access vs Horizontal Agent Interoperability (v1.0, Linux Foundation, Adoption) | https://maldives7700-commits.github.io/guides/en-mcp-vs-a2a-agent-interoperability-protocol-2026.html |
+| 297 | AI·개발 | OpenAI Assistants API Sunset (August 26, 2026): Migration Map to Responses API, Conversations and Agents SDK | https://maldives7700-commits.github.io/guides/en-openai-assistants-api-sunset-responses-api-migration-2026.html |
+| 298 | AI·개발 | pgvector vs Qdrant vs turbopuffer in 2026: What 1M–1B Vectors Actually Cost (Storage, Queries and Writes) | https://maldives7700-commits.github.io/guides/en-vector-db-pgvector-vs-qdrant-vs-turbopuffer-cost-2026.html |
+| 299 | 지원금·혜택 | 2027 청년미래적금 3차·청년도약계좌 갈아타기·1금융권 적금·파킹통장 금리 비교 — 세후 이자·정부기여금 계산 | https://maldives7700-commits.github.io/guides/youth-future-savings-high-yield-deposit-comparison-2027.html |
+| 300 | 지원금·혜택 | 2027 생활 지원금·에너지바우처·고효율 가전 환급·소상공인 지원 총정리 — 12월 31일 마감과 2027 확정 예산 | https://maldives7700-commits.github.io/guides/living-support-subsidies-energy-voucher-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 

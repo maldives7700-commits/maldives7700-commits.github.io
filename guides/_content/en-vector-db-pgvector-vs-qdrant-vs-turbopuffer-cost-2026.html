@@ -1,0 +1,105 @@
+<p class="lead">Vector database pricing in 2026 comes down to <b>what you are billed for</b>, not just the headline rate. <b>pgvector</b> on managed Postgres charges for the database instance — you pay for RAM whether or not anyone queries. <b>Qdrant Cloud</b> is a provisioned cluster billed hourly on vCPU, memory and disk, also idle-cost heavy. <b>turbopuffer</b> bills serverless usage on logical bytes stored, gigabytes written and petabytes “queried”, with a monthly minimum — cheap for large, rarely queried archives, but with a 1.28 GB query floor per namespace that punishes a single giant namespace and rewards many small ones. Which is cheapest flips with vector count, query volume, churn and whether you already run Postgres. This guide compares the pricing meters, hardware sizing math (1,536-dimension float32 vectors, HNSW index overhead, quantization), worked monthly estimates from December 2026 list prices for 100K to 1B vectors, and the hidden costs — replicas, egress, data returned, re-embedding — that decide the real bill.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>December 20, 2026 (KST) · vendor pricing pages and independent estimates dated Nov 27–Dec 18, 2026 (US regions, list prices)</dd></div>
+  <div><dt>pgvector</dt><dd>Free extension on Postgres. You pay for the instance: Supabase Pro from $25/mo (incl. $10 compute credit; Small 2 GB RAM $15, XL 16 GB $210, 4XL 64 GB $960); Neon Launch $0.106/CU-hr, Scale $0.222/CU-hr, storage $0.35/GB-mo, 100 CU-hours free per project; RDS db.r7g.2xlarge $0.956/hr, gp3 $0.115/GB-mo</dd></div>
+  <div><dt>Qdrant Cloud</dt><dd>Free tier: single-node 0.5 vCPU / 1 GB RAM / 4 GB disk, no HA, suspended after a week idle. Paid Standard tier: usage-based, billed hourly for vCPU, memory, storage and backups; per-unit rates published only in its calculator (not on the page). Premium: unpublished committed minimum. Independent estimate: min paid ~$26.10/mo; ~$103/mo at 1M vectors, ~$820 at 10M, ~$8,747 at 100M (calculator, AWS us-east-1, no quantization, 3–4 nodes)</dd></div>
+  <div><dt>turbopuffer</dt><dd>No free tier. Launch $16/mo minimum; Scale $256/mo minimum; Enterprise ≥$4,096/mo + 35% usage premium. Storage ≤$0.33/GB-mo; writes ≤$2.00/GB written (batch discount up to 50%); queries ≤$1/PB queried with 80% marginal discount between 32 GB and 128 GB and 96% above 128 GB; each query counts max(namespace size, 1.28 GB) + data returned (returned-data rate not published)</dd></div>
+  <div><dt>Record size example</dt><dd>1,536-dim float32 vector = 6 KB; + ~0.5 KB metadata = ~6.6 KB/record. 1M vectors ≈ 6.6 GB; 10M ≈ 66 GB; 100M ≈ 660 GB (before index and replicas)</dd></div>
+  <div><dt>HNSW overhead</dt><dd>Measured HNSW index ≈ 1.26× raw vector size → ~8 GB at 1M×1,536-dim; ~80 GB at 10M (does not fit a 64 GB instance at full precision; use <code>halfvec</code> or quantization)</dd></div>
+  <div><dt>Free-tier summary</dt><dd>Qdrant: 0.5 vCPU / 1 GB RAM / 4 GB disk forever (single node). Neon: 100 CU-hours/project. Supabase: Pro plan needed for production; free tier limited. turbopuffer: none. RDS: none.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="meters">Three pricing meters, three failure modes</h2>
+<div class="tbl"><table>
+<thead><tr><th>Service</th><th>What you pay for</th><th>Cheap when</th><th>Expensive when</th></tr></thead>
+<tbody>
+<tr><td class="n">pgvector (Supabase/Neon/RDS)</td><td>Provisioned Postgres compute (RAM/CPU) + storage; vector extension free</td><td>You already run Postgres; data fits in RAM with headroom; need joins, transactions, RLS, backups</td><td>Idle hours still cost; HNSW build needs memory; 10M+ high-dim vectors outgrow single-node RAM</td></tr>
+<tr><td class="n">Qdrant Cloud</td><td>Hourly vCPU + RAM + disk + backups (provisioned cluster)</td><td>Steady high QPS against one large index; quantization fits the index in less RAM</td><td>Idle hours cost full price; big, rarely queried archives; multi-node HA minimums</td></tr>
+<tr><td class="n">turbopuffer</td><td>Storage per GB-month + writes per GB written + queries per PB “queried” (max(namespace size, 1.28 GB)) + data returned</td><td>Huge archives with low or spiky query volume; namespace-per-tenant isolation; object-storage economics</td><td>One giant hot namespace queried often (each query counts its full size); returned-data charge is unpublished; $16/$256 minimums</td></tr>
+</tbody></table></div>
+<p>The turbopuffer “queried” meter is the one people misread. Each query counts the larger of the namespace's actual size and <strong>1.28 GB</strong>. At 10M×1,536-dim (66 GB) in one namespace, a query counts about 38.8 GB after the tiered discount; 10M queries a month scans 388 PB, roughly $388, plus about $22 storage and $20 writes — about <strong>$430/month</strong>. Split the same data into 100 namespaces of ~0.66 GB each, and the 1.28 GB floor makes each query count 1.28 GB; total falls to about <strong>$55/month</strong>. That single design choice — namespace strategy — is an 8× cost difference.</p>
+
+<h2 id="sizes">Worked monthly estimates by size</h2>
+<h3>SeekDeploy workload (checked Dec 14, 2026): 1,536-dim, 0.5 KB metadata, 10% monthly rewrites, queries = 10× vector count</h3>
+<div class="tbl"><table>
+<thead><tr><th>Service</th><th>Small: 100K vectors, 100K queries/mo</th><th>Medium: 1M vectors, 1M queries/mo</th><th>Large: 10M vectors, 10M queries/mo</th></tr></thead>
+<tbody>
+<tr><td class="n">turbopuffer (Launch, at listed ceilings)</td><td class="num">$16 (minimum)</td><td class="num">$16 (minimum; usage ~$7)</td><td class="num">~$55 (100 namespaces) to ~$430 (one 66 GB namespace)</td></tr>
+<tr><td class="n">pgvector on Supabase Pro</td><td class="num">~$30</td><td class="num">~$225</td><td class="num">~$975 (<code>halfvec</code> 4XL)</td></tr>
+<tr><td class="n">Qdrant Cloud</td><td class="num">$0 free tier if it fits</td><td class="num">calculator only</td><td class="num">calculator only</td></tr>
+</tbody></table></div>
+<h3>TokenCost assumptions (Dec 2026): monthly cost by vector count</h3>
+<div class="tbl"><table>
+<thead><tr><th>Service</th><th>1M vectors</th><th>10M vectors</th><th>100M vectors</th></tr></thead>
+<tbody>
+<tr><td class="n">turbopuffer</td><td class="num">$16</td><td class="num">$435</td><td class="num">$4,072</td></tr>
+<tr><td class="n">Qdrant Cloud (calculator, AWS us-east-1, Standard, no quantization, replication 1)</td><td class="num">$103</td><td class="num">$820</td><td class="num">$8,747</td></tr>
+<tr><td class="n">Neon (Postgres + pgvector)</td><td class="num">$392</td><td class="num">$8,150</td><td class="num">not practical on public plans (~1.36 TB working set)</td></tr>
+</tbody></table></div>
+<h3>IoT Digital Twin PLM scenarios (Nov 27, 2026): 768-dim, 500 B metadata, 730 h/mo, no egress</h3>
+<div class="tbl"><table>
+<thead><tr><th>Scenario</th><th>turbopuffer</th><th>Qdrant Cloud</th><th>pgvector</th></tr></thead>
+<tbody>
+<tr><td>10M × 768-d, ~1 QPS internal RAG (2.59M queries/mo), 10% churn</td><td class="num">≈ $100 + returned data</td><td class="num">calculator only (39.3 GB RAM f32, or ~12 GB with int8)</td><td class="num">RDS db.r7g.2xlarge ≈ $715; Neon 8 CU ≈ $672</td></tr>
+<tr><td>1B × 768-d archive, 1,000 queries/mo, 2% appends</td><td class="num">≈ $1,253 + ~$3,580 one-time initial load</td><td class="num">calculator only (~3.9 TB RAM f32, ~362 GB with binary + on-disk originals)</td><td class="num">RDS db.r7g.16xlarge ≈ $6,280 (HNSW impractical at this scale)</td></tr>
+</tbody></table></div>
+<p>Other 1B-vector estimates for the same archive scenario: Pinecone Standard ≈ $1,525 (+~$895 import), Weaviate Flex ≈ $3,970, Zilliz Dedicated Extended ≈ $15,650. Zilliz publishes a vendor-reported 1B-row customer case under $500 on its On-Demand tier. Treat every number as illustrative arithmetic: different vendors, dimensions, replica counts and query volumes shift the ranking.</p>
+
+<h2 id="sizing">Sizing math you can do on a napkin</h2>
+<ul>
+  <li><b>Raw vectors:</b> <code>points × dimensions × 4 bytes</code> for float32. 1M × 1,536 × 4 = 6.1 GB; 10M = 61 GB; 1B × 768 = 3,072 GB.</li>
+  <li><b>Qdrant capacity guide formula:</b> dense vectors = <code>points × replication_factor × dimensions × bytes_per_dim</code>; HNSW graph = <code>points × replication_factor × m × 2 × 4 bytes × 1.2</code>; plus 52 bytes per point for the ID tracker and ~20% headroom. With m=16, replication 1: 10M×768 needs 39.3 GB in RAM (f32), ~11.7 GB with an int8 copy, ~3.6 GB with 1-bit binary quantization (originals on disk); 1B×768 needs 3,933 GB f32, 1,168 GB int8, 362 GB binary.</li>
+  <li><b>pgvector:</b> an HNSW index is roughly 1.26× the raw vectors (measured 1.95 GB for 1M×384-dim). At 1,536 dimensions that is ~8 GB for 1M and ~80 GB for 10M. Storing the index as <code>halfvec</code> roughly halves it; at 10M+ you also need the table, WAL, autovacuum headroom and read replicas.</li>
+  <li><b>Metadata:</b> 0.5 KB per record adds ~5 GB at 10M and ~50 GB at 100M — and on turbopuffer it is billed as stored logical bytes, so keep metadata lean or store only IDs.</li>
+</ul>
+
+<h2 id="choose">Which one for which workload</h2>
+<div class="tbl"><table>
+<thead><tr><th>Workload</th><th>Best fit</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>App already on Postgres, under a few million vectors, needs joins/transactions/RLS</td><td class="n">pgvector</td><td>One database to back up, secure and query; no new vendor; the instance is partly already paid for</td></tr>
+<tr><td>Single large index with steady high QPS</td><td class="n">Qdrant Cloud</td><td>Provisioned RAM with int8/binary quantization and on-disk originals; query volume not metered</td></tr>
+<tr><td>Massive, sparse or archive data; spiky query volume; per-tenant namespaces</td><td class="n">turbopuffer</td><td>Object-storage serverless; pay per query scan; isolate tenants in small namespaces to exploit the 1.28 GB floor</td></tr>
+<tr><td>1B+ vectors with rare queries</td><td>turbopuffer or object-storage-backed managed service</td><td>Provisioned RAM for 1B float32 vectors is impractical; check load cost and data-returned fees</td></tr>
+<tr><td>Strict data residency or air-gapped</td><td class="n">Self-hosted pgvector or Qdrant open source</td><td>Open-source engines are free to run on your own servers; you own the operations</td></tr>
+</tbody></table></div>
+
+<h2 id="hidden">Hidden costs checklist</h2>
+<ol class="steps">
+  <li><b>Replicas and high availability:</b> production clusters are often 3 nodes even at replication factor 1; estimates above assume single-node where noted.</li>
+  <li><b>Data returned:</b> turbopuffer charges per GB returned, but the rate is not on its public page; a workload returning large payloads can add meaningfully to the query estimate.</li>
+  <li><b>Backups and egress:</b> Qdrant bills backup storage separately; cross-region or internet egress is excluded from most estimates.</li>
+  <li><b>Embedding API costs:</b> none of these prices include generating the vectors. Re-embedding after a model or dimension change can cost more than a year of storage — plan dimension changes carefully.</li>
+  <li><b>Index build memory and time:</b> pgvector HNSW builds can exceed <code>maintenance_work_mem</code>; Qdrant needs headroom for the graph; budget for temporary spikes.</li>
+  <li><b>Quantization accuracy:</b> int8 or binary quantization cuts RAM 2–10× but changes recall; evaluate on your own queries before relying on it.</li>
+  <li><b>Idle provisioned clusters:</b> development or staging Qdrant/Supabase instances run 24/7; use scale-to-zero options (Neon) or shut them down.</li>
+  <li><b>VAT and local taxes:</b> US list prices exclude tax; Korean VAT and card fees are additional.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is turbopuffer cheaper than pgvector at 1M vectors?</summary><p>At small and medium sizes, usually yes on list price: turbopuffer's $16/month Launch minimum covered 100K–1M vector workloads in one December 2026 estimate, versus ~$30–$225/month for pgvector on Supabase. But if you already run Postgres and the vectors fit in RAM you are partly paying for, the marginal cost of pgvector can be lower — and you avoid a second system to secure and back up.</p></details>
+  <details><summary>Why did my turbopuffer bill spike when I merged namespaces?</summary><p>Each query is billed on the larger of the namespace's actual size and 1.28 GB (with tiered discounts above 32 GB and 128 GB). One 66 GB namespace counts ~38.8 GB per query; 100 namespaces of ~0.66 GB count 1.28 GB each. Splitting by tenant or dataset can cut the bill several-fold.</p></details>
+  <details><summary>Can pgvector handle 10M or 100M vectors?</summary><p>10M×1,536-dim is borderline: an HNSW index at full precision is ~80 GB, so you need <code>halfvec</code>, quantization, a large RAM instance and read replicas — in one estimate ~$975/month on Supabase 4XL. At 100M+ on Neon's public plans the working set exceeds available compute cache (~1.36 TB) and is not practical; services like Lakebase Search or an object-storage vector DB are the alternative.</p></details>
+  <details><summary>Does Qdrant publish its per-unit rates?</summary><p>Its public pricing page describes the Standard tier as usage-based and billed hourly for vCPU, memory, storage, backups and paid inference tokens, but the per-unit rates live only in its interactive calculator. The free tier is a single-node 0.5 vCPU / 1 GB RAM / 4 GB disk cluster, suspended after a week of no use.</p></details>
+  <details><summary>What is the cheapest option for a 1B-vector archive queried rarely?</summary><p>In one November 2026 scenario with 1,000 queries/month and 2% monthly appends, turbopuffer was ~$1,253/month plus a ~$3,580 one-time initial load, versus ~$6,280 for pgvector on RDS and ~$15,650 for a dedicated Zilliz cluster. Pinecone Standard was ~$1,525 plus import. Watch initial load and data-returned fees.</p></details>
+  <details><summary>Should I store metadata in the vector database?</summary><p>Store only what you filter on. Metadata adds to stored logical bytes (billed by turbopuffer and counted in RAM by Qdrant/pgvector formulas), and large text payloads returned by queries add data-returned charges. Keep long documents in object storage and return IDs.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://seekanddeploy.io/news/vector-database-pricing-at-three-sizes" target="_blank" rel="noopener">SeekDeploy — Vector database pricing at three sizes: Pinecone, turbopuffer, Weaviate, Qdrant and pgvector (2026-12-18)</a><span class="d">100K/1M/10M estimates, 1.28 GB query floor, namespace split effect, Supabase compute sizing, HNSW measurement (prices checked 2026-12-14)</span></li>
+  <li><a class="t" href="https://iotdigitaltwinplm.com/vector-database-pricing-november-2026-pinecone-weaviate-qdrant-zilliz-turbopuffer-pgvector/" target="_blank" rel="noopener">IoT Digital Twin PLM — Vector database pricing November 2026: 6 vendors compared (2026-11-27)</a><span class="d">Pricing table, Qdrant capacity formulas, 10M×768 and 1B×768 scenarios, RDS/Neon rates</span></li>
+  <li><a class="t" href="https://www.llmapicosts.com/vector-databases" target="_blank" rel="noopener">TokenCost — Best vector databases 2026 ranked by cost and features</a><span class="d">Monthly cost at 1M/10M/100M vectors for turbopuffer, Qdrant, Neon, others; free-tier notes</span></li>
+  <li><a class="t" href="https://ctaio.dev/en/ai-infrastructure/best-vector-databases/" target="_blank" rel="noopener">CTAIO — Best vector databases 2026: 9 compared on price, license and scale (2026-12-05)</a><span class="d">turbopuffer Launch $16 / Scale $256 minimums and usage meters (prices checked 2026-12-05)</span></li>
+  <li><a class="t" href="https://obolith.com/calculators/vector-index" target="_blank" rel="noopener">Obolith — Vector index cost calculator</a><span class="d">Reference estimates as of 2026-12-18 (pgvector on Supabase Pro, others)</span></li>
+  <li><a class="t" href="https://data.co/blog/managed-vector-database-cost-pgvector" target="_blank" rel="noopener">Data.co — Managed vector database cost vs pgvector at scale (2026-12-10)</a><span class="d">Self-hosted pgvector sharding vs managed/object-storage options at scale</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This guide is general cost information checked on December 20, 2026, not a quote. Vector database prices, tiers and unpublished rates change frequently, and the worked examples are illustrative arithmetic on different vendors' assumptions. Run each vendor's current calculator with your own dimensions, query volume and retention before committing. Updated 2026-12-20.</div>
