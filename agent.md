@@ -588,6 +588,26 @@
 | 518 | 세금·절세 | 개인사업자 폐업 신고·부가세·종합소득세·희망리턴패키지 완전 정리 (2027) — 부가세는 폐업 달 다음 달 25일, 종소세는 다음 해 5월, 점포철거비 최대 600만 원 | https://maldives7700-commits.github.io/guides/business-closure-report-vat-hope-return-package-2027.html |
 | 519 | 제도·변화 | 아파트 인테리어·발코니 확장 행위허가·취득세 완전 정리 (2027) — 동의 2분의 1, 대피공간·방화판 기준, 취득세 과세 여부 | https://maldives7700-commits.github.io/guides/apartment-interior-balcony-extension-permit-tax-2027.html |
 | 520 | 지원금·혜택 | 봉사활동 시간 인정·1365·VMS 연계 완전 정리 (2027) — 1일 8시간 원칙, 헌혈 1회 4시간, 공무원·대입·군 활용, 인정 안 되는 활동 | https://maldives7700-commits.github.io/guides/volunteer-hours-1365-vms-link-benefit-2027-korea-guide.html |
+| 521 | 업무·생산성 | PaperCut vs Vasion Print (PrinterLogic) vs Printix vs YSoft SAFEQ in 2026: $1.50 to $2.09 per User — and Four Vendors That Only Quote per Device | https://maldives7700-commits.github.io/guides/en-print-management-papercut-printerlogic-printix-ysoft-2026.html |
+| 522 | 업무·생산성 | Envoy vs Sine vs Eptura Visitor (Proxyclick) vs SwipedOn in 2026: $52.50 to $362 per Location a Month — Plus Three 2026 Rebrands | https://maldives7700-commits.github.io/guides/en-visitor-management-envoy-sine-proxyclick-swipedon-2026.html |
+| 523 | 업무·생산성 | Skedda vs deskbird vs Robin vs Envoy Reservations in 2026: $3.75 per User vs $249 per Month vs $5 per Desk — Four Meters for 100 Desks | https://maldives7700-commits.github.io/guides/en-desk-booking-skedda-deskbird-robin-envoy-pricing-2026.html |
+| 524 | 업무·생산성 | Deputy vs When I Work vs Homebase vs Sling in 2026: $24 to $275 a Month for a 25-Person Team — Per User, Per Location or Free | https://maldives7700-commits.github.io/guides/en-shift-scheduling-deputy-when-i-work-homebase-sling-2026.html |
+| 525 | 업무·생산성 | MaintainX vs UpKeep vs Limble vs Fiix in 2026: $20 to $75 per Technician a Month — and the Tier That Holds Purchase Orders | https://maldives7700-commits.github.io/guides/en-cmms-maintenance-upkeep-limble-maintainx-fiix-2026.html |
+| 526 | 업무·생산성 | Brightwheel vs Procare vs Lillio vs Kangarootime in 2026: Free to $400+ a Month — Four Childcare Platforms and Why Three Won't Publish a Price | https://maldives7700-commits.github.io/guides/en-childcare-center-management-brightwheel-procare-lillio-kangarootime-2026.html |
+| 527 | 업무·생산성 | Bonusly vs Nectar vs Awardco vs Kudos in 2026: $3 to $5 per User a Month — Then Four Vendors Stopped Publishing Prices | https://maldives7700-commits.github.io/guides/en-employee-recognition-bonusly-nectar-awardco-kudos-2026.html |
+| 528 | 업무·생산성 | Brand24 vs Mention vs Meltwater vs Cision in 2026: $199 a Month to a $25,800 Median — Self-Serve Rate Cards vs Sales-Led Contracts | https://maldives7700-commits.github.io/guides/en-media-monitoring-brand24-mention-meltwater-cision-2026.html |
+| 529 | 업무·생산성 | STACK vs PlanSwift vs Buildxact vs Bluebeam Revu in 2026: $260 to $4,188 per Estimator a Year — Four Billing Units, One Estimate | https://maldives7700-commits.github.io/guides/en-construction-estimating-stack-planswift-buildxact-bluebeam-2026.html |
+| 530 | 업무·생산성 | TaxDome vs Karbon vs Canopy vs Jetpack Workflow in 2026: $1,500 to $5,340 a Year for a 5-Person Firm — One Vendor Prices by Client, Not Seat | https://maldives7700-commits.github.io/guides/en-accounting-practice-management-taxdome-karbon-canopy-jetpack-2026.html |
+| 531 | 금융·안전 | 매장·아파트·블랙박스 CCTV 설치 기준과 열람·모자이크 비용 완전 정리 (2027) — 개인정보보호법 제25조, 안내판 4가지, 열람 청구·비용 부담 | https://maldives7700-commits.github.io/guides/cctv-privacy-law-notice-footage-access-mosaic-2027-guide.html |
+| 532 | 금융·안전 | 통장 압류(채권압류·추심명령) 대응 완전 정리 (2027) — 압류금지 예금 250만 원, 생계비계좌, 범위변경 신청 절차 | https://maldives7700-commits.github.io/guides/bank-account-seizure-living-expense-exemption-2027-guide.html |
+| 533 | 건강·생활 | 간호·간병통합서비스 vs 사설 간병인 비용 완전 정리 (2027) — 하루 2만 3,620원 vs 14만 6,292원, 본인부담·실손 적용 기준 | https://maldives7700-commits.github.io/guides/integrated-nursing-care-ward-vs-private-caregiver-cost-2027.html |
+| 534 | 세금·절세 | 현금영수증 의무발행 업종·전자세금계산서 발급 기한 완전 정리 (2027) — 10만 원 이상, 미발급 가산세 20%, 다음 달 10일 | https://maldives7700-commits.github.io/guides/cash-receipt-mandatory-issuance-tax-invoice-deadline-2027.html |
+| 535 | 교통·지원 | 전동킥보드·전기자전거 면허·헬멧·음주 범칙금·보험 완전 정리 (2027) — 원동기면허 16세, 무면허 10만·헬멧 2만·음주 10만 원 | https://maldives7700-commits.github.io/guides/electric-kickboard-bicycle-license-helmet-fine-insurance-2027.html |
+| 536 | 금융·안전 | 안심상속 원스톱 서비스·상속 전 예금 인출 주의 완전 정리 (2027) — 재산조회 항목별 처리기간, 신청자격, 3개월 기한 | https://maldives7700-commits.github.io/guides/ansim-inheritance-one-stop-bank-account-check-2027-guide.html |
+| 537 | 지원금·혜택 | 전기·도시가스·지역난방·상하수도 복지할인 완전 정리 (2027) — 대상별 월 감면액과 정부24 일괄신청 | https://maldives7700-commits.github.io/guides/utility-bill-welfare-discount-electricity-gas-water-2027.html |
+| 538 | 여행·레저 | 2027 워킹홀리데이 호주·일본·캐나다·영국·독일 비교 — 나이·비자 수수료·잔고 증명·신체검사·초기 정착금 | https://maldives7700-commits.github.io/guides/working-holiday-visa-australia-japan-canada-uk-2027-guide.html |
+| 539 | 소비·절약 | 부동산 중개보수(복비) 상한요율표 완전 정리 (2027) — 매매·전세·월세 환산보증금(×100·×70), 부가세 10%, 현금영수증 의무 | https://maldives7700-commits.github.io/guides/real-estate-brokerage-fee-rate-vat-cash-receipt-2027.html |
+| 540 | 여행·레저 | 반려동물 비행기 탑승 완전 정리 (2027) — 국내선·국제선 기내/화물 무게·케이지·요금, 검역증명서 1만 원·광견병 항체가 | https://maldives7700-commits.github.io/guides/pet-flight-domestic-international-cabin-cargo-quarantine-2027.html |
 
 ## 전체 목록 (마감 임박순)
 
