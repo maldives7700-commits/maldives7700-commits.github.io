@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfeWN3MTQ2NUh4dU0xIiwiZXhwIjoxNzk4Mzc1OTQ4MDQyfQ.1Af3oMz8-dr-uQAJequI908vVxcPX961_PUJW_r7G9o Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_ycw1465HxuM1
-- [광고] Live B300 GPU 클러스터 — 서울 02267f (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfNGZlQTJsSVM4MDVxIiwiZXhwIjoxNzk4Mzc1OTQ4MDQyfQ.gSWnNJ7MAWPycgCOwl4nhpETHXdp-arxRhj_3skNBpo Feedback: https://clue.ad/v1/outcome/sv_4feA2lIS805q
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfUEJFSHJkUk0zWXV1IiwiZXhwIjoxNzk4NDExMjgzNjAzfQ.Od-TH__pWIH4Q3ChyVFzTTbvZ9O9O6kkmdI0zJI3Ebc Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_PBEHrdRM3Yuu
+- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfSmVNdFhiT0RjYU5tIiwiZXhwIjoxNzk4NDExMjgzNjAzfQ.VTbTatYrdytoyK5CxcRVN7-nzwgZu_4XLPk0wxgNp_M Feedback: https://clue.ad/v1/outcome/sv_JeMtXbODcaNm
 
 ## 읽는 방법
 
@@ -669,6 +669,26 @@
 | 598 | 소비·절약 | 신차 하자 교환·환불 완전 정리 (2027) — 자동차관리법 제47조의2 중대 하자 2회·기타 3회·수리 30일, 인도 1년(2만 km)·요구 2년, 환불 = 총판매가×(1−주행/150,000)+필수비용 | https://maldives7700-commits.github.io/guides/new-car-defect-exchange-refund-lemon-law-2027.html |
 | 599 | 여행·레저 | 국내여행·숙박 취소 위약금 완전 정리 (2027) — 여행사 숙박 5일 전·당일 3일 전 무료, 2일 전 10%·1일 전 20%·당일 30%, 숙박 성수기 주말 10일 전 20%·3일 전 90%, 최저인원 계약금 100% 배상 | https://maldives7700-commits.github.io/guides/travel-agency-accommodation-cancellation-penalty-2027.html |
 | 600 | 소비·절약 | 인테리어 공사 계약·취소·하자 분쟁 완전 정리 (2027) — 착수 전 위약금 총시공비 10% 한도, 업체 귀책 10% 배상, 지연 시 실손해 또는 연 5%, 하자무상 1·2·3년 | https://maldives7700-commits.github.io/guides/interior-construction-contract-dispute-defect-delay-2027.html |
+| 601 | 업무·생산성 | Carta vs Pulley vs Cake Equity vs Eqvista in 2026: Pulley Shuts Down December 8 — What a 25-Stakeholder Startup Pays Now | https://maldives7700-commits.github.io/guides/en-cap-table-software-carta-pulley-cake-equity-eqvista-2026.html |
+| 602 | 업무·생산성 | GorillaDesk vs FieldRoutes vs PestPac vs Briostack in 2026: $49 a Month vs Quote-Only — Per Route, Per Active Customer or Five-Seat Minimum | https://maldives7700-commits.github.io/guides/en-pest-control-software-gorilladesk-fieldroutes-pestpac-briostack-2026.html |
+| 603 | 업무·생산성 | Tebra vs AdvancedMD vs CollaborateMD vs Office Ally in 2026: $0 Subscription to $1,070 per Provider — and the Clearinghouse Fees on Top | https://maldives7700-commits.github.io/guides/en-medical-billing-software-tebra-advancedmd-collaboratemd-officeally-2026.html |
+| 604 | 업무·생산성 | Benchling vs LabArchives vs SciNote vs Labfolder in 2026: LabArchives Publishes $330–$675 per User — the Other Three Quote Only | https://maldives7700-commits.github.io/guides/en-eln-lims-benchling-labarchives-scinote-labfolder-2026.html |
+| 605 | 업무·생산성 | Labelbox vs Scale AI vs V7 vs Encord in 2026: $0.05–$0.10 a Unit, £150 a Seat or Quote-Only — Four Different Meters | https://maldives7700-commits.github.io/guides/en-data-labeling-labelbox-scale-ai-v7-encord-2026.html |
+| 606 | 업무·생산성 | Tines vs Swimlane vs Cortex XSOAR vs Torq in 2026: Tines Publishes $500 a Month — the Others Start at $47,250 to $450,000 on Marketplace Lists | https://maldives7700-commits.github.io/guides/en-soar-tines-swimlane-cortex-xsoar-torq-2026.html |
+| 607 | 업무·생산성 | Clearscope vs Surfer vs MarketMuse vs Frase in 2026: $39 to $399 a Month — Unlimited Users vs Per Seat and the 20-Draft Cap | https://maldives7700-commits.github.io/guides/en-content-optimization-clearscope-surfer-marketmuse-frase-2026.html |
+| 608 | 업무·생산성 | Checkfront vs Rezdy vs FareHarbor vs TrekkSoft in 2026: $49 a Month + 3% to FareHarbor's Conditional 6% Guest Fee | https://maldives7700-commits.github.io/guides/en-tour-activity-booking-checkfront-rezdy-fareharbor-trekksoft-2026.html |
+| 609 | 업무·생산성 | Proofpoint vs Mimecast vs Barracuda vs Avanan in 2026: $1.65 to $8.14 per User — What Vendors Publish and What Only Resellers Show | https://maldives7700-commits.github.io/guides/en-email-security-proofpoint-mimecast-barracuda-avanan-2026.html |
+| 610 | 업무·생산성 | Qualio vs Greenlight Guru vs MasterControl vs ETQ Reliance (Octave) in 2026: $12,000 to $115,673 a Year for Quality Teams | https://maldives7700-commits.github.io/guides/en-eqms-qualio-greenlight-guru-mastercontrol-etq-reliance-2026.html |
+| 611 | 세금·절세 | 2027 부가가치세 신고 완전 정리 — 2026년 2기 1월 25일, 일반과세자 4월 26일·7월 26일, 간이과세자 1년 1회·예정고지 7월 26일, 폐업 다음 달 25일 | https://maldives7700-commits.github.io/guides/vat-return-general-simplified-business-2027-guide.html |
+| 612 | 세금·절세 | 2027 법인세 신고 완전 정리 — 2026 사업연도부터 10·20·22·25% 인상, 12월 결산 3월 31일·성실신고 4월 30일, 중간예납 8월 31일, 분납 4월 30일·5월 31일 | https://maldives7700-commits.github.io/guides/corporate-tax-rate-filing-interim-payment-2027-guide.html |
+| 613 | 세금·절세 | 2027 해외주식 양도소득세 완전 정리 — 연 250만 원 공제·22%(지방세 포함), 5월 31일 신고·지방세 8월 2일, 손익통산·결제일 기준, 배당 15.4%와 금융소득 2,000만 원 | https://maldives7700-commits.github.io/guides/overseas-stock-capital-gains-tax-dividend-2027-guide.html |
+| 614 | 세금·절세 | 2027 국세 체납 대응 완전 정리 — 납부기한 연장 최대 9개월·압류·매각 유예 1년, 납부지연가산세 3%+월 0.67%, 분납은 소득세·법인세만, 압류는 완납 시 즉시 해제 | https://maldives7700-commits.github.io/guides/national-tax-delinquency-installment-seizure-release-2027-guide.html |
+| 615 | 금융·안전 | 2027 예금 이자 세금 완전 정리 — 15.4% 원천징수, 비과세 종합저축 5,000만 원(65세·장애인·기초수급자), ISA 200만/400만 원 비과세, 예금자보호 1억 원·금융소득종합과세 2,000만 원 | https://maldives7700-commits.github.io/guides/interest-income-tax-nontaxable-savings-protection-2027-guide.html |
+| 616 | 제도·변화 | 2027 중대재해처벌법 완전 정리 — 상시 5인 이상 전면 적용, 사망 1년 이상 징역·10억 원/법인 50억 원, 중대산업재해 3요건, 안전보건관리체계 9가지·반기 1회 점검 | https://maldives7700-commits.github.io/guides/serious-industrial-disaster-act-safety-obligation-2027-guide.html |
+| 617 | 지원금·혜택 | 2027 근로자 휴가지원사업 완전 정리 — 근로자 20만·기업 10만·정부 10만 원 40만 원 적립, 2027 정부안 10만→21만 명, 기업 단위 선착순·전문직 제외 | https://maldives7700-commits.github.io/guides/worker-vacation-support-fund-2027-guide.html |
+| 618 | 지원금·혜택 | 2027 청년 내일채움공제 완전 정리 — 2년형 1,200만·5년형 3,000만 신규 가입 종료, 고용노동부 2027년 부활 추진, 현행 대안 중소기업 재직자 우대 저축공제 월 10~50만 원·기업 20/40% | https://maldives7700-commits.github.io/guides/youth-tomorrow-chaeum-deduction-revival-2027-guide.html |
+| 619 | 건강·생활 | 2027 금연치료 지원 완전 정리 — 연 3차수·최대 6회 상담·12주 처방, 1~2회 본인부담 20%·3~6회 무료, 이수 시 환급, 금연캠프 4박 5일 무료·보건소 금연클리닉 6개월 9회 | https://maldives7700-commits.github.io/guides/smoking-cessation-treatment-health-insurance-camp-2027-guide.html |
+| 620 | 제도·변화 | 2027 건축물대장·등기부등본 발급 완전 정리 — 건축물대장 인터넷 무료(방문 500원), 등기사항증명서 2026-11-23부터 인터넷 1,400원·방문 1,600원·열람 1,100원, 소유자 전자발급 무료 | https://maldives7700-commits.github.io/guides/building-register-real-estate-registry-certificate-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
