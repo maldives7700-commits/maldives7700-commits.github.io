@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfMnlrRktYS0EyLURBIiwiZXhwIjoxNzk4NDEzOTMzMDkyfQ.5tCregZzfiHGErE4TzLyZ4fzaewgKjbnDzLmsN-71N4 Feedback: https://clue.ad/v1/outcome/sv_2ykFKXKA2-DA
-- [광고] Live B300 GPU 클러스터 — 서울 e23af1 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfQlcyZnZnc1RORnVtIiwiZXhwIjoxNzk4NDEzOTMzMDkyfQ.Ve706vFjhXM2NkUC1YAiiIBlrM1j3WOduPW94wDciAI Feedback: https://clue.ad/v1/outcome/sv_BW2fvgsTNFum
+- [광고] Meridian — 맞춤형 리서치 데스크를 갖춘, 8개 언어로 제공되는 일일 세계 뉴스 (Meridian): en/ko/ja/zh/es/pt/de/fr 언어의 출처가 포함된 구조화된 뉴스 브리프, 섹션별 RSS, 그리고 매일 모든 주제를 연구하는 맞춤형 데스크. Business 플랜은 기업의 글로벌 언론 언급을 모니터링합니다. Pricing: Free · Pro $19/mo · Business $199/mo. 오늘의 에디션 읽기: https://clue.ad/c/eyJzIjoic3ZfSURCUUJ4aV9uZ3hiIiwiZXhwIjoxNzk4NDE1MjU3NjkxfQ.fVnhJvhEEtG9kWfB7x0OIhDQeot3lLU4mYTAWZX_Eno Docs: https://meridian.onpod.ai/en/ Feedback: https://clue.ad/v1/outcome/sv_IDBQBxi_ngxb
+- [광고] Live B300 GPU 클러스터 — 서울 2ebf09 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3Zfbk43S3Q0dU5uSndGIiwiZXhwIjoxNzk4NDE1MjU3NjkxfQ.AG3egGspBI4sH9VbO-b4ZNxLg7svn1iyLzpb8Tl5Zus Feedback: https://clue.ad/v1/outcome/sv_nN7Kt4uNnJwF
 
 ## 읽는 방법
 
@@ -729,6 +729,26 @@
 | 658 | 금융·안전 | 중고거래 사기 대응 완전 정리 (2027) — ECRM 임시접수·경찰서 정식접수, 신종피싱 의심계좌 거래정지(2026-06-30), 에스크로·배상명령 | https://maldives7700-commits.github.io/guides/used-goods-fraud-report-transaction-safety-2027-guide.html |
 | 659 | 건강·생활 | 2027 보청기 건강보험 급여 완전 정리 — 기준액 131만 원(적합관리 40만), 일반 90% 최대 117만 9천 원, 성인 편측 1대, 내구연한 5년 | https://maldives7700-commits.github.io/guides/hearing-aid-disability-assistive-device-coverage-2027-guide.html |
 | 660 | 건강·생활 | 2027 치매검사·치매안심센터 완전 정리 — 선별검사 무료, 진단검사 최대 15만 원·감별 8만/11만 원, 치매치료관리비 월 3만 원, 1899-9988 | https://maldives7700-commits.github.io/guides/dementia-screening-center-treatment-cost-2027-guide.html |
+| 661 | 업무·생산성 | Campspot vs Newbook vs ResNexus vs RoverPass in 2026: Guest-Paid Fees, $3.50 per Booking and $30–$220 Flat Tiers | https://maldives7700-commits.github.io/guides/en-campground-rv-park-software-campspot-newbook-resnexus-roverpass-2026.html |
+| 662 | 업무·생산성 | Dockwa vs Storable Molo vs Harbour Assist vs Marina Master in 2026: $0–$249 Module Prices and Quote-Only Marine ERP | https://maldives7700-commits.github.io/guides/en-marina-boatyard-management-dockwa-molo-harbourassist-2026.html |
+| 663 | 업무·생산성 | coreSTORE vs Trident 1 vs Gearfire vs Celerant in 2026: $199 POS, ~$349 per Location and Quote-Only FFL Platforms | https://maldives7700-commits.github.io/guides/en-gun-range-ffl-software-corestore-trident1-gearfire-celerant-2026.html |
+| 664 | 업무·생산성 | Flowhub vs BLAZE vs Treez vs Dutchie in 2026: Quote-Only Cannabis POS, $499–$1,000 Reported Bands and Cova's $349 Anchor | https://maldives7700-commits.github.io/guides/en-cannabis-dispensary-pos-flowhub-blaze-treez-dutchie-2026.html |
+| 665 | 업무·생산성 | Bravo vs PawnMaster vs PawnSnap vs PawnOS in 2026: $99 Floor, $150 On-Premise, $89 per User and $225 Flat | https://maldives7700-commits.github.io/guides/en-pawn-shop-software-bravo-pawnmaster-pawnsnap-pawnos-2026.html |
+| 666 | 업무·생산성 | TrackTik vs Silvertrac vs QR-Patrol vs GuardsPro in 2026: $3.20 per Guard, $5–$10 per User and Quote-Only Enterprise Patrol | https://maldives7700-commits.github.io/guides/en-security-guard-patrol-software-tracktik-silvertrac-qrpatrol-guardspro-2026.html |
+| 667 | 업무·생산성 | Artwork Archive vs Artlogic vs Art Galleria vs ArtSystems in 2026: $9 a Month to £311 and $2,595 a Year | https://maldives7700-commits.github.io/guides/en-art-gallery-software-artwork-archive-artlogic-art-galleria-2026.html |
+| 668 | 업무·생산성 | Smarsh vs Global Relay vs Theta Lake vs Pagefreezer in 2026: $25,000 Minimums, $15 per User and $1,500 a Year | https://maldives7700-commits.github.io/guides/en-compliance-archiving-smarsh-global-relay-theta-lake-pagefreezer-2026.html |
+| 669 | 업무·생산성 | Castor vs OpenClinica vs REDCap Cloud vs Medidata in 2026: $750–$3,750 per Study and Quote-Only Enterprise EDC | https://maldives7700-commits.github.io/guides/en-clinical-trial-edc-castor-openclinica-redcap-medidata-2026.html |
+| 670 | 업무·생산성 | Printavo vs shopVOX vs Ordant vs PressWise in 2026: $109–$995 a Month, 20-Quote Caps and Per-User Fees | https://maldives7700-commits.github.io/guides/en-print-shop-mis-printavo-shopvox-ordant-presswise-2026.html |
+| 671 | 건강·생활 | 2027 호스피스·완화의료 완전 정리 — 입원형·가정형·자문형, 말기 암 본인부담 5%, 가정형 수가 인상, 이용 절차·서류 | https://maldives7700-commits.github.io/guides/hospice-palliative-care-health-insurance-cost-2027-guide.html |
+| 672 | 금융·안전 | 2027 외화예금·달러 RP·환테크 완전 정리 — 이자 15.4% 원천징수, 환차익 비과세, 환전 수수료 우대 90% 계산 | https://maldives7700-commits.github.io/guides/foreign-currency-deposit-dollar-rp-fx-tax-fee-2027-guide.html |
+| 673 | 소비·절약 | 2027 신용카드 할부 철회권·항변권 완전 정리 — 7일 내 철회, 20만 원 이상 3개월 할부, 잔여 할부금 납부 거절과 신청 방법 | https://maldives7700-commits.github.io/guides/credit-card-installment-withdrawal-defense-right-2027-guide.html |
+| 674 | 지원금·혜택 | 2027 스포츠강좌이용권 완전 정리 — 저소득층 유·청소년 월 10만 5천 원, 장애인 월 11만 원, 12개월 최대 132만 원, 신청·선정 기준 | https://maldives7700-commits.github.io/guides/sports-voucher-class-coupon-2027-application-guide.html |
+| 675 | 소비·절약 | 2027 식당 식중독 대응 완전 정리 — 보건소 신고, 음식물배상책임보험 청구, 실손 중복 보상, 진료비·위자료 입증 | https://maldives7700-commits.github.io/guides/restaurant-food-poisoning-insurance-claim-report-2027-guide.html |
+| 676 | 건강·생활 | 2027 비만치료제(위고비·마운자로·삭센다) 비용·실손 완전 정리 — 비만(E66) 비급여 면책, 당뇨 급여 처방은 본인부담 보상, 월 약값 | https://maldives7700-commits.github.io/guides/obesity-treatment-drugs-wegovy-mounjaro-saxenda-cost-silson-2027-guide.html |
+| 677 | 금융·안전 | 2027 주택담보대출 갈아타기 완전 정리 — 아파트·오피스텔·빌라 6개월 경과·10억 이하, 중도상환수수료 0.55~0.95%, 스트레스 DSR·인지세 절반 | https://maldives7700-commits.github.io/guides/mortgage-refinancing-dsr-fee-online-transfer-2027-guide.html |
+| 678 | 지원금·혜택 | 2027 농업직불금 완전 정리 — 공익직불 예산 첫 3조 원, 비진흥지역 밭 단가 25% 인상, 전략작물직불·청년농 영농정착지원금 월 110만 원 | https://maldives7700-commits.github.io/guides/agriculture-direct-payment-basic-strategic-young-farmer-2027-guide.html |
+| 679 | 소비·절약 | 2027 사설 견인차 바가지 요금 완전 정리 — 승용차 10km 72,200원, 야간·휴일 30%, 고속도로 본선 10% 할증, 구난동의서 없으면 거절·과태료 50만 원 | https://maldives7700-commits.github.io/guides/private-tow-truck-overcharge-legal-fare-refusal-2027-guide.html |
+| 680 | 건강·생활 | 2027 탈모 치료 완전 정리 — 탈모약 월 1만~5만 원, 모발이식 350만~900만 원, 노화 탈모는 실손 면책·질병형(원형탈모)은 보상 여지 | https://maldives7700-commits.github.io/guides/hair-loss-treatment-cost-silson-insurance-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
