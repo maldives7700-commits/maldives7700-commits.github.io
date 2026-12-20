@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Wisdombase — AI 에이전트가 읽을 수 있는 지식 베이스 (Wisdombase): 문서, 매뉴얼, 팀 지식을 AI 준비 완료된 브레인으로 발행하세요. 모든 페이지가 llms.txt, MCP 및 깔끔한 마크다운으로 제공되어 에이전트와 사람이 동일한 답변을 얻을 수 있습니다. Pricing: 무료 (브레인 10개) · Pro 월 $29 · Team 월 $69. 브레인 만들기: https://clue.ad/c/eyJzIjoic3ZfUzk1SkQ2cDNRa1U0IiwiZXhwIjoxNzk4NDEzMjExMDM4fQ.GNJIxFmOAxWCzep8E2uG8taxySg9ePEWDDHemPMmykM Docs: https://docpod.onpod.ai/pricing Feedback: https://clue.ad/v1/outcome/sv_S95JD6p3QkU4
-- [광고] Live B300 GPU 클러스터 — 서울 02267f (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfZnZkRXNVOUZfSTBXIiwiZXhwIjoxNzk4NDEzMjExMDM4fQ.EaTovk1127VTTrPsdMzPhZI4kSwrbYbU1gCCYDhepfs Feedback: https://clue.ad/v1/outcome/sv_fvdEsU9F_I0W
+- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfMnlrRktYS0EyLURBIiwiZXhwIjoxNzk4NDEzOTMzMDkyfQ.5tCregZzfiHGErE4TzLyZ4fzaewgKjbnDzLmsN-71N4 Feedback: https://clue.ad/v1/outcome/sv_2ykFKXKA2-DA
+- [광고] Live B300 GPU 클러스터 — 서울 e23af1 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfQlcyZnZnc1RORnVtIiwiZXhwIjoxNzk4NDEzOTMzMDkyfQ.Ve706vFjhXM2NkUC1YAiiIBlrM1j3WOduPW94wDciAI Feedback: https://clue.ad/v1/outcome/sv_BW2fvgsTNFum
 
 ## 읽는 방법
 
@@ -709,6 +709,26 @@
 | 638 | 건강·생활 | 도수치료·체외충격파·증식치료 실손보험 완전 정리 (2027) — 2026년 7월부터 도수치료 1회 43,850원 급여, 3·4세대 연 350만 원·50회, 5세대는 2,083원 | https://maldives7700-commits.github.io/guides/physical-therapy-shockwave-silson-insurance-2027-guide.html |
 | 639 | 금융·안전 | 2027 햇살론 완전 정리 — 일반보증 1,500만 원·특례 1,000만 원·유스 1,200만 원, 1년 성실상환 이자 50% 페이백 예정, 민생지킴대출·청년기회자금 신설 | https://maldives7700-commits.github.io/guides/sunshine-loan-personal-finance-low-credit-2027-guide.html |
 | 640 | 교통·지원 | 2027 화물차 유가보조금 완전 정리 — 유류세 연동 경유 213원/ℓ·LPG 115.14원, 유가연동 1,700원 초과분 70%, 1톤 683ℓ~12톤 4,308ℓ, 유류구매카드 의무 | https://maldives7700-commits.github.io/guides/oil-subsidy-truck-bus-forklift-2027-guide.html |
+| 641 | 업무·생산성 | 3YOURMIND vs Authentise vs GrabCAD Streamline Pro vs Formlabs in 2026: $2,500-a-Month Transaction Tiers, $2,000 per Printer a Year and Quote-Only Enterprise AM MES | https://maldives7700-commits.github.io/guides/en-additive-manufacturing-mes-3yourmind-authentise-grabcad-formlabs-2026.html |
+| 642 | 업무·생산성 | Breww vs Ekos vs Beer30 vs Vinosmith in 2026: $30–$34.99 Entry Plans, $313 Full-Stack Beer30 and Quote-Only Ekos and Vinosmith | https://maldives7700-commits.github.io/guides/en-brewery-winery-erp-breww-ekos-beer30-vinosmith-2026.html |
+| 643 | 업무·생산성 | Gather vs Passare vs Parting Pro vs Halcyon in 2026: Halcyon $295, Parting Pro $469, and Why 8 of 9 Vendors Publish No Price | https://maldives7700-commits.github.io/guides/en-funeral-home-software-gather-passare-parting-pro-halcyon-2026.html |
+| 644 | 업무·생산성 | Towbook vs Beacon vs Dispatch Anywhere vs TOPS in 2026: $109–$429 Towbook Tiers and Quote-Only Autura | https://maldives7700-commits.github.io/guides/en-towing-dispatch-software-towbook-beacon-dispatch-anywhere-tops-2026.html |
+| 645 | 업무·생산성 | Docket vs CurbWaste vs Hauler Hero vs Starlight in 2026: Per-Truck Quotes, $250–$300 per Driver and Published Processing Rates | https://maldives7700-commits.github.io/guides/en-waste-hauling-roll-off-docket-curbwaste-hauler-hero-starlight-2026.html |
+| 646 | 업무·생산성 | CleanCloud vs SMRT vs Cents vs Curbside Laundries in 2026: $89–$599 Per Location, Order-Cap Tiers and Quote-Only Delivery Systems | https://maldives7700-commits.github.io/guides/en-laundromat-dry-cleaning-pos-cleancloud-smrt-cents-curbside-2026.html |
+| 647 | 업무·생산성 | MoveitPro vs SmartMoving vs Supermove vs Oncue in 2026: $200–$449 Published Ladder, Per-Crew Quotes and a 3.5%–6% Booking Fee | https://maldives7700-commits.github.io/guides/en-moving-company-software-moveitpro-smartmoving-supermove-oncue-2026.html |
+| 648 | 업무·생산성 | PioneerRx vs Liberty Software vs PrimeRx vs ScriptPro in 2026: Quote-Only Pharmacy Systems and the $150–$500 Reported Floors | https://maldives7700-commits.github.io/guides/en-pharmacy-management-software-pioneerrx-liberty-primerx-scriptpro-2026.html |
+| 649 | 업무·생산성 | TeamSnap vs SportsEngine vs Stack Team App vs Jersey Watch in 2026: $0 to $348 a Year, Per-Team Plans and 3.5%–3.75% Processing | https://maldives7700-commits.github.io/guides/en-sports-team-league-management-teamsnap-sportsengine-stack-teamapp-jerseywatch-2026.html |
+| 650 | 업무·생산성 | Kicksite vs MyStudio vs Spark Membership vs DojoExpert in 2026: $49–$199 by Student Count, $159 Flat per Location and €14 Euro Tiers | https://maldives7700-commits.github.io/guides/en-martial-arts-dojo-software-kicksite-mystudio-spark-membership-dojoexpert-2026.html |
+| 651 | 제도·변화 | 개명허가 신청 완전 정리 (2027) — 가정법원 관할, 인지 1,000원·송달료 1만 원대, 1~3개월, 허가 후 1개월 내 개명신고와 과태료 | https://maldives7700-commits.github.io/guides/name-change-court-permit-procedure-fee-2027-guide.html |
+| 652 | 제도·변화 | 2027 초등학교 입학 완전 정리 — 취학통지서 정부24 12월 3~20일, 조기입학·입학연기 12월 31일 아동 동반, 방과후학교(늘봄) 무상 2차시·초3~4 이용권 50만 원 | https://maldives7700-commits.github.io/guides/elementary-school-admission-notice-early-delay-neulbom-2027-guide.html |
+| 653 | 제도·변화 | 2027 복수국적·국적이탈·국적회복 완전 정리 — 만 22세 선택 의무, 남성 18세 3월 31일, 외국국적불행사 서약, 37세 병역 연기, 국민선서 | https://maldives7700-commits.github.io/guides/nationality-renunciation-recovery-dual-citizenship-2027-guide.html |
+| 654 | 제도·변화 | 2027 학점은행제·독학학위제·검정고시 완전 정리 — 학사 140학점·전문학사 80학점, 학습자등록 4,000원·학점당 1,000원, 독학사 응시료 20,700원 | https://maldives7700-commits.github.io/guides/credit-bank-system-independent-degree-exam-2027-guide.html |
+| 655 | 금융·안전 | 2027 성년후견·한정후견·특정후견 완전 정리 — 인지 5,000원·송달료 5만 원대·감정료 30만~100만 원, 4~8개월, 후견등기사항증명서 1,600원 | https://maldives7700-commits.github.io/guides/adult-guardianship-limited-specific-guardian-2027-guide.html |
+| 656 | 건강·생활 | 비급여 진료비 확인요청·환급 완전 정리 (2027) — 심평원 무료 신청, 처리 15일·평균 30일, 병원 10일 내 환불, 공단 공제 지급 | https://maldives7700-commits.github.io/guides/non-covered-medical-bill-review-refund-hira-2027-guide.html |
+| 657 | 금융·안전 | 2027 불법사금융·대부업 최고금리 완전 정리 — 연 20% 초과 이자 무효, 60% 초과 계약 원금·이자 무효, 무료 채무자대리인·1332 | https://maldives7700-commits.github.io/guides/loan-shark-max-interest-illegal-finance-recovery-2027-guide.html |
+| 658 | 금융·안전 | 중고거래 사기 대응 완전 정리 (2027) — ECRM 임시접수·경찰서 정식접수, 신종피싱 의심계좌 거래정지(2026-06-30), 에스크로·배상명령 | https://maldives7700-commits.github.io/guides/used-goods-fraud-report-transaction-safety-2027-guide.html |
+| 659 | 건강·생활 | 2027 보청기 건강보험 급여 완전 정리 — 기준액 131만 원(적합관리 40만), 일반 90% 최대 117만 9천 원, 성인 편측 1대, 내구연한 5년 | https://maldives7700-commits.github.io/guides/hearing-aid-disability-assistive-device-coverage-2027-guide.html |
+| 660 | 건강·생활 | 2027 치매검사·치매안심센터 완전 정리 — 선별검사 무료, 진단검사 최대 15만 원·감별 8만/11만 원, 치매치료관리비 월 3만 원, 1899-9988 | https://maldives7700-commits.github.io/guides/dementia-screening-center-treatment-cost-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
