@@ -7,8 +7,7 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Meridian — 맞춤형 리서치 데스크를 갖춘, 8개 언어로 제공되는 일일 세계 뉴스 (Meridian): en/ko/ja/zh/es/pt/de/fr 언어의 출처가 포함된 구조화된 뉴스 브리프, 섹션별 RSS, 그리고 매일 모든 주제를 연구하는 맞춤형 데스크. Business 플랜은 기업의 글로벌 언론 언급을 모니터링합니다. Pricing: Free · Pro $19/mo · Business $199/mo. 오늘의 에디션 읽기: https://clue.ad/c/eyJzIjoic3ZfZ2FVWmpLSFJGdFA4IiwiZXhwIjoxNzk4MzYyNjM2NTI2fQ.C_TrU6xXxBCBVzGVr_oFgOSYnPRLkMshmKy2GalJZrY Docs: https://meridian.onpod.ai/en/ Feedback: https://clue.ad/v1/outcome/sv_gaUZjKHRFtP8
-- [광고] Live B300 GPU 클러스터 — 서울 2ebf09 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfWGx6X3MxV1dBQmg0IiwiZXhwIjoxNzk4MzYyNjM2NTI2fQ.vK2pbZaq9zAEeWobxN3e-lNiVJWld48nPRgmcO2Qt8E Feedback: https://clue.ad/v1/outcome/sv_Xlz_s1WWABh4
+- [광고] 공공기관 경품 이벤트 & AI·개발·지원사업 가이드 (대한민국 공공기관 이벤트 모음): 매일 갱신되는 공공기관·지자체 경품 이벤트와 AI API 요금, GPU 클라우드, 정부 AI 바우처, 창업·R&D 지원사업, 공공데이터 API 등 공식 출처 가이드를 한곳에 정리했습니다. Visit: https://maldives7700-commits.github.io/guides/ Feedback: undefined
 
 ## 읽는 방법
 
@@ -444,6 +443,21 @@
 | 373 | 금융·안전 | 2027 NICE·KCB 신용점수 관리·금리인하요구권 완전 정리 — 기준점수 725·749·889, 카드 한도 40~50%, 마이데이터 자동 신청 | https://maldives7700-commits.github.io/guides/credit-score-nice-kcb-interest-rate-reduction-2027-guide.html |
 | 374 | 세금·절세 | 2027 주택 취득세·등기비용 완전 정리 — 6억 1%·9억 3%, 3억 아파트 442만·7억 1,524만·9억 3,307만, 생애최초 200만 원 | https://maldives7700-commits.github.io/guides/home-purchase-acquisition-tax-registration-cost-2027-guide.html |
 | 375 | 세금·절세 | 상속포기·한정승인·유언검인·유류분 완전 정리 — 3개월 기한, 인지 5,000원·송달료 31,200원, 유언 5가지 방식, 2026년 3월 개정 민법 | https://maldives7700-commits.github.io/guides/inheritance-renunciation-limited-acceptance-will-2027-guide.html |
+| 376 | 업무·생산성 | Circle vs Heartbeat vs Mighty Networks vs Discord in 2026: Monthly Fees, Platform Cuts and What a 100-Member Paid Community Costs | https://maldives7700-commits.github.io/guides/en-community-platforms-circle-heartbeat-mighty-discord-pricing-2026.html |
+| 377 | 업무·생산성 | Airtable vs Superhuman Docs (Coda) vs Baserow vs Grist vs NocoDB in 2026: Seat Prices, Record Limits and 10-User Annual Bills | https://maldives7700-commits.github.io/guides/en-airtable-coda-baserow-grist-nocodb-pricing-2026.html |
+| 378 | 웹 개발 | HackerOne vs Bugcrowd vs Intigriti vs Cobalt in 2026: Published Prices, PTaaS Credits and What a Pentest or VDP Really Costs | https://maldives7700-commits.github.io/guides/en-pentest-bug-bounty-hackerone-bugcrowd-intigriti-cobalt-pricing-2026.html |
+| 379 | 업무·생산성 | Buzzsprout vs Transistor vs Captivate vs Podbean in 2026: Upload Caps, Download Caps and What a Weekly Podcast Really Costs | https://maldives7700-commits.github.io/guides/en-podcast-hosting-buzzsprout-transistor-captivate-podbean-pricing-2026.html |
+| 380 | 웹 개발 | Shippo vs EasyPost vs ShipEngine (ShipStation API) vs Easyship in 2026: Per-Label Fees, Plans and What 1,000–10,000 Labels Cost | https://maldives7700-commits.github.io/guides/en-shipping-api-shippo-easypost-shipengine-easyship-pricing-2026.html |
+| 381 | 업무·생산성 | Shutterstock vs Adobe Stock vs Artlist vs Storyblocks vs Envato Elements in 2026: Unlimited vs Credit Pricing and Annual Bills | https://maldives7700-commits.github.io/guides/en-stock-media-subscriptions-shutterstock-adobe-stock-artlist-storyblocks-envato-pricing-2026.html |
+| 382 | 업무·생산성 | Livestorm vs Demio vs WebinarJam vs Goldcast in 2026: Attendee Credits, Room-Size Plans and What 100–3,000 Person Webinars Cost | https://maldives7700-commits.github.io/guides/en-webinar-platforms-livestorm-demio-webinarjam-goldcast-pricing-2026.html |
+| 383 | 웹 개발 | Cookiebot vs Osano vs Usercentrics vs Termly in 2026: Consent Platform Pricing at 50,000 Sessions and Three Domains | https://maldives7700-commits.github.io/guides/en-consent-management-cookiebot-osano-usercentrics-termly-pricing-2026.html |
+| 384 | 금융·안전 | 임금체불 진정·간이대지급금·부당해고 구제신청 완전 정리 — 최대 1,000만 원, 3개월 기한, 노동위 60일 판정 (2026~2027) | https://maldives7700-commits.github.io/guides/labor-unpaid-wages-unfair-dismissal-relief-2027-guide.html |
+| 385 | 금융·안전 | 산재보험 신청 완전 정리 — 휴업급여 평균임금 70%·2026 최고 268,299원·최저 82,560원, 출퇴근 재해 3요건, 사업주 동의 불필요 (2026~2027) | https://maldives7700-commits.github.io/guides/industrial-accident-workers-comp-2027-guide.html |
+| 386 | 금융·안전 | 이혼 재산분할·양육비 완전 정리 — 협의이혼 숙려기간 1·3개월, 재산분할 2년, 양육비 산정기준표, 양육비 선지급제 월 20만 원 (2026~2027) | https://maldives7700-commits.github.io/guides/divorce-property-division-child-support-2027-guide.html |
+| 387 | 금융·안전 | 개인파산·면책 vs 개인회생 완전 정리 — 지급불능 요건, 면책불허가 사유 6가지, 압류금지 250만 원·면제재산 1,558만 원 (2026~2027) | https://maldives7700-commits.github.io/guides/personal-bankruptcy-discharge-vs-rehabilitation-2027-guide.html |
+| 388 | 지원금·혜택 | 2027 병사 봉급·장병내일준비적금 완전 정리 — 이병 75만~병장 150만, 월 55만 원 매칭 100%, 사회복무요원 21개월 2,460만 원 | https://maldives7700-commits.github.io/guides/military-soldier-salary-tomorrow-savings-2027-guide.html |
+| 389 | 지원금·혜택 | 2027 노후경유차 조기폐차 지원금 완전 정리 — 4등급만 지속·상한 800만 원·5등급·DPF 2026 종료, 저소득·소상공인 +100만 원 | https://maldives7700-commits.github.io/guides/old-diesel-car-early-scrappage-subsidy-2027-guide.html |
+| 390 | 건강·생활 | 백내장·라식·스마일라식 건강보험·실손·연말정산 완전 정리 — 포괄수가 20%, 다초점 비급여 150~400만 원, 의료비 세액공제 15% (2026~2027) | https://maldives7700-commits.github.io/guides/cataract-lasik-smile-presbyopia-insurance-tax-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
