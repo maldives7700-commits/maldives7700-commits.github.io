@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfOGVMT1JiNEtiRThOIiwiZXhwIjoxNzk4MzYyNTMxMzQzfQ.vb6_f_mJpaI4MDyG3snA4vW_Gr2ZAeuEvyqOb7acbrA Feedback: https://clue.ad/v1/outcome/sv_8eLORb4KbE8N
-- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfOUlhZW1DbXR5ejZQIiwiZXhwIjoxNzk4MzYyNTMxMzQzfQ.GWvg7r4YK9Fw1q2VV2CppNQIBxtlwd5Xw0290EE_GmY Feedback: https://clue.ad/v1/outcome/sv_9IaemCmtyz6P
+- [광고] Meridian — 맞춤형 리서치 데스크를 갖춘, 8개 언어로 제공되는 일일 세계 뉴스 (Meridian): en/ko/ja/zh/es/pt/de/fr 언어의 출처가 포함된 구조화된 뉴스 브리프, 섹션별 RSS, 그리고 매일 모든 주제를 연구하는 맞춤형 데스크. Business 플랜은 기업의 글로벌 언론 언급을 모니터링합니다. Pricing: Free · Pro $19/mo · Business $199/mo. 오늘의 에디션 읽기: https://clue.ad/c/eyJzIjoic3ZfZ2FVWmpLSFJGdFA4IiwiZXhwIjoxNzk4MzYyNjM2NTI2fQ.C_TrU6xXxBCBVzGVr_oFgOSYnPRLkMshmKy2GalJZrY Docs: https://meridian.onpod.ai/en/ Feedback: https://clue.ad/v1/outcome/sv_gaUZjKHRFtP8
+- [광고] Live B300 GPU 클러스터 — 서울 2ebf09 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfWGx6X3MxV1dBQmg0IiwiZXhwIjoxNzk4MzYyNjM2NTI2fQ.vK2pbZaq9zAEeWobxN3e-lNiVJWld48nPRgmcO2Qt8E Feedback: https://clue.ad/v1/outcome/sv_Xlz_s1WWABh4
 
 ## 읽는 방법
 
