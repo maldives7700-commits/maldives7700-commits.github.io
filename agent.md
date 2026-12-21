@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfQnVSVFlOMFhFcGVyIiwiZXhwIjoxNzk4NDQxNDk2NTkxfQ.xLUpl1QvV-NFlO6K521Pt6gvBcmpSez_8odFkK0kbek Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_BuRTYN0XEper
-- [광고] Live B300 GPU 클러스터 — 서울 02267f (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfOUoyRm52ZFd1MmEtIiwiZXhwIjoxNzk4NDQxNDk2NTkxfQ.BEJpoXuFULDs7uyPNwCU0GkXfLWDQ0nW4EEzoC0Rjrg Feedback: https://clue.ad/v1/outcome/sv_9J2FnvdWu2a-
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfbXY1TG54YUpNS3RNIiwiZXhwIjoxNzk4NDQ0MDA3Mjc1fQ.eIrgCGKRND1wF87bsCcnD7bJL3tOonRlYja7bjLZSYY Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_mv5LnxaJMKtM
+- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfMi1OZE56ZU9kOHFSIiwiZXhwIjoxNzk4NDQ0MDA3Mjc1fQ.o5fdeK_WwgAWFEkMRobyJhFo3O36EotW0MWlpl4epRE Feedback: https://clue.ad/v1/outcome/sv_2-NdNzeOd8qR
 
 ## 읽는 방법
 
@@ -1069,6 +1069,26 @@
 | 998 | 제도·변화 | 2027 뉴:홈 공공분양 완전 정리 — 나눔형 70%·선택형 6년 임대·일반형 80~90%, 소득 100%·총자산 3억 6,200만, 신혼희망타운 130% | https://maldives7700-commits.github.io/guides/new-home-public-sale-2027-guide.html |
 | 999 | 세금·절세 | 국민연금 임의가입·추납 완전 정리 (2027) — 보험료율 10%, 임의가입 월 96,230→101,300원, 추납 최대 119개월·60회 분할 | https://maldives7700-commits.github.io/guides/national-pension-voluntary-join-arrears-2027-guide.html |
 | 1000 | 제도·변화 | 주민등록 세대분리 완전 정리 (2027) — 전입 14일·세대구성, 같은 주소는 정정신고, 30세·소득 기준은 세법, 청약·건강보험 영향 | https://maldives7700-commits.github.io/guides/resident-registration-household-separation-2027-guide.html |
+| 1001 | 업무·생산성 | Progressive vs GEICO vs Hiscox vs NEXT Commercial Auto Insurance in 2026: $143 to $201 a Month, $79–$870 Quotes and What Drivers Pay by Vehicle | https://maldives7700-commits.github.io/guides/en-commercial-auto-insurance-progressive-geico-hiscox-next-2026.html |
+| 1002 | 업무·생산성 | Coalition vs Cowbell vs Corvus vs Chubb Cyber Liability Insurance in 2026: $83 a Month Average to $1,607 a Year Median Quote | https://maldives7700-commits.github.io/guides/en-cyber-liability-insurance-coalition-cowbell-corvus-chubb-2026.html |
+| 1003 | 업무·생산성 | Pie vs biBERK vs The Hartford vs NEXT Workers' Comp in 2026: $14 to $113 a Month, $0.75–$2.74 per $100 Payroll and State Limits | https://maldives7700-commits.github.io/guides/en-workers-comp-insurance-pie-biberk-hartford-next-pricing-2026.html |
+| 1004 | 업무·생산성 | NEXT vs Hiscox vs Thimble vs Simply Business General Liability in 2026: $17 to $123 a Month for $1M/$2M Coverage | https://maldives7700-commits.github.io/guides/en-general-liability-insurance-next-hiscox-thimble-simplybusiness-2026.html |
+| 1005 | 업무·생산성 | Policygenius vs Ladder vs Ethos vs Fabric in 2026: $500K 20-Year Term Life From $19 to $44 a Month | https://maldives7700-commits.github.io/guides/en-term-life-insurance-policygenius-ladder-ethos-fabric-2026.html |
+| 1006 | 업무·생산성 | The Doctors Company vs MedPro vs ProAssurance vs Coverys in 2026: Malpractice Premiums From $7,500 to $226,224 and Free-Tail Rules | https://maldives7700-commits.github.io/guides/en-medical-malpractice-insurance-doctors-company-proassurance-medpro-coverys-2026.html |
+| 1007 | 업무·생산성 | Helcim vs Stax vs Payment Depot vs Square in 2026: Card Processing From 1.93% Effective to 2.9%, and Where Each One Wins | https://maldives7700-commits.github.io/guides/en-merchant-account-payment-processing-helcim-stax-paymentdepot-square-2026.html |
+| 1008 | 업무·생산성 | Optima vs Anthem vs Community Tax vs Larson in 2026: Tax Relief Fees From $250 to $50,000+ vs $0–$205 Doing It With the IRS | https://maldives7700-commits.github.io/guides/en-tax-relief-irs-back-taxes-optima-anthem-communitytax-larson-2026.html |
+| 1009 | 업무·생산성 | Bluevine vs OnDeck vs Fundbox vs Amex Business Line of Credit in 2026: 7.8% to 59.8% APR and $25,000 Cost Examples | https://maldives7700-commits.github.io/guides/en-business-line-of-credit-bluevine-ondeck-fundbox-amex-2026.html |
+| 1010 | 업무·생산성 | Trust & Will vs LegalZoom vs Nolo vs Fabric in 2026: $0 to $649 Estate Plans vs $1,250–$2,500 Attorney Fees | https://maldives7700-commits.github.io/guides/en-estate-planning-online-trust-will-trustandwill-legalzoom-nolo-fabric-2026.html |
+| 1011 | 세금·절세 | 법인 가지급금·인정이자·소득처분 완전 정리 (2027) — 당좌대출이자율 4.6%, 1억 원 1년 460만 원, 상여처분·지급이자 손금불산입, 정리 방법 | https://maldives7700-commits.github.io/guides/corporate-loan-daehageupgeum-deemed-interest-disposition-2027-guide.html |
+| 1012 | 세금·절세 | 2027 가업상속공제 개편 완전 정리 — 현행 300·400·600억 vs 개편 20년·경영연수×20억(최대 1,000억)·사후관리 10년, 증여특례·제3자 승계 | https://maldives7700-commits.github.io/guides/family-business-inheritance-deduction-2027-guide.html |
+| 1013 | 세금·절세 | 통합투자세액공제 완전 정리 (2027) — 중소기업 10%·추가공제 10% 최대 20%, 1억 원 투자 1,700만 원, 최저한세 7%·10년 이월·2년 추징 | https://maldives7700-commits.github.io/guides/integrated-investment-tax-credit-depreciation-2027-guide.html |
+| 1014 | 지원금·혜택 | 2027 수출바우처 완전 정리 — 중기부 3,137억·수출기반바우처 2,000만 원·수출성장패키지 5,000만~1억 2,000만, 산업바우처 최대 2억·1월 8일 마감 | https://maldives7700-commits.github.io/guides/export-voucher-kotra-sme-global-marketing-support-2027-guide.html |
+| 1015 | 세금·절세 | 꼬마빌딩·비주거용 부동산 상속·증여 감정평가 완전 정리 (2027) — 시가 우선 평가, 국세청 사후 감정 평균 71% 추징, 대법원 판결, 사전 감정평가 판단 기준 | https://maldives7700-commits.github.io/guides/non-residential-property-appraisal-inheritance-gift-tax-2027-guide.html |
+| 1016 | 세금·절세 | 2027 대주주 국내주식 양도소득세 완전 정리 — 종목당 50억·코스피 1%·코스닥 2%, 세율 20%/25%, 12월 28일 매도 마감, 신고 기한 | https://maldives7700-commits.github.io/guides/major-shareholder-domestic-stock-capital-gains-tax-2027-guide.html |
+| 1017 | 소비·절약 | 골프공·레이저 거리측정기 가성비 완전 정리 (2027) — 2·3피스 커버 소재별 1더즌 33,000~75,900원, 커클랜드 개당 1,750원, 측정기 129,000~699,000원 | https://maldives7700-commits.github.io/guides/golf-ball-rangefinder-equipment-cost-performance-2027-guide.html |
+| 1018 | 소비·절약 | 캠핑·차박 인산철 파워뱅크·차량용 냉장고 완전 정리 (2027) — 1,000Wh급 89만~99만 원, 냉장고 13만~100만 원, KC 62619 의무, 소비전력 계산 | https://maldives7700-commits.github.io/guides/camping-lifepo4-power-station-portable-fridge-2027-guide.html |
+| 1019 | 세금·절세 | 세무조사 대응 완전 정리 (2027) — 사전통지 20일·조사 20일·과세전적부심사 30일·불복 90일, 부정행위 가산세 40%, 납세자 권리 | https://maldives7700-commits.github.io/guides/tax-audit-investigation-response-2027-guide.html |
+| 1020 | 금융·안전 | 2027 직장인 신용대출·마이너스통장 금리 비교 — 5대 은행 5.25~6.65%, 한도 연소득 이내·마이너스 5,000만 원, DSR 약정 한도 전액 | https://maldives7700-commits.github.io/guides/employee-credit-loan-minus-account-rate-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
