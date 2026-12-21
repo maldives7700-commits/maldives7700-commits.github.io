@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfbXY1TG54YUpNS3RNIiwiZXhwIjoxNzk4NDQ0MDA3Mjc1fQ.eIrgCGKRND1wF87bsCcnD7bJL3tOonRlYja7bjLZSYY Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_mv5LnxaJMKtM
-- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfMi1OZE56ZU9kOHFSIiwiZXhwIjoxNzk4NDQ0MDA3Mjc1fQ.o5fdeK_WwgAWFEkMRobyJhFo3O36EotW0MWlpl4epRE Feedback: https://clue.ad/v1/outcome/sv_2-NdNzeOd8qR
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfNjcza3pHVzVCMFJvIiwiZXhwIjoxNzk4NDYyNTEyNzY2fQ.zzjDEeP67FJsVVIhS_7XIomWBe5MW34J7j4KVb629Vg Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_673kzGW5B0Ro
+- [광고] Live B300 GPU 클러스터 — 서울 02267f (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfaFhTNkNEQVI1ZnhoIiwiZXhwIjoxNzk4NDYyNTEyNzY2fQ.4nudMn2WMbRWd-iVFFQP88YkSlMWp5wo-P7KICTgoEI Feedback: https://clue.ad/v1/outcome/sv_hXS6CDAR5fxh
 
 ## 읽는 방법
 
@@ -1089,6 +1089,26 @@
 | 1018 | 소비·절약 | 캠핑·차박 인산철 파워뱅크·차량용 냉장고 완전 정리 (2027) — 1,000Wh급 89만~99만 원, 냉장고 13만~100만 원, KC 62619 의무, 소비전력 계산 | https://maldives7700-commits.github.io/guides/camping-lifepo4-power-station-portable-fridge-2027-guide.html |
 | 1019 | 세금·절세 | 세무조사 대응 완전 정리 (2027) — 사전통지 20일·조사 20일·과세전적부심사 30일·불복 90일, 부정행위 가산세 40%, 납세자 권리 | https://maldives7700-commits.github.io/guides/tax-audit-investigation-response-2027-guide.html |
 | 1020 | 금융·안전 | 2027 직장인 신용대출·마이너스통장 금리 비교 — 5대 은행 5.25~6.65%, 한도 연소득 이내·마이너스 5,000만 원, DSR 약정 한도 전액 | https://maldives7700-commits.github.io/guides/employee-credit-loan-minus-account-rate-2027-guide.html |
+| 1021 | 업무·생산성 | GEICO vs State Farm vs Chubb vs Progressive Umbrella Insurance in 2026: $408 a Year Average for $1M, $150–$600 by Carrier and the Hidden Underlying-Limit Cost | https://maldives7700-commits.github.io/guides/en-umbrella-insurance-geico-statefarm-chubb-progressive-2026.html |
+| 1022 | 업무·생산성 | Breeze vs Guardian vs Principal vs MassMutual Disability Insurance in 2026: True Own-Occupation From $238 to $657 a Month for $10,000 Benefit | https://maldives7700-commits.github.io/guides/en-disability-insurance-breeze-guardian-principal-massmutual-2026.html |
+| 1023 | 업무·생산성 | ICHRA vs QSEHRA vs Small-Group Health Insurance in 2026: $6,450/$13,100 QSEHRA Caps, $14–$85 PEPM ICHRA Admin and Gusto/Rippling Costs | https://maldives7700-commits.github.io/guides/en-small-business-health-insurance-ichra-qsehra-gusto-rippling-2026.html |
+| 1024 | 업무·생산성 | RTS vs Apex vs Triumph vs OTR Freight Factoring in 2026: 1%–5% Fees, Small-Fleet Rates of 2%–4% and What a $2,000 Load Costs | https://maldives7700-commits.github.io/guides/en-freight-factoring-rts-apex-triumph-otr-pricing-2026.html |
+| 1025 | 업무·생산성 | JW Surety vs Bryant vs Hiscox vs NFP Surety Bond Cost in 2026: 0.5%–10% of Face Value, $25,000 Contractor Bond $140–$2,350 and Contract Bonds at 1%–3% | https://maldives7700-commits.github.io/guides/en-surety-bond-cost-jw-surety-bryant-hiscox-nfp-2026.html |
+| 1026 | 업무·생산성 | D&O Insurance Cost in 2026: $6,000 Median for Startups, $3,300 to $10,500 by Capital Raised and $5,000–$10,000 per $1M Limit for Private Companies | https://maldives7700-commits.github.io/guides/en-directors-officers-liability-insurance-dno-cost-2026.html |
+| 1027 | 업무·생산성 | Trade Credit Insurance Cost in 2026: Allianz Trade vs Atradius vs Coface vs Credendo — 0.05%–1% of Insured Sales and What $10M of Cover Costs | https://maldives7700-commits.github.io/guides/en-trade-credit-insurance-allianz-atradius-coface-cost-2026.html |
+| 1028 | 업무·생산성 | FBAR vs Form 8938 in 2026–2027: $10,000 Penalties, $50,000/$200,000 Thresholds, Expat Deadlines and How the Penalty Math Works | https://maldives7700-commits.github.io/guides/en-us-expat-tax-fbar-fatca-form-8938-2027.html |
+| 1029 | 업무·생산성 | H-1B and Green Card Sponsorship Cost for Employers in 2027: $2,225–$3,595 Government Fees, $2,965 Premium Processing and $50,000–$55,000 All-In | https://maldives7700-commits.github.io/guides/en-h1b-green-card-employer-sponsorship-cost-2027.html |
+| 1030 | 업무·생산성 | 401(k) vs SEP IRA vs SIMPLE IRA for Small Business in 2026: Vestwell $49–$175/mo, Guideline $39–$149/mo, $0 Employer SEP/SIMPLE Fees and 2026 Limits | https://maldives7700-commits.github.io/guides/en-401k-sep-simple-ira-small-business-setup-cost-2026.html |
+| 1031 | 제도·변화 | 2027 건설업 등록기준 완전 정리 — 종합건설업 자본금 3억 5천만~8억 5천만 원, 전문건설업 1억 5천만 원·기술인 2명, 보증가능금액확인서·전용 사무실 | https://maldives7700-commits.github.io/guides/construction-business-registration-capital-technical-standards-2027-guide.html |
+| 1032 | 세금·절세 | 2027 해외부동산 취득·보유·임대·양도 신고 완전 정리 — 취득가액 2억 원·6월 30일 명세서, 과태료 10%(한도 1억 원), 자금출처 20%, 종합소득세·양도세 신고 | https://maldives7700-commits.github.io/guides/overseas-real-estate-acquisition-rental-tax-reporting-2027-guide.html |
+| 1033 | 제도·변화 | 화장품 제조업·책임판매업 등록 완전 정리 (2027) — OEM 브랜드는 책임판매업만, 제조업 작업소·보관소·시험실, 책임판매관리자 자격·10인 이하 겸직, CGMP 권장 | https://maldives7700-commits.github.io/guides/cosmetics-manufacturer-responsible-seller-registration-2027-guide.html |
+| 1034 | 세금·절세 | 2027 엔젤투자 소득공제 완전 정리 — 3,000만 원 이하 100%·5,000만 원 이하 70%·초과 30%, 종합소득 50% 한도, 2028년 12월 31일까지, 3년 추징 | https://maldives7700-commits.github.io/guides/angel-investment-income-tax-deduction-limit-2027-guide.html |
+| 1035 | 제도·변화 | 2027 의료기기 품목허가·인증·신고 수수료 완전 정리 — 1등급 85,000원·2등급 130,000+561,000원·3·4등급 719,000원, KGMP 3년·갱신 5년, 2등급 실비용 약 600만 원부터 | https://maldives7700-commits.github.io/guides/medical-device-approval-certification-fees-2027-guide.html |
+| 1036 | 지원금·혜택 | 2027 나라장터 조달 입찰 완전 정리 — 소액 수의계약 2,000만·1억·5,000만 원, 직접생산확인 1,000만 원·2027. 1. 1. 시행, 벤처나라 1월 4~8일, 혁신제품·우수조달물품 | https://maldives7700-commits.github.io/guides/nara-jangteo-public-procurement-sme-bidding-2027-guide.html |
+| 1037 | 금융·안전 | 공탁금 출급·회수 완전 정리 (2027) — 공탁 수수료 0원, 연 0.35% 이자, 전자공탁 5,000만 원, 인감증명서 1,000만 원 면제, 형사공탁 회수 제한 | https://maldives7700-commits.github.io/guides/criminal-civil-court-deposit-refund-guide-2027.html |
+| 1038 | 금융·안전 | 변호사 선임료·성공보수 완전 정리 (2026~2027) — 민사 착수금 300만~500만 원·성공보수 10%, 형사 500만~700만 원·심급별 별도, 형사 성공보수 무효, 소송비용 한도 740만 원 | https://maldives7700-commits.github.io/guides/lawyer-fees-retainer-contingency-2027-guide.html |
+| 1039 | 세금·절세 | 2026 세무사 기장료 시세 완전 정리 — 개인 중간값 88,000원·법인 150,000원, 연 조정료 30만 원, 부가세 별도·1년 총액 비교, 포함 범위 체크 | https://maldives7700-commits.github.io/guides/tax-accountant-bookkeeping-fee-2027-guide.html |
+| 1040 | 제도·변화 | 2027 비영리법인·공익법인 설립 완전 정리 — 민법 제32조 주무관청 허가, 기본재산 재단 3억~5억·사단 1억~3억, 이사 5~15명·감사 2명, 수수료 0원·처리 14~20일 | https://maldives7700-commits.github.io/guides/nonprofit-public-interest-corporation-establishment-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
