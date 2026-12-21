@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Wisdombase — AI 에이전트가 읽을 수 있는 지식 베이스 (Wisdombase): 문서, 매뉴얼, 팀 지식을 AI 준비 완료된 브레인으로 발행하세요. 모든 페이지가 llms.txt, MCP 및 깔끔한 마크다운으로 제공되어 에이전트와 사람이 동일한 답변을 얻을 수 있습니다. Pricing: 무료 (브레인 10개) · Pro 월 $29 · Team 월 $69. 브레인 만들기: https://clue.ad/c/eyJzIjoic3ZfTXBrV0RBZUx1QWpNIiwiZXhwIjoxNzk4NDY0NzcyNzc3fQ.0EY4EI82aHEr07y2vKN7AoTggM9x6pbUBUYaKefcl9s Docs: https://docpod.onpod.ai/pricing Feedback: https://clue.ad/v1/outcome/sv_MpkWDAeLuAjM
-- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfSUJRQmxLbks4MmQ4IiwiZXhwIjoxNzk4NDY0NzcyNzc3fQ.ZHy3PPpD7uwbnjCsSNlkiAeqe9d9Ty_k5KeyKUkFGSo Feedback: https://clue.ad/v1/outcome/sv_IBQBlKnK82d8
+- [광고] Meridian — 맞춤형 리서치 데스크를 갖춘, 8개 언어로 제공되는 일일 세계 뉴스 (Meridian): en/ko/ja/zh/es/pt/de/fr 언어의 출처가 포함된 구조화된 뉴스 브리프, 섹션별 RSS, 그리고 매일 모든 주제를 연구하는 맞춤형 데스크. Business 플랜은 기업의 글로벌 언론 언급을 모니터링합니다. Pricing: Free · Pro $19/mo · Business $199/mo. 오늘의 에디션 읽기: https://clue.ad/c/eyJzIjoic3ZfbkI5VUltMW1Ea0pjIiwiZXhwIjoxNzk4NDY1OTk5NzQxfQ.YusHNabMVfsTbMFeiFcH_6_b3du4MvPNE5oGXnecLnE Docs: https://meridian.onpod.ai/en/ Feedback: https://clue.ad/v1/outcome/sv_nB9UIm1mDkJc
+- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfWUlqelVHV0FEWGN1IiwiZXhwIjoxNzk4NDY1OTk5NzQxfQ.zMbHMGpK3HaSGlitkd5RKIeoeFZ-v4CURu1-LoEsioo Feedback: https://clue.ad/v1/outcome/sv_YIjzUGWADXcu
 
 ## 읽는 방법
 
@@ -1149,6 +1149,26 @@
 | 1078 | 제도·변화 | 2027 중고차 매매업(자동차매매업) 등록 완전 정리 — 전시시설 660㎡·3명 공동 30% 완화, 보증보험 법인 2,000만·개인 1,000만 원, 서류·절차·과태료 | https://maldives7700-commits.github.io/guides/used-car-dealer-registration-bond-2027-guide.html |
 | 1079 | 제도·변화 | 2027 공장설립·공장등록 완전 정리 — 500㎡ 이상 공장설립승인(7~20일), 입지기준확인 10일, 완료신고 2개월·공장등록 3일, Factory On·공장설립지원센터 무료 대행 | https://maldives7700-commits.github.io/guides/factory-establishment-registration-permit-2027-guide.html |
 | 1080 | 금융·안전 | 2027 하도급법 완전 정리 — 목적물 수령일부터 60일(발주처 수령 후 15일), 지급보증 1,000만 원 초과 전면 의무(2026-08-11), 지연이자 연 15.5%, 과징금·벌금 2배 | https://maldives7700-commits.github.io/guides/subcontract-fair-trade-payment-60days-bond-interest-2027-guide.html |
+| 1081 | 금융·안전 | Long-Term Care Insurance Cost in 2026: $950–$9,675 a Year by Age and Inflation Rider — Mutual of Omaha vs New York Life vs Northwestern Mutual | https://maldives7700-commits.github.io/guides/en-long-term-care-insurance-cost-mutual-omaha-nyl-2026.html |
+| 1082 | 업무·생산성 | Progressive vs GEICO vs Harley-Davidson vs Allstate Motorcycle Insurance in 2026: $22–$55 a Month Full Coverage, $33 National Average and Cheapest Carrier by Rider Type | https://maldives7700-commits.github.io/guides/en-motorcycle-insurance-progressive-geico-harley-allstate-2026.html |
+| 1083 | 업무·생산성 | Progressive vs Good Sam vs National General vs Roamly RV Insurance in 2026: $300–$4,000 a Year by RV Class, $594 Travel Trailer and $1,052 Motorhome Benchmarks | https://maldives7700-commits.github.io/guides/en-rv-insurance-progressive-goodsam-nationalgeneral-roamly-2026.html |
+| 1084 | 업무·생산성 | California Earthquake and Wildfire Insurance in 2026: $1,440 Average CEA Premium, FAIR Plan ~$3,000 Before the 29.1% October Hike and the $3M Cap | https://maldives7700-commits.github.io/guides/en-earthquake-wildfire-fair-plan-home-insurance-cost-2026.html |
+| 1085 | 업무·생산성 | Wedding Insurance in 2026: $75–$160 Liability, Cancellation from $130 and Travelers Quotes of $310–$780 for 50–200 Guests | https://maldives7700-commits.github.io/guides/en-wedding-event-insurance-wedsafe-wedsure-markel-travelers-2026.html |
+| 1086 | 금융·안전 | Divorce Cost in 2026: $4,100 Uncontested vs $15,900 Contested, $11,300 Average Attorney Fees and $150–$750 Online Divorce | https://maldives7700-commits.github.io/guides/en-divorce-attorney-cost-contested-uncontested-mediation-2026.html |
+| 1087 | 금융·안전 | SSDI Disability Attorney Fees in 2026: 25% of Back Pay Capped at $9,200, 57.5% Approval Rate and 7–12 Month Hearing Waits | https://maldives7700-commits.github.io/guides/en-ssdi-disability-attorney-fees-2026.html |
+| 1088 | 금융·안전 | Probate Attorney and Executor Fees in 2026: California $13,000 Each on $500K, New York $19,000–$34,000, Florida $15,000 Each and Texas 5% | https://maldives7700-commits.github.io/guides/en-probate-attorney-executor-fees-by-state-2026.html |
+| 1089 | 업무·생산성 | Tesla Powerwall 3 vs Enphase IQ vs FranklinWH aPower 2 in 2026: $13,000–$18,500 Installed, $967–$1,429 per kWh and the 30% Credit Is Gone | https://maldives7700-commits.github.io/guides/en-home-battery-storage-tesla-powerwall-enphase-franklinwh-2026.html |
+| 1090 | 업무·생산성 | Heat Pump and HVAC Replacement Cost in 2026: $6,500–$14,500 for Carrier and Trane 3-Ton Systems, Mitsubishi Mini-Splits $3,500–$25,000 | https://maldives7700-commits.github.io/guides/en-heat-pump-hvac-cost-mitsubishi-carrier-trane-2026.html |
+| 1091 | 세금·절세 | 2027 외국법인 국내 진출 완전 정리 — 현지법인 vs 지점 vs 연락사무소, 법인세 10~25%·지점세 20%, 연락사무소 2월 10일 제출·과태료 1천만 원 | https://maldives7700-commits.github.io/guides/foreign-company-branch-liaison-office-subsidiary-tax-2027-guide.html |
+| 1092 | 제도·변화 | 2027 유해화학물질 영업허가 완전 정리 — 화학사고예방관리계획서 적합통보·시설검사 후 허가(15일·수수료 3만 원), 기술인력 기준·주 1회 자체점검·안전교육 | https://maldives7700-commits.github.io/guides/hazardous-chemical-business-permit-safety-2027-guide.html |
+| 1093 | 제도·변화 | 2027 폐기물처리업 허가 완전 정리 — 사업계획서 적합통보(30일·수수료 0원) 후 2년 내 허가(10일·4만 원), 수집·운반·처분·재활용 별표 7 기준, 5년 적합성확인 | https://maldives7700-commits.github.io/guides/waste-treatment-business-permit-2027-guide.html |
+| 1094 | 제도·변화 | 2027 수입식품등 수입판매업 영업등록 완전 정리 — 처리 3일·수수료 28,000원, 독립 사무소·보관창고, 신규 4시간·매년 3시간 위생교육(미이수 30만 원) | https://maldives7700-commits.github.io/guides/imported-food-sales-business-registration-2027-guide.html |
+| 1095 | 제도·변화 | 2027 대기배출시설 설치허가·신고 완전 정리 — 1종 80톤~5종 2톤 미만, 특정대기유해물질·특별대책지역은 허가, 처리 10일·수수료 10,000원, 50% 증설 시 변경허가 | https://maldives7700-commits.github.io/guides/air-pollutant-emission-facility-installation-permit-2027-guide.html |
+| 1096 | 금융·안전 | 2027 무역결제 완전 정리 — T/T 송금수수료 30,000원+전신료 8,000원 vs L/C 개설 0.17~0.25%/3개월·인수 0.40%, D/P·D/A 추심 0.1%, 하자요율 +1.5% | https://maldives7700-commits.github.io/guides/trade-payment-tt-lc-da-dp-bank-fee-comparison-2027-guide.html |
+| 1097 | 제도·변화 | 2027 전기공사업 등록 완전 정리 — 기술자 3명 이상(1명 자격자)·자본금 1억 5천만 원·보증가능금액확인서(자본금 25% 담보), 처리 14일·3년 유효 | https://maldives7700-commits.github.io/guides/electric-construction-business-registration-2027-guide.html |
+| 1098 | 세금·절세 | 2027 법인 임원 퇴직금 완전 정리 — 2020년 이후 근무분 2배수(2012~2019년 3배수), 정관·퇴직급여지급규정 없으면 1배수, 초과분 근로소득 전환·상여 처분 | https://maldives7700-commits.github.io/guides/corporate-executive-severance-pay-2x-limit-tax-2027-guide.html |
+| 1099 | 세금·절세 | 2027 개발부담금 완전 정리 — 도시지역 660㎡·비도시 1,650㎡ 이상, 부담률 20%(계획입지)/25%(개별입지), 표준비용 산지 67,910원·산지 외 50,390원/㎡, 준공 40일 신고·5개월 부과 | https://maldives7700-commits.github.io/guides/real-estate-development-charge-area-rate-2027-guide.html |
+| 1100 | 제도·변화 | 2027 소방시설공사업 등록 완전 정리 — 전문(보조 2명+)·일반(연면적 1만㎡ 미만, 보조 1명+), 자본금 1억·출자확인서 2,000만 원, 처리 15일·수수료 전문 4만 원 | https://maldives7700-commits.github.io/guides/fire-facility-construction-business-registration-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
