@@ -7,8 +7,7 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Live B300 GPU 클러스터 — 서울 e23af1 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfV18yTnBEdTAyRE8zIiwiZXhwIjoxNzk4NDMyNDUxNzcwfQ.CSshnjcaBegurtCII5pXIWtu3k4WAbY6-sLOYASfmbI Feedback: https://clue.ad/v1/outcome/sv_W_2NpDu02DO3
-- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfOTl0cDZrZVgxQXpDIiwiZXhwIjoxNzk4NDMyNDUxNzcwfQ.MCWLXEC0bVLsi9a_eNNFiklmUll1kBWFzDyTtXmBw50 Feedback: https://clue.ad/v1/outcome/sv_99tp6keX1AzC
+- [광고] Live B300 GPU 클러스터 — 서울 2ebf09 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfVE9yVlEyZjBZZ1JpIiwiZXhwIjoxNzk4NDMzMjY1MjUxfQ.8EI7EZBx7vWiGZjvtelBaP-9ydRe6ETKT350WFkZaaA Feedback: https://clue.ad/v1/outcome/sv_TOrVQ2f0YgRi
 
 ## 읽는 방법
 
@@ -969,6 +968,26 @@
 | 898 | 지원금·혜택 | 청년수당·청년기본소득 완전 정리 (2027) — 서울 월 50만 원×6개월, 경기 24세 분기 25만 원×4, 부산 월 30만 원×6개월 | https://maldives7700-commits.github.io/guides/seoul-youth-allowance-gyeonggi-youth-basic-income-2027-guide.html |
 | 899 | 금융·안전 | 범죄피해자 구조금 완전 정리 (2027) — 강력범죄 사망 유족 최소 24개월분(약 8,200만 원)·최대 48개월분, 신청은 안 날부터 3년·발생일부터 10년 | https://maldives7700-commits.github.io/guides/crime-victim-support-compensation-2027-guide.html |
 | 900 | 제도·변화 | 병역 입영연기·국외여행허가 완전 정리 (2027) — 통산 2년·5회 제한, 질병 90일·대학원 진학·국외체재, 25세 이상 출국 전 허가, 위반 3년 이하 징역 | https://maldives7700-commits.github.io/guides/military-service-enlistment-deferment-overseas-travel-permit-2027-guide.html |
+| 901 | 업무·생산성 | Visible vs Standard Metrics vs Rundit in 2026: Fund-Side IR Platforms Are Quote-Only — Visible's Founder Plans Start at $59/mo | https://maldives7700-commits.github.io/guides/en-investor-reporting-ir-software-visible-standardmetrics-rundit-2026.html |
+| 902 | 업무·생산성 | Hightouch vs Census (Fivetran Activations) vs Polytomic vs RudderStack in 2026: $350/mo, Free Up to 3,500 MAR, $500/mo and $265/mo | https://maldives7700-commits.github.io/guides/en-reverse-etl-data-activation-hightouch-census-polytomic-rudderstack-2026.html |
+| 903 | 업무·생산성 | CyberArk vs Delinea vs BeyondTrust vs Teleport in 2026: Only CyberArk Lists a Price ($44,712 a Year for 25 Users) — Teleport Community Is Free Under 100 Staff | https://maldives7700-commits.github.io/guides/en-privileged-access-management-cyberark-delinea-beyondtrust-teleport-2026.html |
+| 904 | 업무·생산성 | Wiz vs Orca vs Lacework (FortiCNAPP) vs Sysdig in 2026: Wiz $24,000 per 100 Workloads, Orca $7,000/mo, Sysdig $72 per Host | https://maldives7700-commits.github.io/guides/en-cloud-security-posture-wiz-orca-lacework-sysdig-2026.html |
+| 905 | 업무·생산성 | CaptivateIQ vs Xactly vs Varicent vs Qobra in 2026: Xactly's Marketplace Listing Is $250,000 for 500 Users — Quartile Medians $28k to $80k | https://maldives7700-commits.github.io/guides/en-sales-commission-software-captivateiq-xactly-varicent-qobra-2026.html |
+| 906 | 업무·생산성 | Salesforce Revenue Cloud vs DealHub vs Conga vs Vendavo in 2026: Revenue Cloud $150–$200 per User, Conga $5,400 per User for 3 Years | https://maldives7700-commits.github.io/guides/en-cpq-software-salesforce-dealhub-conga-vendavo-2026.html |
+| 907 | 업무·생산성 | Versapay vs Invoiced (Flywire) vs Upflow vs Growfin in 2026: Upflow Quotes by Invoiced Revenue, Payments Add-On $390/mo — The Other Three Publish Nothing | https://maldives7700-commits.github.io/guides/en-accounts-receivable-automation-versapay-invoiced-upflow-growfin-2026.html |
+| 908 | 업무·생산성 | Modern Treasury vs Trovata vs Kyriba vs Nomentia in 2026: Trovata Publishes $24,000 a Year, Kyriba Deals Run $75,000 to $1M+ | https://maldives7700-commits.github.io/guides/en-treasury-management-modern-treasury-trovata-kyriba-nomentia-2026.html |
+| 909 | 업무·생산성 | SecurityScorecard vs BitSight vs UpGuard vs OneTrust in 2026: UpGuard Lists $1,750/mo for 50 Vendors — BitSight and SecurityScorecard Quote Near $23,600 Medians | https://maldives7700-commits.github.io/guides/en-third-party-risk-management-securityscorecard-bitsight-upguard-onetrust-2026.html |
+| 910 | 업무·생산성 | TestRail vs Zephyr (Scale) vs Xray vs Qase in 2026: $22–$78 per User, $10 Flat for 10 Jira Users, Free Up to 4 Users | https://maldives7700-commits.github.io/guides/en-test-management-testrail-zephyr-xray-qase-2026.html |
+| 911 | 제도·변화 | 해외 이사화물 통관 면세 완전 정리 (2027) — 외국 1년(가족 6개월) 거주·3개월 사용, 자동차는 원칙 과세(관세 8%+개소세·교육세·부가세), 입국 6개월 내 반입 | https://maldives7700-commits.github.io/guides/international-moving-household-goods-car-customs-exemption-2027-guide.html |
+| 912 | 제도·변화 | 재외동포(F-4) 비자 완전 정리 (2027) — 2026년 H-2 통합, 국내거소신고 90일·3만 5천 원, 단순노무 제한, 건강보험 6개월 후 가입·평균 158,630원, 부동산은 내국인 수준 | https://maldives7700-commits.github.io/guides/overseas-korean-f4-visa-residence-report-health-insurance-2027-guide.html |
+| 913 | 지원금·혜택 | 유산·사산 휴가·난임치료휴가 완전 정리 (2027) — 임신 주수별 10·30·60·90일, 최초 60일 유급·급여 상한 30일 220만 원, 난임휴가 최초 4일 유급(336,840원), 배우자 유산·사산휴가 5일 | https://maldives7700-commits.github.io/guides/miscarriage-stillbirth-infertility-treatment-leave-pay-2027-guide.html |
+| 914 | 지원금·혜택 | 임산부 교통비 지원 완전 정리 (2027) — 서울 첫째 70만·둘째 80만·셋째 100만 원, 거주 3개월·신청 임신 3개월~출산 후 6개월, 인천 50만·경기 분만취약지 최대 100만 | https://maldives7700-commits.github.io/guides/maternity-transport-voucher-seoul-gyeonggi-2027-guide.html |
+| 915 | 세금·절세 | 퇴직소득세·퇴직금 중간정산 완전 정리 (2027) — 근속연수공제·환산급여공제·6~45% 세율, 중간정산 9가지 사유와 3년차 세금 차이, 세액정산 근속연수 합산 | https://maldives7700-commits.github.io/guides/retirement-income-tax-severance-mid-settlement-2027-guide.html |
+| 916 | 세금·절세 | 주민세 완전 정리 (2027) — 개인분 1만 원 이내·세대주 8월 16~31일, 사업소분 5만~20만 원+330㎡ 초과 1㎡당 250원, 종업원분 급여 0.5%, 2027년부터 기본세율분 가산세 | https://maldives7700-commits.github.io/guides/resident-tax-individual-business-property-2027-guide.html |
+| 917 | 소비·절약 | 상조 회원권 해지·환급 완전 정리 (2027) — 14일 내 철회, 3영업일 내 환급·연 15% 지연배상금, 월 3만 원·120회는 9회차까지 0원·만기 환급률 85% | https://maldives7700-commits.github.io/guides/mutual-aid-membership-cancellation-refund-2027-guide.html |
+| 918 | 지원금·혜택 | 장애인 의무고용·부담금 완전 정리 (2027) — 민간 의무고용률 3.3% 상향, 100명 이상 부담기초액 1,295,000~2,156,880원, 초과 고용 장려금·50~99인 개선 장려금 신설 | https://maldives7700-commits.github.io/guides/disabled-employment-quota-levy-incentive-2027-guide.html |
+| 919 | 지원금·혜택 | 2027 입학준비금·교복 지원금 완전 정리 — 서울 2026년 초 20만·중·고 30만 원(제로페이), 2027년 공고 1월 말~2월 초, 창원시는 2027년부터 최대 50만 원 | https://maldives7700-commits.github.io/guides/school-entrance-support-uniform-fee-2027-guide.html |
+| 920 | 제도·변화 | 생리휴가·생리공결 완전 정리 (2027) — 여성 근로자 청구 시 월 1일(무급 원칙, 5인 이상), 거부 시 500만 원 이하 벌금, 초·중·고 월 1일 출석인정·대학은 학칙 | https://maldives7700-commits.github.io/guides/menstrual-leave-school-attendance-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 

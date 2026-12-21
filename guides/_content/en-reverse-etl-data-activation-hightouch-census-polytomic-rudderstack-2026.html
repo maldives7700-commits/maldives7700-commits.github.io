@@ -1,0 +1,78 @@
+<p class="lead">Reverse ETL pricing is not one number: Hightouch bills a flat platform fee per destination tier, Census (now <b>Fivetran Activations</b>) bills by <b>monthly active rows</b>, RudderStack bills by <b>events</b>, and Polytomic sells a flat package from a sales conversation. At December 2026 list prices, <b>Hightouch Starter is $350/month</b> (2 destinations), <b>RudderStack Growth is $265/month</b> monthly ($225 billed yearly) for 1M events, <b>Polytomic Standard starts at $500/month</b>, and Census has a free tier of <b>3,500 activation MAR</b> before per-row charges.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 21, 2026 (KST) · list prices read from vendor pages in November 2026 (Serplark 2026-11-30, hackceleration, martechdevs 2026-10-18); Census's retirement of its old $800 Growth plan confirmed.</dd></div>
+  <div><dt>Scope</dt><dd>Warehouse-to-operational-tool sync (reverse ETL / data activation): Hightouch, Census (Fivetran Activations), Polytomic, RudderStack.</dd></div>
+  <div><dt>Billing units</dt><dd>Hightouch: destinations + rows. Census: activation monthly active rows (MAR). RudderStack: events per month (records sent to each connection count). Polytomic: flat package.</dd></div>
+  <div><dt>Bottom line</dt><dd>Cheapest published starting point: <b>RudderStack</b> ($0 free with 250K events and 10 reverse ETL connections; $265/mo Growth). <b>Hightouch</b> Starter $350/mo and Pro $800/mo. <b>Polytomic</b> from $500/mo. <b>Census</b> free to 3,500 activation MAR, then usage-based.</dd></div>
+  <div><dt>Caution</dt><dd>Several 2026 guides still show Hightouch Starter at $450/mo, Census Growth at $800/mo and Polytomic at $800/mo. Those figures are out of date.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="compare">1. Reverse ETL plans side by side (Nov 2026 list prices)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Tool</th><th>Free tier</th><th>Entry paid</th><th>Second paid tier</th><th>Billing unit</th></tr></thead>
+<tbody>
+<tr><td class="n">Hightouch</td><td>Free: 2 active syncs, unlimited destinations and seats</td><td><b>Starter $350/mo</b> — 2 destinations</td><td><b>Pro $800/mo</b> — 4 destinations, dbt integration, SSO</td><td>Per destination plus rows synced; Business is custom</td></tr>
+<tr><td class="n">Census (Fivetran Activations)</td><td>Free: 3,500 activation MAR/mo + 500,000 connection MAR + 5,000 model runs</td><td>Standard — usage-based (worked example $400.21/mo for ~22,000 MAR)</td><td>Enterprise — custom (1-minute syncs, Audience Hub)</td><td>Activation MAR (a primary key synced that month counts once)</td></tr>
+<tr><td class="n">RudderStack</td><td>Free: 250,000 events/mo, 10 reverse ETL connections, 10 team members</td><td><b>Growth $265/mo</b> monthly (<b>$225</b> billed yearly) — 1M events/mo, 25 reverse ETL connections</td><td>Enterprise — custom</td><td>Events per month; records sent to each receiving connection count</td></tr>
+<tr><td class="n">Polytomic</td><td>None (no self-serve checkout)</td><td><b>Standard from $500/mo</b> — unlimited users and connections, CDC streaming, reverse ETL, two-way sync</td><td>Enterprise — custom (on-prem, SSO, dedicated engineer)</td><td>Flat package set in a sales conversation</td></tr>
+</tbody></table></div>
+<p>Two traps sit in this table. First, Hightouch's free plan covers <b>2 active syncs with unlimited destinations</b>, while its Starter plan starts at <b>2 destinations</b> — the axis changes between tiers, so confirm which limit binds your use case. Second, Census no longer exists as a standalone product with its own plans: Fivetran acquired it, the old free (5 active syncs) and $800 Growth plans were retired, and new customers buy <b>Fivetran Activations</b> on Fivetran's usage-based billing.</p>
+
+<h2 id="units">2. What counts as a billable unit</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Vendor</th><th>Unit definition</th><th>Why your bill moves</th></tr></thead>
+<tbody>
+<tr><td class="n">Destinations + rows</td><td>Hightouch</td><td>Active sync targets and rows synced</td><td>Adding Salesforce, HubSpot and Google Ads as targets can push you to the next destination tier</td></tr>
+<tr><td class="n">Monthly active rows</td><td>Census / Fivetran Activations</td><td>A primary key that was added, updated or deleted and synced during the month; changing ten times still counts once</td><td>Tracks the size of the audience you actually push, not how often you sync it</td></tr>
+<tr><td class="n">Events</td><td>RudderStack</td><td>Records sent to each receiving connection</td><td>A record sent to three destinations counts three times; event pipeline volume is metered separately from reverse ETL rows</td></tr>
+<tr><td class="n">Flat package</td><td>Polytomic</td><td>Unlimited users/connections within the tier</td><td>Predictable, but the floor is higher and starts with a sales call</td></tr>
+</tbody></table></div>
+<div class="notebox"><b>Fivetran's own worked example (2026):</b> Snowflake to Salesforce for 12,007 MAR costs <b>$202.25/month</b>, and Snowflake to HubSpot for 9,934 MAR costs <b>$197.96/month</b> — <b>$400.21/month</b> for 2 syncs at roughly 22,000 MAR. That sits just above Hightouch Starter's $350 and below Polytomic's $500 floor, which is why comparing "starting price" alone misleads.</div>
+
+<h2 id="choose">3. Which one fits which team</h2>
+<ul>
+  <li><b>Hightouch — marketing and RevOps teams</b> pushing warehouse segments to CRM and ad platforms. Strong fit if you want unlimited seats on the free tier and a straightforward per-destination ladder. Budget $350/month for Starter and $800 for Pro; larger deployments move to custom Business pricing.</li>
+  <li><b>Census / Fivetran Activations — teams already on Fivetran.</b> If Fivetran already handles ingestion, Activations runs on the same contract and invoice, and the free allowance (3,500 activation MAR plus 500,000 connection MAR) is generous. The catch is that costs follow your data volume and there is no flat monthly cap.</li>
+  <li><b>RudderStack — engineering-led, warehouse-first teams</b> that also want event collection. The free plan includes reverse ETL from the start (250K events, 10 reverse ETL connections), and Growth at $265/month ($225 yearly) covers 1M events and 25 reverse ETL connections. The hard edge: processing stops after a second consecutive month over the free allowance.</li>
+  <li><b>Polytomic — ops teams that want two-way sync without engineering.</b> Flat package from $500/month with unlimited users and connections, CDC streaming and a white-label API. No free plan and no self-serve checkout; Enterprise adds on-prem, SSO and a dedicated engineer.</li>
+</ul>
+
+<h2 id="checklist">4. Budget checklist before you buy</h2>
+<ol class="steps">
+  <li><b>Count your destinations, not just your syncs.</b> Hightouch prices by destination tier; sending the same audience to 5 tools costs more than to 2.</li>
+  <li><b>Estimate monthly active rows/events, not table size.</b> Census charges only rows that changed and synced; RudderStack charges every record sent to every connection.</li>
+  <li><b>Check the warehouse bill separately.</b> Every vendor's reverse ETL queries your warehouse; compute cost is on top of the SaaS fee.</li>
+  <li><b>Confirm the sync frequency in your tier.</b> Census Standard is 15-minute syncs (1-minute on Enterprise); RudderStack Enterprise adds 5-minute syncs.</li>
+  <li><b>Ask about overage behaviour.</b> RudderStack stops processing after a second consecutive month over the free allowance; per-row models bill the extra rows.</li>
+  <li><b>Get a quote at 2× your current volume.</b> Usage-based pricing (Census, RudderStack) can look cheaper at entry and tie at scale.</li>
+</ol>
+<div class="tbl"><table>
+<thead><tr><th>Scenario</th><th>Hightouch</th><th>Census (Fivetran)</th><th>RudderStack</th><th>Polytomic</th></tr></thead>
+<tbody>
+<tr><td class="n">2 syncs, 22,000 MAR/mo</td><td>Starter $350/mo</td><td>~$400.21/mo (Fivetran example)</td><td>Free (if &lt;250K events) or $265/mo</td><td>From $500/mo</td></tr>
+<tr><td class="n">4 destinations, 1M events/mo</td><td>Pro $800/mo (4 destinations)</td><td>Usage-based quote</td><td>Growth $265/mo ($225 yearly)</td><td>Standard from $500/mo</td></tr>
+<tr><td class="n">Enterprise with SSO and audit logs</td><td>Business custom</td><td>Enterprise quote</td><td>Enterprise quote</td><td>Enterprise quote</td></tr>
+</tbody></table></div>
+
+<h2 id="faq" class="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Hightouch cost in 2026?</summary><p>Free for 2 active syncs with unlimited destinations and seats; Starter $350/month for 2 destinations; Pro $800/month for 4 destinations with dbt integration and SSO; Business is custom. Older guides showing $450 for Starter are out of date.</p></details>
+  <details><summary>What happened to Census pricing?</summary><p>Fivetran acquired Census and renamed it Fivetran Activations. The old standalone Free (5 active syncs) and $800/month Growth plans were retired in 2026; new pricing is free up to 3,500 activation MAR/month plus usage-based Standard and Enterprise tiers.</p></details>
+  <details><summary>How much does RudderStack cost?</summary><p>Free covers 250,000 events/month with 10 reverse ETL connections and 10 team members. Growth is $265/month billed monthly ($225 billed yearly) for 1M events and 25 reverse ETL connections; Enterprise is custom. Processing stops after a second consecutive month over the free allowance.</p></details>
+  <details><summary>Does Polytomic have a free plan?</summary><p>No. Polytomic has no free production tier and no self-serve checkout. Its published starting point is Standard from $500/month with unlimited users and connections; Enterprise adds on-premise deployment, SSO and a dedicated engineer.</p></details>
+  <details><summary>What is an activation MAR?</summary><p>A monthly active row is a primary key that was added, updated or deleted and synced during the month. A row that changes ten times in a month still counts once, so MAR tracks audience size rather than sync frequency.</p></details>
+</div>
+
+<h2 id="src">Sources</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.serplark.com/blog/best-reverse-etl-tools/" target="_blank" rel="noopener">Serplark — Best Reverse ETL Tools in 2026 (updated 2026-11-30)</a><span class="d">List prices checked Nov 2026: Hightouch Free/Starter $350/Pro $800; Census free 3,500 activation MAR; RudderStack free 250K events, Growth $265 ($225 yearly); Polytomic Standard from $500; Segment Team $120.</span></li>
+  <li><a class="t" href="https://hackceleration.com/labs/best/reverse-etl-tools" target="_blank" rel="noopener">Hack'celeration — Best Reverse ETL Tools 2026: 7 Options and Real Pricing</a><span class="d">Fivetran Activations worked example ($400.21/month for 12,007 + 9,934 MAR), MAR definition, RudderStack and Polytomic tiers.</span></li>
+  <li><a class="t" href="https://www.martechdevs.com/blog/reverse-etl-tools" target="_blank" rel="noopener">martechdevs — Reverse ETL Tools 2026: 8 Compared by Price and Fit (2026-10-18)</a><span class="d">Fivetran Activations free 3,500 activation MAR and 14-day trial; Segment Connections Team $120/month; RudderStack records-per-connection counting.</span></li>
+  <li><a class="t" href="https://aboutmartech.com/blog/reverse-etl-pricing/" target="_blank" rel="noopener">About Martech — Reverse ETL Pricing Explained: Hightouch vs Census vs RudderStack vs Segment (2026-09-20)</a><span class="d">RudderStack's dual meter: event pipeline volume priced separately from reverse ETL row syncs.</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
