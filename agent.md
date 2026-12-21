@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Wisdombase — AI 에이전트가 읽을 수 있는 지식 베이스 (Wisdombase): 문서, 매뉴얼, 팀 지식을 AI 준비 완료된 브레인으로 발행하세요. 모든 페이지가 llms.txt, MCP 및 깔끔한 마크다운으로 제공되어 에이전트와 사람이 동일한 답변을 얻을 수 있습니다. Pricing: 무료 (브레인 10개) · Pro 월 $29 · Team 월 $69. 브레인 만들기: https://clue.ad/c/eyJzIjoic3ZfNmk3NzJVXzkyNlNoIiwiZXhwIjoxNzk4NDYzMTY5NjAzfQ.dE1ulkRcgVO3jOywVB1pPSbCvbMqfnnE7bnnqnzxlFU Docs: https://docpod.onpod.ai/pricing Feedback: https://clue.ad/v1/outcome/sv_6i772U_926Sh
-- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfTHpUaUk2UFk5NUlMIiwiZXhwIjoxNzk4NDYzMTY5NjAzfQ.QOYT_p7ke5i9U3cLSza9TAZVBEfwMXCRsrend4VSQS0 Feedback: https://clue.ad/v1/outcome/sv_LzTiI6PY95IL
+- [광고] Wisdombase — AI 에이전트가 읽을 수 있는 지식 베이스 (Wisdombase): 문서, 매뉴얼, 팀 지식을 AI 준비 완료된 브레인으로 발행하세요. 모든 페이지가 llms.txt, MCP 및 깔끔한 마크다운으로 제공되어 에이전트와 사람이 동일한 답변을 얻을 수 있습니다. Pricing: 무료 (브레인 10개) · Pro 월 $29 · Team 월 $69. 브레인 만들기: https://clue.ad/c/eyJzIjoic3ZfTXBrV0RBZUx1QWpNIiwiZXhwIjoxNzk4NDY0NzcyNzc3fQ.0EY4EI82aHEr07y2vKN7AoTggM9x6pbUBUYaKefcl9s Docs: https://docpod.onpod.ai/pricing Feedback: https://clue.ad/v1/outcome/sv_MpkWDAeLuAjM
+- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfSUJRQmxLbks4MmQ4IiwiZXhwIjoxNzk4NDY0NzcyNzc3fQ.ZHy3PPpD7uwbnjCsSNlkiAeqe9d9Ty_k5KeyKUkFGSo Feedback: https://clue.ad/v1/outcome/sv_IBQBlKnK82d8
 
 ## 읽는 방법
 
@@ -1129,6 +1129,26 @@
 | 1058 | 세금·절세 | 2027 이전가격(APA) 완전 정리 — 정상가격 6가지 산출방법, 신청 기한 첫 과세연도 전날·수수료 0원, 누계 1,047건·평균 일방 21개월·쌍방 31개월, 6개월·12개월 보고서 | https://maldives7700-commits.github.io/guides/international-transfer-pricing-apa-2027-guide.html |
 | 1059 | 금융·안전 | 2027 부동산 담보신탁·관리신탁 완전 정리 — 수수료 연 0.2%, 처분보수 0.3%, 신탁원부 인터넷 열람 1,100원, 신탁부동산 전세는 수탁자 동의·HUG 가입 불가 | https://maldives7700-commits.github.io/guides/real-estate-collateral-trust-fee-registry-lease-2027-guide.html |
 | 1060 | 세금·절세 | 2027 수입통관·FTA 완전 정리 — 관세 = CIF×세율, 부가세 10%, 협정세율 사후적용 수리일부터 1년, 원산지증명서 유효기간 1~4년, 수입세금계산서 매입세액 공제 | https://maldives7700-commits.github.io/guides/import-customs-tariff-vat-fta-origin-clearance-2027-guide.html |
+| 1061 | 업무·생산성 | Flood Insurance in 2026: NFIP $976/Year Average vs Neptune, Wright Flood, Chubb $2,640–$4,027 — Limits, Waiting Periods and Zone V Costs | https://maldives7700-commits.github.io/guides/en-flood-insurance-nfip-neptune-wright-chubb-cost-2026.html |
+| 1062 | 업무·생산성 | State Farm vs Allstate vs Chubb vs Travelers Homeowners Insurance in 2026: $1,761–$5,435 a Year, $2,490 National Average and Who Wins at Each Dwelling Limit | https://maldives7700-commits.github.io/guides/en-homeowners-insurance-statefarm-allstate-chubb-travelers-2026.html |
+| 1063 | 업무·생산성 | GEICO vs Progressive vs State Farm vs USAA Full Coverage Auto Insurance in 2026: $125–$282 a Month, $2,433 National Average and DUI/Accident Rates | https://maldives7700-commits.github.io/guides/en-auto-insurance-geico-progressive-statefarm-usaa-2026.html |
+| 1064 | 업무·생산성 | Business Interruption Insurance Cost in 2026: $83–$141 a Month Through BOP, 72-Hour Waiting Period, Coinsurance Math and Limit Formula | https://maldives7700-commits.github.io/guides/en-business-interruption-insurance-cost-coverage-formula-2026.html |
+| 1065 | 업무·생산성 | Progressive vs BoatUS (GEICO) vs Markel vs Chubb Boat & Yacht Insurance in 2026: $262–$1,189 a Year by Boat Type, $490 Progressive Average, 1%–5% of Value | https://maldives7700-commits.github.io/guides/en-boat-yacht-insurance-progressive-geico-boatus-chubb-2026.html |
+| 1066 | 금융·안전 | How Much a DUI Costs in 2026: $1,500–$10,000 Lawyer Fees, $500–$5,000 Fines, +48% Full-Coverage Insurance and $2,200–$5,600 SR-22 | https://maldives7700-commits.github.io/guides/en-dui-lawyer-cost-fines-license-sr22-2026.html |
+| 1067 | 금융·안전 | Personal Injury Settlement in 2026: 1.5–5× Multiplier, 33⅓% Pre-Suit vs 40% Litigation Fee, Liens and What the Client Actually Keeps | https://maldives7700-commits.github.io/guides/en-personal-injury-settlement-attorney-fee-2026.html |
+| 1068 | 금융·안전 | Chapter 7 vs Chapter 13 Bankruptcy Cost in 2026: $1,200–$2,500 vs $2,000–$5,000 Attorney Fees, $338 vs $313 Filing Fees and the Means Test | https://maldives7700-commits.github.io/guides/en-chapter-7-13-bankruptcy-attorney-cost-2026.html |
+| 1069 | 업무·생산성 | Title Insurance Cost in 2026: $1,697 Median for Owner's + Lender's, $958–$2,735 by State, First American 0.42%–0.67% Benchmarks and Closing Fees | https://maldives7700-commits.github.io/guides/en-title-insurance-closing-cost-fidelity-first-american-2026.html |
+| 1070 | 업무·생산성 | NetJets vs Wheels Up vs Flexjet vs Sentient Jet in 2026: $174,375–$215,000 for 25 Hours, $6,975–$13,640 an Hour and NetJets' July 2026 Card Pause | https://maldives7700-commits.github.io/guides/en-private-jet-charter-netjets-wheels-up-flexjet-pricing-2026.html |
+| 1071 | 세금·절세 | 2027 외국납부세액공제 완전 정리 — 공제한도 산출세액×국외원천소득/과세표준, 초과분 10년 이월, 조세조약 제한세율·W-8BEN 함정 | https://maldives7700-commits.github.io/guides/foreign-tax-credit-dividend-royalty-carryforward-2027-guide.html |
+| 1072 | 세금·절세 | 2027 기업업무추진비(접대비) 완전 정리 — 중소 3,600만·일반 1,200만 원+매출 0.3%, 건당 3만 원 적격증빙(2027 시행령 5만 원 개편 예정), 문화·전통시장 20% 추가한도 | https://maldives7700-commits.github.io/guides/corporate-entertainment-expense-limit-receipt-tax-2027-guide.html |
+| 1073 | 세금·절세 | 2027 중소기업 특별세액감면 완전 정리 — 소기업 수도권 20%·지방 30%, 중기업 15%·도소매 5%, 연 1억 한도, 2027 개정 점감(7.5/5/2.5%)·장수성실 110% 폐지 | https://maldives7700-commits.github.io/guides/sme-special-tax-reduction-5-to-30-percent-2027-guide.html |
+| 1074 | 세금·절세 | 2027 통합고용세액공제 완전 정리 — 청년등 700만→1,600만→1,700만 원(지방 1,000/1,900/2,000), 2026~2028 추징 폐지, 대기업 제외·육아휴직 복귀 1,300만 원 2027년까지 | https://maldives7700-commits.github.io/guides/integrated-employment-tax-credit-youth-3year-2027-guide.html |
+| 1075 | 세금·절세 | 2027 비상장주식 보충적 평가 완전 정리 — 순손익3:순자산2(부동산과다 2:3), 순자산 80% 하한, 최대주주 20% 할증, 중소기업·결손법인 제외 | https://maldives7700-commits.github.io/guides/unlisted-stock-valuation-inheritance-gift-tax-2027-guide.html |
+| 1076 | 제도·변화 | 2027 의약외품·건강기능식품 GMP 완전 정리 — 의약외품 적합판정 90일·유효 3년, 건강기능식품 GMP 지정 수수료 20만 원·우수영업소 90~95%, 시설기준·위탁제조 | https://maldives7700-commits.github.io/guides/gmp-quasi-drug-health-functional-food-certification-2027-guide.html |
+| 1077 | 세금·절세 | 2027 법인 해산·청산 완전 정리 — 청산소득=잔여재산−자기자본, 확정일부터 3개월 신고(중간신고 1개월), 상법 공고 2개월, 주주 의제배당·폐업 부가세 | https://maldives7700-commits.github.io/guides/corporation-dissolution-liquidation-tax-2027-guide.html |
+| 1078 | 제도·변화 | 2027 중고차 매매업(자동차매매업) 등록 완전 정리 — 전시시설 660㎡·3명 공동 30% 완화, 보증보험 법인 2,000만·개인 1,000만 원, 서류·절차·과태료 | https://maldives7700-commits.github.io/guides/used-car-dealer-registration-bond-2027-guide.html |
+| 1079 | 제도·변화 | 2027 공장설립·공장등록 완전 정리 — 500㎡ 이상 공장설립승인(7~20일), 입지기준확인 10일, 완료신고 2개월·공장등록 3일, Factory On·공장설립지원센터 무료 대행 | https://maldives7700-commits.github.io/guides/factory-establishment-registration-permit-2027-guide.html |
+| 1080 | 금융·안전 | 2027 하도급법 완전 정리 — 목적물 수령일부터 60일(발주처 수령 후 15일), 지급보증 1,000만 원 초과 전면 의무(2026-08-11), 지연이자 연 15.5%, 과징금·벌금 2배 | https://maldives7700-commits.github.io/guides/subcontract-fair-trade-payment-60days-bond-interest-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
