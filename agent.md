@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfOWRSMnQ0SHhLcmNaIiwiZXhwIjoxNzk4NDQwNjEyOTEzfQ.Yw7sJb42Il9MeFqucwbgrG_-MnA0L-uSJGsB02xnQWo Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_9dR2t4HxKrcZ
-- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfVUc4TTVrQ2ZqV3pnIiwiZXhwIjoxNzk4NDQwNjEyOTEzfQ.RxYappPXSTKhScoIQFl3k5XmpQN2cgMvpEJOBWfNJ0k Feedback: https://clue.ad/v1/outcome/sv_UG8M5kCfjWzg
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfQnVSVFlOMFhFcGVyIiwiZXhwIjoxNzk4NDQxNDk2NTkxfQ.xLUpl1QvV-NFlO6K521Pt6gvBcmpSez_8odFkK0kbek Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_BuRTYN0XEper
+- [광고] Live B300 GPU 클러스터 — 서울 02267f (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfOUoyRm52ZFd1MmEtIiwiZXhwIjoxNzk4NDQxNDk2NTkxfQ.BEJpoXuFULDs7uyPNwCU0GkXfLWDQ0nW4EEzoC0Rjrg Feedback: https://clue.ad/v1/outcome/sv_9J2FnvdWu2a-
 
 ## 읽는 방법
 
@@ -1049,6 +1049,26 @@
 | 978 | 지원금·혜택 | 학교 밖 청소년 지원(꿈드림) 완전 정리 (2027) — 9~24세 등록, 검정고시 대리접수·응시료 면제, 급식·건강검진 3년 주기, 직접지원·꿈울림카드 | https://maldives7700-commits.github.io/guides/out-of-school-youth-dream-center-support-2027-guide.html |
 | 979 | 금융·안전 | 성폭력 피해자 지원 완전 정리 (2027) — 112·1366·해바라기센터 24시간, 국선변호사·진술조력인, 공소시효·고소 절차 | https://maldives7700-commits.github.io/guides/sexual-violence-victim-support-hotline-2027-guide.html |
 | 980 | 금융·안전 | 환경분쟁조정(소음·진동·악취) 완전 정리 (2027) — 알선 3개월·조정/재정 9개월, 수수료 1만~105만 원, 재정 60일 내 소송 없으면 재판상 화해 | https://maldives7700-commits.github.io/guides/environmental-dispute-mediation-noise-odor-2027-guide.html |
+| 981 | 업무·생산성 | myFICO vs Experian vs Equifax vs Credit Karma in 2026: Free Plans, $4.99 to $39.95 a Month, and Which Bureau Each One Misses | https://maldives7700-commits.github.io/guides/en-credit-monitoring-myfico-experian-equifax-creditkarma-pricing-2026.html |
+| 982 | 업무·생산성 | Duolingo vs Babbel vs Rosetta Stone vs Pimsleur in 2026: Free to $165 a Year — Super Family, Lifetime and Renewal Prices | https://maldives7700-commits.github.io/guides/en-language-learning-apps-duolingo-babbel-rosetta-stone-pimsleur-pricing-2026.html |
+| 983 | 업무·생산성 | Lightroom vs Capture One vs Luminar vs Affinity in 2026: $11.99 a Month to $349 Once — Cloud Storage, AI Limits and 3-Year Cost | https://maldives7700-commits.github.io/guides/en-photo-editing-lightroom-captureone-luminar-affinity-pricing-2026.html |
+| 984 | 업무·생산성 | Zenni vs EyeBuyDirect vs Warby Parker vs LensDirect in 2026: $6 to $195 Glasses, $79 Lens Replacement and Contact Prices | https://maldives7700-commits.github.io/guides/en-online-eyeglasses-warby-parker-zenni-eyebuydirect-lensdirect-pricing-2026.html |
+| 985 | 업무·생산성 | Renters Insurance in 2026: Lemonade $10–$16, State Farm $11–$14, Allstate $14–$23 and GEICO $27 a Month — What $30,000 Coverage Costs | https://maldives7700-commits.github.io/guides/en-renters-insurance-lemonade-statefarm-geico-allstate-pricing-2026.html |
+| 986 | 업무·생산성 | Rover vs Wag! vs TrustedHousesitters vs Meowtel in 2026: 11% Booking Fees, $24 Walks, $149 a Year and $25 Cat Visits | https://maldives7700-commits.github.io/guides/en-pet-sitting-rover-wag-trustedhousesitters-meowtel-pricing-2026.html |
+| 987 | 업무·생산성 | Instacart+ vs Walmart+ vs Amazon Fresh vs Shipt in 2026: $98 to $139 a Year — Delivery Minimums, Service Fees and Break-Even | https://maldives7700-commits.github.io/guides/en-grocery-delivery-instacart-walmart-plus-amazon-fresh-shipt-pricing-2026.html |
+| 988 | 업무·생산성 | Going vs Thrifty Traveler vs Dollar Flight Club vs Jack’s Flight Club in 2026: $49 to $199 a Year — Trials, Error Fares and Refund Terms | https://maldives7700-commits.github.io/guides/en-flight-deal-alerts-going-thrifty-traveler-dollar-flight-club-2026.html |
+| 989 | 업무·생산성 | AncestryDNA vs 23andMe vs MyHeritage vs FamilyTreeDNA in 2026: $29 Holiday Kits to $199 Health — Renewals, Shipping and Turnaround | https://maldives7700-commits.github.io/guides/en-dna-genealogy-ancestry-23andme-myheritage-familytreedna-pricing-2026.html |
+| 990 | 업무·생산성 | Casper vs Purple vs Saatva vs Nectar in 2026: $650 to $2,229 for a Queen — Trials, Warranties and the Real Sale Price | https://maldives7700-commits.github.io/guides/en-mattress-online-casper-purple-saatva-nectar-pricing-2026.html |
+| 991 | 소비·절약 | 우체국 택배·소포·EMS 요금 완전 정리 (2027) — 등기소포 3㎏ 4,000원·일반 2,700원, 방문접수 5,000원, 국제 항공소포·EMS 부피중량 | https://maldives7700-commits.github.io/guides/post-office-parcel-ems-fee-2027-guide.html |
+| 992 | 건강·생활 | 2027 주말농장·도시농업 텃밭 분양 완전 정리 — 2월 54곳 집중, 2,170원~33만 원, 추첨 66곳, 민간 16만~20만 원·환불 조건 | https://maldives7700-commits.github.io/guides/weekend-farm-urban-agriculture-2027-guide.html |
+| 993 | 금융·안전 | 성별정정 허가 완전 정리 (2027) — 등록기준지 가정법원, 인지 1,000원·송달료 33,840원, 심문 비공개, 허가 후 1개월 내 정정신청 | https://maldives7700-commits.github.io/guides/court-gender-recognition-permission-2027-guide.html |
+| 994 | 제도·변화 | 2027 재건축 안전진단·리모델링 완전 정리 — 소유자 1/10 요청, 구조안전성·주거환경중심 평가, 수직증축 3개층·2차 진단 | https://maldives7700-commits.github.io/guides/reconstruction-safety-diagnosis-remodeling-2027-guide.html |
+| 995 | 건강·생활 | 영양플러스 사업 완전 정리 (2027) — 대상·소득 기준(중위 80%·일부 65% 변경), 보충식품 6가지 패키지, 영양교육 월 1회, 신청 서류 | https://maldives7700-commits.github.io/guides/nutrition-plus-maternal-child-support-2027-guide.html |
+| 996 | 지원금·혜택 | 지역아동센터 완전 정리 (2027) — 18세 미만 무료 돌봄, 학기 13~20시·방학 12~17시, 우선돌봄아동 50%, 신청 절차·7일 | https://maldives7700-commits.github.io/guides/community-child-center-care-2027-guide.html |
+| 997 | 제도·변화 | 청소년증 발급·혜택 완전 정리 (2027) — 9~18세 무료, 행정복지센터 신청·14일, 수능·금융 신분증·교통카드·영화 3,000원 할인 | https://maldives7700-commits.github.io/guides/youth-id-card-issuance-benefit-2027-guide.html |
+| 998 | 제도·변화 | 2027 뉴:홈 공공분양 완전 정리 — 나눔형 70%·선택형 6년 임대·일반형 80~90%, 소득 100%·총자산 3억 6,200만, 신혼희망타운 130% | https://maldives7700-commits.github.io/guides/new-home-public-sale-2027-guide.html |
+| 999 | 세금·절세 | 국민연금 임의가입·추납 완전 정리 (2027) — 보험료율 10%, 임의가입 월 96,230→101,300원, 추납 최대 119개월·60회 분할 | https://maldives7700-commits.github.io/guides/national-pension-voluntary-join-arrears-2027-guide.html |
+| 1000 | 제도·변화 | 주민등록 세대분리 완전 정리 (2027) — 전입 14일·세대구성, 같은 주소는 정정신고, 30세·소득 기준은 세법, 청약·건강보험 영향 | https://maldives7700-commits.github.io/guides/resident-registration-household-separation-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
