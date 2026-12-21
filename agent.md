@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfWlZ1dmNBX3gxQnE3IiwiZXhwIjoxNzk4NDI5MTQwNzEyfQ.REN6ySSIG7LhsMkOXjer83OvB_J6umPioQFiNYEISaM Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_ZVuvcA_x1Bq7
-- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfUzJnTi1wbjM5cGhTIiwiZXhwIjoxNzk4NDI5MTQwNzEyfQ.PhFNYbgJ9_2xwfrH8SUUZcKc8FTgW4Qb7tH3FZVlNYI Feedback: https://clue.ad/v1/outcome/sv_S2gN-pn39phS
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfTVBMLXdNYk9lLVFPIiwiZXhwIjoxNzk4NDMwMTY2MzU4fQ.7NrFEOWf-YttafBEo6LyCCBej6GJfMPT3IZxNYpyfkY Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_MPL-wMbOe-QO
+- [광고] Live B300 GPU 클러스터 — 서울 02267f (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfQUYwc1dydXlpX3lpIiwiZXhwIjoxNzk4NDMwMTY2MzU4fQ.o3Zug3Cvg9MuaHkxn2xppol9yRG11r2_ndWQ_JM7Y6g Feedback: https://clue.ad/v1/outcome/sv_AF0sWruyi_yi
 
 ## 읽는 방법
 
@@ -909,6 +909,26 @@
 | 838 | 지원금·혜택 | 디딤씨앗통장(아동발달지원계좌) 완전 정리 (2027) — 월 5만 원 넣으면 10만 원 매칭, 18년 3,240만 원, 만 18세·13세 조기인출 | https://maldives7700-commits.github.io/guides/child-development-support-account-didim-seed-2027-guide.html |
 | 839 | 건강·생활 | 전동휠체어·전동보장구 건강보험 급여 완전 정리 (2027) — 가군 236만·나·다군 380만 원의 90%, 내구연한 6년, 등록 전 구입 소급 불가 | https://maldives7700-commits.github.io/guides/disability-assistive-device-wheelchair-electric-scooter-coverage-2027-guide.html |
 | 840 | 지원금·혜택 | 청년도전지원사업 완전 정리 (2027) — 단기 50만·중기 150만·장기 250만 원, 최대 350만 원, 2027년 6.7만 명 확대 | https://maldives7700-commits.github.io/guides/youth-challenge-support-program-2027-guide.html |
+| 841 | 업무·생산성 | Monograph vs BQE CORE vs Deltek Ajera vs Unanet AE in 2026: $45 to $490 a Month — Three of Four Vendors Won't Show a Price | https://maldives7700-commits.github.io/guides/en-architecture-engineering-firm-management-monograph-bqe-core-deltek-ajera-unanet-2026.html |
+| 842 | 업무·생산성 | Collect! vs Simplicity by Finvi vs TCN vs Debt$Net in 2026: $399 to $4,995 a Month for Collection Agencies | https://maldives7700-commits.github.io/guides/en-debt-collection-software-collect-simplicity-finvi-tcn-debtnet-2026.html |
+| 843 | 업무·생산성 | Nortridge vs Bryt vs LoanPro vs TurnKey Lender in 2026: $89 vs $1,200 a Month — Two Vendors Show the Rate Card | https://maldives7700-commits.github.io/guides/en-loan-servicing-software-nortridge-bryt-loanpro-turnkey-lender-2026.html |
+| 844 | 업무·생산성 | Productive vs Function Point vs Scoro vs Accelo in 2026: $10 vs $53 per User — the 10-Person Agency Spends $3,000 to $6,840 a Year | https://maldives7700-commits.github.io/guides/en-creative-agency-management-software-productive-functionpoint-scoro-accelo-2026.html |
+| 845 | 업무·생산성 | PDI CStore Essentials vs Petrosoft CStoreOffice vs Modisoft vs Neo Office in 2026: $29.99 to $89 per Store a Month | https://maldives7700-commits.github.io/guides/en-gas-station-convenience-store-back-office-pdi-petrosoft-modisoft-neo-office-2026.html |
+| 846 | 업무·생산성 | Zutobi vs Greenlight vs Driving School Manager vs DriveOS in 2026: $99 a Month vs £0.30 or C$2.45 per Active Student | https://maldives7700-commits.github.io/guides/en-driving-school-software-zutobi-greenlight-drivingschoolmanager-driveos-2026.html |
+| 847 | 업무·생산성 | Casebook vs CharityTracker vs Bonterra Apricot vs CaseWorthy in 2026: $20 to $99 per User — Two Vendors Refuse to Quote | https://maldives7700-commits.github.io/guides/en-social-services-case-management-casebook-charitytracker-bonterra-apricot-caseworthy-2026.html |
+| 848 | 업무·생산성 | Inspect Point vs BuildingReports vs FireLab Aries vs ZenFire in 2026: $50 to $499 a Month — and the Two Quote-Only Leaders | https://maldives7700-commits.github.io/guides/en-fire-protection-inspection-software-inspect-point-buildingreports-firelab-zenfire-2026.html |
+| 849 | 업무·생산성 | Employee Navigator vs bswift vs Selerix vs PlanSource in 2026: $3.00 to $5.20 PEPM — the Rate Is Public, the Quote Is Not | https://maldives7700-commits.github.io/guides/en-benefits-administration-software-employee-navigator-bswift-selerix-plansource-2026.html |
+| 850 | 업무·생산성 | NRS vs KORONA POS vs Bottle POS vs Cloud Retailer in 2026: $19.95 to $75 a Month per Lane — and What Happens If You Keep Your Own Card Processor | https://maldives7700-commits.github.io/guides/en-liquor-store-pos-software-nrs-korona-bottlepos-cloudretailer-2026.html |
+| 851 | 소비·절약 | 소비자원 피해구제·분쟁조정 완전 정리 (2027) — 1372 상담 후 피해구제 30일(최대 60일 연장), 분쟁조정 30일·수락 15일, 소비자분쟁해결기준 2025-12-18 개정 | https://maldives7700-commits.github.io/guides/consumer-dispute-mediation-kca-remedy-2027-guide.html |
+| 852 | 제도·변화 | 개발제한구역(그린벨트) 완전 정리 (2027) — 허가 없이 건축·형질변경 불가, 신고 위반 과태료 500만 원, 이행강제금·보전부담금 계산 | https://maldives7700-commits.github.io/guides/greenbelt-development-restriction-permit-fee-2027-guide.html |
+| 853 | 제도·변화 | 근로계약서·임금명세서 완전 정리 (2027) — 근로조건 미명시 500만 원 이하 벌금, 임금명세서 미교부 과태료 30·50·100만 원 | https://maldives7700-commits.github.io/guides/employment-contract-pay-statement-penalty-2027-guide.html |
+| 854 | 금융·안전 | 실화책임법·화재 배상 완전 정리 (2027) — 경과실도 배상책임, 중대한 과실 아니면 법원 감경, 화재보험 고의·중과실 면책과 보험사 구상 | https://maldives7700-commits.github.io/guides/fire-liability-compensation-fire-insurance-2027-guide.html |
+| 855 | 제도·변화 | 촉법소년 완전 정리 (2027) — 현행 만 10세 이상 14세 미만, 보호처분 1~10호 기간·나이 제한, 정부 13세 하향 추진(2026-12-08 발표) | https://maldives7700-commits.github.io/guides/juvenile-offender-protective-disposition-2027-guide.html |
+| 856 | 금융·안전 | 국세 불복 완전 정리 (2027) — 90일 기한, 이의신청 30일·심사·심판 90일, 심사·심판 택일 전치, 집행정지·경정청구 5년 | https://maldives7700-commits.github.io/guides/tax-appeal-reconsideration-tribunal-2027-guide.html |
+| 857 | 소비·절약 | 암표·공연 티켓 취소 완전 정리 (2027) — 부정구매·부정판매 1년 이하 징역·1천만 원 벌금, 과징금 최대 50배, 취소 수수료 10일 전 전액~당일 90% | https://maldives7700-commits.github.io/guides/ticket-scalping-penalty-cancellation-refund-2027-guide.html |
+| 858 | 금융·안전 | 아동학대·노인학대 완전 정리 (2027) — 신고의무자 과태료 1,000만/500만 원, 신체·정서 학대 5년 이하·5천만 원, 상해 7년·7천만 원 | https://maldives7700-commits.github.io/guides/child-elder-abuse-report-protection-2027-guide.html |
+| 859 | 금융·안전 | 마약·대마 처벌 완전 정리 (2027) — 필로폰 투약·소지 10년 이하·1억 원, 대마 흡연 5년 이하·5천만 원, 마약 매매·밀수 무기 또는 5년 이상 | https://maldives7700-commits.github.io/guides/drug-marijuana-penalty-law-2027-guide.html |
+| 860 | 지원금·혜택 | 근로자 생활안정자금 완전 정리 (2027) — 연 1.5%, 1인 2,000만 원, 의료비 1,000만·자녀양육 500만·혼례 1,250만, 2027 예산 1,010억 원 | https://maldives7700-commits.github.io/guides/worker-living-stability-loan-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
