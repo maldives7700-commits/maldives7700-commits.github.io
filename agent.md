@@ -848,6 +848,26 @@
 | 778 | 건강·생활 | 인공관절·허리디스크 수술비 완전 정리 — 무릎 편측 250만~350만, 로봇 비급여, 5세대 실손 50%, 본인부담상한제 90만~843만 (2026~2027) | https://maldives7700-commits.github.io/guides/knee-hip-joint-replacement-spine-surgery-cost-silson-2027-guide.html |
 | 779 | 지원금·혜택 | 발달장애인 주간활동·방과후활동·최중증 통합돌봄 완전 정리 — 월 132/176시간, 방과후 66시간, 선정 80점, 2027년 3.3만 명 확대 (2026~2027) | https://maldives7700-commits.github.io/guides/severe-developmental-disability-integrated-care-day-activity-2027-guide.html |
 | 780 | 지원금·혜택 | 지역사회서비스투자사업(바우처) 완전 정리 — 중위소득 140%, 월 10만~32만 원 중 10~40% 본인부담, 27일 전송·익월 1일 이용 (2026~2027) | https://maldives7700-commits.github.io/guides/community-social-service-voucher-2027-guide.html |
+| 781 | 업무·생산성 | ESO vs ImageTrend vs ZOLL emsCharts vs AngelTrack in 2026: Quote-Only Suites vs AngelTrack's $778–$2,988 a Month | https://maldives7700-commits.github.io/guides/en-ems-epcr-software-eso-imagetrend-zoll-emscharts-angeltrack-2026.html |
+| 782 | 업무·생산성 | First Due vs ESO Fire RMS vs Vector Solutions vs RedNMX in 2026: Public Quotes from $9,435 to $16,800 a Year | https://maldives7700-commits.github.io/guides/en-fire-department-rms-first-due-eso-fire-vector-solutions-2026.html |
+| 783 | 업무·생산성 | Axon Evidence vs Mark43 vs CentralSquare vs CivicEye in 2026: $21.35–$64.05 per User vs Quote-Only RMS Suites | https://maldives7700-commits.github.io/guides/en-law-enforcement-rms-axon-mark43-centralsquare-civiceye-2026.html |
+| 784 | 업무·생산성 | Muni-Link vs CUSI vs Tyler Incode vs BS&A in 2026: $0.35 per Meter vs $400 a Month vs Suite Quotes | https://maldives7700-commits.github.io/guides/en-municipal-utility-billing-muni-link-cusi-tyler-incode-bsa-2026.html |
+| 785 | 업무·생산성 | ServiceCore vs PumpDocket vs SepticCycle vs LayCor in 2026: $49–$454 a Month for Septic and Porta-Potty Operators | https://maldives7700-commits.github.io/guides/en-septic-portable-toilet-software-servicecore-pumpdocket-septiccycle-laycor-2026.html |
+| 786 | 업무·생산성 | Yeti vs Plowdesk vs Plow360 vs CrewTracker in 2026: $66.50–$945 a Month Priced by Site, Not by Driver | https://maldives7700-commits.github.io/guides/en-snow-removal-software-yeti-plowdesk-plow360-crewtracker-2026.html |
+| 787 | 업무·생산성 | OrbisX vs Urable vs Mobile Tech RX vs Tint Wiz in 2026: $70–$199 a Month, Flat per Shop or per Seat | https://maldives7700-commits.github.io/guides/en-auto-detailing-tint-ppf-software-orbisx-urable-mobiletechrx-tintwiz-2026.html |
+| 788 | 업무·생산성 | ProShop vs JobBOSS² vs E2 Shop System vs Fulcrum in 2026: $6,000 to $21,000 a Year Plus $5,000–$50,000 Implementation | https://maldives7700-commits.github.io/guides/en-cnc-machine-shop-erp-proshop-jobboss2-e2-fulcrum-2026.html |
+| 789 | 업무·생산성 | ChargePoint vs AmpUp vs EV Connect vs SWTCH in 2026: $190–$375 per L2 Port a Year vs Quote-Only Networks | https://maldives7700-commits.github.io/guides/en-ev-charging-network-software-chargepoint-ampup-evconnect-swtch-2026.html |
+| 790 | 업무·생산성 | Safefood 360° vs Trustwell FoodLogiQ vs FoodDocs vs SafetyCulture (Mitti) in 2026: $24 a Seat vs $69 a Site vs $32,000+ a Year | https://maldives7700-commits.github.io/guides/en-food-safety-compliance-safefood360-trustwell-foodlogiq-fooddocs-mitti-2026.html |
+| 791 | 지원금·혜택 | 2027 청년문화패스(구 청년문화예술패스) 완전 정리 — 19~34세 전면 확대, 국비 수도권 10만·비수도권 15만 원, 체육 분야 추가 | https://maldives7700-commits.github.io/guides/youth-culture-arts-pass-2027-guide.html |
+| 792 | 금융·안전 | 2027 청약 특별공급 완전 정리 — 신혼부부·생애최초·신생아·다자녀·노부모부양 조건과 2026 소득기준표(3인 이하 753만 원·4인 880만 원) | https://maldives7700-commits.github.io/guides/housing-subscription-special-supply-conditions-2027-guide.html |
+| 793 | 건강·생활 | 2027 골다공증 골밀도 검사·치료제 건강보험 완전 정리 — 국가검진 54·60·66세 여성 무료, T-점수 -2.5 이하 약 급여, -2.0까지 최대 2년 연장 | https://maldives7700-commits.github.io/guides/osteoporosis-bone-density-test-drugs-insurance-2027-guide.html |
+| 794 | 금융·안전 | 2027 국민연금 크레딧 완전 정리 — 출산 둘째 15개월·군복무 전역자 전 기간 인정, 실업크레딧 본인 25%·최대 12개월 | https://maldives7700-commits.github.io/guides/national-pension-credit-childbirth-military-unemployment-2027-guide.html |
+| 795 | 제도·변화 | 공증 종류·수수료 총정리 (2027) — 차용증 1,000만 원 51,500원·1억 원 321,500원, 사서증서 인증은 절반, 화상공증까지 | https://maldives7700-commits.github.io/guides/notarization-types-fee-effect-2027-guide.html |
+| 796 | 지원금·혜택 | 중장년내일센터·여성경력온센터(구 새일센터) 완전 정리 (2027) — 40세 이상 생애경력설계·전직스쿨·재도약, 경력단절 여성 무료 재취업 지원 | https://maldives7700-commits.github.io/guides/midlife-newstart-center-saeil-women-reemployment-2027-guide.html |
+| 797 | 금융·안전 | 오피스텔 주거용 전환 세금 완전 정리 (2027) — 취득세 4.6%, 재산세 주택분이면 주택 수 가산, 양도세·부가세·전입신고까지 | https://maldives7700-commits.github.io/guides/officetel-residential-conversion-tax-jeonse-2027-guide.html |
+| 798 | 건강·생활 | 묘지·봉안·자연장(수목장·잔디장) 완전 정리 (2027) — 매장 30년·자연장 40년, 서울 자연장 50만 원, 관내·관외 요금과 장례비 세금 공제 | https://maldives7700-commits.github.io/guides/cemetery-natural-burial-funeral-facility-2027-guide.html |
+| 799 | 지원금·혜택 | 2027 자립준비청년(보호종료아동) 완전 정리 — 자립수당 월 50만 원·자립정착금 1,000~2,000만 원, 청소년복지시설 퇴소자 전국 확대 | https://maldives7700-commits.github.io/guides/independence-preparation-youth-allowance-settlement-fund-2027-guide.html |
+| 800 | 건강·생활 | 일차의료 만성질환관리(동네의원) 완전 정리 (2027) — 고혈압·당뇨병 등록 시 본인부담 30%→20%, 연 최대 8만 포인트, 참여 의원 찾기와 등록 절차 | https://maldives7700-commits.github.io/guides/primary-care-chronic-disease-management-20percent-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
