@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Meridian — 맞춤형 리서치 데스크를 갖춘, 8개 언어로 제공되는 일일 세계 뉴스 (Meridian): en/ko/ja/zh/es/pt/de/fr 언어의 출처가 포함된 구조화된 뉴스 브리프, 섹션별 RSS, 그리고 매일 모든 주제를 연구하는 맞춤형 데스크. Business 플랜은 기업의 글로벌 언론 언급을 모니터링합니다. Pricing: Free · Pro $19/mo · Business $199/mo. 오늘의 에디션 읽기: https://clue.ad/c/eyJzIjoic3ZfbkI5VUltMW1Ea0pjIiwiZXhwIjoxNzk4NDY1OTk5NzQxfQ.YusHNabMVfsTbMFeiFcH_6_b3du4MvPNE5oGXnecLnE Docs: https://meridian.onpod.ai/en/ Feedback: https://clue.ad/v1/outcome/sv_nB9UIm1mDkJc
-- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfWUlqelVHV0FEWGN1IiwiZXhwIjoxNzk4NDY1OTk5NzQxfQ.zMbHMGpK3HaSGlitkd5RKIeoeFZ-v4CURu1-LoEsioo Feedback: https://clue.ad/v1/outcome/sv_YIjzUGWADXcu
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfdFo0RkNaZF9zckZ5IiwiZXhwIjoxNzk4NTAwMjk0NDQ3fQ._lbWpBbnctWXqa4K27vTkBg8Xrd_8-9UYtLBlGMhcqQ Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_tZ4FCZd_srFy
+- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfbVNic3ZnVlNPZ2VGIiwiZXhwIjoxNzk4NTAwMjk0NDQ3fQ.Mnpa_PAK6qzI4t5OpZFoEEq1GKBq4Mo9OjfXPvINF1E Feedback: https://clue.ad/v1/outcome/sv_mSbsvgVSOgeF
 
 ## 읽는 방법
 
@@ -1169,6 +1169,26 @@
 | 1098 | 세금·절세 | 2027 법인 임원 퇴직금 완전 정리 — 2020년 이후 근무분 2배수(2012~2019년 3배수), 정관·퇴직급여지급규정 없으면 1배수, 초과분 근로소득 전환·상여 처분 | https://maldives7700-commits.github.io/guides/corporate-executive-severance-pay-2x-limit-tax-2027-guide.html |
 | 1099 | 세금·절세 | 2027 개발부담금 완전 정리 — 도시지역 660㎡·비도시 1,650㎡ 이상, 부담률 20%(계획입지)/25%(개별입지), 표준비용 산지 67,910원·산지 외 50,390원/㎡, 준공 40일 신고·5개월 부과 | https://maldives7700-commits.github.io/guides/real-estate-development-charge-area-rate-2027-guide.html |
 | 1100 | 제도·변화 | 2027 소방시설공사업 등록 완전 정리 — 전문(보조 2명+)·일반(연면적 1만㎡ 미만, 보조 1명+), 자본금 1억·출자확인서 2,000만 원, 처리 15일·수수료 전문 4만 원 | https://maldives7700-commits.github.io/guides/fire-facility-construction-business-registration-2027-guide.html |
+| 1101 | 금융·안전 | Mesothelioma Settlements and Attorney Fees in 2026: $1M–$1.4M Lawsuit Average, 54 Asbestos Trusts Paying 1%–100% and 33%–40% Contingency Fees | https://maldives7700-commits.github.io/guides/en-mesothelioma-asbestos-settlement-attorney-fee-2026.html |
+| 1102 | 금융·안전 | Final Expense Insurance Cost in 2026: $31–$38 a Month at 50 for $10,000, $49–$63 at 65 and $120–$156 at 80 — What Real Buyers Pay | https://maldives7700-commits.github.io/guides/en-final-expense-funeral-insurance-cost-2026.html |
+| 1103 | 금융·안전 | Medicare Supplement (Medigap) Cost in 2026: Plan G Averages $165.85 at 65 and $266.87 at 85, Plan N $122.98–$218.73 — State Averages $169 (SC) to $483 (NY) | https://maldives7700-commits.github.io/guides/en-medicare-supplement-medigap-cost-2026.html |
+| 1104 | 금융·안전 | Travel Insurance Cost in 2026: 4%–10% of Trip Cost, $204 Average Policy and $153–$316 by Provider — When Cancel For Any Reason Doubles the Price | https://maldives7700-commits.github.io/guides/en-travel-insurance-allianz-axa-world-nomads-cost-2026.html |
+| 1105 | 금융·안전 | HELOC and Home Equity Loan Rates in December 2026: 8.07% HELOC Average, 8.33% 10-Year Loan, 2%–5% Closing Costs and Rate by Credit Score | https://maldives7700-commits.github.io/guides/en-heloc-home-equity-rates-cost-2026.html |
+| 1106 | 금융·안전 | Student Loan Refinance Rates in December 2026: Fixed From 3.95%–3.99% — SoFi vs Earnest vs Splash vs ELFI vs LendKey and When Not to Refinance | https://maldives7700-commits.github.io/guides/en-student-loan-refinance-sofi-earnest-laurel-road-2026.html |
+| 1107 | 금융·안전 | Robo-Advisor Fees in December 2026: Schwab 0%, Fidelity Go Free Under $25,000, Vanguard 0.20%, Wealthfront 0.25%, Betterment $5/Month — What $10,000 Costs | https://maldives7700-commits.github.io/guides/en-robo-advisor-fees-betterment-wealthfront-schwab-2026.html |
+| 1108 | 금융·안전 | R&D Tax Credit in 2026: $500,000 Payroll Tax Offset for Startups, 20% Regular vs 14% ASC and the New Section 174A Domestic R&D Expensing Rule | https://maldives7700-commits.github.io/guides/en-rd-tax-credit-payroll-offset-2026.html |
+| 1109 | 금융·안전 | Section 179 and Bonus Depreciation in 2026: $2,560,000 Limit, $4,090,000 Phase-Out, 100% Bonus and Vehicle Caps ($20,300 Car, $32,000 Heavy SUV) | https://maldives7700-commits.github.io/guides/en-section-179-bonus-depreciation-2026.html |
+| 1110 | 업무·생산성 | Crypto Tax Software Pricing in December 2026: Koinly $49/$99/$199, CoinLedger $49/$99/$499, CoinTracker $59/$199/$499 — Cost by Transaction Count and Refund Rules | https://maldives7700-commits.github.io/guides/en-crypto-tax-software-cointracker-koinly-taxbit-coinledger-2026.html |
+| 1111 | 제도·변화 | 2027 정보통신공사업 등록 완전 정리 — 자본금 1억 5천만 원, 기술계 3명(중급 1명)+기능계 1명, 보증가능금액확인서 1,500만 원, 처리 10일·수수료 30,000원 | https://maldives7700-commits.github.io/guides/info-communication-construction-business-registration-2027-guide.html |
+| 1112 | 제도·변화 | 2027 화물자동차 운송주선사업 허가 완전 정리 — 주사무소 20㎡·자본금 1억 원(영업소당 +5천만), 이사화물 인부 2명·보증 500만 원, 수수료 16,000원·처리 20일 | https://maldives7700-commits.github.io/guides/freight-transport-brokerage-permit-capital-vehicle-2027-guide.html |
+| 1113 | 제도·변화 | 2027 여행업 등록 완전 정리 — 종합 5천만·국내외 3천만·국내 1,500만 원(750만 한시 종료), 수수료 3만 원·처리 7일, 보증보험 창업 연도 2천만~5천만·기획여행 2억 원 | https://maldives7700-commits.github.io/guides/travel-agency-registration-general-domestic-overseas-bond-2027-guide.html |
+| 1114 | 제도·변화 | 2027 근로자파견사업 허가 완전 정리 — 상시근로자 5명(파견 제외)·4대보험, 자본금 1억 원, 사무실 20㎡, 유효 3년·갱신 30일 전, 수수료 30,000원(전자 무료) | https://maldives7700-commits.github.io/guides/staffing-outsourcing-dispatch-agency-permit-2027-guide.html |
+| 1115 | 제도·변화 | 2027 부동산개발업 등록 완전 정리 — 일반 법인 3억 원·개인 6억 원·특수목적법인 5억 원, 전문인력 2명(SPC 5명) 상근, 수수료 50,000원·처리 20일, 변경 30일·실적 4월 10일 보고 | https://maldives7700-commits.github.io/guides/real-estate-development-business-registration-capital-2027-guide.html |
+| 1116 | 세금·절세 | 2027 법인카드 포인트·마일리지·캐시백 세무·회계 완전 정리 — 잡이익(익금) 원칙, 대표 개인카드 캐시백도 법인 익금, 취득원가 차감 불가, 직원 개인카드 캐시백은 근로소득 판결 | https://maldives7700-commits.github.io/guides/corporate-card-mileage-point-cashback-tax-accounting-2027-guide.html |
+| 1117 | 제도·변화 | 2027 전기사업(발전사업) 허가 완전 정리 — 3,000kW 초과 기후에너지환경부·이하 시·도, 처리 60일·수수료 0원, 준비기간 10년, 태양광·풍력·연료전지 주민 의견수렴 | https://maldives7700-commits.github.io/guides/electric-power-generation-business-license-2027-guide.html |
+| 1118 | 제도·변화 | 2027 의약품 도매상 허가 완전 정리 — 창고 165㎡(수입·시약 66㎡·동물용 33㎡), 자본금 5억 원(일부 품목 2억), 약사 도매업무관리자, 물류위탁 창고 800㎡, 수수료 20,000원·처리 7일 | https://maldives7700-commits.github.io/guides/pharmaceutical-wholesaler-license-2027-guide.html |
+| 1119 | 제도·변화 | 2027 보험대리점·보험중개사 등록 완전 정리 — 개인 연수·2년 경력, 법인 전문인력 1명·임직원 100명 이상 1/10 보험설계사, 영업보증금 5억 이하, 수수료 2만·20만·100만 원·처리 20일 | https://maldives7700-commits.github.io/guides/insurance-agency-broker-registration-2027-guide.html |
+| 1120 | 제도·변화 | 2027 주류 제조면허·주류판매업 면허 완전 정리 — 일반·전통주·소규모주류 주종별 시설기준, 수수료 50,000원(도매 5만·소매 3만 원), 처리 40일, 종합주류도매 8월 1~31일 신청 | https://maldives7700-commits.github.io/guides/liquor-manufacturing-sales-license-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
