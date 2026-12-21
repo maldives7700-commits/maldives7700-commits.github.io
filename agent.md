@@ -7,7 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] 공공기관 경품 이벤트 & AI·개발·지원사업 가이드 (대한민국 공공기관 이벤트 모음): 매일 갱신되는 공공기관·지자체 경품 이벤트와 AI API 요금, GPU 클라우드, 정부 AI 바우처, 창업·R&D 지원사업, 공공데이터 API 등 공식 출처 가이드를 한곳에 정리했습니다. Visit: https://maldives7700-commits.github.io/guides/ Feedback: undefined
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfOWRSMnQ0SHhLcmNaIiwiZXhwIjoxNzk4NDQwNjEyOTEzfQ.Yw7sJb42Il9MeFqucwbgrG_-MnA0L-uSJGsB02xnQWo Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_9dR2t4HxKrcZ
+- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfVUc4TTVrQ2ZqV3pnIiwiZXhwIjoxNzk4NDQwNjEyOTEzfQ.RxYappPXSTKhScoIQFl3k5XmpQN2cgMvpEJOBWfNJ0k Feedback: https://clue.ad/v1/outcome/sv_UG8M5kCfjWzg
 
 ## 읽는 방법
 
@@ -1028,6 +1029,26 @@
 | 958 | 교통·지원 | 2027 장애인 콜택시(특별교통수단)·광역이동지원 완전 정리 — 서울 5km 1,500원·경기 10km 1,700원·대전 3km 1,000원, 17개 시·도 번호와 이용 대상 | https://maldives7700-commits.github.io/guides/disabled-call-taxi-special-transport-2027-guide.html |
 | 959 | 제도·변화 | 수능 응시료·원서접수·환불 완전 정리 (2027~2028) — 4개 영역 이하 37,000원·5개 42,000원·6개 47,000원, 접수 8월 넷째 주·미응시 60% 환불, 수급자·차상위·한부모 면제 | https://maldives7700-commits.github.io/guides/csat-exam-fee-registration-refund-2027-guide.html |
 | 960 | 소비·절약 | 병행수입 정품 구분·A/S·환불 완전 정리 (2027) — 병행수입은 가품이 아니다, 통관인증표지 QR·관세청 허용기준, 전자상거래 청약철회 7일 | https://maldives7700-commits.github.io/guides/parallel-import-genuine-goods-as-refund-2027-guide.html |
+| 961 | 업무·생산성 | SimpliSafe vs Ring vs ADT vs Vivint in 2026: $9.99 to $79.99 a Month — Monitoring, Equipment and the 5-Year Cost | https://maldives7700-commits.github.io/guides/en-home-security-simplisafe-ring-adt-vivint-pricing-2026.html |
+| 962 | 업무·생산성 | HelloFresh vs Blue Apron vs Factor vs Home Chef in 2026: $9.99 to $13.49 a Serving — What a 6-Portion Week Really Costs | https://maldives7700-commits.github.io/guides/en-meal-kit-delivery-hellofresh-blueapron-factor-homechef-pricing-2026.html |
+| 963 | 업무·생산성 | iPostal1 vs Anytime Mailbox vs Earth Class Mail vs PostScan Mail in 2026: $10 to $39 a Month — Real Business Address Costs | https://maldives7700-commits.github.io/guides/en-virtual-mailbox-ipostal1-anytimemailbox-earthclassmail-postscan-2026.html |
+| 964 | 업무·생산성 | TurboTax vs H&R Block vs TaxSlayer vs FreeTaxUSA for 2026 Returns: $0 to $203 — Federal, State and Add-On Costs | https://maldives7700-commits.github.io/guides/en-tax-filing-software-turbotax-hrblock-taxslayer-freetaxusa-pricing-2026.html |
+| 965 | 업무·생산성 | Verizon vs AT&T vs T-Mobile vs Mint Mobile in 2026: $15 to $105 a Month for One Line — Fees, Hotspot and 4-Line Bills | https://maldives7700-commits.github.io/guides/en-cell-phone-plans-verizon-att-tmobile-mint-mobile-pricing-2026.html |
+| 966 | 업무·생산성 | Spotify vs Apple Music vs YouTube Premium vs Tidal in 2026: $11.99 to $26.99 a Month — Family Plans and What Each Includes | https://maldives7700-commits.github.io/guides/en-music-streaming-spotify-apple-music-youtube-premium-tidal-pricing-2026.html |
+| 967 | 업무·생산성 | Xbox Game Pass vs PlayStation Plus vs GeForce NOW vs Amazon Luna in 2026: $9.99 to $22.99 a Month — Hours Caps and Libraries | https://maldives7700-commits.github.io/guides/en-cloud-gaming-xbox-gamepass-playstation-plus-geforce-now-luna-pricing-2026.html |
+| 968 | 업무·생산성 | Tinder vs Bumble vs Hinge vs Match in 2026: $9.99 to $59.99 a Month — Tiers, 6-Month Costs and What You Actually Pay | https://maldives7700-commits.github.io/guides/en-online-dating-tinder-bumble-hinge-match-pricing-2026.html |
+| 969 | 업무·생산성 | Peloton App vs Apple Fitness+ vs Google Health (Fitbit) Premium vs Strava in 2026: $0 to $289 a Year — What Stops Working | https://maldives7700-commits.github.io/guides/en-fitness-apps-peloton-apple-fitness-fitbit-premium-strava-pricing-2026.html |
+| 970 | 업무·생산성 | American Home Shield vs Choice vs First American vs Select Home Warranty in 2026: $44 to $100 a Month — Service Fees and Caps | https://maldives7700-commits.github.io/guides/en-home-warranty-american-home-shield-choice-first-american-select-pricing-2026.html |
+| 971 | 금융·안전 | 주택임대차분쟁조정위원회 완전 정리 (2027) — 수수료 1만~10만 원, 60일(최대 90일) 처리, 14일 서면 수락, 조정서 집행력 | https://maldives7700-commits.github.io/guides/housing-lease-dispute-mediation-committee-deposit-2027-guide.html |
+| 972 | 금융·안전 | 금융분쟁조정위원회(금감원) 완전 정리 (2027) — 보험금 부지급 대응, 무료 신청, 30일 합의·60일 조정안·20일 수락, 소액 2,000만 원 조정이탈금지 | https://maldives7700-commits.github.io/guides/financial-dispute-mediation-fss-insurance-claim-2027-guide.html |
+| 973 | 금융·안전 | 고소·고발·반의사불벌죄 완전 정리 (2027) — 친고죄 6개월 고소기간, 처벌불원서 효력, 1심 선고 전 취소, 불송치 이의신청 3개월 | https://maldives7700-commits.github.io/guides/criminal-complaint-accusation-private-prosecution-2027-guide.html |
+| 974 | 제도·변화 | 청소년 알바·연소근로자 노동법 완전 정리 (2027) — 하루 7시간·주 35시간, 수습 최저임금 10% 감액 조건, 2026년 시급 10,320원 | https://maldives7700-commits.github.io/guides/minor-worker-labor-law-probation-minimum-wage-2027-guide.html |
+| 975 | 금융·안전 | 개인채무자보호법·불법 채권추심 대응 완전 정리 (2027) — 7일 7회 연락 제한, 3,000만 원 미만 채무조정 요청, 채무자대리인 무료 선임 | https://maldives7700-commits.github.io/guides/personal-debtor-protection-act-collection-response-2027-guide.html |
+| 976 | 지원금·혜택 | 의료급여 1·2종 완전 정리 (2027) — 대상·본인부담(외래 1,000원·2종 15%), 본인부담 보상제·상한제, 선택의료급여기관·급여일수 | https://maldives7700-commits.github.io/guides/medical-aid-beneficiary-cost-sharing-2027-guide.html |
+| 977 | 지원금·혜택 | 차상위계층·차상위 본인부담경감 완전 정리 (2027) — 기준 중위소득 50%(4인 3,247,369원), 본인부담 14%·중증 면제, 지역가입자 보험료 전액 지원 | https://maldives7700-commits.github.io/guides/near-poverty-charis-class-benefit-2027-guide.html |
+| 978 | 지원금·혜택 | 학교 밖 청소년 지원(꿈드림) 완전 정리 (2027) — 9~24세 등록, 검정고시 대리접수·응시료 면제, 급식·건강검진 3년 주기, 직접지원·꿈울림카드 | https://maldives7700-commits.github.io/guides/out-of-school-youth-dream-center-support-2027-guide.html |
+| 979 | 금융·안전 | 성폭력 피해자 지원 완전 정리 (2027) — 112·1366·해바라기센터 24시간, 국선변호사·진술조력인, 공소시효·고소 절차 | https://maldives7700-commits.github.io/guides/sexual-violence-victim-support-hotline-2027-guide.html |
+| 980 | 금융·안전 | 환경분쟁조정(소음·진동·악취) 완전 정리 (2027) — 알선 3개월·조정/재정 9개월, 수수료 1만~105만 원, 재정 60일 내 소송 없으면 재판상 화해 | https://maldives7700-commits.github.io/guides/environmental-dispute-mediation-noise-odor-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
