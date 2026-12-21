@@ -768,6 +768,26 @@
 | 698 | 지원금·혜택 | 2027 노인 무임·경로우대 완전 정리 — 만 65세 생일부터 지하철 무료, KTX 평일 30%, 고궁·박물관 무료, 영화·공연 할인 | https://maldives7700-commits.github.io/guides/senior-welfare-discount-subway-culture-benefits-2027-guide.html |
 | 699 | 건강·생활 | 2027 어린이 국가예방접종·영유아 건강검진 완전 정리 — 19종 무료, 8차 검진, 2027년 HPV 9가·여성 12~26세·남성 12~13세·독감 15세 이하 | https://maldives7700-commits.github.io/guides/children-national-immunization-health-checkup-2027-guide.html |
 | 700 | 금융·안전 | 2027 아파트 주차장 길막·이중주차 처벌 완전 정리 — 일반교통방해 10년·업무방해 5년, 출입구 봉쇄 과태료 500만 원, 강제 견인 한계 | https://maldives7700-commits.github.io/guides/apartment-parking-blocking-legal-response-obstruction-2027-guide.html |
+| 701 | 업무·생산성 | GRUBBRR vs Bite vs Mashgin vs KioskBuddy in 2026: $50 Software, $199 Kiosks and $1,000 Vision Checkout | https://maldives7700-commits.github.io/guides/en-self-ordering-kiosk-grubbrr-bite-mashgin-kioskbuddy-2026.html |
+| 702 | 업무·생산성 | Chronicle vs PlotBox vs CemSites vs webCemeteries in 2026: Free to $165 a Month and Six of Twelve Vendors Hide Prices | https://maldives7700-commits.github.io/guides/en-cemetery-management-software-chronicle-plotbox-cemsites-2026.html |
+| 703 | 업무·생산성 | BarnManager vs Stable Secretary vs Equicty vs Equine Office in 2026: $40 Flat, $1.99 per Horse, €35 and $42.50 | https://maldives7700-commits.github.io/guides/en-equestrian-barn-management-barnmanager-stable-secretary-equicty-2026.html |
+| 704 | 업무·생산성 | Koha vs Follett Destiny vs Atriuum vs OPALS in 2026: $30 a Month Hosting, $3,421 for Three Schools and Two Free Systems | https://maldives7700-commits.github.io/guides/en-library-ils-software-koha-follett-destiny-atriuum-opals-2026.html |
+| 705 | 업무·생산성 | Wild Apricot vs iMIS vs MemberClicks vs GrowthZone in 2026: $66 to $992 a Month by Contact Count and a 20% Servicing Fee | https://maldives7700-commits.github.io/guides/en-association-membership-management-wildapricot-imis-memberclicks-growthzone-2026.html |
+| 706 | 업무·생산성 | Flight Schedule Pro vs MYFBO vs Total FBO vs FlightCircle in 2026: MYFBO Closed, $10 per Aircraft and ~$595 per Base | https://maldives7700-commits.github.io/guides/en-flight-school-fbo-software-flightschedulepro-myfbo-totalfbo-2026.html |
+| 707 | 업무·생산성 | Ops-Com vs T2 Systems vs Passport vs ParqEx in 2026: $400 a Month, $22,126 First Year, $50,000 a Year and $50 per Feature | https://maldives7700-commits.github.io/guides/en-parking-permit-management-opscom-t2-passport-parqex-2026.html |
+| 708 | 업무·생산성 | Oobeo vs FLASH Valet vs SMS Valet vs O-Valet in 2026: $96 a Year, $99 a Month and the Vendors That Won't Say | https://maldives7700-commits.github.io/guides/en-valet-parking-software-oobeo-flash-valet-sms-valet-2026.html |
+| 709 | 업무·생산성 | Farmbrite vs Tend vs Croptracker vs AgriWebb in 2026: $29 a Month, a Free Plan, $3,300 a Year and $300 per 150 Animals | https://maldives7700-commits.github.io/guides/en-farm-management-software-farmbrite-tend-croptracker-agriwebb-2026.html |
+| 710 | 업무·생산성 | TaxiCaller vs iCabbi vs Autocab vs YelowSoft in 2026: $28 per Vehicle, Per-Driver Quotes and $99 per 500 Trips | https://maldives7700-commits.github.io/guides/en-taxi-dispatch-software-taxicaller-icabbi-autocab-2026.html |
+| 711 | 금융·안전 | 무료 폰트·이미지 저작권 침해 합의금 요구 대처법 — 폰트 파일 vs 글자 모양, 내용증명 회신, 합의서·저작권위 조정 (2026~2027) | https://maldives7700-commits.github.io/guides/free-font-image-copyright-infringement-settlement-response-2027-guide.html |
+| 712 | 지원금·혜택 | 국민연금 vs 공무원연금 vs 사학연금 완전 비교 — 기여율·지급률·수령액과 공적연금 연계(합산 10년) (2026~2027) | https://maldives7700-commits.github.io/guides/national-vs-civil-servant-vs-private-school-pension-link-2027-guide.html |
+| 713 | 금융·안전 | 가정폭력·스토킹 접근금지 완전 정리 — 긴급응급조치·잠정조치, 피해자보호명령(2027.4.22. 시행), 위반 처벌과 1366 지원 (2026~2027) | https://maldives7700-commits.github.io/guides/domestic-violence-stalking-protection-order-2027-guide.html |
+| 714 | 지원금·혜택 | 2027 발달재활서비스 완전 정리 — 중위소득 180%·18세 미만, 월 18만~26만 원, 소득 구간별 본인부담 0~8만 원, 신청 절차 | https://maldives7700-commits.github.io/guides/developmental-rehabilitation-service-voucher-2027-guide.html |
+| 715 | 건강·생활 | 산후조리원 비용·환불 완전 정리 — 표준약관 계약금 10%·입실 31/21/10일 환불, 입실 후 10% 공제, 서울형 안심 산후조리원 140만~390만 원 (2027) | https://maldives7700-commits.github.io/guides/postpartum-care-center-cost-refund-support-2027-guide.html |
+| 716 | 여행·레저 | 내국인 면세점 구매 한도·해외여행 면세 범위 완전 정리 — $800·술 2L·담배·향수 100mL, 입국장 면세점, 자진신고 30% 감면 (2026~2027) | https://maldives7700-commits.github.io/guides/duty-free-shop-allowance-limit-2027-guide.html |
+| 717 | 지원금·혜택 | 2027 평생교육이용권(구 평생교육바우처) 완전 정리 — 연 35만 원·우수이용자 70만 원, 중위 65%·1인 가구 120%, NH농협 채움카드 | https://maldives7700-commits.github.io/guides/lifelong-education-voucher-2027-guide.html |
+| 718 | 지원금·혜택 | 2027 귀농·귀촌 지원 완전 정리 — 청년농 영농정착지원금 월 110만 원, 창업자금 3억·주택자금 7,500만 원(연 2.0%), 신청 자격·교육 8시간 | https://maldives7700-commits.github.io/guides/return-to-farm-rural-settlement-support-2027-guide.html |
+| 719 | 지원금·혜택 | 다문화가족 지원 완전 정리 — 한국어교육 1~4단계·통역번역·방문교육·자녀 언어발달, 다누리콜센터 1577-1366(13개 언어) (2026~2027) | https://maldives7700-commits.github.io/guides/multicultural-family-support-services-2027-guide.html |
+| 720 | 건강·생활 | 금연구역·흡연 과태료 완전 정리 — 10만 원·공동주택 5만 원, 학교 경계 30m, 합성니코틴 전자담배(2026.4.24. 시행), 흡연실 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/non-smoking-zone-smoking-fine-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
