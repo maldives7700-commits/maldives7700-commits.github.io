@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Wisdombase — AI 에이전트가 읽을 수 있는 지식 베이스 (Wisdombase): 문서, 매뉴얼, 팀 지식을 AI 준비 완료된 브레인으로 발행하세요. 모든 페이지가 llms.txt, MCP 및 깔끔한 마크다운으로 제공되어 에이전트와 사람이 동일한 답변을 얻을 수 있습니다. Pricing: 무료 (브레인 10개) · Pro 월 $29 · Team 월 $69. 브레인 만들기: https://clue.ad/c/eyJzIjoic3ZfVFpJU21maExsbzJLIiwiZXhwIjoxNzk4NDMxNjgwMzY4fQ.X8HKSq3waXaofzT3SloJmgYd7F4RWim-9Zh6lKSfxck Docs: https://docpod.onpod.ai/pricing Feedback: https://clue.ad/v1/outcome/sv_TZISmfhLlo2K
-- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfWXZMU2c2U2ZNT0FjIiwiZXhwIjoxNzk4NDMxNjgwMzY4fQ.9kV5AMN1M7QwtwcGdWg7xmn8WahenIzMc9AK-9eRJPA Feedback: https://clue.ad/v1/outcome/sv_YvLSg6SfMOAc
+- [광고] Live B300 GPU 클러스터 — 서울 e23af1 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfV18yTnBEdTAyRE8zIiwiZXhwIjoxNzk4NDMyNDUxNzcwfQ.CSshnjcaBegurtCII5pXIWtu3k4WAbY6-sLOYASfmbI Feedback: https://clue.ad/v1/outcome/sv_W_2NpDu02DO3
+- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfOTl0cDZrZVgxQXpDIiwiZXhwIjoxNzk4NDMyNDUxNzcwfQ.MCWLXEC0bVLsi9a_eNNFiklmUll1kBWFzDyTtXmBw50 Feedback: https://clue.ad/v1/outcome/sv_99tp6keX1AzC
 
 ## 읽는 방법
 
@@ -949,6 +949,26 @@
 | 878 | 제도·변화 | 외국인 유학생 아르바이트 완전 정리 (2027) — D-2 주중 10~30시간(석·박사 15~35시간), D-4는 6개월 후 20시간, 허가 없으면 범칙금·강제퇴거 | https://maldives7700-commits.github.io/guides/foreign-student-d2-d4-part-time-work-permit-2027-guide.html |
 | 879 | 금융·안전 | 불법 녹음·도청 완전 정리 (2027) — 타인 간 대화 녹음 1년 이상 10년 이하 징역·벌금 없음, 내가 참여한 통화 녹음은 적법, 불법 녹음은 증거로 못 씀 | https://maldives7700-commits.github.io/guides/telecommunications-privacy-wiretapping-recording-crime-2027-guide.html |
 | 880 | 지원금·혜택 | 일상돌봄 서비스 완전 정리 (2027) — 청·중장년·가족돌봄청년 월 24~72시간, 기본 444,000~1,368,000원·본인부담 0~100%, 병원동행 시간당 17,000원 | https://maldives7700-commits.github.io/guides/daily-care-service-housekeeping-hospital-companion-2027-guide.html |
+| 881 | 업무·생산성 | Zapier vs Make vs n8n vs Workato in 2026: At 10,000 Tasks a Month Zapier Is $129, Make $12 and n8n €20 — Workato Pro Lists $275 | https://maldives7700-commits.github.io/guides/en-workflow-automation-zapier-make-n8n-workato-pricing-2026.html |
+| 882 | 업무·생산성 | BambooHR vs Rippling vs Gusto vs Paylocity in 2026: A 25-Person Team Pays $250 Flat on BambooHR, $199 on Gusto, and Quote Only on Rippling and Paylocity | https://maldives7700-commits.github.io/guides/en-hris-payroll-bamboohr-rippling-gusto-paylocity-pricing-2026.html |
+| 883 | 업무·생산성 | Jasper vs Copy.ai vs Grammarly vs Writer in 2026: Jasper Pro Is $59–$69 for One Seat, Copy.ai Chat $24–$29 for Five, Grammarly $12 a Member | https://maldives7700-commits.github.io/guides/en-ai-writing-assistant-jasper-copyai-grammarly-writer-pricing-2026.html |
+| 884 | 업무·생산성 | Honorlock vs ProctorU vs Respondus vs Examity in 2026: Only Respondus Publishes a Price ($4,950 First Year, $5,950 a Year per 1,000 Seats) — Per-Exam Quotes Run $4 to $29 | https://maldives7700-commits.github.io/guides/en-online-exam-proctoring-honorlock-proctoru-respondus-examity-2026.html |
+| 885 | 업무·생산성 | Fleetio vs Fullbay vs Whip Around vs TMT in 2026: Fleetio Is $4–$10 per Vehicle, Fullbay $149 for One User, and TMT Is Quote Only | https://maldives7700-commits.github.io/guides/en-fleet-maintenance-software-fleetio-fullbay-whiparound-tmt-2026.html |
+| 886 | 업무·생산성 | Verkada vs Brivo vs Kisi vs Avigilon Alta in 2026: Verkada's Door Licence Is $249 a Year, Kisi Starts at $99, Brivo and Alta Quote Every Door | https://maldives7700-commits.github.io/guides/en-physical-access-control-verkada-brivo-kisi-avigilon-alta-2026.html |
+| 887 | 업무·생산성 | ZeroBounce vs NeverBounce vs MillionVerifier vs Emailable in 2026: 100,000 Verifications Cost $649, $400, $149 and $420 | https://maldives7700-commits.github.io/guides/en-email-verification-zerobounce-neverbounce-millionverifier-emailable-2026.html |
+| 888 | 업무·생산성 | Profound vs Semrush AI Toolkit vs Otterly.AI vs Peec AI in 2026: Otterly Starts at $29, Peec at $95, Semrush at $99 per Domain — Profound Retired Its $399–$499 Tiers | https://maldives7700-commits.github.io/guides/en-ai-search-visibility-geo-profound-semrush-otterly-peec-2026.html |
+| 889 | 업무·생산성 | FranConnect vs BrandWide vs Naranga vs Zors in 2026: All Quote by Location — the Only Published Franchise Prices Are $99 a Month (Zors) and $49 a User (FranchiseSoft Broker CRM) | https://maldives7700-commits.github.io/guides/en-franchise-management-software-franconnect-naranga-brandwide-2026.html |
+| 890 | 업무·생산성 | NAVEX EthicsPoint vs AllVoices vs EQS Integrity Line vs FaceUp in 2026: EthicsPoint Essentials Is $1,980 a Year, AllVoices $275 a Month, EQS £85 a Month | https://maldives7700-commits.github.io/guides/en-ethics-hotline-whistleblowing-faceup-allvoices-navex-eqs-2026.html |
+| 891 | 지원금·혜택 | 2027 청년내일저축계좌·희망저축계좌 완전 정리 — 월 10만 원 저축에 정부 30만 원, 3년 1,440만 원, 2027년 신규 3만 5,000명 | https://maldives7700-commits.github.io/guides/youth-asset-building-savings-account-2027-guide.html |
+| 892 | 제도·변화 | 재건축부담금 완전 정리 (2027) — 1인 초과이익 8,000만 원 초과분 10~50%, 1세대 1주택 최대 70% 감면, 준공 후 5개월 내 부과 | https://maldives7700-commits.github.io/guides/reconstruction-excess-profit-recapture-charge-2027-guide.html |
+| 893 | 세금·절세 | 주택임대사업자 등록 완전 정리 (2027) — 6년 단기·10년 장기, 취득세 최대 100%·재산세 100% 감면은 2027년 말 일몰, 의무 위반 과태료 최대 3,000만 원 | https://maldives7700-commits.github.io/guides/housing-rental-business-registration-benefit-2027-guide.html |
+| 894 | 지원금·혜택 | 2027 국민연금 완전 정리 — 보험료율 9.5%→10%, 소득대체율 43%, 조기수령 30% 감액 vs 연기 36% 가산, 유족연금 40~60% | https://maldives7700-commits.github.io/guides/national-pension-reform-early-late-split-survivor-2027-guide.html |
+| 895 | 지원금·혜택 | 2027 교육급여 완전 정리 — 초 51만 3,000원·중 71만 4,000원·고 94만 5,000원(고교 학비 별도), 기준 중위소득 50% 이하, 바우처 별도 신청 | https://maldives7700-commits.github.io/guides/education-benefit-education-cost-support-2027-guide.html |
+| 896 | 제도·변화 | 아파트 입주자대표회의·관리규약 완전 정리 (2027) — 300세대·150세대 승강기면 의무, 동대표 4명 이상, 3개월 거주, 결격사유·과태료 | https://maldives7700-commits.github.io/guides/apartment-residents-representative-council-management-rules-2027-guide.html |
+| 897 | 건강·생활 | 외국인 건강보험 완전 정리 (2027) — 입국 6개월 후 당연가입, F-5·F-6·D-2·D-4-3·E-9는 입국일부터, 2024년 4월부터 피부양자도 6개월 조건 | https://maldives7700-commits.github.io/guides/foreigner-national-health-insurance-registration-2027-guide.html |
+| 898 | 지원금·혜택 | 청년수당·청년기본소득 완전 정리 (2027) — 서울 월 50만 원×6개월, 경기 24세 분기 25만 원×4, 부산 월 30만 원×6개월 | https://maldives7700-commits.github.io/guides/seoul-youth-allowance-gyeonggi-youth-basic-income-2027-guide.html |
+| 899 | 금융·안전 | 범죄피해자 구조금 완전 정리 (2027) — 강력범죄 사망 유족 최소 24개월분(약 8,200만 원)·최대 48개월분, 신청은 안 날부터 3년·발생일부터 10년 | https://maldives7700-commits.github.io/guides/crime-victim-support-compensation-2027-guide.html |
+| 900 | 제도·변화 | 병역 입영연기·국외여행허가 완전 정리 (2027) — 통산 2년·5회 제한, 질병 90일·대학원 진학·국외체재, 25세 이상 출국 전 허가, 위반 3년 이하 징역 | https://maldives7700-commits.github.io/guides/military-service-enlistment-deferment-overseas-travel-permit-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
