@@ -7,8 +7,7 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Meridian — 맞춤형 리서치 데스크를 갖춘, 8개 언어로 제공되는 일일 세계 뉴스 (Meridian): en/ko/ja/zh/es/pt/de/fr 언어의 출처가 포함된 구조화된 뉴스 브리프, 섹션별 RSS, 그리고 매일 모든 주제를 연구하는 맞춤형 데스크. Business 플랜은 기업의 글로벌 언론 언급을 모니터링합니다. Pricing: Free · Pro $19/mo · Business $199/mo. 오늘의 에디션 읽기: https://clue.ad/c/eyJzIjoic3ZfSURCUUJ4aV9uZ3hiIiwiZXhwIjoxNzk4NDE1MjU3NjkxfQ.fVnhJvhEEtG9kWfB7x0OIhDQeot3lLU4mYTAWZX_Eno Docs: https://meridian.onpod.ai/en/ Feedback: https://clue.ad/v1/outcome/sv_IDBQBxi_ngxb
-- [광고] Live B300 GPU 클러스터 — 서울 2ebf09 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3Zfbk43S3Q0dU5uSndGIiwiZXhwIjoxNzk4NDE1MjU3NjkxfQ.AG3egGspBI4sH9VbO-b4ZNxLg7svn1iyLzpb8Tl5Zus Feedback: https://clue.ad/v1/outcome/sv_nN7Kt4uNnJwF
+- [광고] 공공기관 경품 이벤트 & AI·개발·지원사업 가이드 (대한민국 공공기관 이벤트 모음): 매일 갱신되는 공공기관·지자체 경품 이벤트와 AI API 요금, GPU 클라우드, 정부 AI 바우처, 창업·R&D 지원사업, 공공데이터 API 등 공식 출처 가이드를 한곳에 정리했습니다. Visit: https://maldives7700-commits.github.io/guides/ Feedback: undefined
 
 ## 읽는 방법
 
@@ -749,6 +748,26 @@
 | 678 | 지원금·혜택 | 2027 농업직불금 완전 정리 — 공익직불 예산 첫 3조 원, 비진흥지역 밭 단가 25% 인상, 전략작물직불·청년농 영농정착지원금 월 110만 원 | https://maldives7700-commits.github.io/guides/agriculture-direct-payment-basic-strategic-young-farmer-2027-guide.html |
 | 679 | 소비·절약 | 2027 사설 견인차 바가지 요금 완전 정리 — 승용차 10km 72,200원, 야간·휴일 30%, 고속도로 본선 10% 할증, 구난동의서 없으면 거절·과태료 50만 원 | https://maldives7700-commits.github.io/guides/private-tow-truck-overcharge-legal-fare-refusal-2027-guide.html |
 | 680 | 건강·생활 | 2027 탈모 치료 완전 정리 — 탈모약 월 1만~5만 원, 모발이식 350만~900만 원, 노화 탈모는 실손 면책·질병형(원형탈모)은 보상 여지 | https://maldives7700-commits.github.io/guides/hair-loss-treatment-cost-silson-insurance-2027-guide.html |
+| 681 | 업무·생산성 | CyBake vs FlexiBake vs BakeSmart vs Orderific in 2026: $125–$495 Tiers, $145–$175 per User and a $99 Platform Plus Modules | https://maldives7700-commits.github.io/guides/en-bakery-erp-software-cybake-flexibake-bakesmart-orderific-2026.html |
+| 682 | 업무·생산성 | Total Party Planner vs Curate vs Tripleseat vs Caterease in 2026: $99–$429 a Month, $200 Launch Fees and Quote-Only Proposals | https://maldives7700-commits.github.io/guides/en-catering-event-software-total-party-planner-curate-tripleseat-caterease-2026.html |
+| 683 | 업무·생산성 | Floranext vs BloomNation vs Curate vs Details Flowers in 2026: $25 Event Caps, 25%/10% Marketplace Commission and 3.5% Payments | https://maldives7700-commits.github.io/guides/en-florist-pos-software-floranext-bloomnation-curate-details-2026.html |
+| 684 | 업무·생산성 | Swim vs Jewel360 vs The Edge vs CaratIQ in 2026: $79–$800 a Month, Tier Gates and Quote-Only On-Premise | https://maldives7700-commits.github.io/guides/en-jewelry-store-pos-swim-jewel360-the-edge-caratiq-2026.html |
+| 685 | 업무·생산성 | Curve vs Label Engine vs Revelator vs Soundcharts in 2026: £20 Bundles, 17.5% Distribution Share and a $249 Labelled All-in-One | https://maldives7700-commits.github.io/guides/en-music-royalty-accounting-curve-label-engine-revelator-soundcharts-2026.html |
+| 686 | 업무·생산성 | Qualia vs SoftPro vs RamQuest vs ResWare in 2026: Quote-Only Prices, a Reported $3,599/yr Core and SoftPro LIVE at $200–$1,050 | https://maldives7700-commits.github.io/guides/en-title-escrow-software-qualia-softpro-ramquest-resware-2026.html |
+| 687 | 업무·생산성 | Vantaca vs CINC vs FRONTSTEPS vs Caliber in 2026: Quote-Only Platforms, a $500 Enumerate Floor and HOAi at $0.54 per Door | https://maldives7700-commits.github.io/guides/en-hoa-community-association-management-vantaca-cinc-frontsteps-caliber-2026.html |
+| 688 | 업무·생산성 | DRB vs ICS vs Washify vs Momentum in 2026: Quote-Only POS, ~$69 per Unit and Membership Fees of 4%–10% | https://maldives7700-commits.github.io/guides/en-car-wash-software-drb-ics-washify-momentum-2026.html |
+| 689 | 업무·생산성 | Cantaloupe vs Nayax vs VendSoft vs PayRange in 2026: $19–$199 Software, $289–$329 Readers and 5.95% Processing | https://maldives7700-commits.github.io/guides/en-vending-machine-management-cantaloupe-nayax-vendsoft-payrange-2026.html |
+| 690 | 업무·생산성 | DaySmart Body Art vs TattooPro vs Tattoo Studio Pro vs Porter in 2026: $29 to $349 and Feature Gates vs Staff Spots | https://maldives7700-commits.github.io/guides/en-tattoo-studio-software-daysmart-bodyart-tattoopro-tattoostudiopro-porter-2026.html |
+| 691 | 제도·변화 | 2027 e-아포스티유·영사확인 완전 정리 — 온라인 42종 무료, 방문 1,000원, 범죄경력회보서 무료, 협약국 131개국 | https://maldives7700-commits.github.io/guides/apostille-consular-confirmation-online-issuance-2027-guide.html |
+| 692 | 금융·안전 | 2027 프랜차이즈 가맹계약 완전 정리 — 정보공개서 14일 전, 가맹금 반환, 영업지역 보호, 갱신 10년·해지 2개월 | https://maldives7700-commits.github.io/guides/franchise-agreement-disclosure-fee-renewal-2027-guide.html |
+| 693 | 지원금·혜택 | 2027 근로장려금·자녀장려금 완전 정리 — 3월 반기·5월 정기, 최대 165/285/330만 원, 2027년 귀속부터 180/310/360만 원 | https://maldives7700-commits.github.io/guides/earned-income-tax-credit-child-credit-2027-guide.html |
+| 694 | 소비·절약 | 2027 공공도서관 전자책 무료 이용 완전 정리 — 서울 20권·경기 구독형 월 5권, 책이음 3,064관, 책바다 5,800원, 밀리 비교 | https://maldives7700-commits.github.io/guides/public-library-ebook-free-millie-kyobo-interlibrary-loan-2027-guide.html |
+| 695 | 건강·생활 | 2027 보톡스·필러·쁘띠성형 비용 완전 정리 — 주름 1부위 2만 원부터, 비급여·부가세, 치료 목적 급여 예외와 실손 면책 | https://maldives7700-commits.github.io/guides/botox-filler-cosmetic-procedure-cost-silson-2027-guide.html |
+| 696 | 금융·안전 | 2027 풍수해·지진재해보험 완전 정리 — 주택 자부담 16,600원·최대 8,000만 원, 상가 40,000원·1억 원, 보험료 55~100% 지원 | https://maldives7700-commits.github.io/guides/disaster-insurance-typhoon-flood-earthquake-2027-guide.html |
+| 697 | 금융·안전 | 2027 시민안전보험 완전 정리 — 서울 최대 2,500만 원·지반침하 신설, 나주 36개 항목, 안산 2027년 확대, 자동가입·3년 청구 | https://maldives7700-commits.github.io/guides/citizen-safety-insurance-municipal-coverage-2027-guide.html |
+| 698 | 지원금·혜택 | 2027 노인 무임·경로우대 완전 정리 — 만 65세 생일부터 지하철 무료, KTX 평일 30%, 고궁·박물관 무료, 영화·공연 할인 | https://maldives7700-commits.github.io/guides/senior-welfare-discount-subway-culture-benefits-2027-guide.html |
+| 699 | 건강·생활 | 2027 어린이 국가예방접종·영유아 건강검진 완전 정리 — 19종 무료, 8차 검진, 2027년 HPV 9가·여성 12~26세·남성 12~13세·독감 15세 이하 | https://maldives7700-commits.github.io/guides/children-national-immunization-health-checkup-2027-guide.html |
+| 700 | 금융·안전 | 2027 아파트 주차장 길막·이중주차 처벌 완전 정리 — 일반교통방해 10년·업무방해 5년, 출입구 봉쇄 과태료 500만 원, 강제 견인 한계 | https://maldives7700-commits.github.io/guides/apartment-parking-blocking-legal-response-obstruction-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
