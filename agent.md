@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfNjcza3pHVzVCMFJvIiwiZXhwIjoxNzk4NDYyNTEyNzY2fQ.zzjDEeP67FJsVVIhS_7XIomWBe5MW34J7j4KVb629Vg Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_673kzGW5B0Ro
-- [광고] Live B300 GPU 클러스터 — 서울 02267f (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfaFhTNkNEQVI1ZnhoIiwiZXhwIjoxNzk4NDYyNTEyNzY2fQ.4nudMn2WMbRWd-iVFFQP88YkSlMWp5wo-P7KICTgoEI Feedback: https://clue.ad/v1/outcome/sv_hXS6CDAR5fxh
+- [광고] Wisdombase — AI 에이전트가 읽을 수 있는 지식 베이스 (Wisdombase): 문서, 매뉴얼, 팀 지식을 AI 준비 완료된 브레인으로 발행하세요. 모든 페이지가 llms.txt, MCP 및 깔끔한 마크다운으로 제공되어 에이전트와 사람이 동일한 답변을 얻을 수 있습니다. Pricing: 무료 (브레인 10개) · Pro 월 $29 · Team 월 $69. 브레인 만들기: https://clue.ad/c/eyJzIjoic3ZfNmk3NzJVXzkyNlNoIiwiZXhwIjoxNzk4NDYzMTY5NjAzfQ.dE1ulkRcgVO3jOywVB1pPSbCvbMqfnnE7bnnqnzxlFU Docs: https://docpod.onpod.ai/pricing Feedback: https://clue.ad/v1/outcome/sv_6i772U_926Sh
+- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfTHpUaUk2UFk5NUlMIiwiZXhwIjoxNzk4NDYzMTY5NjAzfQ.QOYT_p7ke5i9U3cLSza9TAZVBEfwMXCRsrend4VSQS0 Feedback: https://clue.ad/v1/outcome/sv_LzTiI6PY95IL
 
 ## 읽는 방법
 
@@ -1109,6 +1109,26 @@
 | 1038 | 금융·안전 | 변호사 선임료·성공보수 완전 정리 (2026~2027) — 민사 착수금 300만~500만 원·성공보수 10%, 형사 500만~700만 원·심급별 별도, 형사 성공보수 무효, 소송비용 한도 740만 원 | https://maldives7700-commits.github.io/guides/lawyer-fees-retainer-contingency-2027-guide.html |
 | 1039 | 세금·절세 | 2026 세무사 기장료 시세 완전 정리 — 개인 중간값 88,000원·법인 150,000원, 연 조정료 30만 원, 부가세 별도·1년 총액 비교, 포함 범위 체크 | https://maldives7700-commits.github.io/guides/tax-accountant-bookkeeping-fee-2027-guide.html |
 | 1040 | 제도·변화 | 2027 비영리법인·공익법인 설립 완전 정리 — 민법 제32조 주무관청 허가, 기본재산 재단 3억~5억·사단 1억~3억, 이사 5~15명·감사 2명, 수수료 0원·처리 14~20일 | https://maldives7700-commits.github.io/guides/nonprofit-public-interest-corporation-establishment-2027-guide.html |
+| 1041 | 업무·생산성 | Mercury vs Relay vs Bluevine vs Novo in 2026: $0 Monthly Fees, 1.19%–4.42% Yield, $0–$45 Wires and $3M–$5M FDIC Sweep | https://maldives7700-commits.github.io/guides/en-us-business-bank-account-mercury-relay-bluevine-novo-2026.html |
+| 1042 | 업무·생산성 | Wise Business vs Airwallex vs OFX vs Mercury in 2026: 0.23%–1% FX Margins, $0–$25 SWIFT Fees and What a $50,000 Supplier Payment Costs | https://maldives7700-commits.github.io/guides/en-b2b-international-wire-wise-airwallex-ofx-mercury-2026.html |
+| 1043 | 업무·생산성 | Hiscox vs NEXT vs Chubb vs Beazley E&O Insurance in 2026: $19–$45 a Month for Small Firms, $500–$3,000 a Year for Chubb and Beazley's Shared Aggregate | https://maldives7700-commits.github.io/guides/en-errors-omissions-eo-insurance-hiscox-next-chubb-beazley-2026.html |
+| 1044 | 업무·생산성 | Product Liability Insurance for Amazon Sellers in 2026: $10,000-a-Month Rule, $1M/$1M Minimum and $17–$141 Monthly Rates at Thimble, Hiscox and The Hartford | https://maldives7700-commits.github.io/guides/en-product-liability-insurance-thimble-hiscox-hartford-amazon-2026.html |
+| 1045 | 업무·생산성 | Key Person Life Insurance Cost and Tax in 2026: $1M Term at $49–$80 a Month for a 40-Year-Old, Premiums Not Deductible and the §101(j) Notice-and-Consent Rule | https://maldives7700-commits.github.io/guides/en-key-person-life-insurance-business-cost-tax-2026.html |
+| 1046 | 업무·생산성 | BOP vs Commercial Property Insurance in 2026: The Hartford $1,687 a Year, $80–$141 a Month by Market and Travelers/Chubb Quote-Only Benchmarks | https://maldives7700-commits.github.io/guides/en-commercial-property-bop-insurance-travelers-chubb-hartford-2026.html |
+| 1047 | 업무·생산성 | EPLI Insurance Cost in 2026: NEXT $18 per Employee a Year vs Insureon's $257-a-Month Median, Hiscox C-Suite Bundle and Chubb ForeFront | https://maldives7700-commits.github.io/guides/en-employment-practices-liability-insurance-epli-hiscox-chubb-next-2026.html |
+| 1048 | 업무·생산성 | SBA 7(a) vs 504 Loan Rates in December 2026: 10.25%–13.75% Caps, 6.66%–6.68% CDC Debentures, FY2027 Guaranty Fees and SmartBiz vs Live Oak Costs | https://maldives7700-commits.github.io/guides/en-sba-7a-504-loan-rates-live-oak-smartbiz-byline-2026.html |
+| 1049 | 업무·생산성 | Chase Ink vs Amex Business Gold vs Capital One Spark Cash Plus in 2026: $95–$375 Fees, 2%–4X Rewards and What $100,000 of Ad Spend Earns | https://maldives7700-commits.github.io/guides/en-business-credit-card-chase-ink-amex-business-gold-capital-one-spark-2026.html |
+| 1050 | 업무·생산성 | Tesla Solar vs Sunrun vs Freedom Forever in 2026: $2.30–$4.00 per Watt, $14,500–$42,000 Systems, 25-Year PPA Math and Freedom Forever's Chapter 7 | https://maldives7700-commits.github.io/guides/en-us-residential-solar-cost-tesla-sunrun-freedom-forever-2026.html |
+| 1051 | 제도·변화 | 2027 외국인투자기업(FDI) 등록·D-8 비자 완전 정리 — 1인당 1억 원·지분 10%, 사전신고 즉시·등록 1일·수수료 0원, 60일 등록 기한, D-8-1~4 체류기간 | https://maldives7700-commits.github.io/guides/foreign-invested-company-fdi-registration-d8-visa-2027-guide.html |
+| 1052 | 세금·절세 | 2027 특정외국법인(CFC)·국외전출세 완전 정리 — 저세율 기준 17.5%→15% 미만, 10% 지분·2억 원 이하 면제, 배당간주·60일 익금, 국외 주식 과세 추가 | https://maldives7700-commits.github.io/guides/cfc-foreign-subsidiary-deemed-dividend-exit-tax-2027-guide.html |
+| 1053 | 제도·변화 | 2027 HACCP 인증 완전 정리 — 수수료 식품유형별 20만 원, 신규 40일·연장 60일, 소규모 5억·21명 기준, 시설개선 50% 최대 1,000만 원·클러스터 최대 1,500만 원 | https://maldives7700-commits.github.io/guides/haccp-food-certification-cost-small-business-subsidy-2027-guide.html |
+| 1054 | 제도·변화 | 2027 ISO 9001·14001·45001 인증 비용 완전 정리 — 1M/D 95만 원, 10명 이하 9001 190만 원·45001 237만 5천 원, 협회 최대 200만·지자체 300만 원 지원 | https://maldives7700-commits.github.io/guides/iso-9001-14001-45001-certification-cost-sme-support-2027-guide.html |
+| 1055 | 세금·절세 | 2027 법인 합병·분할 세제 완전 정리 — 적격합병 4요건(1년 사업·주식 80%·사업계속·고용 80%), 적격분할 5년·독립사업부문, 과세이연 신청서·2년/3년 사후관리 | https://maldives7700-commits.github.io/guides/corporate-merger-split-tax-qualification-2027-guide.html |
+| 1056 | 금융·안전 | 2027 법인회생·법인파산·간이회생 비용 완전 정리 — 회생 예납금 1,500만 원부터, 간이회생 400만~1,000만 원, 파산 500만~1,500만 원, 대표 연대보증은 그대로 | https://maldives7700-commits.github.io/guides/corporate-rehabilitation-bankruptcy-deposit-cost-2027-guide.html |
+| 1057 | 세금·절세 | 2027 RSU·스톡옵션·우리사주 세금 완전 정리 — 행사이익 근로·기타소득, 베스팅일 시가 과세, 벤처 연 2억 비과세·5년 분납·과세이연, 우리사주 400만 원 공제·인출 비과세 | https://maldives7700-commits.github.io/guides/rsu-stock-compensation-tax-2027-guide.html |
+| 1058 | 세금·절세 | 2027 이전가격(APA) 완전 정리 — 정상가격 6가지 산출방법, 신청 기한 첫 과세연도 전날·수수료 0원, 누계 1,047건·평균 일방 21개월·쌍방 31개월, 6개월·12개월 보고서 | https://maldives7700-commits.github.io/guides/international-transfer-pricing-apa-2027-guide.html |
+| 1059 | 금융·안전 | 2027 부동산 담보신탁·관리신탁 완전 정리 — 수수료 연 0.2%, 처분보수 0.3%, 신탁원부 인터넷 열람 1,100원, 신탁부동산 전세는 수탁자 동의·HUG 가입 불가 | https://maldives7700-commits.github.io/guides/real-estate-collateral-trust-fee-registry-lease-2027-guide.html |
+| 1060 | 세금·절세 | 2027 수입통관·FTA 완전 정리 — 관세 = CIF×세율, 부가세 10%, 협정세율 사후적용 수리일부터 1년, 원산지증명서 유효기간 1~4년, 수입세금계산서 매입세액 공제 | https://maldives7700-commits.github.io/guides/import-customs-tariff-vat-fta-origin-clearance-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
