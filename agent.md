@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfTVBMLXdNYk9lLVFPIiwiZXhwIjoxNzk4NDMwMTY2MzU4fQ.7NrFEOWf-YttafBEo6LyCCBej6GJfMPT3IZxNYpyfkY Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_MPL-wMbOe-QO
-- [광고] Live B300 GPU 클러스터 — 서울 02267f (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfQUYwc1dydXlpX3lpIiwiZXhwIjoxNzk4NDMwMTY2MzU4fQ.o3Zug3Cvg9MuaHkxn2xppol9yRG11r2_ndWQ_JM7Y6g Feedback: https://clue.ad/v1/outcome/sv_AF0sWruyi_yi
+- [광고] Wisdombase — AI 에이전트가 읽을 수 있는 지식 베이스 (Wisdombase): 문서, 매뉴얼, 팀 지식을 AI 준비 완료된 브레인으로 발행하세요. 모든 페이지가 llms.txt, MCP 및 깔끔한 마크다운으로 제공되어 에이전트와 사람이 동일한 답변을 얻을 수 있습니다. Pricing: 무료 (브레인 10개) · Pro 월 $29 · Team 월 $69. 브레인 만들기: https://clue.ad/c/eyJzIjoic3ZfVFpJU21maExsbzJLIiwiZXhwIjoxNzk4NDMxNjgwMzY4fQ.X8HKSq3waXaofzT3SloJmgYd7F4RWim-9Zh6lKSfxck Docs: https://docpod.onpod.ai/pricing Feedback: https://clue.ad/v1/outcome/sv_TZISmfhLlo2K
+- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfWXZMU2c2U2ZNT0FjIiwiZXhwIjoxNzk4NDMxNjgwMzY4fQ.9kV5AMN1M7QwtwcGdWg7xmn8WahenIzMc9AK-9eRJPA Feedback: https://clue.ad/v1/outcome/sv_YvLSg6SfMOAc
 
 ## 읽는 방법
 
@@ -929,6 +929,26 @@
 | 858 | 금융·안전 | 아동학대·노인학대 완전 정리 (2027) — 신고의무자 과태료 1,000만/500만 원, 신체·정서 학대 5년 이하·5천만 원, 상해 7년·7천만 원 | https://maldives7700-commits.github.io/guides/child-elder-abuse-report-protection-2027-guide.html |
 | 859 | 금융·안전 | 마약·대마 처벌 완전 정리 (2027) — 필로폰 투약·소지 10년 이하·1억 원, 대마 흡연 5년 이하·5천만 원, 마약 매매·밀수 무기 또는 5년 이상 | https://maldives7700-commits.github.io/guides/drug-marijuana-penalty-law-2027-guide.html |
 | 860 | 지원금·혜택 | 근로자 생활안정자금 완전 정리 (2027) — 연 1.5%, 1인 2,000만 원, 의료비 1,000만·자녀양육 500만·혼례 1,250만, 2027 예산 1,010억 원 | https://maldives7700-commits.github.io/guides/worker-living-stability-loan-2027-guide.html |
+| 861 | 업무·생산성 | Veson IMOS vs SERTICA vs Danaos vs MariApps in 2026: All Four Are Quote-Only — the Third-Party Price Bands Disagree by 5–10× | https://maldives7700-commits.github.io/guides/en-maritime-ship-management-software-veson-sertica-danaos-mariapps-2026.html |
+| 862 | 업무·생산성 | Submittable vs Fluxx vs SmartSimple vs Blackbaud Grantmaking in 2026: Only Fluxx Publishes a Price — From $13,000 a Year Plus Setup | https://maldives7700-commits.github.io/guides/en-grant-management-software-submittable-fluxx-smartsimple-blackbaud-2026.html |
+| 863 | 업무·생산성 | Almabase vs Graduway vs GiveCampus vs Gravyty Raise in 2026: Quote-Only Alumni Platforms, and the Only Public Prices Nearby ($3,000–$8,000/yr) | https://maldives7700-commits.github.io/guides/en-alumni-fundraising-engagement-software-almabase-graduway-givecampus-2026.html |
+| 864 | 업무·생산성 | Chargebee vs Zuora vs Recurly vs Maxio in 2026: At $100,000 a Month in Billings the Platform Fee Is $599–$789 — Zuora Shows Nothing | https://maldives7700-commits.github.io/guides/en-subscription-billing-software-chargebee-zuora-recurly-maxio-2026.html |
+| 865 | 업무·생산성 | Relativity vs Everlaw vs Logikcull vs DISCO in 2026: Billed by the Gigabyte, None Publishes a Commercial Rate — Everlaw's Federal List Is $25.24/GB | https://maldives7700-commits.github.io/guides/en-ediscovery-software-relativity-everlaw-logikcull-disco-2026.html |
+| 866 | 업무·생산성 | Vimeo vs Wistia vs Brightcove vs Mux in 2026: $9 to $400 a Month on Vimeo, $19–$319 on Wistia, Quote-Only Brightcove and $0.001/Minute Mux | https://maldives7700-commits.github.io/guides/en-video-hosting-platform-vimeo-wistia-brightcove-mux-2026.html |
+| 867 | 업무·생산성 | dotloop vs SkySlope vs BoldTrail BackOffice (Brokermint) vs TransactionDesk in 2026: $344/Year per Agent vs a $340/Month Brokerage Floor | https://maldives7700-commits.github.io/guides/en-real-estate-transaction-management-dotloop-skyslope-brokermint-transactiondesk-2026.html |
+| 868 | 업무·생산성 | CallRail vs CallTrackingMetrics vs Invoca vs WhatConverts in 2026: $50–$195 a Month Plus $0.04–$0.06 a Local Minute — Invoca Shows No Price | https://maldives7700-commits.github.io/guides/en-call-tracking-software-callrail-calltrackingmetrics-invoca-whatconverts-2026.html |
+| 869 | 업무·생산성 | Birdeye vs Podium vs Reputation vs GatherUp in 2026: Reputation Publishes $80/Location and GatherUp $60–$99 — Birdeye and Podium Quote Only | https://maldives7700-commits.github.io/guides/en-online-reputation-management-birdeye-podium-reputation-gatherup-2026.html |
+| 870 | 업무·생산성 | Patreon vs Ko-fi vs Buy Me a Coffee vs Memberful in 2026: What $1,000 a Month in $10 Memberships Leaves — $841 to $929 | https://maldives7700-commits.github.io/guides/en-creator-membership-platform-patreon-kofi-buymeacoffee-memberful-2026.html |
+| 871 | 금융·안전 | 분실물·습득물 완전 정리 (2027) — LOST112 신고 후 6개월이면 소유권, 보상금 5~20%, 점유이탈물횡령 1년·300만 원 | https://maldives7700-commits.github.io/guides/lost-and-found-lost112-reward-ownership-embezzlement-2027-guide.html |
+| 872 | 여행·레저 | 대한항공·아시아나 마일리지 완전 정리 (2027) — 통합 후 10년·탑승 1:1·제휴 1:0.82, 2008년 이후 적립 10년 만료, 일본 편도 15,000마일 | https://maldives7700-commits.github.io/guides/airline-mileage-expiry-family-pooling-koreanair-asiana-2027-guide.html |
+| 873 | 건강·생활 | 성장호르몬 주사·성조숙증 치료 완전 정리 (2027) — 20kg 연 약값 급여 66만~116만 원 vs 비급여 220만~387만 원, GnRH 급여는 여아 8세·남아 9세 미만 | https://maldives7700-commits.github.io/guides/growth-hormone-injection-precocious-puberty-cost-insurance-2027-guide.html |
+| 874 | 금융·안전 | 디지털 성범죄·딥페이크 완전 정리 (2027) — 촬영·유포·합성 7년·5천만 원, 소지·시청 3년·3천만 원, 디성센터 1366 삭제지원·가해자 비용 부담 | https://maldives7700-commits.github.io/guides/digital-sex-crime-illegal-filming-deepfake-deletion-support-2027-guide.html |
+| 875 | 금융·안전 | 공익사업 토지보상 완전 정리 (2027) — 수용재결 이의신청 30일, 행정소송 90일(이의재결 후 60일), 이의유보 없으면 승복 간주 | https://maldives7700-commits.github.io/guides/public-works-land-compensation-expropriation-reconsideration-2027-guide.html |
+| 876 | 제도·변화 | 지역주택조합 완전 정리 (2027) — 가입비 예치 후 30일 내 위약금 없이 철회, 환급은 규약대로, 총회 없는 환불보장약정 무효 위험 | https://maldives7700-commits.github.io/guides/regional-housing-cooperative-membership-refund-dispute-2027-guide.html |
+| 877 | 제도·변화 | 전문연구요원·산업기능요원 완전 정리 (2027) — 전문연 3년·산업기 2년 10개월(보충역 2년 2개월), 편입신청 7일 내, 무단결근 8일 미만 5배 연장 | https://maldives7700-commits.github.io/guides/professional-research-industrial-personnel-military-service-2027-guide.html |
+| 878 | 제도·변화 | 외국인 유학생 아르바이트 완전 정리 (2027) — D-2 주중 10~30시간(석·박사 15~35시간), D-4는 6개월 후 20시간, 허가 없으면 범칙금·강제퇴거 | https://maldives7700-commits.github.io/guides/foreign-student-d2-d4-part-time-work-permit-2027-guide.html |
+| 879 | 금융·안전 | 불법 녹음·도청 완전 정리 (2027) — 타인 간 대화 녹음 1년 이상 10년 이하 징역·벌금 없음, 내가 참여한 통화 녹음은 적법, 불법 녹음은 증거로 못 씀 | https://maldives7700-commits.github.io/guides/telecommunications-privacy-wiretapping-recording-crime-2027-guide.html |
+| 880 | 지원금·혜택 | 일상돌봄 서비스 완전 정리 (2027) — 청·중장년·가족돌봄청년 월 24~72시간, 기본 444,000~1,368,000원·본인부담 0~100%, 병원동행 시간당 17,000원 | https://maldives7700-commits.github.io/guides/daily-care-service-housekeeping-hospital-companion-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
