@@ -7,7 +7,7 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Live B300 GPU 클러스터 — 서울 2ebf09 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfVE9yVlEyZjBZZ1JpIiwiZXhwIjoxNzk4NDMzMjY1MjUxfQ.8EI7EZBx7vWiGZjvtelBaP-9ydRe6ETKT350WFkZaaA Feedback: https://clue.ad/v1/outcome/sv_TOrVQ2f0YgRi
+- [광고] 공공기관 경품 이벤트 & AI·개발·지원사업 가이드 (대한민국 공공기관 이벤트 모음): 매일 갱신되는 공공기관·지자체 경품 이벤트와 AI API 요금, GPU 클라우드, 정부 AI 바우처, 창업·R&D 지원사업, 공공데이터 API 등 공식 출처 가이드를 한곳에 정리했습니다. Visit: https://maldives7700-commits.github.io/guides/ Feedback: undefined
 
 ## 읽는 방법
 
@@ -988,6 +988,26 @@
 | 918 | 지원금·혜택 | 장애인 의무고용·부담금 완전 정리 (2027) — 민간 의무고용률 3.3% 상향, 100명 이상 부담기초액 1,295,000~2,156,880원, 초과 고용 장려금·50~99인 개선 장려금 신설 | https://maldives7700-commits.github.io/guides/disabled-employment-quota-levy-incentive-2027-guide.html |
 | 919 | 지원금·혜택 | 2027 입학준비금·교복 지원금 완전 정리 — 서울 2026년 초 20만·중·고 30만 원(제로페이), 2027년 공고 1월 말~2월 초, 창원시는 2027년부터 최대 50만 원 | https://maldives7700-commits.github.io/guides/school-entrance-support-uniform-fee-2027-guide.html |
 | 920 | 제도·변화 | 생리휴가·생리공결 완전 정리 (2027) — 여성 근로자 청구 시 월 1일(무급 원칙, 5인 이상), 거부 시 500만 원 이하 벌금, 초·중·고 월 1일 출석인정·대학은 학칙 | https://maldives7700-commits.github.io/guides/menstrual-leave-school-attendance-2027-guide.html |
+| 921 | 업무·생산성 | NordVPN vs ExpressVPN vs Surfshark vs Proton VPN in 2026: $2.09/mo Intro but NordVPN Renews at $139.08/yr | https://maldives7700-commits.github.io/guides/en-consumer-vpn-nordvpn-expressvpn-surfshark-protonvpn-pricing-2026.html |
+| 922 | 업무·생산성 | Norton 360 vs Bitdefender vs McAfee vs ESET in 2026: $49.99 First Year → $124.99 Renewal (+150%) | https://maldives7700-commits.github.io/guides/en-consumer-antivirus-norton-bitdefender-mcafee-eset-pricing-2026.html |
+| 923 | 업무·생산성 | Notion vs Obsidian vs Evernote vs OneNote in 2026: $0, $48/yr Sync, $99/yr Starter and $10/seat Plus | https://maldives7700-commits.github.io/guides/en-note-taking-apps-notion-obsidian-evernote-onenote-pricing-2026.html |
+| 924 | 업무·생산성 | Descript vs VEED vs Kapwing vs CapCut in 2026: $16, $12, $16 and $19.99/mo — Credits and Watermarks Compared | https://maldives7700-commits.github.io/guides/en-video-editing-descript-veed-kapwing-capcut-pricing-2026.html |
+| 925 | 업무·생산성 | DistroKid vs TuneCore vs CD Baby vs Ditto in 2026: $24.99/yr, $22.99/yr, $9.99 One-Time + 9% and $19/yr | https://maldives7700-commits.github.io/guides/en-music-distribution-distrokid-tunecore-cdbaby-ditto-pricing-2026.html |
+| 926 | 업무·생산성 | Helium 10 vs Jungle Scout vs SellerApp vs Keepa in 2026: $129/mo, $49/mo, $99/mo and €29/mo | https://maldives7700-commits.github.io/guides/en-amazon-seller-tools-helium10-junglescout-sellerapp-keepa-pricing-2026.html |
+| 927 | 업무·생산성 | Bubble vs Glide vs Softr vs FlutterFlow in 2026: $32/mo, $50/mo, $19/mo and $29/mo — What 1,000 Users Really Cost | https://maldives7700-commits.github.io/guides/en-no-code-app-builders-bubble-glide-softr-flutterflow-pricing-2026.html |
+| 928 | 업무·생산성 | AutoDS vs DSers vs Spocket vs Zendrop in 2026: $26.90/mo, $19.90/mo, $39.99/mo and $49/mo | https://maldives7700-commits.github.io/guides/en-dropshipping-automation-autods-dsers-spocket-zendrop-pricing-2026.html |
+| 929 | 업무·생산성 | Google Workspace vs Microsoft 365 vs Zoho Mail vs Fastmail in 2026: $7, $7, $1 and $5 per User/Month | https://maldives7700-commits.github.io/guides/en-business-email-hosting-google-workspace-microsoft365-zoho-fastmail-pricing-2026.html |
+| 930 | 업무·생산성 | Amazon KDP vs Draft2Digital vs IngramSpark vs Kobo Writing Life in 2026: 70%, ~60%, 85% Net and 70% Royalties | https://maldives7700-commits.github.io/guides/en-self-publishing-kdp-draft2digital-ingramspark-kobo-pricing-2026.html |
+| 931 | 지원금·혜택 | 2027 수산공익직불제 완전 정리 — 소규모 어가·어선원 130만 원, 조건불리지역 80만 원, 2027년부터 어선원 근로일 60일·경영이양 85세 미만 | https://maldives7700-commits.github.io/guides/fishery-public-direct-payment-small-fisher-crew-2027-guide.html |
+| 932 | 지원금·혜택 | 2027 임업·산림 공익직불제 완전 정리 — 소규모 임가 130만 원, 면적직불 ha당 105/100/95만 원(정부안), 농외소득 4,700만 원, 의무교육 미이수 10% 감액 | https://maldives7700-commits.github.io/guides/forestry-public-direct-payment-mountain-village-2027-guide.html |
+| 933 | 지원금·혜택 | 2027 북한이탈주민 정착지원 완전 정리 — 정착금 1인 1,500만~7인 6,150만 원, 주거지원금 1,600만~2,300만 원, 취업장려금 최대 2,100만 원, 가산금 6종 | https://maldives7700-commits.github.io/guides/north-korean-defector-resettlement-support-2027-guide.html |
+| 934 | 지원금·혜택 | 2027 중·장기 제대군인 전직지원금 완전 정리 — 장기 월 81만·중기 월 58만 원 최장 6개월, 전역 후 6개월 내 신청, 위탁교육 120만~180만 원 90% 환급 | https://maldives7700-commits.github.io/guides/veteran-transition-support-fund-education-2027-guide.html |
+| 935 | 금융·안전 | 2027 퇴직연금 디폴트옵션(사전지정운용제도) 완전 정리 — 적립금 53.3조 원·가입자 734만 명, 안정형 쏠림 85.4%, 투자유형별 수익률 2.63~14.93%, DC·DB·IRP 수익률 | https://maldives7700-commits.github.io/guides/retirement-pension-default-option-dc-db-2027-guide.html |
+| 936 | 세금·절세 | 2027 일시적 2주택·주택 수 제외 특례 완전 정리 — 조정대상지역 2년(2026-10-01 시행), 상속 5년, 지방 저가 4억, 인구감소 9억, 준공 후 미분양 2027-12-31 연장 | https://maldives7700-commits.github.io/guides/temporary-two-home-house-count-exclusion-2027-guide.html |
+| 937 | 지원금·혜택 | 2027 농작물재해보험 완전 정리 — 80개 품목(체리·들깨 신규), 순보험료 33~65%·운영비 100% 국비 지원, 자기부담 10~40%, 품목별 가입 시기 | https://maldives7700-commits.github.io/guides/crop-disaster-insurance-premium-payout-2027-guide.html |
+| 938 | 제도·변화 | 2027 농막·농촌체류형 쉼터 완전 정리 — 농막 20㎡(숙박 불가), 쉼터 33㎡(농막 합산), 소방도로·필지 2배·주택용 소방시설, 축조신고·농지대장 60일 | https://maldives7700-commits.github.io/guides/farm-shed-rural-stay-shelter-permit-2027-guide.html |
+| 939 | 지원금·혜택 | 2027 인구감소지역 지원 완전 정리 — 92개 시·군·구 재지정, 지방소멸대응기금 120억~60억 원, 제도·프로그램 사업 4,233억 원, 주택 수 제외·빈집·정착 지원 | https://maldives7700-commits.github.io/guides/population-decline-area-resettlement-support-2027-guide.html |
+| 940 | 제도·변화 | 2027 농지전용·산지전용 비용 완전 정리 — 농지보전부담금 공시지가 30%/20%·상한 5만 원, 대체산림자원조성비 8,340~16,680원+0.1%, 산지 허가기준 경사도 25도 | https://maldives7700-commits.github.io/guides/farmland-forest-land-conversion-permit-levy-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
