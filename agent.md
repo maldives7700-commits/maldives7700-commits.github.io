@@ -7,7 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] 공공기관 경품 이벤트 & AI·개발·지원사업 가이드 (대한민국 공공기관 이벤트 모음): 매일 갱신되는 공공기관·지자체 경품 이벤트와 AI API 요금, GPU 클라우드, 정부 AI 바우처, 창업·R&D 지원사업, 공공데이터 API 등 공식 출처 가이드를 한곳에 정리했습니다. Visit: https://maldives7700-commits.github.io/guides/ Feedback: undefined
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfWlZ1dmNBX3gxQnE3IiwiZXhwIjoxNzk4NDI5MTQwNzEyfQ.REN6ySSIG7LhsMkOXjer83OvB_J6umPioQFiNYEISaM Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_ZVuvcA_x1Bq7
+- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfUzJnTi1wbjM5cGhTIiwiZXhwIjoxNzk4NDI5MTQwNzEyfQ.PhFNYbgJ9_2xwfrH8SUUZcKc8FTgW4Qb7tH3FZVlNYI Feedback: https://clue.ad/v1/outcome/sv_S2gN-pn39phS
 
 ## 읽는 방법
 
@@ -888,6 +889,26 @@
 | 818 | 건강·생활 | 당뇨병 연속혈당측정기(CGM)·인슐린 펌프 건강보험 완전 정리 (2027) — 2026년 12월 1일부터 중증 당뇨병(췌장장애·췌도부전 1·2형)까지 확대, 전극 하루 1만 원의 70~90% | https://maldives7700-commits.github.io/guides/diabetes-cgm-sensor-insulin-pump-health-insurance-2027-guide.html |
 | 819 | 건강·생활 | 회복기 재활의료기관 완전 정리 (2027) — 뇌졸중·척수손상 90일 내 입원·최대 180일, 고관절 30~60일, 3기 71개소, 입원비 20%·식대 50% | https://maldives7700-commits.github.io/guides/rehabilitation-hospital-stroke-90days-health-insurance-2027-guide.html |
 | 820 | 제도·변화 | 결혼이민(F-6)·혼인귀화 완전 정리 (2027) — 혼인 2년·3년+1년 거주 요건, 3,000만 원 생계 증빙, 종합평가 면제·면접 원칙, 수수료 30만 원·심사 10~19개월 | https://maldives7700-commits.github.io/guides/marriage-immigrant-f6-naturalization-2027-guide.html |
+| 821 | 업무·생산성 | Practice Better vs Healthie vs Nutrium vs That Clean Life in 2026: $19.99 to $155 a Month — and the $15 Add-On Most Dietitians Need | https://maldives7700-commits.github.io/guides/en-dietitian-nutrition-practice-software-practicebetter-healthie-nutrium-thatcleanlife-2026.html |
+| 822 | 업무·생산성 | Splynx vs Sonar vs Ubiquiti UISP vs WispHub in 2026: $255 vs $1,250 a Month at 1,000 Subscribers, and a Free Self-Hosted Option | https://maldives7700-commits.github.io/guides/en-isp-billing-broadband-management-splynx-sonar-uisp-wisphub-2026.html |
+| 823 | 업무·생산성 | Anow vs TOTAL (a la mode) vs SFREP Appraise-It Pro vs ClickFORMS/NightHawk in 2026: $49 to $249 a Month and the UAD 3.6 Divide | https://maldives7700-commits.github.io/guides/en-real-estate-appraisal-software-anow-alamode-total-sfrep-bradford-clickforms-2026.html |
+| 824 | 업무·생산성 | Travefy vs TravelJoy vs Tern vs Safari Portal in 2026: $19 to $399 a Month per Advisor — Plus 5% Card Fees on the Cheapest Plan | https://maldives7700-commits.github.io/guides/en-travel-agency-software-travefy-traveljoy-tern-safariportal-2026.html |
+| 825 | 업무·생산성 | StudioBinder vs Yamdu vs SetHero vs Assemble in 2026: $19 to $299 a Month — and When Yamdu Studio Beats Flex at 8 Users | https://maldives7700-commits.github.io/guides/en-film-production-management-software-studiobinder-yamdu-sethero-assemble-2026.html |
+| 826 | 업무·생산성 | Syncro vs Atera vs NinjaOne vs ConnectWise in 2026: $129 per Technician vs $1.50–$3.75 per Endpoint — the Break-even Is 130–360 Devices | https://maldives7700-commits.github.io/guides/en-msp-rmm-psa-software-syncro-atera-ninjaone-connectwise-2026.html |
+| 827 | 업무·생산성 | Drake vs Lacerte vs ProConnect vs ProSeries in 2026–2027: $2,445 vs $32,099 for 300 Individual Returns | https://maldives7700-commits.github.io/guides/en-professional-tax-preparation-software-drake-lacerte-proconnect-proseries-2026.html |
+| 828 | 업무·생산성 | Heidi vs Freed vs Nabla vs Abridge vs Suki in 2026: $39 to $399 per Clinician a Month — and What the Enterprise Scribes Really Cost | https://maldives7700-commits.github.io/guides/en-ai-medical-scribe-pricing-heidi-freed-nabla-abridge-suki-2026.html |
+| 829 | 업무·생산성 | Docketwise vs LollyLaw vs INSZoom vs eimmigration in 2026: $55 to $120 per User a Month, With Two Vendors Hiding the Price | https://maldives7700-commits.github.io/guides/en-immigration-law-case-management-docketwise-lollylaw-inszoom-eimmigration-2026.html |
+| 830 | 업무·생산성 | Virtual Staging AI vs BoxBrownie vs Styldod vs roOomy in 2026: $0.53 to $49 a Photo — a 10-Photo Listing for $19 or $300 | https://maldives7700-commits.github.io/guides/en-virtual-staging-real-estate-boxbrownie-virtualstagingai-styldod-rooomy-2026.html |
+| 831 | 제도·변화 | 2027 외국인 근로자(E-9·H-2) 4대 보험 완전 정리 — 출국만기보험 통상임금 8.3%, 귀국비용보험 40~60만 원, 임금체불 보증보험 연 1.6만 원 | https://maldives7700-commits.github.io/guides/foreign-worker-e9-departure-guarantee-insurance-2027-guide.html |
+| 832 | 제도·변화 | 농지취득자격증명 완전 정리 (2027) — 수수료 1,000원, 처리 7일·14일, 농업경영계획서·농지위원회 심의 대상과 반려 사유 | https://maldives7700-commits.github.io/guides/farmland-acquisition-qualification-certificate-2027-guide.html |
+| 833 | 세금·절세 | 해외금융계좌 신고 완전 정리 (2027) — 5억 원 초과 시 6월 30일까지, 과태료 10%(최대 10억)·소명 불이행 10% 추가, 명단공개 30억 | https://maldives7700-commits.github.io/guides/overseas-financial-account-reporting-2027-guide.html |
+| 834 | 제도·변화 | 정보공개청구·행정심판 완전 정리 (2027) — 결정 10일(최대 20일), 수수료 무료~1,200원, 이의신청 30일·행정심판 90일 | https://maldives7700-commits.github.io/guides/freedom-of-information-request-administrative-appeal-2027-guide.html |
+| 835 | 금융·안전 | 개인정보 유출·열람청구 완전 정리 (2027) — 2026-09-11 개정법, 유출 통지 항목·가능성 통지, 법정손해배상 300만 원·징벌적 5배 | https://maldives7700-commits.github.io/guides/personal-information-leak-access-correction-deletion-2027-guide.html |
+| 836 | 건강·생활 | 실버타운(노인복지주택) 완전 정리 (2027) — 60세 이상·소득 기준 없음, 보증금 3,000만~18억·월 41만~413만 원, 보증금 50% 보증보험 | https://maldives7700-commits.github.io/guides/senior-welfare-housing-silver-town-eligibility-cost-2027-guide.html |
+| 837 | 세금·절세 | 부동산 거래신고·자금조달계획서 완전 정리 (2027) — 계약 후 30일, 6억 원·규제지역, 거짓신고 10%·자료 미제출 3,000만 과태료 | https://maldives7700-commits.github.io/guides/real-estate-transaction-report-funding-plan-2027-guide.html |
+| 838 | 지원금·혜택 | 디딤씨앗통장(아동발달지원계좌) 완전 정리 (2027) — 월 5만 원 넣으면 10만 원 매칭, 18년 3,240만 원, 만 18세·13세 조기인출 | https://maldives7700-commits.github.io/guides/child-development-support-account-didim-seed-2027-guide.html |
+| 839 | 건강·생활 | 전동휠체어·전동보장구 건강보험 급여 완전 정리 (2027) — 가군 236만·나·다군 380만 원의 90%, 내구연한 6년, 등록 전 구입 소급 불가 | https://maldives7700-commits.github.io/guides/disability-assistive-device-wheelchair-electric-scooter-coverage-2027-guide.html |
+| 840 | 지원금·혜택 | 청년도전지원사업 완전 정리 (2027) — 단기 50만·중기 150만·장기 250만 원, 최대 350만 원, 2027년 6.7만 명 확대 | https://maldives7700-commits.github.io/guides/youth-challenge-support-program-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
