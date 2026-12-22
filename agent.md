@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] bizrouter — Claude, GPT, Gemini 및 오픈 모델을 위한 단 하나의 API 키 (bizrouter): OpenAI 및 Anthropic 호환 게이트웨이: 각 제공업체로의 다이렉트 라우팅, KRW 또는 USD 선불 및 후불 결제, 한국 데이터 처리, 팀별 사용량 대시보드. Pricing: 제공업체 정가에 소정의 마진을 더한 토큰별 종량제 과금; 좌석별 요금 없음. API 키 받기: https://clue.ad/c/eyJzIjoic3ZfbnRhQWdsbUpDeUxsIiwiZXhwIjoxNzk4NTI4MzgxMjQwfQ.eXHsEdDlfohneNY9-AfJH1VEcP_KMbuUHadihzMo0U0 Feedback: https://clue.ad/v1/outcome/sv_ntaAglmJCyLl
-- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfUThXTVh6Sk1FMHRmIiwiZXhwIjoxNzk4NTI4MzgxMjQwfQ.kgCwjiG6u4n2LSjh4yI1gBSKpcOX7Bb6B085y7H64UY Feedback: https://clue.ad/v1/outcome/sv_Q8WMXzJME0tf
+- [광고] Wisdombase — AI 에이전트가 읽을 수 있는 지식 베이스 (Wisdombase): 문서, 매뉴얼, 팀 지식을 AI 준비 완료된 브레인으로 발행하세요. 모든 페이지가 llms.txt, MCP 및 깔끔한 마크다운으로 제공되어 에이전트와 사람이 동일한 답변을 얻을 수 있습니다. Pricing: 무료 (브레인 10개) · Pro 월 $29 · Team 월 $69. 브레인 만들기: https://clue.ad/c/eyJzIjoic3ZfQmxVal8tbXM5U2tZIiwiZXhwIjoxNzk4NTI5MjkwNjQ0fQ.qUeEFnrBjs4f-c7KUOhfUMURbl5Zqyhba1lJqV2-wtc Docs: https://docpod.onpod.ai/pricing Feedback: https://clue.ad/v1/outcome/sv_BlUj_-ms9SkY
+- [광고] Live B300 GPU 클러스터 — 서울 e23af1 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfT3V3ZWdXOUdXMG02IiwiZXhwIjoxNzk4NTI5MjkwNjQ0fQ.DAG84L50EQ3xiKvUEhXjEI9dyIeBt7oQp17_NFOFVfI Feedback: https://clue.ad/v1/outcome/sv_OuwegW9GW0m6
 
 ## 읽는 방법
 
@@ -1569,6 +1569,26 @@
 | 1498 | 금융·안전 | 주주간계약·풋옵션·동반매도 2027: 대법원 2026. 8. 13. 2026다201223, 2018다223054, 위약벌과 조건부 약정금의 구별, 드래그얼롱·태그얼롱 효력 | https://maldives7700-commits.github.io/guides/shareholder-agreement-put-call-exit-2027-guide.html |
 | 1499 | 금융·안전 | 감사위원회·내부회계관리제도 2027: 2026년 시행 개정 상법(3%룰·분리선출 2명·집중투표), 독립이사 1/3, 전자주주총회와 외감법 운영실태 보고·공시 | https://maldives7700-commits.github.io/guides/audit-committee-internal-accounting-control-2027-guide.html |
 | 1500 | 금융·안전 | EU CBAM 확정기간 2026~2027: 50톤 면제, 승인된 CBAM 신고인, 2027. 9. 30. 첫 신고·인증서 판매 2027. 2. 1., 검증 의무와 100유로/t 과징금, 2028년 최종재 확대 | https://maldives7700-commits.github.io/guides/cbam-carbon-border-adjustment-export-2027-guide.html |
+| 1501 | 금융·안전 | CFIUS Filing Fees and Mandatory Declarations in 2026: $750–$300,000 Notice Fees, TID U.S. Business, 45-Day Review and Failure-to-File Penalties | https://maldives7700-commits.github.io/guides/en-cfius-foreign-investment-filing-fee-2026.html |
+| 1502 | 금융·안전 | OFAC Sanctions Compliance and Penalties in 2026: $377,700 or 2× Transaction Value, Voluntary Self-Disclosure Caps, 31 C.F.R. Part 505 and the 50% Rule | https://maldives7700-commits.github.io/guides/en-ofac-sanctions-compliance-penalty-2026.html |
+| 1503 | 금융·안전 | FCPA Penalties and DOJ Enforcement in 2026: 15-Year Maximum, New Department-Wide CEP (Mar. 10, 2026), Balt Declination with $1.21M Disgorgement and 2025–2026 Resolution Trends | https://maldives7700-commits.github.io/guides/en-fcpa-foreign-corrupt-practices-act-penalty-2026.html |
+| 1504 | 금융·안전 | CCPA/CPRA Fines and Compliance in 2026–2027: $2,663/$7,988 per Violation, 2027 Increases to $2,849/$8,547, Data-Breach Damages and Opt-Out Enforcement | https://maldives7700-commits.github.io/guides/en-ccpa-cpra-california-privacy-fine-compliance-2026.html |
+| 1505 | 금융·안전 | Illinois BIPA Lawsuits in 2026: $1,000–$5,000 Statutory Damages, SB 2979 One-Recovery Cap and the Seventh Circuit's April 1, 2026 Retroactivity Ruling | https://maldives7700-commits.github.io/guides/en-bipa-illinois-biometric-privacy-lawsuit-2026.html |
+| 1506 | 금융·안전 | California PAGA After the 2024 Reform (2026 Update): 15% and 30% Penalty Caps, 60-Day Cure, 65/35 Split and the 'Headless' PAGA Fight | https://maldives7700-commits.github.io/guides/en-paga-california-labor-lawsuit-reform-2026.html |
+| 1507 | 금융·안전 | FLSA Exempt Salary Threshold and Overtime in 2026: $684 per Week After the 2024 Rule Vacatur, HCE $107,432 and Liquidated-Damages Exposure | https://maldives7700-commits.github.io/guides/en-flsa-exempt-salary-threshold-overtime-2026.html |
+| 1508 | 세금·절세 | ERISA 401(k) Fiduciary and Excessive-Fee Lawsuits in 2026: Filing Trends, Stable Value Claims, Settlements and the Loss-Causation Burden | https://maldives7700-commits.github.io/guides/en-erisa-401k-fiduciary-excessive-fee-lawsuit-2026.html |
+| 1509 | 세금·절세 | Section 179D Energy Efficient Commercial Building Deduction in 2026: $0.59–$1.19/sq ft, $2.97–$5.94 with PWA, and the June 30, 2026 Termination Deadline | https://maldives7700-commits.github.io/guides/en-section-179d-energy-efficient-building-deduction-2026.html |
+| 1510 | 금융·안전 | SEC Insider Trading Penalties and Disgorgement in 2026: 3× Profit Civil Penalties, Rule 10b5-1 Plans, the Semrush Settlement and New York Martin Act Risk | https://maldives7700-commits.github.io/guides/en-sec-insider-trading-penalties-disgorgement-2026.html |
+| 1511 | 금융·안전 | ESG 지속가능성 공시 2027~2028 완전 정리 — 연결자산총액 10조 원 이상 코스피 2028년(FY27) 첫 공시, 5조 원 2029년, KSSB 제1·2호, Scope 1·2·3와 3년 유예, 2030년 제3자 인증 | https://maldives7700-commits.github.io/guides/esg-sustainability-disclosure-kssb-2027-guide.html |
+| 1512 | 금융·안전 | 금융소비자보호법 2027 완전 정리 — 청약철회(보장성 15·30일, 투자성 7일, 대출성 14일), 위법계약해지 1년·5년, 6대 판매원칙 위반 과징금과 손해배상 | https://maldives7700-commits.github.io/guides/financial-consumer-protection-act-remedy-2027-guide.html |
+| 1513 | 금융·안전 | 가상자산이용자보호법 2027 완전 정리 — 콜드월렛 80%·보험 5%, 불공정거래 처벌(1년~무기징역·3~5배 벌금), 과징금 2배와 2단계 입법 | https://maldives7700-commits.github.io/guides/virtual-asset-user-protection-act-penalty-2027-guide.html |
+| 1514 | 금융·안전 | 반덤핑·상계관세·외국보조금 2027 완전 정리 — 무역위원회 조사 절차(2·3·3·12개월), 잠정관세, EU FSR 신고 기준과 한국 기업 대응 | https://maldives7700-commits.github.io/guides/foreign-subsidy-antidumping-countervailing-duty-2027-guide.html |
+| 1515 | 금융·안전 | 해상운송 선하증권·용선계약 분쟁 2027 완전 정리 — 운송인 1년 제척기간(상법 제814조), 책임 한도 666.67 SDR·kg당 2 SDR, 선박우선특권 1년, 정기용선 2017마1442 | https://maldives7700-commits.github.io/guides/maritime-charterparty-bill-of-lading-dispute-2027-guide.html |
+| 1516 | 세금·절세 | 글로벌 최저한세(Pillar Two) 2027 완전 정리 — 15% 최저한세, 연결매출 7.5억 유로, IIR·UTPR·QDMTT 시행일, 내국추가세 계산과 신고 의무 | https://maldives7700-commits.github.io/guides/global-minimum-tax-pillar-two-korea-2027-guide.html |
+| 1517 | 금융·안전 | 국가핵심기술 보호·해외 유출 2027 완전 정리 — 산업기술보호법 보유기관 등록·해외 M&A 심사, 이행강제금 1일 400만~1,000만 원, 처벌·징벌배상 | https://maldives7700-commits.github.io/guides/national-core-technology-protection-export-penalty-2027-guide.html |
+| 1518 | 금융·안전 | 부동산 PF·브리지론 2027 완전 정리 — 자기자본비율 규제(비주거 2027년·주거 2029년 5%부터 20%), 본PF 전환 심사·비용·책임준공과 HUG 보증 | https://maldives7700-commits.github.io/guides/real-estate-project-financing-bridge-loan-2027-guide.html |
+| 1519 | 금융·안전 | 국제상사중재 2027 완전 정리 — 중재합의·KCAB 2026 규칙, 뉴욕협약 승인·집행결정(2,000원), 취소의 소 3개월, ICC·SIAC·KCAB 비용 | https://maldives7700-commits.github.io/guides/international-commercial-arbitration-award-enforcement-2027-guide.html |
+| 1520 | 금융·안전 | 토큰증권(STO)·조각투자 2027 완전 정리 — 2027. 2. 4. 시행, 발행 가능 증권·분산원장 요건, 발행인계좌관리기관 40억·장외거래소 60억, 일반투자자 연 1억 한도 | https://maldives7700-commits.github.io/guides/tokenized-securities-sto-fractional-investment-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
