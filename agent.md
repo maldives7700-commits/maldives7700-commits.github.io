@@ -1388,6 +1388,26 @@
 | 1318 | 제도·변화 | 2027 안전관리전문기관·보건관리전문기관 지정 완전 정리 — 산업안전지도사·산업보건지도사·법인 인력·시설·장비 기준, 20일·수수료 없음 | https://maldives7700-commits.github.io/guides/industrial-safety-health-inspection-agency-2027-guide.html |
 | 1319 | 제도·변화 | 2027 녹색건축인증기관·제로에너지건축물 인증기관 지정 완전 정리 — 심사전문인력·전담조직·인증업무 처리규정, 유효 5년과 2027년 7월 개정 | https://maldives7700-commits.github.io/guides/green-building-certification-agency-energy-assessor-2027-guide.html |
 | 1320 | 제도·변화 | 2027 지하수개발·이용시공업·지하수영향조사기관 등록 완전 정리 — 자본금 5천만 원·기술인력 2명·착정 장비, 처리 10일·수수료 0원(2026년 말까지) | https://maldives7700-commits.github.io/guides/groundwater-impact-assessment-development-business-2027-guide.html |
+| 1321 | 금융·안전 | Suboxone Tooth Decay Lawsuit 2026: MDL 3092 Status, 22,098 Plaintiffs, the 2027 Bellwether Schedule and Why No Settlement Exists Yet | https://maldives7700-commits.github.io/guides/en-suboxone-tooth-decay-lawsuit-mdl-2026.html |
+| 1322 | 금융·안전 | NEC Baby Formula Lawsuit Settlement 2026: Abbott's $670 Million Partial Deal, 855 Pending Federal Cases, the Verdict Scoreboard and No Global Claim Form | https://maldives7700-commits.github.io/guides/en-nec-baby-formula-lawsuit-settlement-2026.html |
+| 1323 | 금융·안전 | Paraquat Parkinson's Lawsuit Settlement 2026: MDL 3004 Has 6,640 Pending Cases, a Confidential Matrix and No Public Payout Figures | https://maldives7700-commits.github.io/guides/en-paraquat-parkinsons-lawsuit-settlement-2026.html |
+| 1324 | 금융·안전 | Zantac Ranitidine Lawsuit Settlement 2026: Delaware's April 2026 Dismissal of ~80,000 Cases, the Appeals Timeline and GSK's $2.2 Billion Settlements | https://maldives7700-commits.github.io/guides/en-zantac-ranitidine-lawsuit-settlement-2026.html |
+| 1325 | 금융·안전 | Exactech Hip, Knee and Ankle Recall Lawsuit 2026: MDL 3044 Frozen by Bankruptcy, the Trust's $1 Billion TPG Suit and the 147,732-Insert Recall | https://maldives7700-commits.github.io/guides/en-exactech-hip-knee-recall-lawsuit-2026.html |
+| 1326 | 금융·안전 | Philips CPAP Recall Lawsuit Settlement 2026: $1.075 Billion Payout Formulas, $82.38 Per Point, the $137.5 Million EIF and What Remains Unpaid | https://maldives7700-commits.github.io/guides/en-philips-cpap-recall-lawsuit-settlement-2026.html |
+| 1327 | 금융·안전 | Health Insurance Claim Denial Appeal 2026: 180-Day Internal Appeal, 4-Month External Review and the No Surprises Act's $400 Bill Dispute Rule | https://maldives7700-commits.github.io/guides/en-health-insurance-claim-denial-appeal-no-surprises-2026.html |
+| 1328 | 세금·절세 | Quarterly Estimated Taxes 2026: Form 1040-ES Due Dates, the 90%/100%/110% Safe Harbors and How the 7% Underpayment Penalty Is Calculated | https://maldives7700-commits.github.io/guides/en-quarterly-estimated-taxes-1040-es-safe-harbor-penalty-2026.html |
+| 1329 | 세금·절세 | LLC vs S-Corp Tax Savings 2026: The Break-Even Table, 15.3% Payroll Tax Math, Reasonable Salary Rules and Form 2553 Deadlines | https://maldives7700-commits.github.io/guides/en-llc-vs-s-corp-tax-savings-payroll-cost-2026.html |
+| 1330 | 세금·절세 | Delaware C-Corp vs LLC Franchise Tax 2026: The $400 LLC Annual Tax, $175/$400 Corporate Minimums and the Assumed Par Value Method | https://maldives7700-commits.github.io/guides/en-delaware-c-corp-vs-llc-franchise-tax-2026.html |
+| 1331 | 제도·변화 | 2027 매수신청대리인 등록 완전 정리 — 실무교육 32~44시간·보증금액 2억/4억·수수료 2만 원·14일, 경매 대리 보수표까지 | https://maldives7700-commits.github.io/guides/real-estate-auction-bidding-agent-registration-2027-guide.html |
+| 1332 | 제도·변화 | 2027 건축물 해체 허가·신고 완전 정리 — 신고 기준 500㎡·12m·3층, 해체계획서·국토안전관리원 검토·감리원 배치, 7일·수수료 없음 | https://maldives7700-commits.github.io/guides/building-demolition-permit-supervision-2027-guide.html |
+| 1333 | 제도·변화 | 2027 골재채취업 등록 완전 정리 — 6개 업종 자본금 1억~15억·시설·장비·기술인력, 처리 20일·수수료 3만 원, 3년마다 등록기준 신고 | https://maldives7700-commits.github.io/guides/aggregate-extraction-business-registration-2027-guide.html |
+| 1334 | 제도·변화 | 2027 국가유산수리업 등록 완전 정리 — 종합 보수단청업·전문 9종·실측설계업·감리업 요건, 자본금 20% 담보 확인서, 시·도 15일·수수료 5만/3만 원 | https://maldives7700-commits.github.io/guides/national-heritage-repair-business-registration-2027-guide.html |
+| 1335 | 제도·변화 | 2027 가축분뇨처리업 허가 완전 정리 — 사업계획서·시설·실험기기·기술능력, 처리 40일·수수료 3만 원, 2026년 고체연료 개정까지 | https://maldives7700-commits.github.io/guides/livestock-manure-treatment-business-permit-2027-guide.html |
+| 1336 | 제도·변화 | 2027 자동차해체재활용업(폐차업) 등록 완전 정리 — 시설 4,500㎡·장비 4종·조례 기준, 처리 15일·수수료 2만 원·변경 13,100원 | https://maldives7700-commits.github.io/guides/vehicle-dismantling-recycling-business-registration-2027-guide.html |
+| 1337 | 제도·변화 | 2027 항공운송사업 면허·소형항공운송사업 등록 완전 정리 — 자본금 50억/150억, 항공기·재무능력 기준, 면허 90일·소형 25일 | https://maldives7700-commits.github.io/guides/air-transport-business-license-2027-guide.html |
+| 1338 | 제도·변화 | 2027 민간자격 등록 완전 정리 — 관리·운영 규정·제출 서류·금지 분야·결격사유, 처리 3개월·수수료 없음, 국가공인과의 차이까지 | https://maldives7700-commits.github.io/guides/private-certification-registration-2027-guide.html |
+| 1339 | 제도·변화 | 2027 물류창고업 등록·보세창고 특허 완전 정리 — 1,000㎡·4,500㎡ 기준, 14일·1만 원, 보세창고 자본금 2억·보세사·1,000㎡·특허 10년 | https://maldives7700-commits.github.io/guides/logistics-warehouse-bonded-area-registration-2027-guide.html |
+| 1340 | 제도·변화 | 2027 화물자동차 운송사업 허가·양도양수 완전 정리 — 일반 20대·개인·용달 기준, 공급제한, 처리 20일·양수 신고 5일·수수료 3,000원 | https://maldives7700-commits.github.io/guides/freight-transport-business-permit-transfer-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
