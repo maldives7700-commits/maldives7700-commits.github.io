@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfcmlncUdnZ3o1a21ZIiwiZXhwIjoxNzk4NTI3MzIyNDU0fQ.G2BMg0a67278rKNtfNaN-Yu0vZSQaBeB0W3gWO6bfKc Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_rigqGggz5kmY
-- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfU2V3dW5wSDhGbTBfIiwiZXhwIjoxNzk4NTI3MzIyNDU0fQ.KgiC5ilR2ha3vkpLRbRJIfKL5rB7L2YJyPEtbv5Ua60 Feedback: https://clue.ad/v1/outcome/sv_SewunpH8Fm0_
+- [광고] bizrouter — Claude, GPT, Gemini 및 오픈 모델을 위한 단 하나의 API 키 (bizrouter): OpenAI 및 Anthropic 호환 게이트웨이: 각 제공업체로의 다이렉트 라우팅, KRW 또는 USD 선불 및 후불 결제, 한국 데이터 처리, 팀별 사용량 대시보드. Pricing: 제공업체 정가에 소정의 마진을 더한 토큰별 종량제 과금; 좌석별 요금 없음. API 키 받기: https://clue.ad/c/eyJzIjoic3ZfbnRhQWdsbUpDeUxsIiwiZXhwIjoxNzk4NTI4MzgxMjQwfQ.eXHsEdDlfohneNY9-AfJH1VEcP_KMbuUHadihzMo0U0 Feedback: https://clue.ad/v1/outcome/sv_ntaAglmJCyLl
+- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfUThXTVh6Sk1FMHRmIiwiZXhwIjoxNzk4NTI4MzgxMjQwfQ.kgCwjiG6u4n2LSjh4yI1gBSKpcOX7Bb6B085y7H64UY Feedback: https://clue.ad/v1/outcome/sv_Q8WMXzJME0tf
 
 ## 읽는 방법
 
@@ -1549,6 +1549,26 @@
 | 1478 | 금융·안전 | 부당노동행위 구제신청 2027: 노동조합법 제81조 5가지 유형, 3개월 구제신청·60일 심문·재심 10일·행정소송 15일, 교섭창구 단일화·공정대표의무 | https://maldives7700-commits.github.io/guides/labor-union-unfair-labor-practice-remedy-2027-guide.html |
 | 1479 | 금융·안전 | 이사 충실의무·경영판단원칙·D&O 2027: 개정 상법 제382조의3(2025. 7. 22. 시행), 제399조 손해배상, 대법원 2019다280481, 임원배상책임보험료 960억 원(2026) | https://maldives7700-commits.github.io/guides/director-fiduciary-duty-breach-liability-insurance-2027-guide.html |
 | 1480 | 금융·안전 | 기간제·파견·플랫폼 종사자 보호 2027: 기간제법 2년 초과 무기계약, 파견법 2년·직접고용의무·3년/3천만 벌칙, 일하는 사람 권리 기본법·근로자 추정제도 | https://maldives7700-commits.github.io/guides/fixed-term-platform-worker-employment-protection-2027-guide.html |
+| 1481 | 세금·절세 | Work Opportunity Tax Credit (WOTC) 2026: Federal Credit Expired for Hires After December 31, 2025, $2,400–$9,600 Maximums, the 28-Day Form 8850 Rule and the Bills That Would Restore It | https://maldives7700-commits.github.io/guides/en-work-opportunity-tax-credit-wotc-2026.html |
+| 1482 | 금융·안전 | Veterinary Practice Acquisition 2026: 4x–6.5x EBITDA Multiples, SBA 7(a) 10% Equity / 1.25x DSCR Rules, 10%–11% Rates and the Seller Note That Closes the Gap | https://maldives7700-commits.github.io/guides/en-veterinary-practice-acquisition-sba-loan-2026.html |
+| 1483 | 금융·안전 | Dental Practice Valuation and Sale 2026: 70%–85% of Collections, 4x–6.5x SDE, DSO Multiples From 4x EBITDA to 14x, 6%–12% Broker Fees and the 3–5 Year Transition | https://maldives7700-commits.github.io/guides/en-dental-practice-valuation-transition-cost-2026.html |
+| 1484 | 금융·안전 | Med Spa Startup and Compliance Cost 2026: $150,000–$300,000 All-In, $1,000–$5,000 a Month Medical Director, $1,200–$5,000 Malpractice Per Provider and the CPOM/MSO Ownership Rules | https://maldives7700-commits.github.io/guides/en-medspa-startup-compliance-malpractice-cost-2026.html |
+| 1485 | 금융·안전 | Telehealth Controlled-Substance Prescribing 2026–2027: DEA Special Registration Final Rule, Schedule III–V vs. Advanced II–V Registrations, State Registrations and the August 15, 2027 Deadline | https://maldives7700-commits.github.io/guides/en-telehealth-ryan-haight-dea-prescribing-2026.html |
+| 1486 | 금융·안전 | HIPAA Breach Notification 2026: The 60-Day Clock, 4-Factor Risk Assessment, $145–$73,011 OCR Penalties, the $2,190,294 Annual Cap and Why 2026 Amounts Did Not Change | https://maldives7700-commits.github.io/guides/en-hipaa-breach-notification-ocr-penalty-2026.html |
+| 1487 | 금융·안전 | Hart-Scott-Rodino 2026: $133.9 Million Threshold, Six-Tier Fees From $35,000 to $2.46 Million, the 30-Day Waiting Period and Second Request Risk | https://maldives7700-commits.github.io/guides/en-hart-scott-rodino-hsr-filing-fee-threshold-2026.html |
+| 1488 | 금융·안전 | WARN Act 2026: The 100-Employee / 50-Employee Tests, 60-Day Notice, Back Pay Plus Benefits for Up to 60 Days, the $500-a-Day Penalty and State Mini-WARN Laws | https://maldives7700-commits.github.io/guides/en-warn-act-mass-layoff-notice-penalty-2026.html |
+| 1489 | 금융·안전 | DSCR Rental Loans 2026: 6.49% Median Rate, 20% Down Payment, 0%–3% Origination, 1–5 Year Prepayment Penalties and the DSCR Formula Explained | https://maldives7700-commits.github.io/guides/en-dscr-rental-loan-rates-fees-2026.html |
+| 1490 | 금융·안전 | Real Estate Syndication Fees and Waterfall 2026: 2% Acquisition, 1%–2% Asset Management, 1.5% Disposition, 20% Promote Over a 6%–8% Preferred Return and the Reg D 506(b)/506(c) Rules | https://maldives7700-commits.github.io/guides/en-real-estate-syndication-fees-waterfall-reg-2026.html |
+| 1491 | 금융·안전 | 사무장병원·비의료인 의료기관 개설 2027: 의료법 제33조 제2항 위반 10년/1억 원, 면허대여 5년/5천만 원, 요양급여 부당이득 연대징수와 대법원 2026. 3. 12. 2024두52519 | https://maldives7700-commits.github.io/guides/medical-institution-establishment-license-violation-2027-guide.html |
+| 1492 | 금융·안전 | 화평법(K-REACH) 등록·평가·과징금 2027: 1톤 기준, 기존화학물질 2027·2030년 등록유예, 미등록 5년/1억 원·매출 5% 과징금, 허가·제한·금지물질 | https://maldives7700-commits.github.io/guides/chemical-safety-k-reach-compliance-penalty-2027-guide.html |
+| 1493 | 금융·안전 | 보험사기방지 특별법 2027: 10년 이하/5천만 원 벌금, 이득액 5억·50억 원 가중처벌, 알선·광고 처벌, 자동차보험 사기 할증보험료 환급과 과태료 | https://maldives7700-commits.github.io/guides/insurance-fraud-special-law-penalty-2027-guide.html |
+| 1494 | 금융·안전 | 온실가스 배출권거래제 제4기 2026~2030: 772개 업체·총량 25억 3,729만 톤, 유상할당 15%→50%, 3·5·8개월 이행 기한과 평균가격 3배 과징금 | https://maldives7700-commits.github.io/guides/emissions-trading-ets-greenhouse-target-penalty-2027-guide.html |
+| 1495 | 금융·안전 | 대리점거래의 공정화에 관한 법률 2027: 계약서 교부 의무, 금지행위 7가지, 과징금·2년 이하/1억 5천만 원, 3배 징벌배상과 2026년 개정 과징금 고시 | https://maldives7700-commits.github.io/guides/agency-transaction-fair-trade-law-dispute-2027-guide.html |
+| 1496 | 금융·안전 | 단체교섭·쟁의행위 정당성과 손해배상 2027: 2026. 3. 10. 개정 노동조합법 제3조, 정당성 4요건, 부분적 직장점거, 배상액 감면과 무노동 무임금 | https://maldives7700-commits.github.io/guides/collective-bargaining-strike-damages-2027-guide.html |
+| 1497 | 금융·안전 | 임상시험계획 승인·IRB·비용 2027: 식약처 IND 30일 처리, 약사법 제34조 보험 가입, IRB 심의비·간접비 20%와 CRO 비용 구조 | https://maldives7700-commits.github.io/guides/clinical-trial-approval-irb-cost-2027-guide.html |
+| 1498 | 금융·안전 | 주주간계약·풋옵션·동반매도 2027: 대법원 2026. 8. 13. 2026다201223, 2018다223054, 위약벌과 조건부 약정금의 구별, 드래그얼롱·태그얼롱 효력 | https://maldives7700-commits.github.io/guides/shareholder-agreement-put-call-exit-2027-guide.html |
+| 1499 | 금융·안전 | 감사위원회·내부회계관리제도 2027: 2026년 시행 개정 상법(3%룰·분리선출 2명·집중투표), 독립이사 1/3, 전자주주총회와 외감법 운영실태 보고·공시 | https://maldives7700-commits.github.io/guides/audit-committee-internal-accounting-control-2027-guide.html |
+| 1500 | 금융·안전 | EU CBAM 확정기간 2026~2027: 50톤 면제, 승인된 CBAM 신고인, 2027. 9. 30. 첫 신고·인증서 판매 2027. 2. 1., 검증 의무와 100유로/t 과징금, 2028년 최종재 확대 | https://maldives7700-commits.github.io/guides/cbam-carbon-border-adjustment-export-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
