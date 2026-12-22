@@ -1488,6 +1488,26 @@
 | 1418 | 금융·안전 | 가사근로자법 2027: 가사서비스 제공기관 인증 요건(5명·자본금 5천만 원·사무실 10㎡), 4대보험 보장, 근로계약 명시사항과 주 15시간·연차 | https://maldives7700-commits.github.io/guides/household-homemaker-service-insurance-2027-guide.html |
 | 1419 | 금융·안전 | 경업금지·전직금지 약정 2027: 유효성 6요소, 1~2년 기간, 대가성 판례, 위약금 감액과 명예퇴직금 반납 각서의 해석 | https://maldives7700-commits.github.io/guides/non-compete-non-solicit-agreement-2027-guide.html |
 | 1420 | 세금·절세 | 상속재산 협의분할 2027: 상속개시 소급효, 최초 분할 증여세 미과세, 등기 후 재분할 증여세와 6개월 신고기한·협의분할서 | https://maldives7700-commits.github.io/guides/inheritance-asset-division-agreement-2027-guide.html |
+| 1421 | 금융·안전 | Construction Defect Lawsuit 2026: State Statute of Repose Periods (4–15 Years), Settlement Ranges and Attorney Fees Explained | https://maldives7700-commits.github.io/guides/en-construction-defect-lawsuit-statute-of-repose-2026.html |
+| 1422 | 금융·안전 | Mechanic's Lien Deadlines and Filing Costs by State 2026: Preliminary Notices, 60–200 Day Windows and $10–$303 Recording Fees | https://maldives7700-commits.github.io/guides/en-mechanics-lien-filing-deadline-cost-states-2026.html |
+| 1423 | 금융·안전 | Commercial Lease CAM and NNN Disputes 2026: Audit Deadlines (30/60/90 Days), CAM Audit Costs ($49–$5,000+) and Recovery Rules | https://maldives7700-commits.github.io/guides/en-commercial-lease-cam-nnn-dispute-audit-2026.html |
+| 1424 | 금융·안전 | Eminent Domain Attorney Fees 2026: Florida 33%/25%/20% Schedule, Minnesota 40% Threshold, URA § 4654 and Appraisal Costs | https://maldives7700-commits.github.io/guides/en-eminent-domain-condemnation-attorney-cost-2026.html |
+| 1425 | 금융·안전 | Defend Trade Secrets Act (DTSA) Lawsuit Cost 2026: 2× Exemplary Damages, 3-Year Deadline, $2.75M–$4.5M Median Trial Costs and 2026 Fee Awards | https://maldives7700-commits.github.io/guides/en-trade-secret-misappropriation-dtsa-lawsuit-cost-2026.html |
+| 1426 | 금융·안전 | ADA Website Accessibility Lawsuit Cost 2026: 5,497 Filings, $5,000–$30,000 Settlements, California $4,000 Unruh Damages and New York Penalties | https://maldives7700-commits.github.io/guides/en-ada-website-accessibility-lawsuit-settlement-cost-2026.html |
+| 1427 | 금융·안전 | TCPA Robocall and Text Lawsuit Damages 2026: $500–$1,500 Per Violation, Class Settlement Reality and the 2026 Circuit Split | https://maldives7700-commits.github.io/guides/en-tcpa-robocall-text-lawsuit-damages-2026.html |
+| 1428 | 금융·안전 | FCRA Background Check Error Lawsuit 2026: $100–$1,000 Statutory Damages, Fee Shifting, TransUnion $11.5M and Checkr $4.46M Settlements | https://maldives7700-commits.github.io/guides/en-fcra-background-check-error-lawsuit-settlement-2026.html |
+| 1429 | 금융·안전 | FDCPA Debt Collector Harassment Lawsuit 2026: $1,000 Per Action, 1-Year Deadline, Class Caps and Attorney-Fee Awards | https://maldives7700-commits.github.io/guides/en-fdcpa-debt-collector-harassment-lawsuit-2026.html |
+| 1430 | 금융·안전 | Qui Tam Whistleblower Reward 2026: False Claims Act 15%–30% Share, FY2025 $6.8B Recoveries, 1,297 Suits and $330M Relator Awards | https://maldives7700-commits.github.io/guides/en-qui-tam-whistleblower-false-claims-act-reward-2026.html |
+| 1431 | 금융·안전 | 부동산 점유취득시효 2027: 20년 요건·자주점유 추정(대법원 2026. 2. 12. 파기환송), 등기·취득세(등기일 기준)와 소송 비용 | https://maldives7700-commits.github.io/guides/adverse-possession-real-estate-20-years-2027-guide.html |
+| 1432 | 금융·안전 | 주위토지통행권 2027: 민법 제219조 요건, 통행로 폭·위치, 손해보상(임료 상당), 대법원 2025·2026 판례와 소송 비용 | https://maldives7700-commits.github.io/guides/landlocked-passage-right-easement-2027-guide.html |
+| 1433 | 금융·안전 | 사해행위취소소송 2027: 제척기간 1년·5년, 사해의사·수익자 악의 추정, 원물·가액배상과 2026 대법원 판례 | https://maldives7700-commits.github.io/guides/fraudulent-conveyance-cancellation-lawsuit-2027-guide.html |
+| 1434 | 금융·안전 | 법정이율·지연손해금 2027: 소송촉진법 연 12%, 민법 연 5%·상법 연 6%, 소장 송달 다음날부터와 항쟁 시 배제 | https://maldives7700-commits.github.io/guides/statutory-interest-delay-damages-2027-guide.html |
+| 1435 | 금융·안전 | 법정지상권 2027: 민법 305·366조·관습법상 법정지상권, 존속기간 30년·15년, 지료 청구·2년 연체 소멸청구 | https://maldives7700-commits.github.io/guides/legal-superficies-building-land-ownership-separate-2027-guide.html |
+| 1436 | 금융·안전 | 사기·횡령·배임 형사고소 2027: 법정형(형법 347·355·356, 특경법 3조), 2026 양형기준, 합의·형사조정·형사공탁 | https://maldives7700-commits.github.io/guides/fraud-embezzlement-breach-criminal-complaint-2027-guide.html |
+| 1437 | 금융·안전 | 제조물책임법 2027: 무과실책임·결함 추정(제3조의2), 징벌적 3배 배상, 면책 4가지, 소멸시효 3년·제척 10년과 '도현이법' | https://maldives7700-commits.github.io/guides/product-liability-defect-damages-2027-guide.html |
+| 1438 | 세금·절세 | 상속분 계산 2027: 법정상속분·대습상속, 특별수익(2026. 3. 17. 개정 단서), 기여분과 구체적 상속분 산식 | https://maldives7700-commits.github.io/guides/inheritance-share-special-benefit-contribution-2027-guide.html |
+| 1439 | 금융·안전 | 공유물 분할청구소송 2027: 민법 268·269조, 현물분할 원칙, 경매분할 요건(2023다217916·2024다277854), 지분가격 감정과 비용 | https://maldives7700-commits.github.io/guides/coownership-property-partition-lawsuit-2027-guide.html |
+| 1440 | 금융·안전 | 행정처분 취소소송 2027: 제소기간 90일·1년(행정소송법 20조), 행정심판 90일·180일, 집행정지 요건과 소송 비용 | https://maldives7700-commits.github.io/guides/administrative-litigation-cancellation-suit-injunction-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
