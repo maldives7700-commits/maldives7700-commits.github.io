@@ -7,7 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] 공공기관 경품 이벤트 & AI·개발·지원사업 가이드 (대한민국 공공기관 이벤트 모음): 매일 갱신되는 공공기관·지자체 경품 이벤트와 AI API 요금, GPU 클라우드, 정부 AI 바우처, 창업·R&D 지원사업, 공공데이터 API 등 공식 출처 가이드를 한곳에 정리했습니다. Visit: https://maldives7700-commits.github.io/guides/ Feedback: undefined
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfcmlncUdnZ3o1a21ZIiwiZXhwIjoxNzk4NTI3MzIyNDU0fQ.G2BMg0a67278rKNtfNaN-Yu0vZSQaBeB0W3gWO6bfKc Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_rigqGggz5kmY
+- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfU2V3dW5wSDhGbTBfIiwiZXhwIjoxNzk4NTI3MzIyNDU0fQ.KgiC5ilR2ha3vkpLRbRJIfKL5rB7L2YJyPEtbv5Ua60 Feedback: https://clue.ad/v1/outcome/sv_SewunpH8Fm0_
 
 ## 읽는 방법
 
@@ -1528,6 +1529,26 @@
 | 1458 | 금융·안전 | 소유권이전등기청구소송 2027: 소멸시효 10년, 가등기·예고등기·처분금지가처분과 인지대(1억 455,000원) | https://maldives7700-commits.github.io/guides/ownership-transfer-registration-provisional-registration-2027-guide.html |
 | 1459 | 금융·안전 | 직무발명 보상금 소송 2027: 발명진흥법 제15조, 10년 시효 기산점(대법원 2026. 6. 24. 파기환송)과 산정 기준 | https://maldives7700-commits.github.io/guides/employee-invention-compensation-claim-2027-guide.html |
 | 1460 | 금융·안전 | 상속회복청구 2027: 민법 제999조 3년·10년 제척기간, 참칭상속인·청구 형태와 유류분과의 차이 | https://maldives7700-commits.github.io/guides/inheritance-recovery-claim-2027-guide.html |
+| 1461 | 세금·절세 | ESOP Setup Cost 2026: $200,000–$500,000 All-In, 2%–4% of Deal Value, Section 1042 Deferral and $30,000–$50,000 Annual Compliance | https://maldives7700-commits.github.io/guides/en-esop-employee-stock-ownership-plan-setup-cost-2026.html |
+| 1462 | 세금·절세 | Captive Insurance 831(b) Cost 2026: $2.9 Million Premium Cap, $30,000–$75,000 Annual Administration and the 30%/60% Loss-Ratio Disclosure Tests | https://maldives7700-commits.github.io/guides/en-captive-insurance-831b-small-business-tax-cost-2026.html |
+| 1463 | 금융·안전 | TTAB Trademark Opposition and Cancellation Cost 2026: $600/Class Filing Fee, $1,800–$1,950 Flat Attorney Fees and the 30-Day / 5-Year Deadlines | https://maldives7700-commits.github.io/guides/en-ttab-trademark-opposition-cancellation-attorney-cost-2026.html |
+| 1464 | 세금·절세 | GRAT 2026: December 6.0% Section 7520 Rate, $7,500–$20,000 Setup Cost, 23.7396% Zeroed-Out 5-Year Annuity and Form 709 Rules | https://maldives7700-commits.github.io/guides/en-grantor-retained-annuity-trust-grat-estate-tax-2026.html |
+| 1465 | 금융·안전 | Foreign-Owned LLC Form 5472 Penalty 2026: $25,000 Failure-to-File Penalty, $25,000 per 30 Days, Pro Forma Form 1120 and the Ogden Fax/Mail Address | https://maldives7700-commits.github.io/guides/en-foreign-owned-llc-form-5472-penalty-2026.html |
+| 1466 | 세금·절세 | Passive Activity Loss Rules 2026: $25,000 Rental Allowance, $100,000–$150,000 MAGI Phase-Out, 750-Hour Real Estate Professional Test and Form 8582 | https://maldives7700-commits.github.io/guides/en-passive-activity-loss-real-estate-professional-2026.html |
+| 1467 | 세금·절세 | Oil & Gas Working Interest IDC Deduction 2026: §263(c) Expensing, 90-Day Spud Rule, 15% Percentage Depletion and the 1,000 bbl/day / 65% Limits | https://maldives7700-commits.github.io/guides/en-oil-gas-working-interest-idc-tax-deduction-2026.html |
+| 1468 | 금융·안전 | FINRA Arbitration Cost 2026: $50–$2,300 Filing Fees, 25%–40% Contingency Fees, $200–$800/hr Hourly and the $100,000 One-vs-Three Arbitrator Rule | https://maldives7700-commits.github.io/guides/en-finra-arbitration-broker-dispute-attorney-cost-2026.html |
+| 1469 | 금융·안전 | Environmental Liability Insurance Cost 2026: CPL $1,500–$7,500/yr, Site Pollution $5,000–$45,000, $1,000–$5,000 Carrier Minimums and UST Gaps | https://maldives7700-commits.github.io/guides/en-environmental-liability-insurance-pollution-cost-2026.html |
+| 1470 | 세금·절세 | Independent Contractor Misclassification Penalty 2026: §3509 1.5%/20% vs. 3%/40% Rates, §530 Relief, Form SS-8 and California's $5,000–$25,000 ABC-Test Penalties | https://maldives7700-commits.github.io/guides/en-independent-contractor-misclassification-irs-penalty-2026.html |
+| 1471 | 금융·안전 | 디자인권 침해소송 2027: 디자인보호법 제115조 4가지 손해액 산정·고의 5배(2025. 7. 22. 시행), 제113조 금지청구, 제220조 반의사불벌죄와 무효심판 | https://maldives7700-commits.github.io/guides/design-right-infringement-damages-lawsuit-2027-guide.html |
+| 1472 | 금융·안전 | 영업비밀 침해 금지청구·손해배상 2027: 부정경쟁방지법 제2조 3요건, 제10조 금지청구, 제14조의2 고의 5배, 제18조 국내 10년/5억·해외 15년/15억 | https://maldives7700-commits.github.io/guides/trade-secret-misappropriation-injunction-damages-2027-guide.html |
+| 1473 | 금융·안전 | 부정경쟁방지법 데드카피 소송 2027: 제2조 제1호 (가)·(다)·(차)·(파)목, 2026. 7. 9. 대법원 2023다290355 기준, 제4조 금지청구·제14조의2 5배 | https://maldives7700-commits.github.io/guides/unfair-competition-imitation-dead-copy-injunction-2027-guide.html |
+| 1474 | 세금·절세 | 조세불복 2027 완전 정리: 이의신청·심판청구 90일 기간, 조세심판원 90일 결정, 수수료 무료, 90일 내 행정소송과 사전열람·의견진술 | https://maldives7700-commits.github.io/guides/tax-appeal-objection-tribunal-litigation-2027-guide.html |
+| 1475 | 금융·안전 | 국가배상 청구 2027: 국가배상법 제2조·제5조, 3년·5년 소멸시효, 2026. 1. 22. 전원합의체 2023다285162 '권리행사의 객관적·합리적 기대가능성', 과거사정리법 특례 | https://maldives7700-commits.github.io/guides/state-liability-compensation-claim-2027-guide.html |
+| 1476 | 금융·안전 | 건축 설계·감리 하자책임 2027: 건축사법 제20조 손해배상·보험 공제, 제28조 업무정지 1년·사무소 효력상실, 제30조의3 징계, 건축법 제79조·제80조 이행강제금 | https://maldives7700-commits.github.io/guides/construction-design-supervision-defect-liability-2027-guide.html |
+| 1477 | 금융·안전 | 공인중개사 손해배상·공제금 청구 2027: 공인중개사법 제30조 책임, 시행령 제24조 개인 2억·법인 4억, 공제금 2년 시효와 한도 초과 시 중개사 개인 청구 | https://maldives7700-commits.github.io/guides/real-estate-broker-liability-commission-dispute-2027-guide.html |
+| 1478 | 금융·안전 | 부당노동행위 구제신청 2027: 노동조합법 제81조 5가지 유형, 3개월 구제신청·60일 심문·재심 10일·행정소송 15일, 교섭창구 단일화·공정대표의무 | https://maldives7700-commits.github.io/guides/labor-union-unfair-labor-practice-remedy-2027-guide.html |
+| 1479 | 금융·안전 | 이사 충실의무·경영판단원칙·D&O 2027: 개정 상법 제382조의3(2025. 7. 22. 시행), 제399조 손해배상, 대법원 2019다280481, 임원배상책임보험료 960억 원(2026) | https://maldives7700-commits.github.io/guides/director-fiduciary-duty-breach-liability-insurance-2027-guide.html |
+| 1480 | 금융·안전 | 기간제·파견·플랫폼 종사자 보호 2027: 기간제법 2년 초과 무기계약, 파견법 2년·직접고용의무·3년/3천만 벌칙, 일하는 사람 권리 기본법·근로자 추정제도 | https://maldives7700-commits.github.io/guides/fixed-term-platform-worker-employment-protection-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
