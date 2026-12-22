@@ -7,7 +7,7 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Live B300 GPU 클러스터 — 서울 2ebf09 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfcUdhVGxlNUZOUno4IiwiZXhwIjoxNzk4NTA5MjIxNjI1fQ.9qPr-3YO0XsvyPoQXRKjBximOBGTXDPkB_V1cdjIPWU Feedback: https://clue.ad/v1/outcome/sv_qGaTle5FNRz8
+- [광고] 공공기관 경품 이벤트 & AI·개발·지원사업 가이드 (대한민국 공공기관 이벤트 모음): 매일 갱신되는 공공기관·지자체 경품 이벤트와 AI API 요금, GPU 클라우드, 정부 AI 바우처, 창업·R&D 지원사업, 공공데이터 API 등 공식 출처 가이드를 한곳에 정리했습니다. Visit: https://maldives7700-commits.github.io/guides/ Feedback: undefined
 
 ## 읽는 방법
 
@@ -1268,6 +1268,26 @@
 | 1198 | 제도·변화 | 2027 결혼중개업(국내·국제) 신고·등록 완전 정리 — 국제결혼중개 자본금 1억 원·보증보험 5,000만 원·한국건강가정진흥원 사전교육, 처리 30일·3만 원, 무등록 5년 이하 | https://maldives7700-commits.github.io/guides/marriage-brokerage-business-registration-2027-guide.html |
 | 1199 | 제도·변화 | 2027 유흥주점·단란주점 영업허가 완전 정리 — 상업지역·위락시설(단란 150㎡ 기준), 교육환경보호구역 50m/200m, 처리 3일·수수료 28,000원, 안전시설 완비증명·전기안전점검, 투명유리 객실 기준 | https://maldives7700-commits.github.io/guides/entertainment-bar-business-permit-2027-guide.html |
 | 1200 | 제도·변화 | 2027 공인노무사·변리사 사무소 개업·법인 설립 완전 정리 — 직무개시 7일·무료, 보증보험 2,000만/1억, 노무법인 2명·인가 14일, 변리사 등록 7일·20만 원, 특허법인 3명·(유한) 5명·자본금 3억 | https://maldives7700-commits.github.io/guides/labor-attorney-patent-attorney-office-registration-2027-guide.html |
+| 1201 | 금융·안전 | Home Security System Cost in 2026: ADT vs Vivint vs SimpliSafe vs Ring — Equipment $130–$1,594, Monitoring $19.99–$79.99 a Month and 5-Year Totals | https://maldives7700-commits.github.io/guides/en-home-security-system-adt-vivint-simplisafe-cost-2026.html |
+| 1202 | 금융·안전 | Solar Panel Maintenance Cost in 2026: $520 a Year, Cleaning $150–$500, Inspection $150–$350, Repair Average $864 and Inverter Replacement $1,500–$3,500 | https://maldives7700-commits.github.io/guides/en-solar-panel-cleaning-maintenance-repair-cost-2026.html |
+| 1203 | 금융·안전 | Water Heater Replacement Cost in 2026: Tank $600–$3,100, Tankless $1,400–$5,600, Hybrid Heat Pump $2,000–$4,600 and What Adds $1,000+ | https://maldives7700-commits.github.io/guides/en-water-heater-replacement-tankless-hybrid-cost-2026.html |
+| 1204 | 금융·안전 | Garage Door Replacement Cost in 2026: $1,231 Average, Steel $650–$3,200, Wood $900–$4,500, Insulated $1,100–$4,200 and Opener $220–$520 | https://maldives7700-commits.github.io/guides/en-garage-door-replacement-cost-insulated-steel-wood-2026.html |
+| 1205 | 금융·안전 | Tree Removal Cost in 2026: $850 Average, $150–$450 up to 30 Ft, $450–$1,200 for 30–60 Ft, $1,000–$2,000 over 80 Ft and Stump Grinding $2–$5 per Inch | https://maldives7700-commits.github.io/guides/en-tree-removal-cost-by-height-stump-grinding-2026.html |
+| 1206 | 금융·안전 | Septic Tank Pumping and Replacement Cost in 2026: $428 Average Pumping, $550 Inspection, $1,828 Repairs, $7,000 Drain Field and $8,500–$25,000+ Full Replacement | https://maldives7700-commits.github.io/guides/en-septic-tank-pumping-replacement-cost-2026.html |
+| 1207 | 금융·안전 | Ceramic Coating vs PPF Cost in 2026: Ceramic $750–$1,500 (Median $1,100), PPF $1,275–$4,500 (Median $2,190), Full Front $1,500–$3,500 and Full Body $5,000–$8,500+ | https://maldives7700-commits.github.io/guides/en-car-detailing-ceramic-coating-ppf-cost-2026.html |
+| 1208 | 금융·안전 | Cataract Surgery Cost in 2026: Medicare Pays 80%, Patient ~$384–$598 per Eye, Toric Lenses $1,000–$2,500, Multifocal/EDOF $2,000–$4,000 and LAL $2,500–$5,000+ | https://maldives7700-commits.github.io/guides/en-cataract-surgery-lens-cost-medicare-2026.html |
+| 1209 | 금융·안전 | CPAP and Sleep Study Cost in 2026: Home Test $99–$199, In-Lab $674–$1,008, Machines $599–$1,836 (AirSense 11 $1,003), Medicare 13-Month Rental $525 and 20% Share | https://maldives7700-commits.github.io/guides/en-cpap-sleep-apnea-machine-cost-insurance-2026.html |
+| 1210 | 금융·안전 | Veterinary Surgery Cost in 2026: Dog ACL/TPLO $3,525 Average ($2,300–$6,300), Dental Cleaning $388, Emergency Exam $135 and Foreign-Body Surgery $4,383 | https://maldives7700-commits.github.io/guides/en-veterinary-pet-surgery-acl-tplo-dental-cost-2026.html |
+| 1211 | 제도·변화 | 2027 장애인 표준사업장 인증 완전 정리 — 장애인 10명·30% 기준, 61일·무료, 무상지원금 최대 10억 원(투자비 3/4·7년 고용), 법인세 10년 감면(3년 100%·2년 50%·5년 30%), 공공구매 0.8%·금액 무관 수의계약 | https://maldives7700-commits.github.io/guides/disability-standard-workplace-certification-2027-guide.html |
+| 1212 | 제도·변화 | 2027 에너지소비효율등급·고효율에너지기자재 인증 완전 정리 — 42개 품목 표시·90일 신고, 공단 수수료 없음, 고효율 인증 14일·유효 4년, 수수료 38만/19만 원, 미표시 과태료 2,000만 원 | https://maldives7700-commits.github.io/guides/energy-efficiency-grade-standby-power-certification-2027-guide.html |
+| 1213 | 제도·변화 | 2027 환경표지·녹색기술(녹색기술제품) 인증 완전 정리 — 환경표지 수수료 13만 원+심사비·3년, 녹색기술 100만 원·제품 확인 30만 원, 공공기관 녹색제품 구매 의무, MAS +1.5점·우수제품 1점·적격심사 2.0점 | https://maldives7700-commits.github.io/guides/eco-label-green-product-certification-benefit-2027-guide.html |
+| 1214 | 제도·변화 | 2027 GS인증(소프트웨어 품질인증) 완전 정리 — 1등급 80점·2등급 70점, TTA 등 5개 기관, 비용 산정·시험 대기 10~15일, 1등급 기술개발제품 우선구매, 등급 무관 수의계약·MAS 13점/+1.0점·우수조달 신청 | https://maldives7700-commits.github.io/guides/good-software-gs-certification-cost-procurement-2027-guide.html |
+| 1215 | 제도·변화 | 2027 주택관리업 등록 완전 정리 — 자본금 2억 원, 주택관리사 1명·분야별 기술자 4명, 양수기·절연저항계·사무실, 처리 20일·수수료 없음, 변경신고 15일, 결원 15일, 과징금 1일 3만 원(최대 2,000만 원) | https://maldives7700-commits.github.io/guides/house-management-business-registration-2027-guide.html |
+| 1216 | 제도·변화 | 2027 여신전문금융업(카드·리스·할부·신기술금융) 허가·등록 완전 정리 — 자본금 200억·400억·100억·20억 원, 허가 3개월·등록 지체 없이, 예비허가, 결격사유, 첨부서류·심사 기준 | https://maldives7700-commits.github.io/guides/credit-finance-business-license-2027-guide.html |
+| 1217 | 제도·변화 | 2027 온라인투자연계금융업(P2P) 등록 완전 정리 — 자기자본 5억·10억·30억 원, 부채비율 200%, 심사 2개월, 대주주·전산·내부통제 요건, 투자한도 4,000만 원(5,000만 원 개정 예고), 무등록 3년 이하 징역 | https://maldives7700-commits.github.io/guides/online-investment-financing-p2p-registration-2027-guide.html |
+| 1218 | 제도·변화 | 2027 여성기업·장애인기업 확인서 완전 정리 — SMPP 신청 7일·무료·유효 3년, 대표·지분 요건과 장애인 고용 30%, 공공기관 구매목표(여성 5%/3%·장애인 1%), 수의계약 1억 원 한도·1인 견적 5,000만 원 | https://maldives7700-commits.github.io/guides/women-disabled-enterprise-certification-procurement-2027-guide.html |
+| 1219 | 제도·변화 | 2027 가족친화기업 인증 완전 정리 — 신청 4~5월, 유효 3년·예비인증(중소 30점), 100점 중 중소 60·중견 65·대기업 70점 통과, 심사항목·가점, 세무조사·관세조사 유예, 조달 가점 등 인센티브 | https://maldives7700-commits.github.io/guides/family-friendly-company-certification-benefit-2027-guide.html |
+| 1220 | 제도·변화 | 2027 굿디자인(GD) 선정·산업디자인전문회사 신고 완전 정리 — 심사료 77만·88만 원(방문 121만·132만, 수상 77만), 출품 자격·일정·혜택, 산업디자인전문회사 신고 14일·무료·전문인력·매출 2억 원 기준 | https://maldives7700-commits.github.io/guides/excellent-design-gd-mark-certification-cost-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
