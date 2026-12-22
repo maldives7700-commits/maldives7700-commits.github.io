@@ -1,0 +1,80 @@
+<p class="lead">PCI DSS <b>v4.0.1</b> is the current payment-card security standard. Version 3.2.1 was <b>retired on March 31, 2025</b>, so every new assessment is against v4.0.1, and the future-dated requirements that became mandatory on that date — notably <b>6.4.3</b> (payment-page script inventory, authorization and tamper monitoring) and <b>11.6.1</b> (change- and tamper-detection on payment pages) — are now in every audit. For a Level 1 merchant (6 million or more card transactions a year) the Qualified Security Assessor (QSA) Report on Compliance (ROC) typically costs <b>$30,000–$120,000+</b>, and first-year all-in compliance runs <b>$75,000–$250,000+</b> once readiness, penetration testing, script monitoring and internal labour are counted. Smaller merchants validate with a Self-Assessment Questionnaire (SAQ), often with QSA help at <b>$5,000–$25,000</b>.</p>
+
+<div class="facts"><dl>
+  <div><dt>Status checked</dt><dd>December 22, 2026 (KST) · PCI Security Standards Council — PCI DSS v4.0.1 · PCI DSS FAQ and cost guides (updated Sept. 2026, May 2026) · Acquirer and card-brand fee practice</dd></div>
+  <div><dt>Current version</dt><dd>PCI DSS <b>v4.0.1</b>; v3.2.1 retired <b>March 31, 2025</b>. All new assessments are against v4.0.1; the 2025 deadline activated the future-dated requirements (6.4.3, 11.6.1, 12.3.1 etc.)</dd></div>
+  <div><dt>Merchant levels</dt><dd>Level 1: <b>6 million+</b> card transactions a year → annual on-site QSA assessment and ROC. Level 2: 1–6 million → SAQ (QSA co-sign common). Level 3: 20,000–1 million. Level 4: fewer than 20,000. Service providers are classified separately (Level 1–2 service providers require a ROC)</dd></div>
+  <div><dt>ROC vs SAQ</dt><dd>A <b>ROC</b> is a QSA's on-site Report on Compliance for Level 1; a <b>SAQ</b> is the merchant's self-attestation. Both are submitted with an Attestation of Compliance (AOC). Only a QSA employed by an accredited QSA company can sign a ROC; an ISA is the merchant's own employee</dd></div>
+  <div><dt>QSA assessment cost</dt><dd>Level 1 ROC: <b>$30,000–$120,000+</b> (Feroot: $30,000–$200,000 depending on scope). Level 2 QSA-assisted SAQ: <b>$8,000–$25,000</b>. Level 3–4 advisory / AOC review: <b>$3,000–$10,000</b>. Big Four firms typically quote 30–50% more than specialist QSA firms</dd></div>
+  <div><dt>All-in first-year cost</dt><dd>Level 1: <b>$75,000–$250,000+</b> (QuickTrust) or $245,000–$600,000 (Feroot, including internal labour and technology). Ongoing annual cost falls 40–60% after controls are in place. Level 4 SME: roughly $5,000–$25,000 a year</dd></div>
+  <div><dt>Add-on costs</dt><dd>Quarterly ASV vulnerability scans: <b>$500–$3,000 per quarter</b> ($2,000–$12,000/yr). Level 1 penetration testing: <b>$20,000–$60,000</b> a year. Payment-page script monitoring (6.4.3 / 11.6.1): <b>$40,000–$60,000</b> a year for a Level 1 merchant, $20,000–$40,000 for Level 2, $10,000–$20,000 for Level 3–4</dd></div>
+  <div><dt>Failed assessment</dt><dd>Additional QSA time at <b>$200–$400/hour</b>; a second assessment visit <b>$10,000–$30,000</b>. Travel and expenses add $5,000–$20,000 for multi-location assessments</dd></div>
+  <div><dt>Non-compliance exposure</dt><dd>Acquirers can levy monthly non-compliance fees widely cited at <b>$5,000–$100,000 per month</b> per brand, raise transaction fees, or terminate card acceptance. Card-brand breach penalties, a PCI Forensic Investigator ($10,000–$100,000) and card reissuance costs ($10–$40 per card) sit on top</dd></div>
+  <div><dt>Validity</dt><dd>PCI DSS assessments are point-in-time: a ROC/AOC is valid for <b>12 months</b> and most acquirers require a fresh one every year</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="why">1. What changed with v4.0.1 and why 2026 audits cost more</h2>
+<p>PCI DSS v4.0 moved the standard from checkbox control lists to a <b>customized approach</b> with goal-based outcomes, and v4.0.1 corrected ambiguities without changing the core requirements. The practical cost driver since March 31, 2025 is the payment-page script problem. Requirements <b>6.4.3</b> and <b>11.6.1</b> require the merchant to inventory every script on the payment page, authorize each one, ensure its integrity, and monitor for changes or tampering such as skimming scripts (Magecart-style attacks). Most e-commerce merchants now budget $40,000–$60,000 a year for script monitoring alone.</p>
+<p>The second cost driver is scope. Every system that stores, processes or transmits cardholder data — or that can affect its security — sits in the cardholder data environment (CDE). Cloud architectures, multi-region deployments and dozens of third-party scripts expand the CDE unless the merchant segments it. A cleanly segmented, tokenized environment can cut both QSA hours and the number of applicable requirements.</p>
+<div class="notebox"><b>No single statutory penalty table exists.</b> PCI DSS is a private standard enforced through card-brand and acquirer contracts. The "fines" are therefore contractual: monthly non-compliance fees, higher processing rates, forensic investigation costs and ultimately losing the right to accept cards. That is why the cost of non-compliance (and of a breach) is directional rather than a fixed government schedule.</div>
+
+<h2 id="table">2. PCI DSS cost by merchant level</h2>
+<div class="tbl"><table>
+<thead><tr><th>Merchant level</th><th>Annual card transactions</th><th>Validation</th><th>Direct assessment cost</th><th>First-year all-in</th></tr></thead>
+<tbody>
+<tr><td><b>Level 1</b></td><td>6 million+</td><td>Annual QSA ROC + AOC</td><td>$30,000–$120,000+</td><td>$75,000–$250,000+ (up to $245,000–$600,000 with full labour/tech)</td></tr>
+<tr><td><b>Level 2</b></td><td>1–6 million</td><td>SAQ (often QSA-validated)</td><td>$8,000–$25,000</td><td>$80,000–$200,000</td></tr>
+<tr><td><b>Level 3</b></td><td>20,000–1 million</td><td>SAQ</td><td>$3,000–$10,000 advisory</td><td>$40,000–$120,000 (complex e-commerce)</td></tr>
+<tr><td><b>Level 4</b></td><td>Under 20,000</td><td>SAQ (self-assessment)</td><td>$0–$8,000</td><td>About $5,000–$25,000</td></tr>
+<tr><td><b>Service providers</b></td><td>Depends on card storage and volume</td><td>Level 1–2: QSA ROC</td><td>Variable, scope-driven</td><td>Often the highest — multiple customers and locations</td></tr>
+</tbody></table></div>
+<p>Beware of comparing a bare QSA quote with an all-in budget. A $65,000 QSA invoice covers only the assessor's time; internal evidence collection (120–300 security hours and 80–150 IT hours for a large merchant), remediation sprints, tooling and travel sit outside it. A second remediation cycle can add one to four weeks.</p>
+
+<h2 id="process">3. The annual PCI DSS assessment cycle</h2>
+<ol class="steps">
+  <li><b>Scope and segmentation.</b> Draw the CDE and every connected-to or security-affecting system; confirm tokenization, network segmentation and whether the merchant qualifies for an SAQ type rather than a ROC.</li>
+  <li><b>Readiness / gap assessment.</b> Score current controls against v4.0.1, including the customized approach documentation. Fix gaps before the QSA arrives: browser script inventory and monitoring under 6.4.3/11.6.1 are the most common new findings.</li>
+  <li><b>Evidence collection.</b> Policies, configuration standards, logs, vulnerability scan reports, penetration-test results, training records and the script inventory with authorization records.</li>
+  <li><b>QSA on-site assessment.</b> Interviews, control testing and sampling across the CDE; a Level 1 ROC is often 200–400 pages. QSA drafts findings and gives the merchant a chance to respond.</li>
+  <li><b>Remediate and re-test.</b> Fix findings; the QSA verifies remediation before signing the AOC. Expect extra assessor hours at $200–$400/hour.</li>
+  <li><b>Sign the AOC and submit to the acquirer.</b> Most acquirers require a fresh ROC/AOC every 12 months; the attestation is valid for the reporting period it covers.</li>
+  <li><b>Between assessments.</b> Run quarterly ASV scans, annual penetration tests, continuous script monitoring and monthly change reviews.</li>
+</ol>
+
+<h2 id="checklist">4. Budget and compliance checklist for 2026–2027</h2>
+<ol class="steps">
+  <li><b>Inventory payment-page scripts now.</b> Requirement 6.4.3 needs a list of every script with a business justification and authorization; 11.6.1 needs change and tamper alerting. This is the largest single new budget line.</li>
+  <li><b>Cut scope before cutting price.</b> Tokenization, hosted payment pages/iframes and network segmentation reduce QSA hours more than negotiating the daily rate.</li>
+  <li><b>Get three QSA quotes with a defined scope.</b> Ask each firm to price the scope document, number of locations, whether travel is included and how remediation re-testing is billed.</li>
+  <li><b>Budget ASV scans and pen tests separately.</b> Quarterly ASV scans ($2,000–$12,000/year) and annual penetration tests ($20,000–$60,000 for Level 1) are required and recurring.</li>
+  <li><b>Line up internal owners.</b> Evidence collection is staff time: name a PCI owner and estimate security and IT hours before the assessment window.</li>
+  <li><b>Check the acquirer's contract.</b> Confirm monthly non-compliance fees, the AOC submission deadline and whether the acquirer requires a QSA even for a Level 2 merchant.</li>
+  <li><b>Reassess after any architecture change.</b> Moving to a new payment provider, adding a market or adding a third-party checkout script can change scope mid-year.</li>
+</ol>
+<div class="warnbox"><b>A breach while non-compliant multiplies the cost.</b> Card-brand fines ($5,000–$100,000 per month), a forensic investigator ($10,000–$100,000) and card replacement ($10–$40 per card) land on top of the assessment spend — and the acquirer may terminate card acceptance.</div>
+
+<h2 id="faq">5. Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Which version of PCI DSS applies in 2026?</summary><p>PCI DSS v4.0.1. Version 3.2.1 was retired on March 31, 2025, and all new assessments use v4.0.1, including the future-dated requirements activated on that date.</p></details>
+  <details><summary>How much does a PCI DSS audit cost?</summary><p>A Level 1 QSA ROC runs roughly $30,000–$120,000+; first-year all-in cost is about $75,000–$250,000+. Level 2 QSA-assisted SAQs cost $8,000–$25,000; Level 3–4 advisory support $3,000–$10,000.</p></details>
+  <details><summary>Do I need a QSA or is an SAQ enough?</summary><p>Level 1 merchants and Level 1–2 service providers need a QSA ROC. Smaller merchants generally validate with an SAQ, but the acquirer has the final say and some require a QSA regardless of level.</p></details>
+  <details><summary>What are requirements 6.4.3 and 11.6.1?</summary><p>They require the merchant to inventory and authorize every script on the payment page (6.4.3) and to detect and alert on changes or tampering with payment-page scripts (11.6.1). They became mandatory on March 31, 2025 and are the main new cost for e-commerce merchants.</p></details>
+  <details><summary>What happens if we are not compliant?</summary><p>Acquirers can charge monthly non-compliance fees widely cited at $5,000–$100,000 per month, raise transaction fees, or terminate card acceptance. A breach adds forensic investigation, card reissuance and brand fines.</p></details>
+  <details><summary>How long is a ROC valid?</summary><p>One year. PCI DSS assessments are point-in-time, and most acquirers require a fresh AOC/ROC every 12 months.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://pciaccreditation.com/faq/" target="_blank" rel="noopener">PCI Accreditation — PCI DSS FAQ: Levels, ROC vs SAQ, Costs, QSA Verification (updated September 2026)</a><span class="d">v4.0.1 current, v3.2.1 retired Mar. 31, 2025; Level 1 ROC fees $30,000–$100,000+; all-in $75,000–$250,000+; non-compliance fees $5,000–$100,000/month.</span></li>
+  <li><a class="t" href="https://quicktrustapp.com/blog/pci-dss-audit-cost-guide" target="_blank" rel="noopener">QuickTrust — PCI DSS Audit Cost in 2026: What QSAs Charge and Why the Hidden Costs Are Bigger (updated Mar. 22, 2026)</a><span class="d">QSA fees by level; ASV scans; failed-audit costs; breach costs; ROC vs SAQ table.</span></li>
+  <li><a class="t" href="https://www.feroot.com/blog/understand-pci-dss-401-audit-cost/" target="_blank" rel="noopener">Feroot — How Much Will It Cost to Get PCI DSS Audited? (Oct. 21, 2025)</a><span class="d">Level 1–4 first-year and ongoing ranges; 6.4.3/11.6.1 browser-security budget impact.</span></li>
+  <li><a class="t" href="https://cside.com/blog/pci-dss-compliance-cost" target="_blank" rel="noopener">cside — PCI DSS compliance cost in 2026: what you will actually pay (updated July 19, 2026)</a><span class="d">Cost components across QSA fees, tooling, engineering, remediation and ongoing monitoring.</span></li>
+  <li><a class="t" href="https://www.securitymetrics.com/pci-audit" target="_blank" rel="noopener">SecurityMetrics — PCI assessment (December 2026)</a><span class="d">Audit range from about $15k for a simple environment to $75k+ for complex multi-location scopes.</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This guide reflects PCI DSS v4.0.1 and published QSA cost benchmarks checked on December 22, 2026 (KST). It is general information, not an audit quote. Actual fees depend on scope, acquirer requirements and the QSA firm; confirm the current PCI DSS standard and your acquirer's validation rules before budgeting.</div>
