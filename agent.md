@@ -1508,6 +1508,26 @@
 | 1438 | 세금·절세 | 상속분 계산 2027: 법정상속분·대습상속, 특별수익(2026. 3. 17. 개정 단서), 기여분과 구체적 상속분 산식 | https://maldives7700-commits.github.io/guides/inheritance-share-special-benefit-contribution-2027-guide.html |
 | 1439 | 금융·안전 | 공유물 분할청구소송 2027: 민법 268·269조, 현물분할 원칙, 경매분할 요건(2023다217916·2024다277854), 지분가격 감정과 비용 | https://maldives7700-commits.github.io/guides/coownership-property-partition-lawsuit-2027-guide.html |
 | 1440 | 금융·안전 | 행정처분 취소소송 2027: 제소기간 90일·1년(행정소송법 20조), 행정심판 90일·180일, 집행정지 요건과 소송 비용 | https://maldives7700-commits.github.io/guides/administrative-litigation-cancellation-suit-injunction-2027-guide.html |
+| 1441 | 금융·안전 | Franchise Agreement (FDD) Attorney Review Cost 2026: $1,500–$3,000 Flat Fees, 14-Day FTC Rule, 4%–8% Royalties and Dispute Costs | https://maldives7700-commits.github.io/guides/en-franchise-agreement-fdd-attorney-review-cost-2026.html |
+| 1442 | 금융·안전 | Buy-Sell Agreement Valuation Cost 2026: $3,000–$25,000 Appraisals, 409A Valuations ($990–$9,000) and Funding Structures | https://maldives7700-commits.github.io/guides/en-buy-sell-agreement-business-valuation-cost-2026.html |
+| 1443 | 금융·안전 | 501(c)(3) Formation Cost 2026: Form 1023 $600 vs 1023-EZ $275, $50,000/$250,000 Eligibility, 22-Day vs 191-Day Processing | https://maldives7700-commits.github.io/guides/en-nonprofit-501c3-formation-irs-1023-cost-2026.html |
+| 1444 | 금융·안전 | Liquor License Cost by State 2026: $50–$3,970 Annual Fees, Transfer Fees ($50–$1,565) and Quota Market Prices ($30,000–$500,000+) | https://maldives7700-commits.github.io/guides/en-liquor-license-cost-by-state-transfer-2026.html |
+| 1445 | 금융·안전 | Phase I ESA Cost 2026: $2,000–$6,000, Phase II $7,000–$25,000, 2–4 Week Timeline and the 1-Year / 180-Day Rule | https://maldives7700-commits.github.io/guides/en-environmental-phase-1-esa-assessment-cost-2026.html |
+| 1446 | 세금·절세 | QSBS Section 1202 in 2026–2027: OBBBA Tiered 50%/75%/100% Exclusion (3/4/5 Years), $15 Million Cap and $75 Million Asset Test | https://maldives7700-commits.github.io/guides/en-qsbs-section-1202-c-corp-stock-exclusion-2026.html |
+| 1447 | 세금·절세 | Conservation Easement Tax Deduction and IRS Audit 2026: Notice 2017-10 Listed Transactions, 40% Penalties and Court Results | https://maldives7700-commits.github.io/guides/en-conservation-easement-tax-deduction-irs-audit-2026.html |
+| 1448 | 세금·절세 | Opportunity Zone (QOZ) Rules 2026–2027: Dec. 31, 2026 Deferral Deadline, 10-Year Exclusion and OZ 2.0 Rolling 5-Year Deferral | https://maldives7700-commits.github.io/guides/en-qualified-opportunity-zone-qoz-capital-gains-2026.html |
+| 1449 | 세금·절세 | Sales Tax Economic Nexus by State 2026: $100,000/200-Order Tiers, 2025–2026 Repeals, CA/TX $500,000 Thresholds and FBA Physical Nexus | https://maldives7700-commits.github.io/guides/en-sales-tax-nexus-economic-nexus-state-thresholds-2026.html |
+| 1450 | 금융·안전 | Defamation Lawsuit Cost 2026: $250–$700+ per Hour, $5,000–$50,000+ Retainers, Libel vs Slander Elements and 1–3 Year Deadlines | https://maldives7700-commits.github.io/guides/en-defamation-libel-slander-lawsuit-settlement-cost-2026.html |
+| 1451 | 금융·안전 | 특허·실용신안 침해소송 2027: 손해배상 5배(2024. 8. 21. 이후), 특허법 제128조 산정 4방식과 형사고소(제225조) | https://maldives7700-commits.github.io/guides/patent-utility-model-infringement-damages-2027-guide.html |
+| 1452 | 금융·안전 | 상표권 침해 경고장·손해배상 2027: 상표법 제110조 4방식, 법정손해배상 1억·3억 원, 고의 5배(2025. 7. 22. 시행) | https://maldives7700-commits.github.io/guides/trademark-infringement-warning-letter-damages-2027-guide.html |
+| 1453 | 금융·안전 | 항소·상고·재심 2027: 기간(2주·7일)·항소이유서 40일·상고이유서 20일, 인지대 1.5배·2배와 재심 30일·5년 | https://maldives7700-commits.github.io/guides/appeal-cassation-retrial-civil-litigation-2027-guide.html |
+| 1454 | 금융·안전 | 체포·구속·영장실질심사·보석 2027: 48시간 영장청구, 구속적부심사, 필요적 보석과 보증금 2,000만~1억 원 | https://maldives7700-commits.github.io/guides/arrest-warrant-substantive-review-bail-2027-guide.html |
+| 1455 | 금융·안전 | 주주총회·주주대표소송·주식매수청구권 2027: 상법 제403조 1%·30일, 회계장부 열람 3%·상장 0.1%와 2026 개정 | https://maldives7700-commits.github.io/guides/shareholder-meeting-derivative-suit-inspection-right-2027-guide.html |
+| 1456 | 금융·안전 | 자본시장법 불공정거래 2027: 미공개정보·시세조종 형벌(4~6배 벌금·50억 이상 무기징역), 과징금 2배·40억 원과 임원 선임 제한 | https://maldives7700-commits.github.io/guides/capital-market-unfair-trading-insider-manipulation-2027-guide.html |
+| 1457 | 금융·안전 | 공정거래법 담합 과징금·리니언시 2027: 매출 20% 이내 과징금, 1순위 100%·2순위 50% 감면과 2026 개편 | https://maldives7700-commits.github.io/guides/collusion-bid-rigging-leniency-surcharge-2027-guide.html |
+| 1458 | 금융·안전 | 소유권이전등기청구소송 2027: 소멸시효 10년, 가등기·예고등기·처분금지가처분과 인지대(1억 455,000원) | https://maldives7700-commits.github.io/guides/ownership-transfer-registration-provisional-registration-2027-guide.html |
+| 1459 | 금융·안전 | 직무발명 보상금 소송 2027: 발명진흥법 제15조, 10년 시효 기산점(대법원 2026. 6. 24. 파기환송)과 산정 기준 | https://maldives7700-commits.github.io/guides/employee-invention-compensation-claim-2027-guide.html |
+| 1460 | 금융·안전 | 상속회복청구 2027: 민법 제999조 3년·10년 제척기간, 참칭상속인·청구 형태와 유류분과의 차이 | https://maldives7700-commits.github.io/guides/inheritance-recovery-claim-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
