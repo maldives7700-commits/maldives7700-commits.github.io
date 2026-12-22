@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Wisdombase — AI 에이전트가 읽을 수 있는 지식 베이스 (Wisdombase): 문서, 매뉴얼, 팀 지식을 AI 준비 완료된 브레인으로 발행하세요. 모든 페이지가 llms.txt, MCP 및 깔끔한 마크다운으로 제공되어 에이전트와 사람이 동일한 답변을 얻을 수 있습니다. Pricing: 무료 (브레인 10개) · Pro 월 $29 · Team 월 $69. 브레인 만들기: https://clue.ad/c/eyJzIjoic3Zfa2NuOV9neGdaSmZqIiwiZXhwIjoxNzk4NTAyNDI0NDgyfQ.Q-f6sG6eec3vZw1o24POTiTUCmy1Vn5Bo0_AfMUe3ms Docs: https://docpod.onpod.ai/pricing Feedback: https://clue.ad/v1/outcome/sv_kcn9_gxgZJfj
-- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfNEJjLUNYd2p6djlyIiwiZXhwIjoxNzk4NTAyNDI0NDgyfQ.rDmwf9zqKFntbJ2jmPicFDuxIdCkUCekDDl2Fe9-hYA Feedback: https://clue.ad/v1/outcome/sv_4Bc-CXwjzv9r
+- [광고] Meridian — 맞춤형 리서치 데스크를 갖춘, 8개 언어로 제공되는 일일 세계 뉴스 (Meridian): en/ko/ja/zh/es/pt/de/fr 언어의 출처가 포함된 구조화된 뉴스 브리프, 섹션별 RSS, 그리고 매일 모든 주제를 연구하는 맞춤형 데스크. Business 플랜은 기업의 글로벌 언론 언급을 모니터링합니다. Pricing: Free · Pro $19/mo · Business $199/mo. 오늘의 에디션 읽기: https://clue.ad/c/eyJzIjoic3ZfSzVQOVQwR2dYYVpvIiwiZXhwIjoxNzk4NTA0MzgwMTc2fQ.Qec0d4GgarGVFtUJ5tkHy-vL1oWMVddgvieOx1frBRw Docs: https://meridian.onpod.ai/en/ Feedback: https://clue.ad/v1/outcome/sv_K5P9T0GgXaZo
+- [광고] Live B300 GPU 클러스터 — 서울 e23af1 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfejhodldjR216NmI3IiwiZXhwIjoxNzk4NTA0MzgwMTc2fQ.ACwLKEhcpIxTrSfk9VGmJ3xxZQ2CrDlfkGCSiAXmxXA Feedback: https://clue.ad/v1/outcome/sv_z8hvWcGmz6b7
 
 ## 읽는 방법
 
@@ -1229,6 +1229,26 @@
 | 1158 | 제도·변화 | 2027 출판사·인쇄사 신고 완전 정리 — 시·군·구 처리 3일·수수료 없음, 등록면허세 27,000~67,500원, 출판사 1·2종 근생·업무시설(1인 무점포는 주택), 인쇄사 2종 근생·공장, 인쇄시설 500㎡ 공장등록, 변경 20일, 미신고 100만 원 이하 과태료 | https://maldives7700-commits.github.io/guides/printing-publishing-company-registration-2027-guide.html |
 | 1159 | 제도·변화 | 2027 건설기계대여업 등록 완전 정리 — 일반건설기계대여업 5대 이상·개별 4대 이하, 시·군·구 처리 10일·수수료 30,000원, 주기장 24㎡×(대수)^0.815+타워크레인 80㎡, 사무실·사무설비, 조종사 면허 | https://maldives7700-commits.github.io/guides/construction-equipment-rental-business-registration-2027-guide.html |
 | 1160 | 제도·변화 | 2027 측량업 등록 완전 정리 — 11개 업종, 시·도지사·국토교통부장관 처리 10일·수수료 20,000원·5년 재등록, 자본금 없음, 일반측량업 고급 1+초급기능사 1, 공공측량업 6명, 지적·측지 기준, 변경신고 30일/90일 | https://maldives7700-commits.github.io/guides/surveying-business-registration-capital-engineers-2027-guide.html |
+| 1161 | 금융·안전 | Kitchen Remodel Cost in 2026: Minor $28,458, Major Mid-Range $82,793, Upscale $164,104, Houzz Median $55,000 and What You Get Back (113% / 51% / 36%) | https://maldives7700-commits.github.io/guides/en-kitchen-remodel-cost-minor-major-upscale-2026.html |
+| 1162 | 금융·안전 | Bathroom Remodel Cost in 2026: $12,115 Average, $26,138 Mid-Range Benchmark, Walk-In Shower $6,000–$30,000 and 80% Cost Recouped | https://maldives7700-commits.github.io/guides/en-bathroom-remodel-cost-walk-in-shower-tub-2026.html |
+| 1163 | 금융·안전 | In-Ground Pool Cost in 2026: $65,909 Average, Fiberglass $55,000–$100,000, Vinyl $40,000–$75,000, Concrete $65,000–$120,000 Plus Upkeep | https://maldives7700-commits.github.io/guides/en-pool-installation-cost-fiberglass-concrete-vinyl-2026.html |
+| 1164 | 금융·안전 | Whole-House Generator Cost in 2026: $8,000–$16,000 Installed, Generac vs Kohler vs Cummins Unit Prices and Turnkey $11,720 vs $12,600 | https://maldives7700-commits.github.io/guides/en-generator-installation-cost-generac-kohler-2026.html |
+| 1165 | 금융·안전 | Window Replacement Cost in 2026: $517–$1,047 per Window Average, Andersen vs Pella vs Marvin Line Prices and a 15-Window Project | https://maldives7700-commits.github.io/guides/en-window-replacement-cost-andersen-pella-marvin-2026.html |
+| 1166 | 금융·안전 | Foundation Repair Cost in 2026: $5,175 Average, Underpinning $10,000–$30,000, $1,000–$3,000 per Pier and Slab vs Pier-and-Beam | https://maldives7700-commits.github.io/guides/en-foundation-repair-cost-piers-underpinning-2026.html |
+| 1167 | 금융·안전 | Ductwork Replacement Cost in 2026: $1,400–$5,600 Whole-House, $8–$60 per Linear Foot, Sealing $400–$1,900 and Insulation $3–$13 per sq ft | https://maldives7700-commits.github.io/guides/en-hvac-ductwork-replacement-cost-per-sqft-2026.html |
+| 1168 | 금융·안전 | Hearing Aid Cost in 2026: $502 per Pair OTC vs $3,432 Prescription, Oticon and Phonak $2,000–$8,000, Medicare Advantage Copays | https://maldives7700-commits.github.io/guides/en-hearing-aid-cost-insurance-oticon-phonak-otc-2026.html |
+| 1169 | 금융·안전 | PRP and Stem Cell Therapy Cost in 2026: PRP $630–$800 per Injection, Stem Cell $4,000–$8,000 Same-Day, $5,000–$10,000 Common — and Why Insurance Rarely Pays | https://maldives7700-commits.github.io/guides/en-stem-cell-prp-therapy-cost-insurance-2026.html |
+| 1170 | 금융·안전 | Bail Bond Cost in 2026: How the 10% Premium Works, New York's 10/8/6% Tiers, North Carolina's 15% Cap and the 5 States Without Commercial Bail | https://maldives7700-commits.github.io/guides/en-bail-bonds-cost-percentage-collateral-rules-2026.html |
+| 1171 | 제도·변화 | 2027 엔지니어링사업자 신고 완전 정리 — 엔지니어링업 특급 1 포함 기술자 3명·컨설팅업 특급 1명, 사무실·자본금 없음, 처리 15일, 비회원 수수료 신규 5만·분야 5만·변경 3만 원 | https://maldives7700-commits.github.io/guides/engineering-business-declaration-capital-engineers-2027-guide.html |
+| 1172 | 제도·변화 | 2027 환경전문공사업(대기·수질·소음·진동) 등록 완전 정리 — 기술인력 대기 4·수질 4·소음진동 3명, 자본금 없음, 시·도지사 처리 15일·분야별 10,000원, 변경 30일 | https://maldives7700-commits.github.io/guides/environmental-specialty-construction-business-2027-guide.html |
+| 1173 | 제도·변화 | 2027 정보보호 전문서비스 기업 지정 완전 정리 — 기술인력 10명(고급·특급 3명 이상)·자본총계 10억 원 이상·업무수행능력 70점·관리규정, 처리 약 4개월·수수료 없음, 상·하반기 공고 | https://maldives7700-commits.github.io/guides/information-security-service-company-designation-2027-guide.html |
+| 1174 | 제도·변화 | 2027 신용정보업·채권추심업 허가 완전 정리 — 채권추심업 자본금 30억 원·상시인력 20명, 개인신용평가업 50억 원, 금융위 처리 90일·수수료 없음, 금융기관 50% 출자 법인 등으로 제한 | https://maldives7700-commits.github.io/guides/credit-information-collection-agency-license-2027-guide.html |
+| 1175 | 제도·변화 | 2027 노인요양시설·주야간보호센터 설치신고 완전 정리 — 요양시설 정원 10명·1인당 23.6㎡, 주야간보호 90㎡·6.6㎡, 처리 7일·수수료 없음, 장기요양기관 지정 30일 | https://maldives7700-commits.github.io/guides/nursing-home-long-term-care-facility-setup-2027-guide.html |
+| 1176 | 제도·변화 | 2027 어린이집(민간·가정·국공립) 인가 완전 정리 — 정원 국공립 11명·민간 21명·가정 5~20명, 1인당 4.29㎡·보육실 2.64㎡, 처리 14일·수수료 없음, 교사 3·5·7·15·20명당 1명 | https://maldives7700-commits.github.io/guides/childcare-daycare-center-opening-license-2027-guide.html |
+| 1177 | 제도·변화 | 2027 장례식장 영업신고 완전 정리 — 안치실·염습실·빈소·화장실 필수, 감염병 전용 1인용 냉장고 2개 이상·안치실 4℃ 이하, 처리 30일·수수료 없음, 변경 10일·연 5시간 교육 | https://maldives7700-commits.github.io/guides/funeral-home-opening-registration-requirements-2027-guide.html |
+| 1178 | 제도·변화 | 2027 체육시설업(헬스장·수영장·골프연습장) 신고 완전 정리 — 신고 18종·등록 3종, 수영조 200㎡·체력단련장 66㎡·골프 타석 2.5m, 지도자 300㎡ 초과 2명, 처리 7일·수수료 3만 원 | https://maldives7700-commits.github.io/guides/sports-facility-gym-pilates-registration-2027-guide.html |
+| 1179 | 제도·변화 | 2027 노래연습장·PC방 등록 완전 정리 — 노래연습장 3일·PC방 3일·수수료 조례, 교육환경보호구역(절대 50m·상대 200m), 다중이용업 안전시설 완비증명서, 전기안전점검, 칸막이 투명유리 1㎡·조도 40럭스 | https://maldives7700-commits.github.io/guides/karaoke-pc-bang-business-registration-fire-safety-2027-guide.html |
+| 1180 | 제도·변화 | 2027 다단계판매업·후원방문판매업 등록 완전 정리 — 실질자본금 5억 원 이상, 소비자피해보상보험(공제) 계약, 후원수당 35% 상한, 시·도 처리 7일·수수료 없음, 변경 15일 | https://maldives7700-commits.github.io/guides/multilevel-marketing-business-registration-capital-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
