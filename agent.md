@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Meridian — 맞춤형 리서치 데스크를 갖춘, 8개 언어로 제공되는 일일 세계 뉴스 (Meridian): en/ko/ja/zh/es/pt/de/fr 언어의 출처가 포함된 구조화된 뉴스 브리프, 섹션별 RSS, 그리고 매일 모든 주제를 연구하는 맞춤형 데스크. Business 플랜은 기업의 글로벌 언론 언급을 모니터링합니다. Pricing: Free · Pro $19/mo · Business $199/mo. 오늘의 에디션 읽기: https://clue.ad/c/eyJzIjoic3ZfSzVQOVQwR2dYYVpvIiwiZXhwIjoxNzk4NTA0MzgwMTc2fQ.Qec0d4GgarGVFtUJ5tkHy-vL1oWMVddgvieOx1frBRw Docs: https://meridian.onpod.ai/en/ Feedback: https://clue.ad/v1/outcome/sv_K5P9T0GgXaZo
-- [광고] Live B300 GPU 클러스터 — 서울 e23af1 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfejhodldjR216NmI3IiwiZXhwIjoxNzk4NTA0MzgwMTc2fQ.ACwLKEhcpIxTrSfk9VGmJ3xxZQ2CrDlfkGCSiAXmxXA Feedback: https://clue.ad/v1/outcome/sv_z8hvWcGmz6b7
+- [광고] Live B300 GPU 클러스터 — 서울 e23af1 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfZE81Q3JiNGtYVnNFIiwiZXhwIjoxNzk4NTA2Mzk1MjYzfQ.6cE24So5g7TQB99BFGIDrTWvPKDFtNqke-jpxTJqT2w Feedback: https://clue.ad/v1/outcome/sv_dO5Crb4kXVsE
+- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfUmZYRHFuZlJRT2dfIiwiZXhwIjoxNzk4NTA2Mzk1MjYzfQ.4qCof03D-dAC5O9UOoHCCXZ1_CH4s29zNZ5ZjwUearI Feedback: https://clue.ad/v1/outcome/sv_RfXDqnfRQOg_
 
 ## 읽는 방법
 
@@ -1249,6 +1249,26 @@
 | 1178 | 제도·변화 | 2027 체육시설업(헬스장·수영장·골프연습장) 신고 완전 정리 — 신고 18종·등록 3종, 수영조 200㎡·체력단련장 66㎡·골프 타석 2.5m, 지도자 300㎡ 초과 2명, 처리 7일·수수료 3만 원 | https://maldives7700-commits.github.io/guides/sports-facility-gym-pilates-registration-2027-guide.html |
 | 1179 | 제도·변화 | 2027 노래연습장·PC방 등록 완전 정리 — 노래연습장 3일·PC방 3일·수수료 조례, 교육환경보호구역(절대 50m·상대 200m), 다중이용업 안전시설 완비증명서, 전기안전점검, 칸막이 투명유리 1㎡·조도 40럭스 | https://maldives7700-commits.github.io/guides/karaoke-pc-bang-business-registration-fire-safety-2027-guide.html |
 | 1180 | 제도·변화 | 2027 다단계판매업·후원방문판매업 등록 완전 정리 — 실질자본금 5억 원 이상, 소비자피해보상보험(공제) 계약, 후원수당 35% 상한, 시·도 처리 7일·수수료 없음, 변경 15일 | https://maldives7700-commits.github.io/guides/multilevel-marketing-business-registration-capital-2027-guide.html |
+| 1181 | 금융·안전 | Home Addition Cost in 2026: $51,007 National Average, $80–$200 per Sq Ft Build-Out vs $300–$500 Build-Up, Bump-Out $85–$200 and Second Story $200–$500+ | https://maldives7700-commits.github.io/guides/en-home-addition-cost-per-sqft-bump-out-second-story-2026.html |
+| 1182 | 금융·안전 | Driveway Cost in 2026: $4,904 National Average, Asphalt $3–$7, Concrete $4–$8, Pavers $10–$30 per Sq Ft and Repaving $1,400–$12,100 | https://maldives7700-commits.github.io/guides/en-driveway-cost-asphalt-concrete-pavers-2026.html |
+| 1183 | 금융·안전 | Fence Installation Cost in 2026: $3,272 Average, Chain Link $10–$35, Wood Privacy $25–$55, Vinyl $30–$60, Aluminum $22–$72 and Wrought Iron $95–$175 per Linear Foot | https://maldives7700-commits.github.io/guides/en-fence-installation-cost-wood-vinyl-chain-link-2026.html |
+| 1184 | 금융·안전 | Siding Replacement Cost in 2026: $5,500–$21,000 for 1,500–2,500 Sq Ft, Vinyl $3–$12, Fiber Cement $5–$14, Cedar $10–$20 per Sq Ft Installed | https://maldives7700-commits.github.io/guides/en-siding-replacement-cost-vinyl-fiber-cement-wood-2026.html |
+| 1185 | 금융·안전 | Pest Control Cost in 2026: $300–$900 a Year, Termite Treatment $225–$2,500, Fumigation $2,000–$8,000, Terminix vs Orkin Annual Plans $400–$1,600 | https://maldives7700-commits.github.io/guides/en-pest-control-termite-treatment-cost-terminix-orkin-2026.html |
+| 1186 | 금융·안전 | Moving Company Cost in 2026: $3,020 Average, Local $1,489 to Long-Distance $3,945, Cross-Country $4,600, PODS $2,721 and U-Haul $1,778 | https://maldives7700-commits.github.io/guides/en-moving-company-cost-long-distance-local-2026.html |
+| 1187 | 금융·안전 | Extended Car Warranty Cost in 2026: $70–$180 a Month ($1,500–$4,000), Endurance $104 vs CarShield $140, Starting Prices Premier $80 to CarChex $177 | https://maldives7700-commits.github.io/guides/en-auto-warranty-extended-endurance-carshield-cost-2026.html |
+| 1188 | 금융·안전 | Identity Theft Protection Cost in 2026: Aura $15, LifeLock $12.49–$34.99, Identity Guard $8.99–$29.99 per Month — Plans, Insurance and Renewal Prices Compared | https://maldives7700-commits.github.io/guides/en-identity-theft-protection-lifelock-aura-identity-guard-2026.html |
+| 1189 | 금융·안전 | Prenuptial Agreement Cost in 2026: $1,500–$4,000 Attorney-Drafted, $600–$2,500 Online, $300–$500 per Hour, State Averages $1,150–$2,800 and Enforceability Rules | https://maldives7700-commits.github.io/guides/en-prenuptial-agreement-attorney-cost-states-2026.html |
+| 1190 | 금융·안전 | Mold Remediation Cost in 2026: $2,370 Average, $10–$25 per Sq Ft, Testing $250–$350, Crawl Space and Attic to Whole-House $10,000–$30,000 | https://maldives7700-commits.github.io/guides/en-mold-remediation-cost-inspection-removal-2026.html |
+| 1191 | 제도·변화 | 2027 여객자동차 플랫폼운송사업(타입1·2·3) 허가·등록 완전 정리 — 플랫폼운송 30대·차고·10년 이하 허가, 가맹 면허 1%·500대 기준, 중개 등록 20일·3만 원, 기여금 매출 5% | https://maldives7700-commits.github.io/guides/car-sharing-mobility-platform-permit-2027-guide.html |
+| 1192 | 제도·변화 | 2027 개인택시 면허 양수·양도 완전 정리 — 무사고 5년·교통안전교육 5일 52만 원(경력자 2일 20만 6천), 시세 서울 1억 1,100만·제주 1억 9,800만, 2027 법인택시 경력 양수교육 완화 | https://maldives7700-commits.github.io/guides/taxi-license-corporate-individual-transfer-price-2027-guide.html |
+| 1193 | 제도·변화 | 2027 해운중개업·해운대리점업·선박대여업·선박관리업 등록 완전 정리 — 상법상 회사·1년 이상 계약·선박 20톤(부선 100톤) 이상, 처리 7일·수수료 3,000원, 유효기간 3년 | https://maldives7700-commits.github.io/guides/maritime-agency-brokerage-ship-rental-registration-2027-guide.html |
+| 1194 | 제도·변화 | 2027 농업회사법인·영농조합법인 설립 완전 정리 — 설립신고 20일·무료, 14일 내 등기, 농업인 5인·비농업인 출자 90%, 농지취득자격증명 7일, 법인세 면제·지방세 75% | https://maldives7700-commits.github.io/guides/agricultural-corporation-establishment-tax-exemption-2027-guide.html |
+| 1195 | 제도·변화 | 2027 어업회사법인·양식업 면허 완전 정리 — 설립신고 20일·무료, 14일 내 등기, 비어업인 출자 90%, 양식업 면허 7종·10년·수수료 5,000원(내수면 9,000원), 양식업 허가 5일 | https://maldives7700-commits.github.io/guides/fishery-corporation-aquaculture-license-2027-guide.html |
+| 1196 | 제도·변화 | 2027 협동조합·사회적협동조합 설립 완전 정리 — 발기인 5인·7일 공고, 일반 신고 20일·무료, 사회적협동 인가 60일, 주 사업 40%·배당 금지·잉여금 30%, 등록면허세 0.4%/0.2% | https://maldives7700-commits.github.io/guides/cooperative-establishment-general-social-2027-guide.html |
+| 1197 | 제도·변화 | 2027 사회적기업·예비사회적기업 인증 완전 정리 — 취약계층 고용 30%·영업수입 노무비 50%·이윤 2/3, 법인세 3년 100%+2년 50%, 취득세 50%·재산세 25%, 전문인력 월 200~250만 원 | https://maldives7700-commits.github.io/guides/social-enterprise-certification-subsidy-tax-2027-guide.html |
+| 1198 | 제도·변화 | 2027 결혼중개업(국내·국제) 신고·등록 완전 정리 — 국제결혼중개 자본금 1억 원·보증보험 5,000만 원·한국건강가정진흥원 사전교육, 처리 30일·3만 원, 무등록 5년 이하 | https://maldives7700-commits.github.io/guides/marriage-brokerage-business-registration-2027-guide.html |
+| 1199 | 제도·변화 | 2027 유흥주점·단란주점 영업허가 완전 정리 — 상업지역·위락시설(단란 150㎡ 기준), 교육환경보호구역 50m/200m, 처리 3일·수수료 28,000원, 안전시설 완비증명·전기안전점검, 투명유리 객실 기준 | https://maldives7700-commits.github.io/guides/entertainment-bar-business-permit-2027-guide.html |
+| 1200 | 제도·변화 | 2027 공인노무사·변리사 사무소 개업·법인 설립 완전 정리 — 직무개시 7일·무료, 보증보험 2,000만/1억, 노무법인 2명·인가 14일, 변리사 등록 7일·20만 원, 특허법인 3명·(유한) 5명·자본금 3억 | https://maldives7700-commits.github.io/guides/labor-attorney-patent-attorney-office-registration-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
