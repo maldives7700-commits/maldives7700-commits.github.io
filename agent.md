@@ -7,8 +7,7 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Wisdombase — AI 에이전트가 읽을 수 있는 지식 베이스 (Wisdombase): 문서, 매뉴얼, 팀 지식을 AI 준비 완료된 브레인으로 발행하세요. 모든 페이지가 llms.txt, MCP 및 깔끔한 마크다운으로 제공되어 에이전트와 사람이 동일한 답변을 얻을 수 있습니다. Pricing: 무료 (브레인 10개) · Pro 월 $29 · Team 월 $69. 브레인 만들기: https://clue.ad/c/eyJzIjoic3ZfQmxVal8tbXM5U2tZIiwiZXhwIjoxNzk4NTI5MjkwNjQ0fQ.qUeEFnrBjs4f-c7KUOhfUMURbl5Zqyhba1lJqV2-wtc Docs: https://docpod.onpod.ai/pricing Feedback: https://clue.ad/v1/outcome/sv_BlUj_-ms9SkY
-- [광고] Live B300 GPU 클러스터 — 서울 e23af1 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfT3V3ZWdXOUdXMG02IiwiZXhwIjoxNzk4NTI5MjkwNjQ0fQ.DAG84L50EQ3xiKvUEhXjEI9dyIeBt7oQp17_NFOFVfI Feedback: https://clue.ad/v1/outcome/sv_OuwegW9GW0m6
+- [광고] 공공기관 경품 이벤트 & AI·개발·지원사업 가이드 (대한민국 공공기관 이벤트 모음): 매일 갱신되는 공공기관·지자체 경품 이벤트와 AI API 요금, GPU 클라우드, 정부 AI 바우처, 창업·R&D 지원사업, 공공데이터 API 등 공식 출처 가이드를 한곳에 정리했습니다. Visit: https://maldives7700-commits.github.io/guides/ Feedback: undefined
 
 ## 읽는 방법
 
@@ -1589,6 +1588,26 @@
 | 1518 | 금융·안전 | 부동산 PF·브리지론 2027 완전 정리 — 자기자본비율 규제(비주거 2027년·주거 2029년 5%부터 20%), 본PF 전환 심사·비용·책임준공과 HUG 보증 | https://maldives7700-commits.github.io/guides/real-estate-project-financing-bridge-loan-2027-guide.html |
 | 1519 | 금융·안전 | 국제상사중재 2027 완전 정리 — 중재합의·KCAB 2026 규칙, 뉴욕협약 승인·집행결정(2,000원), 취소의 소 3개월, ICC·SIAC·KCAB 비용 | https://maldives7700-commits.github.io/guides/international-commercial-arbitration-award-enforcement-2027-guide.html |
 | 1520 | 금융·안전 | 토큰증권(STO)·조각투자 2027 완전 정리 — 2027. 2. 4. 시행, 발행 가능 증권·분산원장 요건, 발행인계좌관리기관 40억·장외거래소 60억, 일반투자자 연 1억 한도 | https://maldives7700-commits.github.io/guides/tokenized-securities-sto-fractional-investment-2027-guide.html |
+| 1521 | 세금·절세 | US Expatriation Exit Tax and Form 8854 in 2026: $211,000 Income Test, $2 Million Net Worth, $910,000 Exclusion and the Certification Trap | https://maldives7700-commits.github.io/guides/en-expatriation-exit-tax-form-8854-covered-expatriate-2026.html |
+| 1522 | 세금·절세 | IRS Innocent Spouse Relief and Form 8857 in 2026: §6015(b)/(c)/(d) Tracks, the 2-Year Deadline and What Starts the Clock | https://maldives7700-commits.github.io/guides/en-innocent-spouse-relief-irs-form-8857-2026.html |
+| 1523 | 금융·안전 | Aircraft Wet and Dry Leases in 2026: FAA Operational Control, Part 91/135, 7.5% Passenger FET, $5.30 Segment Tax and the 31-Day Disqualified Lease | https://maldives7700-commits.github.io/guides/en-aircraft-leasing-wet-dry-lease-tax-faa-2026.html |
+| 1524 | 금융·안전 | Jones Act Seaman Injury Claims and Settlement Value in 2026: Maintenance and Cure, Comparative Negligence, 3-Year Statute and Unseaworthiness | https://maldives7700-commits.github.io/guides/en-maritime-jones-act-injury-settlement-cost-2026.html |
+| 1525 | 세금·절세 | FIRPTA Withholding in 2026: 15% of Amount Realized, 10% Residence Rule up to $1 Million, Form 8288 in 20 Days and the 90-Day Withholding Certificate | https://maldives7700-commits.github.io/guides/en-firpta-foreign-real-property-sale-withholding-2026.html |
+| 1526 | 금융·안전 | OSHA Penalties in 2026: No Inflation Increase, $16,550 Serious and $165,514 Repeat/Willful Fines, 15-Working-Day Contest and the July 2025 Policy Changes | https://maldives7700-commits.github.io/guides/en-osha-penalty-citation-contest-fine-2026.html |
+| 1527 | 금융·안전 | EAR and ITAR Export Control Penalties in 2026: 20 Years and $1 Million Criminal, $374,474 or 2× Transaction Value Civil, and the VSD Penalty Matrix | https://maldives7700-commits.github.io/guides/en-ear-itar-export-control-penalty-2026.html |
+| 1528 | 금융·안전 | Form I-9 Penalties in 2026: $288–$2,861 per Form, $716–$28,619 per Unauthorized Worker, the 3-Day ICE NOI and the 10-Day Correction Window | https://maldives7700-commits.github.io/guides/en-i9-audit-fine-immigration-compliance-2026.html |
+| 1529 | 금융·안전 | EB-2 NIW in 2026: $1,015 Paper / $965 Online Fees, $2,965 Premium Processing (45 Business Days), 32.5-Month Wait and a 47.4% Approval Rate | https://maldives7700-commits.github.io/guides/en-eb2-niw-national-interest-waiver-cost-2026.html |
+| 1530 | 금융·안전 | US Tariffs in 2026: Supreme Court Strikes Down IEEPA Tariffs, Section 122 Expired, Section 301 Forced-Labor Rates, Section 232 Sectors and Refund Claims | https://maldives7700-commits.github.io/guides/en-us-tariff-landscape-2026-section-232-301-ieepa-refund.html |
+| 1531 | 금융·안전 | 기업결합 신고·공정위 심사 완전 정리 (2027) — 3,000억/300억 기준, 2조 원 대규모회사 사전신고, 30일+90일(총 120일), 과태료 1억 원·이행강제금 | https://maldives7700-commits.github.io/guides/korea-corporate-merger-fair-trade-review-2027-guide.html |
+| 1532 | 금융·안전 | 방산물자·전략물자 수출허가 완전 정리 (2027) — 방위사업법 수출업 신고·수출허가 9일, 무허가 10년/1억 원, 대외무역법 5년/3배·확산 목적 7년/5배 | https://maldives7700-commits.github.io/guides/korea-defense-industry-export-permit-penalty-2027-guide.html |
+| 1533 | 금융·안전 | 표시·광고의 공정화에 관한 법률 완전 정리 (2027) — 부당 표시광고 4유형, 과징금 매출 2%·최대 5억 원, 실증 15일, 2026.7.1. 반복 위반 가중 100% | https://maldives7700-commits.github.io/guides/korea-advertising-fairness-labeling-penalty-2027-guide.html |
+| 1534 | 제도·변화 | 의약품 품목허가·제조업 허가·GMP 완전 정리 (2027) — 처리 25~115일, 신약 수수료 4억 1,000만 원, 중소기업 50% 감면, 조건부 허가 | https://maldives7700-commits.github.io/guides/korea-pharmaceutical-product-approval-gmp-2027-guide.html |
+| 1535 | 제도·변화 | 환경영향평가 완전 정리 (2027) — 전략·본안·소규모 대상, 협의 45일·30일, 신속·심층평가 신설(2025.10.23.), 공사중지 5년/5천만 원 | https://maldives7700-commits.github.io/guides/korea-environmental-impact-assessment-2027-guide.html |
+| 1536 | 제도·변화 | 방사성동위원소·방사선발생장치 허가 완전 정리 (2027) — RI 허가·신고, 방사선안전관리자 사용개시 전 신고, 시설검사 370 GBq, 이동사용(NDT) | https://maldives7700-commits.github.io/guides/korea-nuclear-radiation-license-safety-2027-guide.html |
+| 1537 | 금융·안전 | 국내 IPO(기업공개) 완전 정리 (2027) — 코스닥 예비심사 45영업일, 증권신고서 효력 15일·정정 재기산, 공모 절차와 6개월 유효기간 | https://maldives7700-commits.github.io/guides/korea-ipo-securities-registration-2027-guide.html |
+| 1538 | 제도·변화 | 데이터센터 전력계통영향평가 완전 정리 (2027) — 10MW 이상, 70점(수도권 75점), 한전 90일·승인 3개월 전, 통보서 1년·양도금지, AIDC 면제 | https://maldives7700-commits.github.io/guides/korea-data-center-construction-power-impact-assessment-2027-guide.html |
+| 1539 | 금융·안전 | 금융투자업 인가 완전 정리 (2027) — 업무 단위별 최저자기자본(투자매매 500억·투자중개 40억·집합투자 120억·신탁 250억), 인가 요건 8가지 | https://maldives7700-commits.github.io/guides/korea-financial-investment-business-license-2027-guide.html |
+| 1540 | 금융·안전 | 대량보유 보고·공개매수 완전 정리 (2027) — 5% 5일 보고, 1% 변동 5일, 공개매수 5% 의무, 의결권 5% 초과 제한, 대법원 2026다200657 공동보유자 | https://maldives7700-commits.github.io/guides/korea-major-shareholder-stake-report-tender-offer-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
