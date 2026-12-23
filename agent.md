@@ -1948,6 +1948,26 @@
 | 1878 | 금융·안전 | 2027 사문서위조·행사죄 완전 정리 — 형법 제231조·제234조(5년/1,000만 원), 공문서위조(제225조), 자격모용·사전자기록(제232조·제232조의2), 처벌·고소 실무 | https://maldives7700-commits.github.io/guides/korea-document-forgery-criminal-complaint-2027-guide.html |
 | 1879 | 금융·안전 | 2027 무고죄·위증죄 완전 정리 — 형법 제156조·제152조 처벌(10년/1,500만, 5년/1,000만), 자백·자수 감면(제153조·제157조), 성립요건과 고소 대응 | https://maldives7700-commits.github.io/guides/korea-false-accusation-perjury-penalty-2027-guide.html |
 | 1880 | 금융·안전 | 2027 업무방해죄 완전 정리 — 형법 제314조(5년/1,500만 원), 위계·위력 기준, 컴퓨터등 장애 업무방해, 정당행위와 2026년 대법원 판례 | https://maldives7700-commits.github.io/guides/korea-business-obstruction-crime-2027-guide.html |
+| 1881 | 금융·안전 | Bulgaria Corporate Tax 2026: Euro Adoption at 1.95583, 10% CIT, 5% Dividend Tax and 20% VAT | https://maldives7700-commits.github.io/guides/en-bg-bulgaria-euro-adoption-corporate-tax-2026.html |
+| 1882 | 금융·안전 | Chile Corporate Tax 2026: 27% Rate Falling to 23%, 12.5% ProPYME, the Mining Royalty and Law 21,850 | https://maldives7700-commits.github.io/guides/en-cl-chile-corporate-tax-royalty-2026.html |
+| 1883 | 금융·안전 | Colombia Corporate Tax 2026: 35% CIT, the 15% Minimum Effective Tax, Wealth Tax and the 40% Financial Surcharge | https://maldives7700-commits.github.io/guides/en-co-colombia-corporate-tax-wealth-tax-2026.html |
+| 1884 | 금융·안전 | Representation and Warranty Insurance 2026: 4.3% Primary Rates, 0.45%–0.60% Retentions, $8.2 Million Median Claims and Multiple Caps | https://maldives7700-commits.github.io/guides/en-us-representation-warranty-insurance-ma-2026.html |
+| 1885 | 금융·안전 | Corporate Alternative Minimum Tax 2026: 15% on AFSI, the $1 Billion Test, the 80% NOL Limit and IRS Notice 2026-7 | https://maldives7700-commits.github.io/guides/en-us-corporate-alternative-minimum-tax-2026.html |
+| 1886 | 금융·안전 | PFIC Rules 2026: Form 8621, the §1291 Excess Distribution Interest Charge, QEF and Mark-to-Market Elections | https://maldives7700-commits.github.io/guides/en-us-pfic-form-8621-qef-mark-to-market-2026.html |
+| 1887 | 금융·안전 | Net Investment Income Tax 2026: the 3.8% Surtax, $200,000/$250,000 Thresholds, NII Categories and Form 8960 | https://maldives7700-commits.github.io/guides/en-us-net-investment-income-tax-3-8-2026.html |
+| 1888 | 금융·안전 | Workers' Compensation Insurance 2026: Class Codes, the E-Mod Formula, Payroll Audits and State Rate Benchmarks | https://maldives7700-commits.github.io/guides/en-us-workers-compensation-insurance-cost-audit-2026.html |
+| 1889 | 금융·안전 | Gift Tax 2026: $19,000 Annual Exclusion, $15,000,000 Lifetime Exemption Under OBBBA, Form 709 and 529 Front-Loading | https://maldives7700-commits.github.io/guides/en-us-gift-tax-annual-exclusion-lifetime-exemption-2026.html |
+| 1890 | 금융·안전 | Section 121 Home Sale Exclusion 2026: $250,000/$500,000, the 2-of-5 Year Tests, Surviving Spouses and Nonqualified Use | https://maldives7700-commits.github.io/guides/en-us-section-121-home-sale-exclusion-2026.html |
+| 1891 | 금융·안전 | 2027 협박죄·특수협박·강요죄 완전 정리 — 형법 제283조·제324조(5년/3,000만 원), 반의사불벌, 공소시효와 양형기준 | https://maldives7700-commits.github.io/guides/korea-coercion-intimidation-threat-crime-2027-guide.html |
+| 1892 | 금융·안전 | 2027 폭행죄·상해죄·특수상해 완전 정리 — 형법 제260조(2년/500만 원)·제257조(7년/1,000만 원), 특수상해(제258조의2), 동시범과 양형기준 | https://maldives7700-commits.github.io/guides/korea-assault-battery-special-violence-2027-guide.html |
+| 1893 | 금융·안전 | 2027 공갈죄·특수공갈·강도죄 완전 정리 — 형법 제350조(10년/2,000만 원)·제333조(3년 이상), 양형기준과 대응 실무 | https://maldives7700-commits.github.io/guides/korea-extortion-blackmail-robbery-penalty-2027-guide.html |
+| 1894 | 금융·안전 | 2027 절도죄·장물죄·권리행사방해 완전 정리 — 형법 제329조(6년/1,000만 원), 야간주거침입절도, 특수절도, 장물(제362조)과 양형기준 | https://maldives7700-commits.github.io/guides/korea-theft-stolen-goods-property-crime-2027-guide.html |
+| 1895 | 금융·안전 | 2027 공무집행방해죄·경찰관 직무집행법 완전 정리 — 형법 제136조(5년/1,000만 원), 제144조 특수공무방해, 불심검문·손실보상·국가배상 | https://maldives7700-commits.github.io/guides/korea-obstruction-official-duties-police-2027-guide.html |
+| 1896 | 금융·안전 | 2027 채무불이행 손해배상 완전 정리 — 민법 제390조·제393조, 이행지체·불능, 계약해제(제544조), 배상액 예정과 이행거절 판례 | https://maldives7700-commits.github.io/guides/korea-debt-default-delay-damages-2027-guide.html |
+| 1897 | 금융·안전 | 2027 변제충당·변제자대위·변제공탁 완전 정리 — 민법 제477조 충당 순서, 제481조 법정대위, 공탁법 회수·10년 시효 | https://maldives7700-commits.github.io/guides/korea-payment-appropriation-subrogation-deposit-2027-guide.html |
+| 1898 | 금융·안전 | 2027 주주총회 결의취소·무효·부존재 소송 완전 정리 — 상법 제376조(2개월), 제380조, 2026년 대법원 2024다321829 | https://maldives7700-commits.github.io/guides/korea-shareholder-resolution-cancellation-lawsuit-2027-guide.html |
+| 1899 | 금융·안전 | 2027 약혼·사실혼·혼인무효·혼인취소 완전 정리 — 민법 제806조·제815조·제816조, 재산분할 2년 기간과 2026년 대법원 판례 | https://maldives7700-commits.github.io/guides/korea-engagement-de-facto-marriage-annulment-2027-guide.html |
+| 1900 | 금융·안전 | 2027 영주권(F-5) 완전 정리 — F-5-1 5년·F-5-16 점수제 3년, 소득 GNI 2배·기본소양 60점, 품행 요건과 귀화와의 차이 | https://maldives7700-commits.github.io/guides/korea-permanent-residency-f5-point-system-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
