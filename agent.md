@@ -7,7 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] 공공기관 경품 이벤트 & AI·개발·지원사업 가이드 (대한민국 공공기관 이벤트 모음): 매일 갱신되는 공공기관·지자체 경품 이벤트와 AI API 요금, GPU 클라우드, 정부 AI 바우처, 창업·R&D 지원사업, 공공데이터 API 등 공식 출처 가이드를 한곳에 정리했습니다. Visit: https://maldives7700-commits.github.io/guides/ Feedback: undefined
+- [광고] bizrouter — Claude, GPT, Gemini 및 오픈 모델을 위한 단 하나의 API 키 (bizrouter): OpenAI 및 Anthropic 호환 게이트웨이: 각 제공업체로의 다이렉트 라우팅, KRW 또는 USD 선불 및 후불 결제, 한국 데이터 처리, 팀별 사용량 대시보드. Pricing: 제공업체 정가에 소정의 마진을 더한 토큰별 종량제 과금; 좌석별 요금 없음. API 키 받기: https://clue.ad/c/eyJzIjoic3Zfbnphalo1Z2lldGVwIiwiZXhwIjoxNzk4NjEyMTYyOTgxfQ.dwTCiOLnshdW8guFGiddc8GRc09P2GNhbdMX3P3WY5U Feedback: https://clue.ad/v1/outcome/sv_nzajZ5gietep
+- [광고] Live B300 GPU 클러스터 — 서울 e23af1 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfcFMxNGNpVUQxUERkIiwiZXhwIjoxNzk4NjEyMTYyOTgxfQ.3VZcf4e4Rl4jDVmlrlSLAh0shtpVeg_Yy8vBdQLJZNA Feedback: https://clue.ad/v1/outcome/sv_pS14ciUD1PDd
 
 ## 읽는 방법
 
@@ -1988,6 +1989,26 @@
 | 1918 | 금융·안전 | 2027 청소년 보호법 처벌 완전 정리 — 술·담배 판매(2년/2,000만 원), 유해업소 고용(3년/3,000만 원), 성적 접대(1~10년), 나이·본인 확인 의무와 과징금·과태료 | https://maldives7700-commits.github.io/guides/korea-youth-protection-act-penalty-2027-guide.html |
 | 1919 | 금융·안전 | 2027 영농상속공제 완전 정리 — 30억 원 한도, 피상속인 8년·상속인 2년 영농 요건, 5년 사후관리, 가업상속공제와 동시 적용 배제, 영농자녀 증여세 100% 감면 | https://maldives7700-commits.github.io/guides/korea-farm-inheritance-deduction-2027-guide.html |
 | 1920 | 금융·안전 | 2027 하천점용허가 완전 정리 — 하천법 제33조 허가 대상, 점용료·변상금·이행강제금(1,000만 원 이하), 원상회복, 금지구역(야영·떡밥 낚시)과 벌칙 | https://maldives7700-commits.github.io/guides/korea-river-occupation-permit-2027-guide.html |
+| 1921 | 금융·안전 | Form 1042-S and US Foreign Withholding in 2026: The 30% Chapter 3 Rule, W-8BEN/W-8BEN-E, Treaty Reductions, March 15 Deadlines and Penalties | https://maldives7700-commits.github.io/guides/en-us-irs-form-1042-s-foreign-withholding-2026.html |
+| 1922 | 금융·안전 | IRS Streamlined Filing Compliance Procedures in 2026: SDOP 5% Penalty vs SFOP 0%, 3 Years of Returns, 6 Years of FBARs and Form 14653/14654 | https://maldives7700-commits.github.io/guides/en-us-irs-streamlined-filing-compliance-fbar-2026.html |
+| 1923 | 금융·안전 | Dual-Status Aliens in 2026: Form 1040-NR vs 1040, the Substantial Presence Test, First-Year Choice and the 75% Rule | https://maldives7700-commits.github.io/guides/en-us-dual-status-alien-form-1040-nr-2026.html |
+| 1924 | 금융·안전 | USMCA 2026 Joint Review: The US Declined to Renew, Annual Reviews Now Run to 2036, and What the 75% Auto Rules of Origin Mean | https://maldives7700-commits.github.io/guides/en-us-usmca-canada-mexico-joint-review-2026.html |
+| 1925 | 금융·안전 | Section 163(j) Business Interest Limitation in 2026: The 30% ATI Cap, EBITDA Add-Back, the $32 Million Gross Receipts Test and Form 8990 | https://maldives7700-commits.github.io/guides/en-us-section-163j-business-interest-limitation-form-8990-2026.html |
+| 1926 | 금융·안전 | Section 461(l) Excess Business Loss Limit in 2026: the $256,000/$512,000 Threshold, OBBBA Permanence, Form 461 and the NOL Carryover | https://maldives7700-commits.github.io/guides/en-us-section-461l-excess-business-loss-form-461-2026.html |
+| 1927 | 금융·안전 | Section 382 NOL Limitation in 2026: The 4.18% Long-Term Tax-Exempt Rate, the 3-Year/50-Point Ownership Change Test and Built-In Gains | https://maldives7700-commits.github.io/guides/en-us-section-382-nol-limitation-ownership-change-2026.html |
+| 1928 | 금융·안전 | Section 338(h)(10) Election in 2026: Deemed Asset Sale on an S-Corp Stock Purchase, the Form 8023 Deadline and Section 1060 Price Allocation | https://maldives7700-commits.github.io/guides/en-us-section-338h10-election-asset-purchase-1060-2026.html |
+| 1929 | 금융·안전 | Section 6166 Estate Tax Installment Election in 2026: 35% Closely Held Business Test, 5-Year Deferral, 10 Annual Installments and the $1,940,000 2% Portion | https://maldives7700-commits.github.io/guides/en-us-section-6166-estate-tax-installment-election-2026.html |
+| 1930 | 금융·안전 | Section 453 Installment Sales in 2026: Gross Profit Ratio, Form 6252, the $5 Million Section 453A Interest Charge and the 2-Year Related-Party Rule | https://maldives7700-commits.github.io/guides/en-us-section-453-installment-sale-related-party-2026.html |
+| 1931 | 금융·안전 | 2027 상수원보호구역 완전 정리 — 수도법 제7조 금지행위·허가 대상, 허가기준과 건축 규모, 위반 시 2년/2,000만 원, 주민지원사업 | https://maldives7700-commits.github.io/guides/korea-public-water-supply-protection-zone-2027-guide.html |
+| 1932 | 금융·안전 | 2027 백두대간보호지역 완전 정리 — 핵심구역·완충구역 행위제한과 예외, 산림청 사전협의(30일), 위반 시 7년/7,000만·5년/5,000만 원 | https://maldives7700-commits.github.io/guides/korea-baekdudaegan-protection-area-2027-guide.html |
+| 1933 | 금융·안전 | 2027 습지보호지역 완전 정리 — 습지보전법 제13조 행위제한·승인, 습지주변관리지역, 위반 시 2년/2,000만 원, 습지 지정과 출입 제한 | https://maldives7700-commits.github.io/guides/korea-wetland-protection-area-2027-guide.html |
+| 1934 | 금융·안전 | 2027 생태계보전부담금 완전 정리 — 산정식(면적×300원×지역계수), 부과대상 사업, 감면·분할납부, 반환사업과 가산금 | https://maldives7700-commits.github.io/guides/korea-ecosystem-conservation-charge-2027-guide.html |
+| 1935 | 금융·안전 | 2027 국가유산 현상변경 허가 완전 정리 — 문화유산법 제35조 허가 대상, 역사문화환경 보존지역 500m, 처리기간과 무허가 벌칙(5년/5,000만 원) | https://maldives7700-commits.github.io/guides/korea-national-heritage-alteration-permit-2027-guide.html |
+| 1936 | 금융·안전 | 2027 축산업 허가·가축사육업 등록 완전 정리 — 허가 대상과 사육시설 면적 기준, 요건(분뇨·매몰지·500m), 벌칙·과태료와 행정처분 | https://maldives7700-commits.github.io/guides/korea-livestock-farming-permit-registration-2027-guide.html |
+| 1937 | 금융·안전 | 2027 자유무역지역 입주·세제 완전 정리 — 입주계약, 관리권자, 관세 면제·환급과 부가세 영세율, 임대 50년·임대료 감면, 벌칙 | https://maldives7700-commits.github.io/guides/korea-free-trade-zone-2027-guide.html |
+| 1938 | 금융·안전 | 2027 환경오염피해 구제법 완전 정리 — 무과실 책임·인과관계 추정, 배상한도 2,000억 원, 환경책임보험, 구제급여 5종과 청구 절차 | https://maldives7700-commits.github.io/guides/korea-environmental-pollution-liability-2027-guide.html |
+| 1939 | 금융·안전 | 2027 자산유동화(ABS) 완전 정리 — 자산유동화계획 등록, 유동화전문회사 설립·업무 제한, 채권양도 특례, 과징금과 벌칙 | https://maldives7700-commits.github.io/guides/korea-asset-securitization-abs-2027-guide.html |
+| 1940 | 금융·안전 | 2027 경제자유구역 완전 정리 — 지정 절차, 개발사업시행자, 외국인투자기업 조세감면(3+2년·관세 5년·지방세 15년)과 규제 특례 | https://maldives7700-commits.github.io/guides/korea-economic-free-zone-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
