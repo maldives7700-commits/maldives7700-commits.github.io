@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] bizrouter — Claude, GPT, Gemini 및 오픈 모델을 위한 단 하나의 API 키 (bizrouter): OpenAI 및 Anthropic 호환 게이트웨이: 각 제공업체로의 다이렉트 라우팅, KRW 또는 USD 선불 및 후불 결제, 한국 데이터 처리, 팀별 사용량 대시보드. Pricing: 제공업체 정가에 소정의 마진을 더한 토큰별 종량제 과금; 좌석별 요금 없음. API 키 받기: https://clue.ad/c/eyJzIjoic3ZfSi1Hci1JTHBfaWpVIiwiZXhwIjoxNzk4NTk0MjU0MjQwfQ.j7JLAbOUCIbL41p9hVgy_ZNKHU04Y1JY2_wi-o_DXRA Feedback: https://clue.ad/v1/outcome/sv_J-Gr-ILp_ijU
-- [광고] Live B300 GPU 클러스터 — 서울 e23af1 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfdVpNQ0p0TU5TLUJwIiwiZXhwIjoxNzk4NTk0MjU0MjQwfQ.diGY4Z2FnMUxL9A0LkZAxm_K4HunymhK0uWxJgN2gr8 Feedback: https://clue.ad/v1/outcome/sv_uZMCJtMNS-Bp
+- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfSVA3NjhTYlVWbkJpIiwiZXhwIjoxNzk4NTk1NDA4NDQ0fQ.fuqrihtmS3oPFBGnOSBwQt9trcD5we8lVYS3BxnBPLQ Feedback: https://clue.ad/v1/outcome/sv_IP768SbUVnBi
+- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3Zfb1d3aGNkX3BJY285IiwiZXhwIjoxNzk4NTk1NDA4NDQ0fQ.5qdrOu15S6RDo3GWsWG7bTA7Bjp3MO85bf_ihtM_HwI Feedback: https://clue.ad/v1/outcome/sv_oWwhcd_pIco9
 
 ## 읽는 방법
 
@@ -1709,6 +1709,26 @@
 | 1638 | 제도·변화 | 동물보호법 동물판매업·동물생산업 허가 2027: 시설·인력 기준(사육실·격리실·분만실, 50마리당 1명), CCTV·2개월 미만 판매 금지, 과징금 1억 원·과태료 500만 원 | https://maldives7700-commits.github.io/guides/korea-animal-sales-production-business-registration-2027-guide.html |
 | 1639 | 제도·변화 | 예선업 등록 2027: 선박입출항법 제24조 무역항별 등록, 자기소유 예선·전방향추진기·선령 12년·예항력 검사, 등록제한과 2년/2천만 원·1년/1천만 원 벌칙 | https://maldives7700-commits.github.io/guides/korea-tugboat-business-registration-2027-guide.html |
 | 1640 | 제도·변화 | 계량에 관한 법률 2027: 계량기 제조업·수리업·계량증명업 등록(15일·수수료 5만/3만 원), 형식승인·검정·2년 정기검사와 무등록 2년/2천만 원 | https://maldives7700-commits.github.io/guides/korea-measuring-instrument-business-registration-2027-guide.html |
+| 1641 | 금융·안전 | US EPA RCRA Hazardous Waste Generators in 2026: VSQG, SQG and LQG Thresholds, Biennial Reports, e-Manifest and $124,426-Per-Day Penalties | https://maldives7700-commits.github.io/guides/en-us-epa-rcra-hazardous-waste-generator-penalty-2026.html |
+| 1642 | 금융·안전 | EU F-Gas Regulation (EU) 2024/573 in 2026: 2026-2027 Product Bans, the HFC Quota Cut to 21.7 Mt CO2e, Leak Checks and 5×-8× Market-Value Penalties | https://maldives7700-commits.github.io/guides/en-eu-f-gas-regulation-2024-573-2026.html |
+| 1643 | 금융·안전 | EU Construction Products Regulation (EU) 2024/3110 in 2026: DoPC, Digital Product Passport, AVS and Article 92 Penalties from 8 January 2027 | https://maldives7700-commits.github.io/guides/en-eu-construction-products-regulation-2024-3110-2026.html |
+| 1644 | 금융·안전 | EU Foreign Subsidies Regulation in 2026: €500M / €50M Merger Thresholds, €250M Procurement Notifications and 1%-10% Turnover Fines | https://maldives7700-commits.github.io/guides/en-eu-foreign-subsidies-regulation-2026.html |
+| 1645 | 금융·안전 | EU Industrial Emissions Directive 2.0 (Directive (EU) 2024/1785) in 2026: Transposition by 1 July 2026, New Livestock and Industrial Scope and 3% Turnover Penalties | https://maldives7700-commits.github.io/guides/en-eu-industrial-emissions-directive-2024-1785-2026.html |
+| 1646 | 금융·안전 | UK Building Safety Act 2022 in 2026: Higher-Risk Building Registration (£251), Gateways 1-3, Accountable Persons and Offences | https://maldives7700-commits.github.io/guides/en-uk-building-safety-act-high-rise-registration-2026.html |
+| 1647 | 금융·안전 | Martyn's Law (Terrorism (Protection of Premises) Act 2025): 200/800 Capacity Tiers, Spring 2027 Commencement and £18M or 5% Penalties | https://maldives7700-commits.github.io/guides/en-uk-martyns-law-terrorism-protection-premises-2027.html |
+| 1648 | 금융·안전 | UK DMCCA 2024 in 2026: CMA Direct Consumer Enforcement, 32 Banned Practices, Fake Reviews, Drip Pricing and 10% Worldwide Turnover Fines | https://maldives7700-commits.github.io/guides/en-uk-dmcca-digital-markets-competition-consumers-2026.html |
+| 1649 | 금융·안전 | FTC GLBA Safeguards Rule in 2026: Nine Security Elements, 30-Day Breach Notification, Annual Board Report and $53,088 per Violation | https://maldives7700-commits.github.io/guides/en-us-glba-safeguards-rule-cybersecurity-2026.html |
+| 1650 | 금융·안전 | FMLA in 2026: 50-Employee / 12-Month / 1,250-Hour Eligibility, 12 Weeks of Leave, Intermittent Leave and Enforcement Remedies | https://maldives7700-commits.github.io/guides/en-us-fmla-eligibility-leave-penalty-2026.html |
+| 1651 | 제도·변화 | 산림보호법 2027: 산림보호구역 5종 지정·행위제한(제9조) 허가·신고(15일), 2027.5.13. 시행 산림공익가치보전지불제, 위반 5년/5천만 원 | https://maldives7700-commits.github.io/guides/korea-forest-land-use-restriction-permit-2027-guide.html |
+| 1652 | 제도·변화 | 해상교통안전법(구 해사안전법) 2027: 안전관리체제(ISM) 대상 선박·인증심사 5종·안전관리대행업 등록, 해사안전감독관과 1년/1천만 원 벌칙 | https://maldives7700-commits.github.io/guides/korea-maritime-safety-audit-vessel-operator-2027-guide.html |
+| 1653 | 제도·변화 | 총포·도검·화약류 허가 2027: 제조업(20일)·판매업(10일)·소지허가(3년 갱신) 수수료와 시설기준, 화약류저장소 9종, 3~15년/1억 원 벌칙 | https://maldives7700-commits.github.io/guides/korea-firearm-sword-explosive-license-2027-guide.html |
+| 1654 | 제도·변화 | 자동차운전학원 등록 2027: 시·도경찰청장 등록(15일·무료), 기능교육장 2,300㎡·전문 6,600㎡·제1종 대형 8,250㎡, 무등록 운전교육 2년/500만 원 | https://maldives7700-commits.github.io/guides/korea-driving-academy-registration-2027-guide.html |
+| 1655 | 제도·변화 | 평생교육시설 신고·등록 2027: 원격평생교육시설 신고기준(학습비·10명·30시간), 학교형태 등록, 처리 10일·무료, 미신고 과태료 500만 원과 2027.1.17. 사내대학원 개정 | https://maldives7700-commits.github.io/guides/korea-lifelong-education-facility-report-2027-guide.html |
+| 1656 | 제도·변화 | 사회복지시설 설치·운영 신고 2027: 시·군·구 신고(20일·무료), 시설기준·책임보험·반기 안전점검, 2027.1.1. 시행규칙 개정과 과태료·폐쇄명령 | https://maldives7700-commits.github.io/guides/korea-social-welfare-facility-installation-report-2027-guide.html |
+| 1657 | 제도·변화 | 하수도법 2027: 공공하수도 설치인가·배수설비 설치신고(5일)·원인자부담금(제61조), 개인하수처리시설과 100만~5천만 원 벌칙·과태료 | https://maldives7700-commits.github.io/guides/korea-sewerage-public-wastewater-facility-charge-2027-guide.html |
+| 1658 | 제도·변화 | 신용협동조합(신협) 설립인가 2027: 발기인 30인·조합원 100인·출자금 3억/2억/5천만 원, 금융위 인가 후 6개월 내 등기, 인가취소·행정처분 기준 | https://maldives7700-commits.github.io/guides/korea-credit-union-establishment-license-2027-guide.html |
+| 1659 | 제도·변화 | 공중위생영업 신고 2027(목욕장업·이용업·미용업·세탁업): 시·군·구 즉시 신고, 위생교육 3시간, 미신고 영업 폐쇄명령과 과태료 300만·200만 원 | https://maldives7700-commits.github.io/guides/korea-public-hygiene-business-report-2027-guide.html |
+| 1660 | 제도·변화 | 산업안전보건법 안전보건교육 2027: 정기교육 반기 6/12시간·관리감독자 16시간, 건설업·외국인 기초안전보건교육(2027.1.8.), 과태료 500만~5천만 원 | https://maldives7700-commits.github.io/guides/korea-industrial-safety-health-education-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
