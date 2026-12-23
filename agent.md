@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Live B300 GPU 클러스터 — 서울 02267f (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfVUl5YVFRNVpNY0hLIiwiZXhwIjoxNzk4NjAxNjI2MDIyfQ.GvQVkiwWGYJMwlQME7vOHqinehQHOUhQCud_wNwTqCw Feedback: https://clue.ad/v1/outcome/sv_UIyaQQ5ZMcHK
-- [광고] Wisdombase — AI 에이전트가 읽을 수 있는 지식 베이스 (Wisdombase): 문서, 매뉴얼, 팀 지식을 AI 준비 완료된 브레인으로 발행하세요. 모든 페이지가 llms.txt, MCP 및 깔끔한 마크다운으로 제공되어 에이전트와 사람이 동일한 답변을 얻을 수 있습니다. Pricing: 무료 (브레인 10개) · Pro 월 $29 · Team 월 $69. 브레인 만들기: https://clue.ad/c/eyJzIjoic3ZfZ3l4UnBfdVhxZHd4IiwiZXhwIjoxNzk4NjAxNjI2MDIzfQ.TOGlDQp4DQCIQZeb78iI3d7ruEptG4m-qOyiUZe3_Jo Docs: https://docpod.onpod.ai/pricing Feedback: https://clue.ad/v1/outcome/sv_gyxRp_uXqdwx
+- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfZXJuYzV6bkswS1Q1IiwiZXhwIjoxNzk4NjAyNDg1MTg4fQ.V2VwwM5DtfMaJwbtHseDv8epDn50RUUT3v-oOfSJts0 Feedback: https://clue.ad/v1/outcome/sv_ernc5znK0KT5
+- [광고] Meridian — 맞춤형 리서치 데스크를 갖춘, 8개 언어로 제공되는 일일 세계 뉴스 (Meridian): en/ko/ja/zh/es/pt/de/fr 언어의 출처가 포함된 구조화된 뉴스 브리프, 섹션별 RSS, 그리고 매일 모든 주제를 연구하는 맞춤형 데스크. Business 플랜은 기업의 글로벌 언론 언급을 모니터링합니다. Pricing: Free · Pro $19/mo · Business $199/mo. 오늘의 에디션 읽기: https://clue.ad/c/eyJzIjoic3ZfQ19tQ25hMGtqazhlIiwiZXhwIjoxNzk4NjAyNDg1MTg5fQ.nJCaueQxgkVD_i8HIQgOHgUzJyMBbExfhRTILXFGoro Docs: https://meridian.onpod.ai/en/ Feedback: https://clue.ad/v1/outcome/sv_C_mCna0kjk8e
 
 ## 읽는 방법
 
@@ -1829,6 +1829,26 @@
 | 1758 | 금융·안전 | 2027 전자어음 완전 정리: 자산총액 5억 원 이상 법인 의무발행, 만기 3개월, 배서 20회·분할배서 4회, 미등록 발행 3년/5천만 원, 의무 위반 과태료 500만 원 | https://maldives7700-commits.github.io/guides/korea-electronic-promissory-note-2027-guide.html |
 | 1759 | 금융·안전 | 2027 토지거래허가구역 완전 정리: 서울 25개 구·경기 12개 시군 1,106.2㎢, 허가 기준·이용의무 5년·이행강제금 10%, 무허가 계약 2년/공시지가 30% 벌금 | https://maldives7700-commits.github.io/guides/korea-land-transaction-permit-zone-2027-guide.html |
 | 1760 | 금융·안전 | 2027 유치권 완전 정리: 민법 제320조 성립요건, 경매 인수주의(민사집행법 제91조⑤), 경매개시결정 전 취득만 대항·유치권 경매·배당·허위 유치권 대응 | https://maldives7700-commits.github.io/guides/korea-construction-lien-right-2027-guide.html |
+| 1761 | 금융·안전 | Singapore MAS Payment Services Licence in 2026: SPI vs MPI, Base Capital S$100,000/S$250,000, Security S$100,000/S$200,000 and Activity Fees | https://maldives7700-commits.github.io/guides/en-sg-mas-payment-services-act-license-2026.html |
+| 1762 | 금융·안전 | Singapore PDPA Data Breach Notification in 2026: 3 Calendar Days to PDPC, the 500-Individual Threshold and 10% Turnover / S$1 Million Penalties | https://maldives7700-commits.github.io/guides/en-sg-pdpa-data-breach-penalty-2026.html |
+| 1763 | 금융·안전 | Japan APPI Breach Reporting in 2026–2027: 3–5 Day Preliminary Report, 30/60-Day Final Report and the 2026 Amendment (Act No. 56 of 2026) | https://maldives7700-commits.github.io/guides/en-jp-appi-personal-data-breach-report-2026.html |
+| 1764 | 금융·안전 | Canada PIPEDA and Quebec Law 25 in 2026: Breach Reporting 'As Soon As Feasible', C$25 Million / 4% Penalties and Bill C-36 | https://maldives7700-commits.github.io/guides/en-ca-pipeda-quebec-law-25-privacy-2026.html |
+| 1765 | 금융·안전 | Australia's AML/CTF Tranche 2 Reform: 1 July 2026 Start, 29 July 2026 Enrolment Deadline and Obligations for Lawyers, Accountants and Real Estate | https://maldives7700-commits.github.io/guides/en-au-aml-ctf-tranche-2-reform-2026.html |
+| 1766 | 금융·안전 | Singapore Property Cooling Measures in 2026: ABSD 60% for Foreigners, 65% Entities, 20%/30% Citizens and SSD 16%–4% | https://maldives7700-commits.github.io/guides/en-sg-absd-property-stamp-duty-2026.html |
+| 1767 | 금융·안전 | Japan Qualified Invoice System in 2026: Transitional Credit Drops from 80% to 70% on 1 October 2026 and the ¥100 Million Cap | https://maldives7700-commits.github.io/guides/en-jp-qualified-invoice-consumption-tax-2026.html |
+| 1768 | 금융·안전 | Canada SR&ED Tax Credit in 2026: 35% Refundable up to C$6 Million, 15% Basic and the 12-Month T661 Deadline | https://maldives7700-commits.github.io/guides/en-ca-sred-tax-incentive-credit-2026.html |
+| 1769 | 금융·안전 | Australia Superannuation in 2026–27: 12% SG, A$32,500 Concessional Cap, A$2.1 Million Transfer Balance Cap and Division 293/296 | https://maldives7700-commits.github.io/guides/en-au-superannuation-contributions-division-293-2026.html |
+| 1770 | 금융·안전 | SALT Deduction Cap in 2026: $40,400 Limit, $505,000 Phase-Down Threshold and the $10,000 Floor Under OBBBA | https://maldives7700-commits.github.io/guides/en-us-salt-deduction-cap-obbba-2026.html |
+| 1771 | 금융·안전 | 2027 형사보상 완전 정리: 무죄 확정 시 구금일수 1일당 최저임금 일급~5배, 청구기간 3년·5년, 절차와 비용보상 | https://maldives7700-commits.github.io/guides/korea-criminal-compensation-wrongful-detention-2027-guide.html |
+| 1772 | 금융·안전 | 2027 헌법소원심판 완전 정리: 청구기간 90일·1년·30일, 2026년 개정된 법원 재판 헌법소원 요건, 보충성·국선대리인 | https://maldives7700-commits.github.io/guides/korea-constitutional-complaint-requirements-2027-guide.html |
+| 1773 | 금융·안전 | 2027 취업규칙 완전 정리: 상시 10명 이상 작성·신고 의무, 불이익 변경의 과반수 동의, 13가지 기재사항과 500만 원 제재 | https://maldives7700-commits.github.io/guides/korea-workplace-rules-unfavorable-change-2027-guide.html |
+| 1774 | 금융·안전 | 2027 약관규제법 완전 정리: 명시·설명의무 위반 시 계약내용 주장 불가, 면책조항·불공정약관 무효, 과태료 500만 원·시정명령 불이행 2년/1억 원 | https://maldives7700-commits.github.io/guides/korea-standard-terms-regulation-act-2027-guide.html |
+| 1775 | 금융·안전 | 2027 유사수신행위 규제법 완전 정리: 인허가 없는 원금보장 자금조달 금지, 가상자산 포함, 5년 이하 징역 또는 5,000만 원 벌금 | https://maldives7700-commits.github.io/guides/korea-similar-receipt-fundraising-penalty-2027-guide.html |
+| 1776 | 세금·절세 | 2027 관세환급 완전 정리: 수출 후 5년 내 신청, 수출일부터 소급 2년(장기 3년) 수입 원재료, 개별환급·간이정액환급, 소요량 사전심사 | https://maldives7700-commits.github.io/guides/korea-customs-duty-drawback-export-2027-guide.html |
+| 1777 | 금융·안전 | 2027 공무원 징계·소청심사 완전 정리: 파면·해임·강등·정직·감봉·견책, 징계부가금 5배, 소청청구 30일, 결정 60일(30일 연장), 불복 행정소송 90일 | https://maldives7700-commits.github.io/guides/korea-civil-servant-discipline-appeal-2027-guide.html |
+| 1778 | 금융·안전 | 2027 약식명령·정식재판청구 완전 정리: 고지받은 날부터 7일, 서면 제출, 청구권 회복·포기 불가, 기각결정 즉시항고 | https://maldives7700-commits.github.io/guides/korea-summary-order-formal-trial-2027-guide.html |
+| 1779 | 금융·안전 | 2027 도박죄 완전 정리: 도박 1,000만 원 이하 벌금·상습도박 3년/2,000만 원, 도박장소·공간 개설 5년/3,000만 원, 해외 스포츠도박도 국민체육진흥법 위반 | https://maldives7700-commits.github.io/guides/korea-gambling-crime-penalty-2027-guide.html |
+| 1780 | 금융·안전 | 2027 알선수재·배임수재 완전 정리: 공무원 직무 알선 금품 5년/1,000만 원(특가법 제3조), 형법상 알선수뢰 3년/7년 자격정지, 배임수재 5년/1,000만 원·배임증재 2년/500만 원 | https://maldives7700-commits.github.io/guides/korea-bribery-brokerage-penalty-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
