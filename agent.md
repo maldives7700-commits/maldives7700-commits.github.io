@@ -1968,6 +1968,26 @@
 | 1898 | 금융·안전 | 2027 주주총회 결의취소·무효·부존재 소송 완전 정리 — 상법 제376조(2개월), 제380조, 2026년 대법원 2024다321829 | https://maldives7700-commits.github.io/guides/korea-shareholder-resolution-cancellation-lawsuit-2027-guide.html |
 | 1899 | 금융·안전 | 2027 약혼·사실혼·혼인무효·혼인취소 완전 정리 — 민법 제806조·제815조·제816조, 재산분할 2년 기간과 2026년 대법원 판례 | https://maldives7700-commits.github.io/guides/korea-engagement-de-facto-marriage-annulment-2027-guide.html |
 | 1900 | 금융·안전 | 2027 영주권(F-5) 완전 정리 — F-5-1 5년·F-5-16 점수제 3년, 소득 GNI 2배·기본소양 60점, 품행 요건과 귀화와의 차이 | https://maldives7700-commits.github.io/guides/korea-permanent-residency-f5-point-system-2027-guide.html |
+| 1901 | 금융·안전 | Kiddie Tax 2026: Form 8615, the $1,350/$2,700 Thresholds, the Parents' Rate and the Form 8814 Election | https://maldives7700-commits.github.io/guides/en-us-kiddie-tax-form-8615-thresholds-2026.html |
+| 1902 | 금융·안전 | Individual AMT 2026 Under OBBBA: $90,100/$140,200 Exemptions, $500,000/$1,000,000 Phaseouts at 50%, 26%/28% Rates and ISO Planning | https://maldives7700-commits.github.io/guides/en-us-amt-alternative-minimum-tax-obbba-2026.html |
+| 1903 | 금융·안전 | US Estate Tax for Nonresident Non-Citizens 2026: Form 706-NA, the $60,000 Threshold, the $13,000 Credit, Situs Rules and Planning | https://maldives7700-commits.github.io/guides/en-us-nonresident-estate-tax-form-706-na-2026.html |
+| 1904 | 금융·안전 | 72(t) Early Distribution Penalty 2026: SEPP Methods (RMD, Fixed Amortization, Annuitization), the 5-Year/Age 59½ Lock, Recapture and Rule of 55 | https://maldives7700-commits.github.io/guides/en-us-72t-early-distribution-sepp-penalty-2026.html |
+| 1905 | 금융·안전 | Foreign Earned Income Exclusion 2026: $132,900 Limit, $39,870 Housing Cap, the 330-Day and Bona Fide Residence Tests and Form 2555 | https://maldives7700-commits.github.io/guides/en-us-foreign-earned-income-exclusion-feie-2026.html |
+| 1906 | 금융·안전 | Form 5471 and CFC Reporting 2026 After OBBBA: GILTI Becomes NCTI, the $10,000 Penalty, QBAI Repeal and the 12.6% Effective Rate | https://maldives7700-commits.github.io/guides/en-us-irs-form-5471-cfc-gilti-obbba-2026.html |
+| 1907 | 금융·안전 | US Tax Treaty Disclosure 2026: Form 8833, the Saving Clause, $1,000/$10,000 Penalties, Dual-Resident Tie-Breakers and Waivers | https://maldives7700-commits.github.io/guides/en-us-us-tax-treaty-saving-clause-8833-2026.html |
+| 1908 | 금융·안전 | Wash Sale Rule 2026: the 30-Day Window, Substantially Identical Securities, IRA Traps, Basis Adjustment and Form 8949 Code W | https://maldives7700-commits.github.io/guides/en-us-wash-sale-rule-loss-disallowance-2026.html |
+| 1909 | 금융·안전 | Section 83(b) Election 2026: the 30-Day Deadline, Form 15620, Restricted Stock vs RSUs, Forfeiture Risk and Long-Term Capital Gain | https://maldives7700-commits.github.io/guides/en-us-83b-election-restricted-stock-2026.html |
+| 1910 | 금융·안전 | Form 3520 in 2026: Foreign Gifts Over $100,000, the $20,573 Threshold, 5%-per-Month Penalties, Foreign Trusts and Form 3520-A | https://maldives7700-commits.github.io/guides/en-us-form-3520-foreign-gifts-trust-2026.html |
+| 1911 | 금융·안전 | 2027 외국인 E-7(특정활동) 비자 완전 정리 — E-7-1 전문인력·E-7-2·E-7-3·E-7-4 숙련기능, 2026년 임금요건 3,112만·2,589만·2,600만 원, 학력·경력 요건과 변경 절차 | https://maldives7700-commits.github.io/guides/korea-e7-specific-activity-visa-2027-guide.html |
+| 1912 | 금융·안전 | 2027 성폭력범죄 처벌 완전 정리 — 형법 강간(3년 이상)·강제추행(10년/1,500만 원), 성폭력처벌법 특수강간·친족·13세 미만·업무상 위력·통신매체, 친고죄 폐지 | https://maldives7700-commits.github.io/guides/korea-sexual-violence-crime-penalty-2027-guide.html |
+| 1913 | 금융·안전 | 2027 성매매처벌법 완전 정리 — 성매매(1년/300만 원)·알선(3년/3,000만 원)·영업 알선(7년/7,000만 원)·강요(10년/1억 원)·광고, 피해자 보호와 외국인 여성 특례 | https://maldives7700-commits.github.io/guides/korea-prostitution-punishment-act-penalty-2027-guide.html |
+| 1914 | 금융·안전 | 2027 교권보호법(교원지위법) 완전 정리 — 교육활동 침해 기준, 침해학생 7가지 조치, 긴급 우선조치, 보호자 조치, 신고의무와 아동학대 연결 | https://maldives7700-commits.github.io/guides/korea-teacher-rights-protection-law-2027-guide.html |
+| 1915 | 금융·안전 | 2027 불법체류·강제퇴거 완전 정리 — 출입국관리법 범칙금 기준표(50만~3,000만 원), 출국명령과 강제퇴거의 차이, 5년 입국금지, 불법취업 처벌 | https://maldives7700-commits.github.io/guides/korea-immigration-illegal-stay-penalty-deportation-2027-guide.html |
+| 1916 | 금융·안전 | 2027 범죄인 인도·국제형사사법공조 완전 정리 — 범죄인 인도법 인도요건(장기 1년 이상), 정치적 범죄 예외, 절차(서울고등법원), 특정성 보증과 공조 거절 사유 | https://maldives7700-commits.github.io/guides/korea-extradition-mutual-legal-assistance-2027-guide.html |
+| 1917 | 금융·안전 | 2027 테마파크업(구 유원시설업) 허가·신고 완전 정리 — 종합·일반·기타 구분, 수수료 6만·5만·3만 원, 안전성검사 수수료(A 110만~E 730만 원), 안전관리자와 벌칙 | https://maldives7700-commits.github.io/guides/korea-amusement-park-business-registration-2027-guide.html |
+| 1918 | 금융·안전 | 2027 청소년 보호법 처벌 완전 정리 — 술·담배 판매(2년/2,000만 원), 유해업소 고용(3년/3,000만 원), 성적 접대(1~10년), 나이·본인 확인 의무와 과징금·과태료 | https://maldives7700-commits.github.io/guides/korea-youth-protection-act-penalty-2027-guide.html |
+| 1919 | 금융·안전 | 2027 영농상속공제 완전 정리 — 30억 원 한도, 피상속인 8년·상속인 2년 영농 요건, 5년 사후관리, 가업상속공제와 동시 적용 배제, 영농자녀 증여세 100% 감면 | https://maldives7700-commits.github.io/guides/korea-farm-inheritance-deduction-2027-guide.html |
+| 1920 | 금융·안전 | 2027 하천점용허가 완전 정리 — 하천법 제33조 허가 대상, 점용료·변상금·이행강제금(1,000만 원 이하), 원상회복, 금지구역(야영·떡밥 낚시)과 벌칙 | https://maldives7700-commits.github.io/guides/korea-river-occupation-permit-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
