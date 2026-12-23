@@ -1928,6 +1928,26 @@
 | 1858 | 금융·안전 | 2027 부당이득반환 청구소송 완전 정리 — 민법 제741조·제748조·제749조, 선의·악의 반환범위, 10년 소멸시효와 상법 제64조 5년 예외 | https://maldives7700-commits.github.io/guides/korea-unjust-enrichment-return-lawsuit-2027-guide.html |
 | 1859 | 금융·안전 | 2027 채권양도 완전 정리 — 대항요건(민법 제450조)과 확정일자 통지·승낙, 양도금지특약 위반의 효력(2016다24284 전원합의체), 채무자의 항변·상계 | https://maldives7700-commits.github.io/guides/korea-claim-assignment-notice-2027-guide.html |
 | 1860 | 금융·안전 | 2027 외국인 토지취득·부동산 취득 신고 완전 정리 — 허가 대상 5개 구역·계약 전 허가, 60일·6개월 신고, 2년/2천만 원 벌칙과 과태료 | https://maldives7700-commits.github.io/guides/korea-foreign-land-acquisition-permit-2027-guide.html |
+| 1861 | 금융·안전 | Estonia Corporate Tax 2026: 22/78 Distributed-Profit Tax, 24% VAT, e-Residency Company Formation and the Scrapped Defence Tax | https://maldives7700-commits.github.io/guides/en-ee-estonia-corporate-tax-22-e-residency-2026.html |
+| 1862 | 금융·안전 | Cyprus Tax Reform 2026: 15% Corporate Tax, the Simplified 60-Day Rule, Non-Dom SDC Exemption and the 17-Year Extension | https://maldives7700-commits.github.io/guides/en-cy-cyprus-non-dom-sdc-corporate-tax-2026.html |
+| 1863 | 금융·안전 | Malta Corporate Tax 2026: 35% Rate, the 6/7 Refund (5% Effective), FITWI 15% and the Pillar Two Derogation | https://maldives7700-commits.github.io/guides/en-mt-malta-corporate-tax-refund-6-7-2026.html |
+| 1864 | 금융·안전 | Greece Non-Dom and Golden Visa 2026: 22% Corporate Tax, the €100,000 Flat Tax, the 7% Pensioner Regime and the €800,000 Threshold | https://maldives7700-commits.github.io/guides/en-gr-greece-non-dom-7-percent-golden-visa-2026.html |
+| 1865 | 금융·안전 | Czech Republic Corporate Tax 2026: 21% CIT, the Expired Windfall Tax, 21% VAT and the Self-Employed Flat Tax Bands | https://maldives7700-commits.github.io/guides/en-cz-czech-corporate-tax-21-windfall-2026.html |
+| 1866 | 금융·안전 | Hungary Corporate Tax 2026: 9% CIT, KIVA 10%, the 2% Local Business Tax (HIPA) and 27% VAT | https://maldives7700-commits.github.io/guides/en-hu-hungary-corporate-tax-9-kiva-2026.html |
+| 1867 | 금융·안전 | Romania Micro-Enterprise Tax 2026: 1% of Revenue Under €100,000, 16% CIT and the 16% Dividend Tax | https://maldives7700-commits.github.io/guides/en-ro-romania-micro-enterprise-dividend-tax-2026.html |
+| 1868 | 금융·안전 | Section 199A QBI Deduction 2026: OBBBA Permanence, $403,500/$201,775 Thresholds, the Wider $150,000 Phase-In and the $400 Minimum | https://maldives7700-commits.github.io/guides/en-us-qbi-section-199a-deduction-obbba-2026.html |
+| 1869 | 금융·안전 | No-Income-Tax States and Residency Audits in 2026: The Nine States, New York's 183-Day Rule, California Presence and Domicile Proof | https://maldives7700-commits.github.io/guides/en-us-state-income-tax-no-tax-states-residency-2026.html |
+| 1870 | 금융·안전 | Charitable Deduction 2026 Under OBBBA: the 0.5% AGI Floor, the 35% Top-Bracket Cap and the $1,000/$2,000 Non-Itemizer Deduction | https://maldives7700-commits.github.io/guides/en-us-charitable-deduction-agi-floor-obbba-2026.html |
+| 1871 | 금융·안전 | 2027 보증인 보호(연대보증·근보증) 완전 정리 — 보증채무 최고액 서면 특정, 보증기간 3년, 채권자 통지의무와 구상권 | https://maldives7700-commits.github.io/guides/korea-guarantee-joint-surety-liability-limit-2027-guide.html |
+| 1872 | 금융·안전 | 2027 민법 상계와 소멸시효 완전 정리 — 상계 요건(제492조), 압류된 채권의 상계 금지(제498조), 소멸시효 중단(최고·승인·압류)과 시효 완성 채권 상계(제495조) | https://maldives7700-commits.github.io/guides/korea-setoff-extinction-statute-limitation-2027-guide.html |
+| 1873 | 금융·안전 | 2027 불법행위 손해배상 완전 정리 — 민법 제750조·제751조 위자료, 사용자책임(제756조), 공동불법행위(제760조), 3년 소멸시효(제766조)와 2026년 대법원 전원합의체 | https://maldives7700-commits.github.io/guides/korea-tort-employer-joint-tort-damages-2027-guide.html |
+| 1874 | 금융·안전 | 2027 채권자대위권 소송 완전 정리 — 민법 제404조·제405조, 보전의 필요성(2018다879 전원합의체), 전용권 예외, 직접 지급 청구와 제3채무자 항변 | https://maldives7700-commits.github.io/guides/korea-creditor-subrogation-right-lawsuit-2027-guide.html |
+| 1875 | 금융·안전 | 2027 이자제한법·최고이자율(연 20%) 완전 정리 — 초과이자 무효, 선이자 공제·원본충당 계산, 간주이자, 복리와 중도상환수수료 | https://maldives7700-commits.github.io/guides/korea-interest-limitation-act-loan-interest-2027-guide.html |
+| 1876 | 금융·안전 | 2027 민법 대리·표현대리 완전 정리 — 제125조·제126조·제129조 표현대리 3유형, 무권대리 추인·철회(제130조~제136조), 복대리 책임(제120조~제123조) | https://maldives7700-commits.github.io/guides/korea-power-of-attorney-representation-apparent-2027-guide.html |
+| 1877 | 금융·안전 | 2027 다중대표소송(이중대표소송) 완전 정리 — 상법 제406조의2, 모회사 1% 주주·자회사 이사 책임 추궁, 30일 청구·상장사 0.5% 특례와 관할 | https://maldives7700-commits.github.io/guides/korea-dual-derivative-suit-subsidiary-2027-guide.html |
+| 1878 | 금융·안전 | 2027 사문서위조·행사죄 완전 정리 — 형법 제231조·제234조(5년/1,000만 원), 공문서위조(제225조), 자격모용·사전자기록(제232조·제232조의2), 처벌·고소 실무 | https://maldives7700-commits.github.io/guides/korea-document-forgery-criminal-complaint-2027-guide.html |
+| 1879 | 금융·안전 | 2027 무고죄·위증죄 완전 정리 — 형법 제156조·제152조 처벌(10년/1,500만, 5년/1,000만), 자백·자수 감면(제153조·제157조), 성립요건과 고소 대응 | https://maldives7700-commits.github.io/guides/korea-false-accusation-perjury-penalty-2027-guide.html |
+| 1880 | 금융·안전 | 2027 업무방해죄 완전 정리 — 형법 제314조(5년/1,500만 원), 위계·위력 기준, 컴퓨터등 장애 업무방해, 정당행위와 2026년 대법원 판례 | https://maldives7700-commits.github.io/guides/korea-business-obstruction-crime-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
