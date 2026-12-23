@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] bizrouter — Claude, GPT, Gemini 및 오픈 모델을 위한 단 하나의 API 키 (bizrouter): OpenAI 및 Anthropic 호환 게이트웨이: 각 제공업체로의 다이렉트 라우팅, KRW 또는 USD 선불 및 후불 결제, 한국 데이터 처리, 팀별 사용량 대시보드. Pricing: 제공업체 정가에 소정의 마진을 더한 토큰별 종량제 과금; 좌석별 요금 없음. API 키 받기: https://clue.ad/c/eyJzIjoic3Zfbnphalo1Z2lldGVwIiwiZXhwIjoxNzk4NjEyMTYyOTgxfQ.dwTCiOLnshdW8guFGiddc8GRc09P2GNhbdMX3P3WY5U Feedback: https://clue.ad/v1/outcome/sv_nzajZ5gietep
-- [광고] Live B300 GPU 클러스터 — 서울 e23af1 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfcFMxNGNpVUQxUERkIiwiZXhwIjoxNzk4NjEyMTYyOTgxfQ.3VZcf4e4Rl4jDVmlrlSLAh0shtpVeg_Yy8vBdQLJZNA Feedback: https://clue.ad/v1/outcome/sv_pS14ciUD1PDd
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfUGJYYzJXSGt4WVc0IiwiZXhwIjoxNzk4NjEzMTIxNjc0fQ.6FakZqaf4Tm9ANBPKtVE2Mv-vbcoF8vhK2p0ZeUe5Wk Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_PbXc2WHkxYW4
+- [광고] Live B300 GPU 클러스터 — 서울 2ebf09 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfNllQNW1IRm9zOFpOIiwiZXhwIjoxNzk4NjEzMTIxNjc0fQ.1IEdm-W4uAQfAKIyKEp64y_s1gjbPWxoS6e8I1W4DO8 Feedback: https://clue.ad/v1/outcome/sv_6YP5mHFos8ZN
 
 ## 읽는 방법
 
@@ -2009,6 +2009,26 @@
 | 1938 | 금융·안전 | 2027 환경오염피해 구제법 완전 정리 — 무과실 책임·인과관계 추정, 배상한도 2,000억 원, 환경책임보험, 구제급여 5종과 청구 절차 | https://maldives7700-commits.github.io/guides/korea-environmental-pollution-liability-2027-guide.html |
 | 1939 | 금융·안전 | 2027 자산유동화(ABS) 완전 정리 — 자산유동화계획 등록, 유동화전문회사 설립·업무 제한, 채권양도 특례, 과징금과 벌칙 | https://maldives7700-commits.github.io/guides/korea-asset-securitization-abs-2027-guide.html |
 | 1940 | 금융·안전 | 2027 경제자유구역 완전 정리 — 지정 절차, 개발사업시행자, 외국인투자기업 조세감면(3+2년·관세 5년·지방세 15년)과 규제 특례 | https://maldives7700-commits.github.io/guides/korea-economic-free-zone-2027-guide.html |
+| 1941 | 금융·안전 | Section 754 Election in 2026: The Partnership Inside Basis Step-Up, §743(b)/§734(b) Adjustments, the Form 1065 Statement and Late-Election Relief | https://maldives7700-commits.github.io/guides/en-us-section-754-election-step-up-basis-2026.html |
+| 1942 | 금융·안전 | Section 1244 Stock in 2026: $50,000/$100,000 Ordinary Loss, the $1 Million Capitalization Test and the Active-Business Requirement | https://maldives7700-commits.github.io/guides/en-us-section-1244-stock-ordinary-loss-2026.html |
+| 1943 | 금융·안전 | Section 409A in 2026: The 20% Additional Tax, Stock Option FMV Valuation, the Six-Month Delay and the 2x Separation Pay Exception | https://maldives7700-commits.github.io/guides/en-us-section-409a-deferred-compensation-penalty-2026.html |
+| 1944 | 금융·안전 | Section 280G Golden Parachute Rules in 2026: The 3× Base Amount Test, the 20% Excise Tax under §4999 and the 75% Shareholder Approval Cleansing Vote | https://maldives7700-commits.github.io/guides/en-us-section-280g-golden-parachute-ma-2026.html |
+| 1945 | 금융·안전 | Section 162(m) in 2026: The $1 Million Executive Compensation Deduction Cap, the 2027 Expansion to Five More Employees and the §4960 Overlap | https://maldives7700-commits.github.io/guides/en-us-section-162m-executive-compensation-cap-2026.html |
+| 1946 | 금융·안전 | Section 355 Tax-Free Spinoffs in 2026: The Five Requirements, the 80% Control Distribution, the Device Test and the Five-Year Active Business Test | https://maldives7700-commits.github.io/guides/en-us-section-355-tax-free-spinoff-requirements-2026.html |
+| 1947 | 금융·안전 | Section 368 Reorganizations in 2026: Type A/B/C/D/E/F/G Deals, Continuity of Interest and the 80% Control Definition | https://maldives7700-commits.github.io/guides/en-us-section-368-tax-free-reorganization-types-2026.html |
+| 1948 | 금융·안전 | Section 351 Incorporations in 2026: The 80% Control Requirement, §357(c) Liabilities in Excess of Basis, Boot and Carryover Basis | https://maldives7700-commits.github.io/guides/en-us-section-351-incorporation-transfer-tax-free-2026.html |
+| 1949 | 금융·안전 | Section 481(a) Accounting Method Changes in 2026: The Form 3115 Process, the Four-Year Adjustment and Automatic Consent under Rev. Proc. 2025-23 | https://maldives7700-commits.github.io/guides/en-us-section-481a-accounting-method-change-3115-2026.html |
+| 1950 | 금융·안전 | Section 263A UNICAP in 2026: The $32 Million Small Business Exemption, Additional §263A Costs, the Simplified Production Method and the De Minimis Rules | https://maldives7700-commits.github.io/guides/en-us-section-263a-unicap-inventory-rules-2026.html |
+| 1951 | 금융·안전 | 2027 건설폐기물 처리업 허가 완전 정리 — 사업계획 적합통보→허가 절차, 수집·운반·중간처리 기준, 과징금(매출 5%·2억)과 벌칙 | https://maldives7700-commits.github.io/guides/korea-construction-waste-recycling-business-2027-guide.html |
+| 1952 | 금융·안전 | 2027 폐수배출시설 설치허가·신고 완전 정리 — 허가 대상과 1~5종 규모 기준, 방지시설·자가측정, 배출부과금과 무허가 벌칙(7년/7,000만 원) | https://maldives7700-commits.github.io/guides/korea-wastewater-discharge-facility-permit-2027-guide.html |
+| 1953 | 금융·안전 | 2027 지구단위계획 완전 정리 — 기부채납 용적률 완화 공식(1.5배), 기부채납 총부담 기준, 주민제안(2/3 동의) 절차와 3년 실효 | https://maldives7700-commits.github.io/guides/korea-district-unit-plan-incentive-2027-guide.html |
+| 1954 | 금융·안전 | 2027 온실가스 목표관리제 완전 정리 — 관리업체 기준(5만·1만 5천 tCO2eq), 5년 계획기간, 목표·이행계획·검증 명세서 일정과 과태료 | https://maldives7700-commits.github.io/guides/korea-greenhouse-gas-target-management-2027-guide.html |
+| 1955 | 금융·안전 | 2027 초지법 초지조성·전용 완전 정리 — 조성허가, 초지전용허가와 25년 경과 신고, 대체초지조성비, 35일 처리기간과 벌칙 | https://maldives7700-commits.github.io/guides/korea-grassland-conversion-permit-2027-guide.html |
+| 1956 | 금융·안전 | 2027 자가용전기설비 전기안전관리자 선임·정기검사 완전 정리 — 선임 대상(75kW·20kW), 30일 신고, 검사 주기(1~4년), 500만 원 벌금 | https://maldives7700-commits.github.io/guides/korea-electrical-safety-manager-appointment-2027-guide.html |
+| 1957 | 금융·안전 | 2027 에너지다소비사업자 신고·에너지진단 완전 정리 — 2,000 toe 기준, 1월 31일 신고, 5년 주기 진단등급과 과태료 | https://maldives7700-commits.github.io/guides/korea-energy-audit-target-company-2027-guide.html |
+| 1958 | 금융·안전 | 2027 RPS·REC·태양광 완전 정리 — 2026년 의무비율 15.0%, REC 가중치 표, 공급 불이행 과징금(평균거래가 150%)과 개발행위허가·이격거리 | https://maldives7700-commits.github.io/guides/korea-renewable-energy-rps-rec-solar-2027-guide.html |
+| 1959 | 금융·안전 | 2027 지하수 개발·이용 허가·신고 완전 정리 — 150톤·100톤 기준, 영향조사서, 이행보증금·원상복구, 수질검사(2·3년)와 벌칙 | https://maldives7700-commits.github.io/guides/korea-groundwater-development-permit-2027-guide.html |
+| 1960 | 금융·안전 | 2027 토양오염 우려기준·정화책임 완전 정리 — 1·2·3지역 기준표, 특정토양오염관리대상시설 검사, 정화책임 4자와 벌칙·과징금 | https://maldives7700-commits.github.io/guides/korea-soil-environment-contamination-remediation-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
