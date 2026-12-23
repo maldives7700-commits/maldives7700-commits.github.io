@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfS2w2WExrVXBBSjRXIiwiZXhwIjoxNzk4NjM1NDAyMzg3fQ.5uPNHo6PtO2OQngj5nv7LDpIvPDl0DBs2YF8UbW9anc Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_Kl6XLkUpAJ4W
-- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfNi1XaFBqTzlkMnBTIiwiZXhwIjoxNzk4NjM1NDAyMzg3fQ.3XwojNTRPBIFhsiKLD0jkcoOQBG8DQXJI4ZdsyvG1KE Feedback: https://clue.ad/v1/outcome/sv_6-WhPjO9d2pS
+- [광고] Live B300 GPU 클러스터 — 서울 2ebf09 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfX25sSV9PM3dJUVppIiwiZXhwIjoxNzk4NjM2NTAwNzQwfQ.h2bpY167eel_ANQXYUuatHJzksVuIwDhPas1IkTmdh4 Feedback: https://clue.ad/v1/outcome/sv__nlI_O3wIQZi
+- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfWVNBaTd1Rzh0UG53IiwiZXhwIjoxNzk4NjM2NTAwNzQwfQ.AnvEjnv4GCu-cq2g-YlOvN3xniR5Woe_Rb_AkUYp4Do Feedback: https://clue.ad/v1/outcome/sv_YSAi7uG8tPnw
 
 ## 읽는 방법
 
@@ -2089,6 +2089,26 @@
 | 2018 | 금융·안전 | 2027 댐건설법 완전 정리 — 높이 15m 댐, 댐사용권·실시계획, 댐 주변지역 5km·2km 정비사업 90%/10%와 지원사업 | https://maldives7700-commits.github.io/guides/korea-dam-construction-support-act-2027-guide.html |
 | 2019 | 금융·안전 | 2027 도시재생 특별법 완전 정리 — 쇠퇴지표·전략계획·활성화계획, 도시재생혁신지구 요건 2개·국비 250억·통합심의, 2026 하반기 공모 | https://maldives7700-commits.github.io/guides/korea-urban-regeneration-act-2027-guide.html |
 | 2020 | 금융·안전 | 2027 수소법(수소경제 육성 및 수소 안전관리법) 완전 정리 — 수소전문기업 확인, 수소용품 제조허가·안전관리자·검사, 정량 미달 판매 5년/5천만 | https://maldives7700-commits.github.io/guides/korea-hydrogen-economy-safety-act-2027-guide.html |
+| 2021 | 금융·안전 | Section 132(f) Qualified Transportation Fringe 2026: $340 Transit/Vanpool + $340 Parking Monthly Limits, Pre-Tax Commuter Benefits and the End of the Bicycle Exclusion | https://maldives7700-commits.github.io/guides/en-us-section-132-qualified-transportation-fringe-2026.html |
+| 2022 | 금융·안전 | Section 127 Educational Assistance 2026: $5,250 Exclusion, Permanent Student Loan Repayment and Written Plan Rules | https://maldives7700-commits.github.io/guides/en-us-section-127-educational-assistance-program-2026.html |
+| 2023 | 금융·안전 | Section 62 Above-the-Line Deductions 2026: Schedule 1-A Tips $25,000, Overtime $12,500, Car Loan Interest $10,000 and Senior $6,000 | https://maldives7700-commits.github.io/guides/en-us-section-62-above-the-line-deductions-2026.html |
+| 2024 | 금융·안전 | Section 2632 Generation-Skipping Transfer Tax 2026: $15,000,000 GST Exemption, 40% Rate, Automatic Allocation, ETIP and Inclusion Ratio | https://maldives7700-commits.github.io/guides/en-us-section-2632-generation-skipping-transfer-tax-2026.html |
+| 2025 | 금융·안전 | Section 2032A Special-Use Valuation 2026: $1,460,000 Cap, 50%/25% Tests, 5-of-8 Years, Form 706 Schedule A-1 and 10-Year Recapture | https://maldives7700-commits.github.io/guides/en-us-section-2032a-special-use-valuation-2026.html |
+| 2026 | 금융·안전 | Sections 422 and 423 ISO and ESPP 2026: $100,000 ISO Limit, AMT Preference, 15% ESPP Discount, $25,000 Cap and Holding Periods | https://maldives7700-commits.github.io/guides/en-us-section-422-423-iso-espp-employee-stock-plans-2026.html |
+| 2027 | 금융·안전 | Sections 45Y and 48E Clean Electricity Credits 2026: 0.6¢/3.1¢ per kWh, 6%/30% ITC, OBBBA Wind/Solar Deadlines and Bonus Adders | https://maldives7700-commits.github.io/guides/en-us-section-45y-48e-clean-electricity-credits-2026.html |
+| 2028 | 금융·안전 | Section 45Q Carbon Capture Credit 2026: $17/$85 per Ton, DAC $36/$180, OBBBA Parity, 12-Year Period and PFE Rules | https://maldives7700-commits.github.io/guides/en-us-section-45q-carbon-capture-credit-2026.html |
+| 2029 | 금융·안전 | Section 6651 Failure-to-File and Failure-to-Pay Penalty 2026: 5% + 0.5% per Month, $525 Minimum, Installment Agreement Relief and First-Time Abatement | https://maldives7700-commits.github.io/guides/en-us-section-6651-failure-to-file-pay-penalty-2026.html |
+| 2030 | 금융·안전 | Section 6330 Collection Due Process 2026: 30-Day Form 12153 Request, Levy Hold, Collection Statute Suspension, Equivalent Hearing and Tax Court Review | https://maldives7700-commits.github.io/guides/en-us-section-6330-collection-due-process-2026.html |
+| 2031 | 금융·안전 | 2027 화학·생물무기금지법 완전 정리 — 1종 화학물질 제조허가(연 1톤·반응기 100L), 생물작용제 제조신고, 수출입 40일 전 허가, 벌칙 5년/5천만 | https://maldives7700-commits.github.io/guides/korea-chemical-weapons-biological-agents-act-2027-guide.html |
+| 2032 | 금융·안전 | 2027 난민법 완전 정리 — 난민인정 신청·6개월 결정, 이의신청 30일·난민위원회, G-1·F-2 체류, 취업허가 6개월, 난민여행증명서 | https://maldives7700-commits.github.io/guides/korea-refugee-act-application-status-2027-guide.html |
+| 2033 | 금융·안전 | 2027 군사기밀 보호법 완전 정리 — 군사 I·II·III급 비밀, 탐지·수집 10년, 누설 3년 이상, 군사보호구역 침입, 2026.10.2. 개정 | https://maldives7700-commits.github.io/guides/korea-military-secret-protection-act-2027-guide.html |
+| 2034 | 금융·안전 | 2027 해양생태계 보전·관리법 완전 정리 — 해양보호생물 포획 금지·허가, 해양생태계교란생물, 해양보호구역 3구역, 벌칙 3년/3천만 | https://maldives7700-commits.github.io/guides/korea-marine-ecosystem-conservation-act-2027-guide.html |
+| 2035 | 금융·안전 | 2027 연안관리법 완전 정리 — 연안해역·연안육역 500m, 연안관리지역계획 10년, 연안침식관리구역 행위제한, 3년/5천만 | https://maldives7700-commits.github.io/guides/korea-coastal-management-act-permit-2027-guide.html |
+| 2036 | 금융·안전 | 2027 기부금품법 완전 정리 — 1천만 원 이상 모집등록, 10억 초과 행안부, 모집기간 1년·사용기간 2년, 모집비용 15%, 회계감사 | https://maldives7700-commits.github.io/guides/korea-fundraising-act-registration-2027-guide.html |
+| 2037 | 금융·안전 | 2027 행정절차법 완전 정리 — 처분 사전통지, 의견제출 10일 이상, 청문 10일 전 통지, 입법예고 40일·행정예고 20일 | https://maldives7700-commits.github.io/guides/korea-administrative-procedure-act-hearing-2027-guide.html |
+| 2038 | 금융·안전 | 2027 행정조사기본법 완전 정리 — 조사 7일 전 사전통지, 연기신청 7일 내 결정, 현장조사·영치·전문가 입회·녹음, 자율신고 | https://maldives7700-commits.github.io/guides/korea-administrative-investigation-act-2027-guide.html |
+| 2039 | 금융·안전 | 2027 농업협동조합법 완전 정리 — 조합원 자격·출자 1좌, 총회 300인·10% 소집, 의결 3분의 2, 배당 순서, 감사·벌칙 | https://maldives7700-commits.github.io/guides/korea-agricultural-cooperative-act-membership-2027-guide.html |
+| 2040 | 금융·안전 | 2027 군인연금법 완전 정리 — 20년 복무 퇴역연금 연 1.9%·상한 62.7%, 19년 6개월=20년, 기여금 7%, 유족연금 60%·70% | https://maldives7700-commits.github.io/guides/korea-military-pension-act-retirement-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
