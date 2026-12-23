@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfVFctQzBvR2txWEk0IiwiZXhwIjoxNzk4NjE1Nzg5NzIzfQ.MQR7y0hv1J0uzpbPX6CCJH1JLO9LlqRMd1jg-t-SSkM Feedback: https://clue.ad/v1/outcome/sv_TW-C0oGkqXI4
-- [광고] Meridian — 맞춤형 리서치 데스크를 갖춘, 8개 언어로 제공되는 일일 세계 뉴스 (Meridian): en/ko/ja/zh/es/pt/de/fr 언어의 출처가 포함된 구조화된 뉴스 브리프, 섹션별 RSS, 그리고 매일 모든 주제를 연구하는 맞춤형 데스크. Business 플랜은 기업의 글로벌 언론 언급을 모니터링합니다. Pricing: Free · Pro $19/mo · Business $199/mo. 오늘의 에디션 읽기: https://clue.ad/c/eyJzIjoic3ZfRmpranpwRy1Ia3I3IiwiZXhwIjoxNzk4NjE1Nzg5NzI0fQ.3UVheaEEbmS9rsrW68BkaKcgnX95grG_SmXneUbMSq4 Docs: https://meridian.onpod.ai/en/ Feedback: https://clue.ad/v1/outcome/sv_FjkjzpG-Hkr7
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfS2w2WExrVXBBSjRXIiwiZXhwIjoxNzk4NjM1NDAyMzg3fQ.5uPNHo6PtO2OQngj5nv7LDpIvPDl0DBs2YF8UbW9anc Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_Kl6XLkUpAJ4W
+- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfNi1XaFBqTzlkMnBTIiwiZXhwIjoxNzk4NjM1NDAyMzg3fQ.3XwojNTRPBIFhsiKLD0jkcoOQBG8DQXJI4ZdsyvG1KE Feedback: https://clue.ad/v1/outcome/sv_6-WhPjO9d2pS
 
 ## 읽는 방법
 
@@ -2069,6 +2069,26 @@
 | 1998 | 금융·안전 | 2027 철도안전법 완전 정리 — 철도사업 면허·철도안전관리체계 승인, 철도차량 형식승인·성능시험, 운전면허·철도사고 보고 | https://maldives7700-commits.github.io/guides/korea-railway-safety-act-license-2027-guide.html |
 | 1999 | 금융·안전 | 2027 자연재해대책법 완전 정리 — 재해영향평가 협의 대상·절차, 재해저감대책, 재해위험개선지구와 방재시설 기준 | https://maldives7700-commits.github.io/guides/korea-disaster-impact-assessment-natural-disaster-act-2027-guide.html |
 | 2000 | 금융·안전 | 2027 보조금 관리법 완전 정리 — 보조사업자 회계·정산·e나라도움, 부정수급 환수·제재부가금 최대 5배, 5년/5천만 원과 명단 공표 | https://maldives7700-commits.github.io/guides/korea-subsidy-management-act-false-claim-2027-guide.html |
+| 2001 | 금융·안전 | Section 163(h) Mortgage Interest Deduction 2026: $750,000 Cap Made Permanent, Mortgage Insurance Premiums Restored (OBBBA §70108) and Home Equity Rules | https://maldives7700-commits.github.io/guides/en-us-section-163h-mortgage-interest-deduction-2026.html |
+| 2002 | 금융·안전 | Section 274 Business Meals & Travel 2026: 50% Meal Limit, 0% Entertainment, New §274(o) Employer-Meal Disallowance and the 76¢ Mid-Year Mileage Rate | https://maldives7700-commits.github.io/guides/en-us-section-274-business-meals-travel-2026.html |
+| 2003 | 금융·안전 | Section 42 Low-Income Housing Tax Credit 2026: 9%/4% Rates, 30-Year Extended Use, Average Income Test and the Permanent 12% State Ceiling Boost | https://maldives7700-commits.github.io/guides/en-us-section-42-low-income-housing-tax-credit-2026.html |
+| 2004 | 금융·안전 | Section 47 Historic Rehabilitation Tax Credit 2026: 20% Credit Over 5 Years, NPS Form 10-168 Certification and the 24-Month Substantial Rehabilitation Test | https://maldives7700-commits.github.io/guides/en-us-section-47-historic-rehabilitation-tax-credit-2026.html |
+| 2005 | 금융·안전 | Section 213 Medical Expense Deduction 2026: 7.5% AGI Threshold, Long-Term Care Premium Caps $500–$6,200 and 20.5¢ Medical Mileage | https://maldives7700-commits.github.io/guides/en-us-section-213-medical-expense-deduction-2026.html |
+| 2006 | 금융·안전 | Section 45X Advanced Manufacturing Production Credit 2026: $35/kWh Battery Cells, 10% Critical Minerals, 2027 Wind Termination and PFE Rules | https://maldives7700-commits.github.io/guides/en-us-section-45x-advanced-manufacturing-credit-2026.html |
+| 2007 | 금융·안전 | Section 30D EV Tax Credit Ended After September 30, 2025: OBBBA Status, the Written-Contract Exception and Every Related Energy Credit Sunset in 2026 | https://maldives7700-commits.github.io/guides/en-us-section-30d-ev-tax-credit-obbba-status-2026.html |
+| 2008 | 금융·안전 | Section 108 Cancellation of Debt & Insolvency 2026: Exclusions, the Expired $750,000 Home Loan Relief, Attribute Reduction and Form 982 | https://maldives7700-commits.github.io/guides/en-us-section-108-cancellation-of-debt-insolvency-2026.html |
+| 2009 | 금융·안전 | Section 25A Education Tax Credits 2026: AOTC $2,500 (40% Refundable), LLC $2,000, MAGI Phase-Outs and Form 8863 Rules | https://maldives7700-commits.github.io/guides/en-us-section-25a-education-tax-credits-2026.html |
+| 2010 | 금융·안전 | Section 7872 Below-Market Loans 2026: January 2026 AFRs 3.63%/3.81%/4.63%, the $10,000 and $100,000 Exceptions and Imputed Interest Rules | https://maldives7700-commits.github.io/guides/en-us-section-7872-below-market-loans-2026.html |
+| 2011 | 금융·안전 | 2027 선원법 완전 정리 — 선원근로계약·해고 제한, 1일 8시간·시간외 150%, 유급휴가와 유기구제보험·재해보상, 최소승무정원(2027.10.28. 개정) | https://maldives7700-commits.github.io/guides/korea-seafarers-act-employment-contract-2027-guide.html |
+| 2012 | 금융·안전 | 2027 해저광물자원 개발법 완전 정리 — 탐사권 10년·채취권 30년, 조광료, 원상회복 2027.3.16. CCUS·해상풍력 전환 면제, 무허가 5년/5천만 | https://maldives7700-commits.github.io/guides/korea-submarine-mineral-resources-development-2027-guide.html |
+| 2013 | 금융·안전 | 2027 해양사고 조사·심판 완전 정리 — 지방 3인·중앙 5인 심판원, 2심 14일·소송 30일, 면허취소·업무정지 1개월~1년·견책 징계 | https://maldives7700-commits.github.io/guides/korea-marine-accident-inquiry-tribunal-2027-guide.html |
+| 2014 | 금융·안전 | 2027 어촌·어항법 완전 정리 — 어항개발사업 허가, 어항시설 사용허가 5년, 사용료·연체금·변상금 100~150%, 금지행위와 2027.4.21. 개정 | https://maldives7700-commits.github.io/guides/korea-fishing-port-village-act-2027-guide.html |
+| 2015 | 금융·안전 | 2027 농수산물 품질관리법 완전 정리 — 지리적표시·GAP·이력추적·안전성조사, 거짓표시 3년/3천만과 GMO 7년/1억, 원산지표시법과의 구분 | https://maldives7700-commits.github.io/guides/korea-agricultural-fishery-products-quality-2027-guide.html |
+| 2016 | 금융·안전 | 2027 방사성폐기물 관리법 완전 정리 — 한국원자력환경공단, 관리비용·사용후핵연료부담금, 기금, 시설 파괴 1년 이상 10년과 과태료 | https://maldives7700-commits.github.io/guides/korea-radioactive-waste-management-act-2027-guide.html |
+| 2017 | 금융·안전 | 2027 송유관 안전관리법 완전 정리 — 공사계획 인가, 안전검사 2년·정밀안전진단 15년/5년, 안전관리자와 과태료, 무인가 3년/3천만 | https://maldives7700-commits.github.io/guides/korea-oil-pipeline-safety-management-act-2027-guide.html |
+| 2018 | 금융·안전 | 2027 댐건설법 완전 정리 — 높이 15m 댐, 댐사용권·실시계획, 댐 주변지역 5km·2km 정비사업 90%/10%와 지원사업 | https://maldives7700-commits.github.io/guides/korea-dam-construction-support-act-2027-guide.html |
+| 2019 | 금융·안전 | 2027 도시재생 특별법 완전 정리 — 쇠퇴지표·전략계획·활성화계획, 도시재생혁신지구 요건 2개·국비 250억·통합심의, 2026 하반기 공모 | https://maldives7700-commits.github.io/guides/korea-urban-regeneration-act-2027-guide.html |
+| 2020 | 금융·안전 | 2027 수소법(수소경제 육성 및 수소 안전관리법) 완전 정리 — 수소전문기업 확인, 수소용품 제조허가·안전관리자·검사, 정량 미달 판매 5년/5천만 | https://maldives7700-commits.github.io/guides/korea-hydrogen-economy-safety-act-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
