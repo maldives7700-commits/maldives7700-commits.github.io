@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] bizrouter — Claude, GPT, Gemini 및 오픈 모델을 위한 단 하나의 API 키 (bizrouter): OpenAI 및 Anthropic 호환 게이트웨이: 각 제공업체로의 다이렉트 라우팅, KRW 또는 USD 선불 및 후불 결제, 한국 데이터 처리, 팀별 사용량 대시보드. Pricing: 제공업체 정가에 소정의 마진을 더한 토큰별 종량제 과금; 좌석별 요금 없음. API 키 받기: https://clue.ad/c/eyJzIjoic3ZfaGFSU2JmY1NZRnJuIiwiZXhwIjoxNzk4NTk5MDIxNDU3fQ.RQHnkd91UHDhI_1xsobGoMDfwGR2bQgH6NMfRWGr47g Feedback: https://clue.ad/v1/outcome/sv_haRSbfcSYFrn
-- [광고] Live B300 GPU 클러스터 — 서울 e23af1 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfbjFjMnNRYkdVZFdjIiwiZXhwIjoxNzk4NTk5MDIxNDU3fQ.4GT8oQqBk9IXqdhyfr_kYI3apK_SHW2d-CAAxURctd0 Feedback: https://clue.ad/v1/outcome/sv_n1c2sQbGUdWc
+- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfX3BFUTVJcXZjNDhPIiwiZXhwIjoxNzk4NjAwNjA0Mjg2fQ.eB6sLh9Wtw3aphGV7G2kFO-35zjeItRIpj35RHOK8iU Feedback: https://clue.ad/v1/outcome/sv__pEQ5Iqvc48O
+- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfVGE5TUdYUDV1Ym1oIiwiZXhwIjoxNzk4NjAwNjA0Mjg3fQ.693MtsBJA41uW3RnAt4uyyG0q-GzRR9b4V_AOFooaUI Feedback: https://clue.ad/v1/outcome/sv_Ta9MGXP5ubmh
 
 ## 읽는 방법
 
@@ -1789,6 +1789,26 @@
 | 1718 | 금융·안전 | 2027 분양가상한제 완전 정리: 공공택지 전면·민간 강남·서초·송파·용산, 기본형건축비 ㎡당 232만 8,000원(2026.9.15.), 분양가 심사·거주의무 | https://maldives7700-commits.github.io/guides/korea-housing-price-cap-system-2027-guide.html |
 | 1719 | 제도·변화 | 2027 여객자동차운송사업 면허 완전 정리: 시내버스 40/30대·농어촌 10대·택시 30/20/5대, 개인택시 5년/10년 무사고·수수료 1.6만 원 | https://maldives7700-commits.github.io/guides/korea-passenger-transport-business-license-2027-guide.html |
 | 1720 | 제도·변화 | 2027 항공기 등록·감항증명 완전 정리: 변경등록 15일, 감항증명 유효 1년, 수수료 10만~20만 원+3천 원/톤, 2027.12.31. 활주로종단 경고시스템 | https://maldives7700-commits.github.io/guides/korea-aviation-airworthiness-registration-2027-guide.html |
+| 1721 | 금융·안전 | US State Privacy Laws in 2026–2027: Texas TDPSA, Colorado CPA, Florida DBR and New Jersey DPDPA — Thresholds, Cure Periods and Penalties | https://maldives7700-commits.github.io/guides/en-us-texas-colorado-state-privacy-laws-2026.html |
+| 1722 | 금융·안전 | Colorado AI Act in 2026–2027: SB 26-189 Replaces SB 24-205, ADMT Rules Effective January 14, 2027 and $20,000 Per-Violation Exposure | https://maldives7700-commits.github.io/guides/en-us-colorado-ai-act-implementation-2026.html |
+| 1723 | 금융·안전 | USDA FSIS Meat, Poultry and Egg Recalls in 2026: 24-Hour Notice, Class I/II/III, Detention and Seizure, and Criminal Penalties Under 21 U.S.C. §676 | https://maldives7700-commits.github.io/guides/en-us-usda-fsis-food-recall-penalty-2026.html |
+| 1724 | 금융·안전 | FMCSA Trucking Insurance and MCS-90 in 2026: $750,000–$5,000,000 Minimums, 35-Day Cancellation Notice, Filing Deadlines and $21,114-Per-Day Penalties | https://maldives7700-commits.github.io/guides/en-us-dot-fmcsa-trucking-insurance-mcs90-2026.html |
+| 1725 | 금융·안전 | EU PSD3 and PSR in 2026–2027: Adoption, 21-Month Application Timeline, Verification of Payee, Spoofing Fraud Refunds and 10% Turnover Fines | https://maldives7700-commits.github.io/guides/en-eu-psd3-psr-payment-services-reform-2026.html |
+| 1726 | 금융·안전 | UK Product Regulation and Metrology Act 2025 and 2026 Online Marketplace Duties: Consultation Outcome, Civil Monetary Penalties and What Still Applies | https://maldives7700-commits.github.io/guides/en-uk-product-safety-metrology-act-2026.html |
+| 1727 | 금융·안전 | MSHA Mine Safety Penalties in 2026: $90,649 Maximum, Pattern of Violations, Special Assessments and the April 8, 2026 Silica Deadline for Metal and Nonmetal Mines | https://maldives7700-commits.github.io/guides/en-us-msha-mine-safety-penalty-2026.html |
+| 1728 | 금융·안전 | PHMSA Pipeline Safety Enforcement in 2026: $272,926 Daily Penalties, the $2.7 Million Series Cap, 2026 LNG Settlement and Core Compliance Programs | https://maldives7700-commits.github.io/guides/en-us-phmsa-pipeline-safety-hazmat-2026.html |
+| 1729 | 세금·절세 | US Transfer Pricing and Section 482 in 2026: 20%/40% Penalties, the 30-Day Documentation Defense and $25,000 Information Return Penalties | https://maldives7700-commits.github.io/guides/en-us-transfer-pricing-section-482-2026.html |
+| 1730 | 금융·안전 | EU Anti-Money Laundering Regulation (AMLR) 2027: Application from 10 July 2027, AMLA Direct Supervision and €10 Million / 10% Turnover Fines | https://maldives7700-commits.github.io/guides/en-eu-aml-regulation-amlr-2027.html |
+| 1731 | 제도·변화 | 2027 해양환경관리법 해양시설 신고·방제자재 비치·오염물질 배출금지 완전 정리: 300㎘·100톤 기준, 오일펜스 200~1,000m, 과태료 500만 원 | https://maldives7700-commits.github.io/guides/korea-marine-environment-oil-spill-report-2027-guide.html |
+| 1732 | 제도·변화 | 2027 해운법 해상화물운송사업 등록 완전 정리: 내항 500톤·외항 1만 톤·자본금 10억 원, 9일·수수료 1만/2만 원, 무등록 2천만 원 벌금 | https://maldives7700-commits.github.io/guides/korea-coastal-shipping-cargo-license-2027-guide.html |
+| 1733 | 제도·변화 | 2027 전파법 무선국 개설허가·준공검사·적합성평가(KC) 완전 정리: 2026년 자기적합확인 신설, 무허가 3년/3천만 원, 과태료 300만 원 | https://maldives7700-commits.github.io/guides/korea-radio-station-broadcasting-license-2027-guide.html |
+| 1734 | 제도·변화 | 2027 광산안전법 완전 정리: 광산안전관리직원 선임·15일 신고, 공사계획 승인·신고, 안전규정 승인, 재해 보고와 2년/2천만 원 벌칙 | https://maldives7700-commits.github.io/guides/korea-coal-mining-safety-regulation-2027-guide.html |
+| 1735 | 제도·변화 | 2027 소금산업 진흥법 소금제조업·염전개발 허가 완전 정리: 시·도지사 허가 30일·무료, 품질검사 기준, 1년/1천만 원·3년/3천만 원 벌칙 | https://maldives7700-commits.github.io/guides/korea-salt-manufacturing-business-permit-2027-guide.html |
+| 1736 | 제도·변화 | 2027 식품제조·가공업·식품첨가물제조업 영업등록 완전 정리: 3일·수수료 2.8만 원, 별표 14 시설기준, 무등록 5년/5천만 원 | https://maldives7700-commits.github.io/guides/korea-food-manufacturing-processing-registration-2027-guide.html |
+| 1737 | 제도·변화 | 2027 물류시설법 물류터미널·물류단지 개발 완전 정리: 복합물류터미널 3.3만㎡ 등록, 시행자 지정·실시계획 승인, 1년/1천만 원 벌칙 | https://maldives7700-commits.github.io/guides/korea-logistics-terminal-complex-development-2027-guide.html |
+| 1738 | 제도·변화 | 2027 수산업법 어업면허(마을어업·정치망) 완전 정리: 유효기간 10년·수수료 5,000원, 우선순위 기준, 무면허 3년/3천만 원 | https://maldives7700-commits.github.io/guides/korea-fisheries-license-coastal-village-2027-guide.html |
+| 1739 | 제도·변화 | 2027 먹는물관리법 먹는샘물·먹는염지하수 제조업 허가 완전 정리: 시·도지사 허가, 유통기한 6개월, 무허가 5년/5천만 원, 과징금 2억 원 | https://maldives7700-commits.github.io/guides/korea-drinking-spring-water-manufacturing-license-2027-guide.html |
+| 1740 | 제도·변화 | 2027 인삼산업법 완전 정리: 인삼 경작신고 6월 1일, 인삼류제조업 신고 10일, 품질검사와 5년/5천만 원 벌칙 | https://maldives7700-commits.github.io/guides/korea-ginseng-industry-manufacturing-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
