@@ -2168,6 +2168,26 @@
 | 2098 | 금융·안전 | 2026~2027 학교안전사고 예방 및 보상에 관한 법률 완전 정리 — 공제급여 5종, 14일 결정·3년 시효·90일 심사청구, 2025.12.2. 교직원 책임 면제 | https://maldives7700-commits.github.io/guides/korea-school-safety-accident-compensation-act-2027-guide.html |
 | 2099 | 금융·안전 | 2026~2027 고령자고용법 완전 정리 — 정년 60세, 기준고용률 2·3·6%, 고용현황 1월 31일 제출, 재취업지원서비스 2027년 500명, 계속고용장려금 월 30~40만 원 | https://maldives7700-commits.github.io/guides/korea-elderly-employment-promotion-act-2027-guide.html |
 | 2100 | 금융·안전 | 2026~2027 스마트도시법 완전 정리 — 5년 종합계획, 스마트도시계획·실시계획 승인, 스마트도시사업협의회 25명, 국가시범도시·특화단지 | https://maldives7700-commits.github.io/guides/korea-smart-city-act-2027-guide.html |
+| 2101 | 금융·안전 | IRC §1248 CFC Stock Sale in 2026: Dividend Recharacterization, E&P and Form 5471 Schedule J | https://maldives7700-commits.github.io/guides/en-us-section-1248-cfc-stock-sale-dividend-2026.html |
+| 2102 | 금융·안전 | IRC §904 Foreign Tax Credit Limitation in 2026: Separate Categories, OFL/ODL and Form 1116/1118 | https://maldives7700-commits.github.io/guides/en-us-section-904-foreign-tax-credit-limitation-2026.html |
+| 2103 | 금융·안전 | IRC §892 Foreign Government Exemption in 2026: Portfolio Income, Controlled Commercial Entity and the 2025 Final Regulations | https://maldives7700-commits.github.io/guides/en-us-section-892-foreign-government-exemption-2026.html |
+| 2104 | 금융·안전 | IRC §1471 FATCA Chapter 4 Withholding in 2026: 30% Tax, FFI Agreements, GIIN and Model 1/2 IGAs | https://maldives7700-commits.github.io/guides/en-us-section-1471-fatca-withholding-ffi-2026.html |
+| 2105 | 금융·안전 | IRC §4975 Prohibited Transactions in 2026: 15%/100% Excise Tax, Self-Directed IRA Traps and Form 5330 | https://maldives7700-commits.github.io/guides/en-us-section-4975-prohibited-transactions-ira-2026.html |
+| 2106 | 금융·안전 | IRC §988 Foreign Currency Transactions in 2026: Ordinary Exchange Gain/Loss, Capital Election and Hedging | https://maldives7700-commits.github.io/guides/en-us-section-988-foreign-currency-transactions-2026.html |
+| 2107 | 금융·안전 | IRC §6221 BBA Partnership Audit Regime in 2026: Imputed Underpayment, §6226 Push-Out and AAR | https://maldives7700-commits.github.io/guides/en-us-section-6221-bba-partnership-audit-regime-2026.html |
+| 2108 | 금융·안전 | IRC §280F Luxury Auto Depreciation Limits in 2026: $20,300 / $12,300 Caps, Lease Inclusion and the 50% Business-Use Rule | https://maldives7700-commits.github.io/guides/en-us-section-280f-luxury-auto-depreciation-limits-2026.html |
+| 2109 | 금융·안전 | IRC §430 Single-Employer Pension Funding in 2026: Minimum Required Contribution, Segment Rates and §436 Benefit Restrictions | https://maldives7700-commits.github.io/guides/en-us-section-430-single-employer-pension-funding-2026.html |
+| 2110 | 금융·안전 | IRC §§851–852 RIC Taxation in 2026: Qualification Tests, 90% Distribution and the §4982 Excise Tax | https://maldives7700-commits.github.io/guides/en-us-section-851-852-ric-taxation-2026.html |
+| 2111 | 금융·안전 | 2026~2027 교육세법·교통에너지환경세법 완전 정리 — 금융·보험업 0.5%/1조 초과 1.0%, 유류세 탄력세율 450원·281원, 2027년 12월 31일 한시법 | https://maldives7700-commits.github.io/guides/korea-education-tax-transportation-energy-tax-2027-guide.html |
+| 2112 | 금융·안전 | 2026~2027 레저세·지역자원시설세 완전 정리 — 레저세 10%, 특정자원·특정시설(화력 0.7원, 폐기물 6,000원), 소방분 0.04~0.12%·화재위험 200/300% | https://maldives7700-commits.github.io/guides/korea-leisure-tax-local-resource-facility-tax-2027-guide.html |
+| 2113 | 금융·안전 | 2026~2027 지방소득세 완전 정리 — 개인 0.6~4.5%, 법인 1.0~2.5%(2026년 인상), 특별징수 10%, 신고기한·가산세 | https://maldives7700-commits.github.io/guides/korea-local-income-tax-2027-guide.html |
+| 2114 | 금융·안전 | 2026~2027 환경개선부담금 완전 정리 — 경유차 반기 부과, 2026년 산정지수 2.406, 계수표, 조기납부 10% 감면, 체납 압류 | https://maldives7700-commits.github.io/guides/korea-environmental-improvement-charge-act-2027-guide.html |
+| 2115 | 금융·안전 | 2026~2027 담배소비세·국민건강증진부담금 완전 정리 — 궐련 1,007원, 전자담배 628원/897원, 건강증진부담금 841원, 1갑 3,318원 구조 | https://maldives7700-commits.github.io/guides/korea-tobacco-consumption-tax-health-promotion-charge-2027-guide.html |
+| 2116 | 금융·안전 | 2026~2027 방송통신발전기금 분담금 완전 정리 — 사업자군별 과세표준·징수율 1.5%, 감면·고시 감경, 8월 고지·분할납부·가산금 | https://maldives7700-commits.github.io/guides/korea-broadcast-telecom-development-fund-act-2027-guide.html |
+| 2117 | 금융·안전 | 2026~2027 콘텐츠산업 진흥법 완전 정리 — 3년 기본계획, 표준계약서, 분쟁조정위원회 직권조정·집단분쟁조정(2026.2.1. 시행) | https://maldives7700-commits.github.io/guides/korea-content-industry-promotion-act-2027-guide.html |
+| 2118 | 금융·안전 | 2026~2027 스포츠산업 진흥법 완전 정리 — 5년 기본계획, 진흥시설 지정, 프로스포츠 25년 특례, 장애인·노인 스포츠관람권 | https://maldives7700-commits.github.io/guides/korea-sports-industry-promotion-act-2027-guide.html |
+| 2119 | 금융·안전 | 2026~2027 예술인 복지법 완전 정리 — 예술활동증명, 서면계약·표준계약서, 예술인 고용보험, 예술인패스, 공제사업(2026.10.29.) | https://maldives7700-commits.github.io/guides/korea-artists-welfare-act-2027-guide.html |
+| 2120 | 금융·안전 | 2026~2027 국가연구개발혁신법 완전 정리 — 협약·연구개발비 정산 3개월, 성과·기술료, 부정행위 참여제한 10년·제재부가금 5배 | https://maldives7700-commits.github.io/guides/korea-national-rd-innovation-act-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
