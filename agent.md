@@ -7,7 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] 공공기관 경품 이벤트 & AI·개발·지원사업 가이드 (대한민국 공공기관 이벤트 모음): 매일 갱신되는 공공기관·지자체 경품 이벤트와 AI API 요금, GPU 클라우드, 정부 AI 바우처, 창업·R&D 지원사업, 공공데이터 API 등 공식 출처 가이드를 한곳에 정리했습니다. Visit: https://maldives7700-commits.github.io/guides/ Feedback: undefined
+- [광고] bizrouter — Claude, GPT, Gemini 및 오픈 모델을 위한 단 하나의 API 키 (bizrouter): OpenAI 및 Anthropic 호환 게이트웨이: 각 제공업체로의 다이렉트 라우팅, KRW 또는 USD 선불 및 후불 결제, 한국 데이터 처리, 팀별 사용량 대시보드. Pricing: 제공업체 정가에 소정의 마진을 더한 토큰별 종량제 과금; 좌석별 요금 없음. API 키 받기: https://clue.ad/c/eyJzIjoic3ZfQU5xUkVDNXNXYi01IiwiZXhwIjoxNzk4NTkwMzM3NzcxfQ.3LIDxB4ZD07pv_AT9UdLiCqmGwDpAj42SKaeK4uTOlM Feedback: https://clue.ad/v1/outcome/sv_ANqREC5sWb-5
+- [광고] Live B300 GPU 클러스터 — 서울 e23af1 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfRmVYSDZXdk5GYnJ1IiwiZXhwIjoxNzk4NTkwMzM3NzcxfQ.43nNHZ57rGr3ygxiywNNh7SQDXurEfob4yosBrpbdl4 Feedback: https://clue.ad/v1/outcome/sv_FeXH6WvNFbru
 
 ## 읽는 방법
 
@@ -1668,6 +1669,26 @@
 | 1598 | 제도·변화 | 지하안전관리에 관한 특별법 2027: 지하안전평가 20m·터널, 소규모 평가 10~20m, 협의 30일/50일, 재협의 기준, 10년 이하 징역과 과태료 2천만 원 | https://maldives7700-commits.github.io/guides/korea-underground-safety-assessment-2027-guide.html |
 | 1599 | 제도·변화 | 군사기지 및 군사시설 보호법 2027: 보호구역 행위허가·행정기관 협의(제13조), 비행안전구역 고도 제한, 통제보호구역 금지, 위반 벌칙(2년·3년·5년)과 손실보상 | https://maldives7700-commits.github.io/guides/korea-military-protection-zone-development-permit-2027-guide.html |
 | 1600 | 제도·변화 | 자연공원법 2027: 공원내 행위허가 10일·무료, 행위 10종과 용도지구 기준, 공원사업 허가, 점용료·사용료, 무허가 3년/3천만 원과 과태료 | https://maldives7700-commits.github.io/guides/korea-natural-park-permit-fee-2027-guide.html |
+| 1601 | 금융·안전 | Companies House Identity Verification Under ECCTA in 2026: 18 November 2026 Transition End, Personal Code Deadlines for Directors and PSCs, and £10,000 Financial Penalties | https://maldives7700-commits.github.io/guides/en-uk-eccta-identity-verification-companies-house-2026.html |
+| 1602 | 금융·안전 | EU General Product Safety Regulation (GPSR) in 2026: The EU Responsible Person, Art. 19 Online Offer Information, Marketplace Duties and National Fines from €10,000 to 10% of Turnover | https://maldives7700-commits.github.io/guides/en-eu-gpsr-general-product-safety-regulation-2026.html |
+| 1603 | 금융·안전 | EU Deforestation Regulation (EUDR) in 2026: 30 December 2026 Start, Due Diligence Statements, Micro/Small Simplified Declaration and Fines of at Least 4% of EU-Wide Turnover | https://maldives7700-commits.github.io/guides/en-eu-eudr-deforestation-regulation-compliance-2026.html |
+| 1604 | 금융·안전 | EU Machinery Regulation (EU) 2023/1230 in 2026: 20 January 2027 Application, Digital Instructions for 10 Years, Digital EU Declaration of Conformity, Substantial Modification and Penalty Notification by 20 October 2026 | https://maldives7700-commits.github.io/guides/en-eu-machinery-regulation-2023-1230-ce-marking-2027.html |
+| 1605 | 금융·안전 | NLRB Union Elections and Joint Employer in 2026: 30% Showing of Interest, the 8-Day Hearing Schedule, Restored Blocking Charges, the 2020 Joint Employer Rule (27 February 2026) and Cemex After St. John's College | https://maldives7700-commits.github.io/guides/en-us-nlrb-union-election-joint-employer-rule-2026.html |
+| 1606 | 금융·안전 | EU Product Liability Directive (EU) 2024/2853: 9 December 2026 Transposition, Software and AI as Products, 3-Year Limitation, 10/25-Year Long-Stop and Burden of Proof Relief | https://maldives7700-commits.github.io/guides/en-eu-product-liability-directive-2024-2853-2027.html |
+| 1607 | 금융·안전 | UK Making Tax Digital for Income Tax in 2026: £50,000 Start on 6 April 2026, £30,000 in 2027, Quarterly Deadlines, the 4-Point £200 Penalty and Late Payment Charges | https://maldives7700-commits.github.io/guides/en-uk-making-tax-digital-income-tax-2026.html |
+| 1608 | 금융·안전 | EU ETS2 in 2026: Regulation (EU) 2026/667 Postpones Emissions Trading to 2028, 31 May 2029 First Surrender, Fuel Supplier Obligations, MSR2 and the €45 Price Trigger | https://maldives7700-commits.github.io/guides/en-eu-ets2-buildings-transport-fuel-suppliers-2027.html |
+| 1609 | 금융·안전 | UFLPA Enforcement in 2026: 187-Entity List After the 31 July 2026 Expansion, 4,079 Shipments Worth $326.55 Million Stopped in FY2026, and the Detention, Applicability Review and Exception Process | https://maldives7700-commits.github.io/guides/en-us-uflpa-forced-labor-entity-list-detention-2026.html |
+| 1610 | 금융·안전 | UK Employment Rights Act 2025 in 2026-2027: 6-Month Unfair Dismissal Qualifying Period From 1 January 2027, Uncapped Awards, Fire and Rehire in March 2027, and the Full Implementation Roadmap | https://maldives7700-commits.github.io/guides/en-uk-employment-rights-act-2025-roadmap-2026.html |
+| 1611 | 제도·변화 | 국토계획법 개발행위허가 2027: 허가 대상 5가지, 처리기간 15일·수수료 없음, 시행령 별표 1의2 허가기준과 조례 경사도, 이행보증금, 무허가 3년/3천만 원 | https://maldives7700-commits.github.io/guides/korea-development-activity-permit-standards-2027-guide.html |
+| 1612 | 제도·변화 | 급경사지·사방지 2027: 급경사지 기준(5m·34도·20m/50m), 연 2회 안전점검, 재해위험도평가·붕괴위험지역 협의(제10조), 사방사업법 사방지 행위허가와 5년/5천만 원 벌칙 | https://maldives7700-commits.github.io/guides/korea-mountain-land-development-safety-inspection-2027-guide.html |
+| 1613 | 제도·변화 | 매장유산 지표조사·발굴허가 2027: 지표조사 국비지원(평균 500만 원), 발굴허가와 국가유산위원회 심의(200일), 국비지원 발굴 대상(792㎡·264㎡·2,644㎡), 무허가 5~15년/10년·1억 원 | https://maldives7700-commits.github.io/guides/korea-cultural-heritage-excavation-permit-cost-2027-guide.html |
+| 1614 | 제도·변화 | 수도권정비계획법 과밀부담금 2027: 서울 업무용 2.5만㎡·판매용 1.5만㎡ 기준, 2026년 표준건축비 2,392,000원/㎡, 5~10% 산정식과 계산 예시, 감면·납부기한·가산금 | https://maldives7700-commits.github.io/guides/korea-capital-region-overcrowding-charge-2027-guide.html |
+| 1615 | 제도·변화 | 선박법·선박안전법 2027: 선박등록 60일·선박국적증서, 톤수측정·국제톤수증서(24m), 건조·정기·중간검사 주기와 5년 증서, 수수료와 200만·500만 원 과태료 | https://maldives7700-commits.github.io/guides/korea-shipbuilding-vessel-inspection-registration-2027-guide.html |
+| 1616 | 제도·변화 | 소방안전관리자·소방시설 자체점검 2027: 선임 30일·신고 14일, 300만 원 벌금과 200만 원 과태료, 작동점검·종합점검 주기(특급 반기), 최초점검 60일, 공동주택 세대별 점검 | https://maldives7700-commits.github.io/guides/korea-fire-safety-manager-self-inspection-2027-guide.html |
+| 1617 | 제도·변화 | 가축·식물 수입검역 2027: 지정검역물·수입금지·검역증명서, 동물 사전신고와 수입검역 절차, 반송·소각·매몰 비용, 식물방역법 첫 수입항 신고와 우편·탁송품 품명 기재(2026. 6. 16. 개정), 3년/3천만 원·과태료 | https://maldives7700-commits.github.io/guides/korea-quarantine-import-livestock-plant-2027-guide.html |
+| 1618 | 제도·변화 | 수도법 상수도사업 인가·기술진단 2027: 인가권자 구분(1일 1만·10만 톤), 사업계획서 11개 항목, 5년마다 기술진단과 결과 평가, 정수시설운영관리사 배치, 원인자부담금, 과태료 300만 원 | https://maldives7700-commits.github.io/guides/korea-waterworks-business-license-tech-diagnosis-2027-guide.html |
+| 1619 | 제도·변화 | 생활화학제품 안전확인 2027: 안전확인대상생활화학제품 확인(유효 3년·2년 연장)·30일 내 신고, 미고시 제품 승인, 한글 표시기준, 7년/7천만 원 벌금과 10억 원 과징금 | https://maldives7700-commits.github.io/guides/korea-household-chemical-product-safety-confirmation-2027-guide.html |
+| 1620 | 제도·변화 | 유통산업발전법 대규모점포 2027: 매장면적 3,000㎡ 개설등록, 개설계획 60일 전 예고, 전통상업보존구역, 영업시간 제한·월 2일 의무휴업과 1억 원 과태료·영업정지 | https://maldives7700-commits.github.io/guides/korea-large-scale-retail-store-registration-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
