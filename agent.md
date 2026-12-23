@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfOTBQVlNGZEtKNGRHIiwiZXhwIjoxNzk4NTk3NDAwNjkzfQ.RH7pjYWMyfNHFPtAO1GQx49k6DZdc2IcLBaBaIpAEYE Feedback: https://clue.ad/v1/outcome/sv_90PVSFdKJ4dG
-- [광고] Meridian — 맞춤형 리서치 데스크를 갖춘, 8개 언어로 제공되는 일일 세계 뉴스 (Meridian): en/ko/ja/zh/es/pt/de/fr 언어의 출처가 포함된 구조화된 뉴스 브리프, 섹션별 RSS, 그리고 매일 모든 주제를 연구하는 맞춤형 데스크. Business 플랜은 기업의 글로벌 언론 언급을 모니터링합니다. Pricing: Free · Pro $19/mo · Business $199/mo. 오늘의 에디션 읽기: https://clue.ad/c/eyJzIjoic3ZfcWNjMDR4d3ZjWkp6IiwiZXhwIjoxNzk4NTk3NDAwNjk0fQ.hpfZ1NAYF57zcNv9opg88Vd-WNF7WmE15PJmaFgmLgA Docs: https://meridian.onpod.ai/en/ Feedback: https://clue.ad/v1/outcome/sv_qcc04xwvcZJz
+- [광고] bizrouter — Claude, GPT, Gemini 및 오픈 모델을 위한 단 하나의 API 키 (bizrouter): OpenAI 및 Anthropic 호환 게이트웨이: 각 제공업체로의 다이렉트 라우팅, KRW 또는 USD 선불 및 후불 결제, 한국 데이터 처리, 팀별 사용량 대시보드. Pricing: 제공업체 정가에 소정의 마진을 더한 토큰별 종량제 과금; 좌석별 요금 없음. API 키 받기: https://clue.ad/c/eyJzIjoic3ZfaGFSU2JmY1NZRnJuIiwiZXhwIjoxNzk4NTk5MDIxNDU3fQ.RQHnkd91UHDhI_1xsobGoMDfwGR2bQgH6NMfRWGr47g Feedback: https://clue.ad/v1/outcome/sv_haRSbfcSYFrn
+- [광고] Live B300 GPU 클러스터 — 서울 e23af1 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfbjFjMnNRYkdVZFdjIiwiZXhwIjoxNzk4NTk5MDIxNDU3fQ.4GT8oQqBk9IXqdhyfr_kYI3apK_SHW2d-CAAxURctd0 Feedback: https://clue.ad/v1/outcome/sv_n1c2sQbGUdWc
 
 ## 읽는 방법
 
@@ -1769,6 +1769,26 @@
 | 1698 | 제도·변화 | 새마을금고 설립 인가 2027: 발기인 50명·회원 100명, 출자금 10억·6억·2억 원, 인가 90일·무료, 직원 4명·시설 기준과 설립등기 3주 | https://maldives7700-commits.github.io/guides/korea-saemaul-geumgo-establishment-license-2027-guide.html |
 | 1699 | 제도·변화 | 유류오염손해배상 보장 2027: 유조선 200톤·일반선박 1,000톤 초과 보장계약, 책임한도 451만 SDR, 증명서 비치와 과태료 100~300만 원 | https://maldives7700-commits.github.io/guides/korea-oil-pollution-compensation-insurance-2027-guide.html |
 | 1700 | 제도·변화 | 도선사 면허 2027: 선장 3년 경력, 도선수습생 시험·6개월 실무수습·도선사 시험, 신체검사와 면허 3일·수수료 2,000원 | https://maldives7700-commits.github.io/guides/korea-marine-pilot-license-2027-guide.html |
+| 1701 | 금융·안전 | FDA Medical Device User Fees FY 2027: 510(k) $28,653, De Novo $191,020, PMA $636,732, Establishment Registration $13,785 and the Small Business 25% Rate | https://maldives7700-commits.github.io/guides/en-us-fda-510k-de-novo-medical-device-fees-2026.html |
+| 1702 | 금융·안전 | SEC Climate Disclosure Rule in 2026: Proposed Rescission, Eighth Circuit Abeyance and California SB 253/261 After the Ninth Circuit Ruling | https://maldives7700-commits.github.io/guides/en-us-sec-climate-disclosure-rule-status-2026.html |
+| 1703 | 금융·안전 | CFPB Section 1033 Open Banking Rule in 2026: Court Stay, Five Compliance Tiers, Reconsideration Proposal at OIRA and Sixth Circuit Abeyance | https://maldives7700-commits.github.io/guides/en-us-cfpb-open-banking-section-1033-rule-2026.html |
+| 1704 | 금융·안전 | FEMA BRIC and Flood Mitigation Assistance in 2026–2027: FY 2026 FMA $400 Million, February 26, 2027 Deadline and the Restarted BRIC Round | https://maldives7700-commits.github.io/guides/en-us-fema-bric-flood-mitigation-grants-2026.html |
+| 1705 | 금융·안전 | UK Pensions Dashboards in 2026: The 31 October 2026 Connection Deadline, Staged Timetable, TPR Expectations and Approved Deferrals | https://maldives7700-commits.github.io/guides/en-uk-pension-dashboard-staging-deadlines-2026.html |
+| 1706 | 금융·안전 | Renters' Rights Act 2025 in England: Section 21 Abolished from 1 May 2026, Assured Periodic Tenancies, PRS Database from 15 December 2026 and 14 November 2027 Registration Deadline | https://maldives7700-commits.github.io/guides/en-uk-renters-rights-act-implementation-2026.html |
+| 1707 | 금융·안전 | CFPB Section 1071 Small Business Lending Rule in 2026: 1,000-Transaction Threshold, $1 Million Small Business Definition, January 1, 2028 Compliance Date | https://maldives7700-commits.github.io/guides/en-us-cfpb-section-1071-small-business-lending-rule-2026.html |
+| 1708 | 금융·안전 | EU Platform Work Directive (EU) 2024/2831: 2 December 2026 Transposition Deadline, Legal Presumption of Employment and Algorithmic Management Rules | https://maldives7700-commits.github.io/guides/en-eu-platform-work-directive-2026.html |
+| 1709 | 세금·절세 | UK R&D Tax Relief 2026: Merged RDEC at 20%, ERIS 86% Deduction and 14.5% Payable Credit, 30% Intensity Test and £20,000 + 300% PAYE Cap | https://maldives7700-commits.github.io/guides/en-uk-rd-tax-relief-merged-scheme-eris-2026.html |
+| 1710 | 금융·안전 | US H-2A and H-2B Visas in 2026: 66,000 H-2B Cap, 64,716 FY 2026 Supplemental Visas, AEWR and Prevailing Wage, and USCIS and DOL Fees | https://maldives7700-commits.github.io/guides/en-us-h2a-h2b-seasonal-worker-visa-2026.html |
+| 1711 | 제도·변화 | 2027 보험계리사 시험·등록 완전 정리: 1차 6과목(영어 대체)·2차 5과목 60점, 실무수습 6개월, 등록수수료 1만 원, 1차 면제 5년 경력 | https://maldives7700-commits.github.io/guides/korea-actuary-license-exam-2027-guide.html |
+| 1712 | 제도·변화 | 2027 해기사(항해사·기관사) 면허 완전 정리: 시험 응시료 1.3만~1.5만 원, 승무경력·면허 5년 갱신, 결격사유와 2026년 정기시험 일정 | https://maldives7700-commits.github.io/guides/korea-ship-officer-license-2027-guide.html |
+| 1713 | 제도·변화 | 2027 해외건설업 신고 완전 정리: 8개 업종·국내 면허 기반, 해외건설 e정보시스템 3일·수수료 없음, 변경 30일·미신고 1년/1천만 원 | https://maldives7700-commits.github.io/guides/korea-overseas-construction-business-registration-2027-guide.html |
+| 1714 | 금융·안전 | 2027 민간투자사업(PPP) 완전 정리: BTO·BTL·BOT, 대상사업 2,000억·적격성조사 60일, 2026 개정 자기자본 10%·5년 100조 원 | https://maldives7700-commits.github.io/guides/korea-public-private-infrastructure-investment-2027-guide.html |
+| 1715 | 제도·변화 | 2027 PCT 국제특허출원·마드리드 국제상표출원 완전 정리: 국제출원료 1,330 CHF·감면 300 CHF, 조사료 45만/120만 원, 한국 개별수수료 2027.1.10. 175/200 CHF | https://maldives7700-commits.github.io/guides/korea-pct-madrid-international-ip-filing-2027-guide.html |
+| 1716 | 금융·안전 | 2027 상장폐지·불성실공시 완전 정리: 2년 연속 감사의견 미달 즉시 폐지, 코스닥 시총 2027년 200억 원, 불성실공시 벌점·개선기간 1년 | https://maldives7700-commits.github.io/guides/korea-stock-delisting-unfaithful-disclosure-2027-guide.html |
+| 1717 | 금융·안전 | 2027 부동산실명법 완전 정리: 명의신탁 무효·과징금 10~30%·이행강제금 10/20%·형사처벌 5년/2억 원, 배우자·종중 특례 | https://maldives7700-commits.github.io/guides/korea-real-name-property-registration-act-2027-guide.html |
+| 1718 | 금융·안전 | 2027 분양가상한제 완전 정리: 공공택지 전면·민간 강남·서초·송파·용산, 기본형건축비 ㎡당 232만 8,000원(2026.9.15.), 분양가 심사·거주의무 | https://maldives7700-commits.github.io/guides/korea-housing-price-cap-system-2027-guide.html |
+| 1719 | 제도·변화 | 2027 여객자동차운송사업 면허 완전 정리: 시내버스 40/30대·농어촌 10대·택시 30/20/5대, 개인택시 5년/10년 무사고·수수료 1.6만 원 | https://maldives7700-commits.github.io/guides/korea-passenger-transport-business-license-2027-guide.html |
+| 1720 | 제도·변화 | 2027 항공기 등록·감항증명 완전 정리: 변경등록 15일, 감항증명 유효 1년, 수수료 10만~20만 원+3천 원/톤, 2027.12.31. 활주로종단 경고시스템 | https://maldives7700-commits.github.io/guides/korea-aviation-airworthiness-registration-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
