@@ -7,8 +7,7 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfZi1NbW5SM2Z6OGNvIiwiZXhwIjoxNzk4NjM4NzU4MDY3fQ.KF-QTGzFeRMFPVUxmLB39e1grukVPQTeGib3aKBexKM Feedback: https://clue.ad/v1/outcome/sv_f-MmnR3fz8co
-- [광고] Meridian — 맞춤형 리서치 데스크를 갖춘, 8개 언어로 제공되는 일일 세계 뉴스 (Meridian): en/ko/ja/zh/es/pt/de/fr 언어의 출처가 포함된 구조화된 뉴스 브리프, 섹션별 RSS, 그리고 매일 모든 주제를 연구하는 맞춤형 데스크. Business 플랜은 기업의 글로벌 언론 언급을 모니터링합니다. Pricing: Free · Pro $19/mo · Business $199/mo. 오늘의 에디션 읽기: https://clue.ad/c/eyJzIjoic3ZfbE4yYVg2UlpiUjQxIiwiZXhwIjoxNzk4NjM4NzU4MDY4fQ.zD6dBuH7Jz0PTQY4gq1HNpBKrljndrvMZuFwMQpj8VM Docs: https://meridian.onpod.ai/en/ Feedback: https://clue.ad/v1/outcome/sv_lN2aX6RZbR41
+- [광고] 공공기관 경품 이벤트 & AI·개발·지원사업 가이드 (대한민국 공공기관 이벤트 모음): 매일 갱신되는 공공기관·지자체 경품 이벤트와 AI API 요금, GPU 클라우드, 정부 AI 바우처, 창업·R&D 지원사업, 공공데이터 API 등 공식 출처 가이드를 한곳에 정리했습니다. Visit: https://maldives7700-commits.github.io/guides/ Feedback: undefined
 
 ## 읽는 방법
 
@@ -2149,6 +2148,26 @@
 | 2078 | 금융·안전 | 2027 지방자치법 주민참여 완전 정리 — 주민투표 1/20~1/5·1/4 확정, 조례 청구 1/200~1/20, 주민감사청구 300/200/150명, 주민소송 90일, 주민소환 10·15·20% | https://maldives7700-commits.github.io/guides/korea-local-autonomy-act-resident-voting-2027-guide.html |
 | 2079 | 금융·안전 | 2027 예금자보호법 완전 정리 — 2025년 9월 1일부터 1억 원 보호, 별도 보호한도(DC·IRP·연금저축·사고보험금 각 1억), 보호 상품·제외 상품과 예금보험금 청구 | https://maldives7700-commits.github.io/guides/korea-deposit-insurance-act-protection-limit-2027-guide.html |
 | 2080 | 금융·안전 | 2027 농어업재해보험법 완전 정리 — 농작물·임산물·가축·양식수산물 보험, 보험료 정부 50%·지자체 35% 지원, 보험료 할증 제외, 손해평가 이의신청·평가인 교체 요구권 | https://maldives7700-commits.github.io/guides/korea-agricultural-disaster-insurance-act-2027-guide.html |
+| 2081 | 금융·안전 | IRC §1259 Constructive Sale of Appreciated Financial Positions in 2026: Short Sales, Collars and the 30/60-Day Exception | https://maldives7700-commits.github.io/guides/en-us-section-1259-constructive-sale-appreciated-2026.html |
+| 2082 | 금융·안전 | IRC §1260 Constructive Ownership Transactions in 2026: Ordinary Income Recharacterization, Interest Charge and Net Underlying Long-Term Gain | https://maldives7700-commits.github.io/guides/en-us-section-1260-constructive-ownership-transactions-2026.html |
+| 2083 | 금융·안전 | IRC §§2036 and 2038 in 2026: Retained Life Estates, Revocable Trusts and the 3-Year Rule in Estate Inclusion | https://maldives7700-commits.github.io/guides/en-us-section-2036-2038-retained-life-estate-revocable-trust-2026.html |
+| 2084 | 금융·안전 | IRC §§302, 304 and 305 in 2026: Stock Redemptions, Related-Corporation Redemptions and Stock Dividends | https://maldives7700-commits.github.io/guides/en-us-section-302-304-305-stock-redemption-distributions-2026.html |
+| 2085 | 금융·안전 | IRC §§1211 and 1212 Capital Loss Limits in 2026: The $3,000 Deduction, Character-Preserving Carryovers and §1256 Carryback | https://maldives7700-commits.github.io/guides/en-us-section-1211-1212-capital-loss-carryover-2026.html |
+| 2086 | 금융·안전 | Private Foundation Excise Taxes Under IRC §§4941–4945 in 2026: Self-Dealing, the 5% Payout, Excess Business Holdings and Taxable Expenditures | https://maldives7700-commits.github.io/guides/en-us-section-4941-4945-private-foundation-excise-tax-2026.html |
+| 2087 | 금융·안전 | IRC §4968 Private College Endowment Tax in 2026: The OBBBA 1.4%/4%/8% Tiers, the 3,000-Student Test and Student-Adjusted Endowment | https://maldives7700-commits.github.io/guides/en-us-section-4968-endowment-excise-tax-private-college-2026.html |
+| 2088 | 금융·안전 | IRC §7345 Passport Revocation for Tax Debt in 2026–2027: The $66,000/$68,000 Threshold, CP508C Notice, Exclusions and Tax Court Review | https://maldives7700-commits.github.io/guides/en-us-section-7345-passport-revocation-tax-debt-2026.html |
+| 2089 | 금융·안전 | Federal Tax Liens Under IRC §§6320–6325 in 2026: NFTL Filing, the 30-Day CDP Hearing, Priority, Release and Discharge | https://maldives7700-commits.github.io/guides/en-us-section-6320-6325-federal-tax-lien-notice-release-2026.html |
+| 2090 | 금융·안전 | IRC §174A Domestic R&D Expensing in 2026: OBBBA's Immediate Deduction, the 60-Month Election and 15-Year Foreign Research Amortization | https://maldives7700-commits.github.io/guides/en-us-section-174a-domestic-research-expensing-2026.html |
+| 2091 | 금융·안전 | 2026~2027 증권거래세법 완전 정리 — 코스피 0.05%+농특세 0.15%=0.20%, 코스닥 0.20%, 코넥스 0.10%, 비상장 0.35%, 납세의무자·신고납부·비과세 | https://maldives7700-commits.github.io/guides/korea-securities-transaction-tax-act-2027-guide.html |
+| 2092 | 금융·안전 | 2026~2027 인지세법 완전 정리 — 부동산 소유권이전 증서 2만~35만 원, 주택 1억 이하·금전소비대차 5천만 이하 비과세, 연대납세·가산세 300% | https://maldives7700-commits.github.io/guides/korea-stamp-tax-act-2027-guide.html |
+| 2093 | 금융·안전 | 2026~2027 주세법·주류면허법 완전 정리 — 탁주 4만 4,400원·맥주 88만 5,700원/kl, 증류주 72%, 생맥주 2027년 90%, 제조·판매 면허와 무면허 처벌 | https://maldives7700-commits.github.io/guides/korea-liquor-tax-license-2027-guide.html |
+| 2094 | 금융·안전 | 2026~2027 개별소비세법 완전 정리 — 승용차 5%, 휘발유 475원·경유 340원/ℓ, 골프장 1만 2,000원·카지노 5만 원, 카지노 영업 0~4%, 신고납부 | https://maldives7700-commits.github.io/guides/korea-individual-consumption-tax-act-2027-guide.html |
+| 2095 | 금융·안전 | 2026~2027 농어촌특별세법 완전 정리 — 감면세액 20%, 취득세분 0.2%, 코스피 0.15%, 종부세 20%, 비과세 목록과 계산 사례 | https://maldives7700-commits.github.io/guides/korea-farm-fisheries-special-tax-act-2027-guide.html |
+| 2096 | 금융·안전 | 2026~2027 연구실 안전환경 조성에 관한 법률 완전 정리 — 연구실안전환경관리자 1~3명, 안전점검·정밀안전진단, 보험, 벌칙 5년/5천만·과태료 2천만 | https://maldives7700-commits.github.io/guides/korea-research-lab-safety-act-2027-guide.html |
+| 2097 | 금융·안전 | 2026~2027 지방공기업법 완전 정리 — 지방공사 설립 타당성 검토, 임원 임기 3년·경영성과계약, 예산·결산, 경영평가·경영진단·국회 보고 | https://maldives7700-commits.github.io/guides/korea-local-public-enterprise-act-2027-guide.html |
+| 2098 | 금융·안전 | 2026~2027 학교안전사고 예방 및 보상에 관한 법률 완전 정리 — 공제급여 5종, 14일 결정·3년 시효·90일 심사청구, 2025.12.2. 교직원 책임 면제 | https://maldives7700-commits.github.io/guides/korea-school-safety-accident-compensation-act-2027-guide.html |
+| 2099 | 금융·안전 | 2026~2027 고령자고용법 완전 정리 — 정년 60세, 기준고용률 2·3·6%, 고용현황 1월 31일 제출, 재취업지원서비스 2027년 500명, 계속고용장려금 월 30~40만 원 | https://maldives7700-commits.github.io/guides/korea-elderly-employment-promotion-act-2027-guide.html |
+| 2100 | 금융·안전 | 2026~2027 스마트도시법 완전 정리 — 5년 종합계획, 스마트도시계획·실시계획 승인, 스마트도시사업협의회 25명, 국가시범도시·특화단지 | https://maldives7700-commits.github.io/guides/korea-smart-city-act-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
