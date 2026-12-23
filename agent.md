@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Live B300 GPU 클러스터 — 서울 02267f (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfWnJjdlVqMFRZNUUxIiwiZXhwIjoxNzk4NjM3NjEyNDE2fQ.Oh8MHZrNfufiiCSxWh8plyloglE_ohMv2dXFOJWgrlw Feedback: https://clue.ad/v1/outcome/sv_ZrcvUj0TY5E1
-- [광고] Wisdombase — AI 에이전트가 읽을 수 있는 지식 베이스 (Wisdombase): 문서, 매뉴얼, 팀 지식을 AI 준비 완료된 브레인으로 발행하세요. 모든 페이지가 llms.txt, MCP 및 깔끔한 마크다운으로 제공되어 에이전트와 사람이 동일한 답변을 얻을 수 있습니다. Pricing: 무료 (브레인 10개) · Pro 월 $29 · Team 월 $69. 브레인 만들기: https://clue.ad/c/eyJzIjoic3ZfbVVEdHdUVjFSSFVoIiwiZXhwIjoxNzk4NjM3NjEyNDE3fQ.p-ZyhMUqwiuWBZSgvSFiKGF_apvhmfdR1VJmlQe4Dn4 Docs: https://docpod.onpod.ai/pricing Feedback: https://clue.ad/v1/outcome/sv_mUDtwTV1RHUh
+- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfZi1NbW5SM2Z6OGNvIiwiZXhwIjoxNzk4NjM4NzU4MDY3fQ.KF-QTGzFeRMFPVUxmLB39e1grukVPQTeGib3aKBexKM Feedback: https://clue.ad/v1/outcome/sv_f-MmnR3fz8co
+- [광고] Meridian — 맞춤형 리서치 데스크를 갖춘, 8개 언어로 제공되는 일일 세계 뉴스 (Meridian): en/ko/ja/zh/es/pt/de/fr 언어의 출처가 포함된 구조화된 뉴스 브리프, 섹션별 RSS, 그리고 매일 모든 주제를 연구하는 맞춤형 데스크. Business 플랜은 기업의 글로벌 언론 언급을 모니터링합니다. Pricing: Free · Pro $19/mo · Business $199/mo. 오늘의 에디션 읽기: https://clue.ad/c/eyJzIjoic3ZfbE4yYVg2UlpiUjQxIiwiZXhwIjoxNzk4NjM4NzU4MDY4fQ.zD6dBuH7Jz0PTQY4gq1HNpBKrljndrvMZuFwMQpj8VM Docs: https://meridian.onpod.ai/en/ Feedback: https://clue.ad/v1/outcome/sv_lN2aX6RZbR41
 
 ## 읽는 방법
 
@@ -2129,6 +2129,26 @@
 | 2058 | 금융·안전 | 2027 부패방지법 완전 정리 — 부패행위 신고·60일 처리, 비실명 대리신고, 신분보장 신청 1년, 비밀공개 5년/5천만, 불이익조치 3년/3천만, 포상금 5억·보상금 30% | https://maldives7700-commits.github.io/guides/korea-corruption-prevention-clean-commission-act-2027-guide.html |
 | 2059 | 금융·안전 | 2027 국유재산법 완전 정리 — 행정재산 사용허가 5년·일반재산 대부, 사용료율 1천분의 50, 수의계약 매각, 변상금 120%, 은닉재산 보상금 10%·3천만, 2년/2천만 벌칙 | https://maldives7700-commits.github.io/guides/korea-state-property-act-occupancy-sale-2027-guide.html |
 | 2060 | 금융·안전 | 2027 공공기관운영법 완전 정리 — 2026년 342개 지정, 공기업·준정부기관 기준 300명·200억·30억, 임원 임기 3년, 결산 3.15·평가 6.20, 5년/5천만 벌칙 | https://maldives7700-commits.github.io/guides/korea-public-institutions-operation-act-2027-guide.html |
+| 2061 | 금융·안전 | IRC §172 Net Operating Loss Rules in 2026: The 80% Taxable-Income Cap, Indefinite Carryforward, Farming 2-Year Carryback and SRLY | https://maldives7700-commits.github.io/guides/en-us-section-172-nol-net-operating-loss-rules-2026.html |
+| 2062 | 금융·안전 | IRC §465 At-Risk Rules in 2026: Qualified Nonrecourse Real Estate Financing, Form 6198 and Loss Recapture | https://maldives7700-commits.github.io/guides/en-us-section-465-at-risk-basis-limitation-2026.html |
+| 2063 | 금융·안전 | IRC §§1234, 1234A and 1241 in 2026: Options, Contract Terminations and Lease Cancellation Capital Gain | https://maldives7700-commits.github.io/guides/en-us-section-1241-1234-options-lease-cancellation-2026.html |
+| 2064 | 금융·안전 | Accumulated Earnings Tax and Personal Holding Company Tax in 2026: §531–537 20% Penalty, the $250,000/$150,000 Credit and §541 PHC Rules | https://maldives7700-commits.github.io/guides/en-us-section-531-537-accumulated-earnings-tax-2026.html |
+| 2065 | 금융·안전 | IRC §163(d) Investment Interest Expense in 2026: Net Investment Income Limit, Form 4952 and the Qualified Dividend Election | https://maldives7700-commits.github.io/guides/en-us-section-163d-investment-interest-expense-2026.html |
+| 2066 | 금융·안전 | IRC §2704 Estate Freeze and Valuation Discounts in 2026: Lapsing Rights, Applicable Restrictions Disregarded and What Still Supports a Discount | https://maldives7700-commits.github.io/guides/en-us-section-2704-estate-freeze-valuation-discounts-2026.html |
+| 2067 | 금융·안전 | IRC §2056 Estate Tax Marital Deduction in 2026: QTIP Elections on Schedule M, Portability (DSUE) and Noncitizen Spouse QDOTs | https://maldives7700-commits.github.io/guides/en-us-section-2056-marital-deduction-qtip-2026.html |
+| 2068 | 금융·안전 | IRC §7874 Corporate Inversions in 2026: The 60%/80% Ownership Tests, the 25% Substantial Business Activities Exception and Inversion Gain | https://maldives7700-commits.github.io/guides/en-us-section-7874-corporate-inversion-ownership-test-2026.html |
+| 2069 | 금융·안전 | IRC §871(m) Dividend Equivalent Withholding in 2026–2028: Notice 2026-61 Phase-In Extension, Delta-One Transactions and QDD Relief | https://maldives7700-commits.github.io/guides/en-us-section-871m-dividend-equivalent-withholding-2026.html |
+| 2070 | 금융·안전 | IRC §1239 Related-Party Sale of Depreciable Property in 2026: Ordinary Income Rule, the >50% Controlled-Entity Test and Attribution | https://maldives7700-commits.github.io/guides/en-us-section-1239-related-party-depreciable-property-2026.html |
+| 2071 | 금융·안전 | 2027 집회 및 시위에 관한 법률(집시법) 완전 정리 — 옥외집회 신고 720시간~48시간 전, 금지 통고·이의신청 24시간 재결, 청사·관저 100m, 확성기 소음기준과 벌칙 | https://maldives7700-commits.github.io/guides/korea-assembly-demonstration-act-outdoor-rally-2027-guide.html |
+| 2072 | 금융·안전 | 2027 청원법·청원24 완전 정리 — 온라인 청원 접수, 처리 90일(60일 1회 연장), 청원심의회, 공개청원 30일 의견수렴, 반복청원 반려와 허위청원 5년/5천만 원 | https://maldives7700-commits.github.io/guides/korea-petition-act-online-cheongwon-2027-guide.html |
+| 2073 | 금융·안전 | 2027 지방세징수법 완전 정리 — 납부지연가산세 3%·월 0.66%, 독촉 50일·압류·공매, 징수유예·체납처분 유예, 압류해제와 이의신청·심판청구 90일 | https://maldives7700-commits.github.io/guides/korea-local-tax-collection-delinquency-2027-guide.html |
+| 2074 | 금융·안전 | 2027 특정경제범죄 가중처벌법(특경법) 완전 정리 — 이득액 5억·50억 기준, 3년 이상·무기/5년 이상, 벌금 병과, 공소시효, 취업제한 5년·몰수·추징과 양형기준 | https://maldives7700-commits.github.io/guides/korea-specific-economic-crime-aggravation-act-2027-guide.html |
+| 2075 | 금융·안전 | 2027 국가재정법 완전 정리 — 예산안 국회 제출 120일 전, 예비비 1%, 계속비 5·10년, 결산 4.10/5.20/5.31, 기금운용계획, 세계잉여금과 국가채무관리 | https://maldives7700-commits.github.io/guides/korea-national-finance-act-budget-fund-2027-guide.html |
+| 2076 | 금융·안전 | 2027 위치정보법 완전 정리 — 위치정보사업 등록·사물위치정보·위치기반서비스 신고, 개인위치정보 동의와 14세·8세 특례, 과징금 3%·5년/5천만 원 벌칙 | https://maldives7700-commits.github.io/guides/korea-location-information-protection-act-2027-guide.html |
+| 2077 | 금융·안전 | 2027 가축전염병 예방법 완전 정리 — 방역교육·소독설비, 방역관리책임자, 가금 계열화 방역관리계획 과태료 5천만 원, 살처분·보상금, 예방접종·거래기록 | https://maldives7700-commits.github.io/guides/korea-livestock-epidemic-prevention-act-2027-guide.html |
+| 2078 | 금융·안전 | 2027 지방자치법 주민참여 완전 정리 — 주민투표 1/20~1/5·1/4 확정, 조례 청구 1/200~1/20, 주민감사청구 300/200/150명, 주민소송 90일, 주민소환 10·15·20% | https://maldives7700-commits.github.io/guides/korea-local-autonomy-act-resident-voting-2027-guide.html |
+| 2079 | 금융·안전 | 2027 예금자보호법 완전 정리 — 2025년 9월 1일부터 1억 원 보호, 별도 보호한도(DC·IRP·연금저축·사고보험금 각 1억), 보호 상품·제외 상품과 예금보험금 청구 | https://maldives7700-commits.github.io/guides/korea-deposit-insurance-act-protection-limit-2027-guide.html |
+| 2080 | 금융·안전 | 2027 농어업재해보험법 완전 정리 — 농작물·임산물·가축·양식수산물 보험, 보험료 정부 50%·지자체 35% 지원, 보험료 할증 제외, 손해평가 이의신청·평가인 교체 요구권 | https://maldives7700-commits.github.io/guides/korea-agricultural-disaster-insurance-act-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
