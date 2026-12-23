@@ -524,6 +524,11 @@ def main():
         m = re.search(r'<h2 id="' + re.escape(hid) + r'">.*?(?=<h2 id="|\Z)', hub_src, re.S)
         return m.group(0).strip() if m else ""
 
+    # 쿠팡 파트너스 추천 박스(.reco) — list 섹션의 카드 더미와 함께 빠지지 않도록
+    # _content/_index.html 에 있는 원문(대가성 고지·상품 2종·링크·rel)을 그대로 떼어 쓴다.
+    m_reco = re.search(r'<div class="reco">.*?</div>', hub_src, re.S)
+    reco_box = m_reco.group(0).strip() if m_reco else ""
+
     cat_cards = []
     for ci in cat_info:
         cat_cards.append(
@@ -558,6 +563,8 @@ def main():
         '<h2 id="latest">최신 가이드 24편</h2>',
         '<div class="gcards">' + "\n".join(latest_cards) + '</div>',
         '<p style="margin-top:14px"><a href="all/">전체 가이드 {0}편 목록 보기 &rarr;</a></p>'.format(len(guides)),
+        '<h2 id="reco">장보기 추천 상품</h2>' if reco_box else "",
+        reco_box,
         section("ai"),
         section("web"),
         section("december"),
