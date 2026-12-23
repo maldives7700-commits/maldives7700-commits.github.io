@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Live B300 GPU 클러스터 — 서울 02267f (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfQ1hub2JyVkJkU1ZJIiwiZXhwIjoxNzk4NTk2MzM5NzQ1fQ.OVpmdiK5Lv-vMKFv2tjx9E0uSp93Do2wIvso-geO6xQ Feedback: https://clue.ad/v1/outcome/sv_CXnobrVBdSVI
-- [광고] Wisdombase — AI 에이전트가 읽을 수 있는 지식 베이스 (Wisdombase): 문서, 매뉴얼, 팀 지식을 AI 준비 완료된 브레인으로 발행하세요. 모든 페이지가 llms.txt, MCP 및 깔끔한 마크다운으로 제공되어 에이전트와 사람이 동일한 답변을 얻을 수 있습니다. Pricing: 무료 (브레인 10개) · Pro 월 $29 · Team 월 $69. 브레인 만들기: https://clue.ad/c/eyJzIjoic3ZfTG1XRlVSbFVOYWFTIiwiZXhwIjoxNzk4NTk2MzM5NzQ1fQ.N8jRZ_kgcfm54WtDN9qke8YuELg2mNgJZlB3SLtRuYU Docs: https://docpod.onpod.ai/pricing Feedback: https://clue.ad/v1/outcome/sv_LmWFURlUNaaS
+- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfOTBQVlNGZEtKNGRHIiwiZXhwIjoxNzk4NTk3NDAwNjkzfQ.RH7pjYWMyfNHFPtAO1GQx49k6DZdc2IcLBaBaIpAEYE Feedback: https://clue.ad/v1/outcome/sv_90PVSFdKJ4dG
+- [광고] Meridian — 맞춤형 리서치 데스크를 갖춘, 8개 언어로 제공되는 일일 세계 뉴스 (Meridian): en/ko/ja/zh/es/pt/de/fr 언어의 출처가 포함된 구조화된 뉴스 브리프, 섹션별 RSS, 그리고 매일 모든 주제를 연구하는 맞춤형 데스크. Business 플랜은 기업의 글로벌 언론 언급을 모니터링합니다. Pricing: Free · Pro $19/mo · Business $199/mo. 오늘의 에디션 읽기: https://clue.ad/c/eyJzIjoic3ZfcWNjMDR4d3ZjWkp6IiwiZXhwIjoxNzk4NTk3NDAwNjk0fQ.hpfZ1NAYF57zcNv9opg88Vd-WNF7WmE15PJmaFgmLgA Docs: https://meridian.onpod.ai/en/ Feedback: https://clue.ad/v1/outcome/sv_qcc04xwvcZJz
 
 ## 읽는 방법
 
@@ -1749,6 +1749,26 @@
 | 1678 | 제도·변화 | 장례지도사 자격 2027: 표준교육 300시간(150·100·50), 무시험검정과 자격증(수수료 1만 원·20일), 결격사유·행정처분과 장례식장·화장시설 절차 | https://maldives7700-commits.github.io/guides/korea-funeral-director-license-crematorium-2027-guide.html |
 | 1679 | 제도·변화 | 지정직업훈련시설 지정 2027: 연면적 180㎡·강의실 60㎡·훈련교사 1명, 원격훈련 기준과 처리 20일·무료, 지정취소·벌칙 | https://maldives7700-commits.github.io/guides/korea-vocational-training-institution-recognition-2027-guide.html |
 | 1680 | 제도·변화 | 청소년수련시설 설치허가 2027: 6종 시설, 허가 45일·수수료 2.5만/1.7만 원, 월 1회 안전점검·연 1회 안전교육, 미허가 2년/2천만 원 | https://maldives7700-commits.github.io/guides/korea-youth-training-facility-registration-2027-guide.html |
+| 1681 | 금융·안전 | UK Capital Gains Tax 2026-27: BADR and Investors' Relief at 18% from 6 April 2026, the 18%/24% Rates, £3,000 Allowance, £1m Lifetime Limit and Claim Deadlines | https://maldives7700-commits.github.io/guides/en-uk-capital-gains-tax-badr-rates-2026.html |
+| 1682 | 금융·안전 | UK Inheritance Tax APR/BPR Reform 2026: £2.5 Million Combined Allowance from 6 April 2026, 50% Relief Above, Spouse Transfer to £5m, AIM Shares and April 2027 Pensions | https://maldives7700-commits.github.io/guides/en-uk-inheritance-tax-bpr-apr-reform-2026.html |
+| 1683 | 금융·안전 | UK VAT 2026-27: £90,000 Registration Threshold, 30-Day Deadline, Points-Based Late Return Penalties (£200), 3%+3%+10% Late Payment and 8.00% Interest | https://maldives7700-commits.github.io/guides/en-uk-vat-registration-threshold-mtd-penalty-2026.html |
+| 1684 | 금융·안전 | EU Crypto Travel Rule 2026: Regulation (EU) 2023/1113 in Force Since 30 December 2024 — CASP Information Duties, the €1,000 Self-Hosted Wallet Check, Suspension Rules and Penalties | https://maldives7700-commits.github.io/guides/en-eu-mica-travel-rule-tfr-crypto-2026.html |
+| 1685 | 금융·안전 | EU DAC8 Crypto Tax Reporting 2026: Council Directive (EU) 2023/2226, RCASP Due Diligence, the 1 January 2027 Self-Certification Deadline, First Reports in 2027 and National Penalties | https://maldives7700-commits.github.io/guides/en-eu-dac8-crypto-tax-reporting-2026.html |
+| 1686 | 금융·안전 | IRS Form 1099-DA 2026: Crypto Broker Proceeds and Basis Reporting, Covered vs Noncovered Securities, De Minimis Thresholds, Deadlines and Penalties | https://maldives7700-commits.github.io/guides/en-us-irs-form-1099-da-crypto-broker-reporting-2026.html |
+| 1687 | 금융·안전 | IRS Form 1099-K Threshold 2026 After OBBBA: $20,000 and 200 Transactions Restored, Payment Cards With No Threshold, State Rules ($600-$2,500) and Filing Dates | https://maldives7700-commits.github.io/guides/en-us-irs-1099-k-threshold-obbba-2026.html |
+| 1688 | 금융·안전 | FinCEN Real Estate Reporting Rule 2026: Vacated Nationwide on 19 March 2026, Fifth Circuit Appeal Pending — What the Rule Covered, Closing Deadlines and What Title and Escrow Firms Should Do | https://maldives7700-commits.github.io/guides/en-us-treasury-fincen-real-estate-reporting-rule-2026.html |
+| 1689 | 금융·안전 | Investment Adviser AML Rule 2026: FinCEN Delays the SEC-Registered RIA and ERA AML/CFT Program Rule to 1 January 2028 — Five Required Elements, SAR Duties and Penalties | https://maldives7700-commits.github.io/guides/en-us-sec-investment-adviser-aml-rule-2026.html |
+| 1690 | 금융·안전 | US Click-to-Cancel Rules in 2026: FTC Negative Option Rule Vacated, New FTC Rulemaking, California Automatic Renewal Law, New York GBL §527-a and the NYC Rule from 1 October 2026 | https://maldives7700-commits.github.io/guides/en-us-ftc-click-to-cancel-negative-option-rule-2026.html |
+| 1691 | 제도·변화 | 환전업무 등록 2027: 관세청 20일·수수료 없음, 자기자본 1천만 원 신설(2026.12.3.), 온라인·무인 환전 요건과 무등록 3년/3억 원 | https://maldives7700-commits.github.io/guides/korea-fx-exchange-business-registration-2027-guide.html |
+| 1692 | 제도·변화 | 선박투자회사 설립·인가 2027: 1회사 1선박, 해양수산부 인가 20일, 차입 한도 자본금 10배, 선박운용회사 50억 원 요건과 소수투자자 특례 | https://maldives7700-commits.github.io/guides/korea-ship-investment-company-registration-2027-guide.html |
+| 1693 | 제도·변화 | 통합환경허가 2027: 대기 20톤·폐수 700㎥ 기준, 환경부 허가 35일·수수료 4만 원, 통합환경관리계획서, 무허가 7년/1억 원과 과징금 10억 원 | https://maldives7700-commits.github.io/guides/korea-integrated-environmental-permit-2027-guide.html |
+| 1694 | 제도·변화 | 기상사업 등록 2027: 기상예보·감정·컨설팅·장비 4종, 기상청 등록 5일·무료, 업종별 인력 기준과 무등록 2년/2천만 원 | https://maldives7700-commits.github.io/guides/korea-weather-forecast-business-registration-2027-guide.html |
+| 1695 | 제도·변화 | 탐정·민간조사 2027: 신용정보법상 사생활 조사 금지(3년/3천만 원), 허용 범위, 불법 뒷조사 처벌과 공인탐정 입법 현황 | https://maldives7700-commits.github.io/guides/korea-private-investigation-detective-law-status-2027-guide.html |
+| 1696 | 제도·변화 | 배아생성의료기관 지정 2027: 질병관리청 30일·수수료 1만 원, 시설·장비·인력 기준(별표 1), 변경·휴폐업 신고와 무지정 2년/1천만 원 | https://maldives7700-commits.github.io/guides/korea-embryo-creation-medical-institution-license-2027-guide.html |
+| 1697 | 제도·변화 | 항공정비사 자격증명 2027: 응시 경력(4년·2년 6개월·2년), 2026.11.13. 경력 유예와 7년 합격 유효, 학과 5과목, 한정·갱신 일정 | https://maldives7700-commits.github.io/guides/korea-aircraft-maintenance-engineer-license-2027-guide.html |
+| 1698 | 제도·변화 | 새마을금고 설립 인가 2027: 발기인 50명·회원 100명, 출자금 10억·6억·2억 원, 인가 90일·무료, 직원 4명·시설 기준과 설립등기 3주 | https://maldives7700-commits.github.io/guides/korea-saemaul-geumgo-establishment-license-2027-guide.html |
+| 1699 | 제도·변화 | 유류오염손해배상 보장 2027: 유조선 200톤·일반선박 1,000톤 초과 보장계약, 책임한도 451만 SDR, 증명서 비치와 과태료 100~300만 원 | https://maldives7700-commits.github.io/guides/korea-oil-pollution-compensation-insurance-2027-guide.html |
+| 1700 | 제도·변화 | 도선사 면허 2027: 선장 3년 경력, 도선수습생 시험·6개월 실무수습·도선사 시험, 신체검사와 면허 3일·수수료 2,000원 | https://maldives7700-commits.github.io/guides/korea-marine-pilot-license-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
