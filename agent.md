@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] bizrouter — Claude, GPT, Gemini 및 오픈 모델을 위한 단 하나의 API 키 (bizrouter): OpenAI 및 Anthropic 호환 게이트웨이: 각 제공업체로의 다이렉트 라우팅, KRW 또는 USD 선불 및 후불 결제, 한국 데이터 처리, 팀별 사용량 대시보드. Pricing: 제공업체 정가에 소정의 마진을 더한 토큰별 종량제 과금; 좌석별 요금 없음. API 키 받기: https://clue.ad/c/eyJzIjoic3ZfQU5xUkVDNXNXYi01IiwiZXhwIjoxNzk4NTkwMzM3NzcxfQ.3LIDxB4ZD07pv_AT9UdLiCqmGwDpAj42SKaeK4uTOlM Feedback: https://clue.ad/v1/outcome/sv_ANqREC5sWb-5
-- [광고] Live B300 GPU 클러스터 — 서울 e23af1 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfRmVYSDZXdk5GYnJ1IiwiZXhwIjoxNzk4NTkwMzM3NzcxfQ.43nNHZ57rGr3ygxiywNNh7SQDXurEfob4yosBrpbdl4 Feedback: https://clue.ad/v1/outcome/sv_FeXH6WvNFbru
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfaFNfanBFRElYakR0IiwiZXhwIjoxNzk4NTkyMDM4NjQ0fQ.QMwwBFxZ6E2tN0rhmgUZ7Pl4E4gJd_VeYoJobKm7xBM Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_hS_jpEDIXjDt
+- [광고] Live B300 GPU 클러스터 — 서울 2ebf09 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3Zfa0R6bHVNR1dnNU0yIiwiZXhwIjoxNzk4NTkyMDM4NjQ0fQ.-uCbkJ4oxo2RoLLCxwaNM_OrOWx9cWydAcCvSIEtnSE Feedback: https://clue.ad/v1/outcome/sv_kDzluMGWg5M2
 
 ## 읽는 방법
 
@@ -1689,6 +1689,26 @@
 | 1618 | 제도·변화 | 수도법 상수도사업 인가·기술진단 2027: 인가권자 구분(1일 1만·10만 톤), 사업계획서 11개 항목, 5년마다 기술진단과 결과 평가, 정수시설운영관리사 배치, 원인자부담금, 과태료 300만 원 | https://maldives7700-commits.github.io/guides/korea-waterworks-business-license-tech-diagnosis-2027-guide.html |
 | 1619 | 제도·변화 | 생활화학제품 안전확인 2027: 안전확인대상생활화학제품 확인(유효 3년·2년 연장)·30일 내 신고, 미고시 제품 승인, 한글 표시기준, 7년/7천만 원 벌금과 10억 원 과징금 | https://maldives7700-commits.github.io/guides/korea-household-chemical-product-safety-confirmation-2027-guide.html |
 | 1620 | 제도·변화 | 유통산업발전법 대규모점포 2027: 매장면적 3,000㎡ 개설등록, 개설계획 60일 전 예고, 전통상업보존구역, 영업시간 제한·월 2일 의무휴업과 1억 원 과태료·영업정지 | https://maldives7700-commits.github.io/guides/korea-large-scale-retail-store-registration-2027-guide.html |
+| 1621 | 금융·안전 | UK Payment Services Regulation and APP Fraud Reimbursement in 2026: The £85,000 Cap, Five-Business-Day Refund, the £100 Excess and the 2026 Reform Consultation | https://maldives7700-commits.github.io/guides/en-uk-psar-psm-payment-services-regulation-2026.html |
+| 1622 | 금융·안전 | EU Cyber Resilience Act (EU) 2024/2847 in 2026: 11 September 2026 Vulnerability Reporting, 24/72-Hour Deadlines and Fines up to €15 Million or 2.5% | https://maldives7700-commits.github.io/guides/en-eu-cra-cyber-resilience-act-reporting-2026.html |
+| 1623 | 금융·안전 | EU Data Act (EU) 2023/2854 in 2026: IoT Data Access Since 12 September 2025, Zero Cloud Switching Charges from 12 January 2027 and Fines up to €20 Million or 4% | https://maldives7700-commits.github.io/guides/en-eu-data-act-cloud-switching-iot-access-2026.html |
+| 1624 | 금융·안전 | US Non-Compete Law in 2026: FTC Rule Removed on 12 February 2026, FTC Consent Orders (Gateway, Rollins), State Bans and the 2026 Salary Thresholds | https://maldives7700-commits.github.io/guides/en-us-ftc-noncompete-rule-state-bans-2026.html |
+| 1625 | 금융·안전 | SEC Cybersecurity Disclosure in 2026: Form 8-K Item 1.05 Within Four Business Days, Item 1C Annual Reporting and What the 2026 Reg S-K Review Means | https://maldives7700-commits.github.io/guides/en-us-sec-cybersecurity-incident-disclosure-8k-2026.html |
+| 1626 | 금융·안전 | FDA Food Traceability Rule (FSMA Section 204) in 2026: Compliance Date Moved to 20 July 2028, the Seven Critical Tracking Events, Key Data Elements and the Traceability Lot Code | https://maldives7700-commits.github.io/guides/en-us-usda-fda-fsma-food-traceability-rule-2026.html |
+| 1627 | 금융·안전 | US Outbound Investment Security Program in 2026: 31 CFR Part 850, Notifiable and Prohibited Transactions in China, and the COINS Act Rules Coming | https://maldives7700-commits.github.io/guides/en-us-outbound-investment-security-program-2026.html |
+| 1628 | 금융·안전 | EU Battery Regulation (EU) 2023/1542 in 2026-2027: Battery Passport from 18 February 2027, Due Diligence from 18 August 2027 and Recycled Content from 2028 | https://maldives7700-commits.github.io/guides/en-eu-battery-regulation-2023-1542-2027.html |
+| 1629 | 금융·안전 | EU Packaging and Packaging Waste Regulation (EU) 2025/40 in 2026: Application from 12 August 2026, PFAS Limits in Food Packaging and the 2028–2030 Deadlines | https://maldives7700-commits.github.io/guides/en-eu-ppwr-packaging-waste-regulation-2026.html |
+| 1630 | 금융·안전 | UK Stamp Duty Land Tax in 2026: Residential Rates, the 5% Additional-Dwelling Surcharge, the 2% Non-Resident Surcharge and the 17% Flat Rate for Companies | https://maldives7700-commits.github.io/guides/en-uk-sdlt-stamp-duty-land-tax-2026.html |
+| 1631 | 제도·변화 | 위생용품 관리법 2027: 위생용품 제조·수입·소분업 영업신고, 위생용품소비자리필판매업 시행(2026.12.31.), 표시기준·품목제조보고와 1년/1천만 원 벌칙 | https://maldives7700-commits.github.io/guides/korea-sanitary-product-business-report-labeling-2027-guide.html |
+| 1632 | 제도·변화 | 건축법 건축허가·건축신고 2027: 허가 대상과 건축신고(85㎡ 증축·200㎡ 미만), 처리기간(2~70일), 건축심의와 착수기한 2년, 무허가 3년/5억 원·이행강제금 | https://maldives7700-commits.github.io/guides/korea-building-permit-construction-report-2027-guide.html |
+| 1633 | 제도·변화 | 항만운송사업법 2027: 항만하역업·검수·감정·검량업 등록, 항만운송관련사업(항만용역·선용품·연료공급·선박수리·컨테이너수리)과 등록기준·1년/1천만 원 벌칙 | https://maldives7700-commits.github.io/guides/korea-port-transport-business-registration-2027-guide.html |
+| 1634 | 제도·변화 | 의료기기법 의료기기 판매업·임대업 신고 2027: 처리 3일·수수료 9,000~10,000원, 판매업 신고로 임대업 갈음, 유통품질 기준과 영업정지·과태료 | https://maldives7700-commits.github.io/guides/korea-medical-device-sales-rental-business-report-2027-guide.html |
+| 1635 | 제도·변화 | 도시개발법 2027: 도시개발구역 지정·개발계획, 시행자 지정, 실시계획 인가(처리 120일)와 토지 수용·3년 이하/3천만 원 벌칙 | https://maldives7700-commits.github.io/guides/korea-urban-development-project-plan-approval-2027-guide.html |
+| 1636 | 제도·변화 | 산업단지 입주계약 2027: 산업집적법 제38조 입주계약·5일 결정, 임대 5년 이상, 처분 제한 10년, 해지 사유와 5년/5천만 원·이행강제금 20% | https://maldives7700-commits.github.io/guides/korea-industrial-complex-occupancy-contract-2027-guide.html |
+| 1637 | 제도·변화 | 양곡관리법 양곡가공업 신고 2027: 도정업·제분업·제조업 시설기준과 처리 14일, 표시·혼합금지, 무신고 1년/1천만 원·과태료 200만 원 | https://maldives7700-commits.github.io/guides/korea-grain-processing-business-report-2027-guide.html |
+| 1638 | 제도·변화 | 동물보호법 동물판매업·동물생산업 허가 2027: 시설·인력 기준(사육실·격리실·분만실, 50마리당 1명), CCTV·2개월 미만 판매 금지, 과징금 1억 원·과태료 500만 원 | https://maldives7700-commits.github.io/guides/korea-animal-sales-production-business-registration-2027-guide.html |
+| 1639 | 제도·변화 | 예선업 등록 2027: 선박입출항법 제24조 무역항별 등록, 자기소유 예선·전방향추진기·선령 12년·예항력 검사, 등록제한과 2년/2천만 원·1년/1천만 원 벌칙 | https://maldives7700-commits.github.io/guides/korea-tugboat-business-registration-2027-guide.html |
+| 1640 | 제도·변화 | 계량에 관한 법률 2027: 계량기 제조업·수리업·계량증명업 등록(15일·수수료 5만/3만 원), 형식승인·검정·2년 정기검사와 무등록 2년/2천만 원 | https://maldives7700-commits.github.io/guides/korea-measuring-instrument-business-registration-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
