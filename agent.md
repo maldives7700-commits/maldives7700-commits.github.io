@@ -1888,6 +1888,26 @@
 | 1818 | 세금·절세 | 2027 거주자·비거주자 판정 완전 정리: 소득세법 제1조의2(주소·183일 거소), 시행령 제2조 주소 기준·제4조 거주기간, 외국인 10년 중 5년 특례와 원천징수 | https://maldives7700-commits.github.io/guides/korea-tax-residency-183-day-nonresident-2027-guide.html |
 | 1819 | 세금·절세 | 2027 외국인 근로자 19% 단일세율 완전 정리: 조세특례제한법 제18조의2(2026.12.31. 이전 최초 근로·20년), 신청서·원천징수, 비과세·공제 배제와 기본세율 비교 | https://maldives7700-commits.github.io/guides/korea-foreign-worker-flat-tax-rate-19-2027-guide.html |
 | 1820 | 세금·절세 | 2027 기회발전특구 세제지원 완전 정리: 법인세·소득세 5년 100%+2년 50%(2028.12.31.까지), 감면한도, 취득세·재산세·과세이연·펀드 9%와 55개 특구 | https://maldives7700-commits.github.io/guides/korea-opportunity-development-zone-tax-benefit-2027-guide.html |
+| 1821 | 금융·안전 | Malaysia e-Invoice 2026 Phase 4, Corporate Tax 15%/17%/24% and MM2H Fixed Deposit Requirements 2026 | https://maldives7700-commits.github.io/guides/en-my-malaysia-einvoice-corporate-tax-mm2h-2026.html |
+| 1822 | 금융·안전 | Thailand Foreign Income Tax on Remittance 2026, LTR Visa (17% Flat Tax) and DTV Requirements | https://maldives7700-commits.github.io/guides/en-th-thailand-ltr-visa-foreign-income-tax-2026.html |
+| 1823 | 금융·안전 | Vietnam Corporate Income Tax 2026: 15%/17%/20% Rates, Pillar Two and the 8% VAT Reduction | https://maldives7700-commits.github.io/guides/en-vn-vietnam-cit-vat-pillar-two-2026.html |
+| 1824 | 금융·안전 | Indonesia Corporate Tax 2026: 22% CIT, 12%/11% VAT, Pillar Two and Golden Visa Thresholds | https://maldives7700-commits.github.io/guides/en-id-indonesia-coretax-pillar-two-visa-2026.html |
+| 1825 | 금융·안전 | Taiwan CFC Rules, 20% CIT, AMT 12% and the Employment Gold Card Tax Benefit 2026 | https://maldives7700-commits.github.io/guides/en-tw-taiwan-cfc-pillar-two-gold-card-2026.html |
+| 1826 | 금융·안전 | Brazil Tax Reform 2026: CBS 0.9%/IBS 0.1% Test Year, 2027 CBS 10.4% and New Income Tax Rules | https://maldives7700-commits.github.io/guides/en-br-brazil-tax-reform-cbs-ibs-vat-2026.html |
+| 1827 | 금융·안전 | Mexico Corporate Tax 2026: 30% ISR, 16% IVA and the Plan México Nearshoring Incentives | https://maldives7700-commits.github.io/guides/en-mx-mexico-corporate-tax-nearshoring-2026.html |
+| 1828 | 금융·안전 | Poland KSeF Mandatory e-Invoicing 2026, CIT 9%/19% and Estonian CIT 10%/20% | https://maldives7700-commits.github.io/guides/en-pl-poland-ksef-einvoicing-cit-estonian-2026.html |
+| 1829 | 금융·안전 | Belgium Capital Gains Tax 2026: 10% on Financial Assets, €10,000 Exemption and 0.30% Securities Tax | https://maldives7700-commits.github.io/guides/en-be-belgium-capital-gains-tax-2026.html |
+| 1830 | 금융·안전 | Portugal IFICI (NHR 2.0) 2026: 20% Flat Tax, Qualifying Activities and Golden Visa Routes | https://maldives7700-commits.github.io/guides/en-pt-portugal-ifici-nhr-2-0-golden-visa-2026.html |
+| 1831 | 세금·절세 | 과점주주 간주취득세 2027 완전 정리: 50% 초과 요건, 2% 세율, 60일 신고와 특수관계인 합산·비과세 3가지 | https://maldives7700-commits.github.io/guides/korea-controlling-shareholder-deemed-acquisition-tax-2027-guide.html |
+| 1832 | 금융·안전 | 2027 외부감사·감사인 지정 완전 정리: 자산 500억 대상, 45일 선임, 3년 동일감사인, 지정 사유와 감사보고서 제출 기한 | https://maldives7700-commits.github.io/guides/korea-external-audit-auditor-designation-2027-guide.html |
+| 1833 | 세금·절세 | 2027 법인세 연결납세제도 완전 정리: 100% 연결지배 요건, 10일 내 신청, 5년 의무, 결손금 통산과 취소 시 익금 산입 | https://maldives7700-commits.github.io/guides/korea-consolidated-tax-return-election-2027-guide.html |
+| 1834 | 세금·절세 | 2027 주식교환·주식이전·포괄적 주식교환 완전 정리: 상법 절차, 반대주주 매수청구권, 조특법 제38조 80% 과세이연과 3년 사후관리 | https://maldives7700-commits.github.io/guides/korea-share-swap-transfer-reorganization-tax-2027-guide.html |
+| 1835 | 세금·절세 | 2027 유상증자·무상증자·제3자배정 완전 정리: 상법상 절차, 2주 전 통지·공고, 발행가액·증여세와 변경등기 2주 | https://maldives7700-commits.github.io/guides/korea-capital-increase-third-party-allotment-2027-guide.html |
+| 1836 | 금융·안전 | 2027 영업양도·영업양수·고용승계 완전 정리: 근로관계 포괄승계, 주주총회 특별결의, 부가세 면제와 4대보험 승계 | https://maldives7700-commits.github.io/guides/korea-business-transfer-employment-succession-2027-guide.html |
+| 1837 | 금융·안전 | 2027 관리처분계획 인가 완전 정리: 도시정비법 제74조 기재사항, 총회 과반수·2/3 의결, 분양공고 120일과 분쟁 쟁점 | https://maldives7700-commits.github.io/guides/korea-managerial-disposal-plan-approval-2027-guide.html |
+| 1838 | 금융·안전 | 2027 근저당권 채권최고액·말소·배당 완전 정리: 110~130% 설정, 상환 후 말소 서류, 물상보증인과 초과배당 판례 | https://maldives7700-commits.github.io/guides/korea-mortgage-maximum-claim-cancellation-2027-guide.html |
+| 1839 | 세금·절세 | 2027 국외자산 상속세·증여세 완전 정리: 거주자 과세 범위, 현지 평가액 우선(영 제58조의3), 신고기한 6·9·3개월과 외국납부세액 공제 | https://maldives7700-commits.github.io/guides/korea-foreign-asset-inheritance-gift-tax-2027-guide.html |
+| 1840 | 세금·절세 | 2027 국세 부과제척기간·징수시효 완전 정리: 5년 원칙, 무신고·부정행위·상속증여 예외, 이월결손금 1년과 징수권 소멸시효 5억 기준 | https://maldives7700-commits.github.io/guides/korea-national-tax-assessment-collection-period-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
