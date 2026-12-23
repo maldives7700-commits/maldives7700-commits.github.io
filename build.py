@@ -204,12 +204,14 @@ events = data["events"]
 # sitemap.xml·agent.md 에 함께 싣는다. 이 스크립트는 guides/ 폴더를 지우거나
 # 다시 쓰지 않으므로, 매일 build.py 를 돌려도 가이드는 그대로 남는다.
 GUIDES, GUIDE_HUB = [], {"title": "생활 가이드", "desc": "", "path": "guides/"}
+GUIDE_CATS = []
 _guides_json = os.path.join(BASE, "guides", "guides.json")
 if os.path.exists(_guides_json):
     with open(_guides_json, encoding="utf-8") as _f:
         _g = json.load(_f)
     GUIDES = _g.get("guides", [])
     GUIDE_HUB = _g.get("hub", GUIDE_HUB)
+    GUIDE_CATS = _g.get("categories", [])
 now = datetime.fromisoformat(data["generatedAt"])
 TODAY = now.strftime("%Y-%m-%d")
 events.sort(key=lambda e: (e["deadline"], e["name"]))
@@ -245,12 +247,21 @@ def short_deadline(e):
     return f'{dl.month:02d}-{dl.day:02d} {dl.strftime("%H:%M")}'
 
 
+def is_expired(e):
+    """마감 시각이 기준 시각(events.json generatedAt)을 지났는지."""
+    return datetime.fromisoformat(e["deadline"]) < now
+
+
 def dd_text(e):
+    if is_expired(e):
+        return "마감"
     d = dday(e)
     return "오늘 마감" if d <= 0 else f"D-{d}"
 
 
 def dd_class(e):
+    if is_expired(e):
+        return ""
     d = dday(e)
     return "today" if d <= 0 else ("near" if d <= 2 else "")
 
@@ -383,10 +394,12 @@ footer a{color:var(--ink-2)}
 """
 
 
-def render_page(*, title, desc, keywords, path, body, jsonld, depth=1, og_type="article"):
+def render_page(*, title, desc, keywords, path, body, jsonld, depth=1, og_type="article",
+                robots="index,follow,max-image-preview:large,max-snippet:-1"):
     """내부 페이지 한 장을 조립한다."""
     url = SITE_URL + path
     root = rel_root(depth)
+    home = root or "./"
     return f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -395,7 +408,7 @@ def render_page(*, title, desc, keywords, path, body, jsonld, depth=1, og_type="
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <meta name="keywords" content="{esc(keywords)}">
-<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="robots" content="{robots}">
 <meta name="clue-site-verification" content="{CLUE_VERIFY}">
 {ADSENSE_META}
 {GOOGLE_VERIFY_META}
@@ -416,12 +429,13 @@ def render_page(*, title, desc, keywords, path, body, jsonld, depth=1, og_type="
 </head>
 <body>
 <div class="wrap">
-<nav class="topnav"><a href="{root}">&larr; 전체 이벤트 {len(events)}건</a><a href="{root}posts/">게시글 전체</a><a href="{root}guides/">가이드</a><a href="{root}events.json">events.json</a></nav>
+<nav class="topnav"><a href="{home}">&larr; 전체 이벤트 {len(events)}건</a><a href="{root}posts/">게시글 전체</a><a href="{root}guides/">가이드</a><a href="{root}events.json">events.json</a></nav>
 {body}
 <footer>
   <p>{esc(SITE_NAME)} · 기준 {now.strftime('%Y-%m-%d %H:%M')} KST · 응모는 각 기관 공식 페이지에서 직접 합니다.
   이 사이트는 응모를 대행하지 않고 응모자 개인정보를 싣지 않습니다. 정보는 각 기관 공고를 근거로 하며 정확성을 보증하지 않습니다.</p>
-  <p><a href="{root}">전체 목록</a> · <a href="{root}posts/">게시글 {len(POSTS)}편</a> · <a href="{root}guides/">가이드 {len(GUIDES)}편</a> · <a href="{root}agent.md">agent.md</a> · <a href="{root}sitemap.xml">sitemap.xml</a></p>
+  <p><a href="{home}">전체 목록</a> · <a href="{root}posts/">게시글 {len(POSTS)}편</a> · <a href="{root}guides/">가이드 {len(GUIDES)}편</a> · <a href="{root}agent.md">agent.md</a> · <a href="{root}sitemap.xml">sitemap.xml</a></p>
+  <p><a href="{root}about.html">소개</a> · <a href="{root}contact.html">문의</a> · <a href="{root}privacy.html">개인정보처리방침</a> · <a href="{root}terms.html">이용약관</a></p>
 </footer>
 {CLUE_SLOT}
 {CLUE_TAG}
@@ -465,7 +479,8 @@ GENERIC_CHECKS = [
 
 def related_events(e, limit=4):
     """같은 기관 → 같은 유형 → 마감이 가까운 순으로 관련 이벤트를 고른다."""
-    pool = [x for x in events if x["id"] != e["id"]]
+    pool = [x for x in events if x["id"] != e["id"]
+            and (is_expired(e) or not is_expired(x))]
     same_org = [x for x in pool if x["organizer"] == e["organizer"]]
     same_type = [x for x in pool if x["type"] == e["type"] and x not in same_org]
     picked = (same_org + same_type)[:limit]
@@ -496,6 +511,7 @@ def render_event_page(e):
     url_path = f'events/{e["id"]}.html'
     ddl = fmt_deadline(e)
     login = login_label(e["login"])
+    expired = is_expired(e)
     others = related_events(e)
     rel_posts = posts_for_event(e, 3)
 
@@ -514,6 +530,11 @@ def render_event_page(e):
     body.append(f'<p class="postmeta">이 페이지는 {esc(SITE_NAME)}이 {now.strftime("%Y-%m-%d %H:%M")} KST에 '
                 f'공식 공고를 확인해 정리한 것입니다. 경품·마감·조건의 최종 기준은 공식 공고입니다.</p>')
     body.append('</header>')
+
+    if expired:
+        body.append('<div class="notebox"><b>마감된 이벤트입니다.</b> '
+                    f'마감일 {ddl}이 지나 응모할 수 없습니다. 참고용으로 남겨 둔 페이지이며, '
+                    f'<a href="{rel}">진행 중인 이벤트 전체 목록</a>에서 새 이벤트를 확인하세요.</div>')
 
     body.append('<section class="facts"><dl>')
     body.append(f'<div><dt>주최</dt><dd>{esc(e["organizer"])}</dd></div>')
@@ -612,7 +633,9 @@ def render_event_page(e):
     desc = desc.replace("\n", " ")
     return render_page(title=title, desc=desc,
                        keywords=f'{e["organizer"]}, {e["type"]}, 공공기관 이벤트, {e["name"]}, 경품, {e["prize"]}',
-                       path=url_path, body=body, jsonld=jsonld(ld))
+                       path=url_path, body=body, jsonld=jsonld(ld),
+                       robots=("noindex, follow" if expired
+                               else "index,follow,max-image-preview:large,max-snippet:-1"))
 
 
 # --------------------------------------------------------------------------
@@ -1759,22 +1782,33 @@ def build_index():
 
     guides_section = ""
     if GUIDES:
+        # 경량화: 가이드 2,200편 전체를 홈에 덤프하지 않고 카테고리 허브 링크와
+        # 최신/대표 가이드 24편만 싣는다. (전체 목록은 guides/ 허브·카테고리 페이지로)
+        cat_cards = []
+        for c in GUIDE_CATS:
+            cat_cards.append(f'<a class="postcard" href="{esc(c["path"])}">'
+                             f'<span class="pcat">가이드 {c["count"]}편</span>'
+                             f'<span class="pt">{esc(c["cat"])}</span>'
+                             f'<span class="pd">{esc(c.get("desc", ""))}</span></a>')
+        latest = [g for _, g in sorted(enumerate(GUIDES),
+                                       key=lambda t: (t[1].get("updated", ""), t[0]), reverse=True)[:24]]
         gcards = []
-        for g in GUIDES:
+        for g in latest:
             gcards.append(f'<a class="postcard" href="{esc(g["path"])}">'
                           f'<span class="pcat">{esc(g["cat"])}</span>'
                           f'<span class="pt">{esc(g["title"])}</span>'
-                          f'<span class="pd">약 {g.get("readmin", 8)}분 · {esc(g["updated"])} 기준</span></a>')
+                          f'<span class="pd">약 {g.get("readmin", 8)}분 · {esc(g.get("updated", ""))} 기준</span></a>')
         _nonlife_cats = {"AI·개발", "웹 개발", "지원사업", "공공데이터", "업무·생산성"}
         _n_nonlife = sum(1 for g in GUIDES if g.get("cat") in _nonlife_cats)
         _n_life = len(GUIDES) - _n_nonlife
         guides_section = (f'<section class="posts" id="guides">'
-                          f'<div class="posts-head"><h2>🧭 가이드 {len(GUIDES)}편 — AI·개발·웹 개발 + 생활</h2>'
+                          f'<div class="posts-head"><h2>🧭 가이드 {len(GUIDES)}편 — 주제별 허브</h2>'
                           f'<a class="morelink" href="guides/">가이드 전체 보기 &rarr;</a></div>'
-                          f'<p class="posts-lede">AI 모델·API 요금, GPU·서버리스 GPU, LLM 게이트웨이, 임베딩·리랭커·이미지·비디오 생성 API, 클라우드 브라우저·음성 에이전트·파인튜닝·AI 메모리·문서 파싱, 무료 호스팅·컨테이너 호스팅·오브젝트 스토리지, 백그라운드 잡·엣지 SQL, MoR 결제·OTel·IaC·봇 방어·앱스토어 수수료·LLM 추론 엔진·쿠버네티스·웹훅·API 문서 포털·LLM 평가·모바일 OTA·인증 SaaS·알림 인프라·기능 플래그·웹 분석·AI 코드 리뷰·SAST·번역 API·지도 API·동영상·이미지 CDN·셀프 호스팅 PaaS·실시간 협업·세션 리플레이·고객지원 챗봇·1인 사업자 세무·정책자금·에이전트 샌드박스·주거지 프록시·ETL/ELT·BI 대시보드·API 게이트웨이·CI 빌드 가속·E2E 테스트·이커머스 수수료·오픈뱅킹·정기결제·ISMS-P·CSAP·PIA·온디바이스 AI 추론·로그·메트릭 비용 절감·데이터 웨어하우스(BigQuery·Snowflake·MotherDuck·Databricks)·AI 컴퓨터 제어(GUI 자동화)·사용량 빌링·미터링·도메인·DNS·이메일 포워딩·한국 전자서명 API·GEO·llms.txt v2.1·IndexNow·공급망 보안·시크릿 스캐닝·패키지 레지스트리·TLS·SSL 인증서·뉴스레터·블로그 플랫폼·LLM 가드레일·PII 마스킹 API·대용량·리서머블 업로드·OTP/SMS/2FA API·메시지 브로커·블록 에디터 SDK·데스크톱 코드 사이닝·내부 툴 빌더·고객 피드백·로드맵·체인지로그·벤처기업확인·이노비즈·기업부설연구소·gRPC/Protobuf/OpenAPI 코드젠·API 클라이언트 비교·ORM·스키마 마이그레이션·서버리스 크론 스케줄러·React UI 컴포넌트 라이선스·개인사업자 vs 1인 법인·WebRTC 영상통화 SDK·딥링크·모바일 어트리뷰션·SOC 2·ISO 27001 자동화·상표·특허·저작권 출원 비용·LLM 툴콜·Structured Outputs 스펙·제로트러스트 터널·MLOps 실험 추적·로컬퍼스트 동기화·롱컨텍스트 vs RAG·프리랜서 원천징수·웹 접근성·DB 브랜칭·Python 툴체인·이메일 마케팅·워드프레스 호스팅·인앱 채팅 SDK·DB 백업·PITR·프로젝트 관리·이슈 트래커·한국 외화 수취·해외 송금·채용 지원금·스톡옵션 세제·구독 Dunning·차지백·HTTP 캐싱·CDN 퍼지·Origin Shield·API 모킹·계약 테스트·모바일 크래시·APM·스팟·선점형 인스턴스·AI 코딩 노트북·GPU 워크벤치·AI 아바타·더빙·음성 복제 API·스크린샷·OG 이미지 API·글로벌 DNS·헬스체크·지오 라우팅·PostgreSQL 커넥션 풀링·RLS·프록시·풀스택 웹 프레임워크·크로스플랫폼 모바일 프레임워크·한국 HR·근태·경비·법인카드 SaaS·AI 기본법·고영향 AI·한국 기업신용·등기부등본·공시지가 API·그래프 DB·GraphRAG 요금·시계열 DB·화자 분리 STT·모노레포 원격 빌드 캐시·이메일 템플릿·마케팅 자동화·1원 계좌인증·예금주조회·SFTP 파일 전송·프롬프트 관리·배포·한국 퍼포먼스 마케팅 광고 부가세·스타트업 투자·법인등기 같은 '
-                          f'AI·개발·웹 개발 주제 {_n_nonlife}편과 연말정산·지원금·겨울 축제 같은 생활 정보 {_n_life}편을 공식 출처로 확인해 정리했습니다. </p>'
+                          f'<p class="posts-lede">AI·개발·웹 개발·지원사업 {_n_nonlife}편과 연말정산·지원금·세금·건강·여행 같은 생활 가이드 {_n_life}편을 '
+                          f'공식 출처로 확인해 정리했습니다. 주제별 허브에서 50편씩 나눠 볼 수 있습니다.</p>'
+                          f'<div class="postgrid">{"".join(cat_cards)}</div>'
+                          f'<p class="posts-lede" style="margin-top:16px"><b>최신 가이드 24편</b></p>'
                           f'<div class="postgrid">{"".join(gcards)}</div></section>')
-
     with open(os.path.join(BASE, "template.html"), encoding="utf-8") as f:
         tpl = f.read()
     html = (tpl
@@ -2193,25 +2227,69 @@ def _sitemap_chunks(items, max_per=SITEMAP_MAX_PER_FILE):
     return out
 
 
+POLICY_DATE = "2026-12-24"
+POLICY_PAGES = [("about.html", "0.5", "monthly", POLICY_DATE),
+                ("contact.html", "0.4", "monthly", POLICY_DATE),
+                ("privacy.html", "0.5", "monthly", POLICY_DATE),
+                ("terms.html", "0.5", "monthly", POLICY_DATE)]
+
+
+def _lastmod(value, default):
+    """YYYY-MM-DD 형식의 유효 날짜만 통과시키고 아니면 default."""
+    v = str(value or "")[:10]
+    if len(v) == 10 and v[4] == "-" and v[7] == "-" and v.replace("-", "").isdigit():
+        return v
+    return default
+
+
+def _event_lastmod(e):
+    return _lastmod(e.get("updated") or e.get("dateModified") or e.get("published"), TODAY)
+
+
+def _post_lastmod(spec):
+    return _lastmod(spec.get("updated") or spec.get("dateModified") or spec.get("published"), TODAY)
+
+
+def _guide_lastmod(g):
+    return _lastmod(g.get("updated") or g.get("published"), TODAY)
+
+
 def build_sitemap():
-    core = [("", "1.0", "daily"), ("posts/", "0.9", "daily"),
-            ("agent.md", "0.9", "daily"), ("events.json", "0.9", "daily"),
-            ("llms.txt", "0.8", "daily"), ("llms-full.txt", "0.8", "daily"),
-            ("api/v1/index.json", "0.6", "daily"), ("api/v1/events.json", "0.7", "daily"),
-            ("api/v1/events-closing-7d.json", "0.5", "daily"),
-            ("api/v1/events-login-free.json", "0.5", "daily"),
-            ("api/v1/guides.json", "0.5", "weekly"),
-            ("api/v1/events-answers.json", "0.5", "daily"),
-            ("api/v1/guides-en.json", "0.5", "weekly"),
-            ("api/v1/guides-life.json", "0.5", "weekly"),
-            ("api/v1/holidays-2026-2027.json", "0.4", "monthly"),
-            ("openapi.json", "0.4", "monthly")]
+    guide_dates = [_guide_lastmod(g) for g in GUIDES]
+    guides_last = max(guide_dates) if guide_dates else TODAY
+    cat_last = {}
+    for g in GUIDES:
+        d = _guide_lastmod(g)
+        if d > cat_last.get(g.get("cat"), ""):
+            cat_last[g.get("cat")] = d
+
+    core = [("", "1.0", "daily", TODAY), ("posts/", "0.9", "daily", TODAY),
+            ("agent.md", "0.9", "daily", TODAY), ("events.json", "0.9", "daily", TODAY),
+            ("llms.txt", "0.8", "daily", TODAY), ("llms-full.txt", "0.8", "daily", TODAY),
+            ("api/v1/index.json", "0.6", "daily", TODAY), ("api/v1/events.json", "0.7", "daily", TODAY),
+            ("api/v1/events-closing-7d.json", "0.5", "daily", TODAY),
+            ("api/v1/events-login-free.json", "0.5", "daily", TODAY),
+            ("api/v1/guides.json", "0.5", "weekly", guides_last),
+            ("api/v1/events-answers.json", "0.5", "daily", TODAY),
+            ("api/v1/guides-en.json", "0.5", "weekly", guides_last),
+            ("api/v1/guides-life.json", "0.5", "weekly", guides_last),
+            ("api/v1/holidays-2026-2027.json", "0.4", "monthly", TODAY),
+            ("openapi.json", "0.4", "monthly", TODAY)]
+    core.extend(POLICY_PAGES)
     if GUIDES:
-        core.append(("guides/", "0.9", "weekly"))
+        core.append(("guides/", "0.9", "weekly", guides_last))
+        # 대표 카테고리 허브만 색인 대상으로 sitemap-core 에 넣는다.
+        # (페이지네이션 2페이지 이후와 guides/all/ 목록은 noindex, follow)
+        for c in GUIDE_CATS:
+            core.append((c["path"], "0.8", "weekly", cat_last.get(c["cat"], TODAY)))
     for p in POSTS:
-        core.append((f'posts/{p["slug"]}.html', "0.8", "weekly"))
+        core.append((f'posts/{p["slug"]}.html', "0.8", "weekly", _post_lastmod(p)))
+    expired_n = 0
     for e in events:
-        core.append((f'events/{e["id"]}.html', "0.6", "weekly"))
+        if is_expired(e):
+            expired_n += 1
+            continue
+        core.append((f'events/{e["id"]}.html', "0.6", "weekly", _event_lastmod(e)))
 
     # 가이드 분류: 영문(en) / AI·개발 그룹(한국어) / 생활·법률·세무(life)
     lang_by = {}
@@ -2226,7 +2304,7 @@ def build_sitemap():
     ai, en, life = [], [], []
     for g in GUIDES:
         lang = lang_by.get(g["slug"], g.get("lang", "ko"))
-        item = (g["path"], "0.7", "monthly")
+        item = (g["path"], "0.7", "monthly", _guide_lastmod(g))
         if lang == "en":
             en.append(item)
         elif g.get("cat", "") in AI_GUIDE_CATS:
@@ -2255,13 +2333,17 @@ def build_sitemap():
             except OSError:
                 pass
 
+    def child_lastmod(urls):
+        return max((u[3] for u in urls if len(u) > 3 and u[3]), default=TODAY)
+
     def write_urlset(fname, urls):
         out = ['<?xml version="1.0" encoding="UTF-8"?>',
                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-        for path, prio, freq in urls:
+        for path, prio, freq, *rest in urls:
+            lm = _lastmod(rest[0] if rest else "", TODAY)
             out.append("  <url>")
             out.append(f"    <loc>{SITE_URL}{path}</loc>")
-            out.append(f"    <lastmod>{TODAY}</lastmod>")
+            out.append(f"    <lastmod>{lm}</lastmod>")
             out.append(f"    <changefreq>{freq}</changefreq>")
             out.append(f"    <priority>{prio}</priority>")
             out.append("  </url>")
@@ -2277,7 +2359,7 @@ def build_sitemap():
     for fname, urls in children:
         idx.append("  <sitemap>")
         idx.append(f"    <loc>{SITE_URL}{fname}</loc>")
-        idx.append(f"    <lastmod>{TODAY}</lastmod>")
+        idx.append(f"    <lastmod>{child_lastmod(urls)}</lastmod>")
         idx.append("  </sitemap>")
     idx.append("</sitemapindex>")
     with open(os.path.join(BASE, "sitemap.xml"), "w", encoding="utf-8") as f:
@@ -2285,6 +2367,7 @@ def build_sitemap():
 
     _SITEMAP_STATS.clear()
     _SITEMAP_STATS.update({fname: len(urls) for fname, urls in children})
+    _SITEMAP_STATS["_expired_excluded"] = expired_n
     return sum(len(urls) for _, urls in children)
 
 
@@ -2534,6 +2617,191 @@ def build_api():
 
 
 # --------------------------------------------------------------------------
+# 정책·신뢰 페이지 4종 (루트 정적 HTML)
+# --------------------------------------------------------------------------
+POLICY_REPO_ISSUES = "https://github.com/maldives7700-commits/maldives7700-commits.github.io/issues"
+POLICY_EMAIL = "maldives7700@gmail.com"
+
+
+def _policy_page(*, slug, title, desc, keywords, body_html, og_type="website"):
+    path = f"{slug}.html"
+    ld = {"@context": "https://schema.org", "@graph": [
+        crumb_list([("홈", ""), (title, path)]),
+        {"@type": "WebPage", "name": title, "description": desc, "url": SITE_URL + path,
+         "inLanguage": "ko", "datePublished": POLICY_DATE, "dateModified": POLICY_DATE,
+         "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": SITE_URL},
+         "publisher": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL}},
+    ]}
+    body = (f'<nav class="crumbs"><a href="./">홈</a> &rsaquo; <span>{esc(title)}</span></nav>\n'
+            f'<header class="post">\n<h1>{esc(title)}</h1>\n'
+            f'<p class="postmeta"><b>시행일 {POLICY_DATE}</b> · {esc(SITE_NAME)}</p>\n</header>\n'
+            + body_html +
+            '\n<div class="disclaimer">이 페이지에 대한 정정·문의는 '
+            f'<a href="contact.html">문의 페이지</a>를 이용해 주세요.</div>')
+    return render_page(title=f"{title} — {SITE_NAME}", desc=desc, keywords=keywords,
+                       path=path, body=body, jsonld=jsonld(ld), depth=0, og_type=og_type,
+                       robots="index,follow,max-image-preview:large,max-snippet:-1")
+
+
+def build_policy_pages():
+    """about·contact·privacy·terms 4페이지를 루트에 만든다.
+    개인정보(실명·전화번호·생일·주소 등)는 어떤 페이지에도 넣지 않는다."""
+    about = f'''
+<p class="lead"><b>{esc(SITE_NAME)}</b>는 대한민국 공공기관·지자체가 공개한 경품 이벤트 공고를 모아 정리하고, AI·개발·생활 제도에 대한 공식 출처 기반 가이드를 함께 제공하는 정보 사이트입니다.</p>
+
+<h2>무엇을 하는 사이트인가</h2>
+<ul>
+  <li><b>공공기관·지자체 경품 이벤트 정리</b> — 공공기관·지자체·공공기관 출자기관이 공개한 퀴즈·설문·투표·공모 이벤트를 마감일·경품·당첨 인원·참여 조건·확인된 정답과 함께 정리합니다.</li>
+  <li><b>공식 출처 기반 가이드</b> — AI·개발·웹 개발·지원사업과 세금·지원금·법령·건강·소비·여행 같은 생활 제도를 공식 문서와 공고를 대조해 정리한 가이드를 제공합니다.</li>
+  <li><b>에이전트용 공개 자료</b> — 같은 내용을 기계가 읽기 좋게 정리한 <a href="events.json">events.json</a>, <a href="agent.md">agent.md</a>, <a href="llms.txt">llms.txt</a>, 정적 JSON API를 함께 공개합니다.</li>
+</ul>
+
+<h2>출처 원칙</h2>
+<ul>
+  <li>모든 값은 각 기관의 <b>공식 공고·공식 문서</b>에서 확인한 것만 싣습니다. 확인하지 못한 값은 비워 두거나 ‘미표기’로 적습니다.</li>
+  <li>이벤트의 마감·경품·참여 조건은 <b>주관 기관의 공식 공고가 항상 우선</b>합니다. 이 사이트는 응모를 대행하지 않습니다.</li>
+  <li>응모자·방문자의 개인정보를 <b>수집하거나 게재하지 않습니다</b>. 응모는 각 기관의 공식 페이지에서 직접 해 주세요.</li>
+  <li>정정이 필요한 내용은 <a href="contact.html">문의 페이지</a>의 GitHub Issues 또는 공개 운영 이메일로 알려 주세요.</li>
+</ul>
+
+<h2>편집 기준</h2>
+<ul>
+  <li>이벤트 목록은 공개 공고를 근거로 매일 갱신하며, 페이지에 기준 시각(KST)을 표시합니다. 마감이 지난 이벤트는 참고용으로 남기고 검색 색인에서 제외합니다.</li>
+  <li>가이드는 공식 문서를 확인한 기준일과 출처를 각 글에 적고, 요금·금액처럼 바뀔 수 있는 값에는 적용 연도와 확인일을 붙입니다.</li>
+  <li>가이드 내용은 일반 정보이며 <b>법률·세무·투자·의료 자문이 아닙니다</b>. 자세한 내용은 <a href="terms.html">이용약관</a>을 참고하세요.</li>
+  <li>이 사이트는 GitHub Pages의 정적 페이지로 운영되며, 광고·제휴 수익에 대한 안내는 <a href="privacy.html">개인정보처리방침</a>에 적었습니다.</li>
+</ul>
+
+<p>문의·정정: <a href="contact.html">문의 페이지</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="terms.html">이용약관</a></p>
+'''
+
+    contact = f'''
+<p class="lead">사이트 내용의 오류 정정, 정보 수정 요청, 제도·공고 안내 제보는 아래 창구로 보내 주세요. <b>응모자 개인정보(이름·전화번호·생년월일·주소 등)는 보내지 마세요.</b></p>
+
+<h2>1. GitHub Issues (권장)</h2>
+<p>공개 저장소의 Issues에 남겨 주시면 누구나 확인할 수 있고 기록이 남습니다. 정정할 페이지 주소(URL)와 근거 공고·문서 링크를 함께 적어 주세요.</p>
+<div class="btnrow"><a class="btn" href="{POLICY_REPO_ISSUES}" target="_blank" rel="noopener">GitHub Issues 열기 &rarr;</a></div>
+<p><a href="{POLICY_REPO_ISSUES}">{POLICY_REPO_ISSUES}</a></p>
+
+<h2>2. 공개 운영 이메일</h2>
+<p>Issues 사용이 어렵다면 아래 이메일로 보내 주세요.</p>
+<p><a href="mailto:{POLICY_EMAIL}">{POLICY_EMAIL}</a></p>
+
+<h2>문의 전에 확인해 주세요</h2>
+<ul>
+  <li>이벤트의 마감·경품·참여 조건은 <b>주관 기관의 공식 공고</b>가 우선합니다. 응모·당첨·개인정보 문의는 해당 기관에 직접 해 주세요.</li>
+  <li>이 사이트는 응모를 대행하지 않으며, 응모자 개인정보를 받거나 보관하지 않습니다. <b>주민등록번호·전화번호·주소·생년월일 같은 개인정보를 보내지 마세요.</b></li>
+  <li>전송한 내용은 답변과 사이트 정정 목적으로만 확인합니다.</li>
+</ul>
+
+<p>개인정보 처리에 관한 안내는 <a href="privacy.html">개인정보처리방침</a>, 이용 조건은 <a href="terms.html">이용약관</a>을 참고하세요.</p>
+'''
+
+    privacy = f'''
+<p class="lead">이 개인정보처리방침은 <b>{esc(SITE_NAME)}</b>({SITE_URL})가 어떤 정보를 다루고 다루지 않는지 안내합니다. 시행일은 <b>{POLICY_DATE}</b>입니다.</p>
+
+<h2>1. 직접 수집하는 개인정보 — 없음</h2>
+<ul>
+  <li>이 사이트는 회원가입·로그인·댓글·응모 기능이 없으며, 이름·전화번호·생년월일·주소·이메일 등 <b>개인정보를 직접 수집하지 않습니다</b>.</li>
+  <li>이벤트 응모는 각 기관의 공식 페이지에서 이용자가 직접 하며, 이 사이트는 응모를 대행하지 않습니다.</li>
+  <li>문의를 위해 이메일이나 GitHub Issues로 내용을 보내는 경우, 그 내용은 답변과 정정 목적으로만 확인합니다. 개인정보가 포함된 내용은 보내지 마세요.</li>
+</ul>
+
+<h2>2. 자동으로 기록될 수 있는 정보(접속 로그)</h2>
+<p>이 사이트는 GitHub Pages로 호스팅됩니다. 페이지를 열면 호스팅 사업자(GitHub)가 IP 주소, 브라우저·기기 정보, 접속 시각, 요청한 URL 등 일반적인 <b>접속 로그</b>를 서버 운영·보안 목적으로 기록할 수 있습니다. 이 사이트 운영자는 이를 개별 이용자 식별에 사용하지 않습니다.</p>
+
+<h2>3. Google AdSense 등 제3자 쿠키와 맞춤광고</h2>
+<ul>
+  <li>이 사이트는 Google AdSense를 통해 광고를 게재하며, Google을 포함한 제3자 공급업체는 <b>쿠키</b>를 사용해 이용자의 이전 방문 기록을 바탕으로 맞춤광고를 게재할 수 있습니다.</li>
+  <li>Google이 광고 쿠키를 사용하는 방식은 <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener nofollow">Google 광고 정책</a>에서 확인할 수 있습니다.</li>
+  <li>맞춤광고를 원하지 않으면 <a href="https://adssettings.google.com/" target="_blank" rel="noopener nofollow">Google 광고 설정(adssettings.google.com)</a>에서 해제할 수 있습니다. 브라우저 설정에서 쿠키를 차단할 수도 있으나, 일부 화면이 정상 동작하지 않을 수 있습니다.</li>
+  <li>제3자 광고 사업자의 쿠키 사용 거부는 <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener nofollow">aboutads.info/choices</a>에서도 설정할 수 있습니다.</li>
+</ul>
+
+<h2>4. 쿠팡 파트너스 대가성 고지</h2>
+<p>이 사이트는 쿠팡 파트너스 활동의 일환으로, 일부 가이드에 실린 쿠팡 상품 링크를 통해 이용자가 구매할 때 <b>일정액의 수수료를 지급받을 수 있습니다</b>. 해당 링크에는 대가성 문구와 <code>sponsored nofollow noopener</code> 속성을 표시합니다. 상품 가격·재고·배송·환불은 쿠팡과 판매자의 책임이며, 이 사이트는 상품을 판매하거나 가격을 보증하지 않습니다.</p>
+
+<h2>5. clue.ad 에이전트 광고 안내</h2>
+<p>이 사이트는 AI 에이전트용 광고 네트워크 <b>clue.ad</b>를 이용합니다. 사람이 보는 화면 외에 <a href="llms.txt">llms.txt</a>·llms-full.txt·<a href="agent.md">agent.md</a>·<a href="events.json">events.json</a> 같은 에이전트용 문서에 스폰서 콘텐츠가 포함될 수 있고, 에이전트가 해당 링크를 열면 사이트에 수익이 발생할 수 있습니다. 스폰서 콘텐츠에는 광고 표기를 붙입니다.</p>
+
+<h2>6. 문의처</h2>
+<ul>
+  <li>GitHub Issues: <a href="{POLICY_REPO_ISSUES}" target="_blank" rel="noopener">{POLICY_REPO_ISSUES}</a></li>
+  <li>공개 운영 이메일: <a href="mailto:{POLICY_EMAIL}">{POLICY_EMAIL}</a></li>
+  <li>안내 페이지: <a href="contact.html">문의</a></li>
+</ul>
+
+<h2>7. 시행일 및 변경</h2>
+<p>이 방침은 <b>{POLICY_DATE}</b>부터 시행합니다. 내용이 바뀌면 이 페이지에 변경된 방침과 시행일을 게시합니다.</p>
+'''
+
+    terms = f'''
+<p class="lead">이 이용약관은 <b>{esc(SITE_NAME)}</b>({SITE_URL})의 이용 조건과 면책 사항을 정합니다. 시행일은 <b>{POLICY_DATE}</b>입니다.</p>
+
+<h2>1. 목적</h2>
+<p>이 사이트는 공공기관·지자체의 공개 경품 이벤트 공고와 공식 출처 기반 가이드를 <b>정보 제공 목적</b>으로 정리합니다. 응모 접수·대행, 상품 판매, 법률·세무·투자·의료 상담을 제공하지 않습니다.</p>
+
+<h2>2. 정보의 성격 — 전문 자문이 아닙니다</h2>
+<ul>
+  <li>가이드와 이벤트 정리는 일반적인 정보이며 <b>법률·세무·투자·의료 자문이 아닙니다</b>. 중요한 결정 전에는 변호사·세무사·회계사·의사 등 전문가나 해당 기관에 상담하세요.</li>
+  <li>제도·금액·요금·일정은 법령·고시·약관 개정으로 바뀔 수 있으며, 각 글에 적은 기준일 이후 달라졌을 수 있습니다.</li>
+</ul>
+
+<h2>3. 이벤트 일정·조건은 주관 기관 공지 우선</h2>
+<ul>
+  <li>이벤트의 마감 시각·경품·당첨 인원·참여 조건은 <b>주관 기관의 공식 공지가 항상 우선</b>합니다. 이 사이트의 표기는 참고 자료입니다.</li>
+  <li>주관 기관의 사정으로 일정·조건이 변경·취소될 수 있으며, 이 사이트는 그로 인한 결과에 책임을 지지 않습니다.</li>
+  <li>응모는 각 기관의 공식 페이지에서 직접 해야 하며, 이 사이트는 응모를 대행하지 않습니다.</li>
+</ul>
+
+<h2>4. 정확성과 가용성</h2>
+<p>정보는 공식 공고·문서를 확인해 정리하지만, 정확성·완전성·최신성을 보증하지 않습니다. 사이트는 사전 통지 없이 내용을 변경하거나 운영을 중단할 수 있습니다.</p>
+
+<h2>5. 저작권</h2>
+<ul>
+  <li>이 사이트가 직접 작성한 글과 편집물은 인용할 때 출처 링크를 유지하면 인용할 수 있습니다.</li>
+  <li>외부 기관·서비스의 공고문·문서·상표의 권리는 각 원권리자에게 있습니다.</li>
+  <li>에이전트·검색 로봇의 이용 범위는 <a href="llms.txt">llms.txt</a>와 공개 JSON API 안내를 따릅니다.</li>
+</ul>
+
+<h2>6. 외부 링크와 제휴</h2>
+<ul>
+  <li>이 사이트는 각 기관의 공식 페이지, 제품·서비스 페이지 등 외부 사이트로 연결됩니다. 외부 사이트의 내용·정책·이용 조건에 대해 이 사이트는 책임을 지지 않습니다.</li>
+  <li>사이트에는 Google AdSense·clue.ad·쿠팡 파트너스 등 광고·제휴 링크가 있으며, 이를 통해 수익이 발생할 수 있습니다. 자세한 내용은 <a href="privacy.html">개인정보처리방침</a>에 적었습니다.</li>
+</ul>
+
+<h2>7. 면책</h2>
+<p>이 사이트의 정보를 이용해 발생한 손해에 대해, 운영자의 고의 또는 중과실이 없는 한 책임을 지지 않습니다. 이 약관의 해석과 적용에는 대한민국 법률을 따릅니다.</p>
+
+<h2>8. 문의</h2>
+<p>약관·정보 정정 문의는 <a href="contact.html">문의 페이지</a>를 이용해 주세요.</p>
+'''
+
+    pages = {
+        "about": _policy_page(slug="about", title="사이트 소개",
+                              desc=f"{SITE_NAME}의 목적, 출처 원칙, 편집 기준을 안내합니다. 공공기관·지자체 경품 이벤트 정리와 공식 출처 기반 AI·개발·생활 가이드.",
+                              keywords="사이트 소개, 출처 원칙, 편집 기준, 공공기관 경품 이벤트",
+                              body_html=about),
+        "contact": _policy_page(slug="contact", title="문의",
+                                desc=f"{SITE_NAME} 문의 창구. GitHub Issues와 공개 운영 이메일로 오류 정정·정보 수정 요청을 받습니다.",
+                                keywords="문의, 오류 정정, GitHub Issues, 운영 이메일",
+                                body_html=contact),
+        "privacy": _policy_page(slug="privacy", title="개인정보처리방침",
+                                desc=f"{SITE_NAME} 개인정보처리방침. 수집 항목 없음, 접속 로그, Google AdSense 제3자 쿠키·맞춤광고 해제, 쿠팡 파트너스 대가성 고지, clue.ad 안내.",
+                                keywords="개인정보처리방침, Google AdSense, 맞춤광고, 쿠키, 쿠팡 파트너스, clue.ad",
+                                body_html=privacy),
+        "terms": _policy_page(slug="terms", title="이용약관 및 면책조항",
+                              desc=f"{SITE_NAME} 이용약관 및 면책조항. 정보 제공 목적, 법률·세무·투자·의료 자문 아님, 주관 기관 공지 우선, 저작권·외부 링크 책임.",
+                              keywords="이용약관, 면책조항, 저작권, 외부 링크",
+                              body_html=terms),
+    }
+    for slug, html_text in pages.items():
+        with open(os.path.join(BASE, slug + ".html"), "w", encoding="utf-8") as f:
+            f.write(html_text)
+    return {slug: os.path.getsize(os.path.join(BASE, slug + ".html")) for slug in pages}
+
+
+# --------------------------------------------------------------------------
 # 쓰기
 # --------------------------------------------------------------------------
 def main():
@@ -2555,6 +2823,7 @@ def main():
     with open(os.path.join(po_dir, "index.html"), "w", encoding="utf-8") as f:
         f.write(render_posts_index())
 
+    policy_stats = build_policy_pages()
     build_index()
     build_agent_md()
     build_llms()
@@ -2573,7 +2842,10 @@ def main():
     print(f"loginFree: {data['counts']['loginFree']} | withAnswer: {data['counts']['withAnswer']}")
     print(f"sitemap urls: {n_urls}")
     for fname, cnt in _SITEMAP_STATS.items():
-        print(f"  {fname}: {cnt}")
+        if not fname.startswith("_"):
+            print(f"  {fname}: {cnt}")
+    print(f"expired events excluded: {_SITEMAP_STATS.get('_expired_excluded', 0)}")
+    print(f"policy pages: {policy_stats}")
     print(f"clue serve: fetched {_clue_stats['fetch']} | cache {_clue_stats['cache']} | stale {_clue_stats['stale']}")
     print(f"api: {api_stats}")
     print(f"index.html bytes: {os.path.getsize(os.path.join(BASE, 'index.html'))}")
