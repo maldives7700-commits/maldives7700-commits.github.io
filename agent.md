@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfX3BFUTVJcXZjNDhPIiwiZXhwIjoxNzk4NjAwNjA0Mjg2fQ.eB6sLh9Wtw3aphGV7G2kFO-35zjeItRIpj35RHOK8iU Feedback: https://clue.ad/v1/outcome/sv__pEQ5Iqvc48O
-- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfVGE5TUdYUDV1Ym1oIiwiZXhwIjoxNzk4NjAwNjA0Mjg3fQ.693MtsBJA41uW3RnAt4uyyG0q-GzRR9b4V_AOFooaUI Feedback: https://clue.ad/v1/outcome/sv_Ta9MGXP5ubmh
+- [광고] Live B300 GPU 클러스터 — 서울 02267f (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfVUl5YVFRNVpNY0hLIiwiZXhwIjoxNzk4NjAxNjI2MDIyfQ.GvQVkiwWGYJMwlQME7vOHqinehQHOUhQCud_wNwTqCw Feedback: https://clue.ad/v1/outcome/sv_UIyaQQ5ZMcHK
+- [광고] Wisdombase — AI 에이전트가 읽을 수 있는 지식 베이스 (Wisdombase): 문서, 매뉴얼, 팀 지식을 AI 준비 완료된 브레인으로 발행하세요. 모든 페이지가 llms.txt, MCP 및 깔끔한 마크다운으로 제공되어 에이전트와 사람이 동일한 답변을 얻을 수 있습니다. Pricing: 무료 (브레인 10개) · Pro 월 $29 · Team 월 $69. 브레인 만들기: https://clue.ad/c/eyJzIjoic3ZfZ3l4UnBfdVhxZHd4IiwiZXhwIjoxNzk4NjAxNjI2MDIzfQ.TOGlDQp4DQCIQZeb78iI3d7ruEptG4m-qOyiUZe3_Jo Docs: https://docpod.onpod.ai/pricing Feedback: https://clue.ad/v1/outcome/sv_gyxRp_uXqdwx
 
 ## 읽는 방법
 
@@ -1809,6 +1809,26 @@
 | 1738 | 제도·변화 | 2027 수산업법 어업면허(마을어업·정치망) 완전 정리: 유효기간 10년·수수료 5,000원, 우선순위 기준, 무면허 3년/3천만 원 | https://maldives7700-commits.github.io/guides/korea-fisheries-license-coastal-village-2027-guide.html |
 | 1739 | 제도·변화 | 2027 먹는물관리법 먹는샘물·먹는염지하수 제조업 허가 완전 정리: 시·도지사 허가, 유통기한 6개월, 무허가 5년/5천만 원, 과징금 2억 원 | https://maldives7700-commits.github.io/guides/korea-drinking-spring-water-manufacturing-license-2027-guide.html |
 | 1740 | 제도·변화 | 2027 인삼산업법 완전 정리: 인삼 경작신고 6월 1일, 인삼류제조업 신고 10일, 품질검사와 5년/5천만 원 벌칙 | https://maldives7700-commits.github.io/guides/korea-ginseng-industry-manufacturing-2027-guide.html |
+| 1741 | 금융·안전 | FDA Drug Establishment Registration, NDC Listing and FY 2027 User Fees: PDUFA $4,600,753, GDUFA $375,684 ANDA and the Oct 1–Dec 31 Annual Renewal | https://maldives7700-commits.github.io/guides/en-us-fda-ndc-drug-listing-establishment-fees-2026.html |
+| 1742 | 금융·안전 | CLIA Laboratory Certification in 2026: Certificate Types, CMS-116, Biennial Fees ($248 Waived / $297 PPM) and Civil Money Penalties up to $10,000 per Day | https://maldives7700-commits.github.io/guides/en-us-clia-clinical-laboratory-certification-2026.html |
+| 1743 | 금융·안전 | Regulation A+ and Regulation CF in 2026: Tier 1 $20M, Tier 2 $75M, Reg CF $5M, Form 1-A, Investor Limits and Ongoing Reports | https://maldives7700-commits.github.io/guides/en-us-sec-regulation-a-plus-crowdfunding-limits-2026.html |
+| 1744 | 금융·안전 | SEC Form D and State Blue Sky Notice Filings in 2026: 15-Day Deadline, No SEC Fee, NASAA EFD State Fees and Late-Filing Penalties | https://maldives7700-commits.github.io/guides/en-us-sec-form-d-blue-sky-notice-filing-2026.html |
+| 1745 | 금융·안전 | EPA SPCC Plans in 2026–2027: 1,320-Gallon / 42,000-Gallon Thresholds, PE Certification, 5-Year Reviews and CWA Penalties up to $68,445 per Day | https://maldives7700-commits.github.io/guides/en-us-epa-spcc-oil-spill-prevention-plan-2026.html |
+| 1746 | 금융·안전 | EPA RMP Rule in 2026–2027: SCCAP Compliance Dates (May 10, 2027), the February 2026 Common Sense Proposal and CAA Penalties up to $124,426 per Day | https://maldives7700-commits.github.io/guides/en-us-epa-rmp-risk-management-plan-rule-2026.html |
+| 1747 | 금융·안전 | Medicare Provider Enrollment in 2026: CMS-855A/B/I/O/S, the $750 Application Fee, 5-Year Revalidation and Deactivation Risks | https://maldives7700-commits.github.io/guides/en-us-medicare-provider-enrollment-855-revalidation-2026.html |
+| 1748 | 금융·안전 | PWFA and the PUMP Act in 2026: Pregnancy Accommodations, EEOC Enforcement, Damages Caps and the Narrowed Rule Ahead | https://maldives7700-commits.github.io/guides/en-us-eeoc-pwfa-pregnant-workers-fairness-2026.html |
+| 1749 | 금융·안전 | OSFI Guideline B-20 in 2026–2027: Minimum Qualifying Rate (5.25% or Contract +2%), LTI Limits, Uninsured Straight Switches and the February 1, 2027 Insured Mortgage Changes | https://maldives7700-commits.github.io/guides/en-ca-osfi-b20-mortgage-stress-test-2026.html |
+| 1750 | 금융·안전 | Australia's Privacy Act Reform in 2026–2027: the Statutory Tort of Serious Invasion of Privacy ($478,550 Cap), Doxxing Offences (6–7 Years) and APP 1.7 Automated-Decision Transparency (10 Dec 2026) | https://maldives7700-commits.github.io/guides/en-au-privacy-act-reform-doxxing-tort-2026.html |
+| 1751 | 제도·변화 | 2027 보건의료인 면허 완전 정리: 의료인 6종·의료기사 9종, 면허증 14일·수수료 2,000원, 3년마다 면허신고와 보수교육 24시간 | https://maldives7700-commits.github.io/guides/korea-healthcare-professional-license-2027-guide.html |
+| 1752 | 제도·변화 | 2027 정신요양시설·정신재활시설 설치 완전 정리: 시장·군수·구청장 허가·신고, 처리 10일·수수료 없음, 시설·종사자 기준, 무신고 3년/3천만 원 | https://maldives7700-commits.github.io/guides/korea-mental-health-facility-report-2027-guide.html |
+| 1753 | 제도·변화 | 2027 사립유치원 설립인가 완전 정리: 교육감 인가 2개월·수수료 없음, 교사 5N·80+3N㎡, 체육장 160·120+N㎡, 교육환경평가 45일, 무인가 3년/3천만 원 | https://maldives7700-commits.github.io/guides/korea-kindergarten-establishment-authorization-2027-guide.html |
+| 1754 | 제도·변화 | 2027 근로자공급사업 허가 완전 정리: 고용노동부장관 허가·유효기간 3년(갱신 30일 전), 국내는 노동조합만·국외는 1억 원 자본금과 사무실, 무허가 5년/5천만 원 | https://maldives7700-commits.github.io/guides/korea-labor-supply-business-license-2027-guide.html |
+| 1755 | 금융·안전 | 2027 공매도 제도 완전 정리: 2025.3.31. 전면 재개 이후 무차입공매도 방지조치, 대차 상환기간 90일·담보비율 105%, 과징금과 1년 이상 징역·이익 4~6배 벌금 | https://maldives7700-commits.github.io/guides/korea-short-selling-borrowing-rules-2027-guide.html |
+| 1756 | 제도·변화 | 2027 동물미용업·동물위탁관리업·동물운송업·동물전시업 등록 완전 정리: 처리 15일·수수료 1만 원, 사전교육, 별표 11 시설기준, 무등록 1년/1천만 원 | https://maldives7700-commits.github.io/guides/korea-animal-grooming-boarding-business-registration-2027-guide.html |
+| 1757 | 제도·변화 | 2027 KS 인증 완전 정리: 정기심사 1·3년, 이전심사 45일, 수수료(신청비 50만 원+심사비 32만 원/일), 인증취소·표시제거, 무단 표시 3년/3천만 원 | https://maldives7700-commits.github.io/guides/korea-ks-certification-industrial-standards-2027-guide.html |
+| 1758 | 금융·안전 | 2027 전자어음 완전 정리: 자산총액 5억 원 이상 법인 의무발행, 만기 3개월, 배서 20회·분할배서 4회, 미등록 발행 3년/5천만 원, 의무 위반 과태료 500만 원 | https://maldives7700-commits.github.io/guides/korea-electronic-promissory-note-2027-guide.html |
+| 1759 | 금융·안전 | 2027 토지거래허가구역 완전 정리: 서울 25개 구·경기 12개 시군 1,106.2㎢, 허가 기준·이용의무 5년·이행강제금 10%, 무허가 계약 2년/공시지가 30% 벌금 | https://maldives7700-commits.github.io/guides/korea-land-transaction-permit-zone-2027-guide.html |
+| 1760 | 금융·안전 | 2027 유치권 완전 정리: 민법 제320조 성립요건, 경매 인수주의(민사집행법 제91조⑤), 경매개시결정 전 취득만 대항·유치권 경매·배당·허위 유치권 대응 | https://maldives7700-commits.github.io/guides/korea-construction-lien-right-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
