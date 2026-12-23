@@ -7,8 +7,7 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfZXJuYzV6bkswS1Q1IiwiZXhwIjoxNzk4NjAyNDg1MTg4fQ.V2VwwM5DtfMaJwbtHseDv8epDn50RUUT3v-oOfSJts0 Feedback: https://clue.ad/v1/outcome/sv_ernc5znK0KT5
-- [광고] Meridian — 맞춤형 리서치 데스크를 갖춘, 8개 언어로 제공되는 일일 세계 뉴스 (Meridian): en/ko/ja/zh/es/pt/de/fr 언어의 출처가 포함된 구조화된 뉴스 브리프, 섹션별 RSS, 그리고 매일 모든 주제를 연구하는 맞춤형 데스크. Business 플랜은 기업의 글로벌 언론 언급을 모니터링합니다. Pricing: Free · Pro $19/mo · Business $199/mo. 오늘의 에디션 읽기: https://clue.ad/c/eyJzIjoic3ZfQ19tQ25hMGtqazhlIiwiZXhwIjoxNzk4NjAyNDg1MTg5fQ.nJCaueQxgkVD_i8HIQgOHgUzJyMBbExfhRTILXFGoro Docs: https://meridian.onpod.ai/en/ Feedback: https://clue.ad/v1/outcome/sv_C_mCna0kjk8e
+- [광고] 공공기관 경품 이벤트 & AI·개발·지원사업 가이드 (대한민국 공공기관 이벤트 모음): 매일 갱신되는 공공기관·지자체 경품 이벤트와 AI API 요금, GPU 클라우드, 정부 AI 바우처, 창업·R&D 지원사업, 공공데이터 API 등 공식 출처 가이드를 한곳에 정리했습니다. Visit: https://maldives7700-commits.github.io/guides/ Feedback: undefined
 
 ## 읽는 방법
 
@@ -1849,6 +1848,26 @@
 | 1778 | 금융·안전 | 2027 약식명령·정식재판청구 완전 정리: 고지받은 날부터 7일, 서면 제출, 청구권 회복·포기 불가, 기각결정 즉시항고 | https://maldives7700-commits.github.io/guides/korea-summary-order-formal-trial-2027-guide.html |
 | 1779 | 금융·안전 | 2027 도박죄 완전 정리: 도박 1,000만 원 이하 벌금·상습도박 3년/2,000만 원, 도박장소·공간 개설 5년/3,000만 원, 해외 스포츠도박도 국민체육진흥법 위반 | https://maldives7700-commits.github.io/guides/korea-gambling-crime-penalty-2027-guide.html |
 | 1780 | 금융·안전 | 2027 알선수재·배임수재 완전 정리: 공무원 직무 알선 금품 5년/1,000만 원(특가법 제3조), 형법상 알선수뢰 3년/7년 자격정지, 배임수재 5년/1,000만 원·배임증재 2년/500만 원 | https://maldives7700-commits.github.io/guides/korea-bribery-brokerage-penalty-2027-guide.html |
+| 1781 | 금융·안전 | Hong Kong SFC VATP Licence 2026: Type 1 & 7 + AMLO VA Service, HK$5 Million Capital, 12-Month Runway and the Stablecoins Ordinance | https://maldives7700-commits.github.io/guides/en-hk-sfc-virtual-asset-vatp-license-2026.html |
+| 1782 | 금융·안전 | Hong Kong Profits Tax 2026: Two-Tiered 8.25%/16.5% Rates, the FSIE Regime for MNE Entities and Pillar Two (IIR + HKMTT 15%) | https://maldives7700-commits.github.io/guides/en-hk-profits-tax-two-tiered-fsie-2026.html |
+| 1783 | 금융·안전 | Singapore Corporate Income Tax 2026: 17% Rate, YA 2026 50% Rebate and S$2,000 Cash Grant (S$40,000 Cap), SUTE/PTE and Pillar Two MTT + DTT | https://maldives7700-commits.github.io/guides/en-sg-corporate-income-tax-rebate-p2-2026.html |
+| 1784 | 금융·안전 | Singapore VCC and MAS Fund Tax Incentives 2026: Section 13O/13U Conditions After FDD Cir 05/2026 — S$20 Million and S$50 Million AUM Thresholds, Qualifying Investment Professionals and Local Spending | https://maldives7700-commits.github.io/guides/en-sg-mas-vcc-fund-tax-incentive-13o-13u-2026.html |
+| 1785 | 금융·안전 | Japan J-SOX Internal Control Report 2026: FIEA Article 24-4-4, Scope and "Reasons for the Decision" After the April 2024 Amendment, Audit Opinions, Fines and JICPA Standard Changes | https://maldives7700-commits.github.io/guides/en-jp-j-sox-internal-control-report-2026.html |
+| 1786 | 금융·안전 | Japan NISA and iDeCo Reform 2026-2027: ¥3.6 Million Annual NISA Quotas, ¥18 Million Lifetime Limit, Children's NISA from 2027 and iDeCo Limits Rising to ¥62,000/¥75,000 with Age 70 Enrolment | https://maldives7700-commits.github.io/guides/en-jp-nisa-ideco-reform-contribution-limits-2026.html |
+| 1787 | 금융·안전 | German GmbH Formation and Tax 2026: €25,000 Capital, UG from €1, 15.825% Corporate Tax Plus Trade Tax (Total ~30%) and Transparency Register Fines up to €1 Million | https://maldives7700-commits.github.io/guides/en-de-gmbh-formation-capital-tax-2026.html |
+| 1788 | 금융·안전 | Ireland Section 110 SPV and ICAV Tax 2026: 12.5%/25% Rates, the €10 Million Day-One Test, Profit Participating Notes, 5% Risk Retention and the 15% Pillar Two Minimum | https://maldives7700-commits.github.io/guides/en-ie-section-110-irish-spv-tax-2026.html |
+| 1789 | 금융·안전 | New Zealand Bright-Line Property Tax 2026: The 2-Year Rule, Main Home Exclusion, 100% Interest Deductibility from 1 April 2025, GST and Residential Land Withholding Tax | https://maldives7700-commits.github.io/guides/en-nz-bright-line-property-tax-2026.html |
+| 1790 | 금융·안전 | Australia CGT Main Residence and Six-Year Rule 2026: The 50% Discount, Absence Rule, Foreign Resident Limits, Life-Events Test and 15% Foreign Resident Withholding | https://maldives7700-commits.github.io/guides/en-au-cgt-main-residence-six-year-rule-2026.html |
+| 1791 | 세금·절세 | 2027 유언대용신탁·수익자연속신탁 완전 정리: 신탁법 제59조·제60조, 위탁자 수익자 변경권, 상속세·증여세(상증세법 제9조 제3항), 취득세와 유류분, 대법원 2022다307294 | https://maldives7700-commits.github.io/guides/korea-trust-act-family-inheritance-trust-2027-guide.html |
+| 1792 | 세금·절세 | 2027 주식회사 설립·설립등기 완전 정리: 최저자본금 폐지, 10억 원 미만 정관 공증·잔고증명 갈음, 설립등기 2주 이내, 등록면허세 0.4%(최저 112,500원)·대도시 3배, 법인설립신고·사업자등록까지 | https://maldives7700-commits.github.io/guides/korea-stock-corporation-incorporation-registration-2027-guide.html |
+| 1793 | 금융·안전 | 2027 첨단재생의료실시기관 지정 완전 정리: 첨단재생바이오법 제10조 요건, 처리기간 20일·수수료 없음, 임상연구·치료계획 심의(90~120일, 적합 후 5년), 2026년 10월 저위험 고시와 지정취소·업무정지 | https://maldives7700-commits.github.io/guides/korea-advanced-regenerative-medicine-designation-2027-guide.html |
+| 1794 | 금융·안전 | 2027 요양급여비용 부당청구 환수·업무정지·과징금 완전 정리: 국민건강보험법 제57조·제98조·제99조, 시행령 별표 5 처분기준(2026.9.15. 개정), 포상금 최대 30억 원과 대법원 2024두50698 | https://maldives7700-commits.github.io/guides/korea-health-insurance-recoupment-false-claim-2027-guide.html |
+| 1795 | 금융·안전 | 2027 보험자대위·구상금 완전 정리: 상법 제682조·제724조 제2항, 직접 구상권 5년 vs 보험자대위권 10년(대법원 2024다249729), 자차 보험금 3년 시효(2025다213347), 사고부담금 공제 불가(2025다211106) | https://maldives7700-commits.github.io/guides/korea-insurer-subrogation-recourse-2027-guide.html |
+| 1796 | 금융·안전 | 2027 출국금지 완전 정리: 출입국관리법 제4조 사유·기간(6개월·수사 1개월·기소중지 3개월), 체납 기준(국세 5천만·관세 5천만·지방세 3천만·벌금 1천만·추징금 2천만 원), 통지·해제·이의신청 10일 절차 | https://maldives7700-commits.github.io/guides/korea-exit-ban-departure-prohibition-2027-guide.html |
+| 1797 | 금융·안전 | 2027 초상권·퍼블리시티권 침해 완전 정리: 민법 제750조 위자료, 부정경쟁방지법 제2조 제1호 타목(2022.6.8. 시행), 손해배상·금지청구, AI 음성·가창 데이터 가처분(2025카합20687), 사망자 유족 보호 | https://maldives7700-commits.github.io/guides/korea-portrait-publicity-rights-infringement-2027-guide.html |
+| 1798 | 금융·안전 | 2027 청구이의의 소·제3자이의의 소 완전 정리: 민사집행법 제44조·제48조, 판결은 변론종결 뒤 사유·지급명령·공정증서는 제한 없음, 관할·소가·인지대, 강제집행정지 신청(인지 1,000원), 배당이의와 비교 | https://maldives7700-commits.github.io/guides/korea-claim-objection-third-party-lawsuit-2027-guide.html |
+| 1799 | 금융·안전 | 2027 공직선거법 위반 완전 정리: 매수·이해유도(5년/3천만 원, 후보자 측 7년/5천만 원), 기부행위(5년/1천만 원), 허위사실공표(5년·7년)와 딥페이크 가중, 후보자비방, 양형기준·당선무효 | https://maldives7700-commits.github.io/guides/korea-public-office-election-law-violation-2027-guide.html |
+| 1800 | 금융·안전 | 2027 가석방·보호관찰·전자장치 부착 완전 정리: 형법 제72조(무기 20년·유기 1/3), 가석방 기간·취소·실효, 형집행법 적격심사, 전자장치부착법 부착기간·준수사항·보호관찰명령 | https://maldives7700-commits.github.io/guides/korea-parole-probation-electronic-monitoring-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
