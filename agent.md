@@ -2188,6 +2188,26 @@
 | 2118 | 금융·안전 | 2026~2027 스포츠산업 진흥법 완전 정리 — 5년 기본계획, 진흥시설 지정, 프로스포츠 25년 특례, 장애인·노인 스포츠관람권 | https://maldives7700-commits.github.io/guides/korea-sports-industry-promotion-act-2027-guide.html |
 | 2119 | 금융·안전 | 2026~2027 예술인 복지법 완전 정리 — 예술활동증명, 서면계약·표준계약서, 예술인 고용보험, 예술인패스, 공제사업(2026.10.29.) | https://maldives7700-commits.github.io/guides/korea-artists-welfare-act-2027-guide.html |
 | 2120 | 금융·안전 | 2026~2027 국가연구개발혁신법 완전 정리 — 협약·연구개발비 정산 3개월, 성과·기술료, 부정행위 참여제한 10년·제재부가금 5배 | https://maldives7700-commits.github.io/guides/korea-national-rd-innovation-act-2027-guide.html |
+| 2121 | 금융·안전 | IRC §§856–857 REIT Taxation in 2026: the 95%/75% Income Tests, Quarter-End Asset Tests, 90% Distribution and the 100% Prohibited-Transaction Tax | https://maldives7700-commits.github.io/guides/en-us-section-856-857-reit-taxation-rules-2026.html |
+| 2122 | 금융·안전 | IRC §§860A–860G REMIC Taxation in 2026: Qualified Mortgages, Prohibited Transactions, Excess Inclusion and the 100% Contribution Tax | https://maldives7700-commits.github.io/guides/en-us-section-860a-remic-securitization-tax-2026.html |
+| 2123 | 금융·안전 | IRC §7704 Publicly Traded Partnerships and MLPs in 2026: the 90% Qualifying Income Test, Energy Income and UBTI | https://maldives7700-commits.github.io/guides/en-us-section-7704-ptp-master-limited-partnership-2026.html |
+| 2124 | 금융·안전 | IRC §163(i) AHYDO in 2026: Applicable High Yield Discount Obligations, Significant OID and the Disqualified-Portion Denial | https://maldives7700-commits.github.io/guides/en-us-section-163i-ahydo-disqualified-interest-2026.html |
+| 2125 | 금융·안전 | IRC §467 Rental Agreements in 2026: Present-Value Accrual, Proportional Rental Accrual and Constant Rental Accrual | https://maldives7700-commits.github.io/guides/en-us-section-467-rental-agreements-accrual-2026.html |
+| 2126 | 금융·안전 | IRC §269 Acquisitions to Evade or Avoid Income Tax in 2026: the 50% Control Test, Principal Purpose and §382 Interaction | https://maldives7700-commits.github.io/guides/en-us-section-269-acquisitions-to-evade-tax-2026.html |
+| 2127 | 금융·안전 | IRC §415 Retirement Plan Limits in 2026: $290,000 DB Benefit, $72,000 DC Additions, $360,000 Compensation Cap | https://maldives7700-commits.github.io/guides/en-us-section-415-retirement-plan-contribution-limits-2026.html |
+| 2128 | 금융·안전 | IRC §414 Controlled Group, Affiliated Service Group and Leased Employee Rules in 2026 | https://maldives7700-commits.github.io/guides/en-us-section-414-controlled-group-affiliated-service-2026.html |
+| 2129 | 금융·안전 | IRC §4972 and §4973 in 2026: the 10% Tax on Nondeductible Plan Contributions and the 6% Tax on Excess IRA and HSA Contributions | https://maldives7700-commits.github.io/guides/en-us-section-4972-nondeductible-plan-contributions-2026.html |
+| 2130 | 금융·안전 | IRC §367 Outbound Corporate Transfers in 2026: the §367(a) Gain Rule, §367(d) Intangible Deemed Payments, GRAs and Form 926 | https://maldives7700-commits.github.io/guides/en-us-section-367-outbound-corporate-transfers-2026.html |
+| 2131 | 금융·안전 | 2026~2027 과학기술기본법 완전 정리 — 과학기술기본계획·R&D 예산 배분 일정, 구축형 사업추진심사(1,000억·500억), 과학기술진흥기금 | https://maldives7700-commits.github.io/guides/korea-science-technology-basic-act-2027-guide.html |
+| 2132 | 금융·안전 | 2026~2027 기술의 이전 및 사업화 촉진에 관한 법률 완전 정리 — 기술평가기관·기술신탁 허가·기술거래사·공공기술 이전 | https://maldives7700-commits.github.io/guides/korea-technology-transfer-commercialization-act-2027-guide.html |
+| 2133 | 금융·안전 | 2026~2027 중소기업창업 지원법 완전 정리 — 창업기업 7년 기준, 창업기업 확인, 공장 설립계획 승인, 창업보육센터 | https://maldives7700-commits.github.io/guides/korea-small-medium-startup-support-act-2027-guide.html |
+| 2134 | 금융·안전 | 2026~2027 소재·부품·장비산업 특별법 완전 정리 — 특화선도기업·전문기업 확인, 특화단지·규제특례, 2026년 시행계획 | https://maldives7700-commits.github.io/guides/korea-materials-parts-equipment-special-act-2027-guide.html |
+| 2135 | 금융·안전 | 2026~2027 산업기술혁신 촉진법 완전 정리 — 신기술(NET)·신제품(NEP) 지정, 공공기관 20% 의무구매, 유효기간·연장 | https://maldives7700-commits.github.io/guides/korea-industrial-technology-innovation-act-2027-guide.html |
+| 2136 | 금융·안전 | 2026~2027 국가표준기본법 완전 정리 — 국가표준심의회·제6차 기본계획, SI 측정단위, 적합성평가·KC 마크, 시험기관 인정 | https://maldives7700-commits.github.io/guides/korea-national-standards-framework-act-2027-guide.html |
+| 2137 | 금융·안전 | 2026~2027 뿌리산업 진흥과 첨단화에 관한 법률 완전 정리 — 핵심 뿌리기술·뿌리기술 전문기업, 특화단지, 창업·첨단화 지원 | https://maldives7700-commits.github.io/guides/korea-roots-industry-promotion-act-2027-guide.html |
+| 2138 | 금융·안전 | 2026~2027 전기용품 및 생활용품 안전관리법(전안법) 완전 정리 — 안전인증·안전확인·공급자적합성확인, 벌칙·과태료, KC 인증 | https://maldives7700-commits.github.io/guides/korea-product-safety-kc-certification-act-2027-guide.html |
+| 2139 | 금융·안전 | 2026~2027 지방교부세법 완전 정리 — 내국세 19.24%, 보통 97%·특별 3%, 기준재정수요·수입, 특별교부세 40/50/10, 미래대응기금 | https://maldives7700-commits.github.io/guides/korea-local-shared-tax-grant-act-2027-guide.html |
+| 2140 | 금융·안전 | 2026~2027 우주개발 진흥법 완전 정리 — 우주발사체 발사허가, 우주물체 예비등록 180일·등록 90일, 우주사업자·우주신기술·투자진흥지구 | https://maldives7700-commits.github.io/guides/korea-space-development-promotion-act-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
