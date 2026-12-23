@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfaVRhTTZ3U0h0WWQ2IiwiZXhwIjoxNzk4NjE0NDgzNDc1fQ.BHs9Y1k1G6BNNi3iB-GjAqjCR1FIX9plablCWSZIH54 Feedback: https://clue.ad/v1/outcome/sv_iTaM6wSHtYd6
-- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfMmh3RVBoNFRBRk12IiwiZXhwIjoxNzk4NjE0NDgzNDc1fQ.OE7OnTyhqCHu0x9ELJuixUCPaZjafpzGVD2MxMGa218 Feedback: https://clue.ad/v1/outcome/sv_2hwEPh4TAFMv
+- [광고] Live B300 GPU 클러스터 — 서울 8f3b79 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfVFctQzBvR2txWEk0IiwiZXhwIjoxNzk4NjE1Nzg5NzIzfQ.MQR7y0hv1J0uzpbPX6CCJH1JLO9LlqRMd1jg-t-SSkM Feedback: https://clue.ad/v1/outcome/sv_TW-C0oGkqXI4
+- [광고] Meridian — 맞춤형 리서치 데스크를 갖춘, 8개 언어로 제공되는 일일 세계 뉴스 (Meridian): en/ko/ja/zh/es/pt/de/fr 언어의 출처가 포함된 구조화된 뉴스 브리프, 섹션별 RSS, 그리고 매일 모든 주제를 연구하는 맞춤형 데스크. Business 플랜은 기업의 글로벌 언론 언급을 모니터링합니다. Pricing: Free · Pro $19/mo · Business $199/mo. 오늘의 에디션 읽기: https://clue.ad/c/eyJzIjoic3ZfRmpranpwRy1Ia3I3IiwiZXhwIjoxNzk4NjE1Nzg5NzI0fQ.3UVheaEEbmS9rsrW68BkaKcgnX95grG_SmXneUbMSq4 Docs: https://meridian.onpod.ai/en/ Feedback: https://clue.ad/v1/outcome/sv_FjkjzpG-Hkr7
 
 ## 읽는 방법
 
@@ -2049,6 +2049,26 @@
 | 1978 | 금융·안전 | 2027 생물다양성법 완전 정리 — 유입주의·생태계교란·위해우려 생물 규제, 허가·신고, 생물자원 획득 신고와 이익 공유(ABS) | https://maldives7700-commits.github.io/guides/korea-biodiversity-eco-disturbing-species-abs-2027-guide.html |
 | 1979 | 금융·안전 | 2027 폐기물 국가 간 이동법 완전 정리 — 수출·수입 허가(10일), 바젤협약 동의, 보증금·보험, 수입폐기물 처리와 벌칙(5년/5천만) | https://maldives7700-commits.github.io/guides/korea-waste-import-export-transboundary-2027-guide.html |
 | 1980 | 금융·안전 | 2027 인체조직안전법 완전 정리 — 조직은행 허가(유효 3년), 의료관리자, 기증 동의·채취, 적합성 검사와 벌칙(무기징역·5년/5천만) | https://maldives7700-commits.github.io/guides/korea-human-tissue-bank-license-2027-guide.html |
+| 1981 | 금융·안전 | Section 1231 Property Sales in 2026: Net Gain as Capital Gain, Net Loss as Ordinary, the 5-Year Recapture Lookback and Form 4797 Part I | https://maldives7700-commits.github.io/guides/en-us-section-1231-property-gain-loss-recapture-2026.html |
+| 1982 | 금융·안전 | Section 1245 and 1250 Depreciation Recapture in 2026: Ordinary Recapture on Equipment, the 25% Unrecaptured Section 1250 Rate and Form 4797 Part III | https://maldives7700-commits.github.io/guides/en-us-section-1245-1250-depreciation-recapture-2026.html |
+| 1983 | 금융·안전 | Section 1041 Divorce Property Transfers in 2026: Tax-Free Carryover Basis, the 1-Year/6-Year Timing Rules, Alimony After OBBBA and QDROs | https://maldives7700-commits.github.io/guides/en-us-section-1041-divorce-property-transfer-tax-2026.html |
+| 1984 | 금융·안전 | Section 1014 Step-Up Basis in 2026: Date-of-Death FMV, Community Property vs Joint Tenancy, No Step-Up for IRD Under Section 691 and Consistent Basis | https://maldives7700-commits.github.io/guides/en-us-section-1014-step-up-basis-inheritance-2026.html |
+| 1985 | 금융·안전 | Section 1035 Exchanges in 2026: Life, Annuity and Qualified LTC Swaps, Carryover Basis, Partial Exchanges (180 Days) and the MEC 7-Pay Test | https://maldives7700-commits.github.io/guides/en-us-section-1035-life-insurance-annuity-exchange-2026.html |
+| 1986 | 금융·안전 | Section 1033 Involuntary Conversions in 2026: The 2-, 3- and 4-Year Replacement Periods, Condemnation and Disaster Rules, and Form 4684 | https://maldives7700-commits.github.io/guides/en-us-section-1033-involuntary-conversion-replacement-2026.html |
+| 1987 | 금융·안전 | Section 280E and Cannabis Tax in 2026: Schedule III Rescheduling, Notice 2027-6 Transition Relief, the COGS Exception and Dual-Use Operators | https://maldives7700-commits.github.io/guides/en-us-section-280e-cannabis-tax-schedule-iii-2026.html |
+| 1988 | 금융·안전 | Section 183 Hobby Loss Rule in 2026: The 3-of-5 (2-of-7 Horse) Presumption, the Nine Factors and Why Hobby Expenses Are Not Deductible | https://maldives7700-commits.github.io/guides/en-us-section-183-hobby-loss-rule-3-of-5-2026.html |
+| 1989 | 금융·안전 | Section 280A Home Office and Vacation Rental Rules in 2026: Simplified $5/sq ft (300 sq ft), the 14-Day/10% Test and the Augusta Rule | https://maldives7700-commits.github.io/guides/en-us-section-280a-home-office-vacation-rental-2026.html |
+| 1990 | 금융·안전 | Section 195, 248 and 197 in 2026: $5,000 Startup and Organizational Deductions, 180-Month Amortization and 15-Year Intangibles | https://maldives7700-commits.github.io/guides/en-us-section-195-startup-costs-197-intangibles-2026.html |
+| 1991 | 금융·안전 | 2027 검역법 완전 정리 — 검역조사·Q-CODE 건강상태 신고(과태료 1천만 원), 격리·입국거부, 무작위 표본조사와 벌칙 | https://maldives7700-commits.github.io/guides/korea-quarantine-act-port-airport-penalty-2027-guide.html |
+| 1992 | 금융·안전 | 2027 감염병예방법 완전 정리 — 법정감염병 1~4급·신고의무, 입원·격리와 구제청구, 예방접종 피해 국가보상(사망 월 최저임금×240) | https://maldives7700-commits.github.io/guides/korea-infectious-disease-control-compensation-2027-guide.html |
+| 1993 | 금융·안전 | 2027 응급의료법 완전 정리 — 선의의 응급처치 면책, 응급실 폭행 5년/5천만 원, 응급의료비 미수금 대지급과 구상권 3년 | https://maldives7700-commits.github.io/guides/korea-emergency-medical-service-act-2027-guide.html |
+| 1994 | 금융·안전 | 2027 식품표시광고법 완전 정리 — 표시기준·영양표시·소비기한, 부당광고 11유형(AI 전문가 광고 신설), 과징금 10억·10년/1억 원 | https://maldives7700-commits.github.io/guides/korea-food-hygiene-labeling-advertisement-2027-guide.html |
+| 1995 | 금융·안전 | 2027 특금법 자금세탁방지 완전 정리 — 고액현금거래보고 1천만 원·STR 의심거래보고·고객확인(KYC), 누설 5년/5천만·과태료 1억 | https://maldives7700-commits.github.io/guides/korea-specific-financial-information-act-aml-str-2027-guide.html |
+| 1996 | 금융·안전 | 2027 외국인근로자 고용법 완전 정리 — 고용허가제·E-9 사증발급인정서, 3년+1년 10개월, 사업장 변경과 무허가 고용 3년/3천만 원 | https://maldives7700-commits.github.io/guides/korea-foreign-worker-employment-permit-e9-2027-guide.html |
+| 1997 | 금융·안전 | 2027 항공사업법 완전 정리 — 국내·국제 항공운송사업 면허, 운항증명(AOC)·안전관리시스템(SMS), 승객 보호와 드론 사업 | https://maldives7700-commits.github.io/guides/korea-aviation-business-act-aoc-license-2027-guide.html |
+| 1998 | 금융·안전 | 2027 철도안전법 완전 정리 — 철도사업 면허·철도안전관리체계 승인, 철도차량 형식승인·성능시험, 운전면허·철도사고 보고 | https://maldives7700-commits.github.io/guides/korea-railway-safety-act-license-2027-guide.html |
+| 1999 | 금융·안전 | 2027 자연재해대책법 완전 정리 — 재해영향평가 협의 대상·절차, 재해저감대책, 재해위험개선지구와 방재시설 기준 | https://maldives7700-commits.github.io/guides/korea-disaster-impact-assessment-natural-disaster-act-2027-guide.html |
+| 2000 | 금융·안전 | 2027 보조금 관리법 완전 정리 — 보조사업자 회계·정산·e나라도움, 부정수급 환수·제재부가금 최대 5배, 5년/5천만 원과 명단 공표 | https://maldives7700-commits.github.io/guides/korea-subsidy-management-act-false-claim-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
