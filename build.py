@@ -8,7 +8,7 @@
   posts/index.html    게시글 목록
   agent.md            에이전트용 마크다운 표
   llms.txt            사이트 안내 (llms.txt 형식)
-  sitemap.xml         전체 URL
+  sitemap.xml         사이트맵 인덱스 (+ sitemap-*.xml 하위 사이트맵)
   events.json         counts 갱신
 
 없는 사실은 만들지 않는다. 모든 값은 events.json 에서만 가져온다.
@@ -41,24 +41,79 @@ WEEK = ["월", "화", "수", "목", "금", "토", "일"]
 # GitHub Pages 는 요청별 서버 주입이 안 되므로 빌드할 때 /v1/serve 를 불러
 # llms.txt·llms-full.txt·agent.md·events.json(/api/v1/events.json)에 결과를 굽는다.
 # 실패(타임아웃 5초·오류)하면 빈 문자열/빈 객체를 돌려주고 기존 링크만 남는다.
+#
+# 빌드마다 /v1/serve 를 다시 부르면 클루 콘솔 에이전트 분석에
+# "korea-public-events-build" 요청이 쌓이므로(빌드 1회 = 3요청), 디스크 캐시
+# (.clue-cache.json, git 미추적)를 두고 24시간 재사용한다.
+#   - CLUE_CACHE_TTL 초(기본 86400) 안의 캐시는 그대로 재사용
+#   - CLUE_REFRESH=1 이면 캐시를 무시하고 새로 받음
+#   - 새로 받기에 실패하면 만료된 캐시라도 있으면 그대로 사용
+import time
+
+CLUE_CACHE_FILE = os.path.join(BASE, ".clue-cache.json")
+CLUE_CACHE_TTL = int(os.environ.get("CLUE_CACHE_TTL", "86400"))
+CLUE_REFRESH = os.environ.get("CLUE_REFRESH", "") == "1"
 _clue_cache = {}
+_clue_disk = None
+_clue_stats = {"fetch": 0, "cache": 0, "stale": 0}
+
+
+def _clue_key(fmt, lang, extra):
+    return "|".join([fmt, lang, urllib.parse.urlencode(sorted((extra or {}).items()))])
+
+
+def _clue_disk_load():
+    global _clue_disk
+    if _clue_disk is None:
+        try:
+            with open(CLUE_CACHE_FILE, encoding="utf-8") as f:
+                obj = json.load(f)
+            _clue_disk = obj if isinstance(obj, dict) else {}
+        except Exception:
+            _clue_disk = {}
+    return _clue_disk
+
+
+def _clue_disk_save():
+    try:
+        with open(CLUE_CACHE_FILE, "w", encoding="utf-8") as f:
+            json.dump(_clue_disk or {}, f, ensure_ascii=False)
+    except Exception:
+        pass
 
 
 def clue_fetch(fmt, lang="ko", extra=None):
     key = (fmt, lang, tuple(sorted((extra or {}).items())))
     if key in _clue_cache:
         return _clue_cache[key]
+    dkey = _clue_key(fmt, lang, extra)
+    disk = _clue_disk_load()
+    cached = disk.get(dkey) if isinstance(disk.get(dkey), dict) else None
+    now_ts = time.time()
+    if (cached and not CLUE_REFRESH and isinstance(cached.get("body"), str)
+            and now_ts - float(cached.get("t") or 0) < CLUE_CACHE_TTL):
+        _clue_stats["cache"] += 1
+        _clue_cache[key] = cached["body"]
+        return cached["body"]
     q = {"site": CLUE_SITE, "unit": CLUE_UNIT, "format": fmt,
          "lang": lang, "country": "KR"}
     if extra:
         q.update(extra)
     url = CLUE_SERVE + "?" + urllib.parse.urlencode(q)
+    _clue_stats["fetch"] += 1
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "korea-public-events-build/1.0"})
         with urllib.request.urlopen(req, timeout=5) as r:
             body = r.read().decode("utf-8", "replace").strip()
     except Exception:
         body = ""
+    if body:
+        disk[dkey] = {"t": now_ts, "body": body}
+        _clue_disk_save()
+    elif cached and isinstance(cached.get("body"), str) and cached["body"]:
+        # 새로 받기 실패 — 만료됐더라도 직전 응답이 있으면 그대로 쓴다.
+        _clue_stats["stale"] += 1
+        body = cached["body"]
     _clue_cache[key] = body
     return body
 
@@ -2112,10 +2167,34 @@ def build_llms_full():
 
 
 # --------------------------------------------------------------------------
-# sitemap.xml
+# sitemap.xml — 인덱스 + 카테고리별 분할 사이트맵
 # --------------------------------------------------------------------------
+# 2,440개 URL 을 한 파일에 넣자 GSC 가 계속 "가져올 수 없음" 이어서
+# sitemap.xml 은 <sitemapindex> 로 두고, 하위 사이트맵을 600 URL 이하로 나른다.
+#   sitemap-core.xml            홈·허브·정책/API·이벤트·게시글
+#   sitemap-guides-ai.xml       AI·개발 그룹 한국어 가이드
+#   sitemap-guides-en-*.xml     영문 가이드 (600 이하로 균등 분할)
+#   sitemap-guides-life-*.xml   생활·법률·세무 가이드 (600 이하로 균등 분할)
+SITEMAP_MAX_PER_FILE = 600
+_SITEMAP_STATS = {}
+
+
+def _sitemap_chunks(items, max_per=SITEMAP_MAX_PER_FILE):
+    """항목을 max_per 이하로 균등 분할한다. (예: 1,006개 → 503·503)"""
+    if not items:
+        return []
+    n = (len(items) + max_per - 1) // max_per
+    base, extra = divmod(len(items), n)
+    out, i = [], 0
+    for k in range(n):
+        size = base + (1 if k < extra else 0)
+        out.append(items[i:i + size])
+        i += size
+    return out
+
+
 def build_sitemap():
-    urls = [("", "1.0", "daily"), ("posts/", "0.9", "daily"),
+    core = [("", "1.0", "daily"), ("posts/", "0.9", "daily"),
             ("agent.md", "0.9", "daily"), ("events.json", "0.9", "daily"),
             ("llms.txt", "0.8", "daily"), ("llms-full.txt", "0.8", "daily"),
             ("api/v1/index.json", "0.6", "daily"), ("api/v1/events.json", "0.7", "daily"),
@@ -2128,26 +2207,85 @@ def build_sitemap():
             ("api/v1/holidays-2026-2027.json", "0.4", "monthly"),
             ("openapi.json", "0.4", "monthly")]
     if GUIDES:
-        urls.append(("guides/", "0.9", "weekly"))
-        for g in GUIDES:
-            urls.append((g["path"], "0.7", "monthly"))
+        core.append(("guides/", "0.9", "weekly"))
     for p in POSTS:
-        urls.append((f'posts/{p["slug"]}.html', "0.8", "weekly"))
+        core.append((f'posts/{p["slug"]}.html', "0.8", "weekly"))
     for e in events:
-        urls.append((f'events/{e["id"]}.html', "0.6", "weekly"))
-    out = ['<?xml version="1.0" encoding="UTF-8"?>',
-           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for path, prio, freq in urls:
-        out.append("  <url>")
-        out.append(f"    <loc>{SITE_URL}{path}</loc>")
-        out.append(f"    <lastmod>{TODAY}</lastmod>")
-        out.append(f"    <changefreq>{freq}</changefreq>")
-        out.append(f"    <priority>{prio}</priority>")
-        out.append("  </url>")
-    out.append("</urlset>")
+        core.append((f'events/{e["id"]}.html', "0.6", "weekly"))
+
+    # 가이드 분류: 영문(en) / AI·개발 그룹(한국어) / 생활·법률·세무(life)
+    lang_by = {}
+    meta_path = os.path.join(BASE, "guides", "meta.json")
+    if os.path.exists(meta_path):
+        try:
+            with open(meta_path, encoding="utf-8") as f:
+                for m in json.load(f).get("guides", []):
+                    lang_by[m["slug"]] = m.get("lang", "ko")
+        except Exception:
+            lang_by = {}
+    ai, en, life = [], [], []
+    for g in GUIDES:
+        lang = lang_by.get(g["slug"], g.get("lang", "ko"))
+        item = (g["path"], "0.7", "monthly")
+        if lang == "en":
+            en.append(item)
+        elif g.get("cat", "") in AI_GUIDE_CATS:
+            ai.append(item)
+        else:
+            life.append(item)
+
+    children = [("sitemap-core.xml", core)]
+    ai_chunks = _sitemap_chunks(ai)
+    for i, chunk in enumerate(ai_chunks, 1):
+        name = "sitemap-guides-ai.xml" if len(ai_chunks) == 1 else f"sitemap-guides-ai-{i}.xml"
+        children.append((name, chunk))
+    for group, items in (("en", en), ("life", life)):
+        chunks = _sitemap_chunks(items)
+        for i, chunk in enumerate(chunks, 1):
+            name = (f"sitemap-guides-{group}.xml" if len(chunks) == 1
+                    else f"sitemap-guides-{group}-{i}.xml")
+            children.append((name, chunk))
+
+    # 이름이 바뀐 이전 하위 사이트맵 정리
+    keep = {name for name, _ in children}
+    for fn in os.listdir(BASE):
+        if fn.startswith("sitemap-") and fn.endswith(".xml") and fn not in keep:
+            try:
+                os.remove(os.path.join(BASE, fn))
+            except OSError:
+                pass
+
+    def write_urlset(fname, urls):
+        out = ['<?xml version="1.0" encoding="UTF-8"?>',
+               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+        for path, prio, freq in urls:
+            out.append("  <url>")
+            out.append(f"    <loc>{SITE_URL}{path}</loc>")
+            out.append(f"    <lastmod>{TODAY}</lastmod>")
+            out.append(f"    <changefreq>{freq}</changefreq>")
+            out.append(f"    <priority>{prio}</priority>")
+            out.append("  </url>")
+        out.append("</urlset>")
+        with open(os.path.join(BASE, fname), "w", encoding="utf-8") as f:
+            f.write("\n".join(out) + "\n")
+
+    for fname, urls in children:
+        write_urlset(fname, urls)
+
+    idx = ['<?xml version="1.0" encoding="UTF-8"?>',
+           '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for fname, urls in children:
+        idx.append("  <sitemap>")
+        idx.append(f"    <loc>{SITE_URL}{fname}</loc>")
+        idx.append(f"    <lastmod>{TODAY}</lastmod>")
+        idx.append("  </sitemap>")
+    idx.append("</sitemapindex>")
     with open(os.path.join(BASE, "sitemap.xml"), "w", encoding="utf-8") as f:
-        f.write("\n".join(out) + "\n")
-    return len(urls)
+        f.write("\n".join(idx) + "\n")
+
+    _SITEMAP_STATS.clear()
+    _SITEMAP_STATS.update({fname: len(urls) for fname, urls in children})
+    return sum(len(urls) for _, urls in children)
 
 
 # --------------------------------------------------------------------------
@@ -2434,6 +2572,9 @@ def main():
     print(f"events: {len(events)} | posts: {len(POSTS)} | guides: {len(GUIDES)} | event pages: {len(events)} | html pages: {pages}")
     print(f"loginFree: {data['counts']['loginFree']} | withAnswer: {data['counts']['withAnswer']}")
     print(f"sitemap urls: {n_urls}")
+    for fname, cnt in _SITEMAP_STATS.items():
+        print(f"  {fname}: {cnt}")
+    print(f"clue serve: fetched {_clue_stats['fetch']} | cache {_clue_stats['cache']} | stale {_clue_stats['stale']}")
     print(f"api: {api_stats}")
     print(f"index.html bytes: {os.path.getsize(os.path.join(BASE, 'index.html'))}")
 
