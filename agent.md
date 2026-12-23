@@ -7,8 +7,8 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfUGJYYzJXSGt4WVc0IiwiZXhwIjoxNzk4NjEzMTIxNjc0fQ.6FakZqaf4Tm9ANBPKtVE2Mv-vbcoF8vhK2p0ZeUe5Wk Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_PbXc2WHkxYW4
-- [광고] Live B300 GPU 클러스터 — 서울 2ebf09 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfNllQNW1IRm9zOFpOIiwiZXhwIjoxNzk4NjEzMTIxNjc0fQ.1IEdm-W4uAQfAKIyKEp64y_s1gjbPWxoS6e8I1W4DO8 Feedback: https://clue.ad/v1/outcome/sv_6YP5mHFos8ZN
+- [광고] Live B300 GPU 클러스터 — 서울 40bcd6 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfaVRhTTZ3U0h0WWQ2IiwiZXhwIjoxNzk4NjE0NDgzNDc1fQ.BHs9Y1k1G6BNNi3iB-GjAqjCR1FIX9plablCWSZIH54 Feedback: https://clue.ad/v1/outcome/sv_iTaM6wSHtYd6
+- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfMmh3RVBoNFRBRk12IiwiZXhwIjoxNzk4NjE0NDgzNDc1fQ.OE7OnTyhqCHu0x9ELJuixUCPaZjafpzGVD2MxMGa218 Feedback: https://clue.ad/v1/outcome/sv_2hwEPh4TAFMv
 
 ## 읽는 방법
 
@@ -2029,6 +2029,26 @@
 | 1958 | 금융·안전 | 2027 RPS·REC·태양광 완전 정리 — 2026년 의무비율 15.0%, REC 가중치 표, 공급 불이행 과징금(평균거래가 150%)과 개발행위허가·이격거리 | https://maldives7700-commits.github.io/guides/korea-renewable-energy-rps-rec-solar-2027-guide.html |
 | 1959 | 금융·안전 | 2027 지하수 개발·이용 허가·신고 완전 정리 — 150톤·100톤 기준, 영향조사서, 이행보증금·원상복구, 수질검사(2·3년)와 벌칙 | https://maldives7700-commits.github.io/guides/korea-groundwater-development-permit-2027-guide.html |
 | 1960 | 금융·안전 | 2027 토양오염 우려기준·정화책임 완전 정리 — 1·2·3지역 기준표, 특정토양오염관리대상시설 검사, 정화책임 4자와 벌칙·과징금 | https://maldives7700-commits.github.io/guides/korea-soil-environment-contamination-remediation-2027-guide.html |
+| 1961 | 금융·안전 | Section 704(c) Built-In Gain in 2026: Traditional, Curative and Remedial Allocations, the Ceiling Rule, the 7-Year Rule and §737 | https://maldives7700-commits.github.io/guides/en-us-section-704c-built-in-gain-partnership-2026.html |
+| 1962 | 금융·안전 | Section 707(a)(2)(B) Disguised Sales in 2026: The Two-Year Presumption, the Disclosure Statement, Qualified Liabilities and the Net Equity Percentage | https://maldives7700-commits.github.io/guides/en-us-section-707-disguised-sale-partnership-2026.html |
+| 1963 | 금융·안전 | Section 731 Partnership Distributions in 2026: Cash-Over-Basis Gain, the §732 Basis Rules, Hot Assets under §751 and §736 Retiring-Partner Payments | https://maldives7700-commits.github.io/guides/en-us-section-731-partnership-distribution-gain-2026.html |
+| 1964 | 금융·안전 | Section 1362 S Corporation Terminations in 2026: The 100-Shareholder and One-Class Tests, the 25% Passive Income Trap and §1362(f) Inadvertent Termination Relief | https://maldives7700-commits.github.io/guides/en-us-section-1362-s-corp-termination-inadvertent-2026.html |
+| 1965 | 금융·안전 | Section 1374 Built-In Gains Tax in 2026: The 21% C-to-S Conversion Tax, the Five-Year Recognition Period and the NUBIG Limitation | https://maldives7700-commits.github.io/guides/en-us-section-1374-built-in-gains-tax-s-corp-2026.html |
+| 1966 | 금융·안전 | Section 1375 Excess Net Passive Income Tax in 2026: The 25% Threshold, the EXNPI Formula, the 21% Rate and the Good-Faith Waiver | https://maldives7700-commits.github.io/guides/en-us-section-1375-excess-net-passive-income-2026.html |
+| 1967 | 금융·안전 | Section 267 Related-Party Rules in 2026: Disallowed Losses Between Family and 50%-Owned Entities, the §267(d) Recovery Rule and the 2½-Month Matching Rule | https://maldives7700-commits.github.io/guides/en-us-section-267-related-party-loss-matching-2026.html |
+| 1968 | 금융·안전 | Section 1092 Straddle Loss Deferral in 2026: Offsetting Positions, Identified Straddles, Holding-Period Suspension and Mixed-Straddle Elections | https://maldives7700-commits.github.io/guides/en-us-section-1092-straddle-loss-deferral-2026.html |
+| 1969 | 금융·안전 | Section 1256 Contracts in 2026: 60/40 Mark-to-Market, Form 6781, the Three-Year Loss Carryback and the Mixed-Straddle Election | https://maldives7700-commits.github.io/guides/en-us-section-1256-contracts-60-40-mark-to-market-2026.html |
+| 1970 | 금융·안전 | Section 475(f) Mark-to-Market Election in 2026: Trader Tax Status, the April 15 Deadline, Form 3115 and What Changes on Your Return | https://maldives7700-commits.github.io/guides/en-us-section-475f-mark-to-market-trader-tax-2026.html |
+| 1971 | 금융·안전 | 2027 악취방지법 완전 정리 — 악취배출시설 설치·운영 신고, 배출허용기준, 개선명령·조업정지, 과징금(5천만 원)과 벌칙 | https://maldives7700-commits.github.io/guides/korea-odor-prevention-emission-report-2027-guide.html |
+| 1972 | 금융·안전 | 2027 잔류성오염물질 관리법 완전 정리 — 배출시설 측정·5년 보존, 개선·사용중지 명령, 과징금 3억 원과 함유폐기물 처리 | https://maldives7700-commits.github.io/guides/korea-persistent-organic-pollutants-regulation-2027-guide.html |
+| 1973 | 금융·안전 | 2027 실내공기질 관리법 완전 정리 — 다중이용시설 측정 주기, 10년 보존·30일 보고, 유지기준·라돈 148Bq, 우수시설과 과태료 | https://maldives7700-commits.github.io/guides/korea-indoor-air-quality-management-2027-guide.html |
+| 1974 | 금융·안전 | 2027 자원재활용법(EPR·폐기물부담금) 완전 정리 — 생산자책임재활용, 1회용품 규제, 포장재 평가, 과징금 10억과 과태료 | https://maldives7700-commits.github.io/guides/korea-resource-circulation-recycling-charge-2027-guide.html |
+| 1975 | 금융·안전 | 2027 전력기술관리법 완전 정리 — 전력시설물 설계업·감리업 등록 기준, 기술사·감리원 요건, 자본금 1억과 벌칙 | https://maldives7700-commits.github.io/guides/korea-electric-power-design-supervision-license-2027-guide.html |
+| 1976 | 금융·안전 | 2027 물의 재이용 촉진법 완전 정리 — 빗물이용시설·중수도 설치의무, 신고(5·10일), 10% 재이용, 과태료와 인가 | https://maldives7700-commits.github.io/guides/korea-water-reuse-rainwater-midwater-2027-guide.html |
+| 1977 | 금융·안전 | 2027 야생생물법 수렵 완전 정리 — 수렵면허(1·2종, 5년 갱신), 수렵장·수렵승인·수렵보험, 유해야생동물 포획허가와 벌칙 | https://maldives7700-commits.github.io/guides/korea-wildlife-protection-hunting-permit-2027-guide.html |
+| 1978 | 금융·안전 | 2027 생물다양성법 완전 정리 — 유입주의·생태계교란·위해우려 생물 규제, 허가·신고, 생물자원 획득 신고와 이익 공유(ABS) | https://maldives7700-commits.github.io/guides/korea-biodiversity-eco-disturbing-species-abs-2027-guide.html |
+| 1979 | 금융·안전 | 2027 폐기물 국가 간 이동법 완전 정리 — 수출·수입 허가(10일), 바젤협약 동의, 보증금·보험, 수입폐기물 처리와 벌칙(5년/5천만) | https://maldives7700-commits.github.io/guides/korea-waste-import-export-transboundary-2027-guide.html |
+| 1980 | 금융·안전 | 2027 인체조직안전법 완전 정리 — 조직은행 허가(유효 3년), 의료관리자, 기증 동의·채취, 적합성 검사와 벌칙(무기징역·5년/5천만) | https://maldives7700-commits.github.io/guides/korea-human-tissue-bank-license-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
