@@ -1908,6 +1908,26 @@
 | 1838 | 금융·안전 | 2027 근저당권 채권최고액·말소·배당 완전 정리: 110~130% 설정, 상환 후 말소 서류, 물상보증인과 초과배당 판례 | https://maldives7700-commits.github.io/guides/korea-mortgage-maximum-claim-cancellation-2027-guide.html |
 | 1839 | 세금·절세 | 2027 국외자산 상속세·증여세 완전 정리: 거주자 과세 범위, 현지 평가액 우선(영 제58조의3), 신고기한 6·9·3개월과 외국납부세액 공제 | https://maldives7700-commits.github.io/guides/korea-foreign-asset-inheritance-gift-tax-2027-guide.html |
 | 1840 | 세금·절세 | 2027 국세 부과제척기간·징수시효 완전 정리: 5년 원칙, 무신고·부정행위·상속증여 예외, 이월결손금 1년과 징수권 소멸시효 5억 기준 | https://maldives7700-commits.github.io/guides/korea-national-tax-assessment-collection-period-2027-guide.html |
+| 1841 | 금융·안전 | Saudi Arabia ZATCA E-Invoicing 2026–2027, 20% Corporate Tax, Zakat 2.5% and the 30-Year RHQ Tax Exemption | https://maldives7700-commits.github.io/guides/en-sa-saudi-zatca-einvoicing-tax-rhq-2026.html |
+| 1842 | 금융·안전 | Qatar Corporate Tax 2026: 10% CIT, the QFC and QFZ Regimes, 100% Foreign Ownership and Pillar Two DMTT | https://maldives7700-commits.github.io/guides/en-qa-qatar-cit-qfc-pillar-two-2026.html |
+| 1843 | 금융·안전 | Israel Corporate Tax 2026: 23% CIT, Preferred Technological Enterprise 6%/12%, the 10-Year Oleh Exemption and 2026 Reporting Rules | https://maldives7700-commits.github.io/guides/en-il-israel-corporate-tax-angles-law-2026.html |
+| 1844 | 금융·안전 | Turkey Corporate Tax 2026: 25%/30% Rates, the 10% Domestic Minimum Tax, Pillar Two 15% and 20% VAT | https://maldives7700-commits.github.io/guides/en-tr-turkey-corporate-tax-pillar-two-2026.html |
+| 1845 | 금융·안전 | South Africa Corporate Tax 2026: 27% CIT, the Two-Pot Retirement System, Pillar Two 15% and the R2.3 Million VAT Threshold | https://maldives7700-commits.github.io/guides/en-za-south-africa-cit-two-pot-pension-2026.html |
+| 1846 | 금융·안전 | Philippines CREATE MORE Act 2026: 20% CIT under EDR, 5% SCIT, 12% VAT on RBE Local Sales and Digital Services VAT | https://maldives7700-commits.github.io/guides/en-ph-philippines-create-more-cit-vat-2026.html |
+| 1847 | 금융·안전 | Norway Exit Tax 2026: 37.84% on Share Gains Above NOK 3 Million, 12-Year Deferral, Wealth Tax and 22% CIT | https://maldives7700-commits.github.io/guides/en-no-norway-exit-tax-wealth-tax-2026.html |
+| 1848 | 금융·안전 | Sweden ISK Tax 2026: SEK 300,000 Tax-Free, 20.6% Corporate Tax and the New 3:12 Dividend Rules | https://maldives7700-commits.github.io/guides/en-se-sweden-isk-tax-corporate-3-12-2026.html |
+| 1849 | 금융·안전 | Denmark Corporate Tax 2026: 22% CIT, the 27% Expat Tax Scheme (7 Years) and Dividend Withholding | https://maldives7700-commits.github.io/guides/en-dk-denmark-corporate-tax-expat-scheme-2026.html |
+| 1850 | 금융·안전 | Finland Corporate Tax 2026–2027: 20% to 18% CIT, 25.5% VAT and the 25% Key Employee Tax | https://maldives7700-commits.github.io/guides/en-fi-finland-corporate-tax-vat-25-5-2026.html |
+| 1851 | 금융·안전 | 2027 상업등기 변경등기·등기해태 과태료·등기관 처분 불복 완전 정리 — 본점 2주·지점 3주, 500만/5천만/1천만 원 과태료, 이의신청·항고 | https://maldives7700-commits.github.io/guides/korea-commercial-registration-change-penalty-appeal-2027-guide.html |
+| 1852 | 금융·안전 | 2027 이사·대표이사 해임과 직무집행정지가처분 완전 정리 — 특별결의 2/3·1/3, 3% 해임청구 1개월, 직무대행자 선임과 등기 | https://maldives7700-commits.github.io/guides/korea-director-dismissal-injunction-2027-guide.html |
+| 1853 | 세금·절세 | 2027 ELS·DLS·파생결합증권 세금 완전 정리 — 배당소득 15.4% 원천징수, 금융소득종합과세 2,000만 원, 손익통산 불가와 불완전판매 분쟁조정 | https://maldives7700-commits.github.io/guides/korea-derivative-combined-securities-els-tax-2027-guide.html |
+| 1854 | 세금·절세 | 2027 채권 이자·매매차익 세금 완전 정리 — 표면이자 15.4% 원천징수, 매매차익 비과세, 보유기간과세(제46조)와 개인투자용 국채 분리과세 | https://maldives7700-commits.github.io/guides/korea-bond-interest-discount-taxation-2027-guide.html |
+| 1855 | 세금·절세 | 2027 과소자본세제 완전 정리 — 국외지배주주 출자금액 2배 초과 차입금 이자 손금불산입, 30% EBITDA 한도, 배당 처분과 통상조건 예외 | https://maldives7700-commits.github.io/guides/korea-thin-capitalization-international-tax-2027-guide.html |
+| 1856 | 금융·안전 | 2027 금융실명제법·차명거래 완전 정리 — 실명거래 의무, 명의자 소유 추정, 5년/5천만 원 벌칙과 비실명 소득 90% 원천징수 | https://maldives7700-commits.github.io/guides/korea-financial-real-name-act-borrowed-account-2027-guide.html |
+| 1857 | 금융·안전 | 2027 주식양도·명의개서·주주명부 완전 정리 — 이사회 양도승인과 1개월·20일 절차, 명의개서 대항요건(상법 제337조), 주주명부 폐쇄·기준일 | https://maldives7700-commits.github.io/guides/korea-share-transfer-name-registration-2027-guide.html |
+| 1858 | 금융·안전 | 2027 부당이득반환 청구소송 완전 정리 — 민법 제741조·제748조·제749조, 선의·악의 반환범위, 10년 소멸시효와 상법 제64조 5년 예외 | https://maldives7700-commits.github.io/guides/korea-unjust-enrichment-return-lawsuit-2027-guide.html |
+| 1859 | 금융·안전 | 2027 채권양도 완전 정리 — 대항요건(민법 제450조)과 확정일자 통지·승낙, 양도금지특약 위반의 효력(2016다24284 전원합의체), 채무자의 항변·상계 | https://maldives7700-commits.github.io/guides/korea-claim-assignment-notice-2027-guide.html |
+| 1860 | 금융·안전 | 2027 외국인 토지취득·부동산 취득 신고 완전 정리 — 허가 대상 5개 구역·계약 전 허가, 60일·6개월 신고, 2년/2천만 원 벌칙과 과태료 | https://maldives7700-commits.github.io/guides/korea-foreign-land-acquisition-permit-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
