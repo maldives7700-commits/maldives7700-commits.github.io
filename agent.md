@@ -2208,6 +2208,26 @@
 | 2138 | 금융·안전 | 2026~2027 전기용품 및 생활용품 안전관리법(전안법) 완전 정리 — 안전인증·안전확인·공급자적합성확인, 벌칙·과태료, KC 인증 | https://maldives7700-commits.github.io/guides/korea-product-safety-kc-certification-act-2027-guide.html |
 | 2139 | 금융·안전 | 2026~2027 지방교부세법 완전 정리 — 내국세 19.24%, 보통 97%·특별 3%, 기준재정수요·수입, 특별교부세 40/50/10, 미래대응기금 | https://maldives7700-commits.github.io/guides/korea-local-shared-tax-grant-act-2027-guide.html |
 | 2140 | 금융·안전 | 2026~2027 우주개발 진흥법 완전 정리 — 우주발사체 발사허가, 우주물체 예비등록 180일·등록 90일, 우주사업자·우주신기술·투자진흥지구 | https://maldives7700-commits.github.io/guides/korea-space-development-promotion-act-2027-guide.html |
+| 2141 | 금융·안전 | IRC §381 Carryovers in Corporate Reorganizations 2026: NOLs, E&P, Accounting Methods and the Close-of-the-Year Rule | https://maldives7700-commits.github.io/guides/en-us-section-381-carryovers-corporate-reorg-2026.html |
+| 2142 | 금융·안전 | IRC §384 Preacquisition Loss Limitation 2026: Built-in Gains, the 5-Year Recognition Period and Interaction with §382 | https://maldives7700-commits.github.io/guides/en-us-section-384-preacquisition-loss-limit-2026.html |
+| 2143 | 금융·안전 | IRC §460 Long-Term Contracts in 2026: Percentage-of-Completion, Exempt Contracts and the Look-Back Rule | https://maldives7700-commits.github.io/guides/en-us-section-460-long-term-contracts-accounting-2026.html |
+| 2144 | 금융·안전 | IRC §245A Participation Exemption 2026: 100% Dividends-Received Deduction for Foreign Dividends, the 365-Day Hold and Hybrid Dividend Rules | https://maldives7700-commits.github.io/guides/en-us-section-245a-participation-exemption-foreign-dividends-2026.html |
+| 2145 | 금융·안전 | IRC §312 Earnings and Profits in 2026: Dividend Capacity, Property Distributions and the §312(k)/(n) Adjustments | https://maldives7700-commits.github.io/guides/en-us-section-312-earnings-and-profits-ep-2026.html |
+| 2146 | 금융·안전 | IRC §243 Dividends-Received Deduction 2026: 50%/65%/100% Rates, the 45-Day Hold, the Taxable-Income Cap and §246A | https://maldives7700-commits.github.io/guides/en-us-section-243-dividends-received-deduction-2026.html |
+| 2147 | 금융·안전 | IRC §1502 Consolidated Return Rules in 2026: Affiliated Groups, Intercompany Deferral, Excess Loss Accounts and SRLY | https://maldives7700-commits.github.io/guides/en-us-section-1502-consolidated-return-rules-2026.html |
+| 2148 | 금융·안전 | IRC §1001 Realization and Basis Rules in 2026: Amount Realized, Liabilities, Foreclosures and the §1012/§1016 Basis Rules | https://maldives7700-commits.github.io/guides/en-us-section-1001-realization-basis-rules-2026.html |
+| 2149 | 금융·안전 | IRC §103 Municipal Bond Interest in 2026: Tax-Exempt Bonds, Private Activity Bond AMT and the §148 Arbitrage Rebate Rules | https://maldives7700-commits.github.io/guides/en-us-section-103-municipal-bond-interest-tax-2026.html |
+| 2150 | 금융·안전 | IRC §§1272–1278 OID, Market Discount and Bond Premium in 2026: Phantom Income, De Minimis Rules and TIPS | https://maldives7700-commits.github.io/guides/en-us-section-1272-1278-oid-market-discount-bonds-2026.html |
+| 2151 | 금융·안전 | 2026~2027 공항시설법·공항소음방지법 완전 정리 — 장애물 제한표면·손실보상, 소음대책지역 1~3종, 방음·냉방 지원, 착륙료 30% 소음부담금 | https://maldives7700-commits.github.io/guides/korea-airport-facilities-act-noise-compensation-2027-guide.html |
+| 2152 | 금융·안전 | 2026~2027 간호법 완전 정리 — 간호사 면허·국가시험, 전문간호사, 진료지원업무(PA), 간호조무사, 간호사 대 환자 수, 면허 대여 5년/5천만 원 | https://maldives7700-commits.github.io/guides/korea-nursing-act-nurse-license-practice-2027-guide.html |
+| 2153 | 금융·안전 | 2026~2027 집합건물법 완전 정리 — 전유·공용부분, 관리단·관리인, 규약 4분의 3, 관리단집회, 분양자·시공자 담보책임 10년·5년 | https://maldives7700-commits.github.io/guides/korea-condominium-ownership-management-act-2027-guide.html |
+| 2154 | 금융·안전 | 2026~2027 건설기술 진흥법 완전 정리 — 건설엔지니어링업 등록요건·자본금, 건설기술인 경력신고·업무정지, 건설사업관리 배치기준, 과징금 2억·6천만 원 | https://maldives7700-commits.github.io/guides/korea-construction-technology-promotion-act-2027-guide.html |
+| 2155 | 금융·안전 | 2026~2027 시설물안전법 완전 정리 — 제1종·제2종·제3종시설물, 안전등급별 점검 주기, 정밀안전진단, 위험표지 D·E등급, 과태료 3천만 원~500만 원 | https://maldives7700-commits.github.io/guides/korea-facility-safety-maintenance-special-act-2027-guide.html |
+| 2156 | 금융·안전 | 2026~2027 산업입지법 완전 정리 — 국가·일반·도시첨단산업단지 지정, 산업시설용지 40~70%, 실시계획 승인, 임대용지 5%·2%, 입주계약·해지 | https://maldives7700-commits.github.io/guides/korea-industrial-sites-development-act-2027-guide.html |
+| 2157 | 금융·안전 | 2026~2027 기업도시개발 특별법 완전 정리 — 개발구역 지정 제안·330만㎡, 시행자 자기자본 10%, 개발계획·통합계획, 개발이익 재투자, 조세·부담금 감면 | https://maldives7700-commits.github.io/guides/korea-enterprise-city-development-special-act-2027-guide.html |
+| 2158 | 금융·안전 | 2026~2027 지방출자출연법 완전 정리 — 출자기관·출연기관 지정, 심의위원회, 설립 타당성, 임원 공개모집, 성과계약, 결산 2개월, 경영평가·경영공시 8항목 | https://maldives7700-commits.github.io/guides/korea-local-agency-investment-operation-act-2027-guide.html |
+| 2159 | 금융·안전 | 2026~2027 산학협력법 완전 정리 — 산학협력단 설립·회계(예산 20일·결산 60일), 보상금, 산학연협력기술지주회사, 학교기업, 협력연구소·학연교수 | https://maldives7700-commits.github.io/guides/korea-industry-academia-cooperation-act-2027-guide.html |
+| 2160 | 금융·안전 | 2026~2027 치매관리법 완전 정리 — 치매검진 2년 주기, 치매치료관리비 월 3만 원·연 36만 원, 치매안심센터, 제5차 치매관리종합계획(2026~2030) | https://maldives7700-commits.github.io/guides/korea-dementia-management-act-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
