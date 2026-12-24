@@ -2380,6 +2380,26 @@
 | 2308 | 소비·절약 | 차량용 방향제·탈취제와 캐빈필터(에어컨 필터) — 교체 주기·셀프 교체·비용·냄새 원인 확인 순서 (2026~2027) | https://maldives7700-commits.github.io/guides/car-air-freshener-cabin-filter-replacement-2027.html |
 | 2309 | 여행·레저 | 침낭·캠핑 매트 고르는 법 — ISO 쾌적·한계 온도, 구스·덕·합성솜, 필파워·충전량과 R값 (2026~2027) | https://maldives7700-commits.github.io/guides/sleeping-bag-down-synthetic-r-value-mat-2027.html |
 | 2310 | 건강·생활 | 마사지건 고르는 법 — 진폭·정지압력·타격수·무게와 사용 금지 부위·안전 수칙 (2026~2027) | https://maldives7700-commits.github.io/guides/massage-gun-amplitude-frequency-safety-2027.html |
+| 2311 | 소비·절약 | 전기밥솥 패킹·내솥 교체 주기와 비용 — 쿠쿠 부품 가격·모델명 확인·셀프 교체 (2026~2027) | https://maldives7700-commits.github.io/guides/rice-cooker-gasket-inner-pot-replacement-cost-2027.html |
+| 2312 | 소비·절약 | 밀랍랩·실리콘 지퍼백·스테인리스 빨대 유지비 — 2년 총비용·세척·수명 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/reusable-kitchen-beeswax-wrap-silicone-bag-steel-straw-cost-2027.html |
+| 2313 | 소비·절약 | 전동 커피 그라인더 코니컬·플랫 버 비교 — 예산별 가격·분쇄도·발열 (2026~2027) | https://maldives7700-commits.github.io/guides/electric-coffee-grinder-conical-flat-burr-guide-2027.html |
+| 2314 | 소비·절약 | 가정용 제빙기 전기요금·위생 관리와 고르는 법 — 제빙량·물통·세척 구조 (2026~2027) | https://maldives7700-commits.github.io/guides/ice-maker-electricity-hygiene-cost-2027.html |
+| 2315 | 소비·절약 | 기계식 키보드 키캡 PBT·ABS와 스위치 윤활 — 비용·시간·작업 순서 (2026~2027) | https://maldives7700-commits.github.io/guides/mechanical-keyboard-keycap-pbt-abs-switch-lube-2027.html |
+| 2316 | 소비·절약 | NAS RAID·SHR·CMR/SMR 하드디스크 고르는 법 — 용량·장애 허용·2026 가격 (2026~2027) | https://maldives7700-commits.github.io/guides/nas-raid-shr-cmr-smr-hdd-guide-2027.html |
+| 2317 | 소비·절약 | 모니터 캘리브레이션·색역(sRGB·DCI-P3) 정리 — 장비 가격·교정 절차·Delta-E (2026~2027) | https://maldives7700-commits.github.io/guides/monitor-calibration-color-gamut-srgb-dci-p3-2027.html |
+| 2318 | 소비·절약 | 노트북 eGPU·썬더볼트·OCuLink 독 호환성 — 연결별 성능 손실과 가격 (2026~2027) | https://maldives7700-commits.github.io/guides/laptop-egpu-thunderbolt-oculink-dock-2027.html |
+| 2319 | 소비·절약 | 스마트 전구·스위치 지그비·매터·와이파이 구축 비용 — 허브·배선 조건 (2026~2027) | https://maldives7700-commits.github.io/guides/smart-bulb-switch-zigbee-matter-hub-cost-2027.html |
+| 2320 | 소비·절약 | SD카드·USB 메모리 속도 등급 — UHS-I/II·V30·A2·Express 가격 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/microsd-usb-uhs-ii-v30-a2-speed-class-2027.html |
+| 2321 | 소비·절약 | 무선충전기 Qi2·MagSafe 15W·25W 발열·효율·어댑터 조건 (2026~2027) | https://maldives7700-commits.github.io/guides/wireless-charger-qi2-magsafe-25w-heat-efficiency-2027.html |
+| 2322 | 소비·절약 | 겨울 패딩 세탁·다운 보온력 복원 — 세탁소 vs 집 비용·건조·두드리기 (2026~2027) | https://maldives7700-commits.github.io/guides/down-jacket-washing-dry-restore-loft-cost-2027.html |
+| 2323 | 소비·절약 | 수도 동파 방지 열선·보온재 설치 비용 — 종류·전기요금·안전 수칙 (2026~2027) | https://maldives7700-commits.github.io/guides/frozen-pipe-heat-cable-insulation-cost-2027.html |
+| 2324 | 건강·생활 | 젖병 소독기 UV·스팀 비교 — 전기요금·3년 비용·용량·소음 (2026~2027) | https://maldives7700-commits.github.io/guides/bottle-sterilizer-uv-led-steam-electricity-cost-2027.html |
+| 2325 | 여행·레저 | 등산 스틱 카본·두랄루민과 아이젠 고르는 법 — 길이·발톱 수·가격 (2026~2027) | https://maldives7700-commits.github.io/guides/trekking-pole-carbon-duralumin-crampon-guide-2027.html |
+| 2326 | 교통·지원 | 자동차 배터리 AGM·EFB·일반 교체 주기와 비용 — 직접·출장·반납 가격 (2026~2027) | https://maldives7700-commits.github.io/guides/car-battery-agm-efb-replacement-cost-cycle-2027.html |
+| 2327 | 건강·생활 | BLDC 헤어드라이어·고데기 고르는 법 — 추력·풍속·열풍 온도·소음 (2026~2027) | https://maldives7700-commits.github.io/guides/hair-dryer-bldc-noise-heat-damage-guide-2027.html |
+| 2328 | 건강·생활 | 비타민D·마그네슘 권장량과 제형·흡수율 — D2/D3·산화/구연산/글리시네이트 (2026~2027) | https://maldives7700-commits.github.io/guides/vitamin-d-magnesium-absorb-form-dose-guide-2027.html |
+| 2329 | 소비·절약 | 가정용 빔프로젝터 루멘·투사 거리·FHD/4K 고르는 법 (2026~2027) | https://maldives7700-commits.github.io/guides/home-projector-lumen-throw-4k-fhd-guide-2027.html |
+| 2330 | 건강·생활 | 유모차 디럭스·절충형·휴대용 무게·A형 기준·가격 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/stroller-deluxe-compact-weight-price-guide-2027.html |
 
 ## 전체 목록 (마감 임박순)
 
