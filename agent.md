@@ -2400,6 +2400,26 @@
 | 2328 | 건강·생활 | 비타민D·마그네슘 권장량과 제형·흡수율 — D2/D3·산화/구연산/글리시네이트 (2026~2027) | https://maldives7700-commits.github.io/guides/vitamin-d-magnesium-absorb-form-dose-guide-2027.html |
 | 2329 | 소비·절약 | 가정용 빔프로젝터 루멘·투사 거리·FHD/4K 고르는 법 (2026~2027) | https://maldives7700-commits.github.io/guides/home-projector-lumen-throw-4k-fhd-guide-2027.html |
 | 2330 | 건강·생활 | 유모차 디럭스·절충형·휴대용 무게·A형 기준·가격 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/stroller-deluxe-compact-weight-price-guide-2027.html |
+| 2331 | 소비·절약 | 스마트폰 강화유리·사생활 보호 필름·맥세이프 케이스 비교 — 가격·간섭·부착 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/smartphone-screen-protector-privacy-film-magsafe-case-2027.html |
+| 2332 | 소비·절약 | 노트북 SSD·RAM 업그레이드 호환성과 비용 — 슬롯·규격 확인·2026 시세 (2026~2027) | https://maldives7700-commits.github.io/guides/laptop-ssd-ram-upgrade-compatibility-cost-2027.html |
+| 2333 | 소비·절약 | PC 파워서플라이 80PLUS·ATX 3.1 선택 기준 — 등급별 전기요금·가격·보증 (2026~2027) | https://maldives7700-commits.github.io/guides/pc-power-supply-80plus-atx31-guide-2027.html |
+| 2334 | 소비·절약 | 헤드폰 이어패드 교체 주기·규격·비용 — 정품 vs 호환 쿠션 (2026~2027) | https://maldives7700-commits.github.io/guides/headphone-earpad-replacement-size-cost-2027.html |
+| 2335 | 소비·절약 | 탄산수 제조기 실린더 교체·리필 비용 — 소다스트림 정품 vs 호환 (2026~2027) | https://maldives7700-commits.github.io/guides/soda-maker-cylinder-refill-cost-2027.html |
+| 2336 | 소비·절약 | 와인 오프너 종류·가격 비교 — 소믈리에·윙·레버·전동 고르는 법 (2026~2027) | https://maldives7700-commits.github.io/guides/wine-opener-waiter-corkscrew-electric-guide-2027.html |
+| 2337 | 소비·절약 | 방충망·샷시 모헤어 셀프 교체 비용 — 망·비드·모헤어 규격과 업체 시세 (2026~2027) | https://maldives7700-commits.github.io/guides/mosquito-net-sash-mohair-diy-replacement-2027.html |
+| 2338 | 소비·절약 | 변기 물탱크 필밸브·고무마개(플래퍼) 교체 — 증상별 원인·부품값·셀프 순서 (2026~2027) | https://maldives7700-commits.github.io/guides/toilet-fill-valve-flapper-replacement-cost-2027.html |
+| 2339 | 교통·지원 | 스노우체인·스노우삭스 규격과 가격 — 장착 바퀴·직물형 제한·설치 방법 (2026~2027) | https://maldives7700-commits.github.io/guides/snow-chain-snow-socks-tire-guide-2027.html |
+| 2340 | 여행·레저 | 수영복·수경·방수팩 고르는 법 — 안티포그 관리·렌즈 투과율·사이즈 (2026~2027) | https://maldives7700-commits.github.io/guides/swimsuit-goggles-antifog-dry-bag-guide-2027.html |
+| 2341 | 여행·레저 | 캠핑 의자·야전침대·테이블 고르는 법 — 좌면 높이·무게·하중·가격 (2026~2027) | https://maldives7700-commits.github.io/guides/camping-chair-cot-table-guide-2027.html |
+| 2342 | 건강·생활 | 가정용 혈당측정기·시험지 유지비 — 장당 단가·연간 비용·요양비 지원 (2026~2027) | https://maldives7700-commits.github.io/guides/home-glucose-meter-test-strip-cost-2027.html |
+| 2343 | 건강·생활 | 안경 렌즈 굴절률 1.56·1.60·1.67·1.74와 블루라이트·변색렌즈 — 가격·두께·선택 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/eyeglass-lens-index-blue-light-photochromic-2027.html |
+| 2344 | 건강·생활 | 고양이 모래 벤토나이트·두부·카사바 월 유지비 — 먼지·응고력·1년 비용 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/cat-litter-bentonite-tofu-cassava-monthly-cost-2027.html |
+| 2345 | 건강·생활 | 아기 기저귀·물티슈 장당 단가 비교 — 밴드형·팬티형·평량 (2026~2027) | https://maldives7700-commits.github.io/guides/baby-diaper-wipes-unit-cost-guide-2027.html |
+| 2346 | 교통·지원 | 겨울 자동차 성에 제거·김서림 방지 — 스프레이·스크레이퍼·히터 순서와 가격 (2026~2027) | https://maldives7700-commits.github.io/guides/car-frost-remover-defroster-anti-fog-guide-2027.html |
+| 2347 | 소비·절약 | 와이파이 메시 vs 증폭기(리피터) — 속도 손실·가격·집 구조별 선택 (2026~2027) | https://maldives7700-commits.github.io/guides/wifi-mesh-vs-repeater-speed-cost-2027.html |
+| 2348 | 소비·절약 | 이불 건조기 이불코스·빨래방 비용 — 소재별 온도·시간·세탁소 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/duvet-dryer-course-bedding-laundry-cost-2027.html |
+| 2349 | 건강·생활 | 강아지·고양이 사료 고르는 법 — 원재료·등록성분 건물기준·급여량·100g 단가 (2026~2027) | https://maldives7700-commits.github.io/guides/dog-cat-food-label-feeding-cost-guide-2027.html |
+| 2350 | 여행·레저 | 자전거 자물쇠·라이트 고르는 법 — U락·체인락 보안등급, 야간 등화 의무 (2026~2027) | https://maldives7700-commits.github.io/guides/bike-lock-light-helmet-regulation-guide-2027.html |
 
 ## 전체 목록 (마감 임박순)
 
