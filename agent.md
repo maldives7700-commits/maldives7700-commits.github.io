@@ -2300,6 +2300,26 @@
 | 2228 | 건강·생활 | 전동칫솔·구강세정기 고르는 법 — 음파·회전식 차이, 칫솔모 3개월 교체비와 수압(psi) 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/electric-toothbrush-water-flosser-cost-guide-2027.html |
 | 2229 | 교통·지원 | 엔진오일 교환 주기·비용 — 합성유·광유 차이, 점도(0W-20·5W-30)와 공임나라·카센터·서비스센터 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/engine-oil-change-interval-cost-synthetic-2027.html |
 | 2230 | 소비·절약 | 세탁세제·섬유유연제·건조기 시트·세탁조 클리너 고르는 법 — 1회 비용과 1년 유지비 (2026~2027) | https://maldives7700-commits.github.io/guides/laundry-detergent-softener-dryer-sheet-cost-2027.html |
+| 2231 | 소비·절약 | 싱크대 수전 교체 비용·규격 총정리 — 원홀·벽붙이, 타공 35~40mm·공임과 셀프 교체 6단계 (2026~2027) | https://maldives7700-commits.github.io/guides/kitchen-faucet-replacement-cost-connector-size-2027.html |
+| 2232 | 소비·절약 | 절수 샤워기·필터 샤워헤드 고르는 법 — 7.5L/분 기준·절수등급·필터 교체 주기와 셀프 교체 (2026~2027) | https://maldives7700-commits.github.io/guides/water-saving-showerhead-filter-lpm-replacement-2027.html |
+| 2233 | 소비·절약 | 변기 막힘 뚫는 법과 업체 비용 — 트랩·에어록 원인별 대처, 뚫어뻥·관통기, 5만~30만 원 시세 (2026~2027) | https://maldives7700-commits.github.io/guides/toilet-clog-trap-auger-plunger-cost-2027.html |
+| 2234 | 소비·절약 | 욕실 실리콘 곰팡이 제거·재시공 비용 — 셀프 4단계, 줄눈 에폭시, 업체 10만~25만 원 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/bathroom-silicone-grout-mold-reseal-cost-2027.html |
+| 2235 | 소비·절약 | 현관 중문 설치 비용·단열 효과 — 3연동·원슬라이딩·여닫이 가격과 방풍커튼·단열필름 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/entrance-vestibule-door-insulation-cost-2027.html |
+| 2236 | 소비·절약 | LED 거실등·방등 교체 가이드 — 루멘(lm) 계산·W·색온도(K)·안정기 처리와 KC 인증 (2026~2027) | https://maldives7700-commits.github.io/guides/led-ceiling-light-lumen-watt-replacement-2027.html |
+| 2237 | 소비·절약 | 도배·장판 비용 셀프 vs 업체 — 24평 합지·실크 시세, 평당 단가 함정과 장판 두께별 가격 (2026~2027) | https://maldives7700-commits.github.io/guides/wallpaper-flooring-diy-vs-pro-cost-2027.html |
+| 2238 | 소비·절약 | 전자레인지·광파오븐 고르는 법 — 출력(W)·용량(L)·전기요금·콘센트와 전자파 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/microwave-output-watt-capacity-vs-lightwave-oven-2027.html |
+| 2239 | 소비·절약 | 진공포장기·식품건조기 유지비 — 비닐·필터 소모품값, 전기요금 계산과 고르는 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/vacuum-sealer-food-dehydrator-running-cost-2027.html |
+| 2240 | 소비·절약 | 김치냉장고 스탠드형 vs 뚜껑형 — 전기세·용량·가격 비교와 등급·설치 위치 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/kimchi-refrigerator-stand-vs-top-loading-electricity-2027.html |
+| 2241 | 소비·절약 | 믹서기·블렌더·착즙기 차이와 선택 기준 — 출력·RPM·용기 재질·세척·소음 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/blender-vs-mixer-vs-slow-juicer-2027.html |
+| 2242 | 소비·절약 | 보온병·텀블러 고르는 법 — 스테인리스 304·316 차이, 밀폐형·준밀폐형 보온 시간과 세척 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/insulated-bottle-tumbler-304-316-stainless-2027.html |
+| 2243 | 소비·절약 | 냄비·프라이팬 교체 주기와 소재별 관리 — 코팅·스테인리스·무쇠·알루미늄 식약처 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/cookware-pan-coating-stainless-cast-iron-replace-2027.html |
+| 2244 | 건강·생활 | 루테인·오메가3 눈 건강 영양제 고르는 법 — 식약처 인정 기능성·일일섭취량·원료 규격 (2026~2027) | https://maldives7700-commits.github.io/guides/lutein-omega3-eye-health-supplement-mfds-2027.html |
+| 2245 | 건강·생활 | 유산균 CFU·보장균수 읽는 법 — 1일 1억~100억 CFU 기준, 투입균수와 차이·가격 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/probiotics-cfu-guaranteed-count-label-2027.html |
+| 2246 | 건강·생활 | 목·허리 베개 고르는 법 — 경추 곡선별 높이, 메모리폼·라텍스·메밀 비교와 교체 주기 (2026~2027) | https://maldives7700-commits.github.io/guides/cervical-pillow-memory-foam-latex-height-choose-2027.html |
+| 2247 | 건강·생활 | 폼롤러·요가매트 고르는 법 — 두께(mm)·소재(NBR·TPE·PVC·천연고무)와 유해물질 확인 (2026~2027) | https://maldives7700-commits.github.io/guides/foam-roller-yoga-mat-thickness-material-2027.html |
+| 2248 | 건강·생활 | 어린이 공부책상·의자 높이 기준 — KS G 2010 호수표, 학년별 표준 키와 맞추는 순서 (2026~2027) | https://maldives7700-commits.github.io/guides/kids-study-desk-chair-height-ks-standard-2027.html |
+| 2249 | 소비·절약 | 충전식 손난로·일회용 핫팩·방한장갑 고르는 법 — KC 안전 기준, 저온화상 예방과 비용 (2026~2027) | https://maldives7700-commits.github.io/guides/rechargeable-hand-warmer-hot-pack-winter-gloves-2027.html |
+| 2250 | 소비·절약 | 장우산·자동우산·접이식 우산 고르는 법 — FRP·알루미늄 살대, 살 길이·무게와 풍동 시험 (2026~2027) | https://maldives7700-commits.github.io/guides/long-umbrella-auto-frp-aluminum-windproof-2027.html |
 
 ## 전체 목록 (마감 임박순)
 
