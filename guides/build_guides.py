@@ -22,7 +22,7 @@ SITE_URL = "https://maldives7700-commits.github.io/"
 SITE_NAME = "공공기관 경품 이벤트 모음"
 CLUE_VERIFY = "4c9d898924e1b3b7cc5a3807"
 CLUE_TAG = ('<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw"'
-            ' data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>')
+            ' data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>')
 CLUE_SLOT = '<div data-clue-slot></div>'
 LASTMOD = "2026-12-24"
 PAGE_SIZE = 50
