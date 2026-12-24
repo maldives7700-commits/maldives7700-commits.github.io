@@ -2340,6 +2340,26 @@
 | 2268 | 여행·레저 | 러닝화 쿠셔닝·발볼·교체 주기 — 드롭·스택 읽는 법, 500~800km와 교체 신호, 사이즈 선택 (2026~2027) | https://maldives7700-commits.github.io/guides/running-shoe-cushioning-fit-replacement-2027.html |
 | 2269 | 여행·레저 | 접이식 자전거 vs 전기자전거 — 배터리·KC 안전 기준, 무게·힌지 비교와 2026 개정 고시 (2026~2027) | https://maldives7700-commits.github.io/guides/folding-bicycle-vs-electric-bike-battery-safety-2027.html |
 | 2270 | 여행·레저 | 캠핑·등산 코펠·버너 고르는 법 — 이소가스·부탄가스 차이, 소재별 열전달과 연료 안전 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/camping-cookware-burner-isobutane-butane-2027.html |
+| 2271 | 소비·절약 | 노트북 거치대 vs 쿨링패드 — 발열·소음 실측 비교, 흡기구를 가리지 않는 구조와 고르는 법 (2026~2027) | https://maldives7700-commits.github.io/guides/laptop-stand-cooling-pad-heat-noise-2027.html |
+| 2272 | 소비·절약 | HDMI 분배기·스위치·캡처보드 고르는 법 — HDMI 2.0·2.1 대역폭, HDCP, 패스스루와 캡처 해상도 구분 (2026~2027) | https://maldives7700-commits.github.io/guides/hdmi-splitter-switch-capture-card-guide-2027.html |
+| 2273 | 소비·절약 | 모니터 라이트바 vs 책상 스탠드 조명 — 비대칭 조사·화면 반사, 두께·곡률 호환과 밝기(럭스) 읽는 법 (2026~2027) | https://maldives7700-commits.github.io/guides/monitor-light-bar-vs-desk-lamp-2027.html |
+| 2274 | 소비·절약 | 포토프린터·즉석카메라 유지비 — 인화 1장 원가(셀피 300원대 vs 인스탁스 1,200원)와 첫 100장 총비용 (2026~2027) | https://maldives7700-commits.github.io/guides/photo-printer-instant-camera-cost-per-print-2027.html |
+| 2275 | 소비·절약 | 라벨프린터·감열지 고르는 법 — 감열 vs 열전사 보존기간, 지관 25·40mm와 규격별 롤당 매수·장당 단가 (2026~2027) | https://maldives7700-commits.github.io/guides/label-printer-thermal-paper-cost-2027.html |
+| 2276 | 소비·절약 | 블루투스 스피커 vs PC 스피커 — 2.0·2.1 채널, RMS 출력 읽는 법과 지연(코덱) 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/bluetooth-speaker-vs-pc-speaker-2027.html |
+| 2277 | 소비·절약 | 노트북 파우치·백팩 14·16인치 규격 — 맥북 실측 치수와 수납칸 안치수 맞추는 법, 여유분 계산 (2026~2027) | https://maldives7700-commits.github.io/guides/laptop-sleeve-backpack-size-guide-2027.html |
+| 2278 | 소비·절약 | 전동 스탠딩 데스크 싱글모터 vs 듀얼모터 — 하중·최저 높이·흔들림과 키별 책상 높이 (2026~2027) | https://maldives7700-commits.github.io/guides/standing-desk-single-dual-motor-guide-2027.html |
+| 2279 | 소비·절약 | IH vs 열판 전기압력밥솥 — 밥맛·취사 시간·전기요금 5년 총비용과 소비자원 시험 읽는 법 (2026~2027) | https://maldives7700-commits.github.io/guides/ih-vs-heatplate-pressure-rice-cooker-2027.html |
+| 2280 | 소비·절약 | 토스터기·와플메이커·샌드위치메이커 고르는 법 — 투입구 폭, 판 교체·분리, 소비전력과 1회 전기요금 (2026~2027) | https://maldives7700-commits.github.io/guides/toaster-waffle-sandwich-maker-2027.html |
+| 2281 | 소비·절약 | 원룸 미니 세탁기·건조기 — 3kg·7kg 용량, 소비전력과 전기세, 급·배수·환기 설치 조건 (2026~2027) | https://maldives7700-commits.github.io/guides/mini-washer-dryer-one-room-2027.html |
+| 2282 | 소비·절약 | 무선청소기 배터리 교체비·수명과 필터 관리 — 정품 13만~16만 원, 500회 충방전·월 1회 세척 (2026~2027) | https://maldives7700-commits.github.io/guides/cordless-vacuum-battery-filter-replacement-2027.html |
+| 2283 | 소비·절약 | 스팀다리미 vs 열판다리미 vs 의류관리기 — 구김 제거 등급·전기요금·가격과 설치 공간 (2026~2027) | https://maldives7700-commits.github.io/guides/steam-iron-vs-clothing-care-machine-2027.html |
+| 2284 | 소비·절약 | 핸드블렌더·전동 거품기·주방 계량저울 고르는 법 — 출력·부속과 0.1g vs 1g, 최대 계량 (2026~2027) | https://maldives7700-commits.github.io/guides/hand-blender-frother-kitchen-scale-2027.html |
+| 2285 | 소비·절약 | 블랙박스 SD카드 고르는 법 — MLC·TLC보다 Endurance, U3·V30·TBW와 용량별 녹화 시간·교체 주기 (2026~2027) | https://maldives7700-commits.github.io/guides/dashcam-sd-card-mlc-tlc-replacement-2027.html |
+| 2286 | 소비·절약 | 와이퍼 블레이드 교체 시기·규격·발수코팅 — 운전석·조수석 길이 확인, 6개월~1년과 유지 기간 (2026~2027) | https://maldives7700-commits.github.io/guides/wiper-blade-replacement-rain-coating-2027.html |
+| 2287 | 소비·절약 | 셀프세차 입문 세트 — 고압세척기 100~150bar, 폼건·압축분무기, 드라잉타월·카샴푸 고르는 법 (2026~2027) | https://maldives7700-commits.github.io/guides/car-wash-kit-pressure-washer-foam-gun-2027.html |
+| 2288 | 건강·생활 | 강아지·고양이 이동장·하네스·배변패드 고르는 법 — IATA 크기 기준, 월 유지비와 배변패드 장당 단가 (2026~2027) | https://maldives7700-commits.github.io/guides/pet-carrier-harness-pee-pad-cost-2027.html |
+| 2289 | 건강·생활 | 전기면도기 날망 교체 주기·비용 — 왕복식 vs 회전식, IPX7·습식 표기, 1년 유지비와 세정액 (2026~2027) | https://maldives7700-commits.github.io/guides/electric-shaver-foil-blade-replacement-2027.html |
+| 2290 | 여행·레저 | 여행용 멀티어댑터·PD 충전기 고르는 법 — 국가별 전압·플러그, 프리볼트 INPUT 확인과 65W·100W (2026~2027) | https://maldives7700-commits.github.io/guides/travel-multiadapter-pd-gan-voltage-plug-2027.html |
 
 ## 전체 목록 (마감 임박순)
 
