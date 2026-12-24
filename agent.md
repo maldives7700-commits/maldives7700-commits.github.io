@@ -2270,6 +2270,26 @@
 | 2198 | 금융·안전 | 2026~2027 면세사업자 사업장현황신고 완전 정리 — 2027년 2월 10일 기한, 대상·제외 업종, 신고서·수입금액검토표, 가산세 0.5%, 홈택스 신고, 수입금액증명 | https://maldives7700-commits.github.io/guides/korea-vat-tax-exempt-business-filing-2027-guide.html |
 | 2199 | 금융·안전 | 2026~2027 질서위반행위규제법(과태료) 완전 정리 — 사전통지 10일, 자진납부 감경, 이의제기 60일·법원 통보 14일, 가산금 3%+1.2%, 즉시항고·약식재판 | https://maldives7700-commits.github.io/guides/korea-order-violation-fine-adjudication-2027-guide.html |
 | 2200 | 금융·안전 | 2027 세무사 시험 완전 정리 — 제64회 일정(1차 4. 24.·2차 7. 24.), 과목·영어 대체·응시료 3만 원, 합격기준 40/60·최소합격인원, 면제, 실무교육 6개월 | https://maldives7700-commits.github.io/guides/korea-tax-accountant-exam-2027-guide.html |
+| 2201 | 소비·절약 | 전기매트·온수매트·카본매트 비교 — 2026~2027 겨울 월 전기요금·세탁·안전 기준 | https://maldives7700-commits.github.io/guides/electric-mat-hot-water-carbon-mat-electricity-cost-2027.html |
+| 2202 | 소비·절약 | 창문 뽁뽁이·문풍지·단열커튼 설치 가이드 — 겨울 난방비 절감 효과와 부착 위치 (2026~2027) | https://maldives7700-commits.github.io/guides/winter-window-insulation-bubble-wrap-door-gap-savings-2027.html |
+| 2203 | 소비·절약 | 음식물처리기 건조분쇄·미생물·인증 분쇄 비교 — 설치 조건·전기세·필터값 5년 총비용 (2026~2027) | https://maldives7700-commits.github.io/guides/food-waste-disposer-dryer-microbe-grinder-cost-2027.html |
+| 2204 | 소비·절약 | 캡슐커피 vs 전자동 에스프레소 머신 — 1잔 원가·머신값 회수 기간·유지비 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/capsule-coffee-vs-automatic-espresso-cost-2027.html |
+| 2205 | 소비·절약 | 기계식 키보드 축·소음 비교 — 사무실용 저소음축·배열·연결 방식 고르는 법 (2026~2027) | https://maldives7700-commits.github.io/guides/mechanical-keyboard-switch-noise-office-2027.html |
+| 2206 | 소비·절약 | 겨울 제습기 vs 제습제 vs 제습 공기청정 — 결로·곰팡이·빨래 건조 비용과 용량 선택 (2026~2027) | https://maldives7700-commits.github.io/guides/winter-dehumidifier-vs-window-dehumidifier-mold-2027.html |
+| 2207 | 소비·절약 | 온풍기·전기히터·석유난방기·라디에이터 난방비 비교 — 겨울 누진 포함 월 전기요금 (2026~2027) | https://maldives7700-commits.github.io/guides/fan-heater-electric-heater-oil-heater-cost-2027.html |
+| 2208 | 소비·절약 | 공기청정기 헤파필터 등급 읽는 법 — H13·E11·EN 1822와 교체 주기·호환 필터 (2026~2027) | https://maldives7700-commits.github.io/guides/air-purifier-hepa-filter-h13-e11-replacement-2027.html |
+| 2209 | 소비·절약 | 매트리스 스프링·라텍스·메모리폼·하이브리드 고르는 법 — 자세·KC 안전표시·반입 (2026~2027) | https://maldives7700-commits.github.io/guides/mattress-spring-latex-memory-foam-choose-2027.html |
+| 2210 | 소비·절약 | 인덕션·하이라이트·가스레인지 비교 — 설치 전기공사·교체 비용·전기요금 (2026~2027) | https://maldives7700-commits.github.io/guides/induction-highlight-gas-range-install-cost-2027.html |
+| 2211 | 소비·절약 | 에어프라이어 vs 오븐 vs 튀김기 — 용량·전기요금·2027 효율등급 시행 총정리 (2026~2027) | https://maldives7700-commits.github.io/guides/air-fryer-vs-oven-electricity-capacity-2027.html |
+| 2212 | 소비·절약 | 블랙박스 설치 비용과 주차 녹화 — 출장 공임·보조배터리 용량(Wh)·방전 방지 (2026~2027) | https://maldives7700-commits.github.io/guides/dashcam-installation-battery-parking-mode-cost-2027.html |
+| 2213 | 소비·절약 | 자동차 썬팅 농도·필름 등급·비용 — 앞유리 70%·운전석 40% 규정과 VLT (2026~2027) | https://maldives7700-commits.github.io/guides/car-tinting-film-grade-vlt-cost-2027.html |
+| 2214 | 소비·절약 | 디지털 도어락 교체·설치 비용 — 문 두께·타공·보강판과 셀프 교체 범위 (2026~2027) | https://maldives7700-commits.github.io/guides/digital-door-lock-replacement-install-cost-2027.html |
+| 2215 | 소비·절약 | 가정용 프린터 잉크탱크 vs 레이저 — 장당 인쇄비·3년 총비용·2027 효율등급 (2026~2027) | https://maldives7700-commits.github.io/guides/home-printer-inkjet-laser-cost-per-page-2027.html |
+| 2216 | 소비·절약 | Wi-Fi 7 공유기·메시 와이파이 구성 가이드 — 6GHz 320MHz·MLO·유선 백홀 (2026~2027) | https://maldives7700-commits.github.io/guides/wifi7-router-mesh-wifi-config-guide-2027.html |
+| 2217 | 소비·절약 | 유아 카시트 i-Size·주니어 카시트 선택 — 2026 KC 신장 기준·6세 미만 의무 (2026~2027) | https://maldives7700-commits.github.io/guides/child-car-seat-isize-junior-replacement-2027.html |
+| 2218 | 소비·절약 | 전기온수기 vs 가스온수기 교체 비용 — 설치 조건·하루 100L 요금·5년 총비용 (2026~2027) | https://maldives7700-commits.github.io/guides/electric-gas-water-heater-replacement-cost-2027.html |
+| 2219 | 소비·절약 | 안마의자 렌탈 vs 구매 — 60개월 총비용·위약금·소유권·AS 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/massage-chair-rental-vs-buy-tco-2027.html |
+| 2220 | 소비·절약 | 모니터암 설치 조건·베사홀 규격·책상 두께 — 클램프·그로밋·하중 계산 가이드 (2026~2027) | https://maldives7700-commits.github.io/guides/monitor-arm-installation-vesa-desk-thickness-2027.html |
 
 ## 전체 목록 (마감 임박순)
 
