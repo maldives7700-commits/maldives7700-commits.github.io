@@ -2320,6 +2320,26 @@
 | 2248 | 건강·생활 | 어린이 공부책상·의자 높이 기준 — KS G 2010 호수표, 학년별 표준 키와 맞추는 순서 (2026~2027) | https://maldives7700-commits.github.io/guides/kids-study-desk-chair-height-ks-standard-2027.html |
 | 2249 | 소비·절약 | 충전식 손난로·일회용 핫팩·방한장갑 고르는 법 — KC 안전 기준, 저온화상 예방과 비용 (2026~2027) | https://maldives7700-commits.github.io/guides/rechargeable-hand-warmer-hot-pack-winter-gloves-2027.html |
 | 2250 | 소비·절약 | 장우산·자동우산·접이식 우산 고르는 법 — FRP·알루미늄 살대, 살 길이·무게와 풍동 시험 (2026~2027) | https://maldives7700-commits.github.io/guides/long-umbrella-auto-frp-aluminum-windproof-2027.html |
+| 2251 | 소비·절약 | 웹캠·마이크 화상회의 세팅 가이드 — 1080p·30fps·화각 70~80°, USB 2.0과 조명·거치·마이크 지향성 (2026~2027) | https://maldives7700-commits.github.io/guides/webcam-microphone-video-meeting-setup-2027.html |
+| 2252 | 소비·절약 | 외장 SSD vs 외장 HDD vs NAS vs 클라우드 — 백업 3년 총비용·속도·보관 수명과 3-2-1 원칙 (2026~2027) | https://maldives7700-commits.github.io/guides/external-ssd-hdd-nas-cloud-backup-cost-2027.html |
+| 2253 | 소비·절약 | 태블릿 스타일러스·보호필름 고르는 법 — 종이질감·저반사·강화유리 비교, 펜촉 마모와 기종별 호환 (2026~2027) | https://maldives7700-commits.github.io/guides/tablet-stylus-paper-like-film-note-taking-2027.html |
+| 2254 | 소비·절약 | 스마트 플러그·전력측정기 활용과 대기전력 절감 — 2026 누진 단가로 계산하는 기기별 전기요금 (2026~2027) | https://maldives7700-commits.github.io/guides/smart-plug-power-meter-standby-saving-2027.html |
+| 2255 | 소비·절약 | 스마트 도어벨·홈 CCTV 고르는 법 — 클라우드 vs microSD 저장비용, 전원·설치 조건과 256GB 녹화 기간 (2026~2027) | https://maldives7700-commits.github.io/guides/smart-doorbell-home-cctv-cloud-vs-sd-card-2027.html |
+| 2256 | 소비·절약 | TV 사운드바 고르는 법 — HDMI eARC·ARC·광 차이, 돌비 애트모스 채널(3.1.2)과 배치·야간 모드 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/tv-soundbar-dolby-atmos-earc-guide-2027.html |
+| 2257 | 소비·절약 | 차량용 무선충전 거치대 고르는 법 — Qi2·Qi2.2 25W 조건, 송풍구·대시보드·컵홀더 장착과 발열 관리 (2026~2027) | https://maldives7700-commits.github.io/guides/car-wireless-charger-mount-qi2-vent-dashboard-2027.html |
+| 2258 | 소비·절약 | 휴대용 점프스타터·타이어 공기주입기 고르는 법 — 대응 배기량·피크 전류 함정, Wh 환산과 겨울 차량 비상용품 (2026~2027) | https://maldives7700-commits.github.io/guides/portable-jump-starter-tire-inflator-car-kit-2027.html |
+| 2259 | 소비·절약 | 무선 이어폰 노이즈캔슬링·통화품질 비교 — 소비자원 10종 시험, 코덱·배터리·IP 등급 고르는 법 (2026~2027) | https://maldives7700-commits.github.io/guides/wireless-earbuds-anc-call-quality-guide-2027.html |
+| 2260 | 소비·절약 | 레이저 거리측정기·수평계·줄자 DIY 측정 도구 — 정확도·기준점 오차와 실내 실측 5곳 (2026~2027) | https://maldives7700-commits.github.io/guides/laser-distance-meter-level-diy-tools-2027.html |
+| 2261 | 소비·절약 | 음식물 쓰레기봉투·싱크대 거름망·스텐 배수구망 — 자치구 가격, 실측 규격과 냄새 관리 (2026~2027) | https://maldives7700-commits.github.io/guides/food-waste-bag-sink-drain-strainer-2027.html |
+| 2262 | 건강·생활 | 락스 희석·곰팡이 제거제 안전 사용법 — 300배 기준, 염소가스 혼합 금지와 욕실 곰팡이 제거 순서 (2026~2027) | https://maldives7700-commits.github.io/guides/bleach-mold-remover-dilution-safety-2027.html |
+| 2263 | 건강·생활 | 매트리스 커버·방수패드·구스다운 vs 극세사 이불 관리 — 세탁 온도·건조·교체와 방수패드 구조 (2026~2027) | https://maldives7700-commits.github.io/guides/mattress-cover-waterproof-pad-goosedown-microfiber-duvet-care-2027.html |
+| 2264 | 건강·생활 | 이불 압축팩·옷장 제습·방충제 보관법 — 구스·울·합성섬유 구분, 방충제 위치와 장마철 관리 (2026~2027) | https://maldives7700-commits.github.io/guides/duvet-compression-bag-closet-moth-repellent-2027.html |
+| 2265 | 건강·생활 | 신발 건조기·탈취제·방수 스프레이 고르는 법 — 온풍·송풍, 소재별 스프레이와 냄새 관리 (2026~2027) | https://maldives7700-commits.github.io/guides/shoe-dryer-deodorizer-waterproof-spray-2027.html |
+| 2266 | 소비·절약 | 가스레인지 후드 필터 교체·기름때 청소 — 제조사별 주기·담금 시간, 금지 세제와 알루미늄 필터 관리 (2026~2027) | https://maldives7700-commits.github.io/guides/range-hood-filter-cleaning-grease-2027.html |
+| 2267 | 여행·레저 | 등산화·트레킹화 고르는 법 — 고어텍스 방수·러그 깊이·미끄럼 기준과 한국소비자원 사이즈 시험 (2026~2027) | https://maldives7700-commits.github.io/guides/hiking-boots-goretex-waterproof-traction-2027.html |
+| 2268 | 여행·레저 | 러닝화 쿠셔닝·발볼·교체 주기 — 드롭·스택 읽는 법, 500~800km와 교체 신호, 사이즈 선택 (2026~2027) | https://maldives7700-commits.github.io/guides/running-shoe-cushioning-fit-replacement-2027.html |
+| 2269 | 여행·레저 | 접이식 자전거 vs 전기자전거 — 배터리·KC 안전 기준, 무게·힌지 비교와 2026 개정 고시 (2026~2027) | https://maldives7700-commits.github.io/guides/folding-bicycle-vs-electric-bike-battery-safety-2027.html |
+| 2270 | 여행·레저 | 캠핑·등산 코펠·버너 고르는 법 — 이소가스·부탄가스 차이, 소재별 열전달과 연료 안전 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/camping-cookware-burner-isobutane-butane-2027.html |
 
 ## 전체 목록 (마감 임박순)
 
