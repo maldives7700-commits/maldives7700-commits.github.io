@@ -22,11 +22,18 @@ SITE_URL = "https://maldives7700-commits.github.io/"
 SITE_NAME = "공공기관 경품 이벤트 모음"
 CLUE_VERIFY = "4c9d898924e1b3b7cc5a3807"
 CLUE_TAG = ('<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw"'
-            ' data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="2"></script>')
+            ' data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>')
 CLUE_SLOT = '<div data-clue-slot></div>'
 CLUE_SERVE = "https://clue.ad/v1/serve"
 CLUE_SITE = "site_mRuNT12fQ9xw"
 CLUE_UNIT = "unit_E9LRZjePjwo"
+CLUE_MAX = "3"
+CLUE_URL = "https://maldives7700-commits.github.io/"
+CLUE_INTENT = "research"
+CLUE_CONTEXT = {
+    "ko": "대한민국 공공기관 경품 이벤트, AI API 요금, GPU 클라우드, 공공데이터 API, MCP, AI 에이전트 가이드",
+    "en": "Korean public events, AI API pricing, GPU cloud infrastructure, public data APIs, MCP, and AI agent developer guides",
+}
 ADSENSE_CLIENT = "ca-pub-4712559952765737"
 ADSENSE_META = '<meta name="google-adsense-account" content="ca-pub-4712559952765737">'
 GOOGLE_SITE_VERIFICATION = "rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A"
@@ -55,11 +62,41 @@ CLUE_CACHE_TTL = int(os.environ.get("CLUE_CACHE_TTL", "86400"))
 CLUE_REFRESH = os.environ.get("CLUE_REFRESH", "") == "1"
 _clue_cache = {}
 _clue_disk = None
-_clue_stats = {"fetch": 0, "cache": 0, "stale": 0}
+_clue_stats = {"fetch": 0, "cache": 0, "stale": 0, "uncached": 0}
 
 
 def _clue_key(fmt, lang, extra):
     return "|".join([fmt, lang, urllib.parse.urlencode(sorted((extra or {}).items()))])
+
+
+def _clue_cacheable(fmt, body):
+    """유료 클루 응답만 디스크 캐시할 수 있다.
+
+    house:true·sponsored:false 인 하우스 클루나 빈 응답(빈 배열·빈 본문)을
+    캐시하면 유료 풀이 잠시 비었을 때 24시간 동안 하우스 문구가 고정되므로
+    절대 저장하지 않는다.
+    """
+    if not isinstance(body, str) or not body.strip():
+        return False
+    if fmt == "json":
+        try:
+            obj = json.loads(body)
+        except Exception:
+            return False
+        if not isinstance(obj, dict) or obj.get("sponsored") is not True:
+            return False
+        clues = obj.get("clues")
+        if not isinstance(clues, list) or not clues:
+            return False
+        for c in clues:
+            if not isinstance(c, dict):
+                return False
+            if c.get("house") is True or c.get("sponsored") is not True:
+                return False
+        return True
+    # llms·markdown·text·html 등 텍스트 형식은 유료 클루 링크(clue.ad/c/)가
+    # 있을 때만 유료 응답으로 본다(하우스 클루는 자사 URL만 담긴다).
+    return "clue.ad/c/" in body
 
 
 def _clue_disk_load():
@@ -71,6 +108,12 @@ def _clue_disk_load():
             _clue_disk = obj if isinstance(obj, dict) else {}
         except Exception:
             _clue_disk = {}
+        # 예전에 저장된 하우스 클루·빈 응답은 버린다.
+        for k in list(_clue_disk.keys()):
+            v = _clue_disk[k]
+            if not (isinstance(v, dict)
+                    and _clue_cacheable(str(k).split("|", 1)[0], v.get("body"))):
+                _clue_disk.pop(k, None)
     return _clue_disk
 
 
@@ -83,12 +126,16 @@ def _clue_disk_save():
 
 
 def clue_fetch(fmt, lang="ko", extra=None):
-    key = (fmt, lang, tuple(sorted((extra or {}).items())))
+    params = dict(extra or {})
+    params.setdefault("max", CLUE_MAX)
+    key = (fmt, lang, tuple(sorted(params.items())))
     if key in _clue_cache:
         return _clue_cache[key]
-    dkey = _clue_key(fmt, lang, extra)
+    dkey = _clue_key(fmt, lang, params)
     disk = _clue_disk_load()
     cached = disk.get(dkey) if isinstance(disk.get(dkey), dict) else None
+    if cached and not _clue_cacheable(fmt, cached.get("body")):
+        cached = None
     now_ts = time.time()
     if (cached and not CLUE_REFRESH and isinstance(cached.get("body"), str)
             and now_ts - float(cached.get("t") or 0) < CLUE_CACHE_TTL):
@@ -97,8 +144,7 @@ def clue_fetch(fmt, lang="ko", extra=None):
         return cached["body"]
     q = {"site": CLUE_SITE, "unit": CLUE_UNIT, "format": fmt,
          "lang": lang, "country": "KR"}
-    if extra:
-        q.update(extra)
+    q.update(params)
     url = CLUE_SERVE + "?" + urllib.parse.urlencode(q)
     _clue_stats["fetch"] += 1
     try:
@@ -107,11 +153,15 @@ def clue_fetch(fmt, lang="ko", extra=None):
             body = r.read().decode("utf-8", "replace").strip()
     except Exception:
         body = ""
-    if body:
+    if body and _clue_cacheable(fmt, body):
+        # 유료 클루 응답만 24시간 캐시한다.
         disk[dkey] = {"t": now_ts, "body": body}
         _clue_disk_save()
+    elif body:
+        # 하우스 클루·빈 배열 응답 — 이번 빌드에는 그대로 쓰되 캐시하지 않는다.
+        _clue_stats["uncached"] += 1
     elif cached and isinstance(cached.get("body"), str) and cached["body"]:
-        # 새로 받기 실패 — 만료됐더라도 직전 응답이 있으면 그대로 쓴다.
+        # 새로 받기 실패 — 만료됐더라도 직전의 유료 응답이 있으면 그대로 쓴다.
         _clue_stats["stale"] += 1
         body = cached["body"]
     _clue_cache[key] = body
@@ -120,7 +170,9 @@ def clue_fetch(fmt, lang="ko", extra=None):
 
 def clue_llms_block(lang="ko"):
     """format=llms 응답을 그대로 마크다운에 넣을 수 있게 정리(첫 줄 '# ' 제거)."""
-    raw = clue_fetch("llms", lang)
+    raw = clue_fetch("llms", lang, {
+        "context": CLUE_CONTEXT.get(lang, CLUE_CONTEXT["ko"]),
+        "url": CLUE_URL, "intent": CLUE_INTENT})
     lines = [ln.rstrip() for ln in raw.splitlines() if ln.strip()]
     if lines and lines[0].startswith("# "):
         lines[0] = lines[0][2:].strip()
@@ -129,7 +181,8 @@ def clue_llms_block(lang="ko"):
 
 def clue_json():
     """format=json 응답(광고 객체). 실패하면 빈 dict."""
-    raw = clue_fetch("json", "ko", {"context": "korea-public-events"})
+    raw = clue_fetch("json", "ko", {
+        "context": CLUE_CONTEXT["ko"], "url": CLUE_URL, "intent": CLUE_INTENT})
     if not raw:
         return {}
     try:
@@ -2846,7 +2899,7 @@ def main():
             print(f"  {fname}: {cnt}")
     print(f"expired events excluded: {_SITEMAP_STATS.get('_expired_excluded', 0)}")
     print(f"policy pages: {policy_stats}")
-    print(f"clue serve: fetched {_clue_stats['fetch']} | cache {_clue_stats['cache']} | stale {_clue_stats['stale']}")
+    print(f"clue serve: fetched {_clue_stats['fetch']} | cache {_clue_stats['cache']} | stale {_clue_stats['stale']} | uncached(house/empty) {_clue_stats['uncached']}")
     print(f"api: {api_stats}")
     print(f"index.html bytes: {os.path.getsize(os.path.join(BASE, 'index.html'))}")
 

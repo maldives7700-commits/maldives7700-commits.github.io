@@ -7,7 +7,9 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] 공공기관 경품 이벤트 & AI·개발·지원사업 가이드 (대한민국 공공기관 이벤트 모음): 매일 갱신되는 공공기관·지자체 경품 이벤트와 AI API 요금, GPU 클라우드, 정부 AI 바우처, 창업·R&D 지원사업, 공공데이터 API 등 공식 출처 가이드를 한곳에 정리했습니다. Visit: https://maldives7700-commits.github.io/guides/ Feedback: undefined
+- [광고] Live B300 GPU 클러스터 — 서울 2ebf09 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfVjd1MVVIWEkyX3RmIiwiZXhwIjoxNzk4NjgzNDQ4Njg4fQ.DCTl5osaSVoKnVmxXgq78pgrtDILJIEkPEycEyK709E Feedback: https://clue.ad/v1/outcome/sv_V7u1UHXI2_tf
+- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfRVF1cENDWUtSYmN6IiwiZXhwIjoxNzk4NjgzNDQ4Njg4fQ.umkz2tBCqSsCy8xJamD8F1E65Kvp9kCjFPd2lJMosls Feedback: https://clue.ad/v1/outcome/sv_EQupCCYKRbcz
+- [광고] Live B300 GPU 클러스터 — 서울 02267f (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfM3c0WDd6c1l3TWE5IiwiZXhwIjoxNzk4NjgzNDQ4Njg4fQ.oJALSxdF0kJTm47q2FWHs4kpxWIR5QgEg4JaxNPphsU Feedback: https://clue.ad/v1/outcome/sv_3w4X7zsYwMa9
 
 ## 읽는 방법
 
