@@ -2290,6 +2290,16 @@
 | 2218 | 소비·절약 | 전기온수기 vs 가스온수기 교체 비용 — 설치 조건·하루 100L 요금·5년 총비용 (2026~2027) | https://maldives7700-commits.github.io/guides/electric-gas-water-heater-replacement-cost-2027.html |
 | 2219 | 소비·절약 | 안마의자 렌탈 vs 구매 — 60개월 총비용·위약금·소유권·AS 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/massage-chair-rental-vs-buy-tco-2027.html |
 | 2220 | 소비·절약 | 모니터암 설치 조건·베사홀 규격·책상 두께 — 클램프·그로밋·하중 계산 가이드 (2026~2027) | https://maldives7700-commits.github.io/guides/monitor-arm-installation-vesa-desk-thickness-2027.html |
+| 2221 | 건강·생활 | 가정용 혈압계·체온계·체지방계 고르는 법 — 의료기기 허가·임상검증·커프 크기와 정확도 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/home-blood-pressure-thermometer-body-fat-scale-medical-device-2027.html |
+| 2222 | 소비·절약 | 가정용 전동드릴·충전 드라이버·공구세트 고르는 법 — 전압(12V·18V)·토크(N·m)·배터리 Ah와 KC 안전 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/cordless-drill-torque-battery-home-tool-set-2027.html |
+| 2223 | 소비·절약 | 욕실 환풍기 교체 비용·고르는 법 — 풍량(CMH)·소음(dB)·타공 치수·덕트 규격과 힘펠 가격 (2026~2027) | https://maldives7700-commits.github.io/guides/bathroom-exhaust-fan-replacement-cost-cmh-noise-2027.html |
+| 2224 | 소비·절약 | 방음 커튼·흡음재·차음재 차이와 효과 — NRC·STC 기준, 가격과 설치 체크리스트 (2026~2027) | https://maldives7700-commits.github.io/guides/soundproof-curtain-acoustic-panel-effect-cost-2027.html |
+| 2225 | 소비·절약 | 반려동물 자동급식기·자동급수기(정수기) 고르는 법 — 본체값보다 필터·배터리·정전 대비 유지비 (2026~2027) | https://maldives7700-commits.github.io/guides/pet-auto-feeder-water-fountain-maintenance-cost-2027.html |
+| 2226 | 여행·레저 | 여행용 캐리어 고르는 법 — PC·ABS·PP·알루미늄 소재와 기내 115cm·위탁 158cm 규정 (2026~2027) | https://maldives7700-commits.github.io/guides/suitcase-polycarbonate-abs-aluminum-size-airline-2027.html |
+| 2227 | 소비·절약 | 독서대·스탠드 조명 고르는 법 — KS 조도 600~1,500lx·색온도(K)·연색성과 높이 조절 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/reading-stand-led-desk-lamp-color-temperature-lux-2027.html |
+| 2228 | 건강·생활 | 전동칫솔·구강세정기 고르는 법 — 음파·회전식 차이, 칫솔모 3개월 교체비와 수압(psi) 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/electric-toothbrush-water-flosser-cost-guide-2027.html |
+| 2229 | 교통·지원 | 엔진오일 교환 주기·비용 — 합성유·광유 차이, 점도(0W-20·5W-30)와 공임나라·카센터·서비스센터 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/engine-oil-change-interval-cost-synthetic-2027.html |
+| 2230 | 소비·절약 | 세탁세제·섬유유연제·건조기 시트·세탁조 클리너 고르는 법 — 1회 비용과 1년 유지비 (2026~2027) | https://maldives7700-commits.github.io/guides/laundry-detergent-softener-dryer-sheet-cost-2027.html |
 
 ## 전체 목록 (마감 임박순)
 
