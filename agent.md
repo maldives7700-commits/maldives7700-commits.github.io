@@ -2420,6 +2420,36 @@
 | 2348 | 소비·절약 | 이불 건조기 이불코스·빨래방 비용 — 소재별 온도·시간·세탁소 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/duvet-dryer-course-bedding-laundry-cost-2027.html |
 | 2349 | 건강·생활 | 강아지·고양이 사료 고르는 법 — 원재료·등록성분 건물기준·급여량·100g 단가 (2026~2027) | https://maldives7700-commits.github.io/guides/dog-cat-food-label-feeding-cost-guide-2027.html |
 | 2350 | 여행·레저 | 자전거 자물쇠·라이트 고르는 법 — U락·체인락 보안등급, 야간 등화 의무 (2026~2027) | https://maldives7700-commits.github.io/guides/bike-lock-light-helmet-regulation-guide-2027.html |
+| 2351 | 소비·절약 | TV 고르는 법 — OLED·Mini LED·QLED 패널, 시청거리·전기요금·벽걸이 높이 (2026~2027) | https://maldives7700-commits.github.io/guides/tv-oled-mini-led-size-electricity-guide-2027.html |
+| 2352 | 소비·절약 | 냉장고 고르는 법 — 4도어·양문형 용량, 설치 공간·방열 간격, 월간 소비전력 (2026~2027) | https://maldives7700-commits.github.io/guides/refrigerator-capacity-door-install-efficiency-guide-2027.html |
+| 2353 | 소비·절약 | 세탁기 드럼 vs 통돌이 — 물·전기 사용량, 1년 유지비, 설치 폭·문 열림 (2026~2027) | https://maldives7700-commits.github.io/guides/washer-drum-vs-top-loader-water-electricity-guide-2027.html |
+| 2354 | 소비·절약 | 에어컨 설치비·이전설치 비용 — 기본 배관·타공 범위, 추가 요금 항목 (2026~2027) | https://maldives7700-commits.github.io/guides/air-conditioner-install-moving-cost-guide-2027.html |
+| 2355 | 소비·절약 | TV 벽걸이 설치비 — VESA·무게·벽 재질, 브래킷 종류와 무타공 비용 (2026~2027) | https://maldives7700-commits.github.io/guides/tv-wall-mount-bracket-vesa-install-cost-2027.html |
+| 2356 | 소비·절약 | 멀티탭 고르는 법 — 정격전류·과부하 차단·접지·KC 인증, 소비전력 합계 계산 (2026~2027) | https://maldives7700-commits.github.io/guides/multitap-power-strip-kc-overload-guide-2027.html |
+| 2357 | 소비·절약 | 누전차단기 교체 비용·법적 범위 — 차단기 직접 교체 가능 여부와 부품·출장비 (2026~2027) | https://maldives7700-commits.github.io/guides/earth-leakage-breaker-replacement-cost-guide-2027.html |
+| 2358 | 소비·절약 | 정수기 필터 교체 비용·주기 — 코웨이·LG·SK매직·청호 자가관리 vs 방문관리 (2026~2027) | https://maldives7700-commits.github.io/guides/water-purifier-filter-replacement-cost-guide-2027.html |
+| 2359 | 소비·절약 | 비데 설치비·셀프 설치 조건 — 직수·저수 차이, 방수 IPX4·IPX6, 콘센트·T관 비용 (2026~2027) | https://maldives7700-commits.github.io/guides/bidet-installation-direct-tank-cost-guide-2027.html |
+| 2360 | 소비·절약 | 빨래건조대 고르는 법 — 천장 전동·수동 스테인리스 가격, 설치비, 최대하중 (2026~2027) | https://maldives7700-commits.github.io/guides/electric-drying-rack-stainless-cost-guide-2027.html |
+| 2361 | 소비·절약 | 암막커튼·블라인드 설치 비용 — 창별 견적, 차광률, 실측 치수·시공비 (2026~2027) | https://maldives7700-commits.github.io/guides/blackout-curtain-blinds-install-cost-guide-2027.html |
+| 2362 | 소비·절약 | 벽 페인트 셀프 칠하기 — 필요량 계산, 방 크기별 비용, 벽지 위 도장·업체 견적 (2026~2027) | https://maldives7700-commits.github.io/guides/wall-painting-diy-cost-area-guide-2027.html |
+| 2363 | 소비·절약 | 하수구 냄새 차단 트랩 — 다이소 4종 가격·규격, 배수구 구조별 선택·설치 (2026~2027) | https://maldives7700-commits.github.io/guides/drain-trap-sewer-smell-diy-guide-2027.html |
+| 2364 | 소비·절약 | 세면대·양변기 교체 비용 — 제품값과 시공비, 배수 방식·셀프 가능 범위 (2026~2027) | https://maldives7700-commits.github.io/guides/washbasin-toilet-replacement-cost-guide-2027.html |
+| 2365 | 소비·절약 | 샷시 교체 비용 — 32평 견적, ㎡당 단가·등급, 철거·양중·부가세 포함 범위 (2026~2027) | https://maldives7700-commits.github.io/guides/window-sash-replacement-cost-guide-2027.html |
+| 2366 | 소비·절약 | 에어컨 분해 청소 비용 — 벽걸이·스탠드·천장형 가격과 분해 깊이 구분 (2026~2027) | https://maldives7700-commits.github.io/guides/air-conditioner-disassembly-cleaning-cost-2027.html |
+| 2367 | 건강·생활 | 분유 단계·가격 — 1·2·3단계 차이, 100g당 단가 비교, 산양·유기농·특수분유 (2026~2027) | https://maldives7700-commits.github.io/guides/infant-formula-stage-price-guide-2027.html |
+| 2368 | 여행·레저 | 어린이 자전거 사이즈 — 키별 16·18·20·22·24인치, 가격·무게·보조바퀴 (2026~2027) | https://maldives7700-commits.github.io/guides/kids-bicycle-size-16-20-24-guide-2027.html |
+| 2369 | 소비·절약 | 어린이 스마트워치 요금제·기기 비교 — LG·KT·알뜰폰 월 요금과 위치·방수 (2026~2027) | https://maldives7700-commits.github.io/guides/kids-smartwatch-location-plan-price-guide-2027.html |
+| 2370 | 소비·절약 | 캣타워 고르는 법 — 높이·흔들림, 발판 간격, 바닥형·천장형·원목 가격 (2026~2027) | https://maldives7700-commits.github.io/guides/cat-tower-height-stability-price-guide-2027.html |
+| 2371 | 소비·절약 | 강아지 바리깡(반려동물 미용기) 고르는 법 — 용도·빗살캡·소음·발열, 가격 (2026~2027) | https://maldives7700-commits.github.io/guides/pet-grooming-clipper-blade-noise-guide-2027.html |
+| 2372 | 교통·지원 | 타이어 교체 시기·비용 — 규격 읽기, 트레드 1.6mm, 차종별 4짝 가격, 장착 공임 (2026~2027) | https://maldives7700-commits.github.io/guides/tire-replacement-size-tread-price-guide-2027.html |
+| 2373 | 교통·지원 | 브레이크 패드·디스크 교체 비용 — 차급별 가격, 교체 시기·증상, 표준공임 (2026~2027) | https://maldives7700-commits.github.io/guides/brake-pad-disc-replacement-cost-guide-2027.html |
+| 2374 | 교통·지원 | 자동차 에어컨 냉매 충전 비용 — R-134a·R-1234yf 구분, 연식 기준, 누설 점검 (2026~2027) | https://maldives7700-commits.github.io/guides/car-aircon-refrigerant-recharge-cost-guide-2027.html |
+| 2375 | 여행·레저 | 캠핑 텐트 고르는 법 — 내수압(mm)·심실링, 돔·터널·리빙쉘·에어텐트 가격 (2026~2027) | https://maldives7700-commits.github.io/guides/camping-tent-dome-tunnel-waterproof-guide-2027.html |
+| 2376 | 여행·레저 | 캠핑 랜턴 고르는 법 — 루멘 기준, LED·가스·건전지, 배터리·방수등급 (2026~2027) | https://maldives7700-commits.github.io/guides/camping-lantern-led-gas-lumen-guide-2027.html |
+| 2377 | 여행·레저 | 방한화 고르는 법 — 보온 열저항·미끄럼 마찰계수·방수 시험 10종 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/winter-insulated-boots-waterproof-guide-2027.html |
+| 2378 | 건강·생활 | 단백질 보충제 고르는 법 — WPC·WPI 차이, 100g당 단백질, 1g당 가격 계산 (2026~2027) | https://maldives7700-commits.github.io/guides/protein-powder-wpc-wpi-price-guide-2027.html |
+| 2379 | 건강·생활 | KF94·KF80 마스크 기준 — 등급별 차단율·흡기저항, 크기, 장당 가격 (2026~2027) | https://maldives7700-commits.github.io/guides/kf80-kf94-mask-standard-price-guide-2027.html |
+| 2380 | 건강·생활 | 전기 찜질기·발마사지기 고르는 법 — 전원 방식, 온열·공기압·EMS, 가격·안전 (2026~2027) | https://maldives7700-commits.github.io/guides/heating-pad-foot-massager-guide-2027.html |
 
 ## 전체 목록 (마감 임박순)
 
