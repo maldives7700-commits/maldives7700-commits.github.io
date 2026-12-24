@@ -2360,6 +2360,26 @@
 | 2288 | 건강·생활 | 강아지·고양이 이동장·하네스·배변패드 고르는 법 — IATA 크기 기준, 월 유지비와 배변패드 장당 단가 (2026~2027) | https://maldives7700-commits.github.io/guides/pet-carrier-harness-pee-pad-cost-2027.html |
 | 2289 | 건강·생활 | 전기면도기 날망 교체 주기·비용 — 왕복식 vs 회전식, IPX7·습식 표기, 1년 유지비와 세정액 (2026~2027) | https://maldives7700-commits.github.io/guides/electric-shaver-foil-blade-replacement-2027.html |
 | 2290 | 여행·레저 | 여행용 멀티어댑터·PD 충전기 고르는 법 — 국가별 전압·플러그, 프리볼트 INPUT 확인과 65W·100W (2026~2027) | https://maldives7700-commits.github.io/guides/travel-multiadapter-pd-gan-voltage-plug-2027.html |
+| 2291 | 소비·절약 | 27·32인치 모니터 QHD·4K 해상도와 IPS·VA·OLED 패널 고르는 법 — PPI·시청 거리·윈도우 배율·번인 (2026~2027) | https://maldives7700-commits.github.io/guides/monitor-27-32-inch-qhd-4k-panel-guide-2027.html |
+| 2292 | 소비·절약 | 게이밍 의자 vs 사무용 메쉬 의자 — 요추 받침 조절·좌판 깊이·팔걸이·틸팅과 가격대별 선택 (2026~2027) | https://maldives7700-commits.github.io/guides/gaming-chair-vs-office-mesh-chair-2027.html |
+| 2293 | 여행·레저 | 보조배터리 Wh 계산과 기내 반입 2026 — 1인 2개 제한·사용 금지, mAh 함정과 PD 출력(W) 읽는 법 | https://maldives7700-commits.github.io/guides/power-bank-wh-airline-limit-pd-2027.html |
+| 2294 | 소비·절약 | 스마트워치·밴드 배터리·스트랩·방수 고르는 법 — 표기 조건 읽기, 손목 크기·케이스·무게와 5ATM·10ATM (2026~2027) | https://maldives7700-commits.github.io/guides/smartwatch-battery-strap-waterproof-guide-2027.html |
+| 2295 | 소비·절약 | 전자책 리더기 6·7·10인치 비교 — 크레마·킨들·오닉스·코보, 서점 앱과 안드로이드 버전·패널·가격 (2026~2027) | https://maldives7700-commits.github.io/guides/e-reader-6-7-10-inch-kobo-kindle-crema-2027.html |
+| 2296 | 소비·절약 | 버티컬 무선 마우스 고르는 법 — 각도·손 크기·무게·DPI·폴링레이트와 손목통증 정리 (2026~2027) | https://maldives7700-commits.github.io/guides/vertical-mouse-wrist-dpi-polling-guide-2027.html |
+| 2297 | 소비·절약 | 데스크 매트·손목 받침대·발받침대 고르는 법 — 두께·높이 재는 순서와 인체공학 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/desk-mat-wrist-rest-footrest-guide-2027.html |
+| 2298 | 소비·절약 | 가정용 문서세단기 고르는 법 — 크로스컷 P-4·마이크로컷 P-5, 조각 크기·연속 시간·파쇄함·소음 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/paper-shredder-crosscut-microcut-din-p4-p5-2027.html |
+| 2299 | 소비·절약 | 주방칼 고르는 법 — 식도·과도·산토쿠, 강재 HRC와 연마 각도, 숫돌 vs 칼갈이 샤프너 (2026~2027) | https://maldives7700-commits.github.io/guides/kitchen-knife-steel-angle-sharpening-2027.html |
+| 2300 | 건강·생활 | 도마 재질별 위생과 교체 주기 — 나무·대나무·플라스틱·스테인리스·실리콘 세척·건조·분리 사용 (2026~2027) | https://maldives7700-commits.github.io/guides/cutting-board-wood-plastic-steel-hygiene-2027.html |
+| 2301 | 소비·절약 | 밀폐용기 소재 비교 — 내열유리·강화유리·트라이탄·스테인리스·PP, 전자레인지·오븐·냉동 가능 여부와 가격 (2026~2027) | https://maldives7700-commits.github.io/guides/food-container-glass-tritan-stainless-oven-2027.html |
+| 2302 | 소비·절약 | 전기포트·분유포트 고르는 법 — 온도조절·보온 전기세, 소비전력과 끓는 시간, 정수기 온수와 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/electric-kettle-temperature-control-formula-cost-2027.html |
+| 2303 | 소비·절약 | 와인셀러·미니 와인냉장고 전기세와 용량 — 연간 kWh 읽는 법, 컴프레서 vs 펠티어, 5년 총비용 (2026~2027) | https://maldives7700-commits.github.io/guides/wine-cellar-mini-fridge-electricity-capacity-2027.html |
+| 2304 | 소비·절약 | 에어컨 vs 선풍기 vs 서큘레이터 전기세 — 소비전력·월 요금, BLDC·AC, 병행 시 절감 조건 (2026~2027) | https://maldives7700-commits.github.io/guides/air-conditioner-fan-circulator-electricity-2027.html |
+| 2305 | 건강·생활 | 어린이 치약 불소 함량과 나이별 사용량 — 1,000ppm 권장, 쌀알·콩알 크기와 치아불소증·불소도포 (2026~2027) | https://maldives7700-commits.github.io/guides/kids-toothpaste-fluoride-ppm-guide-2027.html |
+| 2306 | 건강·생활 | 코세척기·식염수·네블라이저 올바른 사용법 — 물 종류·농도·기구 위생·금기와 진료 신호 (2026~2027) | https://maldives7700-commits.github.io/guides/nasal-irrigation-saline-nebulizer-safety-2027.html |
+| 2307 | 건강·생활 | 홈트 덤벨·문틀 철봉·치닝디핑 고르는 법 — 고정·조립·다이얼, 문틀 폭·하중 함정과 설치 조건 (2026~2027) | https://maldives7700-commits.github.io/guides/home-dumbbell-pull-up-bar-install-2027.html |
+| 2308 | 소비·절약 | 차량용 방향제·탈취제와 캐빈필터(에어컨 필터) — 교체 주기·셀프 교체·비용·냄새 원인 확인 순서 (2026~2027) | https://maldives7700-commits.github.io/guides/car-air-freshener-cabin-filter-replacement-2027.html |
+| 2309 | 여행·레저 | 침낭·캠핑 매트 고르는 법 — ISO 쾌적·한계 온도, 구스·덕·합성솜, 필파워·충전량과 R값 (2026~2027) | https://maldives7700-commits.github.io/guides/sleeping-bag-down-synthetic-r-value-mat-2027.html |
+| 2310 | 건강·생활 | 마사지건 고르는 법 — 진폭·정지압력·타격수·무게와 사용 금지 부위·안전 수칙 (2026~2027) | https://maldives7700-commits.github.io/guides/massage-gun-amplitude-frequency-safety-2027.html |
 
 ## 전체 목록 (마감 임박순)
 
