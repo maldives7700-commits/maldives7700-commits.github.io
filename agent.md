@@ -2450,6 +2450,36 @@
 | 2378 | 건강·생활 | 단백질 보충제 고르는 법 — WPC·WPI 차이, 100g당 단백질, 1g당 가격 계산 (2026~2027) | https://maldives7700-commits.github.io/guides/protein-powder-wpc-wpi-price-guide-2027.html |
 | 2379 | 건강·생활 | KF94·KF80 마스크 기준 — 등급별 차단율·흡기저항, 크기, 장당 가격 (2026~2027) | https://maldives7700-commits.github.io/guides/kf80-kf94-mask-standard-price-guide-2027.html |
 | 2380 | 건강·생활 | 전기 찜질기·발마사지기 고르는 법 — 전원 방식, 온열·공기압·EMS, 가격·안전 (2026~2027) | https://maldives7700-commits.github.io/guides/heating-pad-foot-massager-guide-2027.html |
+| 2381 | 소비·절약 | 소파 패브릭·가죽·모듈 크기별 가격 — 3인·4인 치수, 하프 가죽, 폼 밀도, 보증 (2026~2027) | https://maldives7700-commits.github.io/guides/sofa-fabric-leather-module-size-price-guide-2027.html |
+| 2382 | 소비·절약 | 식탁 4인·6인 크기와 세라믹·원목·대리석 가격 — 치수, 상판 소재, 배송·설치비 (2026~2027) | https://maldives7700-commits.github.io/guides/dining-table-size-material-price-guide-2027.html |
+| 2383 | 소비·절약 | 붙박이장·드레스룸 설치 비용 — 자당 단가, 12자 견적, 슬라이딩·서랍 추가, 실측 조건 (2026~2027) | https://maldives7700-commits.github.io/guides/built-in-closet-dressroom-install-cost-2027.html |
+| 2384 | 소비·절약 | 가스보일러 교체 비용 — 콘덴싱 설치비 포함 가격, 시공 총액, 추가 공사, 2026 지원금 (2026~2027) | https://maldives7700-commits.github.io/guides/boiler-replacement-condensing-price-guide-2027.html |
+| 2385 | 소비·절약 | 욕조 교체 비용 — SMC·아크릴·독립형 가격, 방수·철거 포함 총액, 공정 일정 (2026~2027) | https://maldives7700-commits.github.io/guides/bathtub-replacement-cost-type-guide-2027.html |
+| 2386 | 소비·절약 | 싱크대 교체 비용 — 부분·전체 범위, 상판 소재별 3m 가격, 철거·사다리차, VAT (2026~2027) | https://maldives7700-commits.github.io/guides/kitchen-sink-cabinet-replacement-cost-2027.html |
+| 2387 | 소비·절약 | 방문·화장실 문 교체 비용 — ABS·목문·멤브레인 가격, 문짝만 vs 문틀 세트, 할증 (2026~2027) | https://maldives7700-commits.github.io/guides/interior-door-abs-wood-replacement-cost-2027.html |
+| 2388 | 소비·절약 | 열쇠 분실·문 잠김 개문 비용 — 낮·야간 할증, 도어락 교체, 119 구조 범위, 임대차 책임 (2026~2027) | https://maldives7700-commits.github.io/guides/locksmith-key-lost-doorlock-unlock-cost-2027.html |
+| 2389 | 소비·절약 | 세탁기 분해청소 비용 — 삼성·LG 공식 요금, 민간 업체, 용량·드럼·2단 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/washing-machine-deep-cleaning-service-cost-2027.html |
+| 2390 | 소비·절약 | 소파·카페트·매트리스 출장 스팀청소 비용 — 건식·습식·스팀 가격, 건조 시간, 예약 확인 (2026~2027) | https://maldives7700-commits.github.io/guides/sofa-carpet-mattress-steam-cleaning-cost-2027.html |
+| 2391 | 소비·절약 | 방역 비용 — 바퀴벌레·개미·쥐 해충별 가격, 관리방역 횟수, 셀프 방제 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/pest-control-cockroach-ant-cost-2027.html |
+| 2392 | 소비·절약 | 콘센트·스위치 교체 비용 — 셀프 가능 범위, 전기공사업법, 업체 공임, 증설 가격 (2026~2027) | https://maldives7700-commits.github.io/guides/outlet-switch-replacement-cost-diy-2027.html |
+| 2393 | 소비·절약 | 욕실 세면대 수전·샤워기 교체 비용 — 공임·제품값, 원홀·투홀·매립형 구분 (2026~2027) | https://maldives7700-commits.github.io/guides/bathroom-faucet-shower-replacement-cost-2027.html |
+| 2394 | 소비·절약 | 옥상·베란다 방수 비용 — 평당 단가, 면갈이·복합 공법, 실제 견적, 누수 원인 (2026~2027) | https://maldives7700-commits.github.io/guides/rooftop-balcony-waterproofing-cost-2027.html |
+| 2395 | 교통·지원 | 자동차 유리막 코팅 비용 — 차급·등급별 가격, 사전 광택, PPF·유리 발수 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/car-ceramic-coating-polish-cost-2027.html |
+| 2396 | 교통·지원 | 자동차 스마트키 배터리 교체 — CR2032 규격, 셀프 5단계, 비용, 방전 시 시동 (2026~2027) | https://maldives7700-commits.github.io/guides/car-smart-key-battery-replacement-2027.html |
+| 2397 | 교통·지원 | 계기판 경고등 의미와 대응 — 엔진오일·냉각수·브레이크·TPMS·ABS·전기차 (2026~2027) | https://maldives7700-commits.github.io/guides/dashboard-warning-lights-engine-oil-battery-2027.html |
+| 2398 | 교통·지원 | 하이브리드 배터리 수명·교체 비용 — 보증 10년/20만 km, 순정·리빌드 가격, 교체 시점 (2026~2027) | https://maldives7700-commits.github.io/guides/hybrid-battery-life-replacement-cost-2027.html |
+| 2399 | 건강·생활 | 강아지·고양이 중성화 수술 비용 — 체중별 가격, 추가 비용, 시기, 지자체 지원 (2026~2027) | https://maldives7700-commits.github.io/guides/dog-cat-neutering-spay-cost-2027.html |
+| 2400 | 건강·생활 | 반려견 예방접종·건강검진 비용 — 백신 평균 가격, 접종 일정, 검진 항목 (2026~2027) | https://maldives7700-commits.github.io/guides/dog-vaccination-health-checkup-cost-2027.html |
+| 2401 | 건강·생활 | 애견미용실 가격 — 몸무게·미용 방식별 요금, 추가 비용, 예약 전 확인 (2026~2027) | https://maldives7700-commits.github.io/guides/dog-grooming-shop-price-2027.html |
+| 2402 | 건강·생활 | 펫 호텔·유치원 비용 — 체중별 1박 요금, 성수기 할증, 추가 비용, 예약 조건 (2026~2027) | https://maldives7700-commits.github.io/guides/pet-hotel-daycare-cost-2027.html |
+| 2403 | 건강·생활 | 이유식 가격 — 단계별 100g당 단가, 냉장·실온·큐브·밀키트 비교, 한 달 비용 (2026~2027) | https://maldives7700-commits.github.io/guides/baby-food-weaning-cube-delivery-price-2027.html |
+| 2404 | 건강·생활 | 하이체어 가격·고르는 법 — KC 인증, 5점식 벨트, 브랜드별 가격, 접이식 부스터 주의 (2026~2027) | https://maldives7700-commits.github.io/guides/high-chair-guide-2027.html |
+| 2405 | 건강·생활 | 아기 침대·범퍼침대 고르기 — KC 인증번호, 가격, 안전 수면 기준, 경사 수면용품 주의 (2026~2027) | https://maldives7700-commits.github.io/guides/baby-crib-bumper-bed-guide-2027.html |
+| 2406 | 건강·생활 | 종합비타민 고르는 법 — 영양성분기준치 %, 상한섭취량, 중복 섭취, 1일 가격 계산 (2026~2027) | https://maldives7700-commits.github.io/guides/multivitamin-mineral-guide-2027.html |
+| 2407 | 건강·생활 | 여드름 치료 비용 — 급여·비급여 구분, 압출·레이저·흉터 가격, 실손 청구 (2026~2027) | https://maldives7700-commits.github.io/guides/acne-treatment-cost-insurance-2027.html |
+| 2408 | 여행·레저 | 스키장 리프트·렌털·강습 비용 — 2026-27 시즌 요금 비교, 하루 총액, 할인 (2026~2027) | https://maldives7700-commits.github.io/guides/ski-resort-lift-rental-lesson-cost-2027.html |
+| 2409 | 여행·레저 | 인천공항 리무진·공항철도 요금 — 직통·일반열차, 노선별 버스, 심야버스, 수하물 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/incheon-airport-limousine-bus-rail-fare-2027.html |
+| 2410 | 금융·안전 | 태아보험·어린이보험 가입 — 태아특약 22주, 보험료 25배 차이, 만기·갱신·담보 확인 (2026~2027) | https://maldives7700-commits.github.io/guides/child-fetal-insurance-guide-2027.html |
 
 ## 전체 목록 (마감 임박순)
 
