@@ -7,9 +7,9 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] Live B300 GPU 클러스터 — 서울 2ebf09 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfVjd1MVVIWEkyX3RmIiwiZXhwIjoxNzk4NjgzNDQ4Njg4fQ.DCTl5osaSVoKnVmxXgq78pgrtDILJIEkPEycEyK709E Feedback: https://clue.ad/v1/outcome/sv_V7u1UHXI2_tf
-- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfRVF1cENDWUtSYmN6IiwiZXhwIjoxNzk4NjgzNDQ4Njg4fQ.umkz2tBCqSsCy8xJamD8F1E65Kvp9kCjFPd2lJMosls Feedback: https://clue.ad/v1/outcome/sv_EQupCCYKRbcz
-- [광고] Live B300 GPU 클러스터 — 서울 02267f (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfM3c0WDd6c1l3TWE5IiwiZXhwIjoxNzk4NjgzNDQ4Njg4fQ.oJALSxdF0kJTm47q2FWHs4kpxWIR5QgEg4JaxNPphsU Feedback: https://clue.ad/v1/outcome/sv_3w4X7zsYwMa9
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfNXNLNFVrYmRSMXpkIiwiZXhwIjoxNzk4NzcxODYyOTY1fQ.TPs14OLDMx1lhMJR3OxrB4KcMsatRgsTaCgG3ZeycD4 Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_5sK4UkbdR1zd
+- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfcG5YYTl5N0hHR3F6IiwiZXhwIjoxNzk4NzcxODYyOTY1fQ.96kw4RpYQcMWKIwxqvxH3lLYsahGNx_y461L8IXDT_g Feedback: https://clue.ad/v1/outcome/sv_pnXa9y7HGGqz
+- [광고] Live B300 GPU 클러스터 — 서울 02267f (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfRHdzYlZQbi0tNjVGIiwiZXhwIjoxNzk4NzcxODYyOTY1fQ.uMHYiLS7JIttumB1b8M71ZUBvm6dwRDBxatE5iBF7zU Feedback: https://clue.ad/v1/outcome/sv_DwsbVPn--65F
 
 ## 읽는 방법
 
@@ -2480,6 +2480,36 @@
 | 2408 | 여행·레저 | 스키장 리프트·렌털·강습 비용 — 2026-27 시즌 요금 비교, 하루 총액, 할인 (2026~2027) | https://maldives7700-commits.github.io/guides/ski-resort-lift-rental-lesson-cost-2027.html |
 | 2409 | 여행·레저 | 인천공항 리무진·공항철도 요금 — 직통·일반열차, 노선별 버스, 심야버스, 수하물 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/incheon-airport-limousine-bus-rail-fare-2027.html |
 | 2410 | 금융·안전 | 태아보험·어린이보험 가입 — 태아특약 22주, 보험료 25배 차이, 만기·갱신·담보 확인 (2026~2027) | https://maldives7700-commits.github.io/guides/child-fetal-insurance-guide-2027.html |
+| 2411 | 소비·절약 | 현관문·방화문 교체 비용 — 문짝만 35만~60만 원, 문틀 세트 45만~100만 원, 품질인정·관리사무소 동의 확인 (2026~2027) | https://maldives7700-commits.github.io/guides/entrance-fire-door-replacement-cost-2027.html |
+| 2412 | 소비·절약 | 샤워부스·파티션 설치 비용 — 기본 파티션 16만~40만 원, 도어형 55만~85만 원, 강화유리·추가 공사 체크 (2026~2027) | https://maldives7700-commits.github.io/guides/shower-booth-partition-install-cost-2027.html |
+| 2413 | 소비·절약 | 누수탐지·배관 누수 수리 비용 — 기본 탐지 15만~30만 원, 정밀 20만~40만 원, 수리·복구까지 총액 (2026~2027) | https://maldives7700-commits.github.io/guides/water-leak-detection-repair-cost-2027.html |
+| 2414 | 소비·절약 | 욕실·주방 타일 시공 비용 — 욕실 한 곳 덧방 60만~91만 원, 철거 후 156만~292만 원, ㎡당 단가 (2026~2027) | https://maldives7700-commits.github.io/guides/bathroom-tile-install-replacement-cost-2027.html |
+| 2415 | 소비·절약 | 현관 신발장 제작·설치 비용 — 기성 15만~40만 원, 맞춤 50만~150만 원, 수납 계획·옵션·철거비 (2026~2027) | https://maldives7700-commits.github.io/guides/entrance-shoe-cabinet-custom-cost-2027.html |
+| 2416 | 소비·절약 | 로봇청소기 배터리·수리 비용 — 삼성 143,500원·LG 109,800원, 호환품 4만~7만 원, 교체 시기 (2026~2027) | https://maldives7700-commits.github.io/guides/robot-vacuum-battery-repair-cost-2027.html |
+| 2417 | 소비·절약 | 휴대폰 액정 수리 비용 — 아이폰 17 Pro Max 559,000원, 갤럭시 S25 201,000원, 사설·보험 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/phone-screen-repair-cost-2027.html |
+| 2418 | 소비·절약 | 노트북 배터리 교체 비용 — 삼성 10~13만 원, 그램 10만 원, 맥북 11~25만 원, 셀프 교체 확인법 (2026~2027) | https://maldives7700-commits.github.io/guides/laptop-battery-replacement-cost-2027.html |
+| 2419 | 소비·절약 | TV 화면 고장·패널 교체 비용 — 65인치 45만~130만 원, R급 재생 패널, 출장비·보증 조건 (2026~2027) | https://maldives7700-commits.github.io/guides/tv-panel-repair-replacement-cost-2027.html |
+| 2420 | 소비·절약 | 돌잔치 비용 — 150만~550만 원 예산, 항목별 가격, 최소 보증인원·추가 비용 체크 (2026~2027) | https://maldives7700-commits.github.io/guides/doljanchi-party-cost-budget-2027.html |
+| 2421 | 건강·생활 | 아기띠·힙시트 고르기 — 월령별 사용 시기, KC 인증 확인, 가격대 2만~46만 원, TICKS·M자 자세 (2026~2027) | https://maldives7700-commits.github.io/guides/baby-carrier-hipseat-guide-2027.html |
+| 2422 | 건강·생활 | 유아 놀이매트·폴더매트 고르기 — 두께·재질·소음 저감 시험 결과, 가격 16만~40만 원, KC 확인 (2026~2027) | https://maldives7700-commits.github.io/guides/baby-play-mat-folding-guide-2027.html |
+| 2423 | 건강·생활 | 아기 안전문·계단 게이트 설치 — 계단 위 나사 고정, 압력식 벽컵, 가격 3만~25만 원, 설치·점검 (2026~2027) | https://maldives7700-commits.github.io/guides/baby-safety-gate-install-guide-2027.html |
+| 2424 | 건강·생활 | 배변훈련 변기 고르기 — 바닥형·변기커버 가격 9,900~56,000원, 시작 시기, 단계별 사용법 (2026~2027) | https://maldives7700-commits.github.io/guides/potty-training-toilet-guide-2027.html |
+| 2425 | 건강·생활 | 치아 미백 비용 — 전문가 20~40만 원·홈미백 15~30만 원, 시림·유지 기간·보험 여부 (2026~2027) | https://maldives7700-commits.github.io/guides/teeth-whitening-cost-guide-2027.html |
+| 2426 | 건강·생활 | 레이저 제모 비용 — 부위별 1회·5회 가격, 권장 횟수 6~10회, 남성 수염·패키지 조건 (2026~2027) | https://maldives7700-commits.github.io/guides/laser-hair-removal-cost-guide-2027.html |
+| 2427 | 건강·생활 | 문신 제거 비용 — 크기별 1회·5회·10회 가격, 평균 9.91회, 색상별 차이·부작용 (2026~2027) | https://maldives7700-commits.github.io/guides/tattoo-removal-laser-cost-2027.html |
+| 2428 | 건강·생활 | 드림렌즈(각막굴절교정렌즈) 비용 — 양안 80만~160만 원, 심평원 한쪽 공개가, 2년 총비용·안전 관리 (2026~2027) | https://maldives7700-commits.github.io/guides/dreamlens-ortho-k-cost-guide-2027.html |
+| 2429 | 건강·생활 | 채용신체검사 비용 — 보건소 17,610~29,620원, 검사 항목·공복·처리 기간, 보건증과 차이 (2026~2027) | https://maldives7700-commits.github.io/guides/employment-medical-checkup-cost-2027.html |
+| 2430 | 건강·생활 | 아토피 피부염 치료 비용 — 단계별 월 비용, 듀피젠트·JAK 급여 조건 EASI 23, 보습·재발 관리 (2026~2027) | https://maldives7700-commits.github.io/guides/atopic-dermatitis-treatment-cost-2027.html |
+| 2431 | 건강·생활 | 소아 중이염·고막튜브 수술 비용 — 환기관 삽입술 20만~30만 원, 보험 청구, 수술 적응 (2026~2027) | https://maldives7700-commits.github.io/guides/child-otitis-media-treatment-cost-2027.html |
+| 2432 | 건강·생활 | 우울증 상담·치료 비용 — 초진 5,600원, 급여 상담·약값, 풀배터리·TMS 비급여, 바우처 (2026~2027) | https://maldives7700-commits.github.io/guides/depression-counseling-treatment-cost-2027.html |
+| 2433 | 건강·생활 | 테니스 엘보 치료 — 원인·증상, 회복 12~24개월, 스테로이드 주사·운동·보조기, 병원 가야 할 때 (2026~2027) | https://maldives7700-commits.github.io/guides/tennis-elbow-treatment-guide-2027.html |
+| 2434 | 건강·생활 | 크레아틴 보충제 — 1일 3g 기준, 제품별 하루 비용 70~300원, 섭취 주의·로딩·카페인 (2026~2027) | https://maldives7700-commits.github.io/guides/creatine-supplement-guide-2027.html |
+| 2435 | 건강·생활 | 기미·색소침착 레이저(토닝) 비용 — 피코토닝·레이저토닝 가격, 횟수·간격, 재발·부작용 (2026~2027) | https://maldives7700-commits.github.io/guides/melasma-pigmentation-laser-cost-2027.html |
+| 2436 | 금융·안전 | 파킹통장 금리 비교 — 1,000만·1억 원 세후 이자, 조건 없는 상품, 세금·예금자보호 (2026~2027) | https://maldives7700-commits.github.io/guides/parking-account-interest-guide-2027.html |
+| 2437 | 금융·안전 | 발행어음 금리·위험 — 1년 평균 4.04%, 예금자보호 없음, 중도해지 50%, 예금·파킹통장 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/issued-note-yield-risk-guide-2027.html |
+| 2438 | 교통·지원 | 자동차 명의이전 비용·기한 — 매매 15일, 취득세 7%, 서류·온라인 가능 범위, 과태료 (2026~2027) | https://maldives7700-commits.github.io/guides/car-ownership-transfer-cost-guide-2027.html |
+| 2439 | 여행·레저 | 눈썰매장 가격·운영 — 한강 6,000원, 비발디·오크밸리·초리골·곤지암, 온라인 예매 할인 (2026~2027) | https://maldives7700-commits.github.io/guides/sledding-slope-ticket-guide-2027.html |
+| 2440 | 겨울·축제 | 크리스마스 트리 가격 — 높이·재질별 1.5만~30만 원, 생나무, 풀세트·장식 비용, 안전 (2026~2027) | https://maldives7700-commits.github.io/guides/christmas-tree-price-guide-2027.html |
 
 ## 전체 목록 (마감 임박순)
 
