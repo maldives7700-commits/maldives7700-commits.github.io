@@ -2540,6 +2540,16 @@
 | 2468 | 겨울·축제 | 롱패딩·경량패딩 가격 — 브랜드별 23만~115만 원, 솜털 90% vs 80%·필파워·충전량 읽는 법, 이월 할인과 라벨 확인 (2026~2027) | https://maldives7700-commits.github.io/guides/long-padding-down-jacket-price-guide-2027.html |
 | 2469 | 겨울·축제 | 기모내복·발열내의 고르는 법 — g/㎡ 두께 기준, 스판 5~10%, 발열 시험과 보온율의 차이, 세트 가격과 세탁법 (2026~2027) | https://maldives7700-commits.github.io/guides/thermal-underwear-base-layer-guide-2027.html |
 | 2470 | 겨울·축제 | 발열조끼·온열조끼 고르는 법 — 보조배터리 포함 여부와 가격 2.19만~12.4만 원, KC 표면온도 50·65℃, 저온화상과 발열 시간 (2026~2027) | https://maldives7700-commits.github.io/guides/heated-vest-usb-power-bank-safety-guide-2027.html |
+| 2471 | 여행·레저 | 에버랜드·롯데월드 연간이용권 가격 비교 — 정기권 14만~30만 원, 롯데월드 그린·골드권, 1일권 할인과 본전 횟수 (2026~2027) | https://maldives7700-commits.github.io/guides/everland-lotteworld-annual-pass-ticket-discount-2027.html |
+| 2472 | 금융·안전 | 2027 디딤돌대출·신생아 특례대출 금리·한도 — 순자산 5억 3,900만, 신혼부부 2.55~3.85%, 보금자리론 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/didimdol-newborn-special-loan-2027-rate-limit.html |
+| 2473 | 금융·안전 | 치매보험·간병보험 보험료·보장 비교 — 50·60대 월 보험료, CDR 척도와 장기요양등급 차이, 2026 장기요양보험료 0.9448% (2026~2027) | https://maldives7700-commits.github.io/guides/caregiver-dementia-insurance-premium-coverage-2027.html |
+| 2474 | 건강·생활 | 갱년기·폐경 호르몬 치료 비용 — 급여 기준(고시 2013-127호), 경구·패치·질정 약값, 월 2만~3만 원과 검사비 (2026~2027) | https://maldives7700-commits.github.io/guides/menopause-hormone-therapy-cost-insurance-2027.html |
+| 2475 | 건강·생활 | 전립선비대증 치료 비용 — 약값 월 1만~8만 원, TURP·홀렙·결찰술 수술비 58만~600만 원, 약 종류별 상한가 (2026~2027) | https://maldives7700-commits.github.io/guides/benign-prostatic-hyperplasia-treatment-cost-2027.html |
+| 2476 | 건강·생활 | 통풍 치료·약값 — 요산 기준 7.0·목표 6.0, 알로퓨리놀·페북소스타트 상한가, 급성 발작·검사비와 실손 (2026~2027) | https://maldives7700-commits.github.io/guides/gout-treatment-uric-acid-cost-2027.html |
+| 2477 | 건강·생활 | 공황장애·불안장애 치료 비용 — 외래 급여 30%, 상담 1만~2만 원, 약값 월 1만~3만 원, 비급여 검사와 실손 (2026~2027) | https://maldives7700-commits.github.io/guides/panic-anxiety-disorder-treatment-cost-2027.html |
+| 2478 | 건강·생활 | ADHD 검사·약값 — 급여 검사 의원 13,300~83,600원, CAT·풀배터리 비급여, 콘서타·메디키넷·아토목세틴 월 약값 (2026~2027) | https://maldives7700-commits.github.io/guides/adhd-diagnosis-test-medication-cost-2027.html |
+| 2479 | 여행·레저 | 배드민턴 라켓·셔틀콕 고르는 법 — 3U·4U 무게와 G5·G6 그립, 장력 20~28lbs, 셔틀콕·배드민턴화 가격 (2026~2027) | https://maldives7700-commits.github.io/guides/badminton-racket-shuttlecock-gear-guide-2027.html |
+| 2480 | 건강·생활 | 공진단·경옥고·보약 가격 — 10환 14만~75만 원, 30포 12만~19.5만 원, 비급여 한약과 진찰·처방 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/hanbang-tonic-gongjindan-gyeongokgo-price-2027.html |
 
 ## 전체 목록 (마감 임박순)
 
