@@ -2510,6 +2510,36 @@
 | 2438 | 교통·지원 | 자동차 명의이전 비용·기한 — 매매 15일, 취득세 7%, 서류·온라인 가능 범위, 과태료 (2026~2027) | https://maldives7700-commits.github.io/guides/car-ownership-transfer-cost-guide-2027.html |
 | 2439 | 여행·레저 | 눈썰매장 가격·운영 — 한강 6,000원, 비발디·오크밸리·초리골·곤지암, 온라인 예매 할인 (2026~2027) | https://maldives7700-commits.github.io/guides/sledding-slope-ticket-guide-2027.html |
 | 2440 | 겨울·축제 | 크리스마스 트리 가격 — 높이·재질별 1.5만~30만 원, 생나무, 풀세트·장식 비용, 안전 (2026~2027) | https://maldives7700-commits.github.io/guides/christmas-tree-price-guide-2027.html |
+| 2441 | 소비·절약 | 인테리어 필름(시트지) 시공 비용 — 방문·싱크대·붙박이장·현관 부위별 가격과 교체·셀프 판단 (2026~2027) | https://maldives7700-commits.github.io/guides/interior-film-sheet-wrapping-cost-2027.html |
+| 2442 | 소비·절약 | 걸레받이·몰딩 시공 비용 — 미터당 단가, 24~32평 견적, 철거비·필름 래핑·셀프 판단 (2026~2027) | https://maldives7700-commits.github.io/guides/baseboard-molding-install-cost-2027.html |
+| 2443 | 소비·절약 | 세대 인터폰·비디오폰 교체 비용 — 아날로그·디지털 단지별 가격, 호환 확인과 셀프 교체 범위 (2026~2027) | https://maldives7700-commits.github.io/guides/intercom-doorphone-replacement-cost-2027.html |
+| 2444 | 소비·절약 | 화장대·콘솔 가격 — 폭 600·800·1000mm 크기와 거울·서랍 구성, 배송·설치비, KC·품질표시 확인 (2026~2027) | https://maldives7700-commits.github.io/guides/dressing-table-console-size-price-2027.html |
+| 2445 | 소비·절약 | 방범창·보안창 설치 비용 — 재질·창 크기별 창당 가격, 고층 작업비, 피난 통로·관리사무소 규정 (2026~2027) | https://maldives7700-commits.github.io/guides/security-window-bar-install-cost-2027.html |
+| 2446 | 소비·절약 | 미용실 염색·펌 가격 — 기장별 요금표, 뿌리염색·추가 요금, 부가세 포함 표시와 서면 견적 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/hair-salon-dye-perm-price-guide-2027.html |
+| 2447 | 소비·절약 | 카페트·러그 고르는 법 — 소파 폭 기준 사이즈(160×230·200×250·200×300), 극세사·사이잘룩·워셔블 소재, 가격과 관리 (2026~2027) | https://maldives7700-commits.github.io/guides/carpet-rug-size-material-price-2027.html |
+| 2448 | 건강·생활 | 치아교정 비용 — 메탈·세라믹·투명교정·설측 가격, 기간·유지장치·월 조정비 포함 여부 확인 (2026~2027) | https://maldives7700-commits.github.io/guides/orthodontic-braces-invisalign-cost-2027.html |
+| 2449 | 건강·생활 | 아기 목욕·보습제 고르기 — 욕조 가격, 로션 100ml당 단가, 목욕 후 보습 순서와 성분 확인법 (2026~2027) | https://maldives7700-commits.github.io/guides/baby-bath-lotion-moisturizer-guide-2027.html |
+| 2450 | 건강·생활 | 선크림 고르는 법 — SPF·PA 차단율, 무기·유기·혼합자차, 피부 타입별 선택과 가격 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/sunscreen-spf-pa-ingredient-guide-2027.html |
+| 2451 | 건강·생활 | 비듬·지루성 두피염 샴푸 고르기 — 케토코나졸·징크피리치온·살리실산 성분별 가격과 사용법 (2026~2027) | https://maldives7700-commits.github.io/guides/dandruff-shampoo-scalp-care-guide-2027.html |
+| 2452 | 건강·생활 | 아기 빨대컵·이유식기 고르기 — 단계별 시기(6·8~12·12개월~), PP·PPSU·실리콘 가격, KC 인증과 세척·교체 (2026~2027) | https://maldives7700-commits.github.io/guides/baby-tableware-straw-cup-guide-2027.html |
+| 2453 | 건강·생활 | 밀크씨슬 고르는 법 — 실리마린 130mg 기준, 하루 비용 90~1,428원, 앞면 mg 표기의 함정 (2026~2027) | https://maldives7700-commits.github.io/guides/milk-thistle-liver-supplement-guide-2027.html |
+| 2454 | 건강·생활 | 먹는 콜라겐 고르는 법 — 저분자 콜라겐 펩타이드 인정 기준 1~3g, 하루 비용 563~5,289원, 달톤 마케팅의 진실 (2026~2027) | https://maldives7700-commits.github.io/guides/collagen-peptide-supplement-guide-2027.html |
+| 2455 | 건강·생활 | 아기 침낭(슬리핑백) 고르는 법 — TOG 0.5·1.0·2.5와 방 온도, 가격 3.29만~10.5만 원, 뒤집기 전환·KC 인증 (2026~2027) | https://maldives7700-commits.github.io/guides/baby-sleeping-bag-tog-guide-2027.html |
+| 2456 | 건강·생활 | 오십견(유착성 관절낭염) 치료 비용 — 주사·도수치료 41,658원·체외충격파 77,900원·수압팽창술, 실손 적용 (2026~2027) | https://maldives7700-commits.github.io/guides/shoulder-frozen-adhesive-capsulitis-treatment-cost-2027.html |
+| 2457 | 건강·생활 | 아기 패딩 우주복·방한화 고르기 — 가격 2.98만~9.83만 원, KC 인증, 카시트에서 두꺼운 옷 금지와 얇은 레이어 (2026~2027) | https://maldives7700-commits.github.io/guides/baby-winter-padded-suit-boots-guide-2027.html |
+| 2458 | 교통·지원 | 자동차 판금·도색 비용 — 범퍼·문짝·펜더·본넷 부위별 가격, 차급·수입차 차이, 보험 수리 판단 (2026~2027) | https://maldives7700-commits.github.io/guides/car-body-repair-paint-cost-2027.html |
+| 2459 | 교통·지원 | 자동차 앞유리 돌빵(스톤칩) 복원·교체 비용 — 레진 복원 조건, 유리 교환 가격, 자차보험 자기부담금·할증 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/windshield-chip-repair-replacement-cost-2027.html |
+| 2460 | 교통·지원 | 요소수(AdBlue) 가격·보충 방법 — 주유소·온라인 가격, 경고등 4단계와 재시동 제한, SCR·LNT 차량 구분 (2026~2027) | https://maldives7700-commits.github.io/guides/urea-adblue-diesel-refill-price-2027.html |
+| 2461 | 교통·지원 | 미션오일(변속기 오일) 교체 주기·비용 — 순환식·드레인 공임, AT·CVT·DCT 차이, 가혹 조건 100,000km 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/transmission-oil-replacement-cycle-cost-2027.html |
+| 2462 | 금융·안전 | 정기보험 vs 종신보험 보험료 비교 — 40세 남 1억 원 기준 월 2.3만·26.2만 원, 해약환급금·무해지형·건강체 할인 (2026~2027) | https://maldives7700-commits.github.io/guides/term-vs-whole-life-insurance-premium-2027.html |
+| 2463 | 금융·안전 | 암보험 보험료·보장 비교 — 일반암·유사암·암생활비 차이, 30·40대 월 보험료, 비갱신·간편고지·무해지 조건 (2026~2027) | https://maldives7700-commits.github.io/guides/cancer-insurance-premium-coverage-2027.html |
+| 2464 | 여행·레저 | 캠핑 난로·히터 고르기 — 등유·가스·전기 가격과 소비량, 텐트 크기별 출력, 일산화탄소 중독 경고 (2026~2027) | https://maldives7700-commits.github.io/guides/camping-heater-gas-kerosene-electric-guide-2027.html |
+| 2465 | 여행·레저 | 등산 바람막이·방수자켓·경량패딩 고르기 — 정수압 10,000mm, 2.5L·3L 레이어, 필파워·다운 충전량과 가격 (2026~2027) | https://maldives7700-commits.github.io/guides/hiking-shell-jacket-insulation-guide-2027.html |
+| 2466 | 여행·레저 | 등산 배낭 고르는 법 — 용량(L) 20·30·40L 기준, 등길이 측정과 허리벨트 피팅, 무게·레인커버·가격 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/hiking-backpack-liter-fit-guide-2027.html |
+| 2467 | 겨울·축제 | 제설제·제설 도구 가격 — 염화칼슘 74% vs 저부식 77%, kg당 단가, 차량·콘크리트 부식 주의, 삽·스노우브러시 (2026~2027) | https://maldives7700-commits.github.io/guides/snow-removal-salt-shovel-guide-2027.html |
+| 2468 | 겨울·축제 | 롱패딩·경량패딩 가격 — 브랜드별 23만~115만 원, 솜털 90% vs 80%·필파워·충전량 읽는 법, 이월 할인과 라벨 확인 (2026~2027) | https://maldives7700-commits.github.io/guides/long-padding-down-jacket-price-guide-2027.html |
+| 2469 | 겨울·축제 | 기모내복·발열내의 고르는 법 — g/㎡ 두께 기준, 스판 5~10%, 발열 시험과 보온율의 차이, 세트 가격과 세탁법 (2026~2027) | https://maldives7700-commits.github.io/guides/thermal-underwear-base-layer-guide-2027.html |
+| 2470 | 겨울·축제 | 발열조끼·온열조끼 고르는 법 — 보조배터리 포함 여부와 가격 2.19만~12.4만 원, KC 표면온도 50·65℃, 저온화상과 발열 시간 (2026~2027) | https://maldives7700-commits.github.io/guides/heated-vest-usb-power-bank-safety-guide-2027.html |
 
 ## 전체 목록 (마감 임박순)
 
