@@ -195,6 +195,7 @@ SHELL = """<!DOCTYPE html>
 <meta name="clue-site-verification" content="{{VERIFY}}">
 <meta name="google-adsense-account" content="ca-pub-4712559952765737">
 <meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
 <meta property="og:type" content="article">
 <meta property="og:title" content="{{TITLE}}">
 <meta property="og:description" content="{{DESC}}">

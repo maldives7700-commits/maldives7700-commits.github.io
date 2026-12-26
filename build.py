@@ -38,6 +38,8 @@ ADSENSE_CLIENT = "ca-pub-4712559952765737"
 ADSENSE_META = '<meta name="google-adsense-account" content="ca-pub-4712559952765737">'
 GOOGLE_SITE_VERIFICATION = "rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A"
 GOOGLE_VERIFY_META = f'<meta name="google-site-verification" content="{GOOGLE_SITE_VERIFICATION}" />'
+NAVER_SITE_VERIFICATION = "2009767a773973d541d21b7ad8a20630eda0e185"
+NAVER_VERIFY_META = f'<meta name="naver-site-verification" content="{NAVER_SITE_VERIFICATION}" />'
 AI_GUIDE_CATS = {"AI·개발", "웹 개발", "지원사업", "공공데이터", "업무·생산성"}
 ADSENSE_SCRIPT = ('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?'
                   'client=ca-pub-4712559952765737" crossorigin="anonymous"></script>')
@@ -465,6 +467,7 @@ def render_page(*, title, desc, keywords, path, body, jsonld, depth=1, og_type="
 <meta name="clue-site-verification" content="{CLUE_VERIFY}">
 {ADSENSE_META}
 {GOOGLE_VERIFY_META}
+{NAVER_VERIFY_META}
 <meta property="og:type" content="{og_type}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
