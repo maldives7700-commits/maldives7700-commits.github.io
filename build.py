@@ -2302,6 +2302,12 @@ def build_llms_events():
     a("")
     with open(os.path.join(BASE, "llms-events.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(L))
+    # llms-txt-hub 의 validate-websites.ts 는 llmsUrl 이 `/llms.txt` 로 끝나는
+    # URL 만 허용하므로, 같은 내용을 `/llms-events/llms.txt` 에도 둔다.
+    _evd = os.path.join(BASE, "llms-events")
+    os.makedirs(_evd, exist_ok=True)
+    with open(os.path.join(_evd, "llms.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(L))
 
 
 # --------------------------------------------------------------------------
