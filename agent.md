@@ -2550,6 +2550,36 @@
 | 2478 | 건강·생활 | ADHD 검사·약값 — 급여 검사 의원 13,300~83,600원, CAT·풀배터리 비급여, 콘서타·메디키넷·아토목세틴 월 약값 (2026~2027) | https://maldives7700-commits.github.io/guides/adhd-diagnosis-test-medication-cost-2027.html |
 | 2479 | 여행·레저 | 배드민턴 라켓·셔틀콕 고르는 법 — 3U·4U 무게와 G5·G6 그립, 장력 20~28lbs, 셔틀콕·배드민턴화 가격 (2026~2027) | https://maldives7700-commits.github.io/guides/badminton-racket-shuttlecock-gear-guide-2027.html |
 | 2480 | 건강·생활 | 공진단·경옥고·보약 가격 — 10환 14만~75만 원, 30포 12만~19.5만 원, 비급여 한약과 진찰·처방 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/hanbang-tonic-gongjindan-gyeongokgo-price-2027.html |
+| 2481 | 건강·생활 | 요로결석 체외충격파·요관내시경 수술 비용 — ESWL 35만~71만 원, 내시경 50만~100만 원, 실손 청구까지 (2026~2027) | https://maldives7700-commits.github.io/guides/kidney-stone-eswl-ureteroscopy-treatment-cost-2027.html |
+| 2482 | 건강·생활 | 치질(치핵) 수술 비용 — 클립 결찰술 12월 급여 신설, 치핵절제술 입원 20~40만 원 vs 레이저 80만~300만 원 (2026~2027) | https://maldives7700-commits.github.io/guides/hemorrhoid-treatment-surgery-cost-2027.html |
+| 2483 | 건강·생활 | 담석증·담낭용종 수술 비용 — 복강경 담낭절제술 본인부담 36만~40만 원, 로봇 886만 원 (2026~2027) | https://maldives7700-commits.github.io/guides/gallstone-gallbladder-polyp-surgery-cost-2027.html |
+| 2484 | 건강·생활 | 자궁근종·자궁내막증·난소낭종 수술 비용 — 복강경 150만~350만 원, 로봇 500만~1,200만 원, 2027년 포괄수가 변화 (2026~2027) | https://maldives7700-commits.github.io/guides/uterine-fibroid-endometriosis-ovarian-cyst-cost-2027.html |
+| 2485 | 건강·생활 | 녹내장 안약·레이저·수술 비용 — 한 달 2만~3만 원, SLT 4.8만~9.7만 원, 섬유주절제술 30만~100만 원 (2026~2027) | https://maldives7700-commits.github.io/guides/glaucoma-eye-drop-laser-treatment-cost-2027.html |
+| 2486 | 건강·생활 | 서혜부 탈장 수술 비용 — 개복 25만~39만 원, 복강경 34만~49만 원, 2026년 메쉬 급여 확대 (2026~2027) | https://maldives7700-commits.github.io/guides/inguinal-hernia-surgery-cost-2027.html |
+| 2487 | 건강·생활 | 편도·아데노이드 절제술 비용 — 15세 이하 6만~9만 원, 성인 20만~33만 원, 포괄수가 계산 (2026~2027) | https://maldives7700-commits.github.io/guides/tonsillectomy-adenoidectomy-child-cost-2027.html |
+| 2488 | 건강·생활 | 족저근막염 치료비 — 체외충격파 회당 3만~17.5만 원, 스테로이드 주사 3만~5만 원, 실손 세대별 환급 (2026~2027) | https://maldives7700-commits.github.io/guides/plantar-fasciitis-treatment-cost-2027.html |
+| 2489 | 건강·생활 | 건선 생물학제제·산정특례 비용 — 본인부담 60% vs 특례 10%, 급여 기준과 PASI 75 평가 (2026~2027) | https://maldives7700-commits.github.io/guides/psoriasis-biologics-treatment-cost-2027.html |
+| 2490 | 건강·생활 | 만성 두드러기 치료비 — 항히스타민제 급여, 졸레어 150mg 연 282만 원·급여기준 밖 전액 본인부담 (2026~2027) | https://maldives7700-commits.github.io/guides/chronic-urticaria-antihistamine-treatment-cost-2027.html |
+| 2491 | 건강·생활 | 사마귀 제거 비용 — 손·발·항문생식기 급여, 얼굴 편평사마귀 개당 5천~2만 원 (2026~2027) | https://maldives7700-commits.github.io/guides/wart-removal-cryotherapy-laser-cost-2027.html |
+| 2492 | 건강·생활 | 쥐젖·비립종·한관종 제거 가격 — 비급여 1개 1만~2.2만 원, 한관종은 3~5회 (2026~2027) | https://maldives7700-commits.github.io/guides/skin-tag-milia-syringoma-removal-cost-2027.html |
+| 2493 | 건강·생활 | 써마지·울쎄라·슈링크 리프팅 가격 — 300샷 5.4만~130만 원, 1년 총비용 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/thermage-ulthera-shrink-lifting-cost-2027.html |
+| 2494 | 건강·생활 | 쌍꺼풀 수술 비용 — 매몰 중앙값 90만 원, 절개 140만 원, 재수술 150만 원 (2026~2027) | https://maldives7700-commits.github.io/guides/double-eyelid-surgery-cost-2027.html |
+| 2495 | 건강·생활 | 지방흡입 부위별 가격 — 팔 39만·복부 89만·허벅지 79만 원부터, 얼굴·이중턱 23만 원부터 (2026~2027) | https://maldives7700-commits.github.io/guides/liposuction-cost-area-2027.html |
+| 2496 | 건강·생활 | 라미네이트·앞니 심미치료 가격 — 1개 50만~130만 원, 레진 25만 원·미백 50만~88만 원 (2026~2027) | https://maldives7700-commits.github.io/guides/dental-veneer-resin-cosmetic-cost-2027.html |
+| 2497 | 건강·생활 | 콘택트렌즈 가격 — 원데이 30개 2.1만~5.1만 원, 난시 토릭 2.9만~5.1만 원 (2026~2027) | https://maldives7700-commits.github.io/guides/contact-lens-price-astigmatism-care-2027.html |
+| 2498 | 소비·절약 | 선글라스 UV400·편광·필터 카테고리 고르는 법 — 가격 차이 11.6배, 운전용은 2~3 (2026~2027) | https://maldives7700-commits.github.io/guides/sunglasses-polarized-uv-lens-guide-2027.html |
+| 2499 | 건강·생활 | 홍삼 가격·진세노사이드 비교 — 하루 750~3,567원, 4.8~21mg, 면세점 가격 (2026~2027) | https://maldives7700-commits.github.io/guides/red-ginseng-korean-ginseng-price-guide-2027.html |
+| 2500 | 건강·생활 | 비타민C 메가도스·리포좀 가격 — 1,000mg당 45~730원, 상한 2,000mg, 3,000mg 제품 주의 (2026~2027) | https://maldives7700-commits.github.io/guides/vitamin-c-megadose-liposomal-price-guide-2027.html |
+| 2501 | 건강·생활 | 활성비타민 B군 가격 — 비맥스·벤포벨·임팩타민 120정 3.4만~8.5만 원, 성분 차이 (2026~2027) | https://maldives7700-commits.github.io/guides/vitamin-b-active-benzofotiamine-price-guide-2027.html |
+| 2502 | 건강·생활 | 관절 영양제 글루코사민·MSM·보스웰리아 가격 — 하루 475~1,500원, 성분 함량 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/joint-supplement-glucosamine-msm-boswellia-2027.html |
+| 2503 | 건강·생활 | 임산부 엽산제·철분제 무료 지원 — 보건소 3개월·5개월분 신청 방법과 준비물 (2026~2027) | https://maldives7700-commits.github.io/guides/prenatal-folic-acid-iron-supplement-guide-2027.html |
+| 2504 | 겨울·축제 | 난방텐트 가격·보온 효과 — 2.5만~19만 원, 소비자원 시험 1.00 clo·+3℃ (2026~2027) | https://maldives7700-commits.github.io/guides/heating-tent-insulation-cost-guide-2027.html |
+| 2505 | 소비·절약 | 닌텐도 스위치2 vs PS5 가격 — 75.8만 vs 85.8만 원, 2026년 인상 후 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/nintendo-switch2-ps5-console-price-guide-2027.html |
+| 2506 | 소비·절약 | OTT 셋톱박스·안드로이드TV 가격 — 10.3만~16.3만 원, 애플TV 35.9만 원, 앱 지원 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/android-tv-box-chromecast-price-guide-2027.html |
+| 2507 | 건강·생활 | 유축기 대여 vs 구매 비용 — 보건소 첫 1개월 무료, 민간 2주 7.15만 원, 수동 2.3만~2.9만 원 (2026~2027) | https://maldives7700-commits.github.io/guides/breast-pump-rental-vs-buy-cost-guide-2027.html |
+| 2508 | 소비·절약 | 젤네일 가격·셀프 비교 — 서울 원톤 2.9만~6.6만 원, 제거비·1년 총비용 (2026~2027) | https://maldives7700-commits.github.io/guides/gel-nail-vs-manicure-cost-guide-2027.html |
+| 2509 | 소비·절약 | 초등 입학 준비물 비용 — 12만~60만 원, 입학준비금 20만 원, 품목별 가격 (2026~2027) | https://maldives7700-commits.github.io/guides/elementary-school-entrance-supplies-cost-2027.html |
+| 2510 | 건강·생활 | 반려동물 관절·유산균 영양제 가격 — 하루 730~1,460원, 오메가3·초록입홍합 근거 (2026~2027) | https://maldives7700-commits.github.io/guides/pet-supplement-joint-probiotics-cost-guide-2027.html |
 
 ## 전체 목록 (마감 임박순)
 
