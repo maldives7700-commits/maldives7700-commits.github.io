@@ -2580,6 +2580,21 @@
 | 2508 | 소비·절약 | 젤네일 가격·셀프 비교 — 서울 원톤 2.9만~6.6만 원, 제거비·1년 총비용 (2026~2027) | https://maldives7700-commits.github.io/guides/gel-nail-vs-manicure-cost-guide-2027.html |
 | 2509 | 소비·절약 | 초등 입학 준비물 비용 — 12만~60만 원, 입학준비금 20만 원, 품목별 가격 (2026~2027) | https://maldives7700-commits.github.io/guides/elementary-school-entrance-supplies-cost-2027.html |
 | 2510 | 건강·생활 | 반려동물 관절·유산균 영양제 가격 — 하루 730~1,460원, 오메가3·초록입홍합 근거 (2026~2027) | https://maldives7700-commits.github.io/guides/pet-supplement-joint-probiotics-cost-guide-2027.html |
+| 2511 | 소비·절약 | 2027 설날 선물세트 홍삼·건강기능식품 예산별 비교 — 3만·5만·10만·20만 원대 고르는 기준 | https://maldives7700-commits.github.io/guides/seollal-2027-gift-set-red-ginseng-health-supplement-budget.html |
+| 2512 | 소비·절약 | 2027 설날 부모님 효도선물 — TV·공기청정기·온열매트·로봇청소기 예산별 기준 | https://maldives7700-commits.github.io/guides/seollal-2027-parents-gift-tv-air-purifier-heating-mat.html |
+| 2513 | 교통·지원 | 2027 설 연휴 고속도로 통행료 면제·귀성길 장거리 운전 — 2/6~8 법정 면제, 2/9 발표 전 | https://maldives7700-commits.github.io/guides/seollal-2027-highway-toll-return-drive-guide.html |
+| 2514 | 건강·생활 | 2027년 1월 한파 대비 행동요령 — 한파특보 기준·동상·저체온증 응급처치와 실내 보온 | https://maldives7700-commits.github.io/guides/january-2027-cold-wave-frostbite-hypothermia-guide.html |
+| 2515 | 건강·생활 | 2027 새해 다이어트 시작 — 주 0.5kg 감량·단백질·크레아틴·배드민턴 장비 예산 | https://maldives7700-commits.github.io/guides/new-year-2027-diet-start-workout-supplement-budget.html |
+| 2516 | 건강·생활 | 2027 신학기 공부방 환경 — 조도 300lx·환기 21.6㎥·온도 18~20℃·공기청정기 세팅 | https://maldives7700-commits.github.io/guides/new-semester-2027-study-room-desk-lamp-air-purifier-guide.html |
+| 2517 | 세금·절세 | 2027 연말정산 간소화 서비스 1월 15일 개통 — 46종 자료·일괄제공 동의 1월 19일·회사 제출 일정 | https://maldives7700-commits.github.io/guides/year-end-tax-2027-simplified-service-checklist.html |
+| 2518 | 세금·절세 | 2027 연말정산 환급금 지급일과 13월의 월급 — 2월 급여 정산·경정청구 5년·놓친 공제 찾기 | https://maldives7700-commits.github.io/guides/year-end-tax-2027-refund-payment-amended-claim-guide.html |
+| 2519 | 소비·절약 | 2027 설 차례상 비용 — 4인 24개 품목 20만 2,691원(2026 기준), 전통시장 18.7% 절약 | https://maldives7700-commits.github.io/guides/seollal-2027-charye-table-cost-grocery-guide.html |
+| 2520 | 건강·생활 | 2027 설 연휴 문 여는 병원·약국·은행 — 응급의료포털·129·공휴일 진료비 30% | https://maldives7700-commits.github.io/guides/seollal-2027-holiday-hospital-pharmacy-bank-guide.html |
+| 2521 | 소비·절약 | 2027 신혼집·이사 입주 가전 우선순위 — 설치 가전·즉시 가전·검증 가전 순서와 예산 | https://maldives7700-commits.github.io/guides/new-home-2027-appliance-priority-install-order-guide.html |
+| 2522 | 소비·절약 | 2027 설날 아이 선물 — 연령별 예산 1만~75만 원, 스위치2·사운드북 고르기 | https://maldives7700-commits.github.io/guides/seollal-2027-child-gift-age-guide.html |
+| 2523 | 소비·절약 | 2027 설 연휴 택배 마감 — 2월 5일 마지막 평일, 2026년 사례로 본 접수 권장일 | https://maldives7700-commits.github.io/guides/seollal-2027-parcel-delivery-deadline-guide.html |
+| 2524 | 소비·절약 | 2027 설 대청소 — 반나절 끝내는 순서 6단계와 로봇청소기·비용 | https://maldives7700-commits.github.io/guides/seollal-2027-deep-cleaning-robot-vacuum-guide.html |
+| 2525 | 지원금·혜택 | 2027 겨울방학·신학기 초등 돌봄 — 방과후학교(늘봄) 무상 2차시·이용권 50만 원·신청 일정 | https://maldives7700-commits.github.io/guides/winter-vacation-2027-child-care-neulbom-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
