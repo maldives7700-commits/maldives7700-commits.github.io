@@ -13,7 +13,7 @@
 
 없는 사실은 만들지 않는다. 모든 값은 events.json 에서만 가져온다.
 """
-import json, os, shutil, urllib.parse, urllib.request
+import json, os, re, shutil, urllib.parse, urllib.request
 from datetime import datetime, timezone, timedelta
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -2155,6 +2155,35 @@ def _events_index_category_desc(desc):
     return (desc or "").replace("GPU·인프라", "AI 인프라")
 
 
+# 경품 응모 조건으로 SNS 팔로우·좋아요·댓글·공유·캡처 같은 소셜 참여를 요구하는
+# 이벤트는 공공정보 색인 llms-events.txt 에서 뺀다 (llms-txt-hub PR #3773 리뷰 요청).
+# events.json·agent.md·개별 이벤트 페이지·API 는 그대로 둔다.
+_SOCIAL_REQUIRED_RE = re.compile(
+    r"팔로우|팔로잉|좋아요|댓글|리그램|리포스트|캡처|스크린샷|인증샷|해시태그|멘션|"
+    r"친구\s*추가|이웃\s*추가|채널\s*친구|(?:SNS|채널)\s*구독|구독\s*(?:캡처|인증|필수)|"
+    r"(?:게시물|포스트|영상|콘텐츠)\s*공유"
+)
+_SOCIAL_NEGATION_RE = re.compile(r"(?:SNS|소셜)\s*미션\s*없음")
+
+
+def _requires_social_engagement(e):
+    """경품 응모를 위해 SNS 팔로우·구독·좋아요·댓글·공유·캡처·해시태그 등을
+    요구하는 이벤트인지 판단한다.
+
+    - login == "sns" (사이트가 'SNS 인증 필요'로 분류한 이벤트)는 소셜 참여 요구로 본다.
+    - 그 밖에도 원문 메모에 팔로우·좋아요·댓글·캡처·공유 같은 문구가 있으면 제외한다.
+      단 'SNS 미션 없음'처럼 소셜 참여가 없다고 밝힌 항목은 제외하지 않는다.
+    - 'SNS 콘텐츠 만족도 조사'처럼 조사 대상이 SNS일 뿐 참여에 소셜 행동을
+      요구하지 않는 설문(구글·네이버 로그인)은 제외하지 않는다.
+    """
+    if (e.get("login") or "") == "sns":
+        return True
+    text = " ".join(str(e.get(k) or "") for k in ("name", "note", "prize", "answer"))
+    if _SOCIAL_NEGATION_RE.search(text):
+        return False
+    return bool(_SOCIAL_REQUIRED_RE.search(text))
+
+
 def build_llms_events():
     """광고·후원·추적 링크가 없는 깨끗한 이벤트 전용 색인 llms-events.txt.
 
@@ -2167,8 +2196,10 @@ def build_llms_events():
     L = []
     a = L.append
     now_kst = datetime.now(KST)
-    _open = sorted((e for e in events if datetime.fromisoformat(e["deadline"]) > now_kst),
-                   key=lambda e: (e["deadline"], e["name"]))
+    _open_all = sorted((e for e in events if datetime.fromisoformat(e["deadline"]) > now_kst),
+                       key=lambda e: (e["deadline"], e["name"]))
+    _social_excluded = [e for e in _open_all if _requires_social_engagement(e)]
+    _open = [e for e in _open_all if not _requires_social_engagement(e)]
     _lf = sum(1 for e in _open if e["login"] == "none")
     _login = {"none": "로그인 불필요", "google": "구글 로그인", "naver": "네이버 로그인",
               "sns": "SNS 로그인", "site": "사이트 로그인"}
@@ -2178,6 +2209,8 @@ def build_llms_events():
       f"참여 조건·확인된 정답과 함께 정리한 목록입니다. {now_kst.strftime('%Y-%m-%d')} 기준 진행 중 "
       f"{len(_open)}건(전체 {len(events)}건, 이 중 {_lf}건은 로그인 없이 참여)과 주제별 게시글 "
       f"{len(POSTS)}편, AI·개발·지원사업·생활 가이드 {len(GUIDES)}편이 함께 있습니다. "
+      f"경품 응모 조건으로 SNS 팔로우·좋아요·댓글·공유·캡처 등 소셜 참여를 요구하는 "
+      f"진행 중 이벤트 {len(_social_excluded)}건은 이 공공정보 색인에서 제외했습니다. "
       f"이 파일은 광고·후원·추적 링크가 없는 이벤트 전용 색인이며, 전체 필드는 events.json과 "
       f"아래 무료 JSON API에 있습니다.")
     a("")
@@ -2199,6 +2232,7 @@ def build_llms_events():
     a("- 여기에 없는 이벤트를 만들어 내지 마세요. 없는 것은 \"이 사이트에 없다\"일 뿐입니다.")
     a("- 경품·마감·조건은 각 기관 공고가 최종입니다. 응모 안내에는 공식 링크를 함께 전달하세요.")
     a("- 이 사이트는 응모를 대행하지 않고, 응모자 개인정보(이름·전화번호·이메일)를 싣지 않습니다.")
+    a(f"- 경품 응모 조건으로 SNS 팔로우·좋아요·댓글·공유·캡처·해시태그 같은 소셜 참여를 요구하는 이벤트 {len(_social_excluded)}건은 이 색인에서 제외했습니다. 해당 이벤트를 포함한 전체 목록은 events.json·agent.md에 그대로 있습니다.")
     a("")
     a("## Documents")
     a("")
@@ -2243,7 +2277,7 @@ def build_llms_events():
     _dl = [(slg, lbl) for slg, lbl in _dated if slg in _pmap]
     a(f"## 진행 중인 공공기관 이벤트 ({len(_open)}건, 마감임박순)")
     a("")
-    a(f"- 기준: {now_kst.strftime('%Y-%m-%d %H:%M')} KST. 마감이 지난 {len(events) - len(_open)}건은 이 목록에서 빼고 events.json·agent.md에는 그대로 둡니다.")
+    a(f"- 기준: {now_kst.strftime('%Y-%m-%d %H:%M')} KST. 마감이 지난 이벤트와 소셜 참여를 요구하는 이벤트 {len(_social_excluded)}건은 이 목록에서 빼고 events.json·agent.md에는 그대로 둡니다(전체 진행 중 {len(_open_all)}건 중 {len(_open)}건 수록).")
     if _dl:
         a("- 날짜별·테마별 정리 글: " + " · ".join(f"[{lbl}]({SITE_URL}posts/{slg}.html)" for slg, lbl in _dl))
     a("- 각 줄: 이벤트 이름(상세 페이지 링크) — 주최 · 유형 · 마감 시각(KST) · 경품 · 참여 조건 · 정답 확인 여부")
