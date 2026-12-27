@@ -1865,12 +1865,45 @@ def build_index():
                           f'<div class="postgrid">{"".join(cat_cards)}</div>'
                           f'<p class="posts-lede" style="margin-top:16px"><b>최신 가이드 24편</b></p>'
                           f'<div class="postgrid">{"".join(gcards)}</div></section>')
+
+    # 홈 「인기 구매 비교 가이드」 — 쿠팡 파트너스 상품 링크가 붙은 고의도 가이드 중
+    # 대표 8편으로 가는 컴팩트 섹션. 홈에는 광고·쿠팡 링크를 직접 박지 않고
+    # 내부 가이드 페이지(guides/…)로만 연결한다. 전체 목록은 guides/#buying.
+    buying_section = ""
+    if GUIDES:
+        _gmap = {g.get("slug"): g for g in GUIDES}
+        _home_buying = [
+            ("nintendo-switch2-ps5-console-price-guide-2027", "닌텐도 스위치2 vs PS5 가격", "75.8만 vs 85.8만 원 · 10분"),
+            ("robot-vacuum-dryer-dishwasher-installation-electricity-maintenance-cost-2026", "로봇청소기·건조기·식세기 설치·유지비", "설치 조건·전기료 비교 · 12분"),
+            ("red-ginseng-korean-ginseng-price-guide-2027", "홍삼 가격·진세노사이드 비교", "하루 750~3,567원 · 10분"),
+            ("joint-supplement-glucosamine-msm-boswellia-2027", "관절 영양제 성분·가격 비교", "하루 475~1,500원 · 10분"),
+            ("heating-tent-insulation-cost-guide-2027", "난방텐트 가격·보온 효과", "2.5만~19만 원 · 10분"),
+            ("digital-door-lock-replacement-install-cost-2027", "디지털 도어락 교체·설치 비용", "설치 공임 평균 13만 원 · 9분"),
+            ("android-tv-box-chromecast-price-guide-2027", "OTT 셋톱박스·안드로이드TV 가격", "10.3만~16.3만 원 · 10분"),
+            ("baby-safety-gate-install-guide-2027", "아기 안전문·계단 게이트 설치", "3만~25만 원 · 10분"),
+        ]
+        bcards = []
+        for slug, label, meta in _home_buying:
+            g = _gmap.get(slug)
+            if not g:
+                continue
+            bcards.append(f'<a class="postcard" href="{esc(g["path"])}">'
+                          f'<span class="pcat">{esc(g.get("cat", "구매 비교"))}</span>'
+                          f'<span class="pt">{esc(label)}</span>'
+                          f'<span class="pd">{esc(meta)}</span></a>')
+        if bcards:
+            buying_section = (f'<section class="posts" id="buying-guides">'
+                              f'<div class="posts-head"><h2>🛒 인기 구매 비교 가이드</h2>'
+                              f'<a class="morelink" href="guides/#buying">구매 비교 가이드 전체 보기 &rarr;</a></div>'
+                              f'<p class="posts-lede">가격·용량·성분·설치 조건을 공식 출처로 비교한 구매 가이드 {len(bcards)}편입니다. '
+                              f'각 가이드 안에 쿠팡 파트너스 제휴 상품 링크가 포함되어 있으며, 가격·재고·옵션은 쿠팡 페이지에서 확인하세요.</p>'
+                              f'<div class="postgrid">{"".join(bcards)}</div></section>')
     with open(os.path.join(BASE, "template.html"), encoding="utf-8") as f:
         tpl = f.read()
     html = (tpl
             .replace("{JSONLD}", json.dumps(ld, ensure_ascii=False))
             .replace("{EVENT_ROWS}", "\n".join(rows))
-            .replace("{POSTS_SECTION}", posts_section + guides_section)
+            .replace("{POSTS_SECTION}", posts_section + buying_section + guides_section)
             .replace("{GENERATED_AT}", now.strftime("%Y-%m-%d %H:%M"))
             .replace("{TODAY_KO}", f"{now.year}년 {now.month}월 {now.day}일 기준")
             .replace("{TODAY}", TODAY)
