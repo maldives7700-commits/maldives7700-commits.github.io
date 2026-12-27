@@ -558,6 +558,7 @@ def main():
         f'<div><dt>구성</dt><dd>AI·개발 그룹 {_n_ai}편 · 생활 그룹 {_n_life}편 · 총 {len(guides)}편 (영문 {_n_en}편)</dd></div>',
         '<div><dt>글쓰기 원칙</dt><dd>확인하지 못한 숫자는 쓰지 않고, 바뀔 수 있는 값에는 적용 연도와 확인일을 붙였습니다.</dd></div>',
         '</dl></div>',
+        section("buying"),
         '<h2 id="categories">주제별 가이드 허브</h2>',
         '<p>카테고리를 고르면 해당 주제의 가이드 50편씩 페이지로 나눠 볼 수 있습니다.</p>',
         '<div class="gcards">' + "\n".join(cat_cards) + '</div>',
