@@ -2690,6 +2690,36 @@
 | 2618 | 여행·레저 | 괌 vs 사이판 4박 5일 경비 — 2인 158만~373만 원, 무료 ETA(ESTA 40.62달러와 구분) (2026~2027) | https://maldives7700-commits.github.io/guides/guam-saipan-travel-cost-2027-guide.html |
 | 2619 | 제도·변화 | 2027학년도 중학교 신입생 배정 — 서울 1월 27일 발표·등록, 경기 12월 말~1월, 예비소집 (2026~2027) | https://maldives7700-commits.github.io/guides/middle-school-new-student-assignment-2027-guide.html |
 | 2620 | 지원금·혜택 | 2027학년도 유치원 입학 우선순위 — 11월 우선모집, 법정저소득층 1순위, 유아학비 국공립 10만·사립 28만 원 (2026~2027) | https://maldives7700-commits.github.io/guides/kindergarten-admission-priority-2027-guide.html |
+| 2621 | 건강·생활 | 2027 하지정맥류 치료비 — 급여(스트리핑·경화요법) vs 비급여(레이저·고주파·베나실), 본인부담과 실손 청구 (2026~2027) | https://maldives7700-commits.github.io/guides/varicose-veins-treatment-cost-2027.html |
+| 2622 | 건강·생활 | 2027 요실금 치료비 — 복압성 중부요도슬링·절박성 약물·방광 보톡스 1,444,400원, 급여와 본인부담 (2026~2027) | https://maldives7700-commits.github.io/guides/urinary-incontinence-treatment-cost-2027.html |
+| 2623 | 건강·생활 | 2027 이석증(어지럼증) 치료비 — 이석정복술 급여, 검사별 본인부담과 1년 재발률 20~50% (2026~2027) | https://maldives7700-commits.github.io/guides/bppv-vertigo-treatment-cost-2027.html |
+| 2624 | 건강·생활 | 2027 대상포진 치료비 — 항바이러스제 72시간 골든타임, 약값, 대상포진후신경통 40~70%, 백신 비용 (2026~2027) | https://maldives7700-commits.github.io/guides/shingles-treatment-cost-2027.html |
+| 2625 | 건강·생활 | 2027 지방간·간수치 검사비 — 간기능·상복부 초음파 급여 기준, 비용과 체중 7~10% 감량 치료 (2026~2027) | https://maldives7700-commits.github.io/guides/fatty-liver-treatment-cost-2027.html |
+| 2626 | 건강·생활 | 2027 질염 검사·치료비 — 세균성·칸디다·트리코모나스 구분, STD 12종 PCR 8만~9만 원, 약값 (2026~2027) | https://maldives7700-commits.github.io/guides/vaginitis-treatment-cost-2027.html |
+| 2627 | 건강·생활 | 2027 골절 깁스·수술비 — 보존치료 10만~60만 원, 수술·입원 150만~450만 원, 골절진단비·깁스치료비 청구 (2026~2027) | https://maldives7700-commits.github.io/guides/fracture-cast-treatment-cost-2027.html |
+| 2628 | 건강·생활 | 2027 손목터널증후군 치료비 — 스테로이드 주사·수근관 유리술 급여, 총진료비 평균 83만 원 (2026~2027) | https://maldives7700-commits.github.io/guides/carpal-tunnel-syndrome-treatment-cost-2027.html |
+| 2629 | 건강·생활 | 2027 이명(귀울림) 검사·치료비 — 청력검사 2만 원, 이명도검사 6,000원, 이명재훈련치료 비급여 (2026~2027) | https://maldives7700-commits.github.io/guides/tinnitus-treatment-cost-2027.html |
+| 2630 | 여행·레저 | 2027 태국 여행 경비 — 90일 무비자·무료 TDAC, 방콕·치앙마이 숙소 1,200~2,500밧, 4박6일 예산표 (2026~2027) | https://maldives7700-commits.github.io/guides/thailand-travel-cost-2027-guide.html |
+| 2631 | 여행·레저 | 2027 필리핀 세부·보라카이 여행 경비 — 30일 무비자·eTravel, 3박4일 50만~150만 원, 입도세 (2026~2027) | https://maldives7700-commits.github.io/guides/philippines-cebu-boracay-travel-cost-2027-guide.html |
+| 2632 | 여행·레저 | 2027 대만 타이베이 여행 경비 — 90일 무비자·TWAC, 3박4일 56만~135만 원, 공항 MRT 160 TWD (2026~2027) | https://maldives7700-commits.github.io/guides/taiwan-taipei-travel-cost-2027-guide.html |
+| 2633 | 여행·레저 | 2027 삿포로 겨울 여행 경비 — 눈축제 2/4~11, 3박4일 75만~159만 원, 숙박세·JR 요금 (2026~2027) | https://maldives7700-commits.github.io/guides/sapporo-hokkaido-winter-travel-cost-2027-guide.html |
+| 2634 | 여행·레저 | 2027 하와이 여행 경비 — ESTA $40.62, 숙박세 18.712%, 리조트피·주차비까지 5박7일 총비용 (2026~2027) | https://maldives7700-commits.github.io/guides/hawaii-travel-cost-2027-guide.html |
+| 2635 | 여행·레저 | 2027 제주도 여행 경비 — 2인 3박4일 65만~160만 원, 항공·숙소·렌터카·자차 분리 고지 계산 (2026~2027) | https://maldives7700-commits.github.io/guides/jeju-travel-cost-2027-guide.html |
+| 2636 | 제도·변화 | 2027 고등학교 배정 일정 — 서울 1월 28일 배정·28~29일 등록, 전국 17개 시도 배정·등록일 (2026~2027) | https://maldives7700-commits.github.io/guides/high-school-admission-assignment-2027-guide.html |
+| 2637 | 제도·변화 | 2027 대입 정시 원서접수 — 1월 4~7일, 서울대·연세·고려대 1월 6일 마감, 마감 시각과 주의점 (2026~2027) | https://maldives7700-commits.github.io/guides/jeongsi-admission-registration-2027-guide.html |
+| 2638 | 제도·변화 | 2027 전월세 신고제 과태료 — 30일 기한, 보증금 6천만·월세 30만 기준, 지연 과태료 2만~30만 원 (2026~2027) | https://maldives7700-commits.github.io/guides/rental-contract-report-fine-2027-guide.html |
+| 2639 | 소비·절약 | 2027 영어유치원 원비 — 서울 중간값 월 122만 원, 강남 166.8만·구로 105만, 총액 연 2,386만 원 (2026~2027) | https://maldives7700-commits.github.io/guides/english-kindergarten-tuition-cost-2027.html |
+| 2640 | 지원금·혜택 | 2027 기초연금 — 1~3월 349,700원+물가 소급, 4월부터 380,000·359,000·349,700원, 부부감액 10% (2026~2027) | https://maldives7700-commits.github.io/guides/basic-pension-2027-payment-guide.html |
+| 2641 | 교통·지원 | 2027 대중교통 요금 — 서울 지하철 1,550·버스 1,500원 동결, 부산·울산 현금 승차 중단 (2026~2027) | https://maldives7700-commits.github.io/guides/public-transit-fare-2027-january-guide.html |
+| 2642 | 소비·절약 | 자취·기숙사 첫 장보기 — 화장지·생수·햇반·클렌징폼 단가 계산과 5만~10만 원 예산 (2026~2027) | https://maldives7700-commits.github.io/guides/dormitory-studio-first-grocery-2027-guide.html |
+| 2643 | 소비·절약 | 겨울방학 아이 간식 장보기 — 초콜릿·과자·즉석밥·생수 단가와 3만~5만 원 예산 (2026~2027) | https://maldives7700-commits.github.io/guides/winter-vacation-2027-kids-snack-grocery-guide.html |
+| 2644 | 여행·레저 | 2027 설 귀성길 간식·생수 — 설 연휴 2월 6~9일, 4인 가족 2만~3만 원 준비와 졸음운전 예방 (2026~2027) | https://maldives7700-commits.github.io/guides/seollal-2027-driving-snack-water-guide.html |
+| 2645 | 소비·절약 | 2027년 1월 세일 캘린더 — G마켓·네이버·백화점·스팀·설 사전예약, 쿠팡 골드박스 활용법 (2026~2027) | https://maldives7700-commits.github.io/guides/january-2027-sale-goldbox-guide.html |
+| 2646 | 교통·지원 | 초보운전 연수·첫 차 비용 — 10시간 28만~34만 원, 자차 vs 연수차, 첫 차 취득세·연납 (2026~2027) | https://maldives7700-commits.github.io/guides/first-car-beginner-driving-cost-2027-guide.html |
+| 2647 | 여행·레저 | 2027 서울마라톤 참가비·훈련 — 3월 21일, 풀 15만·10km 10만 원, 12주 준비와 자격 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/marathon-2027-race-fee-training-guide.html |
+| 2648 | 지원금·혜택 | 2027 어린이집 입소 대기 — 3월 신학기 일정, 우선순위 점수(맞벌이 200점), 확정 후 절차 (2026~2027) | https://maldives7700-commits.github.io/guides/daycare-admission-waiting-2027-guide.html |
+| 2649 | 소비·절약 | 2027년 1월 제철 과일 가격 — 딸기 500g 13,098원, 한라봉·천혜향·감귤·사과 시세와 고르는 법 (2026~2027) | https://maldives7700-commits.github.io/guides/winter-2027-seasonal-fruit-price-guide.html |
+| 2650 | 여행·레저 | 2027 겨울방학 캠프 비용 — 국립중앙과학관 22만 원, 제천간디 37만 원, 스키캠프 60만 원 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/winter-vacation-2027-camp-experience-cost-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
