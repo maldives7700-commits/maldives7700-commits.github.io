@@ -2660,6 +2660,36 @@
 | 2588 | 건강·생활 | 2027 B형·C형 간염 검사·치료 비용 — 국가검진과 항바이러스제 급여 (2026~2027) | https://maldives7700-commits.github.io/guides/hepatitis-b-c-screening-treatment-cost-2027.html |
 | 2589 | 소비·절약 | 2027 축구화·풋살화 가격 비교 — TF·IC·FG 밑창과 2만~18만 원 등급별 (2026~2027) | https://maldives7700-commits.github.io/guides/football-boots-futsal-shoes-price-2027.html |
 | 2590 | 소비·절약 | 2027 도시가스 요금·난방비 계산 — MJ 단가와 1℃·외출모드 절약 (2026~2027) | https://maldives7700-commits.github.io/guides/city-gas-bill-heating-cost-2027.html |
+| 2591 | 세금·절세 | 2027 월급 실수령액 계산 — 4대보험 요율(국민연금 10%·건강보험 7.19%·장기요양 13.9%)과 연봉별 실수령표 (2026~2027) | https://maldives7700-commits.github.io/guides/salary-take-home-pay-2027-guide.html |
+| 2592 | 세금·절세 | 2027 연말정산 표준세액공제 13만 원 — 특별세액공제와 비교해 유리한 쪽 고르기 (2026~2027) | https://maldives7700-commits.github.io/guides/year-end-tax-standard-credit-2027-guide.html |
+| 2593 | 금융·안전 | 2026년 12월 정기예금·적금 금리 비교 — 12개월 4.05%·1,000만 원 세후 이자 계산과 우대조건 (2026~2027) | https://maldives7700-commits.github.io/guides/deposit-savings-interest-rate-2027-guide.html |
+| 2594 | 소비·절약 | 2027 주유 기름값·유류세 계산 — 휘발유 1,805원·경유 1,798원, 1월 31일 인하 종료와 알뜰주유소 (2026~2027) | https://maldives7700-commits.github.io/guides/gas-station-fuel-price-2027-guide.html |
+| 2595 | 소비·절약 | LPG·등유 vs 도시가스 난방비 비교 — 프로판 2,879원/kg, 열 1MJ당 57원 vs 22.5원 (2026~2027) | https://maldives7700-commits.github.io/guides/lpg-vs-city-gas-heating-cost-2027-guide.html |
+| 2596 | 건강·생활 | 2027 위염·역류성 식도염 치료·약값 — PPI 4주 8,340~10,910원, 위내시경·수면진정 비용 (2026~2027) | https://maldives7700-commits.github.io/guides/gastritis-gerd-treatment-cost-2027.html |
+| 2597 | 건강·생활 | 2027 과민성 대장증후군 검사·약값 — 로마IV 진단, 라모세트론 30일 6,000원대, 저FODMAP (2026~2027) | https://maldives7700-commits.github.io/guides/irritable-bowel-syndrome-treatment-cost-2027.html |
+| 2598 | 건강·생활 | 2027 편두통 치료·예방약 비용 — 트립탄·토피라메이트, 보톡스 155U 급여, CGRP 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/migraine-treatment-cost-2027.html |
+| 2599 | 건강·생활 | 2027 철결핍성 빈혈 검사·철분제 비용 — 페리틴 30 미만, 페린젝트 1,000mg 3만 5천 원 급여 (2026~2027) | https://maldives7700-commits.github.io/guides/iron-deficiency-anemia-treatment-cost-2027.html |
+| 2600 | 건강·생활 | 2027 안구건조증 치료·인공눈물 비용 — 1일 6관 급여, 사이클로스포린 급여, IPL 비급여 (2026~2027) | https://maldives7700-commits.github.io/guides/dry-eye-syndrome-treatment-cost-2027.html |
+| 2601 | 건강·생활 | 2027 결막염 치료비 — 안과 초진 3,000~5,000원, 안약 급여, 바이러스·세균·알레르기 구분 (2026~2027) | https://maldives7700-commits.github.io/guides/conjunctivitis-treatment-cost-2027.html |
+| 2602 | 건강·생활 | 2027 방광염·요로감염 비용 — 소변검사·요배양 급여, 항생제 1~5일, 재발 기준 6개월 2회 (2026~2027) | https://maldives7700-commits.github.io/guides/cystitis-urinary-tract-infection-cost-2027.html |
+| 2603 | 건강·생활 | 2027 회전근개 파열 MRI·수술·재활 비용 — 관절경 봉합 본인부담 16만~23만 원, MRI 40만~79만 원 (2026~2027) | https://maldives7700-commits.github.io/guides/rotator-cuff-tear-treatment-cost-2027.html |
+| 2604 | 건강·생활 | 2027 독감 항바이러스제 급여 기준 — 타미플루 48시간 내, 유행주의보 고위험군 증상만으로 급여 (2026~2027) | https://maldives7700-commits.github.io/guides/influenza-antiviral-treatment-cost-2027.html |
+| 2605 | 건강·생활 | 2027 무좀·손발톱무좀 치료비 — 터비나핀 급여(1정 653원), 레이저 비급여, 바르는 약 기간 (2026~2027) | https://maldives7700-commits.github.io/guides/tinea-pedis-treatment-cost-2027.html |
+| 2606 | 건강·생활 | 2027 노로바이러스 장염 — 잠복 12~48시간, 수액 치료비, 등원·출근 48시간 기준과 락스 소독 (2026~2027) | https://maldives7700-commits.github.io/guides/norovirus-food-poisoning-cost-2027.html |
+| 2607 | 건강·생활 | 2027 충치 치료 비용 — 레진 1면 10만·크라운 50만·금 70만 원, 신경치료 급여·12세 이하 레진 (2026~2027) | https://maldives7700-commits.github.io/guides/dental-caries-treatment-cost-2027.html |
+| 2608 | 건강·생활 | 2027 응급피임약 가격·처방 — 약값 1.5만~4만 원, 72시간 95%→58%, 비대면 진료 (2026~2027) | https://maldives7700-commits.github.io/guides/emergency-contraception-pill-cost-2027.html |
+| 2609 | 건강·생활 | 2027 잇몸병(치주염) 치료비 — 스케일링 1.8만 원, 치주소파술·잇몸수술 급여, 골이식 비급여 (2026~2027) | https://maldives7700-commits.github.io/guides/periodontitis-gingivitis-treatment-cost-2027.html |
+| 2610 | 소비·절약 | 로봇청소기 vs 무선청소기 — 5년 총비용 84만 vs 197만 원, 문턱 2cm·흡입력 W 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/robot-vacuum-vs-cordless-vacuum-2027.html |
+| 2611 | 소비·절약 | 듀얼모니터 가로+세로 배치 — 27인치 세로 33.6cm, 책상 폭별 조합과 피벗·VESA 조건 (2026~2027) | https://maldives7700-commits.github.io/guides/dual-monitor-vertical-setup-2027.html |
+| 2612 | 소비·절약 | 원룸 에어프라이어 추천·가격 — 4.5L vs 5L vs 9.2L, 36,800~64,900원과 전기요금 (2026~2027) | https://maldives7700-commits.github.io/guides/one-room-kitchen-appliances-2027.html |
+| 2613 | 소비·절약 | 원룸 캡슐커피머신 가격 — 돌체구스토 지니오S 56,050원·카누 64,000원, 1잔 원가와 세척 (2026~2027) | https://maldives7700-commits.github.io/guides/one-room-capsule-coffee-machine-2027.html |
+| 2614 | 소비·절약 | 겨울방학 게임기 전기요금·사용 관리 — 스위치2 19W vs PS5 216W, 대기전력 5W 함정 (2026~2027) | https://maldives7700-commits.github.io/guides/kids-winter-vacation-console-2027.html |
+| 2615 | 소비·절약 | 거실 TV·OTT 셋톱박스 연결 세팅 — 65인치 TV 121만 원·셋톱박스 10만~16만 원, 수신료 2,500원 (2026~2027) | https://maldives7700-commits.github.io/guides/living-room-tv-ott-setup-2027.html |
+| 2616 | 여행·레저 | 2027 베트남 여행 경비 — 45일 무비자, 전자비자 25달러, 1원≈19.4동·다낭·하노이·호치민 (2026~2027) | https://maldives7700-commits.github.io/guides/vietnam-travel-cost-2027-guide.html |
+| 2617 | 여행·레저 | 오키나와 3박 4일 경비 — 항공 25만~50만 원, 렌터카 30만~45만 원, 츄라우미 2,180엔 (2026~2027) | https://maldives7700-commits.github.io/guides/okinawa-travel-cost-2027-guide.html |
+| 2618 | 여행·레저 | 괌 vs 사이판 4박 5일 경비 — 2인 158만~373만 원, 무료 ETA(ESTA 40.62달러와 구분) (2026~2027) | https://maldives7700-commits.github.io/guides/guam-saipan-travel-cost-2027-guide.html |
+| 2619 | 제도·변화 | 2027학년도 중학교 신입생 배정 — 서울 1월 27일 발표·등록, 경기 12월 말~1월, 예비소집 (2026~2027) | https://maldives7700-commits.github.io/guides/middle-school-new-student-assignment-2027-guide.html |
+| 2620 | 지원금·혜택 | 2027학년도 유치원 입학 우선순위 — 11월 우선모집, 법정저소득층 1순위, 유아학비 국공립 10만·사립 28만 원 (2026~2027) | https://maldives7700-commits.github.io/guides/kindergarten-admission-priority-2027-guide.html |
 
 ## 전체 목록 (마감 임박순)
 
