@@ -2595,6 +2595,21 @@
 | 2523 | 소비·절약 | 2027 설 연휴 택배 마감 — 2월 5일 마지막 평일, 2026년 사례로 본 접수 권장일 | https://maldives7700-commits.github.io/guides/seollal-2027-parcel-delivery-deadline-guide.html |
 | 2524 | 소비·절약 | 2027 설 대청소 — 반나절 끝내는 순서 6단계와 로봇청소기·비용 | https://maldives7700-commits.github.io/guides/seollal-2027-deep-cleaning-robot-vacuum-guide.html |
 | 2525 | 지원금·혜택 | 2027 겨울방학·신학기 초등 돌봄 — 방과후학교(늘봄) 무상 2차시·이용권 50만 원·신청 일정 | https://maldives7700-commits.github.io/guides/winter-vacation-2027-child-care-neulbom-guide.html |
+| 2526 | 소비·절약 | 겨울 시금치·고구마 고르는 법과 12월 가격 — 시금치 100g 1,124원, 고구마 저장 12~15℃ (2026~2027) | https://maldives7700-commits.github.io/guides/winter-spinach-sweet-potato-how-to-choose-2027.html |
+| 2527 | 소비·절약 | 생수 1L·2L 단가 비교와 수원지·미네랄 표시 읽기 — 1L당 222~538원 (2026~2027) | https://maldives7700-commits.github.io/guides/bottled-water-1l-2l-unit-price-mineral-guide-2027.html |
+| 2528 | 소비·절약 | 2027 설 연휴 집밥·간식·비상식량 장보기 — 연휴 마트 휴무와 보관·단가 계산 | https://maldives7700-commits.github.io/guides/seollal-2027-holiday-meal-snack-grocery-guide.html |
+| 2529 | 건강·생활 | 클렌징 폼 고르는 법 — 약산성·계면활성제 전성분표 읽기와 피부 타입별 세안 (2026~2027) | https://maldives7700-commits.github.io/guides/cleansing-foam-surfactant-ph-how-to-choose-2027.html |
+| 2530 | 건강·생활 | 영유아 집 안 안전 체크리스트 — 가구 넘어짐·서랍 잠금·문 손끼임·모서리·안전문 (2026~2027) | https://maldives7700-commits.github.io/guides/infant-home-safety-checklist-drawer-corner-door-2027.html |
+| 2531 | 건강·생활 | 미세먼지 계절관리제(2026.12~2027.3) — 공기청정기·환기·마스크 실내 대응 가이드 | https://maldives7700-commits.github.io/guides/fine-dust-seasonal-management-air-purifier-guide-2027.html |
+| 2532 | 소비·절약 | PS5 리퍼·스위치2 일본판·중고 게임기 구매 체크리스트 — 보증·계정·지역 제한 (2026~2027) | https://maldives7700-commits.github.io/guides/console-refurbished-japanese-used-buying-checklist-2027.html |
+| 2533 | 건강·생활 | 배드민턴 동호회·강습·코트 이용료 — 공공체육시설 요금과 고르는 법 (2026~2027) | https://maldives7700-commits.github.io/guides/badminton-club-lesson-court-fee-guide-2027.html |
+| 2534 | 소비·절약 | 새 TV 초기 설정 — 화면 모드·절전 해제·자동 밝기·전기요금 (삼성·LG) (2026~2027) | https://maldives7700-commits.github.io/guides/tv-initial-setup-picture-mode-power-guide-2027.html |
+| 2535 | 소비·절약 | 모니터 주사율·응답속도·가변주사율 고르는 법 — 60~480Hz, GtG·MPRT·G-Sync (2026~2027) | https://maldives7700-commits.github.io/guides/monitor-refresh-rate-response-time-gsync-2027.html |
+| 2536 | 소비·절약 | 모니터 케이블·포트 가이드 — HDMI 2.1·DP 2.1 대역폭, USB-C·MST 데이지체인 (2026~2027) | https://maldives7700-commits.github.io/guides/monitor-cable-port-hdmi-dp-usbc-daisychain-2027.html |
+| 2537 | 소비·절약 | 커피머신 석회질 제거·세척 주기와 유지비 — 캡슐·전자동 브랜드별 (2026~2027) | https://maldives7700-commits.github.io/guides/coffee-machine-descaling-cleaning-cost-2027.html |
+| 2538 | 소비·절약 | 자기축(홀 효과) 게이밍 키보드 고르는 법 — 래피드 트리거·폴링레이트 8,000Hz (2026~2027) | https://maldives7700-commits.github.io/guides/magnetic-hall-effect-keyboard-polling-rate-2027.html |
+| 2539 | 소비·절약 | 2027 신학기 초등·중등 책상·의자 세트 가격 비교 — 13만~280만 원, 고르는 기준 | https://maldives7700-commits.github.io/guides/student-study-desk-chair-set-price-2027.html |
+| 2540 | 소비·절약 | 2027 신학기 태블릿 가격 비교 — 아이패드·갤럭시탭, 펜 포함 총액으로 고르기 (2026~2027) | https://maldives7700-commits.github.io/guides/tablet-ipad-galaxy-tab-price-study-2027.html |
 
 ## 전체 목록 (마감 임박순)
 

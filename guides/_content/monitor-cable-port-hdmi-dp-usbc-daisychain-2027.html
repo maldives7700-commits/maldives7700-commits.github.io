@@ -1,0 +1,113 @@
+<p class="lead">4K 144Hz 모니터를 샀는데 60Hz·120Hz까지만 잡히거나, USB-C 허브에 듀얼 모니터를 꽂았는데 화면이 복제되는 이유는 대개 <b>포트·케이블의 대역폭</b>입니다. HDMI 2.1은 48Gbps(실효 약 42.67Gbps), DisplayPort 2.1 UHBR20은 80Gbps(실효 77.37Gbps)입니다. 4K 144Hz 10비트에는 약 <b>39.19Gbps</b>가 필요해 DP 1.4(25.92Gbps)는 DSC 압축이 필수이고 HDMI 2.1 FRL6이면 무압축으로 보낼 수 있습니다. 이 글은 버전 숫자 대신 <b>유효 대역폭</b>으로 케이블과 포트를 고르는 법을 정리합니다.</p>
+
+<div class="facts"><dl>
+  <div><dt>확인일</dt><dd>2026년 12월 28일 (KST) · HDMI Forum·HDMI Licensing Administrator·VESA 공개 규격(DP 2.0/2.1, DP Alt Mode 2.0)과 국내 기술 정리(2026)를 대조했습니다.</dd></div>
+  <div><dt>유효 대역폭</dt><dd>HDMI 2.0 18Gbps→14.4 · <b>HDMI 2.1 48Gbps→42.67</b> · HDMI 2.2 96Gbps→85.3 · DP 1.4 32.4Gbps→25.92 · <b>DP 2.1 UHBR20 80Gbps→77.37</b>(UHBR10 40→38.69, UHBR13.5 54→52.22).</dd></div>
+  <div><dt>필요 대역폭 (CVT-RBv2)</dt><dd>4K 60Hz 8비트 12.54·10비트 15.68 · 4K 120Hz 8비트 25.82·10비트 32.27 · <b>4K 144Hz 8비트 31.35·10비트 39.19</b> · 4K 240Hz 8비트 54.85·10비트 68.56 · QHD 480Hz 10비트 70.25 · 8K 60Hz 10비트 62.06 (Gbps).</dd></div>
+  <div><dt>함정</dt><dd>'HDMI 2.1' 표기만으로 48Gbps가 보장되지 않습니다(TMDS 18Gbps 포트도 2.1 적합성을 주장할 수 있음). DP 2.1b도 UHBR 없이 HBR2+DSC만으로 인증될 수 있습니다. 스펙표의 <b>48Gbps·FRL6·UHBR20</b> 표기를 확인합니다.</dd></div>
+  <div><dt>USB-C</dt><dd>노트북 USB-C 영상은 DP Alt Mode. 4레인(UHBR20 80Gbps·HBR3 32.4Gbps) 또는 2레인(USB 데이터와 분할, 최대 40Gbps·HBR3 16.2Gbps). USB-C 허브는 2레인인 경우가 많아 4K 60Hz가 상한.</dd></div>
+  <div><dt>MST</dt><dd>Windows는 DP MST(다중 스트림)로 듀얼 모니터를 확장하지만, macOS는 MST를 지원하지 않아 SST로 미러링됩니다. 맥북 듀얼 모니터는 칩별 외장 디스플레이 상한·DisplayLink를 확인합니다.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="bw">1. 버전별 유효 대역폭 — 광고 숫자와 실제 데이터 양이 다르다</h2>
+<p>규격이 광고하는 숫자는 선로 위의 총 비트율(링크 대역폭)이고, 실제 영상 데이터가 쓰는 양은 인코딩 오버헤드를 뺀 <b>유효 대역폭</b>입니다. 해상도·주사율 한계는 이 값으로 정해집니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>규격</th><th>링크 대역폭</th><th>인코딩</th><th>유효 대역폭</th></tr></thead>
+<tbody>
+<tr><td class="n">HDMI 1.4</td><td>10.2Gbps</td><td>8b/10b</td><td>8.16Gbps</td></tr>
+<tr><td class="n">HDMI 2.0</td><td>18Gbps</td><td>8b/10b</td><td>14.4Gbps</td></tr>
+<tr><td class="n">HDMI 2.1 (FRL6)</td><td>48Gbps</td><td>16b/18b</td><td><b>약 42.67Gbps</b></td></tr>
+<tr><td class="n">HDMI 2.2</td><td>96Gbps</td><td>FRL2</td><td>85.3Gbps (규격·케이블만, 기기 2027 예정)</td></tr>
+<tr><td class="n">DP 1.2 (HBR2)</td><td>21.6Gbps</td><td>8b/10b</td><td>17.28Gbps</td></tr>
+<tr><td class="n">DP 1.3·1.4 (HBR3)</td><td>32.4Gbps</td><td>8b/10b</td><td>25.92Gbps (DSC 1.2 포함)</td></tr>
+<tr><td class="n">DP 2.1 UHBR10</td><td>40Gbps</td><td>128b/132b</td><td>38.69Gbps</td></tr>
+<tr><td class="n">DP 2.1 UHBR13.5</td><td>54Gbps</td><td>128b/132b</td><td>52.22Gbps</td></tr>
+<tr><td class="n">DP 2.1 UHBR20</td><td>80Gbps</td><td>128b/132b</td><td><b>77.37Gbps</b></td></tr>
+</tbody></table></div>
+<p>HDMI 2.1의 FRL은 단계마다 속도가 다릅니다. FRL1 9Gbps(실효 8.0)→FRL3 24Gbps(21.3)→FRL5 40Gbps(35.6)→FRL6 48Gbps(42.7)입니다. 그래서 같은 HDMI 2.1이라도 모니터 포트가 24·32·40Gbps로 잘린 제품에서는 4K 144Hz가 120Hz로 떨어집니다.</p>
+
+<h2 id="need">2. 해상도·주사율별 필요 대역폭</h2>
+<p>필요 대역폭은 '픽셀 클록 × 픽셀당 비트 수'입니다. 색 깊이(8비트 vs 10비트)와 크로마 형식(4:4:4·4:2:2·4:2:0)으로 달라집니다. PC 모니터가 주로 쓰는 CVT-RBv2(블랭킹 축소) 타이밍 기준 계산값은 다음과 같습니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>모드</th><th>8비트 4:4:4</th><th>10비트 4:4:4</th><th>10비트 4:2:2</th><th>10비트 4:2:0</th></tr></thead>
+<tbody>
+<tr><td class="n">4K 60Hz</td><td>12.54</td><td>15.68</td><td>10.45</td><td>7.84</td></tr>
+<tr><td class="n">4K 120Hz</td><td>25.82</td><td>32.27</td><td>21.52</td><td>16.14</td></tr>
+<tr><td class="n">4K 144Hz</td><td>31.35</td><td><b>39.19</b></td><td>26.12</td><td>19.59</td></tr>
+<tr><td class="n">4K 240Hz</td><td>54.85</td><td><b>68.56</b></td><td>—</td><td>—</td></tr>
+<tr><td class="n">QHD 480Hz</td><td>56.2</td><td>70.25</td><td>—</td><td>—</td></tr>
+<tr><td class="n">8K 60Hz</td><td>49.65</td><td>62.06</td><td>—</td><td>—</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>HDMI 2.0(14.4Gbps)</b> — 4K 60Hz 8비트 4:4:4까지. 4K 60Hz 10비트 HDR을 보내려면 4:2:2 또는 4:2:0으로 내려야 합니다.</li>
+  <li><b>DP 1.4(25.92Gbps)</b> — 4K 120Hz 8비트가 한계에 가깝고, 10비트·144Hz는 DSC 또는 4:2:2가 필요합니다.</li>
+  <li><b>HDMI 2.1(42.67Gbps)</b> — 4K 120Hz 10비트 4:4:4는 무압축, 4K 144Hz 10비트(39.19Gbps)는 FRL6(48Gbps)이라야 가능, 8K 60Hz 10비트는 4:2:0(35.64Gbps).</li>
+  <li><b>DP 2.1 UHBR20(77.37Gbps)</b> — 8K 60Hz 10비트 4:4:4를 무압축으로. 4K 240Hz 10비트(68.56Gbps)를 무압축으로 보낼 수 있는 유일한 규격입니다. 4K 240Hz OLED 모니터가 UHBR20 포트를 다는 이유이며, HDMI 2.1만 있는 모니터는 DSC로 240Hz를 만듭니다. QHD 480Hz(70.25Gbps)도 조건이 같습니다.</li>
+</ul>
+
+<h2 id="trap">3. "HDMI 2.1인데 왜 120Hz까지만?" — 같은 이름, 다른 속도</h2>
+<ul>
+  <li><b>HDMI 2.1은 기능 선택제</b> — HDMI Licensing Administrator에 따르면 HDMI 2.1의 각 기능은 선택 사항이고, HDMI 2.1 준수를 표시하는 제품은 지원 기능을 함께 적어야 합니다. FRL·48Gbps 없이 TMDS 18Gbps만 지원해도 2.1 적합성을 주장할 수 있습니다.</li>
+  <li><b>DP 2.1b도 마찬가지</b> — VESA는 DP 2.1b 인증 조건을 'HBR2와 DSC, 2.1 기능 하나 이상'으로 둡니다. UHBR이 없는 2.1b 제품이 있습니다.</li>
+  <li><b>확인할 표기</b> — 제품명의 버전 숫자보다 스펙표의 <b>48Gbps·FRL6</b>(HDMI) 또는 <b>UHBR10/13.5/20</b>(DP) 표기를 봅니다.</li>
+  <li><b>케이블</b> — HDMI 2.1은 Ultra High Speed HDMI 인증 케이블을 씁니다. DP 2.1은 80Gbps(DP80) 인증 케이블이 필요하고, DP 2.1b의 DP80LL 액티브 케이블은 80Gbps 도달 거리를 최대 3m까지 늘렸습니다.</li>
+</ul>
+
+<h2 id="usbc">4. USB-C·허브·썬더볼트 — 2레인이면 절반</h2>
+<p>노트북의 USB-C 영상 출력은 대부분 DP Alt Mode입니다. USB-C의 고속 레인 4개를 DP 신호로 돌려 쓰는데, 레인을 몇 개 쓰느냐에 따라 대역폭이 반으로 갈립니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>USB-C 출력 구성</th><th>링크 대역폭</th><th>유효 대역폭</th><th>4K 기준 가능 범위</th></tr></thead>
+<tbody>
+<tr><td class="n">HBR2 × 2레인</td><td>10.8Gbps</td><td>8.64Gbps</td><td>4K 30Hz</td></tr>
+<tr><td class="n">HBR3 × 2레인</td><td>16.2Gbps</td><td>12.96Gbps</td><td>4K 60Hz 8비트</td></tr>
+<tr><td class="n">HBR3 × 4레인</td><td>32.4Gbps</td><td>25.92Gbps</td><td>4K 120Hz 8비트</td></tr>
+<tr><td class="n">UHBR20 × 4레인</td><td>80Gbps</td><td>77.37Gbps</td><td>8K 60Hz 10비트 4:4:4</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>허브는 2레인(Pin D)</b> — USB 3.x 포트를 함께 제공하는 허브·도크는 2레인 DP+2레인 USB로 쪼개져 영상 대역폭이 절반이 됩니다. DP 1.4 호스트면 12.96Gbps로 4K 60Hz가 상한이고, 구형 DP 1.2 호스트는 8.64Gbps로 4K 30Hz로 떨어집니다.</li>
+  <li><b>충전용 USB 2.0 케이블</b> — 고속 레인이 없어 DP Alt Mode 신호가 나오지 않습니다. USB 10Gbps 이상·USB4·썬더볼트 케이블로 모니터에 직결합니다.</li>
+  <li><b>포트 확인</b> — 노트북이 HBR2·HBR3·UHBR 중 무엇을 지원하는지, DSC·최대 외부 해상도는 제조사 사양서의 'DisplayPort 1.4 Alt Mode·최대 외부 해상도' 항목으로 확인합니다.</li>
+</ul>
+
+<h2 id="multi">5. 듀얼 모니터 — MST·데이지체인·맥북</h2>
+<ul>
+  <li><b>MST 데이지체인</b> — DP 1.2부터 도입된 다중 스트림 전송. 모니터 1의 DP 출력에 모니터 2를 연결해 케이블 1개로 2대를 씁니다. 모니터가 MST 출력을 지원해야 합니다.</li>
+  <li><b>맥북</b> — Windows는 MST로 다중 모니터를 확장하지만, macOS는 MST를 지원하지 않아 듀얼 HDMI 허브는 화면이 복제(SST 미러링)됩니다. Apple Silicon은 칩별 외장 디스플레이 상한이 다르므로 칩·모델별 사양을 확인해야 합니다.</li>
+  <li><b>DisplayLink</b> — USB로 영상 데이터를 압축 전송하는 방식으로 MST 제약을 우회합니다. CPU 부하·지연이 있으므로 사무용에 적합합니다.</li>
+  <li><b>해상도·주사율 동시 사용</b> — 듀얼 모니터에서 총 대역폭을 나눠 쓰므로 각 모니터의 주사율·색 깊이를 낮춰야 할 수 있습니다.</li>
+</ul>
+
+<h2 id="diagnose">6. 연결이 안 될 때 진단 순서</h2>
+<ol class="steps">
+  <li><b>스펙표</b> — GPU·노트북의 최대 출력(해상도·주사율·포트 버전)과 모니터의 입력 포트별 대역폭(예: HDMI 포트 2개 중 하나만 48Gbps인 경우)을 확인합니다.</li>
+  <li><b>케이블</b> — 포트와 케이블 등급이 맞는지(Ultra High Speed HDMI, DP 1.4/DP80, USB 10Gbps 이상). 번들·충전용 케이블은 교체합니다.</li>
+  <li><b>어댑터</b> — USB-C→HDMI 어댑터는 내부 프로토콜 변환 칩을 거칩니다. 어댑터 스펙의 최대 해상도·주사율을 확인합니다.</li>
+  <li><b>입력·OSD</b> — 모니터 OSD에서 입력 소스, HDMI 기능(향상·2.1), DSC, Adaptive-Sync 설정을 확인합니다.</li>
+  <li><b>운영체제</b> — 윈도우 고급 디스플레이에서 주사율 선택, 인텔 그래픽 제어판·엔비디아 제어판에서 색 깊이(10비트)와 해상도를 확인합니다.</li>
+  <li><b>내려서 쓰기</b> — 케이블·포트가 한계면 4K 120Hz 또는 4:2:2·4:2:0으로 낮춰 쓰고, 다음 단계로 DP 2.1·HDMI 2.1 인증 케이블·모니터를 검토합니다.</li>
+</ol>
+
+<h2 id="faq">7. 자주 묻는 질문</h2>
+<div class="faq">
+  <details><summary>4K 144Hz에 필요한 케이블은 무엇인가요?</summary><p>10비트 4:4:4는 약 39.19Gbps가 필요합니다. HDMI 2.1 FRL6(48Gbps) 인증 케이블이면 무압축으로 가능하고, DP 1.4(25.92Gbps)는 DSC 압축(모니터·GPU 모두 지원) 또는 8비트·4:2:2로 낮춰야 합니다.</p></details>
+  <details><summary>HDMI 2.1이면 무조건 4K 120Hz가 되나요?</summary><p>아닙니다. HDMI 2.1 표기는 기능 선택제라 TMDS 18Gbps 포트도 2.1을 주장할 수 있습니다. 스펙표에서 48Gbps·FRL6 표기와 포트별 대역폭을 확인하세요.</p></details>
+  <details><summary>USB-C 허브에 모니터를 꽂으면 60Hz까지만 나와요.</summary><p>USB 3 포트가 있는 허브는 DP 2레인으로 쪼개져 영상 대역폭이 절반이 됩니다. DP 1.4 기준 2레인 4K 60Hz가 상한입니다. 모니터를 USB-C로 직결하거나 썬더볼트 도크를 쓰세요.</p></details>
+  <details><summary>맥북에서 듀얼 HDMI 허브로 두 화면이 복제돼요.</summary><p>macOS는 DP MST를 지원하지 않아 SST로 미러링됩니다. 칩별 외장 디스플레이 상한과 DisplayLink 허브 여부를 확인하세요.</p></details>
+  <details><summary>DP 2.1이면 80Gbps가 보장되나요?</summary><p>아닙니다. DP 2.1은 UHBR10(40Gbps)·UHBR13.5(54Gbps)·UHBR20(80Gbps) 중 어느 등급을 지원하는지 스펙표에서 확인해야 합니다. 4K 240Hz 무압축에는 UHBR20과 DP80 케이블이 필요합니다.</p></details>
+  <details><summary>HDMI 2.2는 언제 쓸 수 있나요?</summary><p>HDMI 2.2(96Gbps)는 규격과 케이블만 나왔고 기기는 2027년 예정입니다. 지금 기준으로는 HDMI 2.1·2.1b와 DP 2.1이 현실적인 선택입니다.</p></details>
+</div>
+
+<h2 id="sources">확인한 공개 출처</h2>
+<ul class="links">
+  <li><a class="t" href="https://duolabs.co.kr/blog/hdmi-displayport-%EB%B2%84%EC%A0%84%EB%B3%84-%EB%8C%80%EC%97%AD%ED%8F%AD-%ED%95%B4%EC%83%81%EB%8F%84-%EC%A3%BC%EC%82%AC%EC%9C%A8-%ED%95%9C%EA%B3%84%EC%99%80-%EC%A1%B0%EA%B1%B4" target="_blank" rel="noopener">DUOLABS — HDMI·DisplayPort 버전별 대역폭과 해상도·주사율 한계 (2026-09-29)</a><span class="d">규격별 링크·인코딩·유효 대역폭 표, FRL 단계, USB-C DP Alt Mode 레인, MST, 필요 대역폭 계산</span></li>
+  <li><a class="t" href="https://haru-tech.tistory.com/9" target="_blank" rel="noopener">하루살이IT — HDMI 2.1 vs DisplayPort 1.4·2.1 규격 비교 (2026-11-29)</a><span class="d">4K 144Hz 10비트 39.19Gbps, 4K 240Hz 68.56Gbps, HDMI 2.1 표기 함정, FRL1~6, DP 2.1b UHBR 필수 아님</span></li>
+  <li><a class="t" href="https://blog.eone.one/dev/usb-c-hub-display-terms-alt-mode-mst-guide/" target="_blank" rel="noopener">일취월장 — DP vs HDMI, USB-C·썬더볼트·MST 용어 정리 (2026-12-16)</a><span class="d">HDMI 2.1 48/42.67Gbps, DP 2.1b 80Gbps, DP Alt Mode Pin C/E·Pin D, 2레인 4K 60Hz 상한, macOS MST 미지원, DisplayLink</span></li>
+  <li><a class="t" href="https://support.tcl.com/en_US/common-questions-GM/advanced-gaming-monitor-terminology" target="_blank" rel="noopener">TCL — Advanced Gaming Monitor Terminology</a><span class="d">DisplayPort 2.1 4K 240Hz·8K 165Hz, DSC·오버드라이브·VRR 용어</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">이 글은 2026년 12월 28일 기준 HDMI·VESA 공개 규격과 국내 기술 정리를 정리한 참고 자료입니다. 실제 동작은 GPU·모니터 펌웨어·케이블 상태에 따라 달라지므로 제품 사양서와 설명서를 확인하세요.</div>
