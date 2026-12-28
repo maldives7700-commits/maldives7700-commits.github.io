@@ -2610,6 +2610,36 @@
 | 2538 | 소비·절약 | 자기축(홀 효과) 게이밍 키보드 고르는 법 — 래피드 트리거·폴링레이트 8,000Hz (2026~2027) | https://maldives7700-commits.github.io/guides/magnetic-hall-effect-keyboard-polling-rate-2027.html |
 | 2539 | 소비·절약 | 2027 신학기 초등·중등 책상·의자 세트 가격 비교 — 13만~280만 원, 고르는 기준 | https://maldives7700-commits.github.io/guides/student-study-desk-chair-set-price-2027.html |
 | 2540 | 소비·절약 | 2027 신학기 태블릿 가격 비교 — 아이패드·갤럭시탭, 펜 포함 총액으로 고르기 (2026~2027) | https://maldives7700-commits.github.io/guides/tablet-ipad-galaxy-tab-price-study-2027.html |
+| 2541 | 소비·절약 | 에어프라이어 수명·코팅 벗겨짐·고장 대처 — 수리 vs 새 제품 교체 비용과 4.5~9.2L 가격 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/air-fryer-lifespan-repair-replacement-2027.html |
+| 2542 | 소비·절약 | 24·27·32인치 FHD 모니터 가격 비교 — PPI·주사율·패널로 고르기 (2026~2027) | https://maldives7700-commits.github.io/guides/monitor-24-27-32-fhd-price-comparison-2027.html |
+| 2543 | 소비·절약 | 30·57·90만 원 노트북 비교 — 셀러론·N95·라이젠5, 2027 신학기 예산별 고르기 | https://maldives7700-commits.github.io/guides/budget-laptop-30-57-90-manwon-comparison-2027.html |
+| 2544 | 소비·절약 | 게이밍 기계식 키보드 가격 비교 — 2만~6만 원대 축·배열·핫스왑 고르기 (2026~2027) | https://maldives7700-commits.github.io/guides/gaming-mechanical-keyboard-price-comparison-2027.html |
+| 2545 | 소비·절약 | 커피머신 수리 vs 새 머신 비용 — 네스프레소 AS·디스케일링·돌체구스토·카누 가격 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/coffee-machine-repair-vs-new-cost-2027.html |
+| 2546 | 건강·생활 | 아기 사운드북·헝겊책·보드북 고르기 — 월령별 가격과 KC 안전확인 (2026~2027) | https://maldives7700-commits.github.io/guides/baby-soundbook-cloth-book-boardbook-guide-2027.html |
+| 2547 | 건강·생활 | 관절·근육 통증 파스·마사지크림 가격 비교 — 쿨·핫·NSAID 파스와 화장품 크림 구분 (2026~2027) | https://maldives7700-commits.github.io/guides/joint-pain-patch-massage-cream-price-2027.html |
+| 2548 | 교통·지원 | 2027 설 기차표 예매 일정과 준비 — KTX·SRT 통합, 교통약자·일반 예매 순서 (2026~2027) | https://maldives7700-commits.github.io/guides/seollal-2027-train-ticket-booking-guide.html |
+| 2549 | 소비·절약 | 2027 설 세뱃돈 금액 기준 — 나이·관계별 금액과 총액 계산 (2026~2027) | https://maldives7700-commits.github.io/guides/seollal-2027-newyear-money-gift-guide.html |
+| 2550 | 소비·절약 | 2027 설 선물세트 가격 — 한우·과일·굴비 사전예약과 100g당 단가 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/seollal-2027-gift-fruit-hanwoo-gulbi-price-guide.html |
+| 2551 | 여행·레저 | 2027 설 연휴 콘도·리조트·호텔 가격 — 날짜별 요금과 싸게 잡는 법 (2026~2027) | https://maldives7700-commits.github.io/guides/seollal-2027-condo-resort-pension-price-guide.html |
+| 2552 | 금융·안전 | 2027 설 명절 상여·선물 세금 — 떡값·상품권 근로소득 과세와 원천징수 계산 (2026~2027) | https://maldives7700-commits.github.io/guides/seollal-2027-holiday-bonus-allowance-tax-guide.html |
+| 2553 | 지원금·혜택 | 2027-1학기 대학 등록금 납부·분할납부 일정 — 분납 신청과 환불 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/university-tuition-2027-payment-installment-guide.html |
+| 2554 | 소비·절약 | 2027 신학기 초등 참고서·문제집 가격 — 1권 9,000~16,200원, 과목별 최소 구매 (2026~2027) | https://maldives7700-commits.github.io/guides/new-semester-2027-workbook-study-material-cost-guide.html |
+| 2555 | 소비·절약 | 2027학년도 교복·체육복·활동복 가격 — 학교주관구매 입찰 사례와 구성별 단가 (2026~2027) | https://maldives7700-commits.github.io/guides/new-semester-2027-school-uniform-pe-uniform-price-guide.html |
+| 2556 | 소비·절약 | 2027 졸업식 꽃다발·졸업앨범·포토북 가격 — 꽃값 인상과 싸게 사는 법 (2026~2027) | https://maldives7700-commits.github.io/guides/graduation-2027-flower-bouquet-album-gift-cost-guide.html |
+| 2557 | 소비·절약 | 겨울 제철 과메기·굴·대게·방어 가격 — 100g당 단가와 고르는 법 (2026~2027) | https://maldives7700-commits.github.io/guides/winter-2027-gwamegi-snow-crab-oyster-price-guide.html |
+| 2558 | 소비·절약 | 2027 영화관람료·할인 총정리 — CGV·메가박스·롯데 조조·문화가 있는 날·통신사·카드 (2026~2027) | https://maldives7700-commits.github.io/guides/movie-ticket-2027-cgv-megabox-lotte-discount-guide.html |
+| 2559 | 소비·절약 | 홈트 유산소 기구 가격 비교 — 실내자전거·로잉머신·워킹패드·런닝머신 (2026~2027) | https://maldives7700-commits.github.io/guides/home-cardio-2027-indoor-bike-rowing-treadmill-guide.html |
+| 2560 | 건강·생활 | 클라이밍·주짓수·복싱 2027 월회비와 장비 가격 — 시작 비용과 환불 계산 (2026~2027) | https://maldives7700-commits.github.io/guides/martial-arts-climbing-2027-monthly-fee-gear-guide.html |
+| 2561 | 소비·절약 | 가사도우미·집청소 비용 2027 — 시간제·정기 구독·건별 견적 단가 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/housekeeping-service-2027-hourly-rate-guide.html |
+| 2562 | 소비·절약 | 자전거 수리·정비 비용 2027 — 공임표와 소모품 교체 주기, 지자체 센터 (2026~2027) | https://maldives7700-commits.github.io/guides/bicycle-repair-2027-maintenance-cost-guide.html |
+| 2563 | 건강·생활 | 강아지·고양이 간식·덴탈껌 10g당 단가 비교 — 가격과 급여 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/dog-cat-treat-dental-chew-unit-price-guide.html |
+| 2564 | 소비·절약 | 보일러 수리 vs 교체 비용 2027 — 출장비·부품비 계산과 손익분기 (2026~2027) | https://maldives7700-commits.github.io/guides/boiler-repair-vs-replacement-2027-cost-guide.html |
+| 2565 | 소비·절약 | 환갑·칠순·팔순 잔치 비용 2027 — 식대·큰상·답례품·떡케이크와 형제 분담 (2026~2027) | https://maldives7700-commits.github.io/guides/hwangap-chilsun-2027-celebration-cost-guide.html |
+| 2566 | 건강·생활 | 테니스 입문 비용 2027 — 코트·레슨·라켓·테니스화 가격과 예산별 시작법 (2026~2027) | https://maldives7700-commits.github.io/guides/tennis-2027-racket-ball-shoe-beginner-cost-guide.html |
+| 2567 | 여행·레저 | 2027 일본 여행 티켓 가격 — USJ 입장권·익스프레스·오사카 주유패스·간사이 패스 (2026~2027) | https://maldives7700-commits.github.io/guides/japan-travel-2027-rail-pass-attraction-ticket-guide.html |
+| 2568 | 소비·절약 | 대학 기숙사 vs 자취 비용 2027 — 서울 월세·행복기숙사·1년 차이 계산 (2026~2027) | https://maldives7700-commits.github.io/guides/campus-dormitory-vs-studio-2027-cost-guide.html |
+| 2569 | 소비·절약 | 어린이집·유치원 추가비용 — 특별활동비·차량운행비·현장학습비 한도와 지원 (2026~2027) | https://maldives7700-commits.github.io/guides/childcare-extra-fee-2027-special-activity-vehicle-guide.html |
+| 2570 | 소비·절약 | 2027 면접 정장 가격 — 서울시 취업날개 무료 대여와 구매·맞춤 비용 (2026~2027) | https://maldives7700-commits.github.io/guides/job-interview-suit-2027-price-guide.html |
 
 ## 전체 목록 (마감 임박순)
 

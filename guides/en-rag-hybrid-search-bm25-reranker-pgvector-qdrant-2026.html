@@ -10,6 +10,7 @@
 <meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
 <meta name="google-adsense-account" content="ca-pub-4712559952765737">
 <meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
 <meta property="og:type" content="article">
 <meta property="og:title" content="Hybrid RAG Search in 2026: BM25 + RRF, pgvector HNSW/DiskANN vs Qdrant vs Pinecone, and Cross-Encoder Reranker Latency &amp; Cost">
 <meta property="og:description" content="Adding a BM25 arm with RRF lifts nDCG@10 by +0.030 to +0.067 across engines (2.25M vectors, bge-m3). SciFact 300 queries: dense 0.6484, BM25 0.6854, Postgres ts_rank 0.5807 (no IDF), RRF dense+BM25 0.7168, recall@100 0.9550; DBSF 0.7278 vs RRF 0.7174 (CI crosses zero). Hybrid QPS: Milvus 340 native vs pgvector 12 client-side. pgvector 0.8.x HNSW/IVFFlat in-memory; DiskANN only via pgvectorscale StreamingDiskANN; BM25 via pg_search (Tantivy) or pg_textsearch. SIFT1M: Qdrant 4.55 ms P50 (P99/P50 1.85), pgvector tightest tail 1.63. RRF k=60 SQL, reranker candidate budget, architectures by scale.">
@@ -288,7 +289,7 @@ LIMIT 10;</code></pre>
 <a class="gcard" href="embedding-rerank-api-pricing-2026.html"><span class="gcat">AI·개발</span><span class="gt">임베딩·리랭커 API 요금·차원 비교 (2026년 12월) — OpenAI·Cohere·Voyage AI·Jina</span><span class="gd">OpenAI text-embedding-3-small은 1,536차원에 $0.02/100만 토큰, 3-large는 3,072차원에 $0.1…</span></a>
 <a class="gcard" href="postgres-redis-free-tier-2026.html"><span class="gcat">웹 개발</span><span class="gt">PostgreSQL·Redis 무료 티어 비교 (2026년 12월) — Neon·Supabase·Aiven·Upstash·Redis Cloud</span><span class="gd">Neon은 프로젝트당 1GB·100 CU시간에 5분 비활성 시 정지, Supabase는 500MB에 1주 미사용 시 일시정지, Aiven은…</span></a>
 </div>
-<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 638편과 생활 가이드 1902편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 638편과 생활 가이드 1932편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
 
 <div class="disclaimer">This guide was checked on 20 December 2026 (KST) from the benchmarks and documentation listed above. Benchmark results depend on dataset, embeddings, index parameters, hardware and recall targets; the SciFact and SIFT1M figures are from independent testers and should not be read as guarantees. Re-run an evaluation on your own corpus before switching engines or fusion settings.</div>
 
