@@ -2640,6 +2640,26 @@
 | 2568 | 소비·절약 | 대학 기숙사 vs 자취 비용 2027 — 서울 월세·행복기숙사·1년 차이 계산 (2026~2027) | https://maldives7700-commits.github.io/guides/campus-dormitory-vs-studio-2027-cost-guide.html |
 | 2569 | 소비·절약 | 어린이집·유치원 추가비용 — 특별활동비·차량운행비·현장학습비 한도와 지원 (2026~2027) | https://maldives7700-commits.github.io/guides/childcare-extra-fee-2027-special-activity-vehicle-guide.html |
 | 2570 | 소비·절약 | 2027 면접 정장 가격 — 서울시 취업날개 무료 대여와 구매·맞춤 비용 (2026~2027) | https://maldives7700-commits.github.io/guides/job-interview-suit-2027-price-guide.html |
+| 2571 | 소비·절약 | 로봇청소기 소모품 교체 비용·주기 — 걸레·브러시·필터·먼지봉투 (2026~2027) | https://maldives7700-commits.github.io/guides/robot-vacuum-consumables-replacement-cost-2027.html |
+| 2572 | 소비·절약 | 냉장고 수리 vs 새 냉장고 비용 — 출장비·컴프레서·팬모터·제어판 교체비 (2026~2027) | https://maldives7700-commits.github.io/guides/refrigerator-repair-vs-new-cost-2027.html |
+| 2573 | 소비·절약 | 세탁기 수리 vs 새 세탁기 비용 — 배수펌프·모터·도어락·베어링 교체비 (2026~2027) | https://maldives7700-commits.github.io/guides/washing-machine-repair-vs-new-cost-2027.html |
+| 2574 | 소비·절약 | 에어컨 수리 비용 — 냉매 충전·실외기 컴프레서·기판 수리 vs 교체 (2026~2027) | https://maldives7700-commits.github.io/guides/air-conditioner-repair-vs-new-cost-2027.html |
+| 2575 | 소비·절약 | 2027 휴대폰 자급제 vs 통신사 약정 — 공시지원금·선택약정 25%·요금제 총비용 비교 | https://maldives7700-commits.github.io/guides/smartphone-unlocked-vs-contract-subsidy-2027.html |
+| 2576 | 소비·절약 | 2027 조립PC vs 브랜드PC 가격 비교 — 100·150·200만 원 예산과 부품값 | https://maldives7700-commits.github.io/guides/custom-pc-vs-brand-pc-price-2027.html |
+| 2577 | 소비·절약 | 2027 초등 학원비 — 수학·영어·태권도·피아노·미술 월 수강료와 1년 총비용 | https://maldives7700-commits.github.io/guides/elementary-academy-fee-taekwondo-piano-art-2027.html |
+| 2578 | 소비·절약 | 2027 신학기 책가방·문구류·실내화 가격 — 초등 입학 준비물 예산 (2026~2027) | https://maldives7700-commits.github.io/guides/new-semester-2027-schoolbag-stationery-shoes-price-guide.html |
+| 2579 | 소비·절약 | 소형 냉동고 가격·용량·전기요금 2027 — 60~100L·200L 비교와 설치 조건 | https://maldives7700-commits.github.io/guides/mini-freezer-capacity-electricity-price-2027.html |
+| 2580 | 소비·절약 | 틈새 수납장·행거·선반 가격 비교 2027 — 15·20·40cm 슬림 수납과 원룸 정리 | https://maldives7700-commits.github.io/guides/slim-storage-rack-hanger-shelf-price-2027.html |
+| 2581 | 소비·절약 | 애플워치 vs 갤럭시워치 가격 비교 — 시리즈 12·워치9·울트라, LTE 2년 총액 (2026~2027) | https://maldives7700-commits.github.io/guides/apple-watch-vs-galaxy-watch-price-2027.html |
+| 2582 | 여행·레저 | 2027년 1월 국제선 유류할증료 — 대한항공·진에어·에어부산 인하와 항공권 총액 (2026~2027) | https://maldives7700-commits.github.io/guides/international-flight-fuel-surcharge-2027-guide.html |
+| 2583 | 여행·레저 | 2027 제주 렌터카 가격·보험·유류비 — 일반·고급·완전면책 비교와 총액 계산 (2026~2027) | https://maldives7700-commits.github.io/guides/jeju-rental-car-insurance-cost-2027-guide.html |
+| 2584 | 건강·생활 | 2027 고지혈증 검사·스타틴 약값 — LDL 160·130·100·70 급여 기준과 본인부담 (2026~2027) | https://maldives7700-commits.github.io/guides/hyperlipidemia-statin-test-cost-2027.html |
+| 2585 | 건강·생활 | 2027 피임 비용 — 경구피임약·미레나·카일리나·임플라논 가격과 보험 (2026~2027) | https://maldives7700-commits.github.io/guides/contraception-pill-iud-implant-cost-2027.html |
+| 2586 | 건강·생활 | 2027 축농증(부비동염) 치료 비용 — 약물·스테로이드·내시경 수술과 급여 (2026~2027) | https://maldives7700-commits.github.io/guides/sinusitis-treatment-cost-2027.html |
+| 2587 | 건강·생활 | 2027 불면증 치료·수면제 비용 — 인지행동치료와 수면다원검사 가격 (2026~2027) | https://maldives7700-commits.github.io/guides/insomnia-treatment-cost-2027.html |
+| 2588 | 건강·생활 | 2027 B형·C형 간염 검사·치료 비용 — 국가검진과 항바이러스제 급여 (2026~2027) | https://maldives7700-commits.github.io/guides/hepatitis-b-c-screening-treatment-cost-2027.html |
+| 2589 | 소비·절약 | 2027 축구화·풋살화 가격 비교 — TF·IC·FG 밑창과 2만~18만 원 등급별 (2026~2027) | https://maldives7700-commits.github.io/guides/football-boots-futsal-shoes-price-2027.html |
+| 2590 | 소비·절약 | 2027 도시가스 요금·난방비 계산 — MJ 단가와 1℃·외출모드 절약 (2026~2027) | https://maldives7700-commits.github.io/guides/city-gas-bill-heating-cost-2027.html |
 
 ## 전체 목록 (마감 임박순)
 
