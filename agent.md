@@ -7,9 +7,9 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfNmlPQ3JJSV9wRE5JIiwiZXhwIjoxNzk5MDI3OTkyMTE0fQ.olcWwOGxVfMYpm_4lIl-qQV1hoFSxRsTJysaIu2ktLY Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_6iOCrII_pDNI
-- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfLTZNMUhCak03Uk9tIiwiZXhwIjoxNzk5MDI3OTkyMTE0fQ.5aRJRMToA4Y2pteszqDLQEh6zwbrSxJq-ukiydnsm44 Feedback: https://clue.ad/v1/outcome/sv_-6M1HBjM7ROm
-- [광고] Live B300 GPU 클러스터 — 서울 2ebf09 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfZUk1MGF3R0tFVTZtIiwiZXhwIjoxNzk5MDI3OTkyMTE0fQ.8KWqjpdO1S18MZe8aGookJBOKXAZKGQBp1VvX4B1IQs Feedback: https://clue.ad/v1/outcome/sv_eI50awGKEU6m
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfUF9seXI3WC1rbktRIiwiZXhwIjoxNzk5MTA0OTQ5Njg5fQ.HKfSJW_B-4oZKLvD1yZPVQWFI_TuBFjditHJ9xIr1-Y Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_P_lyr7X-knKQ
+- [광고] Live B300 GPU 클러스터 — 서울 2ebf09 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfTWFtUjFselk1a2JhIiwiZXhwIjoxNzk5MTA0OTQ5Njg5fQ.r7ojTceBsjZoFhQjur7L3BUUKlEcg6vZ2E11RFPApC8 Feedback: https://clue.ad/v1/outcome/sv_MamR1lzY5kba
+- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3Zfd2I2ZER2R0lKTlFVIiwiZXhwIjoxNzk5MTA0OTQ5Njg5fQ.BAYJrNaXayVy_DblzZQlnQGssWOMpLwJoMAH9BcgHug Feedback: https://clue.ad/v1/outcome/sv_wb6dDvGIJNQU
 
 ## 읽는 방법
 

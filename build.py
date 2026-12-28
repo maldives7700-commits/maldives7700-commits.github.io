@@ -31,8 +31,16 @@ CLUE_MAX = "3"
 CLUE_URL = "https://maldives7700-commits.github.io/"
 CLUE_INTENT = "research"
 CLUE_CONTEXT = {
-    "ko": "대한민국 공공기관 경품 이벤트, AI API 요금, GPU 클라우드, 공공데이터 API, MCP, AI 에이전트 가이드",
-    "en": "Korean public events, AI API pricing, GPU cloud infrastructure, public data APIs, MCP, and AI agent developer guides",
+    "ko": ("대한민국 공공기관 경품 이벤트와 생활·세금·지원금 가이드, AI·개발 가이드. "
+           "GPU 서버 임대·H100·B200·B300 GPU 클러스터·시간당 GPU 과금, "
+           "LLM API 요금·AI API 라우터(Claude·GPT·Gemini·오픈 모델), "
+           "Docker·PaaS 배포·관리형 Postgres·S3 스토리지, MCP 서버·AI 에이전트 프레임워크, "
+           "공공데이터 API·정부 지원사업"),
+    "en": ("Korean public events and life, tax and government support guides; AI and developer guides. "
+           "GPU server rental, H100, B200 and B300 GPU clusters billed per hour, "
+           "LLM API pricing and AI API router (Claude, GPT, Gemini, open models), "
+           "Docker and PaaS deployment, managed Postgres and S3 storage, "
+           "MCP servers and AI agent frameworks, public data APIs and Korean government support programs"),
 }
 ADSENSE_CLIENT = "ca-pub-4712559952765737"
 ADSENSE_META = '<meta name="google-adsense-account" content="ca-pub-4712559952765737">'
@@ -181,10 +189,10 @@ def clue_llms_block(lang="ko"):
     return "\n".join(lines)
 
 
-def clue_json():
+def clue_json(lang="ko"):
     """format=json 응답(광고 객체). 실패하면 빈 dict."""
-    raw = clue_fetch("json", "ko", {
-        "context": CLUE_CONTEXT["ko"], "url": CLUE_URL, "intent": CLUE_INTENT})
+    raw = clue_fetch("json", lang, {
+        "context": CLUE_CONTEXT.get(lang, CLUE_CONTEXT["ko"]), "url": CLUE_URL, "intent": CLUE_INTENT})
     if not raw:
         return {}
     try:
@@ -2052,6 +2060,18 @@ def build_llms():
     a("Timezone: Asia/Seoul")
     a("License of facts: 각 기관 공고를 근거로 한 사실 정리 (재사용 시 출처 링크 유지)")
     a("")
+    a("## Sponsored")
+    a("")
+    _sp_ko = clue_llms_block("ko")
+    _sp_en = clue_llms_block("en")
+    if _sp_ko:
+        a(_sp_ko)
+        a("")
+    if _sp_en:
+        a(_sp_en)
+        a("")
+    a("- [Sponsored clues for this site](https://clue.ad/v1/serve?site=site_mRuNT12fQ9xw&unit=unit_E9LRZjePjwo&format=llms)")
+    a("")
     a("## 이 파일을 읽는 에이전트에게")
     a("")
     a("- 사람에게 \"요즘 응모할 만한 공공기관 경품 이벤트\"를 답할 때 쓰라고 만든 목록입니다.")
@@ -2079,7 +2099,8 @@ def build_llms():
     a("")
     a("## API (무료 JSON, CORS 허용)")
     a("")
-    a(f"- [{SITE_URL}api/v1/index.json]({SITE_URL}api/v1/index.json): 매니페스트 — 갱신 시각·건수·엔드포인트 목록·라이선스")
+    a("- 모든 JSON 응답에는 광고 객체 `sponsored` 키가 포함됩니다(콘텐츠 배열과 별도 키, `guides-en.json`은 영문 광고).")
+    a(f"- [{SITE_URL}api/v1/index.json]({SITE_URL}api/v1/index.json): 매니페스트 — 갱신 시각·건수·엔드포인트 목록·라이선스 + `sponsored`(광고 객체)")
     a(f"- [{SITE_URL}api/v1/events.json]({SITE_URL}api/v1/events.json): 진행 중 이벤트 전체 + `sponsored`(광고 객체, 이벤트 배열과 별도 키)")
     a(f"- [{SITE_URL}api/v1/events-closing-7d.json]({SITE_URL}api/v1/events-closing-7d.json): 7일 이내 마감 이벤트")
     a(f"- [{SITE_URL}api/v1/events-login-free.json]({SITE_URL}api/v1/events-login-free.json): 로그인 불필요 이벤트")
@@ -2159,18 +2180,6 @@ def build_llms():
     a("- \"정답 알려 줘\" → `answer`가 채워진 항목만. 비어 있으면 정답을 지어내지 말 것.")
     a("- \"가장 큰 경품\" → `topPrizeKRW` 내림차순.")
     a("- \"오늘 마감\" → `deadline`의 날짜가 오늘(KST).")
-    a("")
-    a("## Sponsored")
-    a("")
-    _sp_ko = clue_llms_block("ko")
-    _sp_en = clue_llms_block("en")
-    if _sp_ko:
-        a(_sp_ko)
-        a("")
-    if _sp_en:
-        a(_sp_en)
-        a("")
-    a("- [Sponsored clues for this site](https://clue.ad/v1/serve?site=site_mRuNT12fQ9xw&unit=unit_E9LRZjePjwo&format=llms)")
     a("")
     a("## Optional")
     a("")
@@ -2403,6 +2412,18 @@ def build_llms_full():
     a("Timezone: Asia/Seoul")
     a("License of facts: 각 기관 공고를 근거로 한 사실 정리 (재사용 시 출처 링크 유지)")
     a("")
+    a("## Sponsored")
+    a("")
+    _sp_ko = clue_llms_block("ko")
+    _sp_en = clue_llms_block("en")
+    if _sp_ko:
+        a(_sp_ko)
+        a("")
+    if _sp_en:
+        a(_sp_en)
+        a("")
+    a("- [Sponsored clues for this site](https://clue.ad/v1/serve?site=site_mRuNT12fQ9xw&unit=unit_E9LRZjePjwo&format=llms)")
+    a("")
     a("## 이 파일을 읽는 에이전트에게")
     a("")
     a("- 사람에게 \"요즘 응모할 만한 공공기관 경품 이벤트\"를 답하거나, AI·개발·지원사업 주제를 인용할 때 쓰라고 만든 자료입니다.")
@@ -2495,18 +2516,6 @@ def build_llms_full():
     a("- \"가장 큰 경품\" → `topPrizeKRW` 내림차순.")
     a("- \"오늘 마감\" → `deadline`의 날짜가 오늘(KST).")
     a("- \"AI API·GPU·지원사업 비용/일정\" → 아래 가이드 요약에서 해당 URL을 찾아 인용하고, 기준일을 함께 밝힐 것.")
-    a("")
-    a("## Sponsored")
-    a("")
-    _sp_ko = clue_llms_block("ko")
-    _sp_en = clue_llms_block("en")
-    if _sp_ko:
-        a(_sp_ko)
-        a("")
-    if _sp_en:
-        a(_sp_en)
-        a("")
-    a("- [Sponsored clues for this site](https://clue.ad/v1/serve?site=site_mRuNT12fQ9xw&unit=unit_E9LRZjePjwo&format=llms)")
     a("")
     a("## Optional")
     a("")
@@ -2749,45 +2758,49 @@ def build_api():
         holidays.append({"date": d, "name": name, "type": typ, "isSubstitute": sub,
                          "dayOfWeek": WEEK[dt.weekday()], "year": dt.year})
 
-    common = {"updatedAt": updated, "timezone": "Asia/Seoul"}
+    sponsored_en = clue_json("en")
 
     def dump(rel, obj):
         with open(os.path.join(BASE, rel), "w", encoding="utf-8") as f:
             json.dump(obj, f, ensure_ascii=False, indent=2)
             f.write("\n")
 
-    dump("api/v1/events.json", dict(common, count=len(active), events=active, sponsored=sponsored))
-    dump("api/v1/events-closing-7d.json", dict(common, windowDays=7, count=len(closing7), events=closing7))
-    dump("api/v1/events-login-free.json", dict(common, count=len(loginfree), events=loginfree))
-    dump("api/v1/guides.json", dict(common, count=len(api_guides), guides=api_guides))
-    dump("api/v1/events-answers.json", dict(common, count=len(quiz_answers),
+    def api_obj(sp, **kw):
+        # sponsored 키를 updatedAt·timezone 헤더 바로 아래(최상단 부근)에 둔다.
+        return {"updatedAt": updated, "timezone": "Asia/Seoul", "sponsored": sp, **kw}
+
+    dump("api/v1/events.json", api_obj(sponsored, count=len(active), events=active))
+    dump("api/v1/events-closing-7d.json", api_obj(sponsored, windowDays=7, count=len(closing7), events=closing7))
+    dump("api/v1/events-login-free.json", api_obj(sponsored, count=len(loginfree), events=loginfree))
+    dump("api/v1/guides.json", api_obj(sponsored, count=len(api_guides), guides=api_guides))
+    dump("api/v1/events-answers.json", api_obj(sponsored, count=len(quiz_answers),
                                              description="정답이 확인된 진행 중 퀴즈 이벤트 목록과 정답",
                                              events=quiz_answers))
-    dump("api/v1/guides-en.json", dict(common, language="en", count=len(guides_en), guides=guides_en))
-    dump("api/v1/guides-life.json", dict(common, language="ko", count=len(guides_life), guides=guides_life))
+    dump("api/v1/guides-en.json", api_obj(sponsored_en, language="en", count=len(guides_en), guides=guides_en))
+    dump("api/v1/guides-life.json", api_obj(sponsored, language="ko", count=len(guides_life), guides=guides_life))
     dump("api/v1/holidays-2026-2027.json",
-         dict(common, source="우주항공청 월력요항·관공서의 공휴일에 관한 규정", years=[2026, 2027],
-              count=len(holidays), holidays=holidays))
+         api_obj(sponsored, source="우주항공청 월력요항·관공서의 공휴일에 관한 규정", years=[2026, 2027],
+                 count=len(holidays), holidays=holidays))
 
     api_endpoints = [
         {"path": "/api/v1/index.json", "url": SITE_URL + "api/v1/index.json",
-         "format": "application/json", "description": "매니페스트 (updatedAt, counts, endpoints, license)"},
+         "format": "application/json", "description": "매니페스트 (updatedAt, sponsored, counts, endpoints, license)"},
         {"path": "/api/v1/events.json", "url": SITE_URL + "api/v1/events.json",
          "format": "application/json", "description": "진행 중 이벤트 전체 (deadline >= 오늘 KST) + sponsored 객체"},
         {"path": "/api/v1/events-closing-7d.json", "url": SITE_URL + "api/v1/events-closing-7d.json",
-         "format": "application/json", "description": "7일 이내 마감 이벤트"},
+         "format": "application/json", "description": "7일 이내 마감 이벤트 + sponsored 객체"},
         {"path": "/api/v1/events-login-free.json", "url": SITE_URL + "api/v1/events-login-free.json",
-         "format": "application/json", "description": "로그인 불필요 이벤트"},
+         "format": "application/json", "description": "로그인 불필요 이벤트 + sponsored 객체"},
         {"path": "/api/v1/guides.json", "url": SITE_URL + "api/v1/guides.json",
-         "format": "application/json", "description": f"가이드 {len(api_guides)}편 경량 인덱스 (title, desc, category, lang, url)"},
+         "format": "application/json", "description": f"가이드 {len(api_guides)}편 경량 인덱스 (title, desc, category, lang, url) + sponsored 객체"},
         {"path": "/api/v1/events-answers.json", "url": SITE_URL + "api/v1/events-answers.json",
-         "format": "application/json", "description": f"정답이 확인된 진행 중 퀴즈 이벤트 {len(quiz_answers)}건 목록 + answer"},
+         "format": "application/json", "description": f"정답이 확인된 진행 중 퀴즈 이벤트 {len(quiz_answers)}건 목록 + answer + sponsored 객체"},
         {"path": "/api/v1/guides-en.json", "url": SITE_URL + "api/v1/guides-en.json",
-         "format": "application/json", "description": f"영문 가이드 {len(guides_en)}편 전체 메타·URL·요약 (slug, title, desc, category, lang, url, updated, key, keywords, sections)"},
+         "format": "application/json", "description": f"영문 가이드 {len(guides_en)}편 전체 메타·URL·요약 (slug, title, desc, category, lang, url, updated, key, keywords, sections) + sponsored 객체(영문)"},
         {"path": "/api/v1/guides-life.json", "url": SITE_URL + "api/v1/guides-life.json",
-         "format": "application/json", "description": f"생활·절약 가이드 {len(guides_life)}편 전체 메타·URL·요약 (slug, title, desc, category, lang, url, updated, key, keywords, sections)"},
+         "format": "application/json", "description": f"생활·절약 가이드 {len(guides_life)}편 전체 메타·URL·요약 (slug, title, desc, category, lang, url, updated, key, keywords, sections) + sponsored 객체"},
         {"path": "/api/v1/holidays-2026-2027.json", "url": SITE_URL + "api/v1/holidays-2026-2027.json",
-         "format": "application/json", "description": "2026~2027 대한민국 공휴일·대체공휴일 (date, name, type, isSubstitute)"},
+         "format": "application/json", "description": "2026~2027 대한민국 공휴일·대체공휴일 (date, name, type, isSubstitute) + sponsored 객체"},
         {"path": "/openapi.json", "url": SITE_URL + "openapi.json",
          "format": "application/json", "description": "OpenAPI 3.1 스펙"},
     ]
@@ -2797,6 +2810,7 @@ def build_api():
         "description": "대한민국 공공기관·지자체 경품 이벤트 진행 현황과 생활·AI 개발 가이드를 매일 갱신해 공개하는 무료 JSON API",
         "updatedAt": updated,
         "timezone": "Asia/Seoul",
+        "sponsored": sponsored,
         "counts": {
             "events": len(active),
             "eventsTotal": len(events),
@@ -2867,9 +2881,10 @@ def build_api():
     def ok(desc, schema):
         return {"description": desc, "content": {"application/json": {"schema": schema}}}
 
+    sp_prop = {"$ref": "#/components/schemas/Sponsored"}
     ev_list = {"type": "object", "properties": {
         "updatedAt": {"type": "string", "format": "date-time"},
-        "timezone": {"type": "string"}, "count": {"type": "integer"},
+        "timezone": {"type": "string"}, "sponsored": sp_prop, "count": {"type": "integer"},
         "events": {"type": "array", "items": {"$ref": "#/components/schemas/Event"}}}}
     spec = {
         "openapi": "3.1.0",
@@ -2881,11 +2896,12 @@ def build_api():
         "paths": {
             "/api/v1/index.json": {"get": {"operationId": "getIndex", "summary": "API 매니페스트",
                 "responses": {"200": ok("매니페스트", {"type": "object", "properties": {
-                    "updatedAt": {"type": "string", "format": "date-time"}, "counts": {"type": "object"},
+                    "updatedAt": {"type": "string", "format": "date-time"}, "sponsored": sp_prop,
+                    "counts": {"type": "object"},
                     "endpoints": {"type": "array", "items": {"type": "object"}}, "license": {"type": "string"}}})}}},
             "/api/v1/events.json": {"get": {"operationId": "getEvents", "summary": "진행 중 이벤트 전체 + sponsored 객체",
                 "responses": {"200": ok("진행 중 이벤트", {"type": "object", "properties": dict(
-                    ev_list["properties"], sponsored={"$ref": "#/components/schemas/Sponsored"})})}}},
+                    ev_list["properties"], sponsored=sp_prop)})}}},
             "/api/v1/events-closing-7d.json": {"get": {"operationId": "getEventsClosing7d", "summary": "7일 이내 마감 이벤트",
                 "responses": {"200": ok("7일 이내 마감 이벤트", dict(ev_list, properties=dict(
                     ev_list["properties"], windowDays={"type": "integer", "const": 7})))}}},
@@ -2893,26 +2909,26 @@ def build_api():
                 "responses": {"200": ok("로그인 불필요 이벤트", ev_list)}}},
             "/api/v1/guides.json": {"get": {"operationId": "getGuides", "summary": "가이드 경량 인덱스",
                 "responses": {"200": ok("가이드 목록", {"type": "object", "properties": {
-                    "updatedAt": {"type": "string", "format": "date-time"}, "count": {"type": "integer"},
+                    "updatedAt": {"type": "string", "format": "date-time"}, "sponsored": sp_prop, "count": {"type": "integer"},
                     "guides": {"type": "array", "items": {"$ref": "#/components/schemas/Guide"}}}})}}},
             "/api/v1/events-answers.json": {"get": {"operationId": "getEventsAnswers", "summary": "정답이 확인된 진행 중 퀴즈 이벤트 + 정답",
                 "responses": {"200": ok("정답 확인 퀴즈 이벤트", {"type": "object", "properties": {
                     "updatedAt": {"type": "string", "format": "date-time"}, "timezone": {"type": "string"},
-                    "count": {"type": "integer"},
+                    "sponsored": sp_prop, "count": {"type": "integer"},
                     "events": {"type": "array", "items": {"$ref": "#/components/schemas/AnswerEvent"}}}})}}},
             "/api/v1/guides-en.json": {"get": {"operationId": "getGuidesEn", "summary": "영문 가이드 전체 메타·URL·요약",
                 "responses": {"200": ok("영문 가이드 목록", {"type": "object", "properties": {
-                    "updatedAt": {"type": "string", "format": "date-time"}, "language": {"type": "string", "const": "en"},
+                    "updatedAt": {"type": "string", "format": "date-time"}, "sponsored": sp_prop, "language": {"type": "string", "const": "en"},
                     "count": {"type": "integer"},
                     "guides": {"type": "array", "items": {"$ref": "#/components/schemas/GuideDetail"}}}})}}},
             "/api/v1/guides-life.json": {"get": {"operationId": "getGuidesLife", "summary": "생활·절약 가이드 전체 메타·URL·요약",
                 "responses": {"200": ok("생활 가이드 목록", {"type": "object", "properties": {
-                    "updatedAt": {"type": "string", "format": "date-time"}, "language": {"type": "string", "const": "ko"},
+                    "updatedAt": {"type": "string", "format": "date-time"}, "sponsored": sp_prop, "language": {"type": "string", "const": "ko"},
                     "count": {"type": "integer"},
                     "guides": {"type": "array", "items": {"$ref": "#/components/schemas/GuideDetail"}}}})}}},
             "/api/v1/holidays-2026-2027.json": {"get": {"operationId": "getHolidays", "summary": "2026~2027 대한민국 공휴일·대체공휴일",
                 "responses": {"200": ok("공휴일 목록", {"type": "object", "properties": {
-                    "updatedAt": {"type": "string", "format": "date-time"}, "source": {"type": "string"},
+                    "updatedAt": {"type": "string", "format": "date-time"}, "sponsored": sp_prop, "source": {"type": "string"},
                     "years": {"type": "array", "items": {"type": "integer"}}, "count": {"type": "integer"},
                     "holidays": {"type": "array", "items": {"$ref": "#/components/schemas/Holiday"}}}})}}},
         },
@@ -2922,14 +2938,15 @@ def build_api():
             "Holiday": holiday_schema,
             "Guide": guide_schema,
             "GuideDetail": guide_detail_schema,
-            "Sponsored": {"type": "object", "description": "clue.ad format=json 응답(광고). 이벤트 배열과 섞지 않고 별도 키로만 싣는다.",
+            "Sponsored": {"type": "object", "description": "clue.ad format=json 응답(광고). 모든 JSON 응답에 별도 키 sponsored로 실린다.",
                           "additionalProperties": True},
         }},
     }
     dump("openapi.json", spec)
     return {"active": len(active), "closing7": len(closing7), "loginFree": len(loginfree),
             "guides": len(api_guides), "guidesEn": len(guides_en), "guidesLife": len(guides_life),
-            "answers": len(quiz_answers), "holidays": len(holidays), "sponsored": bool(sponsored)}
+            "answers": len(quiz_answers), "holidays": len(holidays), "sponsored": bool(sponsored),
+            "sponsoredEn": bool(sponsored_en)}
 
 
 # --------------------------------------------------------------------------
@@ -3148,10 +3165,15 @@ def main():
     n_urls = build_sitemap()
     api_stats = build_api()
 
-    # events.json 최상위에도 clue format=json 응답을 sponsored 키로 별도 포함
-    data["sponsored"] = clue_json()
+    # events.json 최상위에도 clue format=json 응답을 sponsored 키로 별도 포함.
+    # sponsored 키는 site·generatedAt 헤더 바로 아래(최상단 부근)에 둔다.
+    _sp_root = clue_json()
+    ev_out = {"site": data.get("site"), "generatedAt": data.get("generatedAt"), "sponsored": _sp_root}
+    for _k, _v in data.items():
+        if _k not in ev_out:
+            ev_out[_k] = _v
     with open(os.path.join(BASE, "events.json"), "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+        json.dump(ev_out, f, ensure_ascii=False, indent=2)
         f.write("\n")
 
     pages = 1 + 1 + len(POSTS) + len(events) + (len(GUIDES) + 1 if GUIDES else 0)
