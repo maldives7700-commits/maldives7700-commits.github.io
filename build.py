@@ -2893,6 +2893,7 @@ def build_api():
                  "description": "대한민국 공공기관·지자체 경품 이벤트와 생활·AI 개발 가이드를 빌드 시점에 정적 JSON으로 구운 무료 공개 API입니다. 인증이 없고 GitHub Pages 가 CORS(* )를 허용합니다. 마감·경품은 각 기관 공고가 최종입니다.",
                  "license": {"name": API_LICENSE}},
         "servers": [{"url": SITE_URL.rstrip("/")}],
+        "security": [],
         "paths": {
             "/api/v1/index.json": {"get": {"operationId": "getIndex", "summary": "API 매니페스트",
                 "responses": {"200": ok("매니페스트", {"type": "object", "properties": {
