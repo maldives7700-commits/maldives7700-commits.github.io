@@ -1,0 +1,85 @@
+<p class="lead">Everyone budgets the LLM line and forgets the other four meters. For an enterprise RAG system over <b>1 million documents and 1 million queries a month</b>, the LLM generation call is 55–75% of the bill — but parsing, embeddings, vector storage, reranking and observability together add another <b>$3,000 to $12,000 a month</b>, and the one-time ingestion cost can range from a few hundred dollars (Docling on your own GPUs) to <b>$100,000</b> (Reducto r-1 at $10 per 1,000 pages). This guide puts all six lines on one page and gives budget, balanced and premium totals.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · prices from vendor pages and Dec 2026 guides: embeddings, vector DB, rerank, LLM, observability</dd></div>
+  <div><dt>Model corpus</dt><dd>1,000,000 documents × ~10 pages = 10,000,000 pages ≈ 5 billion tokens ≈ 10 million 512-token chunks</dd></div>
+  <div><dt>Query profile</dt><dd>1,000,000 queries/month · 6 chunks &times; 512 tokens retrieved · 2,000-token system prompt · ~400-token answer</dd></div>
+  <div><dt>Parsing (one-time)</dt><dd>Docling: compute only (~$300–$1,000) · LlamaParse Cost-effective $37,500 · Reducto r-1 <b>$100,000</b> ($80,000 batch) · Unstructured Balanced $100,000</dd></div>
+  <div><dt>Embedding (one-time)</dt><dd>5B tokens at $0.02/M = <b>$100</b> (OpenAI 3-small) · $650 (3-large, $0.13) · $1,000 (Gemini Embedding 2, $0.20)</dd></div>
+  <div><dt>Vector DB (10M vectors)</dt><dd>turbopuffer ~$55–$430/mo · Qdrant Cloud ~$820–$975/mo · self-hosted 32–64GB RAM ~$200–$500/mo · managed pgvector ~$1,000–$2,500/mo</dd></div>
+  <div><dt>Rerank (1M queries)</dt><dd>Hosted per-search $2.00–$2.50 per 1,000 = $2,000–$2,500/mo · token-based $0.02–$0.05/M = $1,024–$2,560/mo (100 candidates &times; 512 tokens)</dd></div>
+  <div><dt>LLM generation</dt><dd>~5,272 input + 400 output tokens per query: $459/mo on a budget model ($0.06/$0.36) · $5,458 (MiniMax M4) · $14,544 on a $2/$10 frontier model</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="stack">1. The six cost meters</h2>
+<div class="tbl"><table>
+<thead><tr><th>Layer</th><th>Billing unit</th><th>Who charges</th><th>Scales with</th><th>Typical share</th></tr></thead>
+<tbody>
+<tr><td class="n">Parsing</td><td>$ per 1,000 pages</td><td>LlamaParse, Reducto, Unstructured or your GPU bill</td><td>Documents (one-time + re-index)</td><td>5–20% one-time</td></tr>
+<tr><td class="n">Embedding</td><td>$ per 1M tokens</td><td>OpenAI, Google, Cohere, Voyage, Jina</td><td>Tokens ingested and re-indexed</td><td>1–5%</td></tr>
+<tr><td class="n">Vector DB</td><td>$/hour or $/GB-mo</td><td>turbopuffer, Qdrant Cloud, Pinecone, pgvector host</td><td>Vectors stored, queries/sec</td><td>5–15%</td></tr>
+<tr><td class="n">Rerank</td><td>$/1,000 searches or $/1M tokens</td><td>Cohere, Voyage, Jina or self-hosted cross-encoder</td><td>Query volume &times; candidates</td><td>10–25%</td></tr>
+<tr><td class="n">Generation</td><td>$ per 1M input/output tokens</td><td>OpenAI, Anthropic, Google, open-weight APIs</td><td>Queries &times; context &times; model</td><td><b>55–80%</b></td></tr>
+<tr><td class="n">Observability</td><td>$/trace or seat</td><td>Langfuse, Braintrust, Arize, Datadog</td><td>Traces and eval sample rate</td><td>2–5%</td></tr>
+</tbody></table></div>
+
+<h2 id="ingest">2. Ingestion: the one-time bill nobody budgets</h2>
+<p>One million documents at ten pages each is <b>ten million pages</b> — parsing is the single largest up-front line and the most variable. At Reducto r-1 ($10 per 1,000 pages) the parse alone is $100,000, or $80,000 through the batch queue. Unstructured Balanced is the same $10 per 1,000. LlamaParse Cost-effective is $3.75 per 1,000 on the Pro plan — $37,500 for the same corpus. Docling (MIT, self-hosted) costs only the GPUs you run it on, typically a few hundred dollars in GPU-hours for ten million pages, plus engineering time and whatever you spend on a managed fallback for the pages it gets wrong.</p>
+<p>Embedding is almost free by comparison. Five billion tokens at OpenAI text-embedding-3-small ($0.02 per 1M tokens) is <b>$100</b>; at text-embedding-3-large ($0.13) it is $650; at Gemini Embedding 2 ($0.20) it is $1,000. Even re-embedding the whole corpus when you switch models costs hundreds of dollars, not thousands — the engineering effort of re-indexing and validating quality is the real cost.</p>
+<p>The practical rule most teams land on: run Docling on everything first, then send only the failed pages to a managed parser. That cuts a $100,000 parse to roughly $10,000–$25,000 in most document sets.</p>
+
+<h2 id="monthly">3. Monthly run costs at 1M queries</h2>
+<div class="tbl"><table>
+<thead><tr><th>Meter</th><th>Budget</th><th>Balanced</th><th>Premium</th></tr></thead>
+<tbody>
+<tr><td class="n">Query embedding</td><td>$2</td><td>$2</td><td>$10</td></tr>
+<tr><td class="n">Vector DB (10M vectors)</td><td>$55 (turbopuffer)</td><td>$900 (Qdrant Cloud)</td><td>$1,500–$2,500 (managed pgvector / Pinecone)</td></tr>
+<tr><td class="n">Rerank (100 candidates)</td><td>$0 (skip)</td><td>$1,024–$2,000</td><td>$2,500</td></tr>
+<tr><td class="n">LLM generation</td><td>$459 (Qwen4 35B $0.06/$0.36)</td><td>$5,458 (MiniMax M4 $0.80/$3.10)</td><td>$14,544 (frontier $2/$10)</td></tr>
+<tr><td class="n">Multi-hop premium (20% queries)</td><td>$0</td><td>$800</td><td>$6,400</td></tr>
+<tr><td class="n">Observability / eval</td><td>$0–$199 (self-host Langfuse)</td><td>$400–$800</td><td>$800–$1,500</td></tr>
+<tr><td class="n"><b>Monthly total</b></td><td><b>~$520–$700</b></td><td><b>~$8,600–$10,200</b></td><td><b>~$26,000–$28,000</b></td></tr>
+</tbody></table></div>
+<p>These are list-price estimates at the query mix above and exclude the one-time ingestion and any seat-based observability plans. Per query, the balanced configuration comes to about <b>$0.0086–$0.010</b> and the premium configuration to about <b>$0.026–$0.028</b> — in line with published large-RAG analyses that put a 10M-document, 500M-vector, GPT-class pipeline at roughly $0.026 per query.</p>
+
+<h2 id="levers">4. Five levers that move the bill</h2>
+<ol class="steps">
+  <li><b>Prompt caching on the system prompt and retrieved chunks.</b> Cached input tokens cost about 10% of the full price at OpenAI and Google. With a 60–80% cache hit rate on the static portion, a $14,544 frontier generation line falls to roughly $7,000–$9,000 — the single biggest saving in the stack.</li>
+  <li><b>Route by difficulty.</b> Send simple lookups to a $0.06–$0.80/M input model and only escalate to a frontier model when retrieval confidence is low. A 70/30 split typically cuts generation cost 40–60%.</li>
+  <li><b>Cap multi-hop.</b> The 20% of queries that trigger an extra agentic round add $6,400 a month on a frontier model. A bad classifier that fires multi-hop on 50% of queries pushes the bill up by tens of thousands with no accuracy gain.</li>
+  <li><b>Trim the candidate set before reranking.</b> Reranking 100 candidates at $2 per 1,000 searches is $2,000 a month; a hybrid BM25 + vector stage that narrows to 30 candidates before the cross-encoder cuts that line by 70% with minimal recall loss.</li>
+  <li><b>Right-size the vector DB.</b> At 10M vectors turbopuffer running ~$55–$430 a month against ~$820–$975 for Qdrant Cloud and $1,000+ for managed pgvector — the vector layer is not where the money is, but choosing an expensive default adds a five-figure annual line for nothing.</li>
+</ol>
+
+<h2 id="checklist">5. TCO checklist before you commit</h2>
+<ul>
+  <li>Count documents, pages and tokens first — a page estimate that is off by 3&times; moves the parse bill by $200,000.</li>
+  <li>Price the ingestion as a one-time cost and decide its amortization period (24–36 months).</li>
+  <li>Add re-indexing: any embedding-model change means re-embedding all chunks and validating retrieval quality.</li>
+  <li>Model the model mix, not one model: route simple queries to a cheap tier and reserve the frontier model for hard ones.</li>
+  <li>Include observability and eval sampling — you cannot tune what you do not measure.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does enterprise RAG cost per month for 1 million documents?</summary><p>Run cost at 1 million queries a month ranges from roughly $500–$700 (budget stack with an open-weight API model, no reranker and turbopuffer) to $8,600–$10,200 (balanced) and $26,000–$28,000 (frontier model with reranking and multi-hop). Parsing the corpus is a separate one-time cost of a few hundred dollars with Docling up to $100,000 with Reducto r-1.</p></details>
+  <details><summary>What is the biggest cost in a RAG pipeline?</summary><p>LLM generation is 55–80% of monthly spend. For 1M queries with 5,272 input and 400 output tokens per query, a $2/$10 frontier model costs about $14,544 a month while a $0.06/$0.36 budget model costs about $459.</p></details>
+  <details><summary>How expensive is embedding 1 million documents?</summary><p>Five billion tokens at OpenAI text-embedding-3-small ($0.02 per million tokens) is about $100 one-time; at text-embedding-3-large ($0.13) about $650; at Gemini Embedding 2 ($0.20) about $1,000. Embedding is one of the smallest lines in RAG.</p></details>
+  <details><summary>Does reranking pay for itself?</summary><p>At 1M queries a month reranking 100 candidates costs $1,024–$2,560. It usually earns its place when recall@5 is below ~90%, because tighter top-6 chunks also cut generation input tokens; skip it when recall is already above 90% and latency matters.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://ergini.com/blog/rag-cost-per-query" target="_blank" rel="noopener nofollow">Ergini — RAG Cost Per Query: The Full Breakdown (2026)</a><span class="d">Per-query breakdown for a 10M-document, 500M-vector, GPT-class pipeline; ~$0.026 per query at 5M queries; multi-hop premium $32K</span></li>
+  <li><a class="t" href="https://www.adaptiverecall.com/rag-pipelines/rag-cost-performance.php" target="_blank" rel="noopener nofollow">Adaptive Recall — How Much Does a RAG Pipeline Cost to Run (Jul 2026)</a><span class="d">Embedding cost math for 1M chunks; vector DB $25–$100/mo at 1M vectors; reranker $1 per 1,000 queries; LLM 60–80% share</span></li>
+  <li><a class="t" href="https://www.beri.net/article/llamaparse-vs-docling-vs-reducto-vs-unstructured-pdf-parsing-rag-2026" target="_blank" rel="noopener nofollow">THE D*AI*LY BRIEF — Document parsing for RAG (Dec 5, 2026)</a><span class="d">LlamaParse $3.75, Reducto $10, Unstructured $10 per 1,000 pages; Docling $0 licence</span></li>
+  <li><a class="t" href="https://maldives7700-commits.github.io/guides/vector-db-pgvector-vs-qdrant-vs-turbopuffer-cost-2026.html" target="_blank" rel="noopener nofollow">This site — pgvector vs Qdrant vs turbopuffer: what 1M–1B vectors actually cost (2026)</a><span class="d">10M vectors: turbopuffer ~$55–$430, Qdrant ~$820–$975; 1B archive comparisons</span></li>
+  <li><a class="t" href="https://maldives7700-commits.github.io/guides/embedding-rerank-api-pricing-cost-per-million-tokens-2026.html" target="_blank" rel="noopener nofollow">This site — Embedding &amp; rerank API pricing (2026–2027)</a><span class="d">Embedding $0.02–$0.20/M tokens; rerank $0.02–$0.05/M tokens vs $2.00–$2.50 per 1,000 searches</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language total-cost model compiled on 2026-12-29 (KST). It assumes the document, token and query profile stated in the facts box; list prices exclude negotiated discounts, tax and seat-based plans. Real bills depend on your document mix, cache hit rate and model routing. Confirm current rates with each vendor before budgeting.</div>

@@ -1,0 +1,76 @@
+<p class="lead">AI broke the FinOps dashboard: a single 8-GPU node at $30 per GPU-hour is <b>$175,200 a month</b>, and token bills from OpenAI, Anthropic and Cursor arrive on separate invoices that never touch the cloud cost report. The tools that fix this fall into three price models — <b>spend-tiered (Vantage, free to $200/month)</b>, <b>per-core Kubernetes licensing (Kubecost Enterprise at $63.60 per core/year, 250-core minimum)</b> and <b>custom-quoted platforms (CloudZero, Finout)</b>. This guide compares what each charges, how they split a shared GPU between teams, and the one metric — reserved-versus-used GPU — that changes who pays.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · vendor pricing pages and marketplace listings read Nov–Dec 2026</dd></div>
+  <div><dt>Vantage</dt><dd>Starter free to $2,500/mo tracked spend (3 users) · Pro $30/mo to $7,500 (5 users) · Business $200/mo to $20,000 (10 users) · Enterprise custom · Autopilot for AWS Savings Plans: 5% of savings found</dd></div>
+  <div><dt>Kubecost (IBM)</dt><dd>Free tier unlimited clusters, gated at $100,000 over 30 days, 250-core request sizing · Amazon EKS bundle free · Enterprise: $63.60 per vCPU-core/year (250-core minimum = $15,900/yr) + $2,310 setup · OpenCost free</dd></div>
+  <div><dt>CloudZero / Finout</dt><dd>Custom quote · CloudZero charges by reservation since Apr 2, 2026 (reserved GPUs billed whether used or not) · Finout flat annual fee by committed spend tier, virtual tags cover OpenAI/Anthropic/Cursor</dd></div>
+  <div><dt>Infracost</dt><dd>Open-source CLI free; Cloud tier $0–$1,000/mo · IaC (Terraform, CloudFormation, CDK) cost estimates in pull requests · no runtime token tracking</dd></div>
+  <div><dt>The GPU wedge</dt><dd>Kubecost 2.4+ reads DCGM Exporter and splits by <b>usage</b>; CloudZero splits by <b>reservation</b> — the same cluster produces two different answers</dd></div>
+  <div><dt>Kubernetes DRA</dt><dd>Dynamic Resource Allocation reached GA in Kubernetes v1.34 (Aug 2025); ask every vendor how its GPU costing handles DRA</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="models">1. Three pricing models</h2>
+<div class="tbl"><table>
+<thead><tr><th>Tool</th><th>Pricing model</th><th>Published entry point</th><th>Best for</th></tr></thead>
+<tbody>
+<tr><td class="n">Vantage</td><td>Fixed tiers by tracked spend</td><td>Free to $2,500/mo · $30/mo to $7,500 · $200/mo to $20,000 · Enterprise custom</td><td>Multi-cloud reporting + SaaS and AI service costs up to $20k/mo spend</td></tr>
+<tr><td class="n">CloudZero</td><td>Quote sized to managed spend</td><td>Custom</td><td>Allocating AI cost by customer, feature and outcome; unlimited users</td></tr>
+<tr><td class="n">Finout</td><td>Flat annual fee by committed spend tier</td><td>Custom</td><td>Consolidating cloud, SaaS and AI invoices (MegaBill, virtual tags)</td></tr>
+<tr><td class="n">Kubecost (IBM)</td><td>Per vCPU-core/year (Enterprise)</td><td>Free tier; $63.60/core/yr, 250-core min ($15,900/yr) + $2,310 setup</td><td>Kubernetes and GPU cost by namespace, team, workload</td></tr>
+<tr><td class="n">OpenCost</td><td>Free, CNCF project</td><td>$0</td><td>Basic Kubernetes cost allocation without commercial support</td></tr>
+<tr><td class="n">Infracost</td><td>Open source + Cloud tier</td><td>$0–$1,000/mo</td><td>Showing GPU and AI infrastructure cost in pull requests before deployment</td></tr>
+</tbody></table></div>
+<p>Note the cap in Vantage's published tiers: the self-service plans stop at $20,000 a month of tracked cloud spend. Above that every company — even a small cluster running five B300 nodes — is on an Enterprise quote. The same is true of CloudZero and Finout: there is no usable rate card once your GPU spend passes the mid-market bracket.</p>
+
+<h2 id="gpu">2. Usage or reservation? The question that decides the chargeback</h2>
+<p>Two teams share an 8-GPU node. It is reserved 24/7 at $30 an hour ($21,600 a month), but the data-science team only runs jobs 40% of the time. Who pays for the idle 60%?</p>
+<div class="tbl"><table>
+<thead><tr><th>Allocation policy</th><th>What the team sees</th><th>What finance sees</th><th>When it is right</th></tr></thead>
+<tbody>
+<tr><td class="n">Usage-based (Kubecost + DCGM)</td><td>Billed only for the GPU time it consumed (~$8,640)</td><td>The rest ($12,960) is reported as idle</td><td>Engineers optimising utilisation</td></tr>
+<tr><td class="n">Reservation-based (CloudZero)</td><td>Billed for the GPUs it reserved, used or not ($21,600)</td><td>Who committed the money</td><td>Finance chargeback — the reservation bills the same busy or idle</td></tr>
+<tr><td class="n">Showback only</td><td>Sees both figures, no transfer of budget</td><td>Central budget absorbs the idle</td><td>First year of a FinOps programme</td></tr>
+</tbody></table></div>
+<p>Kubecost added NVIDIA GPU monitoring in version 2.4 (October 22, 2024) in every edition including free: with NVIDIA's DCGM Exporter installed, a container is charged for the share of the GPU it used. IBM's example is a $100-a-month GPU half used — about $50 lands on the container and $50 is reported as idle. CloudZero went the other way on April 2, 2026: its Kubernetes allocation charges each workload for the GPUs it reserves, used or not, and rolls that up by team and product. Both views are useful — usage tells an engineer how efficient a workload is; reservation tells finance who committed the money. Pick the policy deliberately, because the same cluster produces two different answers.</p>
+
+<h2 id="ai">3. Where LLM and SaaS spend goes</h2>
+<ul>
+  <li><b>Token providers.</b> Finout's MegaBill pulls OpenAI, Anthropic, Azure OpenAI and Cursor into the same view as AWS/GCP/Azure via virtual tags, with no re-tagging of existing resources.</li>
+  <li><b>FinOps platforms list AI cost visibility as a column.</b> Vantage covers SaaS and AI services; CloudZero reports AI spend by model, person and workload; Finout includes OpenAI, Anthropic and Cursor. Confirm in writing which providers and models are on the list before you buy — coverage varies by plan.</li>
+  <li><b>Infracost does not track runtime token cost.</b> It estimates cloud infrastructure from Terraform/CloudFormation/CDK in pull requests — catching a new GPU instance or SageMaker endpoint before it is deployed. Use it alongside a token-cost tool, not instead of one.</li>
+  <li><b>The free-tier gate.</b> Kubecost's free tier (version 3.0, since September 30, 2025) is gated at $100,000 over the last 30 days — about $1.2 million a year. One GPU node at $30/hour is roughly $21,600 a month, so five of them cross the gate. The Amazon EKS-optimized bundle is exempt from the gate but keeps 15 days of API and UI retention.</li>
+</ul>
+
+<h2 id="checklist">5. Buying checklist</h2>
+<ol class="steps">
+  <li><b>Decide the chargeback policy first.</b> Usage-based, reservation-based or showback — then choose the tool that implements it.</li>
+  <li><b>Ask for the audit-time equivalent of a FinOps tool:</b> a live demo on your last invoice and your Kubernetes cluster, showing how shared GPU pods are split.</li>
+  <li><b>Confirm DCGM and DRA support.</b> Kubernetes Dynamic Resource Allocation is GA in v1.34; GPU costing that only understands the old device plugin will mis-allocate DRA pods.</li>
+  <li><b>Price at your spend bracket.</b> Vantage's self-service tiers end at $20,000/mo tracked spend; above that it is a custom quote, as are CloudZero and Finout.</li>
+  <li><b>Check the LLM providers you actually use.</b> Token bills from OpenAI, Anthropic, Gemini and coding agents are separate invoices — confirm coverage into your unit-cost reporting.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Kubecost cost in 2027?</summary><p>Kubecost has a free tier (unlimited clusters, gated at $100,000 of 30-day spend, 250-core request sizing), a free Amazon EKS-optimized bundle, and an Enterprise license quoted by IBM. The IBM store lists Enterprise self-hosted at $63.60 per vCPU-core per year with a 250-core minimum ($15,900/year) plus a $2,310 one-time setup fee.</p></details>
+  <details><summary>What does Vantage cost?</summary><p>Vantage has fixed tiers by tracked cloud spend: Starter free up to $2,500/month (3 users), Pro $30/month up to $7,500 (5 users), Business $200/month up to $20,000 (10 users), Enterprise custom. Its optional Savings Plans autopilot charges 5% of the savings it finds.</p></details>
+  <details><summary>Who pays for a reserved but idle GPU?</summary><p>That depends on the costing policy, not the tool. Kubecost charges by measured GPU usage (the unused share is reported as idle); CloudZero charges by reservation, so the team that reserved the eight GPUs pays for eight whether or not it uses them. Choose the policy before the tool.</p></details>
+  <details><summary>Is Infracost enough for AI cost management?</summary><p>No. Infracost is free and open source and shows infrastructure cost from Terraform/Pulumi in pull requests, but it covers only infrastructure defined in code and has no runtime token or API cost tracking. Pair it with a FinOps platform or the LLM provider's own usage dashboard.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.cloudzero.com/blog/kubecost-alternatives/" target="_blank" rel="noopener nofollow">CloudZero — 11 Kubecost Alternatives for Maximum Kubernetes Cost Visibility (Nov 24, 2026)</a><span class="d">Kubecost 3.0 free-tier gate $100,000/30 days; EKS bundle; $63.60/core/yr; reservation vs usage GPU allocation</span></li>
+  <li><a class="t" href="https://www.cloudzero.com/blog/vantage-alternatives/" target="_blank" rel="noopener nofollow">CloudZero — 9 best Vantage alternatives for AI and cloud spend (Nov 13, 2026)</a><span class="d">Vantage tiers: free to $2,500, $30 to $7,500, $200 to $20,000; 5% savings autopilot</span></li>
+  <li><a class="t" href="https://www.hertiv.com/blog/best-ai-finops-platforms" target="_blank" rel="noopener nofollow">Hertiv — Best AI FinOps Platforms: 7 Picks (Dec 12, 2026)</a><span class="d">CloudZero custom quote; Finout flat annual fee by spend tier; Kubecost GPU cost inside clusters</span></li>
+  <li><a class="t" href="https://finopscost.com/tools" target="_blank" rel="noopener nofollow">FinOpsCost — FinOps Tools Pricing 2026: 14 Vendors Compared (re-read Dec 24, 2026)</a><span class="d">Kubecost $63.60/core/yr and $2,310 setup; Infracost $0–$1k; Vantage brackets</span></li>
+  <li><a class="t" href="https://www.cloudzero.com/blog/ai-cost-management-tools/" target="_blank" rel="noopener nofollow">CloudZero — Best AI Cost Management Tools (Jul 23, 2026)</a><span class="d">Finout MegaBill covers OpenAI, Anthropic, Azure OpenAI; Kubecost Enterprise $50K+/yr; Infracost PR estimates</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-29 (KST). FinOps vendors quote custom prices at scale and change packaging often; figures are published list prices or marketplace listings captured November–December 2026 and exclude tax and negotiated discounts. Confirm current rates and GPU costing behaviour with each vendor before buying.</div>

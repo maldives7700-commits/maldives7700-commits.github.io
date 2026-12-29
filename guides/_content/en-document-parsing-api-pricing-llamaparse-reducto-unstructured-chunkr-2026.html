@@ -1,0 +1,86 @@
+<p class="lead">A RAG pipeline is only as good as its parser: if a table is flattened or two columns are interleaved, no reranker downstream can recover the lost structure. Yet list prices for layout-aware parsing vary by <b>25&times;</b> — from $1.50 per 1,000 pages (LlamaParse Fast) to $37.50 (LlamaParse Agentic Plus) — and hosting Chunkr's API disappeared entirely on <b>15 November 2026</b> when the company was acquired by Extend. This guide compares LlamaParse, Reducto, Unstructured, Chunkr and Docling on today's real price per 1,000 pages, what happens at one million pages a month, and when the free open-source option is the right default.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · vendor pricing pages read Dec 2–5 and Dec 25, 2026; vendor docs for Chunkr migration</dd></div>
+  <div><dt>Docling</dt><dd>Self-hosted, MIT licence · $0 licence, your compute · optional VLM · data never leaves your infrastructure</dd></div>
+  <div><dt>LlamaParse</dt><dd>$1.50 per 1,000 credits pay-as-you-go ($1.25 on the $500/mo Pro plan) · 1 credit/page Fast · 3 Cost-effective · 10 Agentic · 25 Agentic Plus · 10,000 free credits/month (no rollover)</dd></div>
+  <div><dt>Reducto</dt><dd>Parse r-1 <b>$10 per 1,000 pages</b> · r-1 mini $1 per 1,000 · Extract $20 · Deep Extract $40 · batch queue &minus;20% · $150 free credits</dd></div>
+  <div><dt>Unstructured API</dt><dd>Balanced $10 per 1,000 pages · Best $15 · Fast $2 · Hi-Res $20 · VLM $30 · 10,000 free pages once per account</dd></div>
+  <div><dt>Chunkr</dt><dd>Hosted API shut down <b>Nov 15, 2026</b> (acquired by Extend) · open-source repository stays up under AGPL-3.0 with community models</dd></div>
+  <div><dt>1M pages/month</dt><dd>LlamaParse Cost-effective <b>$3,750</b> · Reducto r-1 $10,000 ($8,000 batch) · Unstructured Balanced $10,000 · Docling compute only</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="pricing">1. The price list, per 1,000 pages</h2>
+<div class="tbl"><table>
+<thead><tr><th>Parser</th><th>Deployment</th><th>Layout-aware tier</th><th>Top tier</th><th>Zero data retention</th></tr></thead>
+<tbody>
+<tr><td class="n">Docling</td><td>Self-hosted library, MIT</td><td>$0 licence (your compute)</td><td>Same pipeline, optional VLM</td><td>Yes — data never leaves</td></tr>
+<tr><td class="n">LlamaParse</td><td>Managed SaaS (US/EU), Enterprise on-prem</td><td>$3.75 per 1,000 (Cost-effective, Pro plan); $4.50 PAYG</td><td>$31.25 per 1,000 (Agentic Plus, Pro)</td><td>48 h cache by default; can be switched off</td></tr>
+<tr><td class="n">Reducto</td><td>Managed SaaS (US/EU/AU), VPC on Enterprise</td><td><b>$10 per 1,000</b> (r-1)</td><td>Legacy agentic modes at 2&times;</td><td>Growth contract only</td></tr>
+<tr><td class="n">Unstructured (API)</td><td>Managed SaaS, in-VPC on Business</td><td>$10 per 1,000 (Balanced)</td><td>$30 per 1,000 (VLM, legacy)</td><td>Dedicated or in-VPC only</td></tr>
+<tr><td class="n">Chunkr</td><td>Open-source server you run</td><td>Your hardware + your LLM</td><td>—</td><td>Yes (self-hosted)</td></tr>
+<tr><td class="n">Extend</td><td>Hosted API</td><td>$2–$10 per 1,000 parse</td><td>$7–$30 per 1,000 extract + parse</td><td>Enterprise</td></tr>
+<tr><td class="n">Marker</td><td>Library, Apache-2.0 code</td><td>Your hardware (weights free under $5M funding/revenue)</td><td>—</td><td>Yes</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>The unit trap:</b> LlamaParse bills <b>credits per page</b>, not dollars per page — 1 credit on Fast, 3 on Cost-effective, 10 on Agentic, 25 on Agentic Plus, and an Invoice preset that costs 90 credits a page ($135 per 1,000). Reducto and Unstructured bill dollars per page. Convert everything to $ per 1,000 pages at the tier you actually need before comparing.</p>
+
+<h2 id="million">2. What one million pages a month costs</h2>
+<div class="tbl"><table>
+<thead><tr><th>Configuration</th><th>LlamaParse</th><th>Reducto</th><th>Unstructured</th><th>Docling</th></tr></thead>
+<tbody>
+<tr><td class="n">Cheapest tier</td><td>$1,250 (Fast, Pro)</td><td>$800 (r-1 mini, batch)</td><td>$2,000 (Fast)</td><td>compute</td></tr>
+<tr><td class="n">Layout-aware</td><td><b>$3,750</b> (Cost-effective, Pro)</td><td>$10,000 (r-1) / $8,000 batch</td><td>$10,000 (Balanced)</td><td>compute</td></tr>
+<tr><td class="n">Top tier</td><td>$31,250 (Agentic Plus)</td><td>$20,000+ (legacy agentic 2&times;)</td><td>$15,000 (Best) / $30,000 VLM</td><td>compute</td></tr>
+<tr><td class="n">Structured extraction</td><td>+ LlamaExtract (billed on top)</td><td>$20,000 (Extract) / $40,000 (Deep Extract)</td><td>Structured extraction "coming soon"</td><td>no</td></tr>
+</tbody></table></div>
+<p>At a million pages, LlamaParse's Cost-effective tier is the cheapest managed layout-aware option — <b>$3,750 a month against $10,000</b> for Reducto r-1 or Unstructured Balanced. LlamaParse's Pro plan costs $500 a month and includes 400,000 credits; unused credits do not roll over, so size the plan to your actual monthly volume. Reducto's $150 Standard-plan credit covers 15,000 r-1 pages — enough for a pilot but not production.</p>
+<p>Docling's bill is compute and an engineer. A single mid-range GPU container running Docling typically processes thousands of pages an hour; at 1M pages a month the GPU-hour bill is usually in the low hundreds of dollars, plus whatever time you spend maintaining the pipeline and handling failures. The trade-off is that Docling has no trained extractor for forms or invoices and struggles more with scans than the hosted VLM tiers.</p>
+
+<h2 id="chunkr">3. Chunkr is gone: what changed on 15 November 2026</h2>
+<ul>
+  <li><b>Hosted API shutdown.</b> Chunkr's hosted API ran through November 14, 2026 and shut down on November 15 as the company was acquired by Extend. Existing API keys do not work on Extend, and stored documents and task outputs were not migrated — every path forward means a new account, new keys and re-sending your files.</li>
+  <li><b>The open-source code stays.</b> The Chunkr repository remains available under AGPL-3.0. But its README notes that the community/open-source version uses community models, while the Cloud API ran proprietary in-house models for higher accuracy. AGPL also means that if you offer a modified version over a network, you must publish your changes.</li>
+  <li><b>Migration options.</b> Extend (its pricing runs $0.002–$0.010/page for parsing and $0.007–$0.030/page for extraction), Reducto, LlamaParse, Unstructured and Docling all offer a path. If you only needed parsing, the consensus shortlist is Docling first, then LlamaParse Cost-effective, then Reducto for dense tables.</li>
+</ul>
+
+<h2 id="quality">4. Pick by failure mode, not by headline accuracy</h2>
+<ol class="steps">
+  <li><b>Run Docling first on a sample of your own documents.</b> It is free and self-hosted, and it never sends data off your infrastructure. Measure the page-level success rate — most document sets have 80–95% of pages that parse cleanly.</li>
+  <li><b>Pay only for the pages Docling gets wrong.</b> Route failed pages (low text yield, broken table structure, scans) to one managed parser. A hybrid "Docling + managed fallback" pipeline often costs 10–30% of an all-managed bill.</li>
+  <li><b>Pick LlamaParse when you want the cheaper hosted mid tier.</b> At $3.75 per 1,000 pages (Cost-effective, Pro) it is less than half the price of Reducto r-1 or Unstructured Balanced. Check whether the 48-hour cache default meets your data-retention policy.</li>
+  <li><b>Pick Reducto when dense tables are the failure.</b> Reducto's own RD-TableBench reports 90.2% average table similarity for r-1, and its Extract endpoint adds schema-based structured output at $20 per 1,000 pages. Zero data retention requires a Growth contract.</li>
+  <li><b>Skip Unstructured's hosted API for pure parsing.</b> Its Balanced tier costs the same $10 per 1,000 pages as Reducto's main model, and its Apache-2.0 library is the better reason to use Unstructured — for teams that want to self-host.</li>
+</ol>
+
+<h2 id="checklist">5. Parsing procurement checklist</h2>
+<ul>
+  <li>Test on 200–500 of <b>your own</b> pages, including the worst tables, scans and multi-column layouts.</li>
+  <li>Measure both OCR text accuracy and <b>table cell accuracy</b> — the second is what breaks RAG answers.</li>
+  <li>Ask about data retention (LlamaParse 48 h cache default), US/EU endpoint residency and subprocessors.</li>
+  <li>Price the tier that actually gives layout awareness, not the $1.50 Fast headline.</li>
+  <li>Budget for re-parsing: a model change or a vendor switch means sending the corpus again.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What is the cheapest document parser for RAG in December 2026?</summary><p>Docling is free (MIT licence) if you have someone to run a Python service and a GPU. Among managed APIs, LlamaParse's Cost-effective tier at $3.75 per 1,000 pages on the Pro plan is the cheapest layout-aware option; Reducto r-1 mini is $1 per 1,000 pages but is a lighter model, and Reducto r-1 and Unstructured Balanced are $10 per 1,000 pages.</p></details>
+  <details><summary>What happened to Chunkr?</summary><p>Chunkr's hosted API shut down on 15 November 2026 after the company was acquired by Extend. API keys do not carry over and outputs were not migrated. The open-source repository remains under AGPL-3.0, but it runs community models rather than the proprietary models the Cloud API used.</p></details>
+  <details><summary>How much does it cost to parse 1 million pages a month?</summary><p>LlamaParse Cost-effective on the Pro plan is $3,750. Reducto r-1 is $10,000 (or $8,000 through the 12-hour batch queue). Unstructured Balanced is $10,000. Docling is compute only — typically a few hundred dollars in GPU-hours plus engineering time.</p></details>
+  <details><summary>Which parser handles tables best?</summary><p>Reducto markets r-1 on its table extraction (RD-TableBench 90.2%), and LlamaParse's Agentic tiers target the hardest layouts at $12.50–$31.25 per 1,000 pages. The only reliable answer is to test your own tables: vendors' benchmarks use their own datasets.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.beri.net/article/llamaparse-vs-docling-vs-reducto-vs-unstructured-pdf-parsing-rag-2026" target="_blank" rel="noopener nofollow">THE D*AI*LY BRIEF — Pick Docling First for RAG, Then Pay for Failed Pages (Dec 5, 2026)</a><span class="d">Prices read Dec 5: Docling $0/MIT, LlamaParse $3.75, Reducto $10, Unstructured $10 per 1,000 pages; 1M-page totals; zero-data-retention notes</span></li>
+  <li><a class="t" href="https://readanydoc.com/docs/compare/chunkr-alternatives/" target="_blank" rel="noopener nofollow">ReadAnyDoc — Chunkr alternatives after the shutdown (Dec 1, 2026)</a><span class="d">Hosted API shut down Nov 15, 2026; acquisition by Extend; AGPL-3.0 repository stays up; Extend $0.002–$0.030/page</span></li>
+  <li><a class="t" href="https://llms.nutrient.io/reducto-alternatives/" target="_blank" rel="noopener nofollow">Nutrient — Reducto alternatives for document parsing (updated Nov 23, 2026)</a><span class="d">Reducto $10 Parse r-1 / $20 Extract; LlamaParse credit tiers; Unstructured $10–$15; per-page pricing</span></li>
+  <li><a class="t" href="https://parserkit.com/best/chunkr-alternatives" target="_blank" rel="noopener nofollow">ParserKit — Chunkr Alternatives Compared (Dec 25, 2026)</a><span class="d">LlamaParse invoice preset 90 credits/page ($135/1,000); Reducto Extract $20; Unstructured $15</span></li>
+  <li><a class="t" href="https://reducto.ai/guides/best-document-parsers-rag" target="_blank" rel="noopener nofollow">Reducto — Best Document Parsers for RAG</a><span class="d">RD-TableBench 90.2%; r-1 $10 and r-1 mini $1 per 1,000 pages</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-29 (KST). Parsing vendors change prices and packaging often; figures are list prices before negotiated discounts and exclude storage and downstream LLM costs. Confirm current rates, data-retention terms and endpoint residency with each vendor before committing production workloads.</div>

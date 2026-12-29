@@ -1,0 +1,86 @@
+<p class="lead">GPU orchestration is now a licence-pricing question with a free answer. On <b>13 October 2026 NVIDIA open-sourced the complete NVIDIA Run:ai 3.0 platform</b> (Apache-licensed projects including KAI Scheduler, the KAI GPU Sharing Operator and Run:ai Model Streamer) and says no licence is required to deploy and self-operate it. If you want NVIDIA support it is included in <b>NVIDIA AI Enterprise at $4,500 per GPU per year</b>. Red Hat OpenShift AI is a layered add-on priced per core-pair or node plus a per-accelerator SKU. This guide compares the three routes and works out when a paid licence pays for itself in recovered GPU utilisation.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · NVIDIA AI Enterprise licensing guide and Run:ai pages; Red Hat AI subscription guide (Jul 13, 2026); Control Plane on-prem GPU stack (Dec 4, 2026)</dd></div>
+  <div><dt>NVIDIA Run:ai 3.0</dt><dd>Complete platform <b>open source since Oct 13, 2026</b> · KAI Scheduler (Apache 2.0, CNCF Sandbox) · KAI GPU Sharing Operator · Run:ai Model Streamer · no licence to self-operate; supported via Run:ai standalone, NVIDIA AI Enterprise or Mission Control</dd></div>
+  <div><dt>NVIDIA AI Enterprise</dt><dd><b>$4,500/GPU for 1 year</b> · $9,000 for 2 years · $13,500 for 3 years · $18,000 for 4 years · $18,000 for 5 years (5 for 4) · perpetual $22,500/GPU with 5 years support · EDU &amp; Inception $1,125/yr · Run:ai is included at no separate entitlement</dd></div>
+  <div><dt>Red Hat OpenShift AI</dt><dd>Layered add-on: mirrors OpenShift units (core-pairs or bare-metal nodes) + a separate <b>Red Hat AI Accelerator SKU per physical GPU</b> · Red Hat AI Enterprise is a flat per-node bundle with unlimited accelerators · no public price</dd></div>
+  <div><dt>Free building blocks</dt><dd>NVIDIA GPU Operator (Apache 2.0) · Kubernetes DRA GA in v1.34 (Aug 2025) · Kueue (kubernetes-sigs) · KAI Scheduler · Slurm (NVIDIA owns SchedMD since Dec 15, 2025) · Base Command Manager free up to 8 accelerators/node</dd></div>
+  <div><dt>Break-even (24/7 B300 at $9.50/GPU-hr)</dt><dd>One GPU costs $83,220/yr; the $4,500 NVIDIA AI Enterprise licence pays for itself if orchestration lets you retire <b>1 GPU for every ~18 GPUs</b> (1 per ~8.8 GPUs on H100 at $4.50/hr)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="licence">1. Licence prices per GPU per year</h2>
+<div class="tbl"><table>
+<thead><tr><th>Route</th><th>What you get</th><th>Price</th><th>Support</th></tr></thead>
+<tbody>
+<tr><td class="n">Run:ai open source (self-operated)</td><td>Full Run:ai 3.0 platform, KAI Scheduler, GPU sharing operator, model streamer</td><td><b>$0 licence</b></td><td>Community only</td></tr>
+<tr><td class="n">NVIDIA AI Enterprise, 1 year</td><td>Run:ai + NIM microservices, NeMo, AI frameworks, GPU/networking operators</td><td><b>$4,500/GPU/yr</b></td><td>NVIDIA Enterprise Business Standard Support</td></tr>
+<tr><td class="n">NVIDIA AI Enterprise, 3 years</td><td>Same</td><td>$13,500/GPU ($4,500/yr)</td><td>Included</td></tr>
+<tr><td class="n">NVIDIA AI Enterprise, 5 years</td><td>Same (5 for the price of 4)</td><td>$18,000/GPU ($3,600/yr)</td><td>Included</td></tr>
+<tr><td class="n">NVIDIA AI Enterprise, perpetual</td><td>Perpetual licence + 5 years support</td><td>$22,500/GPU</td><td>5 years included</td></tr>
+<tr><td class="n">Red Hat OpenShift AI</td><td>OpenShift AI platform layered on OpenShift core-pair/node units + per-accelerator SKU</td><td>Quote only (no public price)</td><td>Standard 8&times;5 or Premium 24&times;7</td></tr>
+<tr><td class="n">Red Hat AI Enterprise</td><td>Flat per-node bundle: OpenShift, OpenShift AI and unlimited accelerators</td><td>Quote only</td><td>Per node</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Read the licence unit.</b> NVIDIA AI Enterprise is licensed per GPU — every GPU that runs the software needs a licence, whether it is busy or idle. Red Hat OpenShift AI has two units stacked (OpenShift core-pairs or bare-metal nodes, plus a separate accelerator SKU for each physical GPU). Red Hat AI Enterprise replaces that with one flat per-node rate and unlimited accelerators on AI-dedicated nodes.</p>
+
+<h2 id="breakeven">2. When the licence pays for itself</h2>
+<p>Run:ai's pitch is utilisation: quotas, fair share and GPU fractions let multiple teams share the same pool instead of each reserving whole nodes. The arithmetic is simple — compare the annual licence against the annual cost of the GPUs you can retire by raising utilisation.</p>
+<div class="tbl"><table>
+<thead><tr><th>GPU rented 24/7</th><th>Annual cost per GPU</th><th>NVIDIA AI Enterprise licence ($4,500)</th><th>GPUs you must retire per licensed GPU</th></tr></thead>
+<tbody>
+<tr><td class="n">B300 at $9.50/hr</td><td>$83,220</td><td>$4,500</td><td><b>1 per 18.5 GPUs</b> (a 5.4% lift)</td></tr>
+<tr><td class="n">H100 at $4.50/hr</td><td>$39,420</td><td>$4,500</td><td>1 per 8.8 GPUs (an 11.4% lift)</td></tr>
+<tr><td class="n">B200 at $7.69/hr</td><td>$67,364</td><td>$4,500</td><td>1 per 15 GPUs (a 6.7% lift)</td></tr>
+<tr><td class="n">Owned H100 (depreciation + power)</td><td>~$25,000–$30,000</td><td>$4,500</td><td>1 per ~6 GPUs</td></tr>
+</tbody></table></div>
+<p>Example: 64 B300 GPUs at 40% average utilisation carry $4.80M/year of compute. Raising effective utilisation to 90% would need only ~28 GPUs for the same work — a saving of about $3.0M/year against a $288,000 licence (64 &times; $4,500). Even a much more modest 10-point utilisation gain pays for the licence several times over. On owned hardware where the GPU is already sunk, the maths is less compelling: the licence funds a $150,000/year platform engineer instead.</p>
+
+<h2 id="routes">3. Three routes compared</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Run:ai open source</th><th>NVIDIA AI Enterprise</th><th>Red Hat OpenShift AI</th></tr></thead>
+<tbody>
+<tr><td class="n">Licence cost</td><td>$0</td><td>$4,500/GPU/yr</td><td>Quote — OpenShift units + per-GPU accelerator SKU</td></tr>
+<tr><td class="n">GPU sharing / fractions</td><td>Yes (KAI Scheduler, sharing operator)</td><td>Yes (Run:ai included)</td><td>Yes (vLLM and inference components included)</td></tr>
+<tr><td class="n">Who supports it</td><td>Your platform team</td><td>NVIDIA</td><td>Red Hat (8&times;5 or 24&times;7)</td></tr>
+<tr><td class="n">Best when</td><td>You already run Kubernetes and want zero licence cost</td><td>You need NVIDIA support, NIM and a per-GPU predictable price</td><td>Standardised Red Hat estate or regulated enterprise support</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Run:ai open source is not a limited edition.</b> NVIDIA says a supported version is the same feature edition; commercial support is the difference, not capability.</li>
+  <li><b>NVIDIA AI Enterprise bundles more than Run:ai.</b> NIM microservices, NeMo, AI frameworks and the GPU/networking operators all come with the $4,500 per GPU licence on self-managed systems; availability via CSP marketplace covers AWS and Azure.</li>
+  <li><b>OpenShift AI requires the OpenShift base.</b> Its accelerator SKU is mandatory for every physical GPU and is shared between OpenShift and OpenShift AI if both run on the same cluster; the SLA must match the underlying subscription.</li>
+  <li><b>Free alternatives exist for the scheduler layer.</b> Kueue for job queueing, KAI Scheduler for GPU-aware scheduling, the GPU Operator for drivers and device plugins, and Kubernetes DRA (GA in v1.34) for device requests.</li>
+  <li><b>Slurm remains an option for training.</b> NVIDIA has owned SchedMD (Slurm) since December 15, 2025, and Base Command Manager is free up to 8 accelerators per node without support.</li>
+</ul>
+
+<h2 id="checklist">4. Buying checklist</h2>
+<ol class="steps">
+  <li>Measure current GPU utilisation first (DCGM / GPU Operator metrics). A licence cannot save you 5% if your fleet is already at 90%.</li>
+  <li>Count every GPU that would run the licensed software — the licence is per GPU, idle or busy.</li>
+  <li>Compare the per-GPU-year price with the annual cost of one GPU in your fleet (see table) to get the break-even percentage.</li>
+  <li>If you are on Red Hat, get OpenShift core-pair/node and accelerator SKU pricing separately and compare with the flat per-node Red Hat AI Enterprise bundle.</li>
+  <li>Pilot Run:ai open source before buying — if your platform team can operate it, the incremental value of support is much smaller.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is NVIDIA Run:ai free?</summary><p>Yes. With Run:ai 3.0 (October 13, 2026) the complete platform is open source and NVIDIA states no licence is required to deploy and self-operate it. Commercial support and procurement run through Run:ai standalone, NVIDIA AI Enterprise ($4,500 per GPU per year), Mission Control or cloud marketplaces.</p></details>
+  <details><summary>How much does NVIDIA AI Enterprise cost?</summary><p>List price is $4,500 per GPU for one year, $13,500 for three years, $18,000 for five years (5 for 4) and $22,500 perpetual with five years of support. Education and NVIDIA Inception members pay $1,125 per GPU per year. Run:ai is included at no separate entitlement.</p></details>
+  <details><summary>Does Red Hat OpenShift AI charge per GPU?</summary><p>OpenShift AI mirrors OpenShift's core-pair or bare-metal node units and requires a separate Red Hat AI Accelerator SKU for each physical GPU running AI workloads. Red Hat AI Enterprise instead bundles OpenShift, OpenShift AI and unlimited accelerators at a flat per-node rate. Prices are quote-only.</p></details>
+  <details><summary>Will GPU orchestration pay for itself?</summary><p>On rented B300s at $9.50 per GPU-hour the $4,500 annual licence pays for itself if orchestration lets you retire one GPU for every 18.5 you license — a utilisation lift of about 5%. On H100s at $4.50/hr the threshold is one GPU per 8.8 licensed. On owned, already-sunk GPUs the case is weaker and the alternative is an open-source stack plus a platform engineer.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://docs.nvidia.com/ai-enterprise/planning-resource/licensing-guide/pricing/" target="_blank" rel="noopener nofollow">NVIDIA — AI Enterprise Licensing Guide: Pricing</a><span class="d">$4,500/GPU 1 yr, $9,000 2 yr, $13,500 3 yr, $18,000 4–5 yr, $22,500 perpetual; EDU/Inception $1,125</span></li>
+  <li><a class="t" href="https://www.nvidia.com/en-us/data-center/nvidia-run-ai/get-started/" target="_blank" rel="noopener nofollow">NVIDIA — Get Started With NVIDIA Run:ai for AI Workloads</a><span class="d">Run:ai 3.0 complete platform open source; no licence to self-operate; commercial paths; same feature edition</span></li>
+  <li><a class="t" href="https://www.redhat.com/en/resources/ai-subscription-guide-detail" target="_blank" rel="noopener nofollow">Red Hat — AI subscription guide (Jul 13, 2026)</a><span class="d">OpenShift AI layered units; Red Hat AI Accelerator SKU per GPU; Red Hat AI Enterprise flat per-node bundle; SLA matching</span></li>
+  <li><a class="t" href="https://controlplane.com/blog/post/on-premises-ai-infrastructure-gpu-tpu" target="_blank" rel="noopener nofollow">Control Plane — On-Premises GPU and TPU AI Infrastructure (Dec 4, 2026)</a><span class="d">Free stack: GPU Operator, DRA (GA v1.34), Kueue, KAI Scheduler, Run:ai open source (Oct 13, 2026), Slurm ownership, Base Command Manager</span></li>
+  <li><a class="t" href="https://docs.nvidia.com/reference-architectures/vera-rubin-nvl72-ai-factory/software" target="_blank" rel="noopener nofollow">NVIDIA — Vera Rubin NVL72 AI Factory: Software</a><span class="d">NVIDIA AI Enterprise is licensed per GPU and includes Run:ai with no separate entitlement</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language licensing reference compiled on 2026-12-29 (KST). NVIDIA and Red Hat list prices exclude tax, negotiated discounts and cloud marketplace terms; utilisation savings are illustrative. Confirm current licence units, entitlements and support terms with NVIDIA, Red Hat or your reseller before purchasing.</div>

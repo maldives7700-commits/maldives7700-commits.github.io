@@ -1,0 +1,72 @@
+<p class="lead">"Sovereign cloud" is now a procurement requirement for European public-sector and regulated buyers — and the bill depends on which kind you buy. Controls layered on the standard cloud (Microsoft EU Data Boundary, Google Cloud Data Boundary) run at <b>standard prices plus 0–5%</b>; a separate environment (AWS European Sovereign Cloud, Oracle EU Sovereign Cloud) comes with its own price list, its own account and <b>no shared Savings Plans</b>. And the frontier models are unevenly available: as of December 2026, no separate EU partition runs Anthropic's or OpenAI's frontier models, while Microsoft's EU Data Zone and Google's EU multi-region do — still under US-owned parents.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · cloud provider sovereignty pages, Costfluent sovereign-cloud cost guide (updated Dec 12, 2026), Bardak (Dec 3, 2026), Civo (Feb 4, 2026)</dd></div>
+  <div><dt>AWS European Sovereign Cloud</dt><dd>GA since <b>14 Jan 2026</b> · region eusc-de-east-1, Brandenburg, Germany · separate partition, independent billing in euro, new accounts, no Savings Plans/RI sharing across regions</dd></div>
+  <div><dt>Microsoft</dt><dd>Sovereign Public Cloud = controls inside Azure at standard Azure prices (EU Data Boundary, customer-managed keys, confidential computing, Sovereign Landing Zone) · EKM with Managed HSM GA 20 Oct 2026 · Foundry Data Zone EU deploys OpenAI's newest GPT models</dd></div>
+  <div><dt>Google Cloud</dt><dd>Cloud Data Boundary: EU Data Boundary no extra charge · Assured Workloads packages EU Data Boundary + Support and + Access Justifications charge <b>5% on usage</b> in the folder · EU multi-region serves Gemini and Claude</dd></div>
+  <div><dt>Oracle EU Sovereign Cloud</dt><dd>Frankfurt and Madrid, live since June 2023, EU subsidiaries · same price as Oracle public cloud (third-party blog estimates 15–30% premium) · Cohere Command A, Llama 3.3 70B, gpt-oss</dd></div>
+  <div><dt>Model availability gap</dt><dd>Separate EU partitions: Gemma 4, Amazon Nova Pro/Lite (no Claude on AWS ESC) · Microsoft Data Zone EU: newest OpenAI GPT · Google EU multi-region: Gemini, Claude</dd></div>
+  <div><dt>Korea</dt><dd>PIPA data-residency and 72-hour breach notice · AWS ap-northeast-2, GCP asia-northeast3, Azure Korea Central, Naver Cloud KR-1/KR-2, KT Cloud, NHN Cloud · Korea AI Basic Act in force since 22 Jan 2026</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="compare">1. The four EU sovereign offers, side by side</h2>
+<div class="tbl"><table>
+<thead><tr><th>Offer</th><th>What it is</th><th>Operated by</th><th>Frontier AI models inside</th><th>Price effect</th></tr></thead>
+<tbody>
+<tr><td class="n">AWS European Sovereign Cloud</td><td>Separate partition, own accounts and billing in euro</td><td>German subsidiaries of AWS; EU-resident staff</td><td>Gemma 4, Nova Pro/Lite; no Claude; Mistral/OpenAI open-weight announced</td><td>Own price list; no shared Savings Plans; data transfer in free, out tiered</td></tr>
+<tr><td class="n">Microsoft Sovereign Public Cloud</td><td>Controls inside global Azure (EU Data Boundary)</td><td>Microsoft, EU-resident oversight rolling out</td><td>Foundry Data Zone EU incl. newest GPT models</td><td>Standard Azure prices + cost of keys/confidential SKUs</td></tr>
+<tr><td class="n">Google Cloud Data Boundary</td><td>Regional boundaries + access controls inside public cloud</td><td>Google, with partner oversight options</td><td>Gemini, Claude, Mistral on Vertex AI processed in EU</td><td>Free EU Data Boundary; <b>+5%</b> for Support / Access Justifications packages</td></tr>
+<tr><td class="n">Oracle EU Sovereign Cloud</td><td>Separate realm, Frankfurt and Madrid</td><td>EU subsidiaries of Oracle</td><td>Cohere Command A, Llama 3.3 70B, gpt-oss (dedicated clusters)</td><td>Same list price as Oracle public cloud (some analyses estimate +15–30%)</td></tr>
+<tr><td class="n">Partner clouds (Bleu, S3NS)</td><td>Capgemini/Orange and Thales operating Microsoft/Google tech</td><td>French companies; SecNumCloud in progress</td><td>Mostly open-weight models</td><td>Partner-set pricing</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>The jurisdiction caveat:</b> all four of the US-owned offers keep the parent company under US jurisdiction, and the US CLOUD Act turns on whether the provider has possession, custody or control of the data. A separate EU partition changes where data sits and who operates it, not who owns the company. For data that must be out of reach of US law, the options are a European-owned provider, a SecNumCloud-qualified operator, or your own hardware (Google Distributed Cloud air-gapped now runs Gemini).</p>
+
+<h2 id="shape">2. Separate environment or controls on the standard cloud?</h2>
+<ul>
+  <li><b>Separate environment = everything resets.</b> New AWS accounts are not interoperable with other Regions; billing runs in euro with a separate invoice; several cost-management features (legacy CUR, split cost allocation data, billing views, AWS Billing Conductor) are missing; group sharing of Savings Plans and Reserved Instances is not available. Commitments bought in existing accounts do not cover usage there.</li>
+  <li><b>Controls on the standard cloud = price list unchanged.</b> Microsoft says you pay standard Azure prices for Sovereign Public Cloud; extra cost comes from the SKUs you choose for the controls (confidential computing, customer-managed keys). Google's EU Data Boundary is free, but its two premium Assured Workloads packages carry 5% on all Google Cloud service usage in the folder.</li>
+  <li><b>Fewer services.</b> A service that does not exist in the target environment has no price there, and any architecture that depends on it must change. Check the service list before committing.</li>
+  <li><b>Data transfer.</b> Data moving between the separate and standard environment leaves one and enters the other. AWS lists data transfer in as free and out as tiered, at each side's price list.</li>
+</ul>
+
+<h2 id="workload">3. What an AI workload looks like in each</h2>
+<ol class="steps">
+  <li><b>EU public sector, open-weight models acceptable.</b> AWS European Sovereign Cloud (Gemma 4, Nova) or Oracle EU Sovereign Cloud (Llama 3.3, gpt-oss). Budget a fresh commitment plan and new accounts; no existing Savings Plans apply.</li>
+  <li><b>EU enterprise that needs GPT or Gemini.</b> Microsoft Sovereign Public Cloud with Foundry Data Zone EU, or Google Cloud Data Boundary on Vertex AI (Gemini, Claude). Pay standard prices plus the controls — and accept that the provider remains US-owned.</li>
+  <li><b>Strict "US law cannot reach it".</b> European-owned provider, a SecNumCloud-qualified operator such as S3NS or Bleu, or your own hardware with an air-gapped stack. Expect mostly open-weight models.</li>
+  <li><b>Korea data residency.</b> AWS ap-northeast-2 (Seoul), Google asia-northeast3, Azure Korea Central, or domestic clouds Naver Cloud, KT Cloud, NHN Cloud. PIPA requires 72-hour breach notice and constrains cross-border transfers; the Korea AI Basic Act adds AI-specific duties from January 2026.</li>
+</ol>
+
+<h2 id="checklist">4. Contract questions before signing</h2>
+<ul>
+  <li>Does the contract or only the documentation bind the provider on data location and EU personnel? (Microsoft and Google commitments vary between contract and documentation.)</li>
+  <li>Which models are actually available in the sovereign environment — not just the region?</li>
+  <li>Are existing commitments (Savings Plans, Reserved Instances) transferable? In AWS ESC they are not.</li>
+  <li>Who is the contracting entity and what currency is the invoice?</li>
+  <li>What is the exit path: can you export data and what are the egress charges?</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is the AWS European Sovereign Cloud more expensive?</summary><p>It has its own pricing pages, offers Private Pricing to eligible customers and bills in euro. Because it is a separate partition, existing Savings Plans and Reserved Instances cannot be shared into it, so the effective cost is usually higher than an equivalent standard-region deployment. There is no flat percentage premium — compare service by service.</p></details>
+  <details><summary>Does Google Cloud charge extra for EU data residency?</summary><p>Google Cloud's EU Data Boundary control package carries no additional charge. Two premium Assured Workloads packages (EU Data Boundary and Support; EU Data Boundary with Access Justifications) charge 5% on all Google Cloud service usage within the folder, shown as a separate Assured Workloads line.</p></details>
+  <details><summary>Which sovereign cloud can run OpenAI or Anthropic models?</summary><p>As of December 2026, none of the separate EU partitions runs Anthropic or OpenAI frontier models. Inside the global clouds, Microsoft's Data Zone EU serves OpenAI's newest GPT models and Google's EU multi-region serves Gemini and Claude — but both parents remain US companies.</p></details>
+  <details><summary>What is Korea's equivalent?</summary><p>Korea does not have a separate sovereign partition like AWS ESC; data residency is met through the Seoul regions of AWS, Google Cloud and Azure or through domestic providers Naver Cloud, KT Cloud and NHN Cloud. PIPA and the Korea AI Basic Act (in force 22 January 2026) set the compliance baseline.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://costfluent.com/handbook/europe/sovereign-cloud-offerings" target="_blank" rel="noopener nofollow">Costfluent — Sovereign cloud costs at AWS, Microsoft and Google (updated Dec 12, 2026)</a><span class="d">AWS ESC separate accounts, euro billing, missing cost features, no Savings Plans sharing; Microsoft standard prices; Google 5% Assured Workloads packages</span></li>
+  <li><a class="t" href="https://bardak.ai/posts/sovereign-cloud-europe" target="_blank" rel="noopener nofollow">Ivan Bardak — Sovereign cloud in Europe: AI offers compared (Dec 3, 2026)</a><span class="d">Model availability per offer; AWS ESC GA Jan 14, 2026; no Claude in ESC; CLOUD Act caveat</span></li>
+  <li><a class="t" href="https://ezratriad.com/sovereign-cloud-hyperscaler-lock-in-contracts/" target="_blank" rel="noopener nofollow">EzraTriad — Sovereign Cloud: Contract Terms to Check Before Signing (Nov 8, 2026)</a><span class="d">What each provider commits to in contract vs documentation: data location and EU personnel</span></li>
+  <li><a class="t" href="https://www.civo.com/blog/the-economics-of-a-sovereign-cloud" target="_blank" rel="noopener nofollow">Civo — The economics of a sovereign cloud (Feb 4, 2026)</a><span class="d">Third-party estimate of a 15–30% premium for Oracle EU Sovereign Cloud vs its public cloud</span></li>
+  <li><a class="t" href="https://cloud.google.com/sovereign-cloud" target="_blank" rel="noopener nofollow">Google Cloud — Sovereign Cloud (product page)</a><span class="d">Regional data boundaries including South Korea; partner oversight; External Key Manager and Key Access Justifications</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language compliance and cost reference compiled on 2026-12-29 (KST). Sovereignty controls, model availability and pricing change frequently; contract terms and legal jurisdiction questions require your own counsel. Confirm current service availability and prices with each provider before committing.</div>

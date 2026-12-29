@@ -1,0 +1,84 @@
+<p class="lead">SageMaker AI is not the cheapest way to serve an open-weight model on AWS — it carries a <b>~25% management premium</b> over the same EC2 instance (ml.g5.2xlarge at $1.512/hr vs the identical g5.2xlarge at $1.212/hr on demand, or ~$0.73/hr on a 1-year Savings Plan). What the premium buys is autoscaling, health checks, multi-model endpoint routing and Inference Components without running Kubernetes. This guide compares <b>SageMaker AI endpoints, EKS, raw EC2 and SageMaker HyperPod</b> on list price, cold-start and operational cost so you can decide where the 25% is worth paying.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · AWS SageMaker/EC2 pricing pages and AWS Builder Center guidance (Aug–Oct 2026), devopsity comparison (Jul 2026)</dd></div>
+  <div><dt>Premium, same instance</dt><dd>ml.g5.2xlarge <b>$1.512/hr</b> on SageMaker vs g5.2xlarge <b>$1.212/hr</b> on EC2 on demand (~$0.73/hr on a 1-year Savings Plan) — ~25% more</dd></div>
+  <div><dt>SageMaker rates (eu-west-2)</dt><dd>ml.g5.xlarge ~$1.41/hr · ml.g5.2xlarge ~$1.89/hr · ml.g5.12xlarge ~$7.09/hr · ml.p4d.24xlarge (8×A100) ~$37.69/hr · ml.inf2.xlarge ~$0.76/hr</dd></div>
+  <div><dt>EC2 rates (eu-west-2)</dt><dd>g5.xlarge ~$1.01/hr · g5.2xlarge $1.21/hr · g5.12xlarge ~$5.67/hr · g6.xlarge ~$0.98/hr · p5.48xlarge (8×H100) $98.32/hr on demand, spot ~$39.33/hr</dd></div>
+  <div><dt>EKS fixed cost</dt><dd>$0.10/hr cluster ($73/month) + ALB ~$25/month; Karpenter or Cluster Autoscaler scales GPU nodes</dd></div>
+  <div><dt>Cold start</dt><dd>SageMaker endpoint provision plus weight load: 5–15 minutes for large models · EKS P5/P6 node scale-up: 5–20 minutes · Fast Model Loader shortens SageMaker weight load</dd></div>
+  <div><dt>Break-even vs Bedrock</dt><dd>~250,000 requests/month with 500-token prompts is the common crossover where a dedicated SageMaker endpoint beats per-token Bedrock</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="price">1. The same GPU, three ways</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>What you manage</th><th>What AWS manages</th><th>Billing unit</th><th>Example (1×A10G, 24GB)</th></tr></thead>
+<tbody>
+<tr><td class="n">Raw EC2 + container</td><td>Deployment, scaling, monitoring, failover</td><td>Hardware, hypervisor</td><td>Instance-hour</td><td>g5.xlarge $1.01/hr (~$737/mo)</td></tr>
+<tr><td class="n">EKS (Kubernetes)</td><td>Cluster ops, GPU scheduling, autoscaling logic</td><td>Control plane, node provisioning</td><td>EC2 instance-hour + $73/mo cluster</td><td>g5.xlarge $1.01/hr + $73/mo + ALB ~$25</td></tr>
+<tr><td class="n">SageMaker Inference</td><td>Model container, instance selection</td><td>Deployment, scaling, load balancing, health checks</td><td>Instance-hour with management premium</td><td>ml.g5.xlarge ~$1.41/hr (~$1,015/mo)</td></tr>
+<tr><td class="n">SageMaker HyperPod</td><td>Workload orchestration (Slurm/K8s)</td><td>Cluster lifecycle, health monitoring, node replacement</td><td>Instance-hour (reserved cluster)</td><td>Pay for the cluster whether or not it is serving</td></tr>
+<tr><td class="n">Amazon Bedrock</td><td>Nothing</td><td>Everything</td><td>Per 1M input/output tokens or provisioned throughput</td><td>No GPU instance at all</td></tr>
+</tbody></table></div>
+<p>The premium is close to a flat surcharge: ml.g5.2xlarge costs $1.512/hr against $1.212/hr for the same EC2 shape — about 25% — and the gap is similar for ml.g5.xlarge ($1.41 against $1.01, ~40% in eu-west-2 list prices read in July 2026; regional rates vary). On a 24/7 endpoint, a 25% premium is the price of not running a control plane.</p>
+
+<h2 id="when">2. When each option wins</h2>
+<div class="tbl"><table>
+<thead><tr><th>If you…</th><th>Pick</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">Want model → endpoint in minutes, no infra team</td><td>SageMaker Inference</td><td>Managed HTTPS endpoint, autoscaling, A/B routing, Model Monitor</td></tr>
+<tr><td class="n">Serve several models on shared GPUs</td><td>SageMaker Inference Components</td><td>Multiple models on one endpoint, per-model scaling</td></tr>
+<tr><td class="n">Already run Kubernetes for everything else</td><td>EKS + Karpenter / KEDA</td><td>Inference becomes another workload; canary and traffic splitting built in</td></tr>
+<tr><td class="n">Need the lowest $/token at steady high volume</td><td>EC2 + vLLM (or EKS spot)</td><td>Spot 60–70% discount, Capacity Blocks for flat pricing, no management premium</td></tr>
+<tr><td class="n">Train and serve on one large GPU fleet</td><td>SageMaker HyperPod</td><td>Automatic detection and replacement of unhealthy nodes; Slurm or EKS</td></tr>
+<tr><td class="n">Have unpredictable, low-volume traffic</td><td>Bedrock</td><td>No idle GPU bill; per-token pricing</td></tr>
+</tbody></table></div>
+
+<h2 id="scenarios">3. Three worked monthly bills</h2>
+<ol class="steps">
+  <li><b>Single 8B model, 24/7, low traffic.</b> SageMaker ml.g5.xlarge at ~$1.41/hr × 720 h = <b>~$1,015/month</b>. The same workload on EKS with one g5.xlarge on demand: $1.01 × 720 + $73 cluster + ~$25 ALB = <b>~$825/month</b> — about $190 cheaper, but you own the deployment, scaling and health checks.</li>
+  <li><b>Medium traffic (50K requests/day), serving Llama-class 8B.</b> SageMaker endpoint around $810/month (one instance); EKS with two g5.xlarge spot instances at ~$0.40/hr = $576 + $73 + $25 = <b>~$674/month</b>. The EKS saving comes from spot and high utilisation; without spot the saving is only the management premium.</li>
+  <li><b>High traffic (500K requests/day).</b> A development-blog comparison for the same 8B-class workload shows Bedrock at roughly 3× the SageMaker bill and ~9× the six-spot-instance EKS bill. At this volume a dedicated fleet on EKS with vLLM batching is the clear cost winner — provided you have the platform team to keep it reliable.</li>
+</ol>
+
+<h2 id="hidden">4. The costs the hourly rate does not show</h2>
+<ul>
+  <li><b>Cold start.</b> A SageMaker real-time endpoint takes 5–15 minutes to provision a large model instance; EKS P5/P6 nodes take 5–20 minutes to scale up. Fast Model Loader cuts the weight-load portion on SageMaker, but neither is a scale-to-zero solution — keep a warm minimum for customer-facing endpoints.</li>
+  <li><b>Multi-node inference.</b> EKS multi-node tensor parallelism needs LeaderWorkerSet or the MPI operator; SageMaker HyperPod exists for that case but you pay for the cluster around the clock.</li>
+  <li><b>Spot interruption.</b> EC2 spot is 60–70% cheaper but can reclaim capacity; only use it for stateless or checkpointed inference with a fallback.</li>
+  <li><b>Capacity Blocks.</b> For predictable bursts, EC2 Capacity Blocks for ML give a flat hourly rate with no per-token variability — for example a p5.48xlarge (8×H100) node lists at $75.96/hr in Seoul against $98.32/hr on-demand in eu-west-2.</li>
+  <li><b>Savings Plans.</b> SageMaker AI Savings Plans, Compute Savings Plans and EC2 Instance Savings Plans apply differently to SageMaker vs EKS vs EC2 — model the 1-year and 3-year committed rates before assuming EC2 is cheaper.</li>
+</ul>
+
+<h2 id="checklist">5. Decision checklist</h2>
+<ul>
+  <li>Compute the break-even against Bedrock at your request volume (roughly 250K requests/month at 500-token prompts).</li>
+  <li>Multiply the instance rate by 730 hours for a 24/7 endpoint — an idle SageMaker endpoint is billed around the clock.</li>
+  <li>Add the EKS fixed cost ($73/month + load balancer) and the engineering time to run Kubernetes.</li>
+  <li>Check whether a Savings Plan or Capacity Block applies to the chosen service.</li>
+  <li>Measure cold-start and scale-up time for your model size before promising a latency SLO.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is SageMaker more expensive than EC2?</summary><p>Yes — roughly 25% more for the same instance type. ml.g5.2xlarge is $1.512/hr on SageMaker versus $1.212/hr for g5.2xlarge on EC2 on demand. The premium covers deployment, autoscaling, load balancing and health checks.</p></details>
+  <details><summary>What is SageMaker Inference Components?</summary><p>It lets you host multiple models on one SageMaker endpoint with per-model scaling and routing — useful for multi-model serving on shared GPU capacity. SageMaker HyperPod is the managed GPU cluster for large multi-node training and persistent inference.</p></details>
+  <details><summary>When does a dedicated endpoint beat Bedrock?</summary><p>Around 250,000 requests a month with 500-token prompts is the common crossover in 2026 comparisons. Below that, per-token Bedrock is usually cheaper because there is no idle GPU; above it, a dedicated SageMaker endpoint or EKS fleet wins.</p></details>
+  <details><summary>Is EKS cheaper than SageMaker for GPU inference?</summary><p>For a single small endpoint the difference is about $190 a month (SageMaker ~$1,015 vs EKS ~$825). With spot instances and high utilisation, EKS can be 40–60% cheaper than an on-demand SageMaker endpoint, but you take on Kubernetes and autoscaling work.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://builder.aws.com/content/3Hrm6T8Jb5uQtQfon0aBhSDNWvY/choosing-where-to-run-llm-inference-on-aws-ec2-eks-sagemaker-hyperpod-and-bedrock" target="_blank" rel="noopener nofollow">AWS Builder Center — Choosing Where to Run LLM Inference on AWS: EC2, EKS, SageMaker, HyperPod, and Bedrock (Aug 13, 2026)</a><span class="d">What each option manages vs gives up; cold starts 5–15 min SageMaker, 5–20 min EKS P5/P6 scale-up</span></li>
+  <li><a class="t" href="https://devopsity.com/blog/running-llm-inference-on-aws-bedrock-vs-sagemaker-vs-self-hosted-eks/" target="_blank" rel="noopener nofollow">Devopsity — SageMaker vs Bedrock vs Self-Hosted EKS: LLM Cost 2026 (Jul 10, 2026)</a><span class="d">ml.g5/ml.p4d/ml.inf2 rates; EC2 rates and spot; worked $810–$1,450/month scenarios; ~250K requests/month break-even vs Bedrock</span></li>
+  <li><a class="t" href="https://www.nextgencodingcompany.com/insights/ray-on-kubernetes-vs-sagemaker-inference-cost" target="_blank" rel="noopener nofollow">NextGen — Ray on EKS vs SageMaker: Real Inference Cost Benchmarks (Nov 15, 2026)</a><span class="d">ml.g5.2xlarge $1.512/hr on SageMaker vs g5.2xlarge $1.212/hr EC2 or ~$0.73/hr on a 1-year Savings Plan</span></li>
+  <li><a class="t" href="https://builder.aws.com/content/3L2Kp1nMTVY42NaVMPNWQ1gGUds/llms-on-aws-services-only" target="_blank" rel="noopener nofollow">AWS Builder Center — LLMs on AWS, services only (Oct 22, 2026)</a><span class="d">Billing units across Bedrock, SageMaker AI and EKS; Inference Components autoscaling to zero</span></li>
+  <li><a class="t" href="https://catalog.us-east-1.prod.workshops.aws/workshops/601421a3-c420-4f09-8a90-09f03cd9da3e/en-US" target="_blank" rel="noopener nofollow">AWS Workshop — Navigating LLM Inference on AWS: Bedrock, SageMaker, HyperPod, and EKS</a><span class="d">Pricing model and commitment options per service</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-29 (KST). AWS list prices vary by region and change frequently; the figures shown are list prices from the cited pages and exclude storage, networking and tax. Confirm current rates, Savings Plan applicability and cold-start behaviour in your target region before budgeting.</div>

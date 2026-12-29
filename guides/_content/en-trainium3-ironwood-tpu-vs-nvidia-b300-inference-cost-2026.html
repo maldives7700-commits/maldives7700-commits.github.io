@@ -1,0 +1,86 @@
+<p class="lead">In 2027 the real choice for large-model inference is no longer "which NVIDIA card" but "which accelerator family": AWS Trainium3 at <b>$4.47 per chip-hour</b> (64-chip Capacity Block), Google's Ironwood TPU7x at <b>$12.00 on demand / $5.40 on a three-year commit</b>, or an NVIDIA B300/GB300 at roughly $9.50–$18.80 per GPU-hour. On raw collocation price Trainium3 looks three times cheaper than Ironwood; on measured cost per million tokens the two are often within 20–40% of each other. This guide breaks down the list prices, the benchmark results and the break-even math you need to pick one.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · AWS Capacity Blocks and Google Cloud TPU price lists read Dec 2–17, 2026; InferenceX and SemiAnalysis benchmarks Sep–Nov 2026</dd></div>
+  <div><dt>Trainium3</dt><dd>u-trn3x64 UltraServer (64 chips) $286.08/hr &rarr; <b>$4.47/chip-hr</b> · Capacity Blocks are prepaid reservations up to 182 days · Trainium3SR in limited preview since Dec 14, 2026</dd></div>
+  <div><dt>Ironwood (TPU7x)</dt><dd>On-demand $12.00/chip-hr (Iowa) · DWS Flex-start $6.00 · 1-year $8.40 · 3-year <b>$5.40</b> · TPU v5e $1.20, v5p $4.20 for comparison</dd></div>
+  <div><dt>NVIDIA reference</dt><dd>AWS Capacity Block GB200 $10.58/hr, Vera Rubin $28.93/hr · on-demand B300 $9.50–$18.80 · B200 $7.69–$14.38 · H200 $5.40–$8.14 (Dec 2026 neocloud rates)</dd></div>
+  <div><dt>Benchmark (GLM-5.3 744B, 171 tok/s/user)</dt><dd>TPU7x 25,817 tok/s/chip at <b>$0.013/M tokens</b> · Trainium3 PDS 17,933 tok/s/chip at $0.016/M · TPU7x 20% cheaper per token</dd></div>
+  <div><dt>Benchmark (246 tok/s/user)</dt><dd>TPU7x 20,205 tok/s/chip at $0.017/M · Trainium3 9,837 at $0.030/M · TPU7x 44% cheaper</dd></div>
+  <div><dt>Maia</dt><dd>Azure Maia 200 has no published rate (as of Dec 15, 2026); Maia 300 production begins 2027</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="price">1. Published list prices, per accelerator-hour</h2>
+<div class="tbl"><table>
+<thead><tr><th>Accelerator</th><th>Purchase model</th><th>List rate</th><th>Per dense FP8 PFLOPS</th><th>Per TB/s bandwidth</th></tr></thead>
+<tbody>
+<tr><td class="n">Trainium3 (AWS)</td><td>Capacity Block, 64-chip UltraServer</td><td><b>$4.47/chip-hr</b></td><td>~$1.78</td><td>~$0.91</td></tr>
+<tr><td class="n">Trainium2 (AWS)</td><td>Capacity Block, trn2.48xlarge (16 chips)</td><td>$2.235/chip-hr</td><td>—</td><td>—</td></tr>
+<tr><td class="n">Ironwood TPU7x (Google)</td><td>On demand, Iowa</td><td>$12.00/chip-hr</td><td>~$2.61</td><td>—</td></tr>
+<tr><td class="n">Ironwood TPU7x</td><td>1-year commitment</td><td>$8.40/chip-hr</td><td>—</td><td>—</td></tr>
+<tr><td class="n">Ironwood TPU7x</td><td>3-year commitment</td><td><b>$5.40/chip-hr</b></td><td>—</td><td>—</td></tr>
+<tr><td class="n">GB200 (AWS)</td><td>Capacity Block</td><td>$10.58/GPU-hr</td><td>~$2.12</td><td>~$1.32</td></tr>
+<tr><td class="n">Vera Rubin (AWS)</td><td>Capacity Block</td><td>$28.93/GPU-hr</td><td>~$1.65</td><td>~$1.51</td></tr>
+<tr><td class="n">B300 (neocloud)</td><td>On demand, Dec 2026</td><td>$9.50–$18.80/GPU-hr</td><td>—</td><td>—</td></tr>
+</tbody></table></div>
+<p>The per-PFLOPS and per-bandwidth columns are the guide's own arithmetic from vendor peak specifications and list prices (AWS Capacity Blocks pricing read Dec 17, 2026). On paper Trainium3 buys decode bandwidth at about $0.91 per TB/s against $1.32 for GB200 — the reason AWS positions it as a decode-heavy inference chip. Ironwood's $12 on-demand rate looks expensive until you apply the three-year commitment, which brings it to $5.40 — close to Trainium3.</p>
+
+<h2 id="bench">2. Measured: cost per million tokens on the same model</h2>
+<p>SemiAnalysis InferenceX ran GLM-5.3 744B on both TPU7x (Ironwood) and Trainium3 PDS (Nov 2, 2026). The same model, same precision (fp4 where available), same agentic trace set — the only difference is the silicon and serving stack.</p>
+<div class="tbl"><table>
+<thead><tr><th>Interactivity target</th><th>TPU7x tok/s/chip</th><th>TPU7x $/M tokens</th><th>Trainium3 tok/s/chip</th><th>Trainium3 $/M tokens</th><th>TPU7x advantage</th></tr></thead>
+<tbody>
+<tr><td class="n">171 tok/s/user</td><td>25,817</td><td><b>$0.013</b></td><td>17,933</td><td>$0.016</td><td>20% cheaper · 44% more tok/s</td></tr>
+<tr><td class="n">246 tok/s/user</td><td>20,205</td><td><b>$0.017</b></td><td>9,837</td><td>$0.030</td><td>44% cheaper · 105% more tok/s</td></tr>
+<tr><td class="n">320 tok/s/user</td><td>15,910</td><td><b>$0.021</b></td><td>5,586</td><td>$0.052</td><td>60% cheaper · 185% more tok/s</td></tr>
+</tbody></table></div>
+<p>Against NVIDIA, SemiAnalysis's September 2026 Ironwood run (Qwen3.5 397B, FP8, 100 tok/s/user) put Ironwood at <b>$0.181 per million total tokens</b> versus $0.222 for B200 and $0.276 for B300 — about 19% below B200 and 34% below B300. At high concurrency Ironwood led on throughput too (9,364 tok/s/chip at 20 tok/s/user vs 8,903 B200, 8,925 B300), though its mean time-to-first-token was higher (5.41 s vs 3.75 s B200, 2.40 s B300). Two caveats keep this from being a blanket verdict: Ironwood has no native FP4, and a GB300 NVL72 running disaggregated serving held about a 30% performance-per-dollar edge over Ironwood in the middle of the latency range using FP4.</p>
+
+<h2 id="workload">3. Three workloads, three answers</h2>
+<ol class="steps">
+  <li><b>High-throughput batch summarisation (interactivity not critical).</b> Run at 100–170 tok/s/user. TPU7x is the cheapest option on the InferenceX curve at $0.013/M tokens; Trainium3 is within 20–30%. The three-year Ironwood commitment ($5.40/chip-hr) or an AWS Capacity Block keeps the fixed price locked for the term.</li>
+  <li><b>Interactive chat agent (250+ tok/s/user).</b> The Trainium3 cost per token rises steeply above 246 tok/s/user ($0.030 &rarr; $0.052/M) while TPU7x degrades more gracefully. This is where TPU7x or a small NVFP4-optimised B300/GB300 deployment wins. Include speculative decoding and prefix caching in the test — both change the ranking.</li>
+  <li><b>Agentic coding traces with long cached contexts.</b> The benchmark reruns grow context turn over turn with most tokens served from cache; KV transfer between nodes, prefix-aware routing and cache capacity matter as much as raw chip throughput. Measure your real trace, not a fixed-sequence hello-world.</li>
+</ol>
+
+<h2 id="caveats">4. What the list prices hide</h2>
+<ul>
+  <li><b>AWS sells Capacity Blocks, not a liquid spot market.</b> A Trainium3 Capacity Block is a prepaid reservation for a fixed window (up to 182 days) — you cannot release it in five minutes the way you can a GPU spot instance. Commit only once your utilisation is predictable.</li>
+  <li><b>Ironwood's $12 on-demand rate is not the typical enterprise price.</b> Google discounts hard for commitment: $6 DWS Flex, $8.40 one year, $5.40 three years. A fair comparison uses the same term length on both sides.</li>
+  <li><b>Performance-per-dollar depends on which FP4/FP8 path you use.</b> NVIDIA's NVFP4 beats TPU7x FP8 on raw economics but can carry an accuracy cost; if your model needs fp8 parity, rerun the benchmark at that precision.</li>
+  <li><b>The stack is still moving.</b> Trainium3SR entered limited preview on December 14, 2026, and both Google's and AWS's serving software stacks ship updates weekly. Re-test every time you renew a block.</li>
+  <li><b>Capacity, not list price, is the binding constraint.</b> Capacity Blocks sell out for popular windows, and Ironwood capacity is allocated by Google Cloud. A listed rate guarantees nothing about availability in March 2027.</li>
+</ul>
+
+<h2 id="checklist">5. Procurement checklist</h2>
+<ul>
+  <li>Benchmark on <b>your model and your prompt/trace distribution</b> — one large MoE model tells you little about a 14B dense model.</li>
+  <li>Measure the three numbers together: tokens/s per chip, $/M output tokens, and p95 time-to-first-token.</li>
+  <li>Apply the same commitment term on both sides (on-demand vs on-demand; three-year vs three-year).</li>
+  <li>Add data-ingress, storage and orchestration costs; a chip-hour price is not a serving cost.</li>
+  <li>Check whether the provider requires a minimum cluster (64 Trainium3 chips, TPU pods) before you can rent at the list rate.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Which is cheaper per token in December 2026: Trainium3 or Ironwood TPU7x?</summary><p>On SemiAnalysis's GLM-5.3 744B benchmark, Ironwood TPU7x was cheaper per million tokens at every measured interactivity point: $0.013 vs $0.016 at 171 tok/s/user, $0.017 vs $0.030 at 246 tok/s/user, and $0.021 vs $0.052 at 320 tok/s/user. The gap widens as you demand lower latency.</p></details>
+  <details><summary>How much does an AWS Trainium3 Capacity Block cost?</summary><p>An u-trn3x64 UltraServer reservation (64 Trainium3 chips) lists at $286.08 per hour, or $4.47 per chip-hour, per AWS's Capacity Blocks pricing page updated December 2, 2026. Capacity Blocks are prepaid reservations for up to 182 days.</p></details>
+  <details><summary>How does Ironwood compare with B200 and B300?</summary><p>SemiAnalysis put Ironwood at $0.181 per million total tokens at 100 tok/s/user versus $0.222 for B200 and $0.276 for B300, using a TCO model rather than Google's rental price. With FP4 and disaggregated serving, a GB300 NVL72 held about a 30% performance-per-dollar edge over Ironwood in the middle latency range.</p></details>
+  <details><summary>Should I wait for Azure Maia 300?</summary><p>Azure has not published a Maia 200 price and says Maia 300 production begins in 2027. Without a public rate card there is nothing to model; shortlist Trainium3, Ironwood and NVIDIA GPUs for now and revisit Maia once pricing is published.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://inferencex.semianalysis.com/compare/glm-5-3-tpuv7-vs-trn3" target="_blank" rel="noopener nofollow">InferenceX (SemiAnalysis) — GLM 5.3 744B: TPU7x vs Trainium3 PDS (Nov 2, 2026)</a><span class="d">tok/s/chip and $/M tokens at 171, 246 and 320 tok/s/user</span></li>
+  <li><a class="t" href="https://newsletter.semianalysis.com/p/tpu-strikes-the-king" target="_blank" rel="noopener nofollow">SemiAnalysis — The Iron(wood) Throne: Google's TPU Stakes Its Claim on Inference (Nov 5, 2026)</a><span class="d">$0.181/M vs B200 $0.222 and B300 $0.276 at 100 tok/s/user; FP8 parity and FP4 caveats</span></li>
+  <li><a class="t" href="https://futuretweets.com/aws-trainium-vs-google-tpu-vs-azure-maia-2026/" target="_blank" rel="noopener nofollow">FutureTweets — AWS Trainium3 vs Google TPU vs Azure Maia (Dec 15, 2026)</a><span class="d">Published per-chip rates: Trainium3 $4.47, Ironwood $12.00 on-demand / $8.40 1-yr / $5.40 3-yr; Maia no public rate</span></li>
+  <li><a class="t" href="https://aidatacenterguide.com/part-7-compute-silicon-and-system-integration/7-4-hyperscaler-xpus-tpu-trainium-inferentia-maia-mtia" target="_blank" rel="noopener nofollow">AI Data Center Guide — Hyperscaler XPUs: TPU, Trainium/Inferentia, Maia, MTIA (Jul 2026)</a><span class="d">Capacity Block rates $4.47 Trainium3, $10.58 GB200, $28.93 Vera Rubin; per-PFLOPS and bandwidth math</span></li>
+  <li><a class="t" href="https://computeneutral.com/chips/google-tpu" target="_blank" rel="noopener nofollow">Compute Neutral — Google TPUs: How to Rent TPU Capacity and Costs (Dec 16, 2026)</a><span class="d">Ironwood $12.00 on-demand, $5.40 three-year; corrected per-FP8 comparisons</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing and benchmark reference compiled on 2026-12-29 (KST). Accelerator prices, Capacity Block availability and benchmark results change frequently. Listed rates exclude storage, networking and tax unless stated; benchmark figures come from third-party runs on a single large model. Confirm current rates and terms with AWS and Google Cloud before committing.</div>

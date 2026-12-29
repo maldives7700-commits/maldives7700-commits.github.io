@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI FinOps and GPU Cost Allocation in 2027: Chargeback for Shared GPUs and LLM Spend — Vantage, CloudZero, Finout, Kubecost, OpenCost and Infracost</title>
+<meta name="description" content="A single 8-GPU node at $30 per GPU-hour costs $175,200 a month, and token invoices from OpenAI, Anthropic and Cursor never appear in the cloud bill. FinOps tools price three ways: Vantage in spend tiers up to $200/month, Kubecost Enterprise per core at $63.60/core/year (250-core minimum, $15,900/year), and CloudZero or Finout on custom quotes. This guide compares pricing and explains why usage-based (Kubecost) and reservation-based (CloudZero) GPU allocation give different chargeback answers.">
+<meta name="keywords" content="AI FinOps tools pricing, GPU cost allocation, GPU chargeback Kubernetes, Kubecost pricing 2027, Vantage pricing, CloudZero cost, Finout pricing, OpenCost free, Infracost pricing, LLM token cost management">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI FinOps and GPU Cost Allocation in 2027: Chargeback for Shared GPUs and LLM Spend — Vantage, CloudZero, Finout, Kubecost, OpenCost and Infracost">
+<meta property="og:description" content="A single 8-GPU node at $30 per GPU-hour costs $175,200 a month, and token invoices from OpenAI, Anthropic and Cursor never appear in the cloud bill. FinOps tools price three ways: Vantage in spend tiers up to $200/month, Kubecost Enterprise per core at $63.60/core/year (250-core minimum, $15,900/year), and CloudZero or Finout on custom quotes. This guide compares pricing and explains why usage-based (Kubecost) and reservation-based (CloudZero) GPU allocation give different chargeback answers.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-ai-finops-gpu-cost-allocation-chargeback-2026.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-ai-finops-gpu-cost-allocation-chargeback-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"AI FinOps and GPU Cost Allocation in 2027: Chargeback for Shared GPUs and LLM Spend — Vantage, CloudZero, Finout, Kubecost, OpenCost and Infracost","item":"https://maldives7700-commits.github.io/guides/en-ai-finops-gpu-cost-allocation-chargeback-2026.html"}]},{"@type":"Article","headline":"AI FinOps and GPU Cost Allocation in 2027: Chargeback for Shared GPUs and LLM Spend — Vantage, CloudZero, Finout, Kubecost, OpenCost and Infracost","description":"A single 8-GPU node at $30 per GPU-hour costs $175,200 a month, and token invoices from OpenAI, Anthropic and Cursor never appear in the cloud bill. FinOps tools price three ways: Vantage in spend tiers up to $200/month, Kubecost Enterprise per core at $63.60/core/year (250-core minimum, $15,900/year), and CloudZero or Finout on custom quotes. This guide compares pricing and explains why usage-based (Kubecost) and reservation-based (CloudZero) GPU allocation give different chargeback answers.","url":"https://maldives7700-commits.github.io/guides/en-ai-finops-gpu-cost-allocation-chargeback-2026.html","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-ai-finops-gpu-cost-allocation-chargeback-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much does Kubecost cost in 2027?","acceptedAnswer":{"@type":"Answer","text":"Kubecost has a free tier (unlimited clusters, gated at $100,000 of 30-day spend, 250-core request sizing), a free Amazon EKS-optimized bundle, and an Enterprise license quoted by IBM. The IBM store lists Enterprise self-hosted at $63.60 per vCPU-core per year with a 250-core minimum ($15,900/year) plus a $2,310 one-time setup fee."}},{"@type":"Question","name":"What does Vantage cost?","acceptedAnswer":{"@type":"Answer","text":"Vantage has fixed tiers by tracked cloud spend: Starter free up to $2,500/month (3 users), Pro $30/month up to $7,500 (5 users), Business $200/month up to $20,000 (10 users), Enterprise custom. Its optional Savings Plans autopilot charges 5% of the savings it finds."}},{"@type":"Question","name":"Who pays for a reserved but idle GPU?","acceptedAnswer":{"@type":"Answer","text":"That depends on the costing policy, not the tool. Kubecost charges by measured GPU usage (the unused share is reported as idle); CloudZero charges by reservation, so the team that reserved the eight GPUs pays for eight whether or not it uses them. Choose the policy before the tool."}},{"@type":"Question","name":"Is Infracost enough for AI cost management?","acceptedAnswer":{"@type":"Answer","text":"No. Infracost is free and open source and shows infrastructure cost from Terraform/Pulumi in pull requests, but it covers only infrastructure defined in code and has no runtime token or API cost tracking. Pair it with a FinOps platform or the LLM provider's own usage dashboard."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">Vantage 무료~$200/월(추적 $20,000까지) · Kubecost Enterprise $63.60/코어·년(250코어=연 $15,900) · CloudZero·Finout 견적 · GPU 1대 $30/hr=월 $21,600 · 사용량 vs 예약 배분</p>
+<h1>AI FinOps and GPU Cost Allocation in 2027: Chargeback for Shared GPUs and LLM Spend — Vantage, CloudZero, Finout, Kubecost, OpenCost and Infracost</h1>
+<p class="postmeta"><b>2026-12-29 확인</b> · 읽는 시간 약 21분 · 공식 출처 5곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">AI broke the FinOps dashboard: a single 8-GPU node at $30 per GPU-hour is <b>$175,200 a month</b>, and token bills from OpenAI, Anthropic and Cursor arrive on separate invoices that never touch the cloud cost report. The tools that fix this fall into three price models — <b>spend-tiered (Vantage, free to $200/month)</b>, <b>per-core Kubernetes licensing (Kubecost Enterprise at $63.60 per core/year, 250-core minimum)</b> and <b>custom-quoted platforms (CloudZero, Finout)</b>. This guide compares what each charges, how they split a shared GPU between teams, and the one metric — reserved-versus-used GPU — that changes who pays.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · vendor pricing pages and marketplace listings read Nov–Dec 2026</dd></div>
+  <div><dt>Vantage</dt><dd>Starter free to $2,500/mo tracked spend (3 users) · Pro $30/mo to $7,500 (5 users) · Business $200/mo to $20,000 (10 users) · Enterprise custom · Autopilot for AWS Savings Plans: 5% of savings found</dd></div>
+  <div><dt>Kubecost (IBM)</dt><dd>Free tier unlimited clusters, gated at $100,000 over 30 days, 250-core request sizing · Amazon EKS bundle free · Enterprise: $63.60 per vCPU-core/year (250-core minimum = $15,900/yr) + $2,310 setup · OpenCost free</dd></div>
+  <div><dt>CloudZero / Finout</dt><dd>Custom quote · CloudZero charges by reservation since Apr 2, 2026 (reserved GPUs billed whether used or not) · Finout flat annual fee by committed spend tier, virtual tags cover OpenAI/Anthropic/Cursor</dd></div>
+  <div><dt>Infracost</dt><dd>Open-source CLI free; Cloud tier $0–$1,000/mo · IaC (Terraform, CloudFormation, CDK) cost estimates in pull requests · no runtime token tracking</dd></div>
+  <div><dt>The GPU wedge</dt><dd>Kubecost 2.4+ reads DCGM Exporter and splits by <b>usage</b>; CloudZero splits by <b>reservation</b> — the same cluster produces two different answers</dd></div>
+  <div><dt>Kubernetes DRA</dt><dd>Dynamic Resource Allocation reached GA in Kubernetes v1.34 (Aug 2025); ask every vendor how its GPU costing handles DRA</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#models">1. Three pricing models</a></li>
+<li><a href="#gpu">2. Usage or reservation? The question that decides the chargeback</a></li>
+<li><a href="#ai">3. Where LLM and SaaS spend goes</a></li>
+<li><a href="#checklist">5. Buying checklist</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="models">1. Three pricing models</h2>
+<div class="tbl"><table>
+<thead><tr><th>Tool</th><th>Pricing model</th><th>Published entry point</th><th>Best for</th></tr></thead>
+<tbody>
+<tr><td class="n">Vantage</td><td>Fixed tiers by tracked spend</td><td>Free to $2,500/mo · $30/mo to $7,500 · $200/mo to $20,000 · Enterprise custom</td><td>Multi-cloud reporting + SaaS and AI service costs up to $20k/mo spend</td></tr>
+<tr><td class="n">CloudZero</td><td>Quote sized to managed spend</td><td>Custom</td><td>Allocating AI cost by customer, feature and outcome; unlimited users</td></tr>
+<tr><td class="n">Finout</td><td>Flat annual fee by committed spend tier</td><td>Custom</td><td>Consolidating cloud, SaaS and AI invoices (MegaBill, virtual tags)</td></tr>
+<tr><td class="n">Kubecost (IBM)</td><td>Per vCPU-core/year (Enterprise)</td><td>Free tier; $63.60/core/yr, 250-core min ($15,900/yr) + $2,310 setup</td><td>Kubernetes and GPU cost by namespace, team, workload</td></tr>
+<tr><td class="n">OpenCost</td><td>Free, CNCF project</td><td>$0</td><td>Basic Kubernetes cost allocation without commercial support</td></tr>
+<tr><td class="n">Infracost</td><td>Open source + Cloud tier</td><td>$0–$1,000/mo</td><td>Showing GPU and AI infrastructure cost in pull requests before deployment</td></tr>
+</tbody></table></div>
+<p>Note the cap in Vantage's published tiers: the self-service plans stop at $20,000 a month of tracked cloud spend. Above that every company — even a small cluster running five B300 nodes — is on an Enterprise quote. The same is true of CloudZero and Finout: there is no usable rate card once your GPU spend passes the mid-market bracket.</p>
+
+<h2 id="gpu">2. Usage or reservation? The question that decides the chargeback</h2>
+<p>Two teams share an 8-GPU node. It is reserved 24/7 at $30 an hour ($21,600 a month), but the data-science team only runs jobs 40% of the time. Who pays for the idle 60%?</p>
+<div class="tbl"><table>
+<thead><tr><th>Allocation policy</th><th>What the team sees</th><th>What finance sees</th><th>When it is right</th></tr></thead>
+<tbody>
+<tr><td class="n">Usage-based (Kubecost + DCGM)</td><td>Billed only for the GPU time it consumed (~$8,640)</td><td>The rest ($12,960) is reported as idle</td><td>Engineers optimising utilisation</td></tr>
+<tr><td class="n">Reservation-based (CloudZero)</td><td>Billed for the GPUs it reserved, used or not ($21,600)</td><td>Who committed the money</td><td>Finance chargeback — the reservation bills the same busy or idle</td></tr>
+<tr><td class="n">Showback only</td><td>Sees both figures, no transfer of budget</td><td>Central budget absorbs the idle</td><td>First year of a FinOps programme</td></tr>
+</tbody></table></div>
+<p>Kubecost added NVIDIA GPU monitoring in version 2.4 (October 22, 2024) in every edition including free: with NVIDIA's DCGM Exporter installed, a container is charged for the share of the GPU it used. IBM's example is a $100-a-month GPU half used — about $50 lands on the container and $50 is reported as idle. CloudZero went the other way on April 2, 2026: its Kubernetes allocation charges each workload for the GPUs it reserves, used or not, and rolls that up by team and product. Both views are useful — usage tells an engineer how efficient a workload is; reservation tells finance who committed the money. Pick the policy deliberately, because the same cluster produces two different answers.</p>
+
+<h2 id="ai">3. Where LLM and SaaS spend goes</h2>
+<ul>
+  <li><b>Token providers.</b> Finout's MegaBill pulls OpenAI, Anthropic, Azure OpenAI and Cursor into the same view as AWS/GCP/Azure via virtual tags, with no re-tagging of existing resources.</li>
+  <li><b>FinOps platforms list AI cost visibility as a column.</b> Vantage covers SaaS and AI services; CloudZero reports AI spend by model, person and workload; Finout includes OpenAI, Anthropic and Cursor. Confirm in writing which providers and models are on the list before you buy — coverage varies by plan.</li>
+  <li><b>Infracost does not track runtime token cost.</b> It estimates cloud infrastructure from Terraform/CloudFormation/CDK in pull requests — catching a new GPU instance or SageMaker endpoint before it is deployed. Use it alongside a token-cost tool, not instead of one.</li>
+  <li><b>The free-tier gate.</b> Kubecost's free tier (version 3.0, since September 30, 2025) is gated at $100,000 over the last 30 days — about $1.2 million a year. One GPU node at $30/hour is roughly $21,600 a month, so five of them cross the gate. The Amazon EKS-optimized bundle is exempt from the gate but keeps 15 days of API and UI retention.</li>
+</ul>
+
+<h2 id="checklist">5. Buying checklist</h2>
+<ol class="steps">
+  <li><b>Decide the chargeback policy first.</b> Usage-based, reservation-based or showback — then choose the tool that implements it.</li>
+  <li><b>Ask for the audit-time equivalent of a FinOps tool:</b> a live demo on your last invoice and your Kubernetes cluster, showing how shared GPU pods are split.</li>
+  <li><b>Confirm DCGM and DRA support.</b> Kubernetes Dynamic Resource Allocation is GA in v1.34; GPU costing that only understands the old device plugin will mis-allocate DRA pods.</li>
+  <li><b>Price at your spend bracket.</b> Vantage's self-service tiers end at $20,000/mo tracked spend; above that it is a custom quote, as are CloudZero and Finout.</li>
+  <li><b>Check the LLM providers you actually use.</b> Token bills from OpenAI, Anthropic, Gemini and coding agents are separate invoices — confirm coverage into your unit-cost reporting.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Kubecost cost in 2027?</summary><p>Kubecost has a free tier (unlimited clusters, gated at $100,000 of 30-day spend, 250-core request sizing), a free Amazon EKS-optimized bundle, and an Enterprise license quoted by IBM. The IBM store lists Enterprise self-hosted at $63.60 per vCPU-core per year with a 250-core minimum ($15,900/year) plus a $2,310 one-time setup fee.</p></details>
+  <details><summary>What does Vantage cost?</summary><p>Vantage has fixed tiers by tracked cloud spend: Starter free up to $2,500/month (3 users), Pro $30/month up to $7,500 (5 users), Business $200/month up to $20,000 (10 users), Enterprise custom. Its optional Savings Plans autopilot charges 5% of the savings it finds.</p></details>
+  <details><summary>Who pays for a reserved but idle GPU?</summary><p>That depends on the costing policy, not the tool. Kubecost charges by measured GPU usage (the unused share is reported as idle); CloudZero charges by reservation, so the team that reserved the eight GPUs pays for eight whether or not it uses them. Choose the policy before the tool.</p></details>
+  <details><summary>Is Infracost enough for AI cost management?</summary><p>No. Infracost is free and open source and shows infrastructure cost from Terraform/Pulumi in pull requests, but it covers only infrastructure defined in code and has no runtime token or API cost tracking. Pair it with a FinOps platform or the LLM provider's own usage dashboard.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.cloudzero.com/blog/kubecost-alternatives/" target="_blank" rel="noopener nofollow">CloudZero — 11 Kubecost Alternatives for Maximum Kubernetes Cost Visibility (Nov 24, 2026)</a><span class="d">Kubecost 3.0 free-tier gate $100,000/30 days; EKS bundle; $63.60/core/yr; reservation vs usage GPU allocation</span></li>
+  <li><a class="t" href="https://www.cloudzero.com/blog/vantage-alternatives/" target="_blank" rel="noopener nofollow">CloudZero — 9 best Vantage alternatives for AI and cloud spend (Nov 13, 2026)</a><span class="d">Vantage tiers: free to $2,500, $30 to $7,500, $200 to $20,000; 5% savings autopilot</span></li>
+  <li><a class="t" href="https://www.hertiv.com/blog/best-ai-finops-platforms" target="_blank" rel="noopener nofollow">Hertiv — Best AI FinOps Platforms: 7 Picks (Dec 12, 2026)</a><span class="d">CloudZero custom quote; Finout flat annual fee by spend tier; Kubecost GPU cost inside clusters</span></li>
+  <li><a class="t" href="https://finopscost.com/tools" target="_blank" rel="noopener nofollow">FinOpsCost — FinOps Tools Pricing 2026: 14 Vendors Compared (re-read Dec 24, 2026)</a><span class="d">Kubecost $63.60/core/yr and $2,310 setup; Infracost $0–$1k; Vantage brackets</span></li>
+  <li><a class="t" href="https://www.cloudzero.com/blog/ai-cost-management-tools/" target="_blank" rel="noopener nofollow">CloudZero — Best AI Cost Management Tools (Jul 23, 2026)</a><span class="d">Finout MegaBill covers OpenAI, Anthropic, Azure OpenAI; Kubecost Enterprise $50K+/yr; Infracost PR estimates</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-gpu-cloud-spot-vs-reserved-vs-on-demand-interruption-savings-2026.html"><span class="gcat">AI·개발</span><span class="gt">GPU Cloud Spot vs Reserved vs On-Demand in 2027: Interruption Rates, Commitments and Break-even Utilization (H100, B200, B300)</span><span class="gd">At the Dec 2026 median, on-demand H100 is about $2.00–$2.60 per GPU-hour, 1-y…</span></a>
+<a class="gcard" href="en-serverless-inference-vs-dedicated-gpu-break-even-2026.html"><span class="gcat">AI·개발</span><span class="gt">Serverless GPU &amp; Per-Token APIs vs Dedicated GPU Clusters: LLM Inference Break-even Calculator (2026–2027)</span><span class="gd">Break-even math for LLM inference on Dec 2026 rates: Modal H100 $4.29/hr (≈$4…</span></a>
+<a class="gcard" href="en-ai-agent-observability-guardrails-eval-pricing-2026.html"><span class="gcat">AI·개발</span><span class="gt">AI Agent Observability, Guardrails &amp; Eval Platforms Pricing Comparison (2026–2027): Langfuse vs Braintrust vs Arize AX vs Datadog Agent Observability</span><span class="gd">December 2026 list prices for agent observability, evals and guardrails: Lang…</span></a>
+<a class="gcard" href="en-vector-db-pgvector-vs-qdrant-vs-turbopuffer-cost-2026.html"><span class="gcat">AI·개발</span><span class="gt">pgvector vs Qdrant vs turbopuffer in 2026: What 1M–1B Vectors Actually Cost (Storage, Queries and Writes)</span><span class="gd">Cost comparison of pgvector (Supabase/Neon/RDS), Qdrant Cloud and turbopuffer…</span></a>
+<a class="gcard" href="en-neocloud-gpu-pricing-coreweave-nebius-lambda-crusoe-together-2026.html"><span class="gcat">AI·개발</span><span class="gt">Neocloud GPU Pricing in 2027: CoreWeave vs Nebius vs Lambda vs Crusoe vs Together — H100, H200, B200 and B300 per GPU-Hour (Dec 2026)</span><span class="gd">Neocloud GPU list prices diverge sharply: in December 2026 an H100 ranged fro…</span></a>
+<a class="gcard" href="en-multi-llm-router-api-gateway-comparison-2026.html"><span class="gcat">AI·개발</span><span class="gt">Multi-LLM Router &amp; Unified API Gateway Comparison (2026): OpenRouter vs LiteLLM vs Portkey vs AWS Bedrock</span><span class="gd">OpenRouter 5.5% Standard / 8% Business platform fee vs LiteLLM MIT self-host …</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 679편과 생활 가이드 2051편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-29 (KST). FinOps vendors quote custom prices at scale and change packaging often; figures are published list prices or marketplace listings captured November–December 2026 and exclude tax and negotiated discounts. Confirm current rates and GPU costing behaviour with each vendor before buying.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-29 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

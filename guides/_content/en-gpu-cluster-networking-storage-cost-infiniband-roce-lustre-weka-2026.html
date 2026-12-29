@@ -1,0 +1,90 @@
+<p class="lead">A 1,024-GPU back-end fabric costs <b>$5.6–$9.1 million</b> in switches, NICs and optics — before a single GPU is paid for — and the three fabrics are not the same price: <b>InfiniBand NDR $5.6–$7.0M, Spectrum-X $7.2–$9.1M, commodity RoCE $4.0–$5.1M before switches</b>. On the storage side, a parallel file system runs <b>$15,000–$31,000 per GB/s</b> of throughput, and a 2.5 PB VAST deployment lists at $2.14M hardware plus a $354,000/year software subscription. This guide puts fabric and storage maths side by side, including the per-GPU-hour impact that makes the decision concrete for 64, 256 and 1,024-GPU clusters.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · reseller listings read Dec 15, 2026 (beri.net); ClusterBid component analysis; ClusterBid storage benchmark; Archil comparison (Dec 22, 2026)</dd></div>
+  <div><dt>Fabric, 1,024 GPUs (400G/GPU)</dt><dd>InfiniBand NDR <b>$5.6M–$7.0M</b> (~$5,500–$6,900/GPU) · Spectrum-X <b>$7.2M–$9.1M</b> (~$7,000–$8,900/GPU) · generic RoCE $4.0M–$5.1M (NICs + optics, switches quoted separately)</dd></div>
+  <div><dt>Per-GPU port cost</dt><dd>InfiniBand $2,800–$3,800 · Spectrum-X $1,800–$2,600 · commodity RoCE $1,200–$1,800</dd></div>
+  <div><dt>Small-cluster fabrics</dt><dd>64 GPUs 1:1 — IB $152K, Spectrum-X $76K, RoCE $48K · 256 GPUs 1:1 — IB $608K, Spectrum-X $304K, RoCE $136K · 256 GPUs at 4:1 — IB $232K, Spectrum-X $124K, RoCE $66K</dd></div>
+  <div><dt>Storage per GB/s (256 GPUs)</dt><dd>DAOS ~$15,000 · Lustre ~$18,000 · VAST ~$27,000 · WekaFS ~$31,000 · includes licensing and support where applicable</dd></div>
+  <div><dt>VAST reference build</dt><dd>~2.5 PB usable, 384 GB/s write · hardware $2,138,000 · software subscription $354,000/year (64 C boxes + 10 D boxes)</dd></div>
+  <div><dt>Amortized impact</dt><dd>256-GPU InfiniBand 1:1 adds ~$1.54/GPU-hour over 12 months on a $2.02/GPU-hour base — a ~76% effective increase</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="fabric">1. What a 1,024-GPU fabric costs by technology</h2>
+<p>The workload is fixed for comparability: 128 eight-GPU servers, one 400 Gb/s back-end port per GPU, a two-tier non-blocking leaf/spine, twin-port 800G optics on the switch side. NVIDIA does not publish list prices for its networking gear, so every figure is a reseller listing captured December 15, 2026 — treat the totals as a ceiling for negotiation.</p>
+<div class="tbl"><table>
+<thead><tr><th>Line</th><th>InfiniBand NDR</th><th>Spectrum-X</th><th>Generic RoCE (Tomahawk 5)</th></tr></thead>
+<tbody>
+<tr><td class="n">Switch count</td><td>48 (32 leaf + 16 spine, QM9790 64×400G)</td><td>24 (16 leaf + 8 spine, SN5600 64×800G)</td><td>24 (same as Spectrum-X)</td></tr>
+<tr><td class="n">Switch cost</td><td>$1.62M–$1.92M</td><td>$1.33M</td><td>Quote only (no public price)</td></tr>
+<tr><td class="n">NIC / HCA cost</td><td>$1.64M–$2.29M (ConnectX-7)</td><td>$3.49M–$5.00M (BlueField-3 SuperNIC)</td><td>$1.64M–$2.29M (ConnectX-7)</td></tr>
+<tr><td class="n">Switch-side optics</td><td>$2.36M–$2.80M (1,536 modules)</td><td>$2.36M–$2.80M</td><td>$2.36M–$2.80M</td></tr>
+<tr><td class="n"><b>Total, 1,024 GPUs</b></td><td><b>$5.6M–$7.0M</b></td><td><b>$7.2M–$9.1M</b></td><td>$4.0M–$5.1M before switches</td></tr>
+<tr><td class="n">Per GPU</td><td>~$5,500–$6,900</td><td>~$7,000–$8,900</td><td>not computable</td></tr>
+<tr><td class="n">Tuning to full throughput</td><td>Lowest — adaptive routing works out of the box</td><td>Low if SuperNICs are end to end</td><td>Highest — Meta had to rework load balancing and congestion control</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Why Spectrum-X costs more than InfiniBand here:</b> the BlueField-3 SuperNIC lists at roughly twice a ConnectX-7, and at 1,024 NICs that gap is larger than what is saved by needing half as many switches. If your servers already include ConnectX-8 SuperNICs on the baseboard, that line moves into the server price and the ranking can flip. Check your server quote before accepting this arithmetic.</p>
+
+<h2 id="small">2. 64 and 256-GPU clusters: where the decision is actually made</h2>
+<div class="tbl"><table>
+<thead><tr><th>Cluster</th><th>Oversubscription</th><th>InfiniBand NDR</th><th>Spectrum-X</th><th>Commodity RoCE</th></tr></thead>
+<tbody>
+<tr><td class="n">64 GPUs</td><td>1:1</td><td>$152,000</td><td>$76,000</td><td>$48,000</td></tr>
+<tr><td class="n">64 GPUs</td><td>4:1</td><td>$89,000</td><td>$52,000</td><td>$34,000</td></tr>
+<tr><td class="n">256 GPUs</td><td>1:1</td><td>$608,000</td><td>$304,000</td><td>$136,000</td></tr>
+<tr><td class="n">256 GPUs</td><td>4:1</td><td>$232,000</td><td>$124,000</td><td>$66,000</td></tr>
+</tbody></table></div>
+<p>At 256 GPUs the gap between non-blocking InfiniBand ($608K) and commodity RoCE ($136K) is <b>$472,000</b>. Spread over 256 GPUs for a 12-month reserved contract, that adds about <b>$1.54 per GPU-hour</b> to a $2.02/GPU-hour base rate — a ~76% effective increase. Spectrum-X at $304,000 lands at roughly $0.99/GPU-hour and still delivers the same effective throughput as InfiniBand for pipeline-parallel training at this scale. For 64-GPU clusters, Spectrum-X's $76,000 is the pragmatic middle; commodity RoCE at $48,000 is viable only if the workload does not saturate the fabric with all-reduce operations (RoCE is sensitive to packet loss under incast, and a fully utilised fabric can lose 30–50% all-reduce throughput versus InfiniBand).</p>
+
+<h2 id="storage">3. Parallel storage: the per-GB/s number</h2>
+<div class="tbl"><table>
+<thead><tr><th>File system</th><th>Licence / model</th><th>Cost per GB/s (256 GPUs)</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">DAOS</td><td>Open source (Intel/partner support)</td><td>~$15,000</td><td>NVMe storage, GPUDirect supported</td></tr>
+<tr><td class="n">Lustre</td><td>Open source + optional DDN/HPE support</td><td>~$18,000</td><td>Budget pick; commodity NVMe servers, metadata servers and networking included</td></tr>
+<tr><td class="n">VAST Data</td><td>Subscription; per-TB licensing</td><td>~$27,000</td><td>File, object and block with GPUDirect Storage</td></tr>
+<tr><td class="n">WekaFS</td><td>Annual per-TB licensing + support</td><td>~$31,000</td><td>Highest cost per GB/s; per-TB fees can exceed hardware inside three years</td></tr>
+<tr><td class="n">JuiceFS</td><td>Open source Apache 2.0; Enterprise/Cloud commercial</td><td>Bound by object storage + cache bandwidth</td><td>Chunks in object storage, metadata in Redis/MySQL/TiKV; Enterprise 5.3 adds RDMA</td></tr>
+</tbody></table></div>
+<p>Storage cost scales with throughput, not capacity, so it is the throughput target that decides the bill. A cluster that needs 100 GB/s of sustained read gets a very different answer from one that needs 10 GB/s. Licensing model matters too: Lustre is open source with optional support, while WekaFS and VAST carry per-TB annual fees that can exceed the hardware cost within three years. For a four-year cluster lifespan, the total cost of ownership favours Lustre for budget-constrained teams and DAOS for performance-critical deployments.</p>
+
+<h2 id="tco">4. Turn the fabric bill into $/GPU-hour</h2>
+<ol class="steps">
+  <li><b>Divide fabric cost by GPUs and hours.</b> 1,024-GPU InfiniBand at $6.3M over 1,024 GPUs for 12 months (8,760 h) = $0.70/GPU-hour; over 36 months = $0.23/GPU-hour. The longer the amortisation, the less the fabric matters.</li>
+  <li><b>Add storage per GB/s.</b> 50 GB/s of Lustre at $18,000/GB/s = $900,000, or ~$0.10/GPU-hour over 12 months on 1,024 GPUs — but the same $900,000 on 64 GPUs is $1.60/GPU-hour.</li>
+  <li><b>Add optics and cabling separately.</b> 400G AOC cables run $300–$500 for 3 m and $1,200+ for 30 m; NIC-side transceivers, fibre and front-end networks are excluded from the fabric totals above.</li>
+  <li><b>Add fabric power.</b> Per-port power overhead is 18–25 W for InfiniBand, 14–20 W for Spectrum-X and 10–15 W for RoCE — a rounding error against GPU power, but real in a 1,024-GPU hall.</li>
+</ol>
+
+<h2 id="choose">5. Decision guide</h2>
+<ul>
+  <li><b>Single training jobs that span thousands of GPUs:</b> InfiniBand NDR — lowest tuning effort and the reference fabric for large all-reduce.</li>
+  <li><b>Ethernet standard + very large NVIDIA training:</b> Spectrum-X with BlueField SuperNICs end to end.</li>
+  <li><b>Inference-heavy, or largest job under ~256 GPUs:</b> RoCE / commodity Ethernet — the savings are largest at this scale and latency tolerance is higher.</li>
+  <li><b>Storage:</b> Lustre for budget and 4-year TCO; DAOS for highest performance; VAST/Weka when you need file, object and block plus GPUDirect Storage under one subscription.</li>
+  <li><b>Ask the vendor for the un-oversubscribed number.</b> Many quotes sell a 4:1 oversubscribed fabric at the headline "non-blocking" price; confirm the ratio in writing.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does a 1,024-GPU InfiniBand fabric cost?</summary><p>About $5.6M–$7.0M in switches, NICs and switch-side optics at December 2026 reseller prices (48 Quantum-2 switches, 1,024 ConnectX-7 NICs, 1,536 800G transceivers), excluding NIC-side transceivers, fibre, front-end and storage networks. That is roughly $5,500–$6,900 per GPU.</p></details>
+  <details><summary>Is InfiniBand cheaper than Spectrum-X?</summary><p>At 1,024 GPUs, yes — $5.6M–$7.0M vs $7.2M–$9.1M — because BlueField-3 SuperNICs cost roughly twice a ConnectX-7. If your servers already ship with ConnectX-8 SuperNICs, the comparison changes. At 64 and 256 GPUs, Spectrum-X and commodity RoCE are cheaper than InfiniBand.</p></details>
+  <details><summary>How much does parallel storage cost per GB/s?</summary><p>In a 256-GPU benchmark, roughly $15,000 per GB/s on DAOS, $18,000 on Lustre, $27,000 on VAST and $31,000 on WekaFS including licensing and support where applicable. JuiceFS is open source but its cost is bound by the underlying object storage and cache nodes.</p></details>
+  <details><summary>How much does the fabric add to the GPU hourly rate?</summary><p>For 256 GPUs with non-blocking InfiniBand, $608,000 spread over 12 months adds about $1.54 per GPU-hour — roughly a 76% increase on a $2.02/GPU-hour H200 rate. A 1,024-GPU InfiniBand fabric at ~$6.3M over 12 months is about $0.70 per GPU-hour.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.beri.net/article/infiniband-vs-spectrum-x-vs-roce-ethernet-ai-cluster-fabric-cost-2026" target="_blank" rel="noopener nofollow">THE D*AI*LY BRIEF — InfiniBand vs Spectrum-X vs RoCE Ethernet AI cluster fabric cost (Dec 15, 2026)</a><span class="d">1,024-GPU fabric totals: IB $5.6–$7.0M, Spectrum-X $7.2–$9.1M, RoCE $4.0–$5.1M before switches; reseller prices read Dec 15</span></li>
+  <li><a class="t" href="https://clusterbid.com/blog/gpu-network-cost-analysis-rocev2-vs-infiniband-vs-spectrum-x" target="_blank" rel="noopener nofollow">ClusterBid — GPU Network Cost Analysis 2026: RoCEv2 vs InfiniBand vs Spectrum-X</a><span class="d">Per-GPU port costs; 64 and 256-GPU fabric tables; $1.54/GPU-hour InfiniBand premium at 256 GPUs</span></li>
+  <li><a class="t" href="https://clusterbid.com/blog/gpu-storage-parallel-filesystem-benchmark-lustre-wekafs" target="_blank" rel="noopener nofollow">ClusterBid — GPU Storage Parallel Filesystem Benchmark 2026: Lustre, WekaFS, VAST and GPUDirect Storage</a><span class="d">Cost per GB/s: DAOS $15,000, Lustre $18,000, VAST $27,000, WekaFS $31,000; per-TB licensing notes</span></li>
+  <li><a class="t" href="https://oldsresearch.com/wp-content/uploads/2026/05/The-Real-Cost-of-AI-Infrastructure-TCO-May-2026.pdf" target="_blank" rel="noopener nofollow">Olds Research — The Real Cost of AI Infrastructure (TCO, May 2026)</a><span class="d">VAST 2.5 PB reference build: $2,138,000 hardware, $354,000/year software subscription, 384 GB/s write</span></li>
+  <li><a class="t" href="https://archil.com/compare/best-weka-alternatives-for-ai-workloads" target="_blank" rel="noopener nofollow">Archil — Best WEKA alternatives for AI workloads (Dec 22, 2026)</a><span class="d">JuiceFS open-source Apache 2.0 + commercial editions; metadata in Redis/MySQL/TiKV; Enterprise 5.3 RDMA cache</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language infrastructure cost reference compiled on 2026-12-29 (KST). Networking and storage prices are reseller listings or vendor quotes from December 2026 and vary with volume, discount and configuration; they exclude NIC-side optics, fibre, front-end and storage networks unless stated. Confirm current quotes with your suppliers before budgeting.</div>

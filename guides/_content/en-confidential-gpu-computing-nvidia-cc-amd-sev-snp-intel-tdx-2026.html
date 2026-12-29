@@ -1,0 +1,92 @@
+<p class="lead">A GPU in confidential computing (CC) mode runs inside a hardware trusted execution environment so the cloud operator cannot read the model or the data in use. In December 2026 the price of that protection ranges from <b>$3.08 per GPU-hour (Phala H100, on demand) and $3.25 (Confidential.ai H100) to $7.88–$8.90 (VoltageGPU, Azure)</b>, with B200/B300 confidential hours at $6.50–$18.00. But the SKU you buy matters more than the price: on Hopper, multi-GPU CC leaves NVLink unencrypted; only Blackwell (B200/B300) encrypts NVLink across up to 8 GPUs in one confidential VM.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · VoltageGPU live inventory Dec 29 07:25 UTC; Azure retail price read Dec 26, 2026; Confidential.ai prices as of Nov 30, 2026; Phala/Tinfoil/Verda Nov 8, 2026</dd></div>
+  <div><dt>Azure Confidential GPU</dt><dd>Only size NCC40ads_H100_v5 (1× H100 NVL 94GB, AMD SEV-SNP) · <b>$6.98/hr</b> East US 2 · $7.89 Central US · $8.90 West Europe (Nov 8) · 1-yr reserved $5.24, 3-yr $3.84 · no multi-GPU confidential SKU</dd></div>
+  <div><dt>VoltageGPU (Intel TDX)</dt><dd>H100 1 GPU <b>$7.88/hr</b> · 8× H100 $63.00/hr · 8× B300 $144.00/hr (reservation) · 1× H200 $11.25 · 8× H200 $72.00 (sold out) · Intel + NVIDIA attestation</dd></div>
+  <div><dt>Confidential.ai</dt><dd>B300 <b>$7.50</b> · B200 $6.50 · H100 $3.25 per GPU-hour · 7–365 days · encrypted NVLink on B200/B300 · H100 Protected PCIe (NVLink not encrypted)</dd></div>
+  <div><dt>Phala Cloud</dt><dd>H100 80GB $3.08 on-demand (24h min) / $2.38 reserved · H200 141GB $5.50 / $5.00 / $4.40 · H200 8× $4.03/GPU at 180 days · B300 8× $8.20 / $7.80 commitment</dd></div>
+  <div><dt>Tinfoil</dt><dd>H200 $5.90 · B200 $8.12 · B300 $9.23 per GPU-hour + $0.06/vCPU-hr + $0.01/GB-hr · monthly commitment required</dd></div>
+  <div><dt>Verda (CC mode)</dt><dd>B200 $9.21 on-demand / $3.684 spot per GPU · B300 $15.30 / $6.12 spot (8× HGX listings, Dec 2026)</dd></div>
+  <div><dt>CC premium</dt><dd>Azure: no premium (non-confidential NC40ads H100 is also $6.98 East US 2) · Verda: ~2% more ($9.32 vs $9.138 for B200, Nov 8) · Google Cloud: separate per-hour charge</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="table">1. Confidential GPU price per hour, by provider</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>GPU</th><th>GPUs per VM</th><th>CPU TEE</th><th>$/GPU-hour</th><th>Commitment</th></tr></thead>
+<tbody>
+<tr><td class="n">Confidential.ai</td><td>H100 80GB</td><td>1–8</td><td>Intel TDX</td><td><b>$3.25</b></td><td>7–365 days (email)</td></tr>
+<tr><td class="n">Phala Cloud</td><td>H100 80GB</td><td>1–2</td><td>Intel TDX</td><td>$3.08 / $2.38</td><td>On demand (24 h min) / reserved</td></tr>
+<tr><td class="n">Phala Cloud</td><td>H200 141GB</td><td>1</td><td>Intel TDX</td><td>$5.50 / $5.00 / $4.40</td><td>On demand / 30d / 180d</td></tr>
+<tr><td class="n">Phala Cloud</td><td>H200 141GB</td><td>8</td><td>Intel TDX</td><td>$5.53 / $4.60 / $4.03</td><td>On demand / 30d / 180d</td></tr>
+<tr><td class="n">Tinfoil</td><td>H200 / B200 / B300</td><td>1–8</td><td>TDX or SEV-SNP</td><td>$5.90 / $8.12 / $9.23</td><td>Monthly (plus vCPU + memory)</td></tr>
+<tr><td class="n">Confidential.ai</td><td>B200 / B300</td><td>1–8</td><td>Intel TDX</td><td>$6.50 / $7.50</td><td>7–365 days</td></tr>
+<tr><td class="n">VoltageGPU</td><td>H100 / H200</td><td>1 or 8</td><td>Intel TDX</td><td>$7.88 / $11.25 (8× $63 / $72)</td><td>Hourly, billed per second</td></tr>
+<tr><td class="n">Azure</td><td>H100 NVL 94GB</td><td>1 only</td><td>AMD SEV-SNP</td><td>$6.98 (East US 2)</td><td>PAYG; $5.24 1-yr; $3.84 3-yr</td></tr>
+<tr><td class="n">Verda</td><td>B200</td><td>1</td><td>SEV-SNP or TDX</td><td>$9.21 / $3.684 spot</td><td>On demand / spot</td></tr>
+<tr><td class="n">Verda</td><td>B300</td><td>1</td><td>SEV-SNP or TDX</td><td>$15.30 / $6.12 spot</td><td>On demand / spot</td></tr>
+<tr><td class="n">VoltageGPU</td><td>B300</td><td>8</td><td>Intel TDX</td><td>$144.00/hr (whole node, reservation)</td><td>By reservation</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Read the per-VM size.</b> Azure's only confidential GPU SKU has one GPU; Phala's H100 tier stops at two GPUs; an 8× SXM node in CC mode needs either Protected PCIe on Hopper (NVLink unencrypted) or Blackwell multi-GPU CC (NVLink encrypted). Confirm which you are buying before comparing hourly rates.</p>
+
+<h2 id="hardware">2. Hopper vs Blackwell: what "confidential" actually protects</h2>
+<div class="tbl"><table>
+<thead><tr><th>GPU</th><th>CC support</th><th>Multi-GPU CC</th><th>NVLink encrypted?</th><th>Host CPU TEE</th></tr></thead>
+<tbody>
+<tr><td class="n">H100 PCIe / NVL 94GB</td><td>Single-GPU passthrough</td><td>None (PPCIe is HGX-only)</td><td>n/a</td><td>Intel TDX or AMD SEV-SNP</td></tr>
+<tr><td class="n">H100 SXM 80GB</td><td>Single-GPU passthrough</td><td>PPCIe (8-way HGX air-cooled only)</td><td><b>No</b> — GPU-GPU NVLink/NVSwitch traffic is not encrypted</td><td>TDX / SEV-SNP</td></tr>
+<tr><td class="n">H200 SXM 141GB</td><td>Single-GPU passthrough</td><td>PPCIe (HGX 8-GPU air-cooled)</td><td><b>No</b></td><td>TDX / SEV-SNP</td></tr>
+<tr><td class="n">B200 SXM 180GB</td><td>EA in R575, GA in R580</td><td><b>Native multi-GPU CC, up to 8 GPUs per CVM</b></td><td><b>Yes</b> — peer-to-peer over encrypted NVLink</td><td>TDX / SEV-SNP</td></tr>
+<tr><td class="n">B300 SXM</td><td>Multi-GPU CC (Blackwell)</td><td>Up to 8 GPUs per CVM</td><td>Yes</td><td>TDX / SEV-SNP</td></tr>
+</tbody></table></div>
+<p>CC-enabled Hopper GPUs became generally available in driver R550; Blackwell multi-GPU CC landed in R590, which also needs Fabric Manager. The host CPU is only half of the boundary: the GPU must be passed through to a confidential VM on an Intel TDX or AMD SEV-SNP host. And a host CPU generation that supports TDX is not proof CC is enabled — it also needs BIOS settings, a CC-capable hypervisor stack, GPU firmware and driver versions, and the GPU mode set on the host.</p>
+
+<h2 id="premium">3. Is there a CC premium?</h2>
+<ul>
+  <li><b>Azure: no.</b> The non-confidential NC40ads_H100_v5 is also $6.98 in East US 2 with the same reservation totals — the confidential SKU is the same price.</li>
+  <li><b>Verda: about 2%.</b> The CC B200 is $9.32 against $9.138 without CC (Nov 8, 2026).</li>
+  <li><b>Google Cloud: separate charge.</b> Cloud Confidential Computing is billed per GPU-hour on top of the GPU rate; budget it as a line item.</li>
+  <li><b>On-demand vs commitment is the bigger lever.</b> Azure's three-year reserved rate is 55% of pay-as-you-go ($3.84 vs $6.98) — far larger than any CC premium. Phala's 8× H200 drops from $5.53 to $4.03 on a 180-day commitment.</li>
+  <li><b>What to ask for:</b> a GPU attestation report, not just a CPU quote. VoltageGPU lists NVIDIA attestation for H100/H200 but only an Intel TDX quote for 8× B200; Tinfoil does not map TDX or SEV-SNP per GPU. Verify the GPU part of the chain yourself.</li>
+</ul>
+
+<h2 id="use">4. Which workloads justify a confidential GPU?</h2>
+<ol class="steps">
+  <li><b>Regulated data (health, government, financial records) processed by a third-party cloud.</b> The threat model is the cloud operator and its privileged admins; CC removes their ability to read memory in use.</li>
+  <li><b>Model IP protection.</b> A model owner running on someone else's infrastructure can keep weights confidential from the host — the operator cannot dump the model from GPU memory.</li>
+  <li><b>Multi-tenant inference for a customer who demands it in contract.</b> The premium is small on Azure/Verda, so offer it as a compliance tier rather than a cost-reduction lever.</li>
+  <li><b>Single-GPU RAG or small-model inference.</b> Azure's one-GPU SKU and Phala's 1–2 GPU VMs fit; 70B-class multi-GPU inference on Hopper leaves NVLink unencrypted, which may not satisfy the threat model — that is where Blackwell multi-GPU CC matters.</li>
+</ol>
+
+<h2 id="checklist">5. Procurement checklist</h2>
+<ul>
+  <li>Confirm whether NVLink traffic is encrypted (B200/B300 multi-GPU CC) or not (Hopper PPCIe).</li>
+  <li>Ask for a GPU attestation report and the driver/firmware version it attests.</li>
+  <li>Compare same-size VMs (1, 2, 4 or 8 GPUs) and same commitment terms.</li>
+  <li>Include vCPU and memory charges — Tinfoil adds $0.06/vCPU-hr and $0.01/GB-hr.</li>
+  <li>Measure the CC-mode performance overhead in a proof of concept with your real model.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does a confidential H100 cost per hour?</summary><p>In December 2026: Phala Cloud $3.08 on demand ($2.38 reserved), Confidential.ai $3.25 per GPU-hour, Azure's NCC40ads H100 v5 $6.98/hr in East US 2 (1-year reserved $5.24, 3-year $3.84), VoltageGPU $7.88/hr for one H100 or $63.00/hr for eight.</p></details>
+  <details><summary>Is NVLink encrypted on H100 confidential computing?</summary><p>No. On H100 SXM in Protected PCIe (PPCIe) mode, NVIDIA states that GPU-to-GPU communications over NVLink or NVSwitch are not encrypted. Encrypted peer-to-peer NVLink across up to 8 GPUs in one confidential VM is a Blackwell (B200/B300) capability, supported from driver R590.</p></details>
+  <details><summary>Is there a price premium for confidential GPUs?</summary><p>On Azure there is none — the confidential NCC40ads H100 costs the same $6.98/hr as the non-confidential NC40ads in East US 2. Verda lists CC B200 about 2% above non-CC. Google Cloud charges separately for Confidential Computing per GPU-hour.</p></details>
+  <details><summary>What is the cheapest confidential B200 or B300?</summary><p>Confidential.ai lists B200 at $6.50 and B300 at $7.50 per GPU-hour (7–365 day term), Phala Cloud lists B300 8× at $8.20/$7.80 on commitment, Tinfoil $8.12/$9.23 plus vCPU and memory, and Verda $9.21/$15.30 on demand ($3.684/$6.12 spot).</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.cheapestgpu.com/blog/confidential-gpu-tee-pricing-h100-h200-b200-vs-azure" target="_blank" rel="noopener nofollow">CheapestGPU — Confidential GPU Rental in Late 2026: H100, H200 and B200 TEE Instances vs Azure (Nov 8, 2026)</a><span class="d">Phala, Tinfoil, Verda, VoltageGPU and Azure confidential GPU prices; Hopper vs Blackwell CC table; attestation notes</span></li>
+  <li><a class="t" href="https://voltagegpu.com/pricing" target="_blank" rel="noopener nofollow">VoltageGPU — Confidential VM pricing (live inventory Dec 29, 2026 07:25 UTC)</a><span class="d">H100 $7.88/hr, 8× H100 $63/hr, 8× B300 $144/hr, H200 $11.25/hr, Intel + NVIDIA attestation</span></li>
+  <li><a class="t" href="https://confidential.ai/pricing" target="_blank" rel="noopener nofollow">Confidential.ai — Pricing (prices as of Nov 30, 2026)</a><span class="d">B300 $7.50, B200 $6.50, H100 $3.25 per GPU-hour; encrypted NVLink on B200/B300; Intel TDX</span></li>
+  <li><a class="t" href="https://learn.microsoft.com/en-us/azure/confidential-computing/overview-azure-products" target="_blank" rel="noopener nofollow">Microsoft Learn — Azure Confidential Computing Products (Dec 9, 2026)</a><span class="d">SEV-SNP and TDX confidential VMs; NCCadsH100v5 confidential GPU SKU</span></li>
+  <li><a class="t" href="https://verda.com/confidential-computing" target="_blank" rel="noopener nofollow">Verda — Confidential computing (pricing)</a><span class="d">HGX B200 $9.210/hr on demand ($3.684 spot), HGX B300 $15.30/hr ($6.12 spot)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing and architecture reference compiled on 2026-12-29 (KST). Confidential computing prices are from vendor pages and live listings captured November–December 2026 and exclude vCPU, memory, storage and tax unless noted. Attestation coverage and driver requirements vary by provider. Confirm the current SKU, attestation and rates with each provider before deploying sensitive workloads.</div>

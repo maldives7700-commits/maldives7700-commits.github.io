@@ -1,0 +1,94 @@
+<p class="lead">"Neocloud" GPU providers now sell the same H100, H200, B200 and B300 silicon as the hyperscalers at roughly <b>half to one-third of the on-demand price</b> — but the list prices diverge far more than most buyers expect. On 25–29 December 2026, an <b>H100 ranged from $3.99 (Together AI) to $8.07 per GPU-hour (CoreWeave)</b>, and a <b>B200 from $7.69 (Lambda) to $14.38 (CoreWeave)</b>. This guide puts the published rate cards side by side, explains the 8-GPU-node billing trap, and works out what an 8-GPU node actually costs per month on each platform.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · provider pricing pages read Dec 16–29, 2026; every rate is on-demand list price per GPU-hour before tax</dd></div>
+  <div><dt>H100 SXM</dt><dd>Together $3.99 · Nebius $4.50 · Crusoe $4.50 · Lambda $4.59 (8x) to $4.89 (1x) · CoreWeave $8.07 (8-GPU node $64.56 &divide; 8)</dd></div>
+  <div><dt>H200 141GB</dt><dd>Nebius $5.40 · Crusoe $5.40 · Together $5.99 · CoreWeave $8.14 (node $65.12)</dd></div>
+  <div><dt>B200 180GB</dt><dd>Lambda $7.69 (8x) to $7.99 (1x) · Nebius $8.50 · Crusoe $8.50 · Together $9.29 · CoreWeave $14.38 (node $115.04)</dd></div>
+  <div><dt>B300 288GB</dt><dd>Nebius $9.50 · Lambda $9.50 · Crusoe $9.90 · Together $11.49 (listed Dec 20) · CoreWeave $18.80 (node $150.40)</dd></div>
+  <div><dt>Spot / interruptible</dt><dd>CoreWeave $2.78 H100 · $5.01 B200 · $5.40 B300 · Nebius dynamic spot from $0.79 (H100) / $0.99 (B200); B300 spot board $7.23 on Dec 18–25</dd></div>
+  <div><dt>Egress</dt><dd>All five neoclouds list free internet egress; hyperscalers charge $0.08–$0.12/GB after the free tier</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="table">1. On-demand list prices per GPU-hour (Dec 2026)</h2>
+<p>CoreWeave is the only one of the five that publishes prices for a whole 8-GPU HGX node; the per-GPU column below is the node price divided by eight. The other four list a per-GPU-hour rate directly. Reading the pricing unit first prevents a 2&times; comparison error.</p>
+<div class="tbl"><table>
+<thead><tr><th>GPU</th><th>CoreWeave</th><th>Nebius</th><th>Crusoe</th><th>Lambda</th><th>Together AI</th></tr></thead>
+<tbody>
+<tr><td class="n">B300 288GB</td><td>$18.80</td><td>$9.50</td><td>$9.90</td><td>$9.50</td><td>$11.49</td></tr>
+<tr><td class="n">B200 180GB</td><td>$14.38</td><td>$8.50</td><td>$8.50</td><td><b>$7.69</b></td><td>$9.29</td></tr>
+<tr><td class="n">H200 141GB</td><td>$8.14</td><td><b>$5.40</b></td><td><b>$5.40</b></td><td>n/d</td><td>$5.99</td></tr>
+<tr><td class="n">H100 SXM 80GB</td><td>$8.07</td><td>$4.50</td><td>$4.50</td><td>$4.59 (8x) / $4.89 (1x)</td><td><b>$3.99</b></td></tr>
+<tr><td class="n">A100 80GB</td><td>$4.24</td><td>n/d</td><td>$2.30 SXM / $2.00 PCIe</td><td>$3.19 (80GB) / $1.99 (40GB)</td><td>n/d</td></tr>
+<tr><td class="n">L40S</td><td>$3.30</td><td>from $1.55</td><td>$1.50</td><td>n/d</td><td>n/d</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>What moved in December:</b> Crusoe raised on-demand prices on 1 December (H100 $3.90 &rarr; $4.50, H200 $4.29 &rarr; $5.40, B300 $8.96 &rarr; $9.90). CoreWeave's 8-GPU node list moved up from $49.24 (H100) and $68.80 (B200) in early November to $64.56 and $115.04 by mid-December. Together AI added a $11.49 B300 listing on December 20. Exercise caution with any two-week-old blog table.</p>
+
+<h2 id="why">2. Why the spread is so wide: unit, region and contract</h2>
+<ul>
+  <li><b>Billing unit.</b> CoreWeave sells whole 8-GPU HGX nodes — there is no single-GPU rate to divide down for a small proof-of-concept. Lambda lists both the 8x instance price and the single-GPU price ($4.89 H100, $7.99 B200 — about 4–7% more per card).</li>
+  <li><b>Committed use.</b> CoreWeave advertises reserved discounts of up to about 60% (its B300 reserved rate works out near $7.52/GPU-hour from the $18.80 list). Lambda's 1-Click Clusters run $5.54–$6.16/GPU-hour for H100 and $8.87–$9.86 for B200 on 2-week to 1-year terms — so the 8x on-demand floor and the cluster price can cross.</li>
+  <li><b>Spot pricing is dynamic.</b> Nebius states its spot price "may vary as frequently as every 15 minutes": the live board on 18–25 Dec printed B300 us-north1 $7.23 (7-day average $8.00), B200 us-central1 $5.50 (avg $5.59) and H200 eu-north2 $1.93 (avg $2.76). A listed floor of $0.79 is not a price you can budget on.</li>
+  <li><b>Hyperscalers are still the pricier option for raw GPUs.</b> Across a 27 December read, on-demand H100 went from $2.99 (OVHcloud, single GPU) to $12.29 (Azure East US), and B200 from about $7.00 (Hyperstack) to $14.38 (CoreWeave). The cheapest card on a given day is not always a neocloud.</li>
+  <li><b>Free egress is the quiet second discount.</b> Neoclouds generally do not charge for internet egress; AWS, Google Cloud and Azure charge $0.08–$0.12 per GB after the first 100 GB. For a model that streams 30 TB a month out, that alone is a $2,000–$3,000 difference.</li>
+</ul>
+
+<h2 id="monthly">3. What an 8-GPU node costs for a month (730 hours)</h2>
+<div class="tbl"><table>
+<thead><tr><th>8-GPU node (on-demand, 730 h)</th><th>Lambda</th><th>Nebius</th><th>Crusoe</th><th>Together AI</th><th>CoreWeave</th></tr></thead>
+<tbody>
+<tr><td class="n">8 &times; H100</td><td>$26,806</td><td>$26,280</td><td>$26,280</td><td><b>$23,302</b></td><td>$47,109</td></tr>
+<tr><td class="n">8 &times; B200</td><td><b>$44,910</b></td><td>$49,640</td><td>$49,640</td><td>$54,254</td><td>$83,979</td></tr>
+<tr><td class="n">8 &times; B300</td><td><b>$55,480</b></td><td><b>$55,480</b></td><td>$57,816</td><td>$67,102</td><td>$109,792</td></tr>
+</tbody></table></div>
+<p>Same arithmetic, different unit: the gap between the cheapest and the most expensive 8&times;B300 node is <b>$54,312 a month</b> — more than the list price of a second node on Nebius. Before signing for an 8-GPU node, ask whether the quote is the on-demand list or the reserved price; the two can be 30–60% apart.</p>
+
+<h2 id="tco">4. The hidden lines: storage, networking, support</h2>
+<ol class="steps">
+  <li><b>Storage and file systems.</b> List prices cover GPU-hours only. A high-performance shared file system (Lustre, WEKA, VAST) is usually a separate, per-TB or per-GB/s line; even object storage at a few dollars per TB-month adds up at 100 TB.</li>
+  <li><b>Networking.</b> Multi-node training needs InfiniBand or Spectrum-X, which can add $1–$3 per GPU-hour in amortized switch, NIC and optics cost if it is not already inside the hourly rate.</li>
+  <li><b>CPU and RAM.</b> Some serverless platforms (Modal is the clearest example) bill CPU and memory alongside the GPU; check whether the quoted GPU rate is the whole bill.</li>
+  <li><b>Data transfer between regions or clouds.</b> Free egress does not mean free ingress into another provider's VPC, and moving data from a hyperscaler's bucket to a neocloud is billed by the hyperscaler on the way out.</li>
+  <li><b>Capacity is not the same as a price.</b> A listed price guarantees nothing about availability. A quick PoC that tries to launch 8&times;B300 is the only way to know whether the card is actually free this month.</li>
+</ol>
+
+<h2 id="choose">5. How to shortlist: four questions</h2>
+<div class="tbl"><table>
+<thead><tr><th>If you need…</th><th>Shortlist</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">Cheapest H100 for inference</td><td>Together AI, Nebius, Crusoe</td><td>$3.99–$4.50/GPU-hour; all free egress</td></tr>
+<tr><td class="n">Cheapest B200/B300</td><td>Lambda, Nebius</td><td>$7.69 B200, $9.50 B300 (8x); Lambda also lists 1x</td></tr>
+<tr><td class="n">Spot / interruptible</td><td>CoreWeave spot, Nebius dynamic spot</td><td>CoreWeave $2.78 H100 / $5.40 B300; Nebius floors from $0.79</td></tr>
+<tr><td class="n">EU-region data residency</td><td>Nebius (Netherlands), Crusoe EU</td><td>EU-headquartered neocloud; check the exact region before committing</td></tr>
+<tr><td class="n">Whole-node reserved contract</td><td>CoreWeave, Lambda 1-Click Clusters</td><td>8-GPU node only; reserved discounts up to ~60%</td></tr>
+</tbody></table></div>
+<ol class="steps">
+  <li><b>Fix the unit.</b> Convert every quote to $/GPU-hour and state whether it is per node or per card.</li>
+  <li><b>Run a 24-hour price capture.</b> Prices moved 10–67% on some cards in December alone; take a dated screenshot of each pricing page.</li>
+  <li><b>Check the spot floor.</b> Ask the provider for the 7-day average spot price, not the $0.79 headline floor.</li>
+  <li><b>Model egress and storage.</b> Add both before comparing with a hyperscaler whose egress is charged.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Which neocloud has the cheapest H100 in December 2026?</summary><p>Together AI lists $3.99 per GPU-hour on its pricing page (read Dec 16, 2026), followed by Nebius and Crusoe at $4.50 and Lambda at $4.59 for an 8x instance ($4.89 for one GPU). CoreWeave is $8.07, derived from its $64.56 8-GPU node price.</p></details>
+  <details><summary>Why is CoreWeave almost twice the price of the others?</summary><p>CoreWeave sells whole 8-GPU HGX nodes, positions itself as a full-stack platform and had raised node prices in early December. The public price is a list price before reserved discounts of up to about 60%; negotiated contracts can land well below it.</p></details>
+  <details><summary>Is neocloud spot pricing reliable enough for inference?</summary><p>Only for stateless, checkpointed or retryable workloads. CoreWeave's interruptible rates ($2.78 H100, $5.40 B300) are a little under 4x below list, but interruption is the trade. Nebius's dynamic spot can change every 15 minutes, so the 7-day average is the number to budget with.</p></details>
+  <details><summary>Do neoclouds charge for data egress?</summary><p>All five providers in this comparison list free internet egress. Check storage, CPU/RAM and cross-region transfer separately; those are not free.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aiinfrastructureledger.com/blog/gpu-cloud-pricing-providers" target="_blank" rel="noopener nofollow">AI Infrastructure Ledger — GPU Cloud Pricing: Listed Hourly Rates for 5 Providers (Dec 20, 2026)</a><span class="d">Pricing pages read Dec 16–17; CoreWeave node &divide; 8, Nebius/Crusoe/Lambda/Together rates; Dec 20 re-check adds Together B300 $11.49</span></li>
+  <li><a class="t" href="https://aliteq.com/gpu-cloud-rental-pricing-coreweave-nebius-lambda-crusoe" target="_blank" rel="noopener nofollow">Aliteq — CoreWeave vs Nebius vs Lambda vs Crusoe, H100 from $4.50 an hour (Dec 29, 2026)</a><span class="d">Dec 18 per-GPU prices, spot and reserved notes, CoreWeave node price change from November</span></li>
+  <li><a class="t" href="https://everymegawatt.com/gpu-prices" target="_blank" rel="noopener nofollow">EveryMegawatt — GPU Cloud Pricing (verified Dec 25, 2026)</a><span class="d">CoreWeave spot ($2.96–$5.40), Nebius dynamic spot board $7.23 B300, free egress, reserved discount up to 60%</span></li>
+  <li><a class="t" href="https://alicelabs.ai/en/insights/best-gpu-cloud-providers" target="_blank" rel="noopener nofollow">Alice Labs — Best GPU Cloud Providers 2027: H100 and B200 Prices (Dec 27, 2026)</a><span class="d">On-demand range $2.99 (OVHcloud) to $12.29 (Azure) for H100; Hyperstack B200 $7.00 floor</span></li>
+  <li><a class="t" href="https://rentservers.com/gpu-prices/" target="_blank" rel="noopener nofollow">RentServers — Cloud GPU Prices, December 28, 2026</a><span class="d">Per-provider H100/B200/B300 snapshot and 7-day changes</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-29 (KST). Neocloud list prices change frequently — several providers moved prices in December 2026 — and exclude storage, networking, CPU/RAM and tax unless noted. Confirm the current rate and billing unit with each provider before budgeting.</div>
