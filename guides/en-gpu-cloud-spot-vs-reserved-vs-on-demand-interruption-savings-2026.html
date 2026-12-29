@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU Cloud Spot vs Reserved vs On-Demand in 2027: Interruption Rates, Commitments and Break-even Utilization (H100, B200, B300)</title>
+<meta name="description" content="At the Dec 2026 median, on-demand H100 is about $2.00–$2.60 per GPU-hour, 1-year reserved $2.00 and 3-year reserved $1.40, while spot runs $1.20 with median interruption rates of 7–15% per month. Reserved breaks even against on-demand only above roughly 60–70% utilization, and spot beats reserved when you can checkpoint and retry. Includes the spot savings you should count only after interruption premium, break-even math for 1/2/3-year terms, per-provider interruption tables and decision rules for training vs inference.">
+<meta name="keywords" content="GPU spot vs reserved, spot GPU interruption rate, reserved GPU discount, on-demand GPU pricing 2026, H100 reserved price, B300 spot price, GPU commitment break-even, cloud GPU cost optimization, spot instance ML training, reserved instance utilization">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="GPU Cloud Spot vs Reserved vs On-Demand in 2027: Interruption Rates, Commitments and Break-even Utilization (H100, B200, B300)">
+<meta property="og:description" content="At the Dec 2026 median, on-demand H100 is about $2.00–$2.60 per GPU-hour, 1-year reserved $2.00 and 3-year reserved $1.40, while spot runs $1.20 with median interruption rates of 7–15% per month. Reserved breaks even against on-demand only above roughly 60–70% utilization, and spot beats reserved when you can checkpoint and retry. Includes the spot savings you should count only after interruption premium, break-even math for 1/2/3-year terms, per-provider interruption tables and decision rules for training vs inference.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-gpu-cloud-spot-vs-reserved-vs-on-demand-interruption-savings-2026.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-gpu-cloud-spot-vs-reserved-vs-on-demand-interruption-savings-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"GPU Cloud Spot vs Reserved vs On-Demand in 2027: Interruption Rates, Commitments and Break-even Utilization (H100, B200, B300)","item":"https://maldives7700-commits.github.io/guides/en-gpu-cloud-spot-vs-reserved-vs-on-demand-interruption-savings-2026.html"}]},{"@type":"Article","headline":"GPU Cloud Spot vs Reserved vs On-Demand in 2027: Interruption Rates, Commitments and Break-even Utilization (H100, B200, B300)","description":"At the Dec 2026 median, on-demand H100 is about $2.00–$2.60 per GPU-hour, 1-year reserved $2.00 and 3-year reserved $1.40, while spot runs $1.20 with median interruption rates of 7–15% per month. Reserved breaks even against on-demand only above roughly 60–70% utilization, and spot beats reserved when you can checkpoint and retry. Includes the spot savings you should count only after interruption premium, break-even math for 1/2/3-year terms, per-provider interruption tables and decision rules for training vs inference.","url":"https://maldives7700-commits.github.io/guides/en-gpu-cloud-spot-vs-reserved-vs-on-demand-interruption-savings-2026.html","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-gpu-cloud-spot-vs-reserved-vs-on-demand-interruption-savings-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is spot always about 50% cheaper than on-demand in December 2026?","acceptedAnswer":{"@type":"Answer","text":"As a median, yes: American Compute's 1 December 2026 survey found spot listed 50% below the same provider's on-demand price for H100, H200, B200 and B300. Individual providers ranged from about 10% to 66% off, so compare the actual quote."}},{"@type":"Question","name":"How much interruption can a spot job tolerate before it costs more than on-demand?","acceptedAnswer":{"@type":"Answer","text":"While the share of billed hours lost to interruptions and restarts (w) is below 1 − s/r. At $3.00 spot and $4.00 on-demand that is 25%. At 15% lost, the effective cost is $3.53 per useful GPU-hour — still 12% cheaper."}},{"@type":"Question","name":"What utilisation makes a reserved GPU cheaper?","acceptedAnswer":{"@type":"Answer","text":"Reserved ÷ on-demand. A 36-month H100 PCIe at $1.99 vs $2.49 on-demand needs about 80% utilisation; at 730 hours a month you save $365, but at 174 hours (8h weekdays) you pay $1,453 instead of $433."}},{"@type":"Question","name":"Which spot GPUs are interrupted most?","acceptedAnswer":{"@type":"Answer","text":"On AWS's Spot Instance Advisor (US East, Dec 11, 2026) g5 and g6 families were in the above-20% bucket, p4d/p4de at 15–20%, and p5.48xlarge (8×H100) under 5%. Check the advisor for your region and instance type before a long job."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">On-demand H100 $2.00–$2.60/hr · 1-yr reserved median $2.00 · 3-yr $1.40 · spot median $1.20 (interruptions 7–15%/mo) · break-even 60–70% util</p>
+<h1>GPU Cloud Spot vs Reserved vs On-Demand in 2027: Interruption Rates, Commitments and Break-even Utilization (H100, B200, B300)</h1>
+<p class="postmeta"><b>2026-12-29 확인</b> · 읽는 시간 약 11분 · 공식 출처 3곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">The same H100 has three prices and they differ by more than half. On 1 December 2026 the median spot GPU across providers listed at <b>50% below the same provider's on-demand rate</b> for H100, H200, B200 and B300 — but spot can be reclaimed with as little as two minutes' notice (AWS), 30 seconds (Google Cloud) or none at all (Vast.ai). Reserved instances are cheaper only if you keep them busy for the whole term. This guide puts the December 2026 medians and lowest tracked prices side by side, then gives the two formulas that decide between them: the interruption-adjusted spot rate and the reserved break-even utilisation.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · American Compute (Dec 1), Flopper (Dec 15), CloudPick (Dec 11), AWS Spot Advisor</dd></div>
+  <div><dt>Spot median</dt><dd>−50% vs own on-demand for H100, H200, B200, B300 (Dec 1, 2026). Singles range from −10% (Elice H100) to −66% (CoreWeave H100)</dd></div>
+  <div><dt>Reserved median</dt><dd>1-year: H100 −15%, H200 −15%, B200 −30%, B300 −15% · 3-year: H100 −52%, B200 −50% · 1-month: −7% to −29%</dd></div>
+  <div><dt>Median rates (Dec 1)</dt><dd>H100 on-demand $3.97, spot $2.30, 1-yr $2.58, 3-yr $2.24 · B200 $7.99 spot $4.82 (existing survey) · B300 $9.25 spot $6.35</dd></div>
+  <div><dt>Rule</dt><dd>Spot wins while lost GPU-hours w &lt; 1 − s/r. At $3 spot vs $4 on-demand the break-even is w = 25%; at 15% lost, the useful cost is $3.53</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#rates">1. Three price types in one table</a></li>
+<li><a href="#spot">2. What spot actually costs: the interruption-adjusted rate</a></li>
+<li><a href="#reserved">3. When reserved wins: utilisation break-even</a></li>
+<li><a href="#which">4. Which price type fits which workload</a></li>
+<li><a href="#check">5. Quote checklist</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="rates">1. Three price types in one table</h2>
+<p>American Compute normalises every provider's spot and reserved quote against that same provider's on-demand price, so a cheap provider's spot is never compared with a dear one's list. On 1 December 2026 the medians below held across 5–7 providers per cell in brackets.</p>
+<div class="tbl"><table>
+<thead><tr><th>GPU</th><th>Spot vs on-demand</th><th>1-month reserved</th><th>1-year reserved</th><th>3-year reserved</th></tr></thead>
+<tbody>
+<tr><td class="n">H100 SXM</td><td>−50% (7)</td><td>−13% (5)</td><td>−15% (5)</td><td>−52% (3)</td></tr>
+<tr><td class="n">H200</td><td>−50% (5)</td><td>−15% (2)</td><td>−15% (5)</td><td>−32% (2)</td></tr>
+<tr><td class="n">B200</td><td>−50% (7)</td><td>−7% (3)</td><td>−30% (3)</td><td>−50% (1)</td></tr>
+<tr><td class="n">B300</td><td>−50% (5)</td><td>−29% (2)</td><td>−15% (4)</td><td>−27% (1)</td></tr>
+</tbody></table></div>
+<p>Two lessons sit in that table. First, for H100 and H200 a one-year booking saves almost nothing more than a one-month one (15% vs 13–15%); the big step is the three-year H100 at 52%. Second, spot's discount is the same median for all four GPUs, but individual providers vary enormously: CoreWeave's spot H100 came in at 34% of its on-demand price, Elice's at 90%.</p>
+<p>Marketplace trackers show the same spread at the low end. On 15 December 2026 Flopper's lowest in-stock prices were H100 $2.49 on-demand, $0.79 spot, $1.99 reserved (36-month), $1.60 community; A100 80GB $1.09 / $0.63 / $0.69 / $0.35; L40S $0.87 / $0.48 / $0.89 / $0.40. Reserved was the cheapest way to rent a B200 ($3.79, 36-month) and the dearest way to rent a B300 ($9.89, 31–90 day term) — the term length, not the label, sets the price.</p>
+
+<h2 id="spot">2. What spot actually costs: the interruption-adjusted rate</h2>
+<p>A spot rate is per billed GPU-hour. What matters is the rate per GPU-hour that moves the job forward. When capacity is reclaimed you lose everything since the last durable checkpoint, then wait, restore and restart. Those hours delay the job and often bill.</p>
+<p class="notebox"><b>Formula:</b> cost per useful GPU-hour = s / (1 − w), where s is the spot rate and w is the share of billed GPU-hours lost to interruptions and restarts. Spot beats on-demand (rate r) only while w &lt; 1 − s/r.</p>
+<div class="tbl"><table>
+<thead><tr><th>Share lost (w)</th><th>Useful cost at $3.00 spot</th><th>vs $4.00 on-demand</th></tr></thead>
+<tbody>
+<tr><td class="n">0%</td><td>$3.00</td><td>25% lower</td></tr>
+<tr><td class="n">5%</td><td>$3.16</td><td>21% lower</td></tr>
+<tr><td class="n">10%</td><td>$3.33</td><td>17% lower</td></tr>
+<tr><td class="n">15%</td><td>$3.53</td><td>12% lower</td></tr>
+<tr><td class="n">25%</td><td>$4.00</td><td>equal — stop here</td></tr>
+<tr><td class="n">35%</td><td>$4.62</td><td>15% higher</td></tr>
+</tbody></table></div>
+<p>Interruption frequency depends on the instance type, not the all-region average. AWS's Spot Instance Advisor puts p5.48xlarge (8×H100) in the under-5% bucket in US East (N. Virginia) on 11 December 2026, p4d/p4de in 15–20%, and g5.xlarge / g6.xlarge above 20% — while the all-region average is "below 5%". A 100-hour job on a 15–20% type should expect more than one interruption. Notice periods: AWS sends an EventBridge event two minutes ahead (check metadata every five seconds); Google Cloud gives up to 30 seconds; Vast.ai publishes no grace period and says an outbid instance is "stopped (killing running processes)".</p>
+<p>AWS on 11 December listed p5.48xlarge at $55.04/hr on-demand and $20.00/hr spot (a 63.7% saving, $6.88 → $2.50 per GPU-hour). On those numbers a 100-hour, 8-GPU job falls from $5,504 to $2,000 — if it can checkpoint and resume.</p>
+
+<h2 id="reserved">3. When reserved wins: utilisation break-even</h2>
+<p>A reservation charges for the whole term whether the GPU runs or not. Divide the reserved rate by the on-demand rate to get the utilisation you need to match on-demand. Flopper's example: H100 PCIe at $2.49 on-demand vs $1.99 on a 36-month reserved plan needs <b>80% utilisation</b> to break even. Over a 730-hour month:</p>
+<div class="tbl"><table>
+<thead><tr><th>Usage of one H100 PCIe</th><th>On-demand</th><th>36-month reserved</th></tr></thead>
+<tbody>
+<tr><td class="n">Around the clock — 730 hours</td><td>$1,818</td><td><b>$1,453</b></td></tr>
+<tr><td class="n">8 hours every weekday — 174 hours</td><td>$433</td><td>$1,453 (3.4× more)</td></tr>
+</tbody></table></div>
+<p>The monthly saving only exists at near-full usage, and the 36-month commitment totals about <b>$52,300</b>. For an always-on inference service with steady traffic, one-year reserved is the safe middle: H100 −15%, B200 −30% (Dec 1 median). For bursty training or evaluation clusters that sit idle between runs, on-demand or spot is cheaper than paying for idle hours.</p>
+
+<h2 id="which">4. Which price type fits which workload</h2>
+<ul>
+  <li><b>24/7 inference, customer-facing:</b> one-year reserved (or a 1-month rolling reservation for a trial) — H100 at $2.58/GPU-hr median vs $3.97 on-demand. Keep a small on-demand buffer for spikes.</li>
+  <li><b>Multi-day training with checkpointing:</b> spot. Checkpoint every 10–15 minutes to durable storage; count w from your own logs over several weeks before trusting a 15% assumption.</li>
+  <li><b>Batch inference, fine-tuning sweeps, rendering:</b> spot on a GPU type with a low interruption bucket, or community/marketplace capacity where price is lowest ($0.35–$1.60 for A100/H100 community).</li>
+  <li><b>Interactive fine-tuning or evaluation:</b> on-demand. The two-minute notice is enough to save a checkpoint, not enough to finish an epoch or move a 160 GB model.</li>
+  <li><b>Multi-node jobs:</b> check whether a preempted worker idles the other seven billed nodes — count those hours in w as well.</li>
+</ul>
+
+<h2 id="check">5. Quote checklist</h2>
+<ol class="steps">
+  <li><b>Is the rate per GPU-hour or per node-hour?</b> An 8-GPU node at "$55.04" is $6.88 per GPU-hour.</li>
+  <li><b>What is the term?</b> 1 month, 1 year and 3 years differ by 18–37 percentage points; B300 reserved can be more expensive than on-demand if it is a 31–90 day bracket.</li>
+  <li><b>What is the interruption notice and compensation?</b> AWS two minutes, Google 30 seconds, Vast none; ask about SLA credits and guaranteed capacity when stopped.</li>
+  <li><b>What does storage and egress cost while stopped?</b> Checkpoint storage, object-storage reads for restarts and outbound traffic are separate meters.</li>
+  <li><b>Is the spot quote promotional?</b> Together AI spot has been exactly half on-demand on all four GPUs; other providers move weekly.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is spot always about 50% cheaper than on-demand in December 2026?</summary><p>As a median, yes: American Compute's 1 December 2026 survey found spot listed 50% below the same provider's on-demand price for H100, H200, B200 and B300. Individual providers ranged from about 10% to 66% off, so compare the actual quote.</p></details>
+  <details><summary>How much interruption can a spot job tolerate before it costs more than on-demand?</summary><p>While the share of billed hours lost to interruptions and restarts (w) is below 1 − s/r. At $3.00 spot and $4.00 on-demand that is 25%. At 15% lost, the effective cost is $3.53 per useful GPU-hour — still 12% cheaper.</p></details>
+  <details><summary>What utilisation makes a reserved GPU cheaper?</summary><p>Reserved ÷ on-demand. A 36-month H100 PCIe at $1.99 vs $2.49 on-demand needs about 80% utilisation; at 730 hours a month you save $365, but at 174 hours (8h weekdays) you pay $1,453 instead of $433.</p></details>
+  <details><summary>Which spot GPUs are interrupted most?</summary><p>On AWS's Spot Instance Advisor (US East, Dec 11, 2026) g5 and g6 families were in the above-20% bucket, p4d/p4de at 15–20%, and p5.48xlarge (8×H100) under 5%. Check the advisor for your region and instance type before a long job.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.amcompute.com/insights/spot-vs-reserved-gpu-pricing" target="_blank" rel="noopener nofollow">American Compute — Spot vs Reserved GPU pricing (Dec 19, 2026)</a><span class="d">Median spot −50% and reserved −7% to −52% vs own on-demand across 28–32 providers (Dec 1, 2026)</span></li>
+  <li><a class="t" href="https://www.aguasto.com/learn/reserved-vs-spot-vs-on-demand-gpu" target="_blank" rel="noopener nofollow">Aguasto — Reserved vs Spot vs On-Demand GPU capacity (Dec 4, 2026)</a><span class="d">Useful-cost formula s/(1−w), break-even w &lt; 1 − s/r, AWS/Google notice periods</span></li>
+  <li><a class="t" href="https://flopper.io/docs/spot-vs-on-demand-vs-reserved-gpus" target="_blank" rel="noopener nofollow">Flopper.io — Spot vs On-Demand vs Reserved GPUs (Dec 16, 2026)</a><span class="d">Lowest prices Dec 15: H100 $2.49/$0.79/$1.99, A100 $1.09/$0.63/$0.69; reserved break-even 80%</span></li>
+  <li><a class="t" href="https://cloudpick.dev/gpu-spot-instances/" target="_blank" rel="noopener nofollow">CloudPick — GPU Spot Instances in December 2026 (Dec 11, 2026)</a><span class="d">AWS p5.48xlarge $55.04 on-demand vs $20.00 spot; Spot Advisor buckets; notice windows</span></li>
+  <li><a class="t" href="https://www.galaxy.com/insights/perspectives/inference-market-structure-part-2-compute-commitments-and-serving-margins" target="_blank" rel="noopener nofollow">Galaxy — Compute commitments and serving margins (Dec 11, 2026)</a><span class="d">1-year B200 contract fell to ~51% of on-demand from 99% in mid-August 2026</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-korea-gpu-cloud-seoul-h100-b300-pricing-2026.html"><span class="gcat">AI·개발</span><span class="gt">Korea GPU Cloud Pricing (Seoul Regions) — B300 &amp; H100 Hourly Cost, Latency and Minimum Purchase Units (Dec 2026)</span><span class="gd">Seoul-region GPU pricing verified Dec 18, 2026: Ellis AI Cloud H100 from ₩5,5…</span></a>
+<a class="gcard" href="en-buy-vs-rent-gpu-server-h100-b300-3-year-tco-2026.html"><span class="gcat">AI·개발</span><span class="gt">Buy or Rent a GPU Server? 36-Month TCO for 8× H100, H200, B200 and B300 (2026–2029)</span><span class="gd">A new 8× B300 HGX server costs $490,000–$591,000 at single-unit prices (volum…</span></a>
+<a class="gcard" href="en-multi-node-gpu-cluster-8-to-64-b300-h100-monthly-cost-2026.html"><span class="gcat">AI·개발</span><span class="gt">8, 16, 32 or 64 GPUs: What a B300 or H100 Cluster Costs per Hour, Day and Month (Dec 2026–2027)</span><span class="gd">An 8-GPU B300 node costs $84.56/hr, $2,029/day and $61,729/month at the Dec 2…</span></a>
+<a class="gcard" href="en-serverless-inference-vs-dedicated-gpu-break-even-2026.html"><span class="gcat">AI·개발</span><span class="gt">Serverless GPU &amp; Per-Token APIs vs Dedicated GPU Clusters: LLM Inference Break-even Calculator (2026–2027)</span><span class="gd">Break-even math for LLM inference on Dec 2026 rates: Modal H100 $4.29/hr (≈$4…</span></a>
+<a class="gcard" href="en-korea-cloud-gpu-data-center-regions-comparison-2026.html"><span class="gcat">웹 개발</span><span class="gt">Korea Cloud &amp; GPU Data Center Regions Comparison (2026–2027): AWS ap-northeast-2, GCP asia-northeast3, Naver Cloud, NHN Cloud &amp; KT Cloud</span><span class="gd">Eight live public cloud regions in Korea: AWS Seoul ap-northeast-2 (4 AZs), G…</span></a>
+<a class="gcard" href="en-h100-vs-b200-vs-b300-llm-inference-cost-per-million-tokens-2026.html"><span class="gcat">AI·개발</span><span class="gt">H100 vs B200 vs B300 for LLM Inference: Measured tok/s, VRAM Fit and Cost per Million Output Tokens (Dec 2026)</span><span class="gd">For 27B models H100 wins per token ($0.61 vs B200 $0.86) because it costs 2.6…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 663편과 생활 가이드 2037편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language pricing reference based on GPU price trackers and vendor pages checked on 2026-12-01 and 2026-12-11 to 2026-12-19. Spot rates and interruption buckets change daily and differ by region and instance type; reserved quotes depend on term, volume and prepayment. The 15% lost-hours example is illustrative. Measure your own interruption rate and confirm current quotes with each provider before committing.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-29 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

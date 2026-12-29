@@ -1,0 +1,80 @@
+<p class="lead">A cloud browser for AI agents costs about <b>6¢ to 12¢ per browser hour</b> — until the agent goes through the vendor's proxy, which costs <b>$5 to $12 per gigabyte</b>. At 0.3 GB of proxy traffic per hour, the proxy line is $1.50–$3.60 an hour, 15–30× the browser itself. That single ratio decides most of the bill. This guide compares Browserbase, Steel, Browser Use Cloud, Hyperbrowser, Cloudflare Browser Run, Anchor, Kernel and Bright Data on hourly rates, proxy rates, search/fetch/CAPTCHA add-ons, and four real workloads priced on 23 December 2026.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · vendor pricing pages read Dec 23–28, 2026 (Crawlfolio, Rhumb, viaSocket)</dd></div>
+  <div><dt>Browser hour</dt><dd>Browser Use $0.06 · Anchor $0.05 · Steel $0.10 ($0.08 Scale) · Hyperbrowser $0.10 (4GB) · Browserbase $0.12 ($0.10 Startup) · Cloudflare $0.09 after 10 h included · Kernel headless ~$0.06, headful ~$0.48</dd></div>
+  <div><dt>Proxy per GB</dt><dd>Browser Use $5 · Steel $10 ($6 Scale) · Hyperbrowser $10 · Browserbase $12 ($10 Startup) · Anchor $8 · Bright Data $8 · own proxy often $0.20/GB</dd></div>
+  <div><dt>1,000 h, peak 25, no proxy</dt><dd>Browser Use $60 · Hyperbrowser $100 (Scale) · Browserbase $128 (Developer) · Steel $250 (Scale minimum)</dd></div>
+  <div><dt>Same 1,000 h + 300 GB proxy</dt><dd>Browser Use $1,560 · Steel $2,030 · Browserbase $3,099 · Hyperbrowser $3,100 — proxy is 80–95% of the bill</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="layers">1. Three layers that get confused</h2>
+<p>Most comparisons blur three products. The <b>browser host</b> runs Chromium and gives you a WebSocket/CDP address (Browserbase, Steel, Browserless, Cloudflare, Anchor, Hyperbrowser, Kernel, Bright Data). The <b>driver</b> is your Playwright/Puppeteer code or Stagehand's act/observe/extract calls. The <b>AI layer</b> is an agent loop (Browser Use) that picks the next action and bills model tokens separately. The prices below cover the browser host and its meters unless noted.</p>
+
+<h2 id="rates">2. Rates and what each service meters</h2>
+<div class="tbl"><table>
+<thead><tr><th>Service</th><th>Browser time</th><th>Proxy traffic</th><th>Other meters</th></tr></thead>
+<tbody>
+<tr><td class="n">Browserbase</td><td>$0.12/h Developer, $0.10 Startup (per ms)</td><td>$12/GB Developer · $10/GB Startup</td><td>Search $5/1,000 after 1,000 included; Fetch $1/1,000 Developer</td></tr>
+<tr><td class="n">Steel</td><td>$0.10/h Launch, $0.08 Scale (per second)</td><td>$10/GB Launch · $6/GB Scale</td><td>CAPTCHA $3/1,000 Launch · $1/1,000 Scale</td></tr>
+<tr><td class="n">Browser Use Cloud</td><td>$0.06/h billed by the minute (1-min min)</td><td>$5/GB managed · $0.20/GB direct</td><td>Model tokens for its agent; CAPTCHA included</td></tr>
+<tr><td class="n">Hyperbrowser</td><td>$0.10/h (4 GB), $0.20/h (8 GB)</td><td>$10/GB</td><td>Agent step $0.02; Fetch $0.001/page</td></tr>
+<tr><td class="n">Cloudflare Browser Run</td><td>10 h included, then $0.09/h</td><td>Not listed</td><td>$2 per concurrent browser above 10</td></tr>
+<tr><td class="n">Anchor</td><td>$0.05/h to the nearest minute</td><td>$8/GB · $0.20 direct</td><td>$0.01 per browser created; agent steps $0.01–$0.10</td></tr>
+<tr><td class="n">Kernel</td><td>Headless ~$0.06/h · headful ~$0.48/h</td><td>Not on pricing page</td><td>GPU headful ~$2.88/h; idle free in standby</td></tr>
+<tr><td class="n">Bright Data Browser API</td><td>No hourly fee found</td><td>$8/GB pay as you go</td><td>Unlocking and CAPTCHA built in</td></tr>
+<tr><td class="n">Browserless</td><td>1 unit per 30 s connected</td><td>Residential 6 units/MB · datacenter 2 · own proxy 0</td><td>CAPTCHA 10 units per solve (failed solves free)</td></tr>
+</tbody></table></div>
+<p>Plan levels change rates: Browserbase Developer is $20/month (100 hours, 25 concurrent) and Startup $99/month; Steel has a $250/month Scale plan ($100 credits, 100 concurrent); Hyperbrowser $30/month Startup with 50 browser hours; Browser Use is pay-as-you-go with a $5 minimum top-up and no subscription. Check that the plan's concurrency covers your peak — the cheapest plan that does not is not the cheapest.</p>
+
+<h2 id="proxy">3. The proxy is the bill</h2>
+<p>Crawlfolio priced identical workloads on each provider's own list prices, choosing the cheapest plan whose concurrency fits, assuming 10-minute sessions (1,000 hours = 6,000 sessions) and — in the proxy column — 0.3 GB per hour (50 MB per session).</p>
+<div class="tbl"><table>
+<thead><tr><th>Service</th><th>100 h, peak 5, no proxy</th><th>1,000 h, peak 25, no proxy</th><th>1,000 h + 300 GB proxy</th><th>10,000 h, peak 100</th></tr></thead>
+<tbody>
+<tr><td class="n">Browser Use</td><td>$6</td><td>$60</td><td>$1,560</td><td>$600</td></tr>
+<tr><td class="n">Browserbase</td><td>$20 (Developer)</td><td>$128 (Developer)</td><td>$3,099 (Startup)</td><td>$1,049 (Startup)</td></tr>
+<tr><td class="n">Steel</td><td>$10 (Launch)</td><td>$250 (Scale)</td><td>$2,030 (Scale)</td><td>$950 (Scale)</td></tr>
+<tr><td class="n">Hyperbrowser</td><td>$30 (Startup)</td><td>$100 (Scale)</td><td>$3,100 at unit rates</td><td>$1,000 at unit rates</td></tr>
+</tbody></table></div>
+<p>One idle-format error check: Hyperbrowser's advertised $0.10/hour applies to a 4 GB browser; the 8 GB browser is $0.20/hour. And a GB of proxy at $10 costs the same as 100 browser hours — an agent that streams video or downloads large PDFs through the proxy will spend 10× more on bandwidth than on browser time. Use a direct or own proxy for already-trusted domains and reserve the vendor proxy for bot-protected sites.</p>
+
+<h2 id="work">4. Four workloads</h2>
+<ol class="steps">
+  <li><b>Price monitoring, 200 pages, 20 sessions/day (10 h/month, no proxy):</b> Browser Use $2.50 min or $5–10 on plan rates; Browserbase $20 plan minimum; Steel $10 Launch. Any plan's minimum dominates the bill at this volume.</li>
+  <li><b>Lead research agent, 1,000 h/month, peak 25, no proxy:</b> Browser Use $60; Hyperbrowser $100 (Scale); Browserbase $128 (Developer); Steel $250 (Scale plan). Browser Use's per-minute billing is the cheapest when sessions are short.</li>
+  <li><b>E-commerce scraping with residential proxy, 1,000 h + 300 GB:</b> Browser Use $1,560; Steel $2,030; Browserbase $3,099; Hyperbrowser $3,100. The Steel Scale plan's $6/GB and $0.08/hr interact: it wins if your volume is high and proxy-heavy.</li>
+  <li><b>Enterprise 10,000 h, peak 100:</b> Browser Use $600; Steel $950 (Scale); Browserbase $1,049 (Startup); Hyperbrowser $1,000. Browser Use's custom tier goes to 10,000+ concurrent; others list custom from 250–1,000+ concurrency.</li>
+</ol>
+
+<h2 id="choose">5. Choosing a provider</h2>
+<ul>
+  <li><b>Cheapest browser time:</b> Browser Use ($0.06/h) or Anchor ($0.05/h) — both bill per minute and have low or no plan fees.</li>
+  <li><b>Stagehand / Playwright-heavy teams:</b> Browserbase has the deepest agent tooling, Search and Fetch meters; watch the $12/GB proxy and $99 plan for Startup rates.</li>
+  <li><b>Open-source-first:</b> Steel (Apache-licensed browser layer with managed cloud), $0.10/hr Launch, CAPTCHA $3/1,000.</li>
+  <li><b>Cloudflare-native:</b> Browser Run's 10 included hours and $0.09/hr after, $2 per extra concurrent browser — simplest if you're already on Workers.</li>
+  <li><b>CAPTCHA-heavy scraping:</b> compare Steel ($1–$3 per 1,000) against Browserless (10 units per solve) and Bright Data (built-in unlocking, $8/GB).</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does a cloud browser for AI agents cost per hour?</summary><p>Browser time is $0.05–$0.12 per hour: Anchor $0.05, Browser Use $0.06, Steel and Hyperbrowser $0.10, Browserbase $0.12, Cloudflare $0.09 after 10 included hours. Proxy traffic ($5–$12 per GB) usually dwarfs that: at 0.3 GB/hour it adds $1.50–$3.60 per browser hour.</p></details>
+  <details><summary>Which is cheapest for 1,000 browser hours without a proxy?</summary><p>Browser Use at $60 (1,000 × $0.06, billed by the minute). Hyperbrowser $100 on its Scale plan, Browserbase $128 on Developer, and Steel $250 on its Scale plan. At low volume, plan minimums matter more than unit rates.</p></details>
+  <details><summary>Why did my browser agent bill jump 10× with proxy?</summary><p>Because a gigabyte of proxy costs $5–$12, equal to 50–100 browser hours. A 300 GB month adds $1,500–$3,600. Use direct or your own proxy for trusted domains and the vendor's residential proxy only where bot protection demands it.</p></details>
+  <details><summary>What does Playwright connectOverCDP support mean here?</summary><p>Playwright documents connectOverCDP as Chromium-only and lower fidelity than its own protocol, so check that the provider supports the protocol your driver needs (CDP or Playwright's own) before assuming parity.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://crawlfolio.com/best-cloud-browsers-for-ai-agents/" target="_blank" rel="noopener nofollow">Crawlfolio — Picking a cloud browser for AI agents (updated Dec 23, 2026)</a><span class="d">What each service meters; four workloads priced; 0.3 GB/hour proxy assumption</span></li>
+  <li><a class="t" href="https://viasocket.com/discovery/compare/browserbase-vs-steel-vs-hyperbrowser" target="_blank" rel="noopener nofollow">viaSocket — Browserbase vs Steel vs Hyperbrowser vs Browser Use (Oct 30, 2026)</a><span class="d">Plans, concurrency, free tiers, 1,000-hour monthly costs</span></li>
+  <li><a class="t" href="https://rhumbdata.com/infra/browsers" target="_blank" rel="noopener nofollow">Rhumb — Browsers for AI agents: what each bills (Dec 28, 2026)</a><span class="d">One session-hour and session-hour + 1 GiB proxy priced per product</span></li>
+  <li><a class="t" href="https://browser-use.com/answers/best-browser-infrastructure-for-ai-agents" target="_blank" rel="noopener nofollow">Browser Use — What browser infrastructure is best for AI agents (Dec 15, 2026)</a><span class="d">Browser Use $0.06/hour, Browserbase $0.10–$0.12, Hyperbrowser $0.10, Steel $0.08–$0.10</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-29 (KST) from vendor pricing pages and third-party comparisons read 23–28 December 2026. Proxy bandwidth assumptions (0.3 GB per browser hour) are illustrative, not measured. Plan fees, taxes and model tokens are excluded from the per-hour rates. Confirm current rates and concurrency limits with each provider before choosing.</div>

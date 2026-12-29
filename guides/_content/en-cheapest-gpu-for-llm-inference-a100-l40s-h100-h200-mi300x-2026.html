@@ -1,0 +1,85 @@
+<p class="lead">The newest GPU is rarely the cheapest way to serve a token. On 29 December 2026 an A100 80GB rented for as little as $0.53 per GPU-hour and an L40S for $0.47, while the median H100 SXM sat at $4.23 and an MI300X at $2.85. Whether that makes the older card a bargain depends on one thing: does the model fit? This guide compares A100, L40S, H100, H200 and MI300X on VRAM, memory bandwidth, live per-hour prices and price per A100-equivalent hour, then shows which model classes each card can actually serve.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · GPUZone (Dec 29), GPUSpot, GPU Rental Price Index (Dec 28), Hundredth Run (Dec 22)</dd></div>
+  <div><dt>Cheapest / median on-demand</dt><dd>A100 80GB $0.53 / $1.43 · L40S $0.47 / $0.98 · H100 $2.00 / $3.30 · H200 $2.67 / $4.35 · MI300X $6.00 / $7.50 (GPUSpot)</dd></div>
+  <div><dt>Typical (Dec 28)</dt><dd>A100 SXM $2.06 · A100 PCIe $1.49 · L40S $1.49 · H100 SXM $4.39 · H100 PCIe $3.05 · H200 SXM $4.88 · B200 $8.75 · B300 $10.80</dd></div>
+  <div><dt>VRAM</dt><dd>L40S 48GB · A100 80GB · H100 80GB · H200 141GB · MI300X 192GB (5.3 TB/s) · H200 4.8 TB/s · H100 3.35 TB/s · A100 2.0 TB/s · L40S 864 GB/s</dd></div>
+  <div><dt>Bottom line</dt><dd>Price per A100-equivalent hour: H200 $0.23, H100 SXM $0.26, MI300X $0.26, L40S $0.40, A100 80GB $0.61. The 80GB-class cards are cheapest per hour but need 2 cards for a 70B model at FP8</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="ladder">1. The price ladder, December 2026</h2>
+<div class="tbl"><table>
+<thead><tr><th>GPU (VRAM)</th><th>Lowest live / hr</th><th>Median live / hr</th><th>Typical Dec 28</th><th>Per A100-equivalent</th><th>Memory bandwidth</th></tr></thead>
+<tbody>
+<tr><td class="n">A100 40GB</td><td>$0.12 (SXM) / $0.54 (FastGPU)</td><td>$1.16</td><td>—</td><td>$0.13</td><td>1.6 TB/s</td></tr>
+<tr><td class="n">A100 80GB SXM</td><td>$0.61 (GPUZone) / $0.53 (GPUSpot)</td><td>$1.43–$1.58</td><td>$2.06</td><td><b>$0.61</b></td><td>2.0 TB/s</td></tr>
+<tr><td class="n">L40S 48GB</td><td>$0.38–$0.47</td><td>$0.98–$1.32</td><td>$1.49</td><td>$0.40</td><td>864 GB/s</td></tr>
+<tr><td class="n">H100 80GB SXM</td><td>$0.79–$2.00</td><td>$3.30–$4.23</td><td>$4.39</td><td><b>$0.26</b></td><td>3.35 TB/s</td></tr>
+<tr><td class="n">H100 80GB PCIe</td><td>$1.14–$1.80</td><td>$3.10</td><td>$3.05</td><td>$0.55</td><td>2.0 TB/s</td></tr>
+<tr><td class="n">H200 141GB SXM</td><td>$0.79–$2.67</td><td>$4.35–$4.72</td><td>$4.88</td><td><b>$0.23</b></td><td>4.8 TB/s</td></tr>
+<tr><td class="n">MI300X 192GB</td><td>$1.11–$2.59</td><td>$2.85–$3.45</td><td>— (low $2.39)</td><td>$0.26</td><td>5.3 TB/s</td></tr>
+<tr><td class="n">RTX 4090 24GB / RTX 5090 32GB</td><td>$0.15</td><td>$0.53 / $0.78</td><td>—</td><td>$0.24 / $0.16</td><td>—</td></tr>
+<tr><td class="n">RTX PRO 6000 96GB</td><td>$0.66</td><td>$2.18</td><td>$2.19</td><td>$0.44</td><td>—</td></tr>
+<tr><td class="n">B200 180GB / B300 288GB</td><td>$3.61 / $5.47</td><td>$7.64 / $9.00</td><td>$8.75 / $10.80</td><td>—</td><td>—</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Read the columns carefully.</b> "Lowest" is one provider's entry price and often a marketplace host with a low stock or reliability record; "median" is the typical list price across providers; "per A100-equivalent" divides the lowest price by the card's performance relative to an A100 80GB (GPUZone's index). A low per-equivalent number means more throughput per dollar, not necessarily that the model fits on one card.</p>
+
+<h2 id="fit">2. Does the model fit? The first filter</h2>
+<p>Inference memory is weights plus KV cache plus activations. Weights in FP8 are roughly one byte per parameter; INT4 halves that; BF16 doubles it.</p>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Weights FP8 / INT4</th><th>Fits on one card</th><th>Comment</th></tr></thead>
+<tbody>
+<tr><td class="n">7–9B class</td><td>~8GB / ~4–5GB</td><td>L40S 48GB, A100 40GB, RTX 4090 24GB</td><td>Plenty of room for KV cache; L40S is the value pick</td></tr>
+<tr><td class="n">27–35B class</td><td>~27–35GB / ~14–18GB</td><td>L40S 48GB, A100 40/80GB, H100</td><td>L40S handles INT4 comfortable; FP8 needs 48GB with short context</td></tr>
+<tr><td class="n">70B class</td><td>~70GB / ~35GB</td><td>H200 141GB, MI300X 192GB single; 2× A100/H100 80GB for FP8</td><td>An 80GB card alone cannot hold FP8 weights plus KV cache</td></tr>
+<tr><td class="n">120B MoE (gpt-oss-120b)</td><td>~60–65GB / ~35–40GB</td><td>H200, MI300X single; 2× 80GB for FP8</td><td>Active parameters are small but all weights must reside</td></tr>
+<tr><td class="n">Frontier MoE (Kimi K3, DeepSeek V4 class)</td><td>hundreds of GB</td><td>8-GPU nodes (H200/B300)</td><td>Not a single-GPU decision</td></tr>
+</tbody></table></div>
+<p>Bandwidth decides generation speed once the model fits: each output token reads the weights once, so tokens per second roughly scales with memory bandwidth. H200's 4.8 TB/s is 2.4× A100's 2.0 TB/s and 1.42× H100's 3.35 TB/s; MI300X's 5.3 TB/s is the highest in this group. Measured numbers in the companion guide: Llama 3.3 70B FP8 at 1,093 tok/s on H200 vs 2,004 on B200, and gpt-oss-120b at 9,012 tok/s on B300 with batch 128 — throughput benchmarks always state batch size and precision.</p>
+
+<h2 id="value">3. Price per unit of performance and per token</h2>
+<p>On GPUZone's per-A100-equivalent index, H200 ($0.23) and H100 SXM ($0.26) and MI300X ($0.26) beat the A100 80GB ($0.61) by about 2.3× per dollar of throughput. The RTX 5090 ($0.16) and RTX 4090 ($0.24) look even better per equivalent hour but have only 24–32GB of VRAM and no data-centre support terms.</p>
+<div class="tbl"><table>
+<thead><tr><th>If you serve…</th><th>Smart pick</th><th>Rough monthly GPU cost (730h, median)</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">An 8B chatbot, modest traffic</td><td>L40S or RTX 4090 (INT4)</td><td>L40S $716–$964 · RTX 4090 $387</td><td>Model fits with large KV cache; no need for HBM3e</td></tr>
+<tr><td class="n">A 32B model, FP8</td><td>L40S 48GB or A100 80GB</td><td>L40S $716–$964 · A100 $1,044–$1,153</td><td>A100's bandwidth (2.0 TB/s) helps decoding; L40S is cheaper</td></tr>
+<tr><td class="n">A 70B model, FP8, one card</td><td>H200 141GB</td><td>$3,176–$3,446</td><td>No tensor parallelism overhead; 4.8 TB/s</td></tr>
+<tr><td class="n">A 70B model, FP8, 2 cards</td><td>2× H100 80GB</td><td>$4,818–$6,175</td><td>Cheapest per equivalent hour, but pays for 2 cards and interconnect</td></tr>
+<tr><td class="n">A 120B MoE or long context</td><td>MI300X 192GB or H200</td><td>MI300X $2,081–$2,519 · H200 $3,176+</td><td>192GB holds weights plus long KV cache on one card</td></tr>
+</tbody></table></div>
+<p>The monthly columns multiply the median by 730 hours. Real bills come from utilisation: if a card is busy 30% of the month, the cost per useful hour is three times the rate card, and a cheaper but slower card can quickly lose its advantage.</p>
+
+<h2 id="wins">4. Where each GPU wins</h2>
+<ul>
+  <li><b>A100 80GB:</b> the budget floor for FP16/BF16 work, fine-tuning, embeddings and 30B-class models. At $0.53–$1.43/hr it is the cheapest way to get 80GB, but 2.0 TB/s and no FP8 hardware make it slow for large-model decoding.</li>
+  <li><b>L40S 48GB:</b> the value pick for 7–32B models, image generation and small fine-tunes. $0.38–$0.47 lowest, 864 GB/s bandwidth, 48GB — great for INT4/FP8 32B with short context, weak for long context or 70B.</li>
+  <li><b>H100 80GB:</b> the default training and high-throughput inference card. $0.79 lowest (marketplace) to $4.39 typical; per A100-equivalent it is among the best values, and FP8 support matters.</li>
+  <li><b>H200 141GB:</b> the single-card 70B/120B answer. Median $4.35 vs $3.30 for H100 — about 32% more for 76% more memory and 43% more bandwidth, which removes a second GPU from the bill.</li>
+  <li><b>MI300X 192GB:</b> the most memory and bandwidth (5.3 TB/s, 192GB) at $2.59–$3.45 median. Software support (ROCm) and provider count (13) are narrower than NVIDIA's; check framework compatibility before relying on it.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What is the cheapest GPU for LLM inference in December 2026?</summary><p>Per hour, an RTX 4090 (~$0.15) or A100 40GB (~$0.12–$0.54) is cheapest, but small VRAM limits them to small models. For 70B-class work the best single-card value is an H200 141GB at a median $4.35/hr; the cheapest 80GB card is an A100 80GB at $0.53–$1.43/hr.</p></details>
+  <details><summary>Can a 70B model run on one A100 80GB?</summary><p>At FP8 the weights alone are about 70GB, leaving almost no room for KV cache, so in practice no — you need 2× 80GB cards (A100/H100) or a single H200 141GB or MI300X 192GB. At INT4 the weights are ~35GB and an 80GB card becomes viable with short context.</p></details>
+  <details><summary>Is the A100 still worth renting?</summary><p>Yes for 7–32B models, embeddings, fine-tuning and BF16 workloads where its 80GB matter more than speed. On per-A100-equivalent throughput it costs $0.61 vs $0.23–$0.26 for H100/H200/MI300X, so for high-volume decoding newer cards are roughly 2.3× cheaper per unit of work.</p></details>
+  <details><summary>Why is the lowest price so much lower than the typical price?</summary><p>Lowest figures come from marketplaces like Vast.ai or specific promotional offers with limited stock. Typical figures are medians across providers (H100 SXM $4.39, H200 $4.88 on Dec 28). Budget from the median or a quote, not from the outlier.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.gpuzone.com/gpus" target="_blank" rel="noopener nofollow">GPUZone — GPU cloud prices by model (Dec 29, 2026)</a><span class="d">Lowest and median per GPU-hour, VRAM, bandwidth and price per A100-equivalent for 204 models</span></li>
+  <li><a class="t" href="https://gpuspot.ai/gpu-cloud-pricing" target="_blank" rel="noopener nofollow">GPUSpot — GPU cloud pricing (December 2026)</a><span class="d">Cheapest and median across 11 clouds: A100 80GB $0.53/$1.43, L40S $0.47/$0.98, H100 $2.00/$3.30, H200 $2.67/$4.35, MI300X $6.00/$7.50</span></li>
+  <li><a class="t" href="https://gpurentalprices.com/gpu-price-index/2026-12" target="_blank" rel="noopener nofollow">GPU Rental Price Index — December 2026</a><span class="d">Typical on-demand Dec 28: A100 SXM $2.06, A100 PCIe $1.49, L40S $1.49, H100 SXM $4.39, H100 PCIe $3.05, H200 SXM $4.88</span></li>
+  <li><a class="t" href="https://hundredthrun.com/gpu/" target="_blank" rel="noopener nofollow">Hundredth Run — GPU rental prices per hour (Dec 22, 2026)</a><span class="d">Cheapest and median: A100 $0.37/$1.99, L40S $0.72/$1.55, H100 $1.60/$3.99, H200 $3.34/$5.35, MI300X $2.59/$3.45</span></li>
+  <li><a class="t" href="https://fastgpu.co/compare" target="_blank" rel="noopener nofollow">FastGPU — cloud GPU price comparison (Dec 28, 2026)</a><span class="d">A100 80GB $0.79, L40S $0.64, H200 $2.75, MI300X $2.59, H100 $2.45 lowest offers</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language GPU pricing reference based on live price trackers read on 2026-12-22 to 2026-12-29 (KST). Marketplace prices move hourly and low-price offers may have limited stock or reliability caveats. VRAM-fit estimates omit KV cache for long contexts and activations; benchmark your own model, precision and context length before committing to a card class.</div>

@@ -1,0 +1,76 @@
+<p class="lead">Serverless GPUs save money by scaling to zero — and then charge you in seconds. A cold start has two parts: booting the container and loading model weights into GPU memory. Vendors quote only the first (RunPod "sub-200 ms FlashBoot", Modal "about one second", Cloud Run "about 5 seconds"), while an independent benchmark measuring end-to-end model readiness on 26 December 2026 found <b>Beam 2–3 s, RunPod 6–12 s, Cloud Run 20–30 s, Baseten 16–60 s and Replicate over 60 s</b>. This guide explains what you are billed during a cold start, how long each platform keeps a worker warm by default, and when a paid warm replica is cheaper than the latency.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · Beam benchmark (Dec 26), vendor docs/pricing (Dec 15–23), RunPod serverless guide (updated Dec 15)</dd></div>
+  <div><dt>Measured cold start (end-to-end)</dt><dd>Beam 2–3 s · RunPod 6–12 s · Cloud Run 20–30 s · Baseten 16–60 s · Replicate custom &gt;60 s (same GPU, 100 requests each)</dd></div>
+  <div><dt>Vendor claims (container only)</dt><dd>RunPod FlashBoot sub-200 ms · Modal ~1 s · Cerebrium 1–3 s · Cloud Run ~5 s · Replicate "a few seconds" while weights download</dd></div>
+  <div><dt>Default warm window</dt><dd>RunPod console 5 s (REST v2 10 s) · Modal 60 s (2 s–60 min) · Baseten 900 s (0–3,600 s) · Fireworks 1 hour · Cloud Run: none, scale to zero on idle</dd></div>
+  <div><dt>H100 list price</dt><dd>RunPod Serverless $5.89/hr (Flex vs Active break-even 17.9 h/day) · Modal $4.29/hr · Baseten $6.50/hr ($0.10833/min) — 730 h ≈ $3,132 / $4,745 / $4,745</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="two">1. Two cold starts, two numbers</h2>
+<p>Every published figure measures a different thing. Container boot is the scheduler finding a GPU, pulling the image and starting the runtime. Model-ready cold start adds downloading weights, loading them into VRAM and compiling kernels — for a 30B+ model this usually takes longer than the boot itself.</p>
+<div class="tbl"><table>
+<thead><tr><th>Platform</th><th>Vendor claim</th><th>Measured end-to-end (Beam, Dec 26)</th><th>What the benchmark ran</th></tr></thead>
+<tbody>
+<tr><td class="n">Beam</td><td>—</td><td><b>2–3 s</b></td><td>LLaMA 3 8B, GPT-2, Flux, Whisper, headless Chromium, ffmpeg</td></tr>
+<tr><td class="n">RunPod</td><td>FlashBoot sub-200 ms</td><td>6–12 s</td><td>Same model set, same GPU and CPU sizes, 100 requests each</td></tr>
+<tr><td class="n">Google Cloud Run</td><td>instances start ~5 s</td><td>20–30 s</td><td>Model load dominates; L4 and RTX PRO 6000 only</td></tr>
+<tr><td class="n">Baseten</td><td>—</td><td>16–60 s</td><td>Per-minute billing includes startup and model load</td></tr>
+<tr><td class="n">Replicate</td><td>a few seconds while weights download</td><td>over 60 s</td><td>Custom models</td></tr>
+<tr><td class="n">Cerebrium</td><td>1–3 s</td><td>not in this test</td><td>Vendor claim only</td></tr>
+<tr><td class="n">Modal</td><td>containers boot ~1 s</td><td>not in this test</td><td>Memory snapshots available to cut init</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>How to cut cold starts on any platform:</b> bake weights into the image or a mounted volume rather than downloading at startup; use memory/state snapshots where the platform offers them (Modal Memory Snapshots, RunPod FlashBoot); keep a warm minimum only for latency-critical endpoints; and benchmark with your real model, context length and GPU type — not a hello-world container.</p>
+
+<h2 id="billed">2. What you are billed during a cold start</h2>
+<ul>
+  <li><b>RunPod</b> bills Flex workers from worker start until full stop, rounded up to the second — so handler model load is billed, while image pull and cached-model download are not. Console default idle timeout is 5 seconds; REST v2 defaults to 10. After 7 days with no requests max workers drops to 2; after 14 days to 0.</li>
+  <li><b>Modal</b> bills idle resources during the scaledown window (GPU reservation or residual memory). <code>scaledown_window</code> defaults to 60 s, range 2 s to 60 minutes; <code>min_containers</code> sets a floor that never scales to zero; <code>buffer_containers</code> keeps extra idle containers while the function is active.</li>
+  <li><b>Baseten</b> meters dedicated deployments by the minute and bills startup and model load; image pull is free. <code>min_replica</code> defaults to 0 (scale to zero); scale-down delay defaults to 900 s; H100 $0.10833/min, L4 $0.01414/min, A10G $0.02012/min, T4 $0.01052/min.</li>
+  <li><b>Fireworks</b> does not charge for on-demand startup time, and its default idle window is about one hour — good for latency, expensive for spiky traffic.</li>
+  <li><b>Google Cloud Run</b> bills instances for their whole life including idle time, per second; an L4 instance needs at least 4 vCPU and 16 GiB; only one GPU per instance; L4 about $0.67/hr without zonal redundancy, about $1.05/hr with it; RTX PRO 6000 96GB needs 20 CPUs and 80 GiB.</li>
+</ul>
+
+<h2 id="keepwarm">3. The keep-warm decision: pay now or pay in latency</h2>
+<p>A warm replica costs its hourly rate all month. Scaling to zero costs cold-start seconds on the first request after each gap — billed on most platforms and felt by the user.</p>
+<div class="tbl"><table>
+<thead><tr><th>Endpoint (1× H100)</th><th>Warm 24/7, 730 h</th><th>Warm 8 h/day, 22 days</th><th>Scale to zero, 1 cold start/hour in an 8 h day</th></tr></thead>
+<tbody>
+<tr><td class="n">Modal $4.29/hr</td><td>$3,132</td><td>$755</td><td>176 startups × 30 s = 88 min ≈ <b>$6.3</b></td></tr>
+<tr><td class="n">RunPod $5.89/hr</td><td>$4,300</td><td>$1,037</td><td>88 min ≈ $8.6 (billed from worker start)</td></tr>
+<tr><td class="n">Baseten $6.50/hr</td><td>$4,745</td><td>$1,144</td><td>per-minute billing: 176 starts × 1 min = $19.1 (if startup &lt; 60 s)</td></tr>
+</tbody></table></div>
+<p>The table makes the trade clear. If your traffic arrives in a tight 8-hour block and a 20–60 second cold start for the first visitor is acceptable, scale to zero saves roughly $700–$1,100 a month per H100. If the product is a customer-facing chat or voice agent where a 30-second stall loses the session, keep a warm replica during business hours and scale to zero overnight.</p>
+<p>Break-even rule of thumb: a paid warm replica is cheaper than cold starts when your request gaps are shorter than the time it takes the cold start to be "paid for" in bad experiences or lost sessions. For a support bot with a request every 10 seconds, gaps never reach the 60 s Modal window — scale-to-zero saves nothing because the container never scales down anyway; set <code>scaledown_window</code> above your typical gap (e.g. 300 s) instead of paying 60 s windows on every lull.</p>
+
+<h2 id="scenario">4. Worked scenarios</h2>
+<ol class="steps">
+  <li><b>Nightly batch (100 requests, 02:00–03:00).</b> Scale to zero. Modal H100 $4.29/hr: 1 hour + a few cold starts = about $4.5. Leaving it warm 24/7 costs $3,132/month for nothing.</li>
+  <li><b>Business-hours chat agent (8 h × 22 days).</b> One warm replica: Modal $755/month, RunPod $1,037, Baseten $1,144. RunPod Active workers have a 17.9 h/day break-even against Flex, so daytime-only traffic stays cheaper on Flex.</li>
+  <li><b>Spiky traffic (burst every 5 minutes).</b> Set a scaldowndown window above the gap (Modal 300 s) so the container survives lulls. A 60 s default turns every 5-minute gap into a cold start.</li>
+  <li><b>Image generator on an L4 (Flux).</b> Cold start is mostly weight load and compile. Cloud Run L4 at $0.67/hr bills the instance lifetime including idle — keep a maximum instance count and short idle to avoid paying for idle L4s.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How long is a real serverless GPU cold start in December 2026?</summary><p>An independent end-to-end benchmark on 26 December 2026 measured Beam 2–3 s, RunPod 6–12 s, Cloud Run 20–30 s, Baseten 16–60 s and Replicate custom models over 60 s on the same model set and GPU sizes. Vendor figures such as RunPod's sub-200 ms FlashBoot measure container revival only, not model loading.</p></details>
+  <details><summary>Am I charged for cold start time?</summary><p>On RunPod Flex, billing starts at worker start so handler model load is billed (image pull is not). Modal bills idle resources during its scaledown window. Baseten bills startup and model load per minute. Fireworks does not charge on-demand startup time.</p></details>
+  <details><summary>What is the default idle timeout by platform?</summary><p>RunPod console 5 seconds (REST v2 10 s), Modal 60 seconds (configurable 2 s to 60 min), Baseten 900 seconds (0–3,600 s), Fireworks about one hour. These defaults decide whether a lull turns into a cold start.</p></details>
+  <details><summary>Is a warm replica worth it?</summary><p>For customer-facing chat or voice, yes during active hours: one H100 warm for 8 h/day × 22 days is $755/month on Modal. For nightly batch or near-zero traffic, scale to zero and accept the 6–60 s first-request wait.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.beam.cloud/blog/top-serverless-gpu-providers" target="_blank" rel="noopener nofollow">Beam — Top serverless GPU providers, ranked by cold start (Dec 26, 2026)</a><span class="d">Beam 2–3 s, RunPod 6–12 s, Cloud Run 20–30 s, Baseten 16–60 s, Replicate &gt;60 s; method and GPU specs</span></li>
+  <li><a class="t" href="https://newruntime.com/analysis/guide-serverless-gpu-platforms-for-inference-modal-runpod-baseten/" target="_blank" rel="noopener nofollow">New Runtime — Serverless GPU platforms for inference (Dec 23, 2026)</a><span class="d">Modal scaledown_window/min_containers, RunPod Flex/FlashBoot/idle timeout, Baseten min_replica and 900 s delay</span></li>
+  <li><a class="t" href="https://www.runpod.io/articles/guides/top-serverless-gpu-clouds" target="_blank" rel="noopener nofollow">RunPod — Best serverless GPU providers 2026: pricing compared (updated Dec 15, 2026)</a><span class="d">H100 rates (Modal $4.29, Baseten $6.50), Cloud Run L4 $0.67–$1.05/hr, scale-down defaults, cold-start billing notes</span></li>
+  <li><a class="t" href="https://modal.com/resources/best-serverless-gpu-providers" target="_blank" rel="noopener nofollow">Modal — Best serverless GPU providers in 2026</a><span class="d">Cold start depends on image, weight load, cache state and GPU availability</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing and latency reference compiled on 2026-12-29 (KST). Cold-start times depend on model size, image size, GPU availability and cache state; published vendor figures and independent benchmarks measure different things. Listed GPU rates are list prices and exclude storage, CPU/RAM and egress. Confirm current rates and billing rules with each platform before budgeting.</div>

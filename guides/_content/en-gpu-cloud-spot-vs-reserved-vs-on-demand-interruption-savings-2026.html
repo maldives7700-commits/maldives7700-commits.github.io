@@ -1,0 +1,90 @@
+<p class="lead">The same H100 has three prices and they differ by more than half. On 1 December 2026 the median spot GPU across providers listed at <b>50% below the same provider's on-demand rate</b> for H100, H200, B200 and B300 — but spot can be reclaimed with as little as two minutes' notice (AWS), 30 seconds (Google Cloud) or none at all (Vast.ai). Reserved instances are cheaper only if you keep them busy for the whole term. This guide puts the December 2026 medians and lowest tracked prices side by side, then gives the two formulas that decide between them: the interruption-adjusted spot rate and the reserved break-even utilisation.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · American Compute (Dec 1), Flopper (Dec 15), CloudPick (Dec 11), AWS Spot Advisor</dd></div>
+  <div><dt>Spot median</dt><dd>−50% vs own on-demand for H100, H200, B200, B300 (Dec 1, 2026). Singles range from −10% (Elice H100) to −66% (CoreWeave H100)</dd></div>
+  <div><dt>Reserved median</dt><dd>1-year: H100 −15%, H200 −15%, B200 −30%, B300 −15% · 3-year: H100 −52%, B200 −50% · 1-month: −7% to −29%</dd></div>
+  <div><dt>Median rates (Dec 1)</dt><dd>H100 on-demand $3.97, spot $2.30, 1-yr $2.58, 3-yr $2.24 · B200 $7.99 spot $4.82 (existing survey) · B300 $9.25 spot $6.35</dd></div>
+  <div><dt>Rule</dt><dd>Spot wins while lost GPU-hours w &lt; 1 − s/r. At $3 spot vs $4 on-demand the break-even is w = 25%; at 15% lost, the useful cost is $3.53</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="rates">1. Three price types in one table</h2>
+<p>American Compute normalises every provider's spot and reserved quote against that same provider's on-demand price, so a cheap provider's spot is never compared with a dear one's list. On 1 December 2026 the medians below held across 5–7 providers per cell in brackets.</p>
+<div class="tbl"><table>
+<thead><tr><th>GPU</th><th>Spot vs on-demand</th><th>1-month reserved</th><th>1-year reserved</th><th>3-year reserved</th></tr></thead>
+<tbody>
+<tr><td class="n">H100 SXM</td><td>−50% (7)</td><td>−13% (5)</td><td>−15% (5)</td><td>−52% (3)</td></tr>
+<tr><td class="n">H200</td><td>−50% (5)</td><td>−15% (2)</td><td>−15% (5)</td><td>−32% (2)</td></tr>
+<tr><td class="n">B200</td><td>−50% (7)</td><td>−7% (3)</td><td>−30% (3)</td><td>−50% (1)</td></tr>
+<tr><td class="n">B300</td><td>−50% (5)</td><td>−29% (2)</td><td>−15% (4)</td><td>−27% (1)</td></tr>
+</tbody></table></div>
+<p>Two lessons sit in that table. First, for H100 and H200 a one-year booking saves almost nothing more than a one-month one (15% vs 13–15%); the big step is the three-year H100 at 52%. Second, spot's discount is the same median for all four GPUs, but individual providers vary enormously: CoreWeave's spot H100 came in at 34% of its on-demand price, Elice's at 90%.</p>
+<p>Marketplace trackers show the same spread at the low end. On 15 December 2026 Flopper's lowest in-stock prices were H100 $2.49 on-demand, $0.79 spot, $1.99 reserved (36-month), $1.60 community; A100 80GB $1.09 / $0.63 / $0.69 / $0.35; L40S $0.87 / $0.48 / $0.89 / $0.40. Reserved was the cheapest way to rent a B200 ($3.79, 36-month) and the dearest way to rent a B300 ($9.89, 31–90 day term) — the term length, not the label, sets the price.</p>
+
+<h2 id="spot">2. What spot actually costs: the interruption-adjusted rate</h2>
+<p>A spot rate is per billed GPU-hour. What matters is the rate per GPU-hour that moves the job forward. When capacity is reclaimed you lose everything since the last durable checkpoint, then wait, restore and restart. Those hours delay the job and often bill.</p>
+<p class="notebox"><b>Formula:</b> cost per useful GPU-hour = s / (1 − w), where s is the spot rate and w is the share of billed GPU-hours lost to interruptions and restarts. Spot beats on-demand (rate r) only while w &lt; 1 − s/r.</p>
+<div class="tbl"><table>
+<thead><tr><th>Share lost (w)</th><th>Useful cost at $3.00 spot</th><th>vs $4.00 on-demand</th></tr></thead>
+<tbody>
+<tr><td class="n">0%</td><td>$3.00</td><td>25% lower</td></tr>
+<tr><td class="n">5%</td><td>$3.16</td><td>21% lower</td></tr>
+<tr><td class="n">10%</td><td>$3.33</td><td>17% lower</td></tr>
+<tr><td class="n">15%</td><td>$3.53</td><td>12% lower</td></tr>
+<tr><td class="n">25%</td><td>$4.00</td><td>equal — stop here</td></tr>
+<tr><td class="n">35%</td><td>$4.62</td><td>15% higher</td></tr>
+</tbody></table></div>
+<p>Interruption frequency depends on the instance type, not the all-region average. AWS's Spot Instance Advisor puts p5.48xlarge (8×H100) in the under-5% bucket in US East (N. Virginia) on 11 December 2026, p4d/p4de in 15–20%, and g5.xlarge / g6.xlarge above 20% — while the all-region average is "below 5%". A 100-hour job on a 15–20% type should expect more than one interruption. Notice periods: AWS sends an EventBridge event two minutes ahead (check metadata every five seconds); Google Cloud gives up to 30 seconds; Vast.ai publishes no grace period and says an outbid instance is "stopped (killing running processes)".</p>
+<p>AWS on 11 December listed p5.48xlarge at $55.04/hr on-demand and $20.00/hr spot (a 63.7% saving, $6.88 → $2.50 per GPU-hour). On those numbers a 100-hour, 8-GPU job falls from $5,504 to $2,000 — if it can checkpoint and resume.</p>
+
+<h2 id="reserved">3. When reserved wins: utilisation break-even</h2>
+<p>A reservation charges for the whole term whether the GPU runs or not. Divide the reserved rate by the on-demand rate to get the utilisation you need to match on-demand. Flopper's example: H100 PCIe at $2.49 on-demand vs $1.99 on a 36-month reserved plan needs <b>80% utilisation</b> to break even. Over a 730-hour month:</p>
+<div class="tbl"><table>
+<thead><tr><th>Usage of one H100 PCIe</th><th>On-demand</th><th>36-month reserved</th></tr></thead>
+<tbody>
+<tr><td class="n">Around the clock — 730 hours</td><td>$1,818</td><td><b>$1,453</b></td></tr>
+<tr><td class="n">8 hours every weekday — 174 hours</td><td>$433</td><td>$1,453 (3.4× more)</td></tr>
+</tbody></table></div>
+<p>The monthly saving only exists at near-full usage, and the 36-month commitment totals about <b>$52,300</b>. For an always-on inference service with steady traffic, one-year reserved is the safe middle: H100 −15%, B200 −30% (Dec 1 median). For bursty training or evaluation clusters that sit idle between runs, on-demand or spot is cheaper than paying for idle hours.</p>
+
+<h2 id="which">4. Which price type fits which workload</h2>
+<ul>
+  <li><b>24/7 inference, customer-facing:</b> one-year reserved (or a 1-month rolling reservation for a trial) — H100 at $2.58/GPU-hr median vs $3.97 on-demand. Keep a small on-demand buffer for spikes.</li>
+  <li><b>Multi-day training with checkpointing:</b> spot. Checkpoint every 10–15 minutes to durable storage; count w from your own logs over several weeks before trusting a 15% assumption.</li>
+  <li><b>Batch inference, fine-tuning sweeps, rendering:</b> spot on a GPU type with a low interruption bucket, or community/marketplace capacity where price is lowest ($0.35–$1.60 for A100/H100 community).</li>
+  <li><b>Interactive fine-tuning or evaluation:</b> on-demand. The two-minute notice is enough to save a checkpoint, not enough to finish an epoch or move a 160 GB model.</li>
+  <li><b>Multi-node jobs:</b> check whether a preempted worker idles the other seven billed nodes — count those hours in w as well.</li>
+</ul>
+
+<h2 id="check">5. Quote checklist</h2>
+<ol class="steps">
+  <li><b>Is the rate per GPU-hour or per node-hour?</b> An 8-GPU node at "$55.04" is $6.88 per GPU-hour.</li>
+  <li><b>What is the term?</b> 1 month, 1 year and 3 years differ by 18–37 percentage points; B300 reserved can be more expensive than on-demand if it is a 31–90 day bracket.</li>
+  <li><b>What is the interruption notice and compensation?</b> AWS two minutes, Google 30 seconds, Vast none; ask about SLA credits and guaranteed capacity when stopped.</li>
+  <li><b>What does storage and egress cost while stopped?</b> Checkpoint storage, object-storage reads for restarts and outbound traffic are separate meters.</li>
+  <li><b>Is the spot quote promotional?</b> Together AI spot has been exactly half on-demand on all four GPUs; other providers move weekly.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is spot always about 50% cheaper than on-demand in December 2026?</summary><p>As a median, yes: American Compute's 1 December 2026 survey found spot listed 50% below the same provider's on-demand price for H100, H200, B200 and B300. Individual providers ranged from about 10% to 66% off, so compare the actual quote.</p></details>
+  <details><summary>How much interruption can a spot job tolerate before it costs more than on-demand?</summary><p>While the share of billed hours lost to interruptions and restarts (w) is below 1 − s/r. At $3.00 spot and $4.00 on-demand that is 25%. At 15% lost, the effective cost is $3.53 per useful GPU-hour — still 12% cheaper.</p></details>
+  <details><summary>What utilisation makes a reserved GPU cheaper?</summary><p>Reserved ÷ on-demand. A 36-month H100 PCIe at $1.99 vs $2.49 on-demand needs about 80% utilisation; at 730 hours a month you save $365, but at 174 hours (8h weekdays) you pay $1,453 instead of $433.</p></details>
+  <details><summary>Which spot GPUs are interrupted most?</summary><p>On AWS's Spot Instance Advisor (US East, Dec 11, 2026) g5 and g6 families were in the above-20% bucket, p4d/p4de at 15–20%, and p5.48xlarge (8×H100) under 5%. Check the advisor for your region and instance type before a long job.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.amcompute.com/insights/spot-vs-reserved-gpu-pricing" target="_blank" rel="noopener nofollow">American Compute — Spot vs Reserved GPU pricing (Dec 19, 2026)</a><span class="d">Median spot −50% and reserved −7% to −52% vs own on-demand across 28–32 providers (Dec 1, 2026)</span></li>
+  <li><a class="t" href="https://www.aguasto.com/learn/reserved-vs-spot-vs-on-demand-gpu" target="_blank" rel="noopener nofollow">Aguasto — Reserved vs Spot vs On-Demand GPU capacity (Dec 4, 2026)</a><span class="d">Useful-cost formula s/(1−w), break-even w &lt; 1 − s/r, AWS/Google notice periods</span></li>
+  <li><a class="t" href="https://flopper.io/docs/spot-vs-on-demand-vs-reserved-gpus" target="_blank" rel="noopener nofollow">Flopper.io — Spot vs On-Demand vs Reserved GPUs (Dec 16, 2026)</a><span class="d">Lowest prices Dec 15: H100 $2.49/$0.79/$1.99, A100 $1.09/$0.63/$0.69; reserved break-even 80%</span></li>
+  <li><a class="t" href="https://cloudpick.dev/gpu-spot-instances/" target="_blank" rel="noopener nofollow">CloudPick — GPU Spot Instances in December 2026 (Dec 11, 2026)</a><span class="d">AWS p5.48xlarge $55.04 on-demand vs $20.00 spot; Spot Advisor buckets; notice windows</span></li>
+  <li><a class="t" href="https://www.galaxy.com/insights/perspectives/inference-market-structure-part-2-compute-commitments-and-serving-margins" target="_blank" rel="noopener nofollow">Galaxy — Compute commitments and serving margins (Dec 11, 2026)</a><span class="d">1-year B200 contract fell to ~51% of on-demand from 99% in mid-August 2026</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference based on GPU price trackers and vendor pages checked on 2026-12-01 and 2026-12-11 to 2026-12-19. Spot rates and interruption buckets change daily and differ by region and instance type; reserved quotes depend on term, volume and prepayment. The 15% lost-hours example is illustrative. Measure your own interruption rate and confirm current quotes with each provider before committing.</div>

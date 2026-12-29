@@ -1,0 +1,110 @@
+<p class="lead">Fine-tuning a hosted LLM in December 2026 means choosing between a closed door and several open ones. <b>OpenAI shut its self-serve fine-tuning API on 15 December 2026</b> (the endpoints now return HTTP 410), and the last fine-tunable base models shut down on 14 January 2027. The live options are Amazon Bedrock (Nova, Llama), Google's Gemini platform (formerly Vertex AI), Together AI and Fireworks. Every one of them bills two things: a <b>training run</b> (dataset tokens × epochs) and a <b>tuned model</b> that is usually priced at or above the base model on every call afterwards. This guide puts the December 2026 list prices side by side and works through what a 30M-token job and a month of serving actually cost.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · vendor pricing pages read Dec 6–24, 2026; AWS Price List and Azure/Google price sheets (Dec 2026)</dd></div>
+  <div><dt>OpenAI status</dt><dd>No new self-serve jobs since Dec 15, 2026 (HTTP 410). Fine-tuned GPT-4.1 / GPT-4o models serve until base-model shutdown on Jan 14, 2027</dd></div>
+  <div><dt>Training ranges</dt><dd>$0.34/M tokens (Together Llama 3.1 8B LoRA) to $32.55/M (Fireworks Kimi K3 train meter); Bedrock and Azure RL/RFT by the hour ($80–$100/hr)</dd></div>
+  <div><dt>30M-token job</dt><dd>Together Llama 3.1 8B <b>$10.20</b> (hits $4 minimum) · Together Llama 3.3 70B $60.90 · Gemini 3.5 Flash-Lite $90 · Gemini 3.8 Flash $300 · Fireworks Kimi K3 $976.50</dd></div>
+  <div><dt>Bottom line</dt><dd>Training is small next to serving. A tuned model at 1.5–2× base price over 50M input + 10M output tokens a month costs $72–$360 — more than most training runs</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="changed">1. What changed: OpenAI's exit and who is left</h2>
+<p>OpenAI's wind-down ran in three steps. From 7 May 2026 organisations that had never fine-tuned could not create jobs; from 2 July 2026 the same applied to organisations without fine-tuned inference in the previous 60 days; and on 15 December 2026 the fine-tuning API and dashboard tab closed for everyone, months ahead of the planned 6 January 2027 date. The pricing page still prints the old training rates, but the endpoints are gone. Models tuned earlier keep serving until their base model shuts down — GPT-4.1, GPT-4.1 mini, GPT-4o and GPT-4o mini on <b>14 January 2027</b>.</p>
+<p>That leaves three shapes of fine-tuning in the market: hyperscaler managed tuning (Bedrock, Google's Gemini platform), open-weight hosted tuning (Together AI, Fireworks Training API), and doing it yourself on rented GPUs. Azure also still sells tuning, billed at $100 per training hour on its hourly meter, with $1.70 per hour idle for a deployment kept alive.</p>
+
+<h2 id="rates">2. The December 2026 rate card by channel</h2>
+<div class="tbl"><table>
+<thead><tr><th>Channel / base model</th><th>Training per 1M tokens</th><th>Tuned input</th><th>Tuned output</th><th>Idle / storage</th></tr></thead>
+<tbody>
+<tr><td class="n">OpenAI gpt-4.1 (closed)</td><td>$25.00</td><td>$3.00</td><td>$12.00</td><td>— · 1.5× base</td></tr>
+<tr><td class="n">OpenAI gpt-4.1-mini (closed)</td><td>$5.00</td><td>$0.80</td><td>$3.20</td><td>— · 2× base</td></tr>
+<tr><td class="n">OpenAI gpt-4o / 4o-mini (closed)</td><td>$25.00 / $3.00</td><td>$3.75 / $0.30</td><td>$15.00 / $1.20</td><td>— · 1.5× / 2×</td></tr>
+<tr><td class="n">Bedrock Nova Micro (SFT)</td><td>$1.00</td><td>$0.035</td><td>$0.14</td><td>$1.95/month per model</td></tr>
+<tr><td class="n">Bedrock Nova Lite / Nova Pro</td><td>$2.00 / $8.00</td><td>$0.06 / $0.80</td><td>$0.24 / $3.20</td><td>$1.95/month</td></tr>
+<tr><td class="n">Bedrock Nova 2 Lite (SFT)</td><td>$3.78</td><td>$0.30</td><td>$2.50</td><td>$1.95/month</td></tr>
+<tr><td class="n">Bedrock Nova 2 Lite (RFT)</td><td>$80.00 per hour</td><td>$0.30</td><td>$2.50</td><td>$1.95/month</td></tr>
+<tr><td class="n">Bedrock Llama 3.3 70B / 3.1 8B</td><td>$3.30 / $1.49</td><td>$0.72 / —</td><td>$0.72 / —</td><td>$1.95/month</td></tr>
+<tr><td class="n">Gemini 3.8 Flash / 3.5 Flash</td><td>$10.00 (SFT; 3.5 also RL)</td><td colspan="2">base price in global; 1.5× base outside global for 3.1 Flash-Lite, 3.5 Flash, 3.5 Flash-Lite</td><td>No idle fee printed</td></tr>
+<tr><td class="n">Gemini 3.1 / 3.5 Flash-Lite · 2.5 Pro · 2.5 Flash</td><td>$3.00 · $25.00 · $5.00</td><td colspan="2">tuned endpoint billed per token like the base</td><td>—</td></tr>
+<tr><td class="n">Together Llama 3.1 8B (LoRA / full)</td><td>$0.34 / $0.38</td><td colspan="2">hosted on dedicated endpoint, billed per minute</td><td>$4 minimum per job</td></tr>
+<tr><td class="n">Together Llama 3.3 70B · gpt-oss-120B</td><td>$2.03 / $2.24 · $2.50</td><td colspan="2">LoRA / full; DPO about 2.5× the SFT rate</td><td>$4 min; $60 floor on largest</td></tr>
+<tr><td class="n">Together Qwen 3.8 27B · GLM-5.3</td><td>$1.05 / $1.16 · $40.00</td><td colspan="2">GLM-5.3 LoRA carries a $60 minimum</td><td>$60 min on GLM</td></tr>
+<tr><td class="n">Fireworks Serverless Training (train meter)</td><td>Qwen 3.6 35B $2.14 · Qwen 3.8 27B $4.10 · Kimi K3 $32.55</td><td colspan="2">separate prefill + sample meters; LoRA only; repeated prefixes 80% off</td><td>GLM 5.3 Flash free to Jan 7, 2027</td></tr>
+<tr><td class="n">Fireworks Dedicated Training</td><td>from $8.00 per GPU-hour (H100/H200)</td><td colspan="2">full-parameter training and largest MoE models</td><td>—</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>How tokens are counted:</b> every provider multiplies. AWS, Google and Together each state the same formula — training tokens = dataset tokens × epochs, plus validation tokens × evaluations where you evaluate during training. Turning packing off can bill every short example at the maximum sequence length (Together's docs). Always compute <i>dataset size × epochs</i> before pressing start.</p>
+
+<h2 id="worked">3. Worked example: a 30M-token job (10M-token dataset, 3 epochs)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider and model</th><th>Rate per 1M</th><th>30M tokens</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">Together Llama 3.1 8B (LoRA)</td><td>$0.34</td><td><b>$10.20</b> ($4 min)</td><td>Full fine-tune $11.40</td></tr>
+<tr><td class="n">Together Qwen 3.8 27B (LoRA)</td><td>$1.05</td><td>$31.50</td><td>Full $34.80</td></tr>
+<tr><td class="n">Together Llama 3.3 70B (LoRA)</td><td>$2.03</td><td>$60.90</td><td>Full $67.20</td></tr>
+<tr><td class="n">Together gpt-oss-120B (LoRA)</td><td>$2.50</td><td>$75.00</td><td>—</td></tr>
+<tr><td class="n">Bedrock Nova Micro</td><td>$1.00</td><td>$30.00</td><td>+$1.95/month storage</td></tr>
+<tr><td class="n">Bedrock Nova Lite / Nova 2 Lite / Nova Pro</td><td>$2.00 / $3.78 / $8.00</td><td>$60 / $113.40 / $240</td><td>+$1.95/month storage</td></tr>
+<tr><td class="n">Gemini 3.5 Flash-Lite / 3.1 Flash-Lite</td><td>$3.00</td><td>$90.00</td><td>1.5× base serving outside global</td></tr>
+<tr><td class="n">Bedrock Llama 3.3 70B · Google Llama 3.3 70B</td><td>$3.30 · $6.72</td><td>$99 · $201.60</td><td>Different channels for the same weights</td></tr>
+<tr><td class="n">Fireworks Qwen 3.6 35B A3B (train meter)</td><td>$2.14</td><td>$64.20</td><td>+ prefill/sample meters</td></tr>
+<tr><td class="n">Fireworks Qwen 3.8 27B (train meter)</td><td>$4.10</td><td>$123.09</td><td>+ prefill/sample meters</td></tr>
+<tr><td class="n">Gemini 3.8 Flash (SFT)</td><td>$10.00</td><td>$300.00</td><td>us/eu multi-region endpoints only</td></tr>
+<tr><td class="n">Together Kimi K2.7 Code / GLM-5.3</td><td>$15.00 / $40.00</td><td>$450 / $1,200 ($60 min)</td><td>Large models are a different budget</td></tr>
+</tbody></table></div>
+<p>The spread inside one job shape is roughly 100×, from about $10 to over $1,000, and it is driven by model size and whether you rent an adapter (LoRA) or every weight. A small data set can also fall below the minimum: Together charges $4.00 per job, and 3M tokens on Llama 3.1 8B computes to $1.02, so the bill is $4.00.</p>
+
+<h2 id="serving">4. The tuned model is usually the bigger bill</h2>
+<p>Training happens once; serving happens every month. On OpenAI's API a tuned model cost 1.5× its base (GPT-4.1, GPT-4o) or 2× (the mini models). On Gemini 3.x, a tuned endpoint runs at the base price on the global endpoint but 1.5× base in other regions for Gemini 3.1 Flash-Lite, 3.5 Flash and 3.5 Flash-Lite. Bedrock's custom Nova on-demand inference meters at the base-model token prices (with one Nova 2 Lite exception that is 10% below in-region base) — plus $1.95 per custom model per month in storage.</p>
+<div class="tbl"><table>
+<thead><tr><th>Example: 50M input + 10M output tokens per month</th><th>Monthly inference</th><th>vs untuned comparison</th></tr></thead>
+<tbody>
+<tr><td class="n">OpenAI GPT-4.1 mini tuned ($0.80 / $3.20)</td><td>$40 + $32 = <b>$72.00</b></td><td>GPT-6 Luna at $0.10/$0.50 = $10.00, no training bill</td></tr>
+<tr><td class="n">OpenAI GPT-4.1 tuned ($3.00 / $12.00)</td><td>$150 + $120 = <b>$270.00</b></td><td>—</td></tr>
+<tr><td class="n">Bedrock Nova Micro ($0.035 / $0.14) · 300M in + 100M out</td><td>$26.45</td><td>Nova Lite $43.95 · Nova 2 Lite $341.95 · Nova Pro $561.95</td></tr>
+<tr><td class="n">Together hosted fine-tune (dedicated endpoint)</td><td>per minute of GPU hosting, separate from tokens</td><td>Add the endpoint's hourly cost to this column before deciding</td></tr>
+<tr><td class="n">Gemini 3.5 Flash tuned outside global at 1.5×</td><td>1.5× the base model's price on every token</td><td>Global endpoint keeps base price for supported models</td></tr>
+</tbody></table></div>
+<p>That is why the right comparison is not "fine-tune price vs prompt". It is "tuned small model at $72/month vs untuned mid model with a long instruction prompt". If the tuned model lets you drop a 4,000-token instruction block to 400 tokens, the savings on input tokens can pay the training bill in weeks; if your prompt is already short, fine-tuning rarely pays for itself on price alone.</p>
+
+<h2 id="hidden">5. Hidden meters and gotchas</h2>
+<ul>
+  <li><b>Epochs multiply everything.</b> 3 epochs to 5 is +67% on the run. Let the provider tune the epoch count first, or cap it and watch validation loss.</li>
+  <li><b>Validation is billed.</b> Together counts validation words × evaluations on top of training tokens; Fireworks bills prefill and sample separately from the train meter.</li>
+  <li><b>Hourly meters feel cheap until they run.</b> Bedrock and Azure reinforcement or custom tuning run at $80–$100 per hour; a 3-hour job is $240–$300 regardless of dataset size.</li>
+  <li><b>Storage and idle.</b> Bedrock charges $1.95 per month per custom model; Azure charges $1.70 per hour while a deployment is kept alive; Google prints no idle fee; Together bills dedicated endpoint hosting by the minute.</li>
+  <li><b>Fireworks changed shape.</b> Managed SFT/DPO became a Training API you loop yourself: serverless LoRA-only on three meters, dedicated from $8/hour; free training for GLM 5.3 Flash runs through 7 January 2027.</li>
+  <li><b>Quality is unproven until you test.</b> One published Gemini 3.8 Flash run on 46 articles (418K training tokens, $4.18) moved validation accuracy from 0.684 to 0.684 — the tuned model wrote nearly the same drafts. Budget for an eval set before a larger run.</li>
+</ul>
+
+<h2 id="choose">6. How to choose</h2>
+<ol class="steps">
+  <li><b>If you were about to use OpenAI:</b> you cannot start a job anymore. Migrate to Together (open-weight LoRA), Gemini (Flash-Lite tier), or Bedrock (Nova). Existing tuned GPT-4.1/4o models die on 14 January 2027.</li>
+  <li><b>Tight budget, small model:</b> Together Llama 3.1 8B LoRA ($0.34/M) or Bedrock Nova Micro ($1/M training, $0.035/$0.14 serving).</li>
+  <li><b>Already on Google Cloud:</b> Gemini 3.1/3.5 Flash-Lite at $3/M training; keep serving on the global endpoint to avoid the 1.5× multiplier.</li>
+  <li><b>Largest MoE or full-parameter work:</b> Fireworks Dedicated Training from $8/GPU-hour or Together's full fine-tuning, and compare against renting GPUs directly.</li>
+  <li><b>Compliance:</b> Bedrock (IAM/VPC, US regions), Google (us/eu multi-region for Gemini 3.8 tuning), or self-hosted adapters on your own GPU. Check data-storage terms: Fireworks stopped storing customer datasets in November 2026.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Can I still fine-tune a model on OpenAI's API in 2027?</summary><p>No. The self-serve fine-tuning API shut down on 15 December 2026 and the endpoints return HTTP 410. Fine-tuned GPT-4.1 and GPT-4o models already created serve only until their base models shut down on 14 January 2027.</p></details>
+  <details><summary>What is the cheapest way to fine-tune a 8B-class model?</summary><p>Together AI's LoRA rate for Llama 3.1 8B is $0.34 per million training tokens with a $4.00 minimum per job. Bedrock Nova Micro is $1.00/M to train and $0.035/$0.14 per million tokens to serve, plus $1.95/month storage.</p></details>
+  <details><summary>How much does fine-tuning Gemini cost?</summary><p>Supervised tuning on the Gemini platform (formerly Vertex AI) is $10 per million training tokens for Gemini 3.8 Flash and 3.5 Flash, $3 for 3.5 Flash-Lite and 3.1 Flash-Lite, $25 for 2.5 Pro and $5 for 2.5 Flash. A 30M-token job therefore runs $90–$300 on the Flash tiers. Outside the global endpoint, Gemini 3.1 Flash-Lite, 3.5 Flash and 3.5 Flash-Lite tuned models cost 1.5× the base prediction price.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener nofollow">OpenAI API pricing — fine-tuning section (Dec 2026)</a><span class="d">Closed to new users; GPT-4.1 $25, mini $5, 4o $25, 4o-mini $3 per 1M training tokens; tuned inference rates</span></li>
+  <li><a class="t" href="https://llmcostlab.com/news/openai-fine-tuning-wind-down/" target="_blank" rel="noopener nofollow">LLM Cost Lab — OpenAI is winding down self-serve fine-tuning (checked Dec 21, 2026)</a><span class="d">Shutdown Dec 15, 2026 (HTTP 410); base-model shutdown Jan 14, 2027; worked monthly table</span></li>
+  <li><a class="t" href="https://somaai.earth/ai-footprint/guides/llm-fine-tuning-pricing-compared" target="_blank" rel="noopener nofollow">SOMA AI — LLM fine-tuning pricing compared (Dec 6 / re-read Dec 20, 2026)</a><span class="d">Bedrock Nova Micro $1 to Nova Pro $8, Nova 2 Lite $3.78, Llama rows, $1.95 storage, Azure $100/hr</span></li>
+  <li><a class="t" href="https://metarix.io/fine-tuning-api-pricing" target="_blank" rel="noopener nofollow">Metarix — Fine-tuning API pricing compared (Dec 24, 2026)</a><span class="d">Together Llama 8B $0.34, 70B $2.03, gpt-oss-120B $2.50, GLM-5.3 $40; Fireworks Qwen $2.14 / $4.10, Kimi K3 $32.55</span></li>
+  <li><a class="t" href="https://docs.cloud.google.com/gemini/platform/models/capabilities/tuning/supervised-tuning" target="_blank" rel="noopener nofollow">Google Cloud — Supervised fine-tuning for Gemini models (Dec 25, 2026)</a><span class="d">Supported models, us/eu endpoints, token counting formula, pricing link</span></li>
+  <li><a class="t" href="https://www.anchorterminal.com/tools/aws-bedrock-customization" target="_blank" rel="noopener nofollow">Anchor Terminal — Amazon Bedrock model customisation (2026)</a><span class="d">Nova/Llama training rates, $80/hr RFT, $1.95/month storage, base-price custom inference</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-29 (KST) from vendor pricing pages and price lists read in December 2026. Fine-tuning availability and rates change without notice; the OpenAI rates are the last published figures for a product that no longer accepts new jobs. Confirm model support, region multipliers, minimum spend and data-handling terms with each provider before committing a budget.</div>

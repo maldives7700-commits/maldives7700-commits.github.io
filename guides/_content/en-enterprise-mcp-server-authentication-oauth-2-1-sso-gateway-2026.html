@@ -1,0 +1,91 @@
+<p class="lead">The MCP authorization specification changed again with the <b>2026-07-28</b> revision: OAuth 2.1 is mandatory, Dynamic Client Registration is formally deprecated in favour of Client ID Metadata Documents, and <b>Resource Indicators (RFC 8707)</b> — the <code>resource</code> parameter that binds a token to one MCP server — are a client MUST. For an enterprise, the real decision is architectural: put OAuth in front of each MCP server, or put an <b>MCP gateway</b> in front of all of them to centralise discovery, token validation, scope mapping, token exchange and audit. This guide walks through the standards surface, the two enterprise SSO shapes, credential lifetimes and the gateway checklist.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · MCP Authorization spec 2026-07-28; Wavect (Jul 23), Tyk (Oct 30), MCP Engineering (Nov 18)</dd></div>
+  <div><dt>Standards</dt><dd>OAuth 2.1 (draft-ietf-oauth-v2-1-13) · RFC 6750 bearer · RFC 9728 Protected Resource Metadata (server MUST) · RFC 8707 Resource Indicators (client MUST) · RFC 8414 or OIDC Discovery · RFC 9207 issuer id · PKCE S256 mandatory</dd></div>
+  <div><dt>Client registration</dt><dd>Client ID Metadata Documents SHOULD; pre-registration supported; Dynamic Client Registration (RFC 7591) deprecated but MAY for compatibility</dd></div>
+  <div><dt>Enterprise SSO</dt><dd>No native SAML in MCP — bridge through an IdP/broker that exposes OAuth/OIDC. Two shapes: OAuth per server, or one MCP gateway for the fleet</dd></div>
+  <div><dt>Bottom line</dt><dd>A gateway gives one policy point for tenant isolation, audience validation, scope mapping and audit. Servers must still enforce their own authorisation and never accept tokens issued for another resource</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="standards">1. The 2026-07-28 standards surface</h2>
+<div class="tbl"><table>
+<thead><tr><th>Standard</th><th>Reference</th><th>Role in MCP</th><th>Level</th></tr></thead>
+<tbody>
+<tr><td class="n">OAuth 2.1</td><td>draft-ietf-oauth-v2-1-13</td><td>Core authorization framework</td><td>Auth server MUST</td></tr>
+<tr><td class="n">Protected Resource Metadata</td><td>RFC 9728</td><td>Server points client to its authorization server</td><td>Server MUST</td></tr>
+<tr><td class="n">Resource Indicators</td><td>RFC 8707</td><td>Binds a token to one audience</td><td>Client MUST</td></tr>
+<tr><td class="n">Auth Server Metadata</td><td>RFC 8414</td><td>Discovery</td><td>MUST (this or OIDC)</td></tr>
+<tr><td class="n">OIDC Discovery 1.0</td><td>—</td><td>Alternative discovery</td><td>Clients MUST support both</td></tr>
+<tr><td class="n">Issuer Identification</td><td>RFC 9207</td><td>Prevents authorization-server mix-up</td><td>SHOULD send; client MUST validate when present</td></tr>
+<tr><td class="n">PKCE</td><td>OAuth 2.1 §7.5.2</td><td>Protects the authorization code</td><td>Client MUST (S256)</td></tr>
+<tr><td class="n">Client ID Metadata Documents</td><td>draft-ietf-oauth-client-id-metadata-document-00</td><td>HTTPS URL used as client_id</td><td>Client and auth server SHOULD</td></tr>
+<tr><td class="n">Dynamic Client Registration</td><td>RFC 7591</td><td>Legacy registration</td><td>Deprecated, MAY</td></tr>
+<tr><td class="n">Bearer token usage</td><td>RFC 6750</td><td>Challenge, insufficient_scope</td><td>Referenced</td></tr>
+</tbody></table></div>
+<p>What changed in practice: DCR is deprecated in favour of Client ID Metadata Documents; stored client credentials must be bound to the issuer that created them; and RFC 9207 issuer validation was added to the authorization response. PKCE remains mandatory — clients must verify <code>code_challenge_methods_supported</code> and use S256 when capable. OAuth 2.1 itself is still an Internet-Draft (revision 17 dated 31 October 2026), not an RFC.</p>
+
+<h2 id="tokens">2. How a request is authorised, step by step</h2>
+<ol class="steps">
+  <li><b>Discover.</b> Client calls the MCP server, gets 401 with <code>WWW-Authenticate: Bearer scope="…"</code>. Server exposes RFC 9728 Protected Resource Metadata naming its <code>authorization_servers</code> (one or several). Client reads RFC 8414 or OIDC metadata for that issuer.</li>
+  <li><b>Register or identify.</b> Client obtains a client_id through one of three paths: pre-registered credentials (preferred in enterprise), a Client ID Metadata Document, or DCR as a fallback. Credentials must be bound to that issuer and never reused with another.</li>
+  <li><b>Authorise with PKCE.</b> Authorization request includes <code>resource=https://mcp.example.com</code> (canonical URI, no fragment, no trailing slash by convention) and <code>code_challenge_method=S256</code>. Server includes issuer per RFC 9207.</li>
+  <li><b>Token request.</b> The <code>resource</code> parameter MUST appear in both the authorization and the token request. The access token is issued for that audience.</li>
+  <li><b>Call with Bearer.</b> Every MCP HTTP request carries <code>Authorization: Bearer …</code>; tokens must never be in the query string. Server validates the token's audience (RFC 8707 §2) and returns 401 on invalid/expired tokens; 403 with <code>insufficient_scope</code> when the scope is too narrow.</li>
+  <li><b>No passthrough.</b> An MCP server must not accept or transit any other token. For downstream APIs it must obtain its own token (token exchange) rather than forwarding the user's.</li>
+</ol>
+
+<h2 id="sso">3. Enterprise SSO: two shapes</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>OAuth per server</th><th>MCP gateway</th></tr></thead>
+<tbody>
+<tr><td class="n">How it works</td><td>Each MCP server points its <code>authorization_servers</code> at the workforce IdP (Entra ID, Okta, Keycloak)</td><td>One policy-enforced ingress in front of every server: discovery, token validation, scope mapping, token exchange, audit</td></tr>
+<tr><td class="n">Best for</td><td>1–2 servers, one tenant</td><td>Many servers, many tenants or teams; regulated audit needs</td></tr>
+<tr><td class="n">Pros</td><td>Simple, no extra hop, IdP does SSO</td><td>One place to enforce tenant isolation, one audit log, uniform scope policy</td></tr>
+<tr><td class="n">Cons</td><td>Repetitive at fleet scale; inconsistent scope mapping</td><td>Gateway becomes critical path; must not become the only authorisation layer</td></tr>
+<tr><td class="n">SAML</td><td colspan="2">Not native to MCP. A SAML-only enterprise needs an IdP/broker that exposes OAuth 2.1 or OIDC for the MCP server. One gateway can serve as that broker.</td></tr>
+</tbody></table></div>
+<p>The working rule for a gateway: let it reject what any server would reject (no token, wrong audience, expired, over the rate limit), and keep the full authorisation decision in the server. A gateway that tries to hold all business-level permissions becomes a single point of over-granting. Keycloak supports RFC 8707 as an experimental feature; Tyk Gateway 5.14 added OAuth proxying and automatic Protected Resource Metadata.</p>
+
+<h2 id="govern">4. Governing client registration and credential lifetimes</h2>
+<ul>
+  <li><b>Registration priority:</b> pre-registered credentials → Client ID Metadata Documents → DCR → user-entered client information. Persisted credentials must be bound to the issuer that created them.</li>
+  <li><b>Admin review queue:</b> tie registration to a tenant and hold unknown clients for review before they can obtain tokens.</li>
+  <li><b>CIMD fetch hardening:</b> authorization servers fetching Client ID Metadata Documents should mitigate SSRF (block private IP ranges), validate exact redirect URIs and warn about localhost-only redirects.</li>
+  <li><b>Scope discipline:</b> advertise the minimum scope in <code>WWW-Authenticate</code> so clients ask for exactly that; map IdP groups to MCP scopes at one point.</li>
+  <li><b>Token lifetime:</b> short-lived access tokens with refresh rotation; on revocation, remove the issuer-bound client credential, not just the session.</li>
+  <li><b>Audit:</b> log issuer, client_id, resource audience, scope, tool name and decision per call. Without the audience field, logs cannot tell a token minted for server A being replayed to server B.</li>
+</ul>
+
+<h2 id="check">5. Pre-launch checklist</h2>
+<ol class="steps">
+  <li>Does the server publish RFC 9728 Protected Resource Metadata, and does the client read it (not hard-coded URLs)?</li>
+  <li>Are <code>resource</code> parameters present in both authorization and token requests, and does the server validate audience?</li>
+  <li>Is PKCE S256 enforced and are client credentials bound to one issuer?</li>
+  <li>Is DCR disabled or admin-approved? Are Client ID Metadata Documents restricted to vetted domains?</li>
+  <li>Does the gateway reject missing/expired/wrong-audience tokens while the server keeps its own authorisation?</li>
+  <li>Are audit logs complete (issuer, client, resource, scope, tool, decision)?</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is OAuth required for MCP servers?</summary><p>Authorization is optional in MCP, but when an HTTP-based server supports it, the spec says it SHOULD conform to OAuth 2.1 and related RFCs. Enterprise deployments that expose tools holding company data typically require it. STDIO transports are expected to take credentials from the environment instead.</p></details>
+  <details><summary>What is RFC 8707 resource indicator in MCP?</summary><p>It is the <code>resource</code> parameter that tells the authorization server which protected resource the token is for. MCP clients MUST include it in both the authorization and token requests and identify the canonical URI of the MCP server; servers MUST validate that tokens were issued specifically for them.</p></details>
+  <details><summary>What replaced Dynamic Client Registration?</summary><p>The 2026-07-28 revision formally deprecates DCR (RFC 7591) in favour of Client ID Metadata Documents (an HTTPS URL used as client_id), with pre-registered credentials preferred. DCR remains allowed (MAY) for compatibility with authorization servers that do not support metadata documents.</p></details>
+  <details><summary>Can I use SAML SSO with an MCP server?</summary><p>Not natively — MCP has no SAML flow. A SAML-only enterprise bridges through an identity provider or broker that exposes OAuth 2.1 or OIDC in front of the MCP server; a single MCP gateway is the usual place to do that for a fleet.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization" target="_blank" rel="noopener nofollow">Model Context Protocol — Authorization specification 2026-07-28</a><span class="d">OAuth 2.1, RFC 9728, RFC 8707 resource parameter, RFC 9207, PKCE, CIMD vs DCR, token handling</span></li>
+  <li><a class="t" href="https://wavect.io/blog/enterprise-mcp-authorization-architecture/" target="_blank" rel="noopener nofollow">Wavect — Enterprise MCP authorization architecture (Jul 23, 2026)</a><span class="d">Standards table, per-server OAuth vs gateway, SAML bridge, DCR deprecation, registration governance</span></li>
+  <li><a class="t" href="https://mcp.sammuthu.com/authorization/" target="_blank" rel="noopener nofollow">MCP Engineering — Enterprise authorization: tokens, audiences, gateways (Nov 18, 2026)</a><span class="d">OAuth 2.1 draft status; resource indicator and gateway rule</span></li>
+  <li><a class="t" href="https://tyk.io/learning-center/mcp-authorization-oauth/" target="_blank" rel="noopener nofollow">Tyk — MCP OAuth: authorization, scopes and token exchange (Oct 30, 2026)</a><span class="d">Gateway implementation notes; Tyk Gateway 5.14 OAuth proxying and PRM</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST) from the MCP 2026-07-28 authorization specification and vendor analyses published in 2026. OAuth 2.1 is still an Internet-Draft and implementations vary by gateway and identity provider. Validate the specification text and your IdP's RFC 8707/9728 support before designing production authorisation.</div>

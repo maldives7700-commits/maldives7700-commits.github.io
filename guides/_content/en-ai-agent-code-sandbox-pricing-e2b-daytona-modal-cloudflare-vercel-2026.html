@@ -1,0 +1,108 @@
+<p class="lead">A coding agent spends most of its wall-clock time waiting on a language model, not burning CPU. That makes sandbox pricing a question of <b>what the meter follows</b>: E2B and Daytona bill the size you reserved for every second the sandbox runs, while Cloudflare, Vercel and Upstash bill CPU only while it works. On 25 November 2026, one hour of a 2 vCPU / 4 GB sandbox at full CPU cost $0.166 on E2B and Daytona, $0.181 on Cloudflare, $0.238 on Modal and $0.341 on Vercel Sandbox — but for an 8-hour agent session with the CPU busy only 25% of the time, the order flips: Upstash $0.40, Northflank $0.53, Cloudflare $0.58, E2B and Daytona $1.32, Modal $1.90, Runloop $2.56.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · vendor rate cards read Nov 25–Dec 3, 2026 (Prized, Fly.io, Superagent, MarkTechPost)</dd></div>
+  <div><dt>Full-CPU hour (2 vCPU / 4 GB)</dt><dd>Northflank $0.067 · E2B $0.166 · Daytona $0.166 · Cloudflare $0.181 · Upstash Box $0.200 · Modal $0.238 · Runloop $0.320 · Vercel $0.341</dd></div>
+  <div><dt>Unit rates</dt><dd>E2B/Daytona $0.0504/vCPU-hr + $0.0162/GiB-hr · Cloudflare $0.072/vCPU-hr active + $0.009/GiB-hr · Modal $0.071/vCPU-hr ($0.1419/core-hr) + $0.024/GiB-hr · Vercel $0.128/vCPU-hr active + $0.0212/GB-hr</dd></div>
+  <div><dt>8-hour agent session (CPU 25%)</dt><dd>Upstash $0.40 · Northflank $0.53 · Cloudflare $0.58 · Vercel $1.19 · E2B $1.32 · Daytona $1.32 · Modal $1.90 · Runloop $2.56</dd></div>
+  <div><dt>Bottom line</dt><dd>For agents that wait on the model, active-CPU billing (Cloudflare, Vercel, Upstash) cuts the bill by 2–3× versus size-based billing. Modal's sandbox tier is about 3× its function rate</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="meters">1. Three billing models, one shape</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>vCPU-hour</th><th>Memory per GB-hour</th><th>What the meter follows</th><th>Disk / notes</th></tr></thead>
+<tbody>
+<tr><td class="n">Northflank</td><td>$0.0167</td><td>$0.0083</td><td>Plan size, by the second</td><td>Up to $20/month free</td></tr>
+<tr><td class="n">E2B</td><td>$0.0504</td><td>$0.0162</td><td>Size, by the second (pause stops billing)</td><td>10 GiB included (20 on Pro)</td></tr>
+<tr><td class="n">Daytona</td><td>$0.0504</td><td>$0.0162</td><td>Size, by the second</td><td>5 GiB free; $0.000108/GiB-hr after</td></tr>
+<tr><td class="n">Cloudflare</td><td>$0.072 (active CPU)</td><td>$0.009</td><td>CPU used, memory held (10 ms)</td><td>$5/month Workers Paid; 375 vCPU-min free</td></tr>
+<tr><td class="n">Upstash Box</td><td>$0.10 (active CPU)</td><td>Free</td><td>CPU used</td><td>5 CPU-hours/month free; $8/month to keep alive</td></tr>
+<tr><td class="n">Modal Sandboxes</td><td>$0.0710 ($0.1419/physical core)</td><td>$0.0240</td><td>Larger of requested and used, by the second</td><td>Sandbox rate ≈3× Function rate; Starter $30/month credit</td></tr>
+<tr><td class="n">Vercel Sandbox</td><td>$0.128 (active CPU)</td><td>$0.0212 (provisioned)</td><td>Split: CPU active, memory wall-clock</td><td>Hobby 5 CPU-hr; Pro $20/month</td></tr>
+<tr><td class="n">Fly.io Sprites</td><td>$0.0385 (used)</td><td>$0.0219 (used)</td><td>What it actually uses</td><td>Billed on use</td></tr>
+<tr><td class="n">Runloop</td><td>$0.108</td><td>$0.0252</td><td>Size, by the second</td><td>$50 once free; Pro $250/month</td></tr>
+<tr><td class="n">Beam</td><td>$0.05</td><td>$0.01</td><td>Size, by the millisecond</td><td>—</td></tr>
+<tr><td class="n">Blaxel</td><td>Included</td><td>$0.0414</td><td>Memory while active</td><td>Up to $200 free</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Two footnotes people miss:</b> Modal prices a physical core, which it counts as 2 vCPU, and its sandbox tier costs roughly 3× its standard function rate ($0.00003942 vs $0.0000131 per core-second); region selection adds 1.5–1.75×. Daytona v2 (from 1 December 2026) also prices a physical core: a 2 vCPU / 4 GB sandbox is $0.166/hr on demand or $0.116/hr preemptible, and a chosen region costs 1.15–2× as much.</p>
+
+<h2 id="fullcpu">2. If the CPU runs flat out: one hour at 2 vCPU / 4 GB</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Cost per full-CPU hour</th><th>If 100 sandbox-hours</th></tr></thead>
+<tbody>
+<tr><td class="n">Northflank</td><td>$0.067</td><td>$6.70</td></tr>
+<tr><td class="n">Fly Sprite</td><td>$0.165</td><td>$16.50</td></tr>
+<tr><td class="n">E2B</td><td>$0.166</td><td>$16.60</td></tr>
+<tr><td class="n">Daytona</td><td>$0.166 (preemptible $0.116)</td><td>$16.60</td></tr>
+<tr><td class="n">Blaxel (4 GB)</td><td>$0.166</td><td>$16.60</td></tr>
+<tr><td class="n">Cloudflare</td><td>$0.181</td><td>$18.10</td></tr>
+<tr><td class="n">Upstash Box</td><td>$0.200</td><td>$20.00</td></tr>
+<tr><td class="n">Modal</td><td>$0.238</td><td>$23.80</td></tr>
+<tr><td class="n">Runloop</td><td>$0.320</td><td>$32.00</td></tr>
+<tr><td class="n">Vercel Sandbox</td><td>$0.341</td><td>$34.10</td></tr>
+</tbody></table></div>
+<p>Example arithmetic (E2B): 2 × $0.000014 × 3,600 + 4 × $0.0000045 × 3,600 = $0.1008 + $0.0648 = $0.1656. Cloudflare: 2 × $0.000020 × 3,600 + 4 × $0.0000025 × 3,600 + disk = $0.144 + $0.036 + $0.0005. Vercel's rate is for its default iad1 region and couples memory to CPU at 2 GB per vCPU.</p>
+
+<h2 id="agent">3. The realistic case: an agent that mostly waits</h2>
+<p>Take an 8-hour session where the CPUs are busy 25% of the time — the agent runs a test, then waits while the model thinks. Vendors that bill by size charge for all 8 hours; active-CPU vendors charge CPU for 2 of the 8 hours plus memory for 8.</p>
+<div class="tbl"><table>
+<thead><tr><th>Provider (2 vCPU / 4 GB, 8 h, 25% CPU)</th><th>Cost per session</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">Upstash Box</td><td><b>$0.40</b></td><td>CPU used, memory free</td></tr>
+<tr><td class="n">Northflank</td><td>$0.53</td><td>Size-based but lowest rates</td></tr>
+<tr><td class="n">Cloudflare</td><td>$0.58</td><td>CPU used + memory held</td></tr>
+<tr><td class="n">Prized</td><td>$1.05</td><td>10 GB disk included</td></tr>
+<tr><td class="n">Beam</td><td>$1.12</td><td>Size, by the millisecond</td></tr>
+<tr><td class="n">Vercel Sandbox</td><td>$1.19</td><td>CPU active + memory provisioned (1-min minimum)</td></tr>
+<tr><td class="n">E2B</td><td>$1.32</td><td>Full 8 h at $0.166</td></tr>
+<tr><td class="n">Daytona</td><td>$1.32</td><td>Full 8 h (or $0.93 preemptible)</td></tr>
+<tr><td class="n">Modal</td><td>$1.90</td><td>Full 8 h at sandbox rate</td></tr>
+<tr><td class="n">Runloop</td><td>$2.56</td><td>Full 8 h</td></tr>
+</tbody></table></div>
+<p>The same flip appears in Superagent's 3 December 2026 test of 1 vCPU busy for an hour with 2 GiB RAM: Modal $0.1190, E2B $0.0828, Daytona 2.0 $0.0829, Cloudflare $0.0905, Vercel $0.1704. At low CPU utilisation, Cloudflare's $0.0905 beats E2B's $0.0828 per active hour only when waiting time is included.</p>
+
+<h2 id="limits">4. Plan fees, free allowances and session limits</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Plan fee</th><th>Free</th><th>Session limit</th></tr></thead>
+<tbody>
+<tr><td class="n">E2B</td><td>$0 or $150/month (Pro)</td><td>$100 once</td><td>1 hour Hobby · 24 h Pro</td></tr>
+<tr><td class="n">Daytona</td><td>None</td><td>$200 of compute</td><td>—</td></tr>
+<tr><td class="n">Cloudflare</td><td>$5/month Workers Paid</td><td>375 vCPU-minutes/month</td><td>—</td></tr>
+<tr><td class="n">Upstash Box</td><td>None or $8/month keep-alive</td><td>5 CPU-hours/month</td><td>—</td></tr>
+<tr><td class="n">Modal</td><td>Starter free · Team $250/month</td><td>$30/month</td><td>24 hours</td></tr>
+<tr><td class="n">Vercel Sandbox</td><td>$20/month (Pro)</td><td>5 CPU-hours/month (Hobby)</td><td>45 min Hobby · 24 h Pro</td></tr>
+<tr><td class="n">Runloop</td><td>$0 or $250/month Pro</td><td>$50 once</td><td>—</td></tr>
+</tbody></table></div>
+<p>Session limits and pause behaviour matter more than headline rates for long-running agents: E2B stops compute charges the moment a sandbox is paused, killed or times out, while Vercel still bills memory while the sandbox runs. Daytona keeps charging disk only for a stopped sandbox, nothing for an archived one.</p>
+
+<h2 id="choose">5. How to choose</h2>
+<ol class="steps">
+  <li><b>Long-running agents that wait on a model:</b> Upstash Box or Cloudflare — active-CPU billing with memory-only while idle. Add plan fee ($5–$8/month) to the comparison.</li>
+  <li><b>Short CPU-heavy tasks (builds, data processing, code execution bursts):</b> Northflank ($0.067/hr) or E2B/Daytona ($0.166/hr) — size-based is fine when CPU is actually busy.</li>
+  <li><b>Need snapshots, pause/resume and a mature SDK:</b> E2B (pause stops billing) or Daytona (v2 preemptible at $0.116/hr; region multiplier 1.15–2×).</li>
+  <li><b>Already on Vercel:</b> Vercel Sandbox is convenient but the most expensive per active hour ($0.341 full CPU); keep sessions short and within the 45-minute Hobby limit.</li>
+  <li><b>Already on Modal for GPU functions:</b> remember Sandbox pricing is separate and ≈3× the function rate — don't assume function pricing carries over.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What does an AI agent sandbox cost per hour in December 2026?</summary><p>For a 2 vCPU / 4 GB sandbox at full CPU: Northflank $0.067, E2B and Daytona $0.166, Cloudflare $0.181, Upstash Box $0.200, Modal $0.238, Vercel Sandbox $0.341. For an agent session that is only 25% busy, active-CPU pricing brings the 8-hour session to $0.40–$0.58 on Upstash/Cloudflare versus $1.32–$2.56 on size-based platforms.</p></details>
+  <details><summary>Why is Modal Sandbox more expensive than Modal Functions?</summary><p>Modal's sandbox tier is priced at roughly 3× its standard function rate ($0.00003942 vs $0.0000131 per core-second) and bills the larger of requested and actual usage; choosing a region adds 1.5–1.75×. It also counts a physical core as 2 vCPU.</p></details>
+  <details><summary>Does pausing a sandbox stop billing?</summary><p>On E2B, compute charges stop when a sandbox is paused, killed or times out. On Daytona a stopped sandbox bills reserved disk only and an archived one nothing. Vercel bills memory while the sandbox is running even between tasks.</p></details>
+  <details><summary>What is the cheapest option with a free tier for a prototype?</summary><p>Cloudflare's $5/month Workers Paid plan includes 375 vCPU-minutes; Upstash Box includes 5 CPU-hours a month; Modal Starter gives $30/month in credit; E2B gives $100 once; Daytona $200 of compute; Vercel Hobby includes 5 CPU-hours a month with 45-minute session limits.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://prized.dev/blog/sandbox-pricing-compared" target="_blank" rel="noopener nofollow">Prized — Sandbox pricing compared: E2B, Daytona, Modal, Vercel, Cloudflare (Nov 25 / updated Nov 30, 2026)</a><span class="d">Full-CPU hour, unit rates, 8-hour 25% CPU session, plan fees and free allowances</span></li>
+  <li><a class="t" href="https://fly.io/learn/ai-sandbox-pricing/" target="_blank" rel="noopener nofollow">Fly.io — AI sandbox pricing compared (2026)</a><span class="d">Wall-clock vs active-CPU billing; per-vendor rates table checked Oct 5, 2026</span></li>
+  <li><a class="t" href="https://www.superagent.sh/blog/ai-code-sandbox-benchmark-2026" target="_blank" rel="noopener nofollow">Superagent — 10 AI code sandboxes compared (Dec 3, 2026)</a><span class="d">1 vCPU busy hour + 2 GiB: Modal $0.1190, E2B $0.0828, Daytona $0.0829, Cloudflare $0.0905, Vercel $0.1704</span></li>
+  <li><a class="t" href="https://www.marktechpost.com/2026/08/27/best-agent-sandboxes-2026-cold-start-pricing-network-policy/" target="_blank" rel="noopener nofollow">MarkTechPost — Best agent sandboxes in 2026 (Aug 27, 2026)</a><span class="d">Modal sandbox ≈3× function rate; region multiplier; billing basis table</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-29 (KST) from vendor rate cards read 25 November to 3 December 2026. Sandbox pricing changes; plan fees, egress, storage and region multipliers are excluded from the per-hour figures. The 25% CPU utilisation is an illustrative assumption — measure your agent's actual CPU share before choosing a billing model.</div>

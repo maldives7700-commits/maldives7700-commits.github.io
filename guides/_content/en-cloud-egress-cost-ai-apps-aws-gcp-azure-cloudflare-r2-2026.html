@@ -1,0 +1,77 @@
+<p class="lead">Outbound data transfer is the line item AI apps forget. A model checkpoint, an image batch or a video clip served from AWS, Google Cloud or Azure costs <b>$0.08–$0.12 per gigabyte</b> after a small free allowance; the same gigabyte leaves Cloudflare R2 for <b>$0</b>. At 30 TB a month the difference is about $2,500 against $0. This guide lays out the December 2026 internet egress tiers for AWS, Google Cloud (premium and standard) and Azure zone 1, the free allowances, the R2 storage price change on 1 January 2027, and worked bills at 1 TB, 10 TB and 30 TB a month for AI workloads.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · provider pricing pages and calculators verified Dec 22–26, 2026 (US regions)</dd></div>
+  <div><dt>Free per month</dt><dd>AWS 100 GB · Azure zone 1 100 GB · Google premium 1 GiB · Google standard 200 GiB · R2 egress free, no limit</dd></div>
+  <div><dt>First paid tier</dt><dd>AWS $0.09/GB to 10,240 GB · Azure $0.087/GB to 10,235 GB · Google premium $0.12/GiB to 1,023 GiB · Google standard $0.085/GiB to 10,240 GiB · R2 $0</dd></div>
+  <div><dt>Deep tier</dt><dd>AWS $0.07 to 153,600 GB, $0.05 after · Azure $0.07 / $0.05 · Google premium $0.08 after 10,239 GiB · Google standard $0.065</dd></div>
+  <div><dt>30 TB/month bill</dt><dd>AWS $2,654 · GCP premium $2,775 · GCP standard $2,185 · Azure $2,522 · R2 $0 (effective $0.084–$0.090/GB on the hyperscalers)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="tiers">1. The rate tables</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Free</th><th>Rate schedule (on-demand list, US)</th></tr></thead>
+<tbody>
+<tr><td class="n">AWS</td><td>100 GB/month</td><td>$0.09/GB to 10,240 GB · $0.085 to 51,200 · $0.07 to 153,600 · $0.05 after (AWS TB = 1,024 GB)</td></tr>
+<tr><td class="n">Google Cloud (premium)</td><td>1 GiB/month</td><td>$0.12/GiB to 1,023 GiB · $0.11 to 10,239 · $0.08 after (default network path)</td></tr>
+<tr><td class="n">Google Cloud (standard)</td><td>200 GiB/month</td><td>$0.085/GiB to 10,240 GiB · $0.065 to 153,600 · opt-in public-internet tier</td></tr>
+<tr><td class="n">Azure (zone 1)</td><td>100 GB/month</td><td>$0.087/GB to 10,235 · $0.083 to 51,195 · $0.07 to 153,595 · $0.05 after (Azure TB = 1,000 GB)</td></tr>
+<tr><td class="n">Cloudflare R2</td><td>Egress free</td><td>$0.00/GB for data transfer to the internet (Standard and Infrequent Access)</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>They do not agree on what a TB is.</b> AWS and Google meter in 1,024-based units (1,024 GB / 1,024 GiB per TB), Azure and R2 in 1,000. A "30 TB" workload becomes 30,720 GB on the AWS/GCP meter and 30,000 GB on Azure's. Also check the region: Asia-Pacific and South American egress typically costs more than the US rates shown, sometimes half again as much, and Google's premium tier is the default while standard tier must be selected explicitly.</p>
+
+<h2 id="scenarios">2. Worked monthly bills for AI workloads</h2>
+<div class="tbl"><table>
+<thead><tr><th>Egress per month</th><th>AWS</th><th>GCP premium</th><th>Azure</th><th>R2</th></tr></thead>
+<tbody>
+<tr><td class="n">1 TB (1,024 GB / 1,000 GB)</td><td>$83.16 (924 GB billable)</td><td>$122.76 (1,023 GiB)</td><td>$78.30 (900 GB)</td><td><b>$0</b></td></tr>
+<tr><td class="n">10 TB</td><td>$912.60 (10,140 GB)</td><td>$1,227.60 (10,239 GiB)</td><td>$861.30 (9,900 GB)</td><td><b>$0</b></td></tr>
+<tr><td class="n">30 TB</td><td>$2,654</td><td>$2,775</td><td>$2,522</td><td><b>$0</b></td></tr>
+<tr><td class="n">100 TB</td><td>≈$7,390</td><td>$6,830 (with $0.08 tier)</td><td>≈$7,360</td><td><b>$0</b></td></tr>
+</tbody></table></div>
+<p>Arithmetic for 1 TB on AWS: 1,024 GB − 100 free = 924 × $0.09 = $83.16. Azure: 1,000 − 100 = 900 × $0.087 = $78.30. Google premium: 1,024 − 1 = 1,023 × $0.12 = $122.76. On Google Standard for 30 TB the bill is $2,185 (200 GiB free, then $0.085), still roughly the same order as AWS.</p>
+<p>What this looks like to an AI app: a RAG service returning 200 KB of retrieved text and a 2 MB generated image to 100,000 users a month is about 220 GB of egress — $10–$26 on a hyperscaler. A video generation product delivering 8 MB clips to 50,000 users is 400 GB — $27–$48. The same product storing its clips on R2 and serving them directly pays $0 for egress and only R2 storage and Class B reads.</p>
+
+<h2 id="r2">3. What R2 really costs instead</h2>
+<div class="tbl"><table>
+<thead><tr><th>R2 meter</th><th>Standard</th><th>Infrequent Access</th></tr></thead>
+<tbody>
+<tr><td class="n">Storage (from Jan 1, 2027, new PAYG)</td><td>$0.0185/GB-month (was $0.015)</td><td>$0.01/GB-month</td></tr>
+<tr><td class="n">Class A operations</td><td>$4.50 per million requests</td><td>$9.00 per million</td></tr>
+<tr><td class="n">Class B operations (reads)</td><td>$0.36 per million requests</td><td>$0.90 per million</td></tr>
+<tr><td class="n">Data retrieval</td><td>None</td><td>$0.01/GB</td></tr>
+<tr><td class="n">Egress to internet</td><td><b>Free</b></td><td><b>Free</b></td></tr>
+</tbody></table></div>
+<p>R2's storage price rises on <b>1 January 2027</b> for new pay-as-you-go subscriptions from $0.015 to $0.0185 per GB-month; existing subscriptions keep the old rate until 15 March 2027. The free tier is 10 GB-month storage, 1 million Class A and 10 million Class B requests a month. Zero egress is not zero read cost: at $0.36 per million reads, 30 million monthly image reads cost $10.80. For 1 TB stored on R2 Standard the storage bill is $18.95 a month — versus about $83 of AWS egress alone to serve 1 TB.</p>
+
+<h2 id="arch">4. Architecture pattern: separate serving from compute</h2>
+<ol class="steps">
+  <li><b>Keep compute where your GPU/data is (one region), serve artefacts from R2.</b> Models, generated images, audio, video, static front-end: write to R2, serve directly or through a CDN/Workers API with no egress bill.</li>
+  <li><b>Use Cloudflare's Workers API or r2.dev domains</b> — R2 egress is free including via the Workers API, S3 API and r2.dev. Connecting other metered services to the bucket may add those services' fees.</li>
+  <li><b>Avoid cross-region database traffic.</b> Traffic between regions and between availability zones sits on separate rate cards (usually cheaper per GB but easy to accumulate). Pin the app server and database to one region.</li>
+  <li><b>Compress and resize at the edge.</b> A 4 MB PNG thumbnail at 400 KB is a 90% egress cut on whichever cloud serves it; on R2 it is still free but the CDN cache hit rate improves latency.</li>
+  <li><b>Watch egress for backups and cross-region replication.</b> Replicating a bucket to a second region is a separate meter; budget it explicitly.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does 1 TB of cloud egress cost in December 2026?</summary><p>US list prices after the free allowance: AWS about $83 (924 GB × $0.09), Azure about $78 (900 GB × $0.087), Google Cloud premium about $123 (1,023 GiB × $0.12), Google Cloud standard about $70 (824 GiB × $0.085). Cloudflare R2 egress is $0 per GB.</p></details>
+  <details><summary>Is Cloudflare R2 really free for egress?</summary><p>Yes for data transfer to the internet from Standard and Infrequent Access storage, including via the Workers API, S3 API and r2.dev. You still pay storage ($0.0185/GB-month for new PAYG subscriptions from 1 January 2027), Class A/B operations, and $0.01/GB retrieval on Infrequent Access.</p></details>
+  <details><summary>What is the cheapest hyperscaler for egress?</summary><p>At 30 TB a month: Azure about $2,522, AWS about $2,654, Google Cloud premium about $2,775. Google Cloud's opt-in Standard tier is cheaper (about $2,185) but routes over the public internet rather than Google's premium backbone.</p></details>
+  <details><summary>Do inter-region and AZ transfers count as egress?</summary><p>No — they are separate meters from internet egress and are usually cheaper per GB, but chatty architectures (cross-AZ databases, cross-region reads) can accumulate them. The numbers in this guide cover internet egress only.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://wati.dev/cloud-egress-cost-calculator/" target="_blank" rel="noopener nofollow">wati.dev — Cloud egress cost calculator (updated Dec 22, 2026)</a><span class="d">AWS, GCP premium, Azure zone 1 tier schedules and free allowances; APAC regional variance note</span></li>
+  <li><a class="t" href="https://egresscost.com/calculator/" target="_blank" rel="noopener nofollow">EgressCost.com — Cloud egress cost calculator (Dec 26, 2026)</a><span class="d">30 TB bills: AWS $2,654, GCP premium $2,775, GCP standard $2,185, Azure $2,522, R2 $0; unit-base differences</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/r2/pricing/" target="_blank" rel="noopener nofollow">Cloudflare R2 — Pricing docs (2026)</a><span class="d">Standard storage $0.0185/GB-month from Jan 1, 2027; Class A/B prices; free tier; free egress</span></li>
+  <li><a class="t" href="https://datapipecal.com/compare/cloud-egress-cost-aws-vs-gcp-vs-azure/" target="_blank" rel="noopener nofollow">DataPipeCal — Cloud egress cost compared (Dec 26, 2026)</a><span class="d">US-East on-demand list prices collected Nov 18, 2026</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-29 (KST) from provider price pages and calculators verified 22–26 December 2026. Figures are US-region internet egress list prices excluding tax, inter-region traffic, CDN fees and request charges; Asia-Pacific rates can be higher. Tier boundaries and unit definitions differ by provider. Confirm current rates for your region with each provider before committing.</div>

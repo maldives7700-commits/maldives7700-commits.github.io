@@ -1,0 +1,86 @@
+<p class="lead">The same open-weight model can cost 20× more on one host than another. On 24 December 2026, gpt-oss-120b ranged from <b>$0.037 / $0.17 per million tokens on DeepInfra</b> to <b>$0.35 / $0.75 on Cerebras</b> — while measured output speed ran from about 35 tokens/sec to 1,635 tokens/sec. Groq, Cerebras, Together AI, Fireworks and DeepInfra are not one market: they trade price against speed, cache, geo-pinning and reliability. This guide compares them on four models that several hosts serve, adds speed and time-to-first-answer, and works out monthly bills per workload.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · provider pricing pages read Dec 3–24, 2026; Artificial Analysis speed data (Dec 24)</dd></div>
+  <div><dt>gpt-oss-120b (in/out per 1M)</dt><dd>DeepInfra $0.037/$0.17 · Fireworks $0.15/$0.60 · Groq $0.33/$0.71 · Cerebras $0.35/$0.75 · Together: removed from serverless Dec 9, 2026</dd></div>
+  <div><dt>Flagship open weights</dt><dd>Kimi K3.1 Pro: $2.00/$10.00 at Together, Fireworks and DeepInfra · GLM-5.3: $1.26 (Together) – $1.40 (Fireworks) input, $3.96–$4.40 output · DeepSeek V4.1 Flash: $0.098–$0.24 input</dd></div>
+  <div><dt>Speed (gpt-oss-120b high)</dt><dd>Cerebras 1,635 tok/s (TTFT 1.6s, 0% error) · Groq 512 tok/s (TTFT 4.0s, 2.5% error) · DeepInfra 35 tok/s (TTFT 61.1s) in Artificial Analysis's test</dd></div>
+  <div><dt>Bottom line</dt><dd>Batch or latency-tolerant work on the cheapest host can be 10–20× cheaper; real-time chat and voice agents pay for Groq/Cerebras speed. Always price the exact model and check cache and geo-pinned rows</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="same">1. Same model, different host: four models side by side</h2>
+<p>Standard serverless prices per 1M tokens (input / cached input / output) from each provider's pricing page, read 24 December 2026:</p>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Together AI</th><th>Fireworks AI</th><th>Groq</th><th>DeepInfra</th></tr></thead>
+<tbody>
+<tr><td class="n">gpt-oss-120b</td><td>Not on serverless list</td><td>$0.15 / $0.015 / $0.60</td><td>$0.33 / $0.17 / $0.71</td><td><b>$0.037 / $0.019 / $0.17</b></td></tr>
+<tr><td class="n">DeepSeek V4.1 Flash 1214</td><td>$0.24 / $0.0048 / $0.96</td><td>$0.15 / $0.003 / $0.60</td><td>Not on list</td><td><b>$0.098 / $0.0029 / $0.294</b></td></tr>
+<tr><td class="n">GLM-5.3</td><td><b>$1.26 / $0.234 / $3.96</b></td><td>$1.40 / $0.26 / $4.40</td><td>Not on list</td><td>$0.5625 / $0.125 / $2.50 (promo)</td></tr>
+<tr><td class="n">Kimi K3.1 Pro</td><td>$2.00 / $0.20 / $10.00</td><td>$2.00 / $0.20 / $10.00</td><td>Not on list</td><td>$2.00 / $0.20 / $10.00</td></tr>
+</tbody></table></div>
+<p>DeepInfra is far below the others on three of the four models; its GLM-5.3 rate was marked as a promotion in November against a $0.90 / $0.20 / $4.00 list, so it may rise. Between Together and Fireworks there is no fixed winner: Fireworks is cheaper on DeepSeek V4.1 Flash, Together is cheaper on GLM-5.3, and they match on Kimi K3.1 Pro. Hosts can also differ on context length and quantisation — the cheap row may be a smaller context window.</p>
+<p>Smaller models show the same pattern. On 23 December 2026: Qwen4 35B-A3B at DeepInfra $0.06 / $0.36; Qwen4 Max at DeepInfra $1.41 / $4.24 vs Alibaba's own API $1.50 / $4.50; Qwen3.8 Flash from Alibaba $0.15 / $0.47; MiniMax M4 at Fireworks $0.80 / $3.10 (same as MiniMax direct); Llama 3.3 70B at Together $1.04 / $1.04; Qwen4 35B A3B from Alibaba $0.06 / $0.36.</p>
+
+<h2 id="speed">2. What the premium buys: speed and first-token time</h2>
+<p>Artificial Analysis's 24 December gpt-oss-120b (high reasoning) run across 13 hosts:</p>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Price in / out</th><th>Output tok/s</th><th>Time to first answer</th><th>Error rate</th><th>Accuracy index</th></tr></thead>
+<tbody>
+<tr><td class="n">Cerebras</td><td>$0.35 / $0.75</td><td><b>1,635</b></td><td>1.6 s</td><td>0.0%</td><td>92%</td></tr>
+<tr><td class="n">Groq</td><td>$0.33 / $0.71</td><td>512</td><td>4.0 s</td><td>2.5%</td><td>90%</td></tr>
+<tr><td class="n">DeepInfra</td><td>$0.037 / $0.17</td><td>35</td><td>61.1 s</td><td>4.3%</td><td>98%</td></tr>
+</tbody></table></div>
+<p>That table is the whole trade in three rows: Cerebras is 47× faster than DeepInfra but costs about 9.5× more on input and 4.4× more on output. Groq's price rose during 2026 — it charged $0.15 / $0.60 for gpt-oss-120b in November — and its input price went from $0.15 to $0.33 between 2 September and 24 December. Groq listed gpt-oss-20b at $0.17 / $0.36 and Qwen3.8-27B (preview) at $0.80 / $4.00; preview models are labelled evaluation-only. Vendor speed claims run higher than published test runs (Cerebras ~3,000 tok/s claim, Groq 500 tok/s claim), and speed changes through the day.</p>
+
+<h2 id="modes">3. Modes, cache and geo-pinning change the bill</h2>
+<ul>
+  <li><b>Fireworks Spot mode</b> is half the Standard rate on listed models (GLM-5.3 $0.70 input / $2.20 output vs $1.40 / $4.40), but Spot and Flex rows exist for only a few models. Priority mode costs more: gpt-oss-120B $0.18 / $0.72 vs $0.15 / $0.60 Standard.</li>
+  <li><b>Together geo-pinned rows</b> cost more: GLM-5.3 US geo-pinned was $1.75 / $5.50 against $1.40 / $4.40 default — a 25% premium for keeping inference in a US region.</li>
+  <li><b>Cache hits</b> are where DeepSeek V4.1 Flash's headline collapses: $0.006 cached vs $0.30 fresh input — 2% of the miss price. Kimi K3.1 Pro cached input is $0.20 vs $2.00 (10%). Long system prompts and agent histories benefit; unique one-off requests do not.</li>
+  <li><b>DeepSeek direct</b> charges $0.15 / $0.003 / $0.60 for V4.1 Flash 1214 outside peak hours, half its list; Fireworks matches that list rate.</li>
+  <li><b>Together dropped gpt-oss-120b</b> from serverless on 9 December 2026; it remains on dedicated endpoints only.</li>
+</ul>
+
+<h2 id="worked">4. Worked monthly bills</h2>
+<div class="tbl"><table>
+<thead><tr><th>Workload</th><th>DeepInfra</th><th>Fireworks</th><th>Groq</th><th>Cerebras</th></tr></thead>
+<tbody>
+<tr><td class="n">gpt-oss-120b: 100M in + 20M out</td><td><b>$7.10</b></td><td>$27.00</td><td>$47.20</td><td>$50.00</td></tr>
+<tr><td class="n">GLM-5.3: 10M in + 2M out</td><td>$17.00 list ($6.88 promo)</td><td>Together $20.52 · Fireworks $22.80</td><td>—</td><td>—</td></tr>
+<tr><td class="n">Kimi K3.1 Pro: 10M in + 2M out</td><td>$40.00</td><td>$40.00</td><td>Together $40.00</td><td>—</td></tr>
+<tr><td class="n">DeepSeek V4.1 Flash: 50M in + 10M out</td><td>$7.84</td><td>$13.50</td><td>Together $21.60</td><td>DeepSeek direct $13.50</td></tr>
+</tbody></table></div>
+<p>Arithmetic: (input tokens × input price + output tokens × output price) per million. At 100M input tokens a month, the cheap host saves $20–$43 on gpt-oss-120b alone. The question is whether your application can wait 61 seconds to first answer; if it is a nightly batch summariser, it can. If it is a chat box or voice agent, TTFT of 1–4 seconds is the product requirement and Cerebras/Groq are the cost of meeting it.</p>
+
+<h2 id="choose">5. Choosing a host</h2>
+<ol class="steps">
+  <li><b>Chat or voice agent (TTFT &lt; 1–2 s):</b> Cerebras or Groq — check accuracy index (92% vs 90%) and error rate (0% vs 2.5%) in the Artificial Analysis test.</li>
+  <li><b>Batch, extraction, summarisation:</b> DeepInfra for gpt-oss-120b and DeepSeek V4.1 Flash; Together for GLM-5.3; Fireworks Spot where listed.</li>
+  <li><b>Long cached prompts / agent loops:</b> favour the host with the deepest cache discount (DeepSeek V4.1 Flash $0.006 cached at DeepInfra/Together/Fireworks) and measure hit rate.</li>
+  <li><b>Data residency:</b> Together's US geo-pinned row costs +25% on GLM-5.3; Fireworks/AWS Bedrock list regional options separately. DeepInfra's cheapest rows are global.</li>
+  <li><b>Reliability:</b> a 4.3% error rate (DeepInfra in this test) needs retries; add a router/fallback so one host's bad hour does not become yours.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Which provider is cheapest for gpt-oss-120b in December 2026?</summary><p>DeepInfra at $0.037 input / $0.17 output per million tokens — about 4× cheaper than Fireworks ($0.15 / $0.60) and 9× cheaper than Groq ($0.33 / $0.71). In Artificial Analysis's test it served about 35 tokens/sec with a 61-second time to first answer, so it suits batch work more than chat.</p></details>
+  <details><summary>Which host is fastest?</summary><p>Cerebras measured 1,635 output tokens/sec and 1.6 s to first answer on gpt-oss-120b (high), about 47× faster than DeepInfra in the same test. Groq followed at 512 tok/s and 4.0 s. Vendor claims are higher still, but measured figures vary through the day.</p></details>
+  <details><summary>Do Together and Fireworks charge the same prices?</summary><p>No longer. On 24 December 2026 Fireworks was cheaper on DeepSeek V4.1 Flash ($0.15 / $0.60 vs $0.24 / $0.96), Together was cheaper on GLM-5.3 ($1.26 / $3.96 vs $1.40 / $4.40), and they matched on Kimi K3.1 Pro ($2.00 / $10.00). Together also removed gpt-oss-120b from serverless on 9 December 2026.</p></details>
+  <details><summary>What does geo-pinned inference cost?</summary><p>On Together AI, the US geo-pinned row for GLM-5.3 was $1.75 input / $5.50 output against $1.40 / $4.40 on the default row — roughly 25% more. If your contract requires data to stay in a region, add that premium to the budget.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://metarix.io/open-model-api-providers" target="_blank" rel="noopener nofollow">Metarix — Open-model API providers: price and speed (Dec 24, 2026)</a><span class="d">gpt-oss-120b, DeepSeek V4.1 Flash, GLM-5.3, Kimi K3.1 Pro across Together, Fireworks, Groq, DeepInfra; Artificial Analysis speed</span></li>
+  <li><a class="t" href="https://aitokenprice.com/open-weight-api-providers" target="_blank" rel="noopener nofollow">AITokenPrice — Open-weight API hosts (Dec 23, 2026)</a><span class="d">100M in / 20M out totals; Qwen4 35B, Qwen4 Max, MiniMax M4, Llama 3.3 70B rows</span></li>
+  <li><a class="t" href="https://brandmediaworks.com/insights/inference-api-providers" target="_blank" rel="noopener nofollow">BrandMediaWorks — Inference API providers compared (Dec 19, 2026)</a><span class="d">Fireworks Spot/Priority rows, Together US geo-pinned premiums, Groq price change history</span></li>
+  <li><a class="t" href="https://infrabase.ai/blog/ai-inference-api-providers-compared" target="_blank" rel="noopener nofollow">Infrabase — AI inference API providers compared (Dec 2026)</a><span class="d">gpt-oss-120B blended cost ranking; DeepInfra $0.037/$0.17, Groq $0.33/$0.71, Cerebras $0.35/$0.75</span></li>
+  <li><a class="t" href="https://routed.sh/data/llm-price-report-december-2026" target="_blank" rel="noopener nofollow">Routed — December 2026 LLM price report (Dec 7, 2026)</a><span class="d">Maker list prices for DeepSeek, Qwen, GLM, MiniMax, Kimi; blended 3:1 comparisons</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-29 (KST) from provider pricing pages read 3–24 December 2026 and third-party speed tests. Promotional rates (DeepInfra GLM-5.3), preview models and host-specific context limits can change without notice. Measure latency and error rate from your own region with your own prompts before choosing a host.</div>

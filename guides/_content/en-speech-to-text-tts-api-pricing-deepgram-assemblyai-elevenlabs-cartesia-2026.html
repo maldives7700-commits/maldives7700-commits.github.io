@@ -1,0 +1,88 @@
+<p class="lead">Speech APIs bill in two completely different units: transcription per minute of audio, synthesis per character of text. In December 2026 batch speech-to-text ranged from <b>$0.15 per audio hour</b> (AssemblyAI Universal-2) to <b>$0.36 per hour</b> (OpenAI Whisper), with Deepgram Nova-3 at $0.0043/min ($0.26/hour) and Google's Dynamic Batch at $0.003/min. Text-to-speech ranged from $4 per million characters (Google Standard) to $80 per million (ElevenLabs v4). This guide converts everything to cost per minute and per 1M characters, lists streaming and add-on meters, and works out monthly bills for three real workloads.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · vendor pricing pages read Oct–Dec 2026 (OpenVoiceIndex Nov 3, AssemblyAI Nov 19, AITokenPrice Dec 23)</dd></div>
+  <div><dt>Batch STT per audio hour</dt><dd>AssemblyAI Universal-2 $0.15 · Universal-3.5 Pro $0.21 · ElevenLabs Scribe v2 $0.22 · Deepgram Nova-3 $0.26 ($0.0043/min) · OpenAI gpt-transcribe $0.27 · Whisper $0.36 · Google Dynamic Batch $0.18 ($0.003/min)</dd></div>
+  <div><dt>Streaming STT</dt><dd>AssemblyAI Universal-Streaming $0.15/hr · Deepgram Nova-3 $0.0048/min ($0.29/hr) · Deepgram Flux $0.0065/min ($0.39/hr) · AssemblyAI 3.6 Pro Realtime $0.45/hr · OpenAI gpt-realtime-whisper $0.017/min ($1.02/hr)</dd></div>
+  <div><dt>TTS per 1M characters</dt><dd>Google Standard $4 · AssemblyAI $15 · Deepgram Aura-1 $15 · OpenAI tts-1 $15 · Deepgram Aura-2 $30 · Google Chirp 3 HD $30 · ElevenLabs Flash/Turbo $40 · Cartesia ~$38–45 · ElevenLabs v4/v3 $80 · Google Studio $160</dd></div>
+  <div><dt>Per minute of speech (800 chars)</dt><dd>ElevenLabs v4 $0.064 · ElevenLabs Flash $0.032 · Deepgram Flux TTS $0.036 · Aura-2 $0.024 · Cartesia ~$0.030 · Google Chirp 3 HD $0.024 · AssemblyAI $0.012 · OpenAI tts-1 $0.012 · Google Standard $0.0032</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="stt">1. Speech-to-text: per minute and per hour</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Mode</th><th>Rate</th><th>Per audio hour</th></tr></thead>
+<tbody>
+<tr><td class="n">AssemblyAI Universal-2</td><td>Pre-recorded</td><td>$0.0025/min</td><td><b>$0.15</b></td></tr>
+<tr><td class="n">AssemblyAI Universal-3.5 Pro</td><td>Pre-recorded</td><td>$0.0035/min</td><td>$0.21</td></tr>
+<tr><td class="n">ElevenLabs Scribe v2</td><td>Pre-recorded</td><td>—</td><td>$0.22</td></tr>
+<tr><td class="n">Deepgram Nova-3 (monolingual)</td><td>Pre-recorded</td><td>$0.0043/min</td><td>$0.26 (Growth $0.0036/min)</td></tr>
+<tr><td class="n">Deepgram Whisper Large</td><td>Pre-recorded</td><td>$0.0048/min</td><td>$0.29</td></tr>
+<tr><td class="n">OpenAI gpt-transcribe</td><td>Pre-recorded</td><td>$0.0045/min</td><td>$0.27</td></tr>
+<tr><td class="n">OpenAI Whisper</td><td>Pre-recorded</td><td>$0.006/min</td><td>$0.36</td></tr>
+<tr><td class="n">OpenAI gpt-4o-mini-transcribe</td><td>Pre-recorded</td><td>est. $0.003/min</td><td>about $0.18</td></tr>
+<tr><td class="n">Google Cloud STT V2 (standard)</td><td>Pre-recorded</td><td>$0.016/min (0–500k min)</td><td>$0.96</td></tr>
+<tr><td class="n">Google Cloud STT V2 (Dynamic Batch)</td><td>Pre-recorded</td><td>$0.003/min</td><td>$0.18</td></tr>
+<tr><td class="n">AssemblyAI Universal-Streaming</td><td>Streaming</td><td>—</td><td>$0.15</td></tr>
+<tr><td class="n">Deepgram Nova-3</td><td>Streaming</td><td>$0.0048/min</td><td>$0.29</td></tr>
+<tr><td class="n">Deepgram Flux (English)</td><td>Streaming</td><td>$0.0065/min</td><td>$0.39</td></tr>
+<tr><td class="n">AssemblyAI Universal-3.6 Pro Realtime</td><td>Streaming</td><td>—</td><td>$0.45 base</td></tr>
+<tr><td class="n">OpenAI gpt-realtime-whisper</td><td>Streaming</td><td>$0.017/min</td><td>$1.02</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Add-ons and traps:</b> speaker labels cost extra at AssemblyAI — $0.02 per hour async, $0.12 per hour streaming. Streaming is billed per session duration, so an open connection with nobody speaking still counts. Deepgram marks some streaming prices as limited-time; budget at the regular rate. Google STT V2 standard drops at higher volumes; the $0.016 figure is the first tier (0–500k minutes/month).</p>
+
+<h2 id="tts">2. Text-to-speech: per million characters and per minute of speech</h2>
+<div class="tbl"><table>
+<thead><tr><th>Vendor / model</th><th>List price per 1M chars</th><th>Per minute (800 chars)</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">Google Cloud Standard</td><td>$4</td><td>$0.0032</td><td>First 4M chars/month free</td></tr>
+<tr><td class="n">AssemblyAI-TTS-1.1</td><td>$15</td><td>$0.012</td><td>Cloned voices same price; EU processing same</td></tr>
+<tr><td class="n">OpenAI tts-1 / tts-1-hd</td><td>$15 / $30</td><td>$0.012 / $0.024</td><td>All three TTS models shut down Jan 6, 2027</td></tr>
+<tr><td class="n">Deepgram Aura-1 / Aura-2</td><td>$15 / $30</td><td>$0.012 / $0.024</td><td>Flux TTS $45/M; Growth cuts Aura-2 to $27</td></tr>
+<tr><td class="n">Google Neural2 / Chirp 3 HD</td><td>$16 / $30</td><td>$0.0128 / $0.024</td><td>First 1M chars free monthly on Chirp 3 HD</td></tr>
+<tr><td class="n">Cartesia Sonic</td><td>~$37–45 (plan credits)</td><td>~$0.030</td><td>Scale $299/mo for 8M credits; overage $38/M</td></tr>
+<tr><td class="n">ElevenLabs v4 Turbo / Flash</td><td>$40</td><td>$0.032</td><td>v4/v3/Multilingual v2 $80; 1 credit ≈ 1 char</td></tr>
+<tr><td class="n">ElevenLabs v4 / v3 / Multilingual v2</td><td>$80</td><td>$0.064</td><td>ElevenLabs quotes ~1,000 chars per minute</td></tr>
+<tr><td class="n">Google Studio / Instant custom voice</td><td>$160 / $60</td><td>$0.128 / $0.048</td><td>—</td></tr>
+<tr><td class="n">Gemini 3.8 Flash TTS (preview)</td><td>$0.50/M text + $9/M audio</td><td>—</td><td>Doubles to $1 and $18 on Jan 1, 2027</td></tr>
+<tr><td class="n">OpenAI gpt-4o-mini-tts</td><td>$0.60/M text + $12/M audio</td><td>—</td><td>Token-billed; shuts down Jan 6, 2027</td></tr>
+</tbody></table></div>
+<p>Cartesia sells credits in plans: Free 20K credits/month, Pro $5 for 100K, Startup $49 for 1.25M, Scale $299 for 8M, with overage $65 / $45 / $38 per 1M on Pro / Startup / Scale. Concurrency is fixed per plan: 2 concurrent requests on Free, 3 Pro, 5 Startup, 15 Scale. Deepgram's Growth plan (from $4,000/yr prepaid) lowers Aura-2 to $27/M. AssemblyAI charges for text sent to synthesis that was cancelled on barge-in — trimming what you send matters in voice agents.</p>
+
+<h2 id="worked">3. Worked monthly bills</h2>
+<ol class="steps">
+  <li><b>Podcast archive transcription, 10,000 minutes/month:</b> AssemblyAI Universal-2 $25; Google Dynamic Batch $30; AssemblyAI Universal-3.5 Pro $35; ElevenLabs Scribe v2 $36.67; Deepgram Nova-3 $43; gpt-transcribe $45; Whisper $60; Google STT V2 standard $160. With speaker labels add $3.33 (10,000 min = 166.7 h × $0.02) at AssemblyAI async.</li>
+  <li><b>Audiobook narration, 1M characters/month (~20.8 hours of speech at 800 chars/min):</b> Google Standard $4; AssemblyAI $15; Deepgram Aura-2 $30; Google Chirp 3 HD $30; ElevenLabs Flash $40; Cartesia Scale ~$38; ElevenLabs v4 $80; Google Studio $160. At 800 chars/min, 1M characters is 1,250 minutes = 20.8 hours.</li>
+  <li><b>Voice agent, 1,000 minutes/month:</b> STT (Deepgram Nova-3 streaming $4.80 or AssemblyAI streaming $2.50) + LLM + TTS (ElevenLabs Flash $32 or Deepgram Aura-2 $24 for 800 chars per minute) + telephony. Speech alone lands around $27–$37 per 1,000 minutes; the LLM and the voice platform usually cost more than the speech APIs.</li>
+</ol>
+
+<h2 id="choose">4. Choosing an API</h2>
+<ul>
+  <li><b>Cheapest batch transcription:</b> AssemblyAI Universal-2 ($0.15/hr) or Google Dynamic Batch ($0.003/min). If you need diarisation, price the speaker-label add-on ($0.02/hr async).</li>
+  <li><b>Lowest latency streaming:</b> Deepgram Flux (English, $0.0065/min, ~260 ms end-of-turn) or AssemblyAI Universal-Streaming ($0.15/hr). Watch that streaming bills session duration, not speech.</li>
+  <li><b>Cheapest decent TTS:</b> Google Standard ($4/M) or Neural2 ($16/M); AssemblyAI-TTS-1.1 and Deepgram Aura-1 at $15/M; Deepgram Aura-2 and Google Chirp 3 HD at $30/M for higher quality.</li>
+  <li><b>Voice cloning / expressiveness:</b> ElevenLabs v4/v3 ($80/M) or Cartesia (~$38–45/M on Scale). ElevenLabs Flash ($40/M) is the low-latency option.</li>
+  <li><b>Migration alert:</b> OpenAI's tts-1, tts-1-hd and gpt-4o-mini-tts all shut down 6 January 2027; Gemini 3.8 Flash TTS doubles in price the same month.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What is the cheapest speech-to-text API per hour in December 2026?</summary><p>AssemblyAI Universal-2 at $0.15 per audio hour (pre-recorded) is the lowest published batch rate in this comparison, followed by Google STT V2 Dynamic Batch at $0.003/min ($0.18/hr), AssemblyAI Universal-3.5 Pro at $0.21 and ElevenLabs Scribe v2 at $0.22. Deepgram Nova-3 is $0.0043/min ($0.26/hr).</p></details>
+  <details><summary>How much does text-to-speech cost per minute of audio?</summary><p>At an assumed 800 characters per minute: Google Standard $0.0032, AssemblyAI and OpenAI tts-1 $0.012, Google Neural2 $0.0128, Deepgram Aura-2 and Google Chirp 3 HD $0.024, Cartesia ~$0.030, ElevenLabs Flash $0.032, ElevenLabs v4 $0.064. ElevenLabs' own calculator assumes closer to 1,000 characters per minute.</p></details>
+  <details><summary>Does streaming transcription cost more than batch?</summary><p>Usually yes per minute, and it bills the whole session duration even during silence. Deepgram Nova-3 is $0.0048/min streaming vs $0.0043 pre-recorded; AssemblyAI Universal-Streaming is $0.15/hr; OpenAI gpt-realtime-whisper is $0.017/min ($1.02/hr) — about 4× OpenAI's batch gpt-transcribe rate.</p></details>
+  <details><summary>Which TTS models are being discontinued?</summary><p>OpenAI's tts-1, tts-1-hd and gpt-4o-mini-tts all shut down on 6 January 2027. Google's Gemini 3.8 Flash TTS (preview) doubles on 1 January 2027 from $0.50/$9 to $1/$18 per 1M text/audio tokens.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.assemblyai.com/blog/tts-api-pricing" target="_blank" rel="noopener nofollow">AssemblyAI — TTS API pricing in 2026 (Nov 19, 2026)</a><span class="d">Per-1M-character list prices for ElevenLabs, Deepgram, Cartesia, OpenAI, Google, AssemblyAI; voice-agent minute table</span></li>
+  <li><a class="t" href="https://openvoiceindex.com/api-prices/" target="_blank" rel="noopener nofollow">OpenVoiceIndex — Speech API prices per minute: STT, TTS &amp; realtime voice (checked Nov 3, 2026)</a><span class="d">Batch and streaming STT rates, TTS per-minute derivations</span></li>
+  <li><a class="t" href="https://aitokenprice.com/audio-api-pricing" target="_blank" rel="noopener nofollow">AITokenPrice — Text-to-speech and speech-to-text API pricing (Dec 23, 2026)</a><span class="d">Per-1,000-character TTS prices and per-hour costs; Gemini TTS January 2027 change</span></li>
+  <li><a class="t" href="https://infro.io/blog/speech-apis-compared-2026" target="_blank" rel="noopener nofollow">INFRO — Speech APIs compared 2026 (Oct 20, 2026)</a><span class="d">Batch/streaming per-hour table including AssemblyAI, Deepgram, ElevenLabs, OpenAI</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-29 (KST) from vendor pricing pages read October–December 2026. Per-minute TTS figures assume 800 characters per minute of speech (ElevenLabs assumes about 1,000). Promotional streaming rates, volume tiers and add-ons change; confirm current pricing, concurrency and shutdown dates with each vendor before committing.</div>
