@@ -1,0 +1,102 @@
+<p class="lead">Speculative decoding trades spare compute for lower latency: a small draft head proposes several tokens, the target model verifies them in one pass, and accepted tokens come almost free. The catch is that the speedup shrinks as batch size grows — in a January 2026 vLLM study, EAGLE's gain on Llama-3.1-8B fell from <b>1.73× at batch 1 to 1.21× at batch 128</b>, and for Llama-3-70B only <b>1.96× → 1.72×</b> up to batch 32. On reasoning workloads EAGLE-3 reached <b>1.64–1.80×</b> while MTP on GLM-4.5-Air reached <b>1.3–1.8×</b>. This guide covers EAGLE-2/3, MTP and n-gram drafting, the batch-size curve, and when the throughput gain turns into cheaper tokens.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · arXiv:2601.11580 (Jan 2026, vLLM 0.10.1.1 on H100), EAGLE-3 paper (arXiv:2503.01840), SGLang speculative-decoding docs, SpecForge (arXiv:2603.18567)</dd></div>
+  <div><dt>SGLang docs, 1× H100, Llama-3.1-8B Instruct, MT-Bench</dt><dd>No speculation 158.34 tok/s · EAGLE-2 244.10 tok/s (1.54×) · EAGLE-3 373.25 tok/s (2.36×)</dd></div>
+  <div><dt>EAGLE-3 paper speedup vs baseline</dt><dd>Batch 2: 1.75× · 8: 1.58× · 16: 1.49× · 24: 1.42× · 32: 1.36× · 48: 1.21× · 56: 1.01× (EAGLE-1 drops below 1.0× at batch 32: 0.93×)</dd></div>
+  <div><dt>vLLM study, Llama-3.1-8B, GSM8K</dt><dd>EAGLE speedup 1.73× (batch 1) → 1.21× (batch 128); Llama-3-70B on 4×H100: 1.96× → 1.72× (batch 32)</dd></div>
+  <div><dt>Reasoning workloads</dt><dd>Qwen3-8B-Thinking (GPQA-Main, AIME22–24): EAGLE-3 1.64–1.80× · n-gram 1.50–1.58× · GLM-4.5-Air MTP 1.3–1.8×</dd></div>
+  <div><dt>Draft length</dt><dd>EAGLE-3, EAGLE and MTP papers use 3 draft tokens per step; n-gram uses 3 (prompt_lookup_max=7, min=3)</dd></div>
+  <div><dt>MTP acceptance length</dt><dd>GLM-4.5-Air (one MTP head, reused): 0.92 → 0.68 → 0.38 across the three drafted positions on GPQA-Main</dd></div>
+  <div><dt>When it makes sense</dt><dd>Small/medium batch (memory-bound) serving: interactive chat, coding agents, voice, long-form reasoning at low concurrency</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="methods">1. The four drafting methods compared</h2>
+<div class="tbl"><table>
+<thead><tr><th>Method</th><th>How drafts are made</th><th>Extra weights to train?</th><th>Best fit</th><th>Weakness</th></tr></thead>
+<tbody>
+<tr><td>Draft-model (Leviathan / Chen)</td><td>A smaller model of the same family proposes k tokens</td><td>No — reuse an existing small model</td><td>Easy baseline; families with good small models</td><td>Extra GPU memory; acceptance depends on how similar draft and target are</td></tr>
+<tr><td>EAGLE / EAGLE-3</td><td>Head on the target model's hidden states predicts the next feature and token</td><td>Yes — a small head, trained on target features</td><td>8B–70B open models with published EAGLE heads</td><td>Official EAGLE-3 weights not available for every model (e.g., none for Llama-3-70B)</td></tr>
+<tr><td>MTP (Multi-Token Prediction)</td><td>Auxiliary heads co-trained with the target during pre-training</td><td>Built in at pre-training</td><td>Models released with MTP (DeepSeek, GLM families)</td><td>One head reused autoregressively loses accuracy on later tokens</td></tr>
+<tr><td>n-gram / prompt lookup</td><td>Copies repeated phrases from the prompt as drafts</td><td>No — training-free</td><td>Code editing, RAG summarization, repetitive outputs</td><td>Little help on free-form prose; needs repetition in the prompt</td></tr>
+</tbody></table></div>
+<p>All four use the same verify step: the target model scores the draft tokens in a single forward pass, accepts the longest correct prefix and resamples the first rejected token. That is why the trade is "spend idle compute to cut memory-bound latency" — when the GPU is already compute-bound (large batch), the verification pass slows everyone down.</p>
+
+<h2 id="batch">2. The batch-size curve is the whole story</h2>
+<p>Speculative decoding pays when the GPU has spare compute left over while generating tokens at batch 1–8. As batch grows, the system becomes compute-bound and the wasted verification work for rejected tokens costs more than it saves.</p>
+<div class="tbl"><table>
+<thead><tr><th>Batch size</th><th>EAGLE</th><th>EAGLE-3</th><th>EAGLE-3 status</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>1.30×</td><td>1.75×</td><td>Strong gain</td></tr>
+<tr><td>8</td><td>1.21×</td><td>1.58×</td><td>Strong gain</td></tr>
+<tr><td>16</td><td>1.10×</td><td>1.49×</td><td>Good</td></tr>
+<tr><td>24</td><td>1.03×</td><td>1.42×</td><td>Good</td></tr>
+<tr><td>32</td><td>0.93× (slower)</td><td>1.36×</td><td>Still positive</td></tr>
+<tr><td>48</td><td>0.82×</td><td>1.21×</td><td>Marginal</td></tr>
+<tr><td>56</td><td>0.71×</td><td>1.01×</td><td>Break-even</td></tr>
+</tbody></table></div>
+<p>The 2026 vLLM study (Llama-3.1-8B on GSM8K) found a similar slope: <b>1.73× at batch 1 → 1.21× at batch 128</b>. On ShareGPT, Llama3.1-8B's EAGLE speedup moved only 1.68× → 1.61× between batch 1 and 32 (−4.3%), while <b>Llama3-70B on 4 GPUs</b> lost 14.0% (1.96× → 1.72×) over the same range because the 70B model is already compute-bound at small batch.</p>
+<p class="notebox"><b>Rule:</b> if your server runs at high continuous batch (≥32–64) all day, speculative decoding is usually not worth the extra memory and complexity. If your P50 latency matters — interactive chat, coding agents, voice — it is one of the biggest levers you have.</p>
+
+<h2 id="reasoning">3. Why reasoning models benefit most</h2>
+<p>Reasoning outputs are long, repetitive in structure and symbolic, which keeps draft acceptance high over many tokens. In the vLLM study:</p>
+<div class="tbl"><table>
+<thead><tr><th>Model / benchmark (medium batch)</th><th>No speculation</th><th>n-gram</th><th>EAGLE-3 or MTP</th><th>Speedup</th></tr></thead>
+<tbody>
+<tr><td>Qwen3-8B-Thinking — GPQA-Main</td><td>1.00×</td><td>1.50–1.58×</td><td>EAGLE-3 1.64–1.80×</td><td>Best on reasoning</td></tr>
+<tr><td>Qwen3-8B-Thinking — AIME22–24</td><td>1.00×</td><td>~1.5×</td><td>EAGLE-3 1.64–1.80×</td><td>Best on reasoning</td></tr>
+<tr><td>GLM-4.5-Air — GPQA-Main</td><td>1.00×</td><td>lower</td><td>MTP 1.3–1.8×</td><td>Limited by single MTP head</td></tr>
+</tbody></table></div>
+<p>Peak throughput on Qwen3-8B-Thinking GSM8K shows the same pattern: at batch 16, roughly 2,000 tok/s baseline → 2,200 (n-gram) → <b>2,800 (EAGLE-3)</b>; at batch 64, ~5,500 → ~6,800 → <b>~8,500</b>; at batch 128 the gap narrows (~8,000 → ~9,200 → ~10,500).</p>
+<ul>
+  <li><b>MTP's single-head limit.</b> GLM-4.5-Air's released weights contain one MTP module; reusing it autoregressively drops acceptance from 0.92 to 0.68 to 0.38 on the three drafted positions, capping the gain.</li>
+  <li><b>n-gram is free but narrower.</b> On InstructCoder-style code data n-gram matched or beat EAGLE on some shapes, because code repeats identifiers and docstrings from the prompt.</li>
+</ul>
+
+<h2 id="cost">4. What a 1.7× throughput gain is worth</h2>
+<p>GPU cost per hour is fixed, so a service running at 1.0× baseline with a 1.7× speedup serves 1.7× the tokens for the same GPU time — an effective cost per token of 1/1.7 = <b>0.59×</b> (a 41% cut) <i>on the low-batch tier</i>.</p>
+<div class="tbl"><table>
+<thead><tr><th>Scenario (illustrative H100 at $4.00/GPU-hr)</th><th>Baseline tok/s</th><th>With EAGLE-3</th><th>Cost per 1M tokens</th><th>Saving</th></tr></thead>
+<tbody>
+<tr><td>Interactive chat, batch 2, 8B model</td><td>158.3</td><td>373.3 (2.36× per SGLang MT-Bench)</td><td>$7.02 → $2.98</td><td>−58%</td></tr>
+<tr><td>Coding agent, batch ~8, 8B-Thinking</td><td>2,000</td><td>2,800 (1.40×)</td><td>$0.56 → $0.40</td><td>−29%</td></tr>
+<tr><td>High-throughput batch 64, 8B-Thinking</td><td>5,500</td><td>8,500 (1.55×)</td><td>$0.20 → $0.13</td><td>−35%</td></tr>
+<tr><td>Batch 128, 8B-Thinking</td><td>8,000</td><td>10,500 (1.31×)</td><td>$0.14 → $0.11</td><td>−24%</td></tr>
+<tr><td>70B on 4 GPUs, batch 32</td><td>1.00×</td><td>1.72×</td><td>−42%</td><td>−42%</td></tr>
+</tbody></table></div>
+<p>Add the costs: an EAGLE head adds a few hundred MB to a few GB of GPU memory depending on model size, and it must be trained (or downloaded) for your exact target model. There are no published EAGLE-3 weights for some models (Llama-3-70B among them), so a draft-model or n-gram fallback may be the only option there.</p>
+
+<h2 id="deploy">5. Deployment checklist</h2>
+<ol class="steps">
+  <li><b>Look at your batch distribution first.</b> Pull P50/P95 continuous-batch size from vLLM/SGLang metrics. If P50 &gt; 32, expect single-digit gains.</li>
+  <li><b>Pick the method that has weights.</b> EAGLE-3 if the target has published heads; MTP if the model ships with it; n-gram as the zero-training baseline for code/RAG.</li>
+  <li><b>Start with 3 draft tokens</b> (the published default for EAGLE/EAGLE-3/MTP) and tune <code>num_speculative_tokens</code> against acceptance length.</li>
+  <li><b>Watch acceptance rate and length.</b> If acceptance on the second and third draft token collapses (as in GLM's 0.92 → 0.68 → 0.38), reduce the draft depth.</li>
+  <li><b>Reserve memory for the head and a larger batch.</b> Verify VRAM budget after enabling speculation, including the draft head and the extra KV slots from faster decode.</li>
+  <li><b>Measure cost per accepted token</b> — tokens/sec is not enough if rejected tokens burn GPU time you could have spent on another request.</li>
+  <li><b>Consider SpecForge</b> (open-source, March 2026) if you need to train a draft head on your own model and data.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much faster is speculative decoding in practice?</summary><p>It depends on batch size and method. On 1× H100, SGLang docs show Llama-3.1-8B going from 158 tok/s to 244 (EAGLE-2) and 373 tok/s (EAGLE-3) on MT-Bench. In vLLM tests, EAGLE delivered 1.73× on Llama-3.1-8B at batch 1 but 1.21× at batch 128; EAGLE-3 reached 1.64–1.80× on reasoning workloads.</p></details>
+  <details><summary>Is speculative decoding worth it at high batch size?</summary><p>Rarely. EAGLE-3 falls to ~1.01× at batch 56 and EAGLE-1 runs slower than baseline (0.93×) from batch 32. If your server runs at continuous batch 32–64 all day, the extra memory and complexity usually outweigh single-digit gains.</p></details>
+  <details><summary>What is MTP and how is it different from EAGLE?</summary><p>Multi-Token Prediction heads are trained together with the target model during pre-training, whereas EAGLE heads are trained afterwards on the target's hidden states. MTP needs no extra training, but a single MTP head reused autoregressively loses accuracy on later drafted tokens (0.92 → 0.68 → 0.38 in GLM-4.5-Air).</p></details>
+  <details><summary>Can I use speculative decoding without training anything?</summary><p>Yes — n-gram/prompt-lookup drafting is training-free and works best when the output repeats text from the prompt (code edits, summarization, RAG). It achieved 1.50–1.58× on Qwen3-8B-Thinking reasoning benchmarks and matched EAGLE on some code datasets, but helps little on free-form prose.</p></details>
+  <details><summary>Does speculative decoding change the output?</summary><p>No. The target model verifies every drafted token; rejected tokens are resampled from the target distribution, so the final output distribution is the same as normal decoding.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://arxiv.org/abs/2601.11580" target="_blank" rel="noopener nofollow">arXiv:2601.11580 — Speculative Decoding: Performance or Illusion? (Jan 2026, vLLM 0.10.1.1 on H100)</a><span class="d">Batch-size speedup curve; EAGLE 1.73×→1.21×; 70B −14%; reasoning benchmark results; MTP acceptance rates</span></li>
+  <li><a class="t" href="https://docs.sglang.io/docs/advanced_features/speculative_decoding" target="_blank" rel="noopener nofollow">SGLang — Speculative Decoding documentation</a><span class="d">LLaMA-3.1-8B MT-Bench throughput on 1×H100: 158.34 → 244.10 (EAGLE-2) → 373.25 (EAGLE-3) tok/s</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2503.01840" target="_blank" rel="noopener nofollow">arXiv:2503.01840 — EAGLE-3: Scaling up Inference Acceleration of LLMs via Training-Time Test</a><span class="d">Speedup by batch size (2–56) for EAGLE vs EAGLE-3</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2603.18567" target="_blank" rel="noopener nofollow">arXiv:2603.18567 — SpecForge: A Flexible and Efficient Open-Source Training Framework for Speculative Decoding (Mar 2026)</a><span class="d">Open-source training framework for drafting heads</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). Speedups depend on model, framework version, batching, prompt mix and draft length, and the cost table is illustrative at a $4/GPU-hour rate. Benchmark your own traffic before choosing a drafting method.</div>

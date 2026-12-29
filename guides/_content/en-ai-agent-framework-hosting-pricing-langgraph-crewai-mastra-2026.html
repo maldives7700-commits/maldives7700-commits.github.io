@@ -1,0 +1,108 @@
+<p class="lead">The framework is free in almost every case — the bill is for the managed runtime around it. LangGraph's hosted product, now <b>LangSmith Deployment</b>, starts on <b>Plus at $39 per seat per month</b> (including one small serverless deployment) and meters runtime in LangChain Standard Units at <b>$1.00 each (0.0675 LSU per vCPU-hour, 0.009 LSU per GiB-hour)</b>. Mastra charges <b>$25 Starter / $250 Team per workspace</b> plus project sizes from $0 (serverless) to $200/month (16 GB, 8 vCPU always-on). CrewAI's AMP gives <b>50 workflow executions a month free</b>, then a custom quote. And the OpenAI Agents SDK, Google ADK and Microsoft Agent Framework charge nothing extra for the SDK — you pay for compute and tokens. This guide compares the meters and works out a monthly bill for a five-person team.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · Mastra pricing page, Opsware LangGraph alternatives (14 Dec 2026), MultiAgent Compare (19 Nov 2026), bestmultiagent (19 Nov 2026), The Agent Examiner pricing tracker</dd></div>
+  <div><dt>LangGraph / LangSmith Deployment</dt><dd>Developer $0 (1 seat, 5K base traces, no deployment) · Plus $39/seat/mo (10K base traces, 1 small serverless Agent Server) · Enterprise custom (self-hosted/hybrid) · LSU $1.00 each: 0.0675/vCPU-hr + 0.009/GiB-hr · deployment runs $0.005/run (usage add-on)</dd></div>
+  <div><dt>Licence trap</dt><dd>LangGraph library is MIT; the <code>langgraph-api</code> server package is Elastic License 2.0 and a standalone server needs a licence key, LangSmith API key, Redis and Postgres</dd></div>
+  <div><dt>CrewAI</dt><dd>Basic free — visual editor, 50 workflow executions/month · Enterprise custom (cloud, your VPC or your infra); AMP turns every Crew/Flow into an automation with API and triggers</dd></div>
+  <div><dt>Mastra</dt><dd>Free $0 (unlimited agents, 100K observability events, 10 GB egress, 5 connections) · Starter $25 · Team $250 (SOC 2 report, 10M events) · Enterprise custom · projects: Serverless free+usage, Small $25, Medium $100, Large $200 · overages $0.25/vCPU-hr, $0.25/GB-hr memory, $10/100K events, $0.50/connection, $0.10/GB egress</dd></div>
+  <div><dt>Cloud-native frameworks</dt><dd>OpenAI Agents SDK (MIT) — no hosting, pay tokens · Google ADK — Agent Runtime / Cloud Run / GKE at GCP prices · Microsoft Agent Framework — Foundry Agent Service, no extra charge for native prompt agents, hosted agents billed container compute</dd></div>
+  <div><dt>Durable execution neighbour</dt><dd>Temporal Cloud: no base fee, from $50 per million actions plus support add-on from $500/month</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="table">1. Managed hosting options and their meters</h2>
+<div class="tbl"><table>
+<thead><tr><th>Framework</th><th>Managed option</th><th>Entry price</th><th>What you are metered on</th><th>Self-host</th></tr></thead>
+<tbody>
+<tr><td>LangGraph</td><td>LangSmith Deployment (formerly LangGraph Platform)</td><td>Developer $0 (no deployment) · Plus $39/seat/mo · Enterprise custom</td><td>Seats + LangChain Standard Units ($1 each) for vCPU-hr and GiB-hr; $0.005 per deployment run add-on</td><td>Library MIT; standalone <code>langgraph-api</code> is Elastic 2.0, needs Redis + Postgres + licence key; Hybrid only on Enterprise</td></tr>
+<tr><td>CrewAI</td><td>CrewAI AMP</td><td>Basic free (50 workflow executions/mo) · Enterprise custom</td><td>Workflow executions; Flexible overage on Enterprise</td><td>Open-source library; AMP is managed only</td></tr>
+<tr><td>Mastra</td><td>Mastra Cloud / Platform</td><td>Free $0 · Starter $25 · Team $250 · Enterprise custom</td><td>Projects by size ($25/$100/$200) + overages for vCPU-hr, GB-hr memory, events, connections, egress</td><td>Apache-2.0 library — any Node.js host</td></tr>
+<tr><td>OpenAI Agents SDK</td><td>None (deploy as a normal service)</td><td>$0 licence</td><td>Your compute + OpenAI (or chosen provider) token costs</td><td>Yes — MIT SDK</td></tr>
+<tr><td>Google ADK</td><td>Agent Runtime, Cloud Run, GKE</td><td>GCP usage pricing</td><td>Google Cloud compute and models</td><td>Yes</td></tr>
+<tr><td>Microsoft Agent Framework</td><td>Foundry Agent Service</td><td>No extra charge for Foundry-native prompt agents</td><td>Hosted agents billed for container compute + models</td><td>Yes</td></tr>
+<tr><td>Agno / Pydantic AI / LlamaIndex / smolagents</td><td>None (FastAPI or your own service)</td><td>$0 licence</td><td>Your infrastructure</td><td>Yes</td></tr>
+<tr><td>Temporal (durable execution)</td><td>Temporal Cloud</td><td>No base fee · from $50 per million actions · support from $500/mo</td><td>Actions</td><td>Yes (open source)</td></tr>
+</tbody></table></div>
+
+<h2 id="langsmith">2. LangSmith Deployment, in detail</h2>
+<ul>
+  <li><b>Plans.</b> Developer is free with one seat and 5,000 base traces a month but <b>no deployment</b>. Plus is <b>$39 per seat per month</b> and includes one small serverless Agent Server. Enterprise is the only plan with self-hosted or hybrid deployment.</li>
+  <li><b>LSU metering.</b> Usage is metered in LangChain Standard Units at <b>$1.00 per LSU</b>. Runtime costs <b>0.0675 LSU ($0.0675) per vCPU-hour</b> and <b>0.009 LSU ($0.009) per GiB-hour</b>. Always-on dedicated servers are billed on the compute and database resources they request; serverless servers scale to zero.</li>
+  <li><b>Traces and retention.</b> Base traces (5K Developer, 10K Plus) have a shorter retention (14 days on Plus); traces are billed monthly in arrears.</li>
+  <li><b>What it buys.</b> A managed server that runs your LangGraph graph with APIs, state persistence, background runs and a deployment pipeline from GitHub (AWS, Azure, GCP).</li>
+  <li><b>Escape hatch — Aegra.</b> An Apache 2.0 server that runs LangGraph graphs with the same API on your own Postgres and Redis. Feature gaps listed by the authors: encryption at rest, rate limiting and multiple organisations "not yet planned"; tracing goes to OpenTelemetry backends such as Langfuse or Phoenix instead of LangSmith.</li>
+</ul>
+<p>Worked serverless estimate: one small serverless Agent Server running 24/7 at 1 vCPU and 2 GiB consumes 730 vCPU-hours + 1,460 GiB-hours = $49.28 + $13.14 = <b>~$62/month</b> of LSU on top of the $39 seats — less if it scales to zero when idle.</p>
+
+<h2 id="mastra">3. Mastra Cloud: plan + project + overages</h2>
+<div class="tbl"><table>
+<thead><tr><th>Plan (per workspace / month)</th><th>Price</th><th>Observability events</th><th>Egress</th><th>Connections</th><th>Projects included</th></tr></thead>
+<tbody>
+<tr><td>Free</td><td>$0</td><td>100K</td><td>10 GB</td><td>5</td><td>Serverless</td></tr>
+<tr><td>Starter</td><td>$25</td><td>250K</td><td>25 GB</td><td>10</td><td>1 small dedicated</td></tr>
+<tr><td>Team</td><td>$250</td><td>10M</td><td>50 GB</td><td>50</td><td>1 small + 2 medium; SOC 2 report</td></tr>
+<tr><td>Enterprise</td><td>Custom</td><td>Custom</td><td>Custom</td><td>Custom</td><td>RBAC, SSO, audit logs</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Overage rates:</b> $10 per 100K observability events, $0.50 per connection, $0.10 per GB egress, $0.25 per vCPU-hour and $0.25 per GB-hour of serverless memory.</li>
+  <li><b>Project sizes:</b> Serverless (1 GB, 0.5 vCPU, scales to zero, 512 MB storage then $10/GB) · Small $25 (2 GB, 1 vCPU, always on, 25 GB egress) · Medium $100 (8 GB, 4 vCPU, 100 GB egress) · Large $200 (16 GB, 8 vCPU, 500 GB egress).</li>
+  <li><b>Trace retention</b> is 15 days on Free, 60 on Starter, 180 on Team — check this if you need audit trails.</li>
+  <li><b>Self-hosting is free</b> (Apache-2.0 library, any Node.js runtime) — you lose managed observability and the SOC 2 report.</li>
+</ul>
+
+<h2 id="crewai">4. CrewAI and the cloud-native frameworks</h2>
+<ul>
+  <li><b>CrewAI AMP:</b> Basic is free with the visual editor, AI copilot, GitHub integration and <b>50 workflow executions per month</b>; every Crew or Flow you deploy becomes an automation with its own API, triggers, traces and access rules. Enterprise (cloud, your VPC or your own infrastructure) is a custom quote with flexible overage on runs. A team running more than 50 workflows a month must talk to sales or self-host the open-source framework.</li>
+  <li><b>OpenAI Agents SDK:</b> MIT-licensed and free; deploy as a normal service and pay token costs (and compute). Microsoft's Foundry lists the OpenAI Agents SDK among frameworks its hosted agents accept.</li>
+  <li><b>Google ADK:</b> agents deploy to Agent Runtime, Cloud Run or GKE at standard Google Cloud prices.</li>
+  <li><b>Microsoft Agent Framework:</b> Foundry Agent Service charges nothing extra for Foundry-native prompt agents; hosted agents are billed for container compute plus model tokens.</li>
+</ul>
+
+<h2 id="worked">5. Monthly bill for a five-person team</h2>
+<p>Scenario: 5 developers, 2,000 agent runs a day (~60,000 a month), one always-on agent server, 2M observability events a month. Token costs are excluded (they dominate in every option).</p>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Seats / plan</th><th>Runtime</th><th>Total / month</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>LangSmith Plus (serverless small)</td><td>5 × $39 = $195</td><td>~$62 LSU (1 vCPU + 2 GiB, 730 h)</td><td><b>~$257</b></td><td>+ $0.005/run add-on if 60K runs = $300 (check whether runs are already covered)</td></tr>
+<tr><td>LangSmith + Aegra self-host</td><td>$0 licence</td><td>1 small VM ~$40–$80 + Postgres</td><td><b>~$80</b></td><td>No LangSmith tracing; OTel to Langfuse/Phoenix; no encryption-at-rest/rate-limiting features yet</td></tr>
+<tr><td>Mastra Starter + Small project</td><td>$25</td><td>$25 small always-on</td><td><b>~$50</b></td><td>250K events, 25 GB egress; Starter includes one small project</td></tr>
+<tr><td>Mastra Team + Medium project</td><td>$250</td><td>$100 medium</td><td><b>~$350</b></td><td>10M events, SOC 2 report, 8 GB/4 vCPU</td></tr>
+<tr><td>CrewAI AMP</td><td>Free tier 50 runs</td><td>—</td><td><b>Quote</b></td><td>60K runs/month exceeds Basic — Enterprise custom</td></tr>
+<tr><td>OpenAI Agents SDK on a cloud VM</td><td>$0</td><td>VM + tokens</td><td><b>~$20–$100 compute</b></td><td>You run the ops</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Runs vs runtime.</b> LangSmith's $0.005-per-run add-on and CrewAI's executions meter price <i>invocations</i>; Mastra and LangSmith's LSU price <i>resources</i> (vCPU-hours, GiB-hours). Compare the unit before the price — a low-traffic always-on agent is cheap on the runtime meter and expensive on the run meter when traffic spikes.</p>
+
+<h2 id="choose">6. How to choose</h2>
+<ol class="steps">
+  <li><b>Already on LangGraph and need managed state/APIs?</b> LangSmith Plus ($39/seat) + one serverless Agent Server is the path of least resistance; estimate LSU at $0.0675/vCPU-hr + $0.009/GiB-hr.</li>
+  <li><b>Want a low flat bill for a small team?</b> Mastra Starter ($25) + Small project ($25) = ~$50 with 250K events; upgrade to Team only when you need SOC 2 and 10M events.</li>
+  <li><b>On CrewAI with &gt;50 workflows a month?</b> Plan for a custom AMP quote or self-host the open-source framework; there is no published mid tier.</li>
+  <li><b>Compliance or cost sensitive?</b> Self-host an Apache/MIT framework (Mastra, Aegra, Agno, OpenAI Agents SDK) on your own VM or a Kubernetes cluster.</li>
+  <li><b>Long-running, crash-prone workflows?</b> Add Temporal Cloud (from $50/M actions) or use a framework with durability built in.</li>
+  <li><b>Always model the token bill separately.</b> Hosting is $50–$350/month; 60,000 agent runs with 30K tokens each is ~1.8B tokens/month, which dwarfs it.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does LangGraph hosting cost?</summary><p>LangGraph's managed deployment (LangSmith Deployment) starts on Plus at $39 per seat per month, which includes one small serverless Agent Server. Runtime usage is metered in LangChain Standard Units at $1.00 each — 0.0675 LSU per vCPU-hour and 0.009 LSU per GiB-hour. The free Developer plan includes no deployment; self-hosted or hybrid deployment requires Enterprise.</p></details>
+  <details><summary>How much does Mastra Cloud cost?</summary><p>Free $0, Starter $25 and Team $250 per workspace per month (Enterprise custom), plus project sizes: Serverless (free + usage), Small $25, Medium $100, Large $200. Overages are $0.25/vCPU-hour, $0.25/GB-hour memory, $10 per 100K observability events, $0.50 per connection and $0.10/GB egress.</p></details>
+  <details><summary>Is CrewAI free to host?</summary><p>CrewAI's open-source framework is free to self-host. The managed CrewAI AMP Basic plan is free with 50 workflow executions per month; beyond that, Enterprise pricing is a custom quote. Teams running thousands of workflows a month will need a sales conversation or self-hosting.</p></details>
+  <details><summary>Are OpenAI Agents SDK and Google ADK free?</summary><p>The SDKs are free and open source (MIT). They do not include hosting: you deploy them to your own service or to a cloud (Google ADK runs on Agent Runtime, Cloud Run or GKE at Google Cloud prices; the OpenAI Agents SDK is accepted by Microsoft Foundry hosted agents, billed for container compute) and pay token costs.</p></details>
+  <details><summary>What is an LSU?</summary><p>LangChain Standard Unit, the usage unit for LangSmith/LangGraph managed runtime, priced at $1.00 per LSU. Runtime costs 0.0675 LSU ($0.0675) per vCPU-hour and 0.009 LSU ($0.009) per GiB-hour; it is charged on top of the Plus seat fee.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://theagentexaminer.com/pricing" target="_blank" rel="noopener nofollow">The Agent Examiner — AI agent platform pricing tracker</a><span class="d">LangGraph Developer/Plus/Enterprise, deployment runs $0.005/run; CrewAI Basic 50 executions; Mastra Cloud Starter/Teams; OpenAI Agents SDK MIT</span></li>
+  <li><a class="t" href="https://www.opsware.co/blog/langgraph-alternatives/" target="_blank" rel="noopener nofollow">Opsware — LangGraph alternatives compared by feature (14 Dec 2026)</a><span class="d">LangGraph Platform renamed LangSmith Deployment; Plus $39/seat, LSU $1.00, 0.0675 LSU/vCPU-hr, 0.009 LSU/GiB-hr; langgraph-api Elastic 2.0; Aegra Apache 2.0; hosted options table</span></li>
+  <li><a class="t" href="https://multiagentcompare.com/blog/where-to-host-multi-agent-frameworks" target="_blank" rel="noopener nofollow">MultiAgent Compare — Where to host LangGraph, CrewAI, ADK and MAF agents (19 Nov 2026)</a><span class="d">LangSmith Agent Server on Plus/Enterprise; CrewAI AMP deployments; Google ADK Agent Runtime/Cloud Run; Foundry hosted agents; Agno FastAPI; Mastra Node.js</span></li>
+  <li><a class="t" href="https://mastra.ai/pricing" target="_blank" rel="noopener nofollow">Mastra — Pricing (read 29 Dec 2026)</a><span class="d">Free/Starter/Team/Enterprise limits; project sizes Serverless/Small/Medium/Large; overage rates for memory, vCPU, connections, egress and events</span></li>
+  <li><a class="t" href="https://bestmultiagent.com/what-multi-agent-frameworks-cost" target="_blank" rel="noopener nofollow">Best Multi-Agent — Multi-agent framework costs: license, platform, tokens (19 Nov 2026)</a><span class="d">LangSmith base traces and retention; CrewAI Basic 50 executions; Mastra overage rates and trace retention; Temporal Cloud pricing</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-29 (KST). Agent hosting is a fast-moving category — platform names, plan limits and overage rates change often. Confirm the live pricing pages and whether runs are included before budgeting.</div>

@@ -2800,6 +2800,36 @@
 | 2728 | 소비·절약 | 2027 밸런타인데이·화이트데이 선물 비용 — 예산대별 초콜릿·꽃다발 가격과 예약 마감 (2026~2027) | https://maldives7700-commits.github.io/guides/valentine-2027-chocolate-gift-cost-guide.html |
 | 2729 | 건강·생활 | 2027 설 응급처치 — 떡 기도폐쇄·화상·베임·심정지 대처와 연휴 병원 찾기 (2026~2027) | https://maldives7700-commits.github.io/guides/seollal-2027-first-aid-choking-burn-bleeding-guide.html |
 | 2730 | 건강·생활 | 2027 설 부모님 댁 가스·전기·보일러 안전점검 — 배기통·CO 경보기·호스·누전차단기 20분 체크 (2026~2027) | https://maldives7700-commits.github.io/guides/seollal-2027-parents-home-gas-electric-boiler-safety-check-guide.html |
+| 2731 | AI·개발 | LLM Gateway Latency Overhead Benchmark 2027: Cloudflare AI Gateway vs OpenRouter vs Kong vs LiteLLM — What 16,344 Measurements Show | https://maldives7700-commits.github.io/guides/en-llm-gateway-latency-overhead-benchmark-2026.html |
+| 2732 | AI·개발 | Semantic Model Routing vs Cascading in 2027: RouteLLM, FrugalGPT and vLLM Semantic Router — How Much Cost They Really Cut | https://maldives7700-commits.github.io/guides/en-semantic-model-routing-cascading-cost-savings-2026.html |
+| 2733 | AI·개발 | OpenAI Flex vs Fast vs Batch vs Ultrafast in 2027: Every Processing Tier, Multiplier and Worked Monthly Bill | https://maldives7700-commits.github.io/guides/en-openai-flex-vs-fast-vs-batch-processing-pricing-2026.html |
+| 2734 | AI·개발 | OpenAI vs Anthropic vs Gemini API Usage Tiers and Rate Limits in 2027: RPM, TPM, Spend Caps and What Counts | https://maldives7700-commits.github.io/guides/en-openai-anthropic-gemini-api-usage-tiers-rate-limits-2026.html |
+| 2735 | AI·개발 | FP8 vs NVFP4 KV Cache Quantization in 2027: vLLM Serving Throughput, Memory Multiples and Cost per Million Tokens | https://maldives7700-commits.github.io/guides/en-fp8-nvfp4-kv-cache-quantization-llm-serving-cost-2026.html |
+| 2736 | AI·개발 | Speculative Decoding in 2027: EAGLE-3 vs MTP vs n-gram Drafting — Batch-Size Speedup Curve and Cost per Million Tokens | https://maldives7700-commits.github.io/guides/en-speculative-decoding-mtp-eagle-throughput-cost-2026.html |
+| 2737 | AI·개발 | KV Cache Offloading in 2027: LMCache vs Mooncake vs Tutti — DRAM and SSD Tiering Cost per Session | https://maldives7700-commits.github.io/guides/en-kv-cache-offload-lmcache-mooncake-dynamo-cost-2026.html |
+| 2738 | AI·개발 | The Korean Tokenizer Tax in 2027: Token Multipliers for o200k, cl100k, Claude, Qwen, Llama, EXAONE and A.X — and What They Cost per Korean Character | https://maldives7700-commits.github.io/guides/en-korean-tokenizer-tax-hangul-llm-api-cost-2026.html |
+| 2739 | AI·개발 | Korea LLM Inference Latency in 2027: Seoul vs Tokyo vs US West — RTT, TTFT and Where Korean Apps Should Host | https://maldives7700-commits.github.io/guides/en-korea-llm-inference-latency-seoul-tokyo-us-region-2026.html |
+| 2740 | AI·개발 | Korean LLM API Pricing in 2027: HyperCLOVA X vs Upstage Solar vs Mi:dm vs Motif vs K-EXAONE vs A.X — Price per 1M Tokens | https://maldives7700-commits.github.io/guides/en-korean-llm-api-pricing-hyperclova-upstage-solar-exaone-2026.html |
+| 2741 | AI·개발 | LoRA vs QLoRA vs Full Fine-Tuning Cost in 2027: GPU-Hours and Dollars for 8B, 14B and 70B Models | https://maldives7700-commits.github.io/guides/en-lora-qlora-fine-tuning-gpu-hours-cost-2026.html |
+| 2742 | AI·개발 | H100 vs B200 vs B300 Resale Value in 2027: Residual Curves, Used Prices and Lease-Maturity Math | https://maldives7700-commits.github.io/guides/en-h100-b200-b300-gpu-resale-depreciation-value-2027.html |
+| 2743 | AI·개발 | llms.txt vs llms-full.txt vs MCP in 2027: What Each File Does, Real Sizes and Why 97% of llms.txt Files Get Zero Requests | https://maldives7700-commits.github.io/guides/en-llms-txt-vs-llms-full-txt-vs-mcp-agent-discovery-2026.html |
+| 2744 | AI·개발 | MCP Tool Definition Token Overhead in 2027: How 120 Tools Burn 1.42M Tokens — and Progressive Discovery That Cuts 99% | https://maldives7700-commits.github.io/guides/en-mcp-tool-definition-token-overhead-cost-2026.html |
+| 2745 | AI·개발 | AI Agent Framework Hosting Pricing in 2027: LangGraph (LangSmith Deployment) vs CrewAI vs Mastra vs OpenAI Agents SDK vs Google ADK | https://maldives7700-commits.github.io/guides/en-ai-agent-framework-hosting-pricing-langgraph-crewai-mastra-2026.html |
+| 2746 | 소비·절약 | 2027 수도계량기 동파 예방·신고·교체 비용 — 채우기·틀기·녹이기와 지역별 정산 (2026~2027) | https://maldives7700-commits.github.io/guides/water-meter-freeze-thaw-report-cost-2027.html |
+| 2747 | 소비·절약 | 2027 겨울 자동차 워셔액·부동액(냉각수) 농도와 교환 주기 — 얼었을 때 대처·법정 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/winter-car-washer-fluid-antifreeze-freeze-guide-2027.html |
+| 2748 | 제도·변화 | 2027학년도 1학기 수강신청 일정 — 고려대·건국대·이화여대·선문대 수강바구니·정정·포기 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/university-course-registration-2027-spring-guide.html |
+| 2749 | 제도·변화 | 2027학년도 정시 추가합격·충원·추가모집 일정 — 예비번호 충원율 계산과 이중등록·등록 포기 규칙 (2026~2027) | https://maldives7700-commits.github.io/guides/jeongsi-additional-recruitment-2027-guide.html |
+| 2750 | 소비·절약 | 2027 설 연휴 마트·백화점·아울렛 영업시간과 휴무일 — 대형마트 의무휴업일·코스트코·백화점 총정리 (2026~2027) | https://maldives7700-commits.github.io/guides/seollal-2027-mart-department-store-outlet-hours-guide.html |
+| 2751 | 여행·레저 | 2027년 1월 강원 겨울여행 — 평창·강릉·속초 1박 2일 경비·코스·스키 리프트권·겨울축제 (2026~2027) | https://maldives7700-commits.github.io/guides/winter-2027-gangneung-sokcho-pyeongchang-travel-guide.html |
+| 2752 | 여행·레저 | 2027 겨울 제주·한라산 눈꽃 여행 — 2박 3일 경비·한라산 입산 마감·1100고지 버스·렌터카 면책 (2026~2027) | https://maldives7700-commits.github.io/guides/jeju-winter-hallasan-snow-travel-2027-guide.html |
+| 2753 | 제도·변화 | 2027 초등학교 입학식·개학일 — 3월 2일(화) 입학 대상·예비소집·준비물·1학기 학사일정 (2026~2027) | https://maldives7700-commits.github.io/guides/new-semester-2027-elementary-entrance-ceremony-opening-day-guide.html |
+| 2754 | 여행·레저 | 2027 3·1절 연휴 여행 — 직항 최저가·3월 날씨·일본 골프·국내 봄방학 숙소 총정리 (2026~2027) | https://maldives7700-commits.github.io/guides/march-1st-holiday-2027-travel-guide.html |
+| 2755 | 건강·생활 | 2027 국가암검진 대상·주기·비용 — 6대 암 검진표와 폐암 30갑년·본인부담 10%·하위 50% 무료 (2026~2027) | https://maldives7700-commits.github.io/guides/national-cancer-screening-2027-target-cycle-cost-guide.html |
+| 2756 | 여행·레저 | 2027 국립자연휴양림 겨울 예약·요금 — 숲나들e 선착순·추첨 일정, 객실 요금표, 동절기 폐쇄 (2026~2027) | https://maldives7700-commits.github.io/guides/national-recreation-forest-winter-reservation-fee-2027-guide.html |
+| 2757 | 건강·생활 | 2027 겨울 빙판길 낙상 골절 치료비 — 고관절 수술 본인부담·응급실 90%·도수치료·실손 청구 (2026~2027) | https://maldives7700-commits.github.io/guides/icy-road-fall-fracture-emergency-treatment-cost-2027.html |
+| 2758 | 지원금·혜택 | 2027 초등 방과후·돌봄·늘봄 1학기 신청 — 무상 범위·초3·4 이용권 50만 원·증빙 서류·일정 (2026~2027) | https://maldives7700-commits.github.io/guides/elementary-after-school-neulbom-2027-first-semester-guide.html |
+| 2759 | 소비·절약 | 2027 지역사랑상품권 할인율 — 최대 19%·발행 32조 6,000억, 지자체별 한도와 구매 시기 (2026~2027) | https://maldives7700-commits.github.io/guides/regional-love-gift-certificate-2027-discount-guide.html |
+| 2760 | 금융·안전 | 2027 건강보험료율 동결·장기요양보험료 인상 — 보수월액별 부담 계산·지역가입자·국민연금 (2026~2027) | https://maldives7700-commits.github.io/guides/health-insurance-rate-2027-long-term-care-premium-guide.html |
 
 ## 전체 목록 (마감 임박순)
 

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KV Cache Offloading in 2027: LMCache vs Mooncake vs Tutti — DRAM and SSD Tiering Cost per Session</title>
+<meta name="description" content="Offloading KV cache from GPU HBM to CPU DRAM and NVMe SSD lets one GPU hold far more sessions: a September 2026 study found a 1:8:64 HBM:DRAM:SSD tier ratio supported 73× more concurrent sessions per GPU and cut chat cost per session from $136.23 to $2.20. LMCache reports 2.3–14× higher query throughput at the same TTFT, Mooncake lifted effective capacity 59%–498% on Kimi, and Tutti&#x27;s GPU-native SSD store cut serving cost 27% versus LMCache-GDS. This guide compares the three tiers, the projects and when offload pays.">
+<meta name="keywords" content="KV cache offloading, LMCache, Mooncake KV cache, Tutti SSD KV cache, KV cache CPU offload, LLM prefix cache, prefill decode disaggregation, KV cache tiering cost, SSD KV cache LLM serving, KV cache memory cost 2027">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="KV Cache Offloading in 2027: LMCache vs Mooncake vs Tutti — DRAM and SSD Tiering Cost per Session">
+<meta property="og:description" content="Offloading KV cache from GPU HBM to CPU DRAM and NVMe SSD lets one GPU hold far more sessions: a September 2026 study found a 1:8:64 HBM:DRAM:SSD tier ratio supported 73× more concurrent sessions per GPU and cut chat cost per session from $136.23 to $2.20. LMCache reports 2.3–14× higher query throughput at the same TTFT, Mooncake lifted effective capacity 59%–498% on Kimi, and Tutti&#x27;s GPU-native SSD store cut serving cost 27% versus LMCache-GDS. This guide compares the three tiers, the projects and when offload pays.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-kv-cache-offload-lmcache-mooncake-dynamo-cost-2026.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-kv-cache-offload-lmcache-mooncake-dynamo-cost-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"KV Cache Offloading in 2027: LMCache vs Mooncake vs Tutti — DRAM and SSD Tiering Cost per Session","item":"https://maldives7700-commits.github.io/guides/en-kv-cache-offload-lmcache-mooncake-dynamo-cost-2026.html"}]},{"@type":"Article","headline":"KV Cache Offloading in 2027: LMCache vs Mooncake vs Tutti — DRAM and SSD Tiering Cost per Session","description":"Offloading KV cache from GPU HBM to CPU DRAM and NVMe SSD lets one GPU hold far more sessions: a September 2026 study found a 1:8:64 HBM:DRAM:SSD tier ratio supported 73× more concurrent sessions per GPU and cut chat cost per session from $136.23 to $2.20. LMCache reports 2.3–14× higher query throughput at the same TTFT, Mooncake lifted effective capacity 59%–498% on Kimi, and Tutti's GPU-native SSD store cut serving cost 27% versus LMCache-GDS. This guide compares the three tiers, the projects and when offload pays.","url":"https://maldives7700-commits.github.io/guides/en-kv-cache-offload-lmcache-mooncake-dynamo-cost-2026.html","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-kv-cache-offload-lmcache-mooncake-dynamo-cost-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is KV cache offloading?","acceptedAnswer":{"@type":"Answer","text":"Moving per-session key/value cache from GPU HBM to CPU DRAM or NVMe SSD and restoring it when the session resumes. It lets one GPU keep far more concurrent sessions — a 1:8:64 HBM:DRAM:SSD tier ratio supported 73× more sessions per GPU in a September 2026 study — at the cost of PCIe or SSD restore latency."}},{"@type":"Question","name":"How much does LMCache improve TTFT and throughput?","acceptedAnswer":{"@type":"Answer","text":"In the LMCache paper's single-node CPU-offload test (10K-token document chats, Llama-3.1-8B, 500 GB DRAM), TTFT was 1.9–8.1× smaller at low QPS and query throughput 2.3–14× higher at the same TTFT across five models, including Qwen3-Coder-480B."}},{"@type":"Question","name":"Is SSD offload too slow for real-time chat?","acceptedAnswer":{"@type":"Answer","text":"It is slower than DRAM but far faster than recomputing the prefill. Mooncake's SSD offload kept hit rate above 84% and held TTFT at 9.4 s versus 16 s without SSD when the memory pool overflowed; Tutti's GPU-native SSD store reached near-DRAM performance and reduced TTFT 78.3% versus LMCache-SSD under strict SLO."}},{"@type":"Question","name":"What is Mooncake?","acceptedAnswer":{"@type":"Answer","text":"Moonshot AI's KVCache-centric serving platform for Kimi that separates prefill and decode clusters and pools CPU, DRAM, SSD and NIC resources for KV cache. It reported 59%–498% higher effective request capacity and processes over 100 billion tokens a day across thousands of nodes."}},{"@type":"Question","name":"When does offload not help?","acceptedAnswer":{"@type":"Answer","text":"When there is no reusable KV: one-shot batch jobs, unique documents per query, or very short prompts where the shared system prompt is all that repeats. Measure prefix hit rate first; below ~20–30% the DRAM cost and complexity rarely pay off."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">LMCache CPU 오프로드 TTFT 1.9~8.1×·쿼리 처리량 2.3~14× · Mooncake 용량 +59~498%·A800/H800 +115%/107% · SSD 오프로드 TTFT −57%·히트율 84% 유지 · 1:8:64 티어링 세션 73×·$136→$2.20 · Tutti −27% vs LMCache-GDS · DRAM $0.0088·SSD $0.000082/GB-hr</p>
+<h1>KV Cache Offloading in 2027: LMCache vs Mooncake vs Tutti — DRAM and SSD Tiering Cost per Session</h1>
+<p class="postmeta"><b>2026-12-29 확인</b> · 읽는 시간 약 24분 · 공식 출처 5곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">When a chat or agent session goes idle, the GPU keeps its KV cache — and at scale that idle state is most of your HBM bill. Offloading KV cache to CPU DRAM and NVMe SSD lets one GPU hold far more concurrent sessions: a September 2026 simulator study found tiered HBM+DRAM+SSD storage (1:8:64) supported <b>73× more concurrent sessions per GPU</b> and cut cost per session from $136.23 to $2.20 for chat (62×). LMCache reports <b>2.3–14× higher query throughput at the same TTFT</b>, Mooncake lifted effective request capacity <b>59%–498%</b> on Kimi, and Tutti's GPU-native SSD cache cut serving cost by <b>27%</b> versus LMCache-GDS. This guide explains the three tiers, the projects, and when offload pays.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · LMCache (arXiv:2510.09665), Mooncake (USENIX FAST'25), Mooncake SSD benchmark, KV placement study (arXiv:2609.16215), Tutti (arXiv:2605.03375)</dd></div>
+  <div><dt>Tier cost ratio</dt><dd>In Tutti's cost model: H100 $5/hr · DRAM $0.0088/GB-hr · NVMe SSD $0.000082/GB-hr — SSD is ~100× cheaper per GB than DRAM, ~60,000× cheaper than HBM per GB at list prices</dd></div>
+  <div><dt>LMCache CPU offload</dt><dd>1.9–8.1× smaller TTFT at low QPS · 2.3–14× higher query throughput at same TTFT across 5 models · ITL 7–92% lower at QPS 1</dd></div>
+  <div><dt>Mooncake (Kimi)</dt><dd>+59%–498% effective request capacity vs baselines · +115% (A800) and +107% (H800) requests · thousands of nodes, 100B+ tokens/day</dd></div>
+  <div><dt>Mooncake SSD offload (8×A100 DGX)</dt><dd>Avg TTFT −57% vs GPU-only, −34% vs Mooncake without SSD · 2.4× input-token throughput · hit rate held >84% vs drop 83%→36%</dd></div>
+  <div><dt>Tiering simulation (Sept 2026)</dt><dd>73× more sessions/GPU at tier ratio 1:8:64 · cost/session $136.23 → $2.20 (chat), $170.65 → $2.75 (agent), $417.11 → $6.72 (doc QA) · P99 TTFT 17–66 ms</dd></div>
+  <div><dt>Tutti SSD cache</dt><dd>TTFT −78.3% under strict SLO vs LMCache-SSD · 2× request rate · serving cost −27% vs LMCache-GDS · −66.2% vs LMCache-SSD at 0.5 QPS on LooGLE</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#tiers">1. Why offload: HBM is the most expensive place to park a session</a></li>
+<li><a href="#projects">2. The projects: LMCache, Mooncake, Tutti and KV-aware routing</a></li>
+<li><a href="#benchmarks">3. What the benchmarks measured</a></li>
+<li><a href="#cost">4. When offload actually saves money</a></li>
+<li><a href="#sizing">5. Sizing the offload tiers</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="tiers">1. Why offload: HBM is the most expensive place to park a session</h2>
+<p>A KV cache is per-session state. In multi-turn chat, agent loops and document QA, that state grows with every turn and sits in GPU HBM even when the user is reading or thinking. Three storage tiers are available, with radically different cost per GB:</p>
+<div class="tbl"><table>
+<thead><tr><th>Tier</th><th>Typical capacity per 8-GPU node</th><th>Cost per GB-hour (Tutti model)</th><th>Latency to restore</th><th>What lives there</th></tr></thead>
+<tbody>
+<tr><td>GPU HBM</td><td>~640 GB (8×80 GB)</td><td>bundled in ~$5/GPU-hr</td><td>instant</td><td>Active decoding sessions, hot prefixes</td></tr>
+<tr><td>CPU DRAM</td><td>1–2 TB</td><td>$0.0088</td><td>PCIe (~tens of ms for large blocks)</td><td>Recent sessions, shared prefixes, prefill-decode transfer</td></tr>
+<tr><td>NVMe SSD</td><td>tens of TB</td><td>$0.000082</td><td>ms–tens of ms depending on kernel</td><td>Long-lived sessions, long-document QA, cold prefixes</td></tr>
+</tbody></table></div>
+<p>The 1:8:64 tier shape in the September 2026 study (1 unit HBM : 8 units DRAM : 64 units SSD) is the reason the session gain is 73× — it is mostly a capacity multiple, not a placement-policy trick. Placement policy mainly changes PCIe migration traffic and TTFT.</p>
+
+<h2 id="projects">2. The projects: LMCache, Mooncake, Tutti and KV-aware routing</h2>
+<div class="tbl"><table>
+<thead><tr><th>Project</th><th>What it does</th><th>Headline result</th><th>Maturity</th></tr></thead>
+<tbody>
+<tr><td>LMCache</td><td>KV cache layer for vLLM: prefix reuse across queries, CPU/SSD offload, prefill-decode disaggregation (cross-engine/GPU transfer)</td><td>2.3–14× query throughput at same TTFT; TTFT 1.9–8.1× smaller at low QPS; ITL 7–92% lower at QPS 1</td><td>Open source; integrated with vLLM</td></tr>
+<tr><td>Mooncake</td><td>KVCache-centric disaggregated platform built for Kimi (Moonshot AI): separates prefill and decode clusters and pools CPU/DRAM/SSD/NIC</td><td>+59%–498% effective capacity; 115%/107% more requests on A800/H800; 100B+ tokens/day in production</td><td>Production-proven at Kimi; open-source components</td></tr>
+<tr><td>Tutti</td><td>GPU-centric SSD-backed KV cache store (GPU io_uring, bulk objects) integrated into vLLM</td><td>2× request rate for the same SLO; −78.3% TTFT vs GDS-enabled LMCache-SSD; −27% serving cost vs LMCache-GDS</td><td>Research (May 2026), vLLM integration</td></tr>
+<tr><td>KV-aware routers / disaggregated serving</td><td>Route each request to the GPU that already holds its prefix; split prefill and decode onto separate pools (e.g., NVIDIA Dynamo orchestrates these patterns)</td><td>Depends on prefix hit rate; complements offload</td><td>Framework features (vLLM, SGLang, Dynamo)</td></tr>
+</tbody></table></div>
+
+<h2 id="benchmarks">3. What the benchmarks measured</h2>
+<ul>
+  <li><b>LMCache single-node CPU offload.</b> Workload: 40 users sending 10K-token document contexts (≈12-page PDF) plus a short question, Llama-3.1-8B, up to 500 GB of CPU memory for offloaded KV. LMCache beat every baseline on both TTFT and ITL — 1.9–8.1× smaller TTFT at low QPS and <b>2.3–14× higher query processing rate at the same TTFT</b> across five models including Qwen3-Coder-480B.</li>
+  <li><b>Mooncake SSD offload benchmark.</b> On a single 8×A100-SXM4-40GB node, adding an SSD tier to a HiCache + Mooncake memory pool cut average TTFT by <b>57% versus GPU-only</b> and 34% versus Mooncake without SSD, and delivered <b>2.4× input-token throughput</b>. In round 7, when the 80 GB memory pool filled, hit rate without SSD fell from 83% to 36% and TTFT jumped from 6 s to 16 s; with SSD offload the hit rate stayed above 84% through round 8 and TTFT stayed at 9.4 s.</li>
+  <li><b>Tutti vs LMCache.</b> The GPU-centric SSD store reached near-DRAM-backed LMCache performance with near-infinite capacity. At 2.0 requests/s on LooGLE, its cost was ~$0.12 per 1M tokens versus ~$0.34 for LMCache-SSD — a 66.2% cut versus LMCache-SSD and ~27% versus LMCache-GDS.</li>
+  <li><b>Placement study (simulator).</b> Recency eviction produced 2.30× less migration traffic than reuse-frequency for chat, while reuse-frequency did best for agents and document QA. P99 TTFT with tiering stayed at 17.32 ms (chat), 56.23 ms (agent) and 66.27 ms (doc QA).</li>
+</ul>
+
+<h2 id="cost">4. When offload actually saves money</h2>
+<p>Offload is a capacity play: it turns a GPU-hour into more served sessions. Whether that lowers cost per request depends on your prefix reuse rate and context length.</p>
+<div class="tbl"><table>
+<thead><tr><th>Workload profile</th><th>Prefix reuse</th><th>Expected gain from offload</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>Multi-turn chat with long documents</td><td>Very high (same document, new question)</td><td>2–14× throughput (LMCache); 73× sessions at tier ratio 1:8:64</td><td>Strong — deploy CPU offload first, SSD for cold sessions</td></tr>
+<tr><td>Coding agents with repo context</td><td>High (system prompt + files stable across turns)</td><td>Large; reuse-frequency eviction best for agents</td><td>Strong</td></tr>
+<tr><td>RAG with many unique documents</td><td>Low–medium (each query new docs)</td><td>Modest — mostly shared system prompt</td><td>Enable prefix caching first; offload only if sessions are long-lived</td></tr>
+<tr><td>One-shot batch classification</td><td>None</td><td>None</td><td>Skip — no reusable KV</td></tr>
+</tbody></table></div>
+<p>Worked example: an H100 pool at $4.00/GPU-hr serving 10K-token document chats. If CPU offload lifts query throughput <b>2.3×</b> at the same TTFT (the low end of LMCache's range), the effective GPU cost per 1M tokens falls to 1/2.3 = 0.43× — a 57% cut — while DRAM at $0.0088/GB-hr adds roughly 1–2% of the GPU bill for 500 GB on a node.</p>
+
+<h2 id="sizing">5. Sizing the offload tiers</h2>
+<ol class="steps">
+  <li><b>Estimate KV per token.</b> For a 70B-class model with GQA (8 KV heads × 128 dim × 2 bytes × 2 (K,V) × 80 layers) a token is roughly 0.3–0.4 MB; a 10K-token session is ~3–4 GB. A 10K-token document chat session is where DRAM beats HBM.</li>
+  <li><b>Set DRAM first.</b> 500 GB–1 TB per node covers the active hour; LMCache's 500 GB configuration is a realistic reference point.</li>
+  <li><b>Add NVMe for cold sessions.</b> SSD is ~100× cheaper per GB than DRAM; expect restore latency in the millisecond-to-tens-of-ms range with a GPU-centric kernel like Tutti.</li>
+  <li><b>Turn on prefix caching</b> in vLLM/SGLang before offload — it captures repeated system prompts without any extra tier.</li>
+  <li><b>Route by KV locality.</b> If multiple replicas serve the same prefixes, send requests to the GPU that already holds the cache; otherwise offload traffic becomes cross-node PCIe/RDMA traffic.</li>
+  <li><b>Watch prefill vs decode.</b> Offload mostly helps prefill (TTFT); decode-heavy long outputs benefit from KV-aware routing and speculative decoding instead.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What is KV cache offloading?</summary><p>Moving per-session key/value cache from GPU HBM to CPU DRAM or NVMe SSD and restoring it when the session resumes. It lets one GPU keep far more concurrent sessions — a 1:8:64 HBM:DRAM:SSD tier ratio supported 73× more sessions per GPU in a September 2026 study — at the cost of PCIe or SSD restore latency.</p></details>
+  <details><summary>How much does LMCache improve TTFT and throughput?</summary><p>In the LMCache paper's single-node CPU-offload test (10K-token document chats, Llama-3.1-8B, 500 GB DRAM), TTFT was 1.9–8.1× smaller at low QPS and query throughput 2.3–14× higher at the same TTFT across five models, including Qwen3-Coder-480B.</p></details>
+  <details><summary>Is SSD offload too slow for real-time chat?</summary><p>It is slower than DRAM but far faster than recomputing the prefill. Mooncake's SSD offload kept hit rate above 84% and held TTFT at 9.4 s versus 16 s without SSD when the memory pool overflowed; Tutti's GPU-native SSD store reached near-DRAM performance and reduced TTFT 78.3% versus LMCache-SSD under strict SLO.</p></details>
+  <details><summary>What is Mooncake?</summary><p>Moonshot AI's KVCache-centric serving platform for Kimi that separates prefill and decode clusters and pools CPU, DRAM, SSD and NIC resources for KV cache. It reported 59%–498% higher effective request capacity and processes over 100 billion tokens a day across thousands of nodes.</p></details>
+  <details><summary>When does offload not help?</summary><p>When there is no reusable KV: one-shot batch jobs, unique documents per query, or very short prompts where the shared system prompt is all that repeats. Measure prefix hit rate first; below ~20–30% the DRAM cost and complexity rarely pay off.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://arxiv.org/abs/2510.09665" target="_blank" rel="noopener nofollow">arXiv:2510.09665 — LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inference (Oct 2025)</a><span class="d">CPU offload results: 1.9–8.1× TTFT, 2.3–14× query throughput, ITL 7–92% lower; 500 GB DRAM config; five models</span></li>
+  <li><a class="t" href="https://www.usenix.org/system/files/fast25-qin.pdf" target="_blank" rel="noopener nofollow">Mooncake — Trading More Storage for Less Computation (USENIX FAST'25, PDF)</a><span class="d">KVCache-centric disaggregated architecture; +59%–498% effective capacity; 115%/107% more requests on A800/H800; 100B+ tokens/day</span></li>
+  <li><a class="t" href="https://kvcache-ai.github.io/Mooncake/performance/mooncake/ssd-offload-benchmark-results.html" target="_blank" rel="noopener nofollow">Mooncake — SSD Offload Benchmark Results</a><span class="d">8×A100 DGX: TTFT −57% vs GPU-only, −34% vs Mooncake; 2.4× input throughput; hit rate 83%→36% without SSD vs >84% with SSD</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2609.16215" target="_blank" rel="noopener nofollow">arXiv:2609.16215 — Where Should the KV Cache Live? Placement Policies Across GPU, CPU, and SSD (Sep 2026)</a><span class="d">73× sessions/GPU at 1:8:64 tiers; cost/session $136.23 → $2.20 chat; P99 TTFT; recency vs reuse-frequency policy</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2605.03375" target="_blank" rel="noopener nofollow">arXiv:2605.03375 — Tutti: Making SSD-Backed KV Cache Practical for Long-Context LLM Serving (May 2026)</a><span class="d">GPU-centric SSD KV store; 2× request rate; TTFT −78.3% vs LMCache-SSD; cost −27% vs LMCache-GDS; $/1M token tables</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-vllm-sglang-tensorrt-llm-serving-latency-throughput-2026.html"><span class="gcat">AI·개발</span><span class="gt">vLLM vs SGLang vs TensorRT-LLM in 2026: TTFT, ITL, Throughput per GPU and Memory Efficiency Benchmarks</span><span class="gd">vLLM v0.34.0 (16 Nov 2026), SGLang v1.0.0 (4 Dec), TensorRT-LLM v1.3.0 (20 No…</span></a>
+<a class="gcard" href="en-fp8-nvfp4-kv-cache-quantization-llm-serving-cost-2026.html"><span class="gcat">AI·개발</span><span class="gt">FP8 vs NVFP4 KV Cache Quantization in 2027: vLLM Serving Throughput, Memory Multiples and Cost per Million Tokens</span><span class="gd">vLLM&#x27;s April 2026 validation shows --kv-cache-dtype fp8 on an H100 raising Ll…</span></a>
+<a class="gcard" href="en-speculative-decoding-mtp-eagle-throughput-cost-2026.html"><span class="gcat">AI·개발</span><span class="gt">Speculative Decoding in 2027: EAGLE-3 vs MTP vs n-gram Drafting — Batch-Size Speedup Curve and Cost per Million Tokens</span><span class="gd">On one H100, SGLang shows Llama-3.1-8B rising from 158 tok/s to 244 (EAGLE-2)…</span></a>
+<a class="gcard" href="en-gpu-vram-sizing-llm-inference-weights-kv-cache-quantization-2026.html"><span class="gcat">AI·개발</span><span class="gt">GPU VRAM Sizing for LLM Inference: Weights, KV Cache, Quantization &amp; vLLM gpu_memory_utilization (2026)</span><span class="gd">Checked 2026-12-20. Weights = params x bytes: Llama 3.1 70B (70,553,706,496 p…</span></a>
+<a class="gcard" href="en-vllm-sglang-kubernetes-production-gpu-sharing-autoscaling-2026.html"><span class="gcat">AI·개발</span><span class="gt">Running vLLM &amp; SGLang on Kubernetes in Production: GPU Sharing (MIG/MPS), KV-Cache Routing &amp; Autoscaling (2026–2027)</span><span class="gd">Production stack for vLLM v0.34 and SGLang v1.0: vLLM Router (Rust; round_rob…</span></a>
+<a class="gcard" href="en-anthropic-openai-prompt-caching-cost-math-hit-rate-2026.html"><span class="gcat">AI·개발</span><span class="gt">Prompt Caching Cost Math in 2026: Anthropic vs OpenAI vs Gemini Write/Read Multipliers, TTLs and Hit-Rate Break-even</span><span class="gd">Claude: 5m write 1.25x, 1h write 2x, read 0.1x (0.05x Opus 5.5/Sonnet 5.5, 0.…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 694편과 생활 가이드 2066편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). Results come from papers and vendor benchmarks with different GPUs, models and workloads; cost figures use the papers' own price assumptions. Measure prefix hit rate and restore latency on your own traffic before sizing hardware.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-29 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

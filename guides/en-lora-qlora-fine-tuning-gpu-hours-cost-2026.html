@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoRA vs QLoRA vs Full Fine-Tuning Cost in 2027: GPU-Hours and Dollars for 8B, 14B and 70B Models</title>
+<meta name="description" content="On a 20-million-token dataset, a November 2026 cost analysis puts Llama 3.1 8B LoRA at $2.15 on an L40S or $3.00 on an H100 (0.90–2.46 GPU-hours), Qwen3-14B LoRA at $4.96, Llama 3.3 70B LoRA at $20.54 on a B200 and 70B QLoRA at $21.26 (7.93 H100 hours), while full fine-tuning of 8B needs eight H100s at $8.33. The kept run is rarely the big cost: idle time, failed attempts, preemption without checkpoints and learning-rate sweeps double the bill. This guide gives the formula and the hidden costs.">
+<meta name="keywords" content="LoRA fine-tuning cost, QLoRA GPU cost, fine-tuning GPU hours, LLM fine-tuning price 2027, 8B LoRA cost, 70B QLoRA cost, full fine-tuning cost, fine-tuning H100 hours, QLoRA memory savings, LLM fine-tuning budget">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="LoRA vs QLoRA vs Full Fine-Tuning Cost in 2027: GPU-Hours and Dollars for 8B, 14B and 70B Models">
+<meta property="og:description" content="On a 20-million-token dataset, a November 2026 cost analysis puts Llama 3.1 8B LoRA at $2.15 on an L40S or $3.00 on an H100 (0.90–2.46 GPU-hours), Qwen3-14B LoRA at $4.96, Llama 3.3 70B LoRA at $20.54 on a B200 and 70B QLoRA at $21.26 (7.93 H100 hours), while full fine-tuning of 8B needs eight H100s at $8.33. The kept run is rarely the big cost: idle time, failed attempts, preemption without checkpoints and learning-rate sweeps double the bill. This guide gives the formula and the hidden costs.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-lora-qlora-fine-tuning-gpu-hours-cost-2026.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-lora-qlora-fine-tuning-gpu-hours-cost-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"LoRA vs QLoRA vs Full Fine-Tuning Cost in 2027: GPU-Hours and Dollars for 8B, 14B and 70B Models","item":"https://maldives7700-commits.github.io/guides/en-lora-qlora-fine-tuning-gpu-hours-cost-2026.html"}]},{"@type":"Article","headline":"LoRA vs QLoRA vs Full Fine-Tuning Cost in 2027: GPU-Hours and Dollars for 8B, 14B and 70B Models","description":"On a 20-million-token dataset, a November 2026 cost analysis puts Llama 3.1 8B LoRA at $2.15 on an L40S or $3.00 on an H100 (0.90–2.46 GPU-hours), Qwen3-14B LoRA at $4.96, Llama 3.3 70B LoRA at $20.54 on a B200 and 70B QLoRA at $21.26 (7.93 H100 hours), while full fine-tuning of 8B needs eight H100s at $8.33. The kept run is rarely the big cost: idle time, failed attempts, preemption without checkpoints and learning-rate sweeps double the bill. This guide gives the formula and the hidden costs.","url":"https://maldives7700-commits.github.io/guides/en-lora-qlora-fine-tuning-gpu-hours-cost-2026.html","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-lora-qlora-fine-tuning-gpu-hours-cost-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much does it cost to fine-tune an 8B model with LoRA?","acceptedAnswer":{"@type":"Answer","text":"About $2.15–$3.00 per 20-million-token run in a November 2026 analysis: 2.46 hours on an L40S ($1.95 + startup) or 0.90 hours on an H100 SXM ($2.35 + startup). Budget roughly double for failed attempts and learning-rate sweeps."}},{"@type":"Question","name":"Can a 70B model be fine-tuned on one GPU?","acceptedAnswer":{"@type":"Answer","text":"Yes with QLoRA: 4-bit base weights cut memory up to 75% versus LoRA, and a 70B QLoRA run on a single H100 took 7.93 hours (~$21.26) in the reference analysis. A research result fine-tuned Llama-2-70B on a single A100 40 GB in about 16–17 hours."}},{"@type":"Question","name":"Why is my fine-tuning bill higher than the estimate?","acceptedAnswer":{"@type":"Answer","text":"The clean-run price excludes idle GPU time, failed attempts, lost preemption without checkpoints and repeated experiments. One cited failure cost more than the successful run; a preemption without a checkpoint turned an $8.35 run into $15.50 (vs $9.44 with 10-minute checkpoints)."}},{"@type":"Question","name":"Is full fine-tuning much more expensive than LoRA?","acceptedAnswer":{"@type":"Answer","text":"Per token it is about a third more (8 ops/param vs 6), but memory forces eight GPUs for an 8B model (~128 GB before activations), so a short run is dominated by startup: $8.33 vs $3.00 on the reference workload. For 70B full fine-tuning, roughly $37–$45 per run."}},{"@type":"Question","name":"Which GPU is cheapest per unit of training math?","acceptedAnswer":{"@type":"Answer","text":"At the November 2026 rates: L40S $2.19/petaFLOPS-hour, B200 $2.44, H100 $2.63, A100 80GB $3.49. For a short 8B LoRA job the H100 still wins overall ($3.00 vs $3.56 on B200) because startup time costs more on a pricier GPU."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">20M 토큰 기준 8B LoRA $2.15(L40S 2.46h)~$3.00(H100 0.90h) · 14B LoRA $4.96 · 70B LoRA $20.54(B200) · 70B QLoRA $21.26(H100 7.93h) · 8B 풀파인튜닝 $8.33(8×H100) · 70B 풀 ~$37~$45 · 공식: (6ops×P×T)÷(BF16 피크×0.30×3600)</p>
+<h1>LoRA vs QLoRA vs Full Fine-Tuning Cost in 2027: GPU-Hours and Dollars for 8B, 14B and 70B Models</h1>
+<p class="postmeta"><b>2026-12-29 확인</b> · 읽는 시간 약 21분 · 공식 출처 3곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">Fine-tuning an open model is cheap on paper and surprisingly expensive in practice. On a 20-million-token dataset, a November 2026 cost analysis puts <b>Llama 3.1 8B LoRA at $2.15–$3.00</b> (0.90–2.46 GPU-hours) and <b>Llama 3.3 70B QLoRA at $21.26</b> (7.93 H100 hours) — while full fine-tuning of the 8B model needs eight H100s and costs $8.33. The run you keep is rarely the big number: idle machines, failed attempts, lost preemption and three learning-rate tries usually multiply the bill. This guide gives the formula, a GPU-by-GPU table, and the hidden costs to budget for.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · Nodus Compute fine-tuning cost analysis (23 Nov 2026); Hanindhito et al., ICPE 2025 (QLoRA memory); arXiv:2604.09034 (single-A100 70B QLoRA)</dd></div>
+  <div><dt>Cost formula</dt><dd>GPU-hours = (6 ops/param × params × training tokens) ÷ (dense BF16 peak × 0.30 utilisation × 3,600); cost = GPU-hours × rate + 15-min startup</dd></div>
+  <div><dt>Workload</dt><dd>10,000 examples × ~1,000 tokens × 2 epochs = 20M training tokens (the reference case throughout)</dd></div>
+  <div><dt>Cheapest 8B LoRA</dt><dd>1× L40S: 2.46 h → $1.95 + startup = $2.15 · 1× H100 SXM: 0.90 h → $2.35 + startup = $3.00</dd></div>
+  <div><dt>14B LoRA</dt><dd>Qwen3-14B, 1× H100 SXM: 1.66 h → $4.31 + startup = $4.96</dd></div>
+  <div><dt>70B</dt><dd>LoRA on 1× B200: 3.48 h → $19.16 + startup = $20.54 · QLoRA on 1× H100: 7.93 h → $20.61 + startup = $21.26 · full FT ~$37 (8×B200) to $45 (8×H200)</dd></div>
+  <div><dt>Rule of thumb (H100 at $2.60/hr, 30% util)</dt><dd>LoRA ≈ $0.015 per billion parameters per million training tokens → $0.12/M for 8B, $0.22/M for 14B, $1.03/M for 70B; full FT costs ~⅓ more per token (8 ops vs 6)</dd></div>
+  <div><dt>Per-petaFLOPS-hour at listed rates</dt><dd>L40S $2.19 · B200 $2.44 · H100 $2.63 · A100 80GB $3.49 — the cheapest hourly rate is not the cheapest math</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#formula">1. The cost formula</a></li>
+<li><a href="#table">2. Worked examples for 8B, 14B and 70B</a></li>
+<li><a href="#memory">3. Memory decides the method before price does</a></li>
+<li><a href="#hidden">4. The costs the table leaves out</a></li>
+<li><a href="#managed">5. Self-hosted GPU hours vs managed fine-tuning</a></li>
+<li><a href="#checklist">6. Cost-control checklist</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="formula">1. The cost formula</h2>
+<p>Training compute scales linearly with parameters and tokens. The Nodus model uses Kaplan's ~6 operations per parameter per token for LoRA/QLoRA (8 for full fine-tuning) and assumes a realistic 30% of dense BF16 peak:</p>
+<p class="notebox"><b>GPU-hours = (ops/param × parameters × training tokens) ÷ (dense BF16 peak FLOPS × 0.30 × 3,600)</b><br>cost = GPU-hours × hourly rate + 15 minutes of billed startup (pulling weights, loading data)</p>
+<p>Worked example — Llama 3.1 8B LoRA on one H100: each token costs 6 × 8.03B = 48.2B ops; 20M tokens = 9.64×10<sup>17</sup> ops. At 30% of 989 TFLOPS that is 3,248 seconds = 0.90 h; at $2.60/hr = $2.35, plus $0.65 startup = <b>$3.00</b>.</p>
+
+<h2 id="table">2. Worked examples for 8B, 14B and 70B</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model and method</th><th>GPU setup</th><th>Hours</th><th>Training</th><th>With startup</th><th>Memory note</th></tr></thead>
+<tbody>
+<tr><td>Llama 3.1 8B — LoRA</td><td>1× L40S ($0.793/h)</td><td>2.46</td><td>$1.95</td><td><b>$2.15</b></td><td>~16 GB VRAM; 48 GB card has room</td></tr>
+<tr><td>Llama 3.1 8B — LoRA</td><td>1× H100 SXM ($2.60/h)</td><td>0.90</td><td>$2.35</td><td><b>$3.00</b></td><td>Fastest single-GPU run</td></tr>
+<tr><td>Qwen3-14B — LoRA</td><td>1× H100 SXM</td><td>1.66</td><td>$4.31</td><td><b>$4.96</b></td><td>29.5 GB BF16 weights fit 80 GB</td></tr>
+<tr><td>Llama 3.1 8B — full fine-tuning</td><td>8× H100 SXM</td><td>0.15 (1.20 GPU-h)</td><td>$3.13</td><td><b>$8.33</b></td><td>~16 B/param with AdamW ≈ 128 GB before activations</td></tr>
+<tr><td>Llama 3.3 70B — LoRA</td><td>1× B200 ($5.50/h)</td><td>3.48</td><td>$19.16</td><td><b>$20.54</b></td><td>180 GB VRAM for 16-bit LoRA</td></tr>
+<tr><td>Llama 3.3 70B — QLoRA</td><td>1× H100 SXM</td><td>7.93</td><td>$20.61</td><td><b>$21.26</b></td><td>4-bit base weights on an 80 GB card</td></tr>
+<tr><td>Llama 3.3 70B — full (estimate)</td><td>8× B200 / 8× H200</td><td>—</td><td>—</td><td><b>~$37 / ~$45</b></td><td>Memory, not math, drives the cost</td></tr>
+</tbody></table></div>
+<p>Rates listed: L40S $0.793/hr, H100 SXM $2.60/hr, B200 $5.50/hr. Dense BF16 peaks: L40S 362 TFLOPS, H100 989 TFLOPS, B200 2,250 TFLOPS. Note that per unit of math the B200 ($2.44/petaFLOPS-h) beats the H100 ($2.63), yet for a 20M-token 8B LoRA the B200 costs more ($3.56 vs $3.00) because the 15-minute startup at $5.50/hr eats the saving.</p>
+
+<h2 id="memory">3. Memory decides the method before price does</h2>
+<ul>
+  <li><b>LoRA vs QLoRA.</b> QLoRA (4-bit base weights) lowers memory by up to <b>75%</b> compared with LoRA in a 2025 ICPE study, letting a single 48–80 GB GPU fine-tune a 70B model with quality on par with or better than full fine-tuning. A separate 2026 result fine-tuned Llama-2-70B with QLoRA on a <b>single A100 40 GB in ~16–17 hours</b> (0.025% trainable parameters).</li>
+  <li><b>Method order.</b> Pick LoRA when the 16-bit model fits one GPU; QLoRA when only the 4-bit model fits; full fine-tuning only when you have measured that LoRA falls short.</li>
+  <li><b>Full fine-tuning is a different order.</b> AdamW needs ~16 bytes per parameter — an 8B model is ~128 GB before activations, so it goes to eight GPUs and startup dominates short runs.</li>
+</ul>
+
+<h2 id="hidden">4. The costs the table leaves out</h2>
+<ol>
+  <li><b>Idle time.</b> Leaving an H100 on for an hour after an 8B run adds $2.60 — 87% of the $3.00 run itself.</li>
+  <li><b>Failed attempts.</b> In a Nodus vs Modal benchmark, a wrapper bug failed the first attempt before training; that failure was billed $0.062 vs $0.049 for the successful run — more than the run itself.</li>
+  <li><b>Preemption without checkpoints.</b> A spot/on-demand reclaim without a checkpoint turned an $8.35 run into $15.50; saving a checkpoint every 10 minutes brought it to $9.44.</li>
+  <li><b>Recipe iterations.</b> Three learning rates means three runs — double your first budget to cover throwaway experiments.</li>
+  <li><b>Evaluation and inference.</b> Evals on a validation set, a served endpoint for testing and storage for checkpoints add another line; the 70B QLoRA adapter is small, but the merged model is tens of GB.</li>
+  <li><b>Data work.</b> Cleaning, formatting and de-duplicating 10,000 examples is usually the largest human cost, not GPU time.</li>
+</ol>
+<p>Rule of thumb from the analysis: budget <b>2× the clean-run estimate</b> for a first fine-tuning project, and use checkpoints whenever the GPU can be preempted.</p>
+
+<h2 id="managed">5. Self-hosted GPU hours vs managed fine-tuning</h2>
+<div class="tbl"><table>
+<thead><tr><th>Route</th><th>Typical cost for 20M tokens</th><th>Strengths</th><th>Trade-offs</th></tr></thead>
+<tbody>
+<tr><td>Self-hosted LoRA/QLoRA (rented GPU)</td><td>$2–$21 per clean run</td><td>Full control over data and adapters; cheapest at small scale</td><td>You own failures, checkpoints and serving</td></tr>
+<tr><td>Managed fine-tuning API</td><td>Per-token training price, higher for 70B</td><td>No infra; easy deploy</td><td>Provider lock-in; fewer model choices; data leaves your VPC</td></tr>
+<tr><td>Self-hosted full fine-tuning</td><td>$8 (8B) to ~$45 (70B) per run</td><td>Maximum quality when LoRA plateaus</td><td>Eight GPUs; startup dominates short runs</td></tr>
+<tr><td>Dedicated endpoint after training</td><td>GPU-hours at serving price</td><td>Predictable latency; in-region</td><td>Idle GPU cost when traffic is low</td></tr>
+</tbody></table></div>
+
+<h2 id="checklist">6. Cost-control checklist</h2>
+<ol class="steps">
+  <li><b>Fit the method to memory first</b> (LoRA / QLoRA / full) and only then compare GPU prices by rate ÷ dense peak.</li>
+  <li><b>Use the own-speed number.</b> Replace 30% utilisation with the tokens/sec your job reports — the formula stays the same.</li>
+  <li><b>Checkpoint every 10 minutes on preemptible GPUs.</b> It turned $15.50 into $9.44 in the cited case.</li>
+  <li><b>Shut down the instance in the same script</b> that finishes training, so idle billing cannot run for an hour.</li>
+  <li><b>Double the first project budget</b> for failed attempts and recipe sweeps.</li>
+  <li><b>Track cost per accepted run</b>, not per GPU-hour — the cheapest math is the model that converges in fewer tokens.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does it cost to fine-tune an 8B model with LoRA?</summary><p>About $2.15–$3.00 per 20-million-token run in a November 2026 analysis: 2.46 hours on an L40S ($1.95 + startup) or 0.90 hours on an H100 SXM ($2.35 + startup). Budget roughly double for failed attempts and learning-rate sweeps.</p></details>
+  <details><summary>Can a 70B model be fine-tuned on one GPU?</summary><p>Yes with QLoRA: 4-bit base weights cut memory up to 75% versus LoRA, and a 70B QLoRA run on a single H100 took 7.93 hours (~$21.26) in the reference analysis. A research result fine-tuned Llama-2-70B on a single A100 40 GB in about 16–17 hours.</p></details>
+  <details><summary>Why is my fine-tuning bill higher than the estimate?</summary><p>The clean-run price excludes idle GPU time, failed attempts, lost preemption without checkpoints and repeated experiments. One cited failure cost more than the successful run; a preemption without a checkpoint turned an $8.35 run into $15.50 (vs $9.44 with 10-minute checkpoints).</p></details>
+  <details><summary>Is full fine-tuning much more expensive than LoRA?</summary><p>Per token it is about a third more (8 ops/param vs 6), but memory forces eight GPUs for an 8B model (~128 GB before activations), so a short run is dominated by startup: $8.33 vs $3.00 on the reference workload. For 70B full fine-tuning, roughly $37–$45 per run.</p></details>
+  <details><summary>Which GPU is cheapest per unit of training math?</summary><p>At the November 2026 rates: L40S $2.19/petaFLOPS-hour, B200 $2.44, H100 $2.63, A100 80GB $3.49. For a short 8B LoRA job the H100 still wins overall ($3.00 vs $3.56 on B200) because startup time costs more on a pricier GPU.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.nodus-compute.ai/blog/how-much-does-fine-tuning-cost/" target="_blank" rel="noopener nofollow">Nodus Compute — How much does it cost to fine-tune an LLM on cloud GPUs? (23 Nov 2026)</a><span class="d">Cost formula; six worked 20M-token examples for 8B/14B/70B; GPU rates; startup, idle, preemption and failed-attempt costs; rule of thumb</span></li>
+  <li><a class="t" href="https://doi.org/10.1145/3676151.3719377" target="_blank" rel="noopener nofollow">Hanindhito et al. — Large Language Model Fine-tuning with Low-Rank Adaptation: A Performance Exploration (ICPE 2025)</a><span class="d">QLoRA lowers memory up to 75% vs LoRA; single 48–80 GB GPU for 70B; quality on par with or better than full fine-tuning</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2604.09034" target="_blank" rel="noopener nofollow">arXiv:2604.09034 — NeurIPS 2023 LLM Efficiency Challenge solution (Apr 2026)</a><span class="d">Llama-2-70B QLoRA on a single A100 40 GB: ~16–17 hours, 39.56 GB, 0.025% trainable parameters</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="llm-fine-tuning-vs-lora-vs-prompt-cost-2026.html"><span class="gcat">AI·개발</span><span class="gt">LLM 파인튜닝 vs LoRA vs 프롬프트 비용 비교 (2026년 12월) — OpenAI 파인튜닝 종료와 Together·Fireworks·RunPod 단가</span><span class="gd">OpenAI는 2026-12-15 셀프서비스 파인튜닝 신규 접수를 종료했고 GPT-4.1 계열은 2027-01-14 종료 예고입니다. To…</span></a>
+<a class="gcard" href="en-llm-fine-tuning-cost-openai-shutdown-bedrock-vertex-together-fireworks-2026.html"><span class="gcat">AI·개발</span><span class="gt">LLM Fine-Tuning Costs in 2027: OpenAI Shut Its API on Dec 15, 2026 — Bedrock, Vertex, Together, Fireworks, Predibase and Open-Weight LoRA Compared</span><span class="gd">OpenAI&#x27;s fine-tuning API (HTTP 410) and base models shut down on 15 December …</span></a>
+<a class="gcard" href="en-gpu-cloud-spot-vs-reserved-vs-on-demand-interruption-savings-2026.html"><span class="gcat">AI·개발</span><span class="gt">GPU Cloud Spot vs Reserved vs On-Demand in 2027: Interruption Rates, Commitments and Break-even Utilization (H100, B200, B300)</span><span class="gd">At the Dec 2026 median, on-demand H100 is about $2.00–$2.60 per GPU-hour, 1-y…</span></a>
+<a class="gcard" href="en-h100-b200-b300-gpu-resale-depreciation-value-2027.html"><span class="gcat">AI·개발</span><span class="gt">H100 vs B200 vs B300 Resale Value in 2027: Residual Curves, Used Prices and Lease-Maturity Math</span><span class="gd">American Compute&#x27;s conservative residual bands put an H100 at 11–19% of its l…</span></a>
+<a class="gcard" href="en-neocloud-gpu-pricing-coreweave-nebius-lambda-crusoe-together-2026.html"><span class="gcat">AI·개발</span><span class="gt">Neocloud GPU Pricing in 2027: CoreWeave vs Nebius vs Lambda vs Crusoe vs Together — H100, H200, B200 and B300 per GPU-Hour (Dec 2026)</span><span class="gd">Neocloud GPU list prices diverge sharply: in December 2026 an H100 ranged fro…</span></a>
+<a class="gcard" href="en-buy-vs-rent-gpu-server-h100-b300-3-year-tco-2026.html"><span class="gcat">AI·개발</span><span class="gt">Buy or Rent a GPU Server? 36-Month TCO for 8× H100, H200, B200 and B300 (2026–2029)</span><span class="gd">A new 8× B300 HGX server costs $490,000–$591,000 at single-unit prices (volum…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 694편과 생활 가이드 2066편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language cost reference compiled on 2026-12-29 (KST). GPU rates and utilisation assumptions come from a single vendor analysis; real bills depend on your model, dataset length, sequence length and provider rate. Treat the numbers as planning estimates.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-29 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

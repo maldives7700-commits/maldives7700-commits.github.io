@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP Tool Definition Token Overhead in 2027: How 120 Tools Burn 1.42M Tokens — and Progressive Discovery That Cuts 99%</title>
+<meta name="description" content="Each MCP tool costs roughly 200–500 tokens of name, description and JSON schema; GitHub&#x27;s full server is 93 tools and ~55,000 tokens (27.5% of a 200K window), and 120 tools over 30 turns re-serialize about 1.42 million tokens. An enterprise gateway using search_tools + get_tool_details cut per-session tool context from 140,200 to 1,300 tokens (−99%), and semantic discovery over 121 tools achieved 97.1% hit rate at top-3 with ~90 ms latency. This guide quantifies the tax and the three patterns that fix it.">
+<meta name="keywords" content="MCP tool definition tokens, MCP schema token overhead, tool definitions context window, MCP progressive discovery, tool search MCP, tool schema token cost, MCP context bloat, tool catalog retrieval LLM, MCP tools tokens per session, LLM tool calling context cost">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="MCP Tool Definition Token Overhead in 2027: How 120 Tools Burn 1.42M Tokens — and Progressive Discovery That Cuts 99%">
+<meta property="og:description" content="Each MCP tool costs roughly 200–500 tokens of name, description and JSON schema; GitHub&#x27;s full server is 93 tools and ~55,000 tokens (27.5% of a 200K window), and 120 tools over 30 turns re-serialize about 1.42 million tokens. An enterprise gateway using search_tools + get_tool_details cut per-session tool context from 140,200 to 1,300 tokens (−99%), and semantic discovery over 121 tools achieved 97.1% hit rate at top-3 with ~90 ms latency. This guide quantifies the tax and the three patterns that fix it.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-mcp-tool-definition-token-overhead-cost-2026.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-mcp-tool-definition-token-overhead-cost-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"MCP Tool Definition Token Overhead in 2027: How 120 Tools Burn 1.42M Tokens — and Progressive Discovery That Cuts 99%","item":"https://maldives7700-commits.github.io/guides/en-mcp-tool-definition-token-overhead-cost-2026.html"}]},{"@type":"Article","headline":"MCP Tool Definition Token Overhead in 2027: How 120 Tools Burn 1.42M Tokens — and Progressive Discovery That Cuts 99%","description":"Each MCP tool costs roughly 200–500 tokens of name, description and JSON schema; GitHub's full server is 93 tools and ~55,000 tokens (27.5% of a 200K window), and 120 tools over 30 turns re-serialize about 1.42 million tokens. An enterprise gateway using search_tools + get_tool_details cut per-session tool context from 140,200 to 1,300 tokens (−99%), and semantic discovery over 121 tools achieved 97.1% hit rate at top-3 with ~90 ms latency. This guide quantifies the tax and the three patterns that fix it.","url":"https://maldives7700-commits.github.io/guides/en-mcp-tool-definition-token-overhead-cost-2026.html","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-mcp-tool-definition-token-overhead-cost-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How many tokens does one MCP tool definition use?","acceptedAnswer":{"@type":"Answer","text":"A community heuristic is 200–500 tokens per tool once name, description and JSON schema are included (395 on average in one 2026 paper). Real servers: GitHub's full server is 93 tools and ~55,000 tokens; an enterprise DB server 106 tools and ~54,600 tokens; a typical four-server host with 40–60 tools uses 15,000–20,000 tokens per request."}},{"@type":"Question","name":"Why is the MCP tools tax so large across a session?","acceptedAnswer":{"@type":"Answer","text":"Naive hosts re-serialize every tool definition on every turn. With 120 tools and 30 turns, one paper calculated ~1.42 million tokens consumed over a session. Prompt caching reduces the per-turn cost to ~5% of input price, but tokens still occupy the context window and count toward some rate limits."}},{"@type":"Question","name":"What is progressive tool discovery?","acceptedAnswer":{"@type":"Answer","text":"An MCP host pattern: tool definitions are not injected upfront. The model calls a lightweight search_tools meta-tool, inspects the full schema of only the tools it needs (get_tool_details) and then executes. MCP's own client best practices recommend switching to it once tool definitions exceed ~1–5% of the context window."}},{"@type":"Question","name":"How much does progressive discovery save?","acceptedAnswer":{"@type":"Answer","text":"In the SCOUT enterprise deployment, per-session tool context dropped from 140,200 tokens (70.1% of a 200K window) to 1,300 tokens (0.8%) — a 99% reduction. Semantic tool discovery over a 121-tool catalog cut tokens 99.6% with a 97.1% hit rate at top-3 and about 90 ms retrieval latency."}},{"@type":"Question","name":"Is there a downside to tool search?","acceptedAnswer":{"@type":"Answer","text":"Yes: a retrieval step can miss the right tool (hit rate 97.1% at K=3, not 100%), and roughly 30% of surfaced tools go unused. Combine keyword and embedding search, allow the model to request more results, and keep an escape hatch (full catalog) for admin or debugging sessions."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">도구당 200~500토큰(평균 395) · GitHub 93개 ~55,000토큰(200K의 27.5%) · 120개×30턴 ~1.42M토큰 · SCOUT 140,200→1,300토큰(−99%) · 검색 K=3 히트 97.1%·지연 87~91ms · 1~5% 컨텍스트 문턱</p>
+<h1>MCP Tool Definition Token Overhead in 2027: How 120 Tools Burn 1.42M Tokens — and Progressive Discovery That Cuts 99%</h1>
+<p class="postmeta"><b>2026-12-29 확인</b> · 읽는 시간 약 26분 · 공식 출처 5곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">Every MCP server you connect ships its tool definitions into the model's context — on every turn. With 120 tools and 30 turns, a 2026 paper calculated about <b>1.42 million tokens consumed before the user says anything</b>. Real measurements: GitHub's full MCP server alone is <b>93 tools and ~55,000 tokens (27.5% of a 200K window)</b>; an enterprise DB server 106 tools at ~54,600 tokens; a typical four-server host 40–60 tools at 15K–20K tokens (7.5–10%). One enterprise deployment was spending <b>140,200 tokens (70.1% of context) on tool schemas</b> per session before switching to a search-based catalog that cut it to 1,300 tokens. This guide quantifies the MCP tools tax and the three patterns that fix it: progressive discovery, programmatic tool calling and native tool search.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · arXiv:2604.21816 (23 Apr 2026), arXiv:2608.23992 SCOUT (25 Aug 2026), arXiv:2603.20313 (19 Mar 2026), MCP Client Best Practices (draft), kaman.ai dynamic tool search paper</dd></div>
+  <div><dt>Per-tool cost</dt><dd>Community heuristic 200–500 tokens per tool once name, description and JSON schema are summed (mean used: 395)</dd></div>
+  <div><dt>Real server sizes</dt><dd>GitHub (full) 93 tools ~55,000 tokens (27.5% of 200K) · Enterprise DB 106 tools ~54,600 (27.3%) · Typical 4-server host 40–60 tools 15K–20K (7.5–10%)</dd></div>
+  <div><dt>Worst case in production</dt><dd>120 tools, 30 turns: ~1.42M tokens re-serialized per session (Tool Attention paper); 140,200 tokens per session in the SCOUT deployment</dd></div>
+  <div><dt>Fix: progressive discovery</dt><dd>SCOUT meta-tools (<code>tool_search</code> + <code>execute_tool</code>) cut per-session context 140,200 → 1,300 tokens (−99%, 0.8%); top-5 spot check ~2,500 tokens</dd></div>
+  <div><dt>Fix: semantic search</dt><dd>121-tool catalog: 99.6% token reduction at any K; precision@1 92.1%, hit rate@3 97.1%, MRR 0.91 from K=3; retrieval latency 87–91 ms</dd></div>
+  <div><dt>Fix: dynamic binding table</dt><dd>10 tools 4,200 → 1,800 tokens (−57%) · 50 tools 21,000 → 2,400 (−89%) · 200 tools 84,000 → 3,200 (−96%); ~70% of surfaced tools actually used</dd></div>
+  <div><dt>MCP guidance threshold</dt><dd>Switch to progressive discovery once tool definitions exceed ~1–5% of the context window</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#tax">1. How big is the MCP tools tax?</a></li>
+<li><a href="#cost">2. What that costs in dollars and rate limits</a></li>
+<li><a href="#patterns">3. Three patterns that fix it</a></li>
+<li><a href="#design">4. A practical budget for an MCP host</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="tax">1. How big is the MCP tools tax?</h2>
+<p>Each MCP tool definition is serialized as name + description + JSON Schema (+ output schema). Under naive MCP injection, every turn of a K-turn conversation re-serializes all N definitions, so the per-session tax is roughly <b>K × N × τ</b>, where τ is 200–500 tokens per tool (395 average in the Tool Attention paper).</p>
+<div class="tbl"><table>
+<thead><tr><th>Tool count</th><th>Tokens per request (at ~395/tool)</th><th>Share of a 200K window</th><th>Tokens across a 30-turn session</th></tr></thead>
+<tbody>
+<tr><td>10 tools</td><td>~4,000</td><td>2%</td><td>~120,000</td></tr>
+<tr><td>40 tools (typical 4-server host)</td><td>~16,000</td><td>8%</td><td>~480,000</td></tr>
+<tr><td>93 tools (GitHub full)</td><td>~55,000</td><td>27.5%</td><td>~1.65M</td></tr>
+<tr><td>106 tools (enterprise DB)</td><td>~54,600</td><td>27.3%</td><td>~1.64M</td></tr>
+<tr><td>120 tools</td><td>~47,400 (paper's α=395)</td><td>~24%</td><td><b>~1.42M</b></td></tr>
+</tbody></table></div>
+<p>The 2026 survey/scanner-style measurements back this up: a typical four-server host exposing 40–60 tools carries <b>15K–20K tokens</b> of schema (7.5–10% of a 200K window) before the first user message. In the SCOUT enterprise deployment, 140,200 tokens — <b>70.1% of the window</b> — were consumed by tool schemas at session start.</p>
+
+<h2 id="cost">2. What that costs in dollars and rate limits</h2>
+<p>Two bills come out of schema tokens: money and the rate-limit meter. Using an input price of <b>$2.00 per 1M tokens</b> (December 2026 list price for a frontier mid model such as gpt-6.2-sol) and a 30-turn session with 40 tools (~16K tokens per request):</p>
+<div class="tbl"><table>
+<thead><tr><th>Component</th><th>Uncached</th><th>With prompt cache (5% read price)</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Tokens per request</td><td>16,000</td><td>16,000</td><td>40 tools × ~395</td></tr>
+<tr><td>Session (30 turns)</td><td>480,000 tokens</td><td>480,000 tokens</td><td>Re-serialized every turn on naive hosts</td></tr>
+<tr><td>Cost per session</td><td>$0.96</td><td>~$0.03–$0.05</td><td>First turn pays full price, later turns hit cache if the prefix is stable</td></tr>
+<tr><td>Cost at 10,000 sessions/month</td><td>$9,600</td><td>~$300–$500</td><td>Schemas alone, excluding user content and outputs</td></tr>
+<tr><td>OpenAI Build tier TPM (1M/min)</td><td>~62 requests/min max</td><td>Still counts toward TPM</td><td>OpenAI counts cached input toward TPM</td></tr>
+<tr><td>Anthropic ITPM</td><td>Counts toward ITPM</td><td>Cache reads do not count toward ITPM</td><td>Progressive disclosure still needed for uncached first turns</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Cache only helps if the prefix is stable.</b> Tool definitions sit at the front of the prompt, so prompt caching turns the per-turn cost into ~5% — but on OpenAI cached tokens still count against the 1M–40M TPM limits, and a large schema still eats context that could hold conversation history, retrieved documents or chain-of-thought.</p>
+
+<h2 id="patterns">3. Three patterns that fix it</h2>
+<h3 id="progressive">3.1 Progressive tool discovery (search → inspect → execute)</h3>
+<p>The MCP Client Best Practices guide now recommends progressive discovery as the default answer when tool definitions grow: fetch tool definitions via <code>tools/list</code> as usual, but <b>defer injecting them into the model's context</b>; give the model a lightweight <code>search_tools</code> meta-tool; load full definitions only as needed.</p>
+<ol class="steps">
+  <li><b>Catalog</b> — <code>search_tools({query})</code> returns matching tool names with one-line descriptions.</li>
+  <li><b>Inspect</b> — <code>get_tool_details({name})</code> returns the full schema for one tool only.</li>
+  <li><b>Execute</b> — the model calls the tool with full knowledge of its interface.</li>
+</ol>
+<p>Scanner-backed results: the SCOUT enterprise gateway (hybrid BM25 + dense retrieval, RRF) reduced per-session tool context from <b>140,200 to 1,300 tokens (−99%)</b>, with ~2,500 tokens for a top-5 retrieval set. On a 121-tool catalog, semantic tool discovery achieved <b>99.6% token reduction at every K</b>, precision@1 92.1%, hit rate@3 97.1%, MRR 0.91 from K=3, and retrieval latency of 87–91 ms. A dynamic-binding study showed static 200 tools at 84,000 tokens versus 3,200 dynamic (−96%), with about 70% of surfaced tools actually used.</p>
+<p>Search strategies: keyword (BM25/regex — simple and effective for descriptive names), embedding (handles synonyms), subagent (a small fast model picks tools — accurate but costlier), or hybrid. The MCP guide notes OpenAI and Anthropic now offer built-in tool search — prefer the platform's when available.</p>
+
+<h3 id="programmatic">3.2 Programmatic tool calling</h3>
+<p>Instead of passing large intermediate results back through the model between sequential tool calls, let the host execute a small script that calls tools and returns only the final result. This controls how tools are <i>invoked</i>, not just when definitions enter context — the second half of the MCP best-practice guidance.</p>
+
+<h3 id="native">3.3 Native tool search and schema trimming</h3>
+<ul>
+  <li><b>Use the provider's tool search</b> (OpenAI, Anthropic) if available; build your own only when you need domain ranking or access-control filtering.</li>
+  <li><b>Trim schemas.</b> Move examples out of the JSON schema, shorten descriptions to one line, and drop enum values that are obvious from the type — the 200–500 tokens/tool range has a 2.5× spread.</li>
+  <li><b>Name tools for retrieval.</b> Descriptive names and one-line descriptions make BM25 work; cryptic names force embedding or subagent search.</li>
+  <li><b>Cache definitions host-side</b> so re-injecting a tool does not need another <code>tools/list</code> round trip; refresh on <code>notifications/tools/list_changed</code>.</li>
+</ul>
+
+<h2 id="design">4. A practical budget for an MCP host</h2>
+<div class="tbl"><table>
+<thead><tr><th>Host size</th><th>Recommended approach</th><th>Schema token budget per request</th></tr></thead>
+<tbody>
+<tr><td>≤5 tools</td><td>Load everything</td><td>≤2,000 tokens (&lt;1% of 200K)</td></tr>
+<tr><td>6–20 tools</td><td>Load all if &lt;5% of window; otherwise trim schemas</td><td>2,000–10,000 tokens</td></tr>
+<tr><td>20–100 tools / 3+ servers</td><td>Progressive discovery (<code>search_tools</code> + <code>get_tool_details</code>), group by server</td><td>1,000–3,000 tokens (catalog + top-k)</td></tr>
+<tr><td>100+ tools / enterprise</td><td>Search gateway with access-control filtering + programmatic tool calling</td><td>≤1,300 tokens (SCOUT production figure)</td></tr>
+</tbody></table></div>
+<ol class="steps">
+  <li><b>Measure now:</b> sum the token length of every tool schema your host sends in the first request. If it exceeds 5% of the context window, switch pattern.</li>
+  <li><b>Implement a threshold</b> in the host (e.g., 1–5% of the window) at which it switches from full loading to progressive discovery.</li>
+  <li><b>Add <code>search_tools</code> and <code>get_tool_details</code></b>; offer name-only, name+description and full-schema detail levels.</li>
+  <li><b>Filter by permissions</b> before retrieval so a user never sees tools they cannot call.</li>
+  <li><b>Track tokens-per-session and tools-used/tools-surfaced</b> to confirm the reduction and the discovery accuracy (~70% in the cited study).</li>
+  <li><b>Enable prompt caching</b> for the remaining stable prefix; on Anthropic cache reads do not count toward ITPM.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How many tokens does one MCP tool definition use?</summary><p>A community heuristic is 200–500 tokens per tool once name, description and JSON schema are included (395 on average in one 2026 paper). Real servers: GitHub's full server is 93 tools and ~55,000 tokens; an enterprise DB server 106 tools and ~54,600 tokens; a typical four-server host with 40–60 tools uses 15,000–20,000 tokens per request.</p></details>
+  <details><summary>Why is the MCP tools tax so large across a session?</summary><p>Naive hosts re-serialize every tool definition on every turn. With 120 tools and 30 turns, one paper calculated ~1.42 million tokens consumed over a session. Prompt caching reduces the per-turn cost to ~5% of input price, but tokens still occupy the context window and count toward some rate limits.</p></details>
+  <details><summary>What is progressive tool discovery?</summary><p>An MCP host pattern: tool definitions are not injected upfront. The model calls a lightweight <code>search_tools</code> meta-tool, inspects the full schema of only the tools it needs (<code>get_tool_details</code>) and then executes. MCP's own client best practices recommend switching to it once tool definitions exceed ~1–5% of the context window.</p></details>
+  <details><summary>How much does progressive discovery save?</summary><p>In the SCOUT enterprise deployment, per-session tool context dropped from 140,200 tokens (70.1% of a 200K window) to 1,300 tokens (0.8%) — a 99% reduction. Semantic tool discovery over a 121-tool catalog cut tokens 99.6% with a 97.1% hit rate at top-3 and about 90 ms retrieval latency.</p></details>
+  <details><summary>Is there a downside to tool search?</summary><p>Yes: a retrieval step can miss the right tool (hit rate 97.1% at K=3, not 100%), and roughly 30% of surfaced tools go unused. Combine keyword and embedding search, allow the model to request more results, and keep an escape hatch (full catalog) for admin or debugging sessions.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://arxiv.org/abs/2604.21816" target="_blank" rel="noopener nofollow">arXiv:2604.21816 — Tool Attention Is All You Need: Dynamic Tool Gating and Lazy Schema Loading (23 Apr 2026)</a><span class="d">Per-tool 200–500 token heuristic; GitHub 93 tools ~55,000 tokens; Enterprise DB 106 ~54,600; 120 tools × 30 turns ≈ 1.42M tokens</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2608.23992" target="_blank" rel="noopener nofollow">arXiv:2608.23992 — Hybrid Semantic Tool Discovery for Enterprise MCP Gateway: SCOUT (25 Aug 2026)</a><span class="d">140,200 tokens (70.1%) before → 1,300 tokens (0.8%) after; ~2,500 tokens top-5 spot check</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2603.20313" target="_blank" rel="noopener nofollow">arXiv:2603.20313 — Semantic Tool Discovery for Large Language Models: A Vector-Based Approach (19 Mar 2026)</a><span class="d">121-tool catalog: 99.6% token reduction, precision@1 92.1%, hit rate@3 97.1%, MRR 0.91, 87–91 ms latency</span></li>
+  <li><a class="t" href="https://modelcontextprotocol.io/docs/draft/develop/clients/client-best-practices" target="_blank" rel="noopener nofollow">Model Context Protocol — Client Best Practices (draft)</a><span class="d">Progressive discovery, programmatic tool calling, 1–5% threshold, search strategies, catalog/inspect/execute pattern, caching and list_changed</span></li>
+  <li><a class="t" href="https://kaman.ai/papers/dynamic-tool-search.pdf" target="_blank" rel="noopener nofollow">Kaman AI — Semantic Tool Discovery and Context-Aware Binding (PDF)</a><span class="d">Static vs dynamic token table 10→200 tools (57%–96% reduction); ~70% discovery accuracy</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-llms-txt-vs-llms-full-txt-vs-mcp-agent-discovery-2026.html"><span class="gcat">AI·개발</span><span class="gt">llms.txt vs llms-full.txt vs MCP in 2027: What Each File Does, Real Sizes and Why 97% of llms.txt Files Get Zero Requests</span><span class="gd">llms.txt is a small markdown index defined by llmstxt.org v2.1 — one H1, a bl…</span></a>
+<a class="gcard" href="en-enterprise-mcp-server-authentication-oauth-2-1-sso-gateway-2026.html"><span class="gcat">웹 개발</span><span class="gt">Enterprise MCP Server Authentication in 2027: OAuth 2.1, Resource Indicators (RFC 8707), Dynamic Client Registration Deprecation and the Gateway Pattern</span><span class="gd">The 2026-07-28 MCP authorization revision makes OAuth 2.1 mandatory for HTTP …</span></a>
+<a class="gcard" href="en-mcp-vs-a2a-agent-interoperability-protocol-2026.html"><span class="gcat">AI·개발</span><span class="gt">MCP vs A2A in 2026: Vertical Tool Access vs Horizontal Agent Interoperability (v1.0, Linux Foundation, Adoption)</span><span class="gd">MCP connects an agent to tools, resources and data (vertical); A2A connects a…</span></a>
+<a class="gcard" href="en-ai-coding-agent-token-cost-benchmarks-2026.html"><span class="gcat">AI·개발</span><span class="gt">AI Coding Agents &amp; CLI Tools Pricing &amp; Token Cost Benchmarks (Claude Code, Codex CLI, Cursor, Windsurf, Aider) (2026–2027)</span><span class="gd">Artificial Analysis Coding Agent Index v2.0 (Oct 2026): cost per hard task $0…</span></a>
+<a class="gcard" href="en-ai-agent-observability-guardrails-eval-pricing-2026.html"><span class="gcat">AI·개발</span><span class="gt">AI Agent Observability, Guardrails &amp; Eval Platforms Pricing Comparison (2026–2027): Langfuse vs Braintrust vs Arize AX vs Datadog Agent Observability</span><span class="gd">December 2026 list prices for agent observability, evals and guardrails: Lang…</span></a>
+<a class="gcard" href="en-ai-agent-framework-hosting-pricing-langgraph-crewai-mastra-2026.html"><span class="gcat">AI·개발</span><span class="gt">AI Agent Framework Hosting Pricing in 2027: LangGraph (LangSmith Deployment) vs CrewAI vs Mastra vs OpenAI Agents SDK vs Google ADK</span><span class="gd">LangGraph&#x27;s managed product, LangSmith Deployment, starts at $39 per seat per…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 694편과 생활 가이드 2066편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). Token counts depend on tokenizer, schema verbosity and tool descriptions; dollar examples use one list price and are illustrative. Measure your own hosts' tool-schema tokens before choosing a pattern.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-29 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

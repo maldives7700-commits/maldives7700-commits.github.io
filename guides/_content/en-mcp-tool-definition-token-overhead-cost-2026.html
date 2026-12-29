@@ -1,0 +1,104 @@
+<p class="lead">Every MCP server you connect ships its tool definitions into the model's context — on every turn. With 120 tools and 30 turns, a 2026 paper calculated about <b>1.42 million tokens consumed before the user says anything</b>. Real measurements: GitHub's full MCP server alone is <b>93 tools and ~55,000 tokens (27.5% of a 200K window)</b>; an enterprise DB server 106 tools at ~54,600 tokens; a typical four-server host 40–60 tools at 15K–20K tokens (7.5–10%). One enterprise deployment was spending <b>140,200 tokens (70.1% of context) on tool schemas</b> per session before switching to a search-based catalog that cut it to 1,300 tokens. This guide quantifies the MCP tools tax and the three patterns that fix it: progressive discovery, programmatic tool calling and native tool search.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · arXiv:2604.21816 (23 Apr 2026), arXiv:2608.23992 SCOUT (25 Aug 2026), arXiv:2603.20313 (19 Mar 2026), MCP Client Best Practices (draft), kaman.ai dynamic tool search paper</dd></div>
+  <div><dt>Per-tool cost</dt><dd>Community heuristic 200–500 tokens per tool once name, description and JSON schema are summed (mean used: 395)</dd></div>
+  <div><dt>Real server sizes</dt><dd>GitHub (full) 93 tools ~55,000 tokens (27.5% of 200K) · Enterprise DB 106 tools ~54,600 (27.3%) · Typical 4-server host 40–60 tools 15K–20K (7.5–10%)</dd></div>
+  <div><dt>Worst case in production</dt><dd>120 tools, 30 turns: ~1.42M tokens re-serialized per session (Tool Attention paper); 140,200 tokens per session in the SCOUT deployment</dd></div>
+  <div><dt>Fix: progressive discovery</dt><dd>SCOUT meta-tools (<code>tool_search</code> + <code>execute_tool</code>) cut per-session context 140,200 → 1,300 tokens (−99%, 0.8%); top-5 spot check ~2,500 tokens</dd></div>
+  <div><dt>Fix: semantic search</dt><dd>121-tool catalog: 99.6% token reduction at any K; precision@1 92.1%, hit rate@3 97.1%, MRR 0.91 from K=3; retrieval latency 87–91 ms</dd></div>
+  <div><dt>Fix: dynamic binding table</dt><dd>10 tools 4,200 → 1,800 tokens (−57%) · 50 tools 21,000 → 2,400 (−89%) · 200 tools 84,000 → 3,200 (−96%); ~70% of surfaced tools actually used</dd></div>
+  <div><dt>MCP guidance threshold</dt><dd>Switch to progressive discovery once tool definitions exceed ~1–5% of the context window</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="tax">1. How big is the MCP tools tax?</h2>
+<p>Each MCP tool definition is serialized as name + description + JSON Schema (+ output schema). Under naive MCP injection, every turn of a K-turn conversation re-serializes all N definitions, so the per-session tax is roughly <b>K × N × τ</b>, where τ is 200–500 tokens per tool (395 average in the Tool Attention paper).</p>
+<div class="tbl"><table>
+<thead><tr><th>Tool count</th><th>Tokens per request (at ~395/tool)</th><th>Share of a 200K window</th><th>Tokens across a 30-turn session</th></tr></thead>
+<tbody>
+<tr><td>10 tools</td><td>~4,000</td><td>2%</td><td>~120,000</td></tr>
+<tr><td>40 tools (typical 4-server host)</td><td>~16,000</td><td>8%</td><td>~480,000</td></tr>
+<tr><td>93 tools (GitHub full)</td><td>~55,000</td><td>27.5%</td><td>~1.65M</td></tr>
+<tr><td>106 tools (enterprise DB)</td><td>~54,600</td><td>27.3%</td><td>~1.64M</td></tr>
+<tr><td>120 tools</td><td>~47,400 (paper's α=395)</td><td>~24%</td><td><b>~1.42M</b></td></tr>
+</tbody></table></div>
+<p>The 2026 survey/scanner-style measurements back this up: a typical four-server host exposing 40–60 tools carries <b>15K–20K tokens</b> of schema (7.5–10% of a 200K window) before the first user message. In the SCOUT enterprise deployment, 140,200 tokens — <b>70.1% of the window</b> — were consumed by tool schemas at session start.</p>
+
+<h2 id="cost">2. What that costs in dollars and rate limits</h2>
+<p>Two bills come out of schema tokens: money and the rate-limit meter. Using an input price of <b>$2.00 per 1M tokens</b> (December 2026 list price for a frontier mid model such as gpt-6.2-sol) and a 30-turn session with 40 tools (~16K tokens per request):</p>
+<div class="tbl"><table>
+<thead><tr><th>Component</th><th>Uncached</th><th>With prompt cache (5% read price)</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Tokens per request</td><td>16,000</td><td>16,000</td><td>40 tools × ~395</td></tr>
+<tr><td>Session (30 turns)</td><td>480,000 tokens</td><td>480,000 tokens</td><td>Re-serialized every turn on naive hosts</td></tr>
+<tr><td>Cost per session</td><td>$0.96</td><td>~$0.03–$0.05</td><td>First turn pays full price, later turns hit cache if the prefix is stable</td></tr>
+<tr><td>Cost at 10,000 sessions/month</td><td>$9,600</td><td>~$300–$500</td><td>Schemas alone, excluding user content and outputs</td></tr>
+<tr><td>OpenAI Build tier TPM (1M/min)</td><td>~62 requests/min max</td><td>Still counts toward TPM</td><td>OpenAI counts cached input toward TPM</td></tr>
+<tr><td>Anthropic ITPM</td><td>Counts toward ITPM</td><td>Cache reads do not count toward ITPM</td><td>Progressive disclosure still needed for uncached first turns</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Cache only helps if the prefix is stable.</b> Tool definitions sit at the front of the prompt, so prompt caching turns the per-turn cost into ~5% — but on OpenAI cached tokens still count against the 1M–40M TPM limits, and a large schema still eats context that could hold conversation history, retrieved documents or chain-of-thought.</p>
+
+<h2 id="patterns">3. Three patterns that fix it</h2>
+<h3 id="progressive">3.1 Progressive tool discovery (search → inspect → execute)</h3>
+<p>The MCP Client Best Practices guide now recommends progressive discovery as the default answer when tool definitions grow: fetch tool definitions via <code>tools/list</code> as usual, but <b>defer injecting them into the model's context</b>; give the model a lightweight <code>search_tools</code> meta-tool; load full definitions only as needed.</p>
+<ol class="steps">
+  <li><b>Catalog</b> — <code>search_tools({query})</code> returns matching tool names with one-line descriptions.</li>
+  <li><b>Inspect</b> — <code>get_tool_details({name})</code> returns the full schema for one tool only.</li>
+  <li><b>Execute</b> — the model calls the tool with full knowledge of its interface.</li>
+</ol>
+<p>Scanner-backed results: the SCOUT enterprise gateway (hybrid BM25 + dense retrieval, RRF) reduced per-session tool context from <b>140,200 to 1,300 tokens (−99%)</b>, with ~2,500 tokens for a top-5 retrieval set. On a 121-tool catalog, semantic tool discovery achieved <b>99.6% token reduction at every K</b>, precision@1 92.1%, hit rate@3 97.1%, MRR 0.91 from K=3, and retrieval latency of 87–91 ms. A dynamic-binding study showed static 200 tools at 84,000 tokens versus 3,200 dynamic (−96%), with about 70% of surfaced tools actually used.</p>
+<p>Search strategies: keyword (BM25/regex — simple and effective for descriptive names), embedding (handles synonyms), subagent (a small fast model picks tools — accurate but costlier), or hybrid. The MCP guide notes OpenAI and Anthropic now offer built-in tool search — prefer the platform's when available.</p>
+
+<h3 id="programmatic">3.2 Programmatic tool calling</h3>
+<p>Instead of passing large intermediate results back through the model between sequential tool calls, let the host execute a small script that calls tools and returns only the final result. This controls how tools are <i>invoked</i>, not just when definitions enter context — the second half of the MCP best-practice guidance.</p>
+
+<h3 id="native">3.3 Native tool search and schema trimming</h3>
+<ul>
+  <li><b>Use the provider's tool search</b> (OpenAI, Anthropic) if available; build your own only when you need domain ranking or access-control filtering.</li>
+  <li><b>Trim schemas.</b> Move examples out of the JSON schema, shorten descriptions to one line, and drop enum values that are obvious from the type — the 200–500 tokens/tool range has a 2.5× spread.</li>
+  <li><b>Name tools for retrieval.</b> Descriptive names and one-line descriptions make BM25 work; cryptic names force embedding or subagent search.</li>
+  <li><b>Cache definitions host-side</b> so re-injecting a tool does not need another <code>tools/list</code> round trip; refresh on <code>notifications/tools/list_changed</code>.</li>
+</ul>
+
+<h2 id="design">4. A practical budget for an MCP host</h2>
+<div class="tbl"><table>
+<thead><tr><th>Host size</th><th>Recommended approach</th><th>Schema token budget per request</th></tr></thead>
+<tbody>
+<tr><td>≤5 tools</td><td>Load everything</td><td>≤2,000 tokens (&lt;1% of 200K)</td></tr>
+<tr><td>6–20 tools</td><td>Load all if &lt;5% of window; otherwise trim schemas</td><td>2,000–10,000 tokens</td></tr>
+<tr><td>20–100 tools / 3+ servers</td><td>Progressive discovery (<code>search_tools</code> + <code>get_tool_details</code>), group by server</td><td>1,000–3,000 tokens (catalog + top-k)</td></tr>
+<tr><td>100+ tools / enterprise</td><td>Search gateway with access-control filtering + programmatic tool calling</td><td>≤1,300 tokens (SCOUT production figure)</td></tr>
+</tbody></table></div>
+<ol class="steps">
+  <li><b>Measure now:</b> sum the token length of every tool schema your host sends in the first request. If it exceeds 5% of the context window, switch pattern.</li>
+  <li><b>Implement a threshold</b> in the host (e.g., 1–5% of the window) at which it switches from full loading to progressive discovery.</li>
+  <li><b>Add <code>search_tools</code> and <code>get_tool_details</code></b>; offer name-only, name+description and full-schema detail levels.</li>
+  <li><b>Filter by permissions</b> before retrieval so a user never sees tools they cannot call.</li>
+  <li><b>Track tokens-per-session and tools-used/tools-surfaced</b> to confirm the reduction and the discovery accuracy (~70% in the cited study).</li>
+  <li><b>Enable prompt caching</b> for the remaining stable prefix; on Anthropic cache reads do not count toward ITPM.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How many tokens does one MCP tool definition use?</summary><p>A community heuristic is 200–500 tokens per tool once name, description and JSON schema are included (395 on average in one 2026 paper). Real servers: GitHub's full server is 93 tools and ~55,000 tokens; an enterprise DB server 106 tools and ~54,600 tokens; a typical four-server host with 40–60 tools uses 15,000–20,000 tokens per request.</p></details>
+  <details><summary>Why is the MCP tools tax so large across a session?</summary><p>Naive hosts re-serialize every tool definition on every turn. With 120 tools and 30 turns, one paper calculated ~1.42 million tokens consumed over a session. Prompt caching reduces the per-turn cost to ~5% of input price, but tokens still occupy the context window and count toward some rate limits.</p></details>
+  <details><summary>What is progressive tool discovery?</summary><p>An MCP host pattern: tool definitions are not injected upfront. The model calls a lightweight <code>search_tools</code> meta-tool, inspects the full schema of only the tools it needs (<code>get_tool_details</code>) and then executes. MCP's own client best practices recommend switching to it once tool definitions exceed ~1–5% of the context window.</p></details>
+  <details><summary>How much does progressive discovery save?</summary><p>In the SCOUT enterprise deployment, per-session tool context dropped from 140,200 tokens (70.1% of a 200K window) to 1,300 tokens (0.8%) — a 99% reduction. Semantic tool discovery over a 121-tool catalog cut tokens 99.6% with a 97.1% hit rate at top-3 and about 90 ms retrieval latency.</p></details>
+  <details><summary>Is there a downside to tool search?</summary><p>Yes: a retrieval step can miss the right tool (hit rate 97.1% at K=3, not 100%), and roughly 30% of surfaced tools go unused. Combine keyword and embedding search, allow the model to request more results, and keep an escape hatch (full catalog) for admin or debugging sessions.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://arxiv.org/abs/2604.21816" target="_blank" rel="noopener nofollow">arXiv:2604.21816 — Tool Attention Is All You Need: Dynamic Tool Gating and Lazy Schema Loading (23 Apr 2026)</a><span class="d">Per-tool 200–500 token heuristic; GitHub 93 tools ~55,000 tokens; Enterprise DB 106 ~54,600; 120 tools × 30 turns ≈ 1.42M tokens</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2608.23992" target="_blank" rel="noopener nofollow">arXiv:2608.23992 — Hybrid Semantic Tool Discovery for Enterprise MCP Gateway: SCOUT (25 Aug 2026)</a><span class="d">140,200 tokens (70.1%) before → 1,300 tokens (0.8%) after; ~2,500 tokens top-5 spot check</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2603.20313" target="_blank" rel="noopener nofollow">arXiv:2603.20313 — Semantic Tool Discovery for Large Language Models: A Vector-Based Approach (19 Mar 2026)</a><span class="d">121-tool catalog: 99.6% token reduction, precision@1 92.1%, hit rate@3 97.1%, MRR 0.91, 87–91 ms latency</span></li>
+  <li><a class="t" href="https://modelcontextprotocol.io/docs/draft/develop/clients/client-best-practices" target="_blank" rel="noopener nofollow">Model Context Protocol — Client Best Practices (draft)</a><span class="d">Progressive discovery, programmatic tool calling, 1–5% threshold, search strategies, catalog/inspect/execute pattern, caching and list_changed</span></li>
+  <li><a class="t" href="https://kaman.ai/papers/dynamic-tool-search.pdf" target="_blank" rel="noopener nofollow">Kaman AI — Semantic Tool Discovery and Context-Aware Binding (PDF)</a><span class="d">Static vs dynamic token table 10→200 tools (57%–96% reduction); ~70% discovery accuracy</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). Token counts depend on tokenizer, schema verbosity and tool descriptions; dollar examples use one list price and are illustrative. Measure your own hosts' tool-schema tokens before choosing a pattern.</div>

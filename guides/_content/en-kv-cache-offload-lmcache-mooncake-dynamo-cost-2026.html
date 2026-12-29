@@ -1,0 +1,87 @@
+<p class="lead">When a chat or agent session goes idle, the GPU keeps its KV cache — and at scale that idle state is most of your HBM bill. Offloading KV cache to CPU DRAM and NVMe SSD lets one GPU hold far more concurrent sessions: a September 2026 simulator study found tiered HBM+DRAM+SSD storage (1:8:64) supported <b>73× more concurrent sessions per GPU</b> and cut cost per session from $136.23 to $2.20 for chat (62×). LMCache reports <b>2.3–14× higher query throughput at the same TTFT</b>, Mooncake lifted effective request capacity <b>59%–498%</b> on Kimi, and Tutti's GPU-native SSD cache cut serving cost by <b>27%</b> versus LMCache-GDS. This guide explains the three tiers, the projects, and when offload pays.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · LMCache (arXiv:2510.09665), Mooncake (USENIX FAST'25), Mooncake SSD benchmark, KV placement study (arXiv:2609.16215), Tutti (arXiv:2605.03375)</dd></div>
+  <div><dt>Tier cost ratio</dt><dd>In Tutti's cost model: H100 $5/hr · DRAM $0.0088/GB-hr · NVMe SSD $0.000082/GB-hr — SSD is ~100× cheaper per GB than DRAM, ~60,000× cheaper than HBM per GB at list prices</dd></div>
+  <div><dt>LMCache CPU offload</dt><dd>1.9–8.1× smaller TTFT at low QPS · 2.3–14× higher query throughput at same TTFT across 5 models · ITL 7–92% lower at QPS 1</dd></div>
+  <div><dt>Mooncake (Kimi)</dt><dd>+59%–498% effective request capacity vs baselines · +115% (A800) and +107% (H800) requests · thousands of nodes, 100B+ tokens/day</dd></div>
+  <div><dt>Mooncake SSD offload (8×A100 DGX)</dt><dd>Avg TTFT −57% vs GPU-only, −34% vs Mooncake without SSD · 2.4× input-token throughput · hit rate held >84% vs drop 83%→36%</dd></div>
+  <div><dt>Tiering simulation (Sept 2026)</dt><dd>73× more sessions/GPU at tier ratio 1:8:64 · cost/session $136.23 → $2.20 (chat), $170.65 → $2.75 (agent), $417.11 → $6.72 (doc QA) · P99 TTFT 17–66 ms</dd></div>
+  <div><dt>Tutti SSD cache</dt><dd>TTFT −78.3% under strict SLO vs LMCache-SSD · 2× request rate · serving cost −27% vs LMCache-GDS · −66.2% vs LMCache-SSD at 0.5 QPS on LooGLE</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="tiers">1. Why offload: HBM is the most expensive place to park a session</h2>
+<p>A KV cache is per-session state. In multi-turn chat, agent loops and document QA, that state grows with every turn and sits in GPU HBM even when the user is reading or thinking. Three storage tiers are available, with radically different cost per GB:</p>
+<div class="tbl"><table>
+<thead><tr><th>Tier</th><th>Typical capacity per 8-GPU node</th><th>Cost per GB-hour (Tutti model)</th><th>Latency to restore</th><th>What lives there</th></tr></thead>
+<tbody>
+<tr><td>GPU HBM</td><td>~640 GB (8×80 GB)</td><td>bundled in ~$5/GPU-hr</td><td>instant</td><td>Active decoding sessions, hot prefixes</td></tr>
+<tr><td>CPU DRAM</td><td>1–2 TB</td><td>$0.0088</td><td>PCIe (~tens of ms for large blocks)</td><td>Recent sessions, shared prefixes, prefill-decode transfer</td></tr>
+<tr><td>NVMe SSD</td><td>tens of TB</td><td>$0.000082</td><td>ms–tens of ms depending on kernel</td><td>Long-lived sessions, long-document QA, cold prefixes</td></tr>
+</tbody></table></div>
+<p>The 1:8:64 tier shape in the September 2026 study (1 unit HBM : 8 units DRAM : 64 units SSD) is the reason the session gain is 73× — it is mostly a capacity multiple, not a placement-policy trick. Placement policy mainly changes PCIe migration traffic and TTFT.</p>
+
+<h2 id="projects">2. The projects: LMCache, Mooncake, Tutti and KV-aware routing</h2>
+<div class="tbl"><table>
+<thead><tr><th>Project</th><th>What it does</th><th>Headline result</th><th>Maturity</th></tr></thead>
+<tbody>
+<tr><td>LMCache</td><td>KV cache layer for vLLM: prefix reuse across queries, CPU/SSD offload, prefill-decode disaggregation (cross-engine/GPU transfer)</td><td>2.3–14× query throughput at same TTFT; TTFT 1.9–8.1× smaller at low QPS; ITL 7–92% lower at QPS 1</td><td>Open source; integrated with vLLM</td></tr>
+<tr><td>Mooncake</td><td>KVCache-centric disaggregated platform built for Kimi (Moonshot AI): separates prefill and decode clusters and pools CPU/DRAM/SSD/NIC</td><td>+59%–498% effective capacity; 115%/107% more requests on A800/H800; 100B+ tokens/day in production</td><td>Production-proven at Kimi; open-source components</td></tr>
+<tr><td>Tutti</td><td>GPU-centric SSD-backed KV cache store (GPU io_uring, bulk objects) integrated into vLLM</td><td>2× request rate for the same SLO; −78.3% TTFT vs GDS-enabled LMCache-SSD; −27% serving cost vs LMCache-GDS</td><td>Research (May 2026), vLLM integration</td></tr>
+<tr><td>KV-aware routers / disaggregated serving</td><td>Route each request to the GPU that already holds its prefix; split prefill and decode onto separate pools (e.g., NVIDIA Dynamo orchestrates these patterns)</td><td>Depends on prefix hit rate; complements offload</td><td>Framework features (vLLM, SGLang, Dynamo)</td></tr>
+</tbody></table></div>
+
+<h2 id="benchmarks">3. What the benchmarks measured</h2>
+<ul>
+  <li><b>LMCache single-node CPU offload.</b> Workload: 40 users sending 10K-token document contexts (≈12-page PDF) plus a short question, Llama-3.1-8B, up to 500 GB of CPU memory for offloaded KV. LMCache beat every baseline on both TTFT and ITL — 1.9–8.1× smaller TTFT at low QPS and <b>2.3–14× higher query processing rate at the same TTFT</b> across five models including Qwen3-Coder-480B.</li>
+  <li><b>Mooncake SSD offload benchmark.</b> On a single 8×A100-SXM4-40GB node, adding an SSD tier to a HiCache + Mooncake memory pool cut average TTFT by <b>57% versus GPU-only</b> and 34% versus Mooncake without SSD, and delivered <b>2.4× input-token throughput</b>. In round 7, when the 80 GB memory pool filled, hit rate without SSD fell from 83% to 36% and TTFT jumped from 6 s to 16 s; with SSD offload the hit rate stayed above 84% through round 8 and TTFT stayed at 9.4 s.</li>
+  <li><b>Tutti vs LMCache.</b> The GPU-centric SSD store reached near-DRAM-backed LMCache performance with near-infinite capacity. At 2.0 requests/s on LooGLE, its cost was ~$0.12 per 1M tokens versus ~$0.34 for LMCache-SSD — a 66.2% cut versus LMCache-SSD and ~27% versus LMCache-GDS.</li>
+  <li><b>Placement study (simulator).</b> Recency eviction produced 2.30× less migration traffic than reuse-frequency for chat, while reuse-frequency did best for agents and document QA. P99 TTFT with tiering stayed at 17.32 ms (chat), 56.23 ms (agent) and 66.27 ms (doc QA).</li>
+</ul>
+
+<h2 id="cost">4. When offload actually saves money</h2>
+<p>Offload is a capacity play: it turns a GPU-hour into more served sessions. Whether that lowers cost per request depends on your prefix reuse rate and context length.</p>
+<div class="tbl"><table>
+<thead><tr><th>Workload profile</th><th>Prefix reuse</th><th>Expected gain from offload</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>Multi-turn chat with long documents</td><td>Very high (same document, new question)</td><td>2–14× throughput (LMCache); 73× sessions at tier ratio 1:8:64</td><td>Strong — deploy CPU offload first, SSD for cold sessions</td></tr>
+<tr><td>Coding agents with repo context</td><td>High (system prompt + files stable across turns)</td><td>Large; reuse-frequency eviction best for agents</td><td>Strong</td></tr>
+<tr><td>RAG with many unique documents</td><td>Low–medium (each query new docs)</td><td>Modest — mostly shared system prompt</td><td>Enable prefix caching first; offload only if sessions are long-lived</td></tr>
+<tr><td>One-shot batch classification</td><td>None</td><td>None</td><td>Skip — no reusable KV</td></tr>
+</tbody></table></div>
+<p>Worked example: an H100 pool at $4.00/GPU-hr serving 10K-token document chats. If CPU offload lifts query throughput <b>2.3×</b> at the same TTFT (the low end of LMCache's range), the effective GPU cost per 1M tokens falls to 1/2.3 = 0.43× — a 57% cut — while DRAM at $0.0088/GB-hr adds roughly 1–2% of the GPU bill for 500 GB on a node.</p>
+
+<h2 id="sizing">5. Sizing the offload tiers</h2>
+<ol class="steps">
+  <li><b>Estimate KV per token.</b> For a 70B-class model with GQA (8 KV heads × 128 dim × 2 bytes × 2 (K,V) × 80 layers) a token is roughly 0.3–0.4 MB; a 10K-token session is ~3–4 GB. A 10K-token document chat session is where DRAM beats HBM.</li>
+  <li><b>Set DRAM first.</b> 500 GB–1 TB per node covers the active hour; LMCache's 500 GB configuration is a realistic reference point.</li>
+  <li><b>Add NVMe for cold sessions.</b> SSD is ~100× cheaper per GB than DRAM; expect restore latency in the millisecond-to-tens-of-ms range with a GPU-centric kernel like Tutti.</li>
+  <li><b>Turn on prefix caching</b> in vLLM/SGLang before offload — it captures repeated system prompts without any extra tier.</li>
+  <li><b>Route by KV locality.</b> If multiple replicas serve the same prefixes, send requests to the GPU that already holds the cache; otherwise offload traffic becomes cross-node PCIe/RDMA traffic.</li>
+  <li><b>Watch prefill vs decode.</b> Offload mostly helps prefill (TTFT); decode-heavy long outputs benefit from KV-aware routing and speculative decoding instead.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What is KV cache offloading?</summary><p>Moving per-session key/value cache from GPU HBM to CPU DRAM or NVMe SSD and restoring it when the session resumes. It lets one GPU keep far more concurrent sessions — a 1:8:64 HBM:DRAM:SSD tier ratio supported 73× more sessions per GPU in a September 2026 study — at the cost of PCIe or SSD restore latency.</p></details>
+  <details><summary>How much does LMCache improve TTFT and throughput?</summary><p>In the LMCache paper's single-node CPU-offload test (10K-token document chats, Llama-3.1-8B, 500 GB DRAM), TTFT was 1.9–8.1× smaller at low QPS and query throughput 2.3–14× higher at the same TTFT across five models, including Qwen3-Coder-480B.</p></details>
+  <details><summary>Is SSD offload too slow for real-time chat?</summary><p>It is slower than DRAM but far faster than recomputing the prefill. Mooncake's SSD offload kept hit rate above 84% and held TTFT at 9.4 s versus 16 s without SSD when the memory pool overflowed; Tutti's GPU-native SSD store reached near-DRAM performance and reduced TTFT 78.3% versus LMCache-SSD under strict SLO.</p></details>
+  <details><summary>What is Mooncake?</summary><p>Moonshot AI's KVCache-centric serving platform for Kimi that separates prefill and decode clusters and pools CPU, DRAM, SSD and NIC resources for KV cache. It reported 59%–498% higher effective request capacity and processes over 100 billion tokens a day across thousands of nodes.</p></details>
+  <details><summary>When does offload not help?</summary><p>When there is no reusable KV: one-shot batch jobs, unique documents per query, or very short prompts where the shared system prompt is all that repeats. Measure prefix hit rate first; below ~20–30% the DRAM cost and complexity rarely pay off.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://arxiv.org/abs/2510.09665" target="_blank" rel="noopener nofollow">arXiv:2510.09665 — LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inference (Oct 2025)</a><span class="d">CPU offload results: 1.9–8.1× TTFT, 2.3–14× query throughput, ITL 7–92% lower; 500 GB DRAM config; five models</span></li>
+  <li><a class="t" href="https://www.usenix.org/system/files/fast25-qin.pdf" target="_blank" rel="noopener nofollow">Mooncake — Trading More Storage for Less Computation (USENIX FAST'25, PDF)</a><span class="d">KVCache-centric disaggregated architecture; +59%–498% effective capacity; 115%/107% more requests on A800/H800; 100B+ tokens/day</span></li>
+  <li><a class="t" href="https://kvcache-ai.github.io/Mooncake/performance/mooncake/ssd-offload-benchmark-results.html" target="_blank" rel="noopener nofollow">Mooncake — SSD Offload Benchmark Results</a><span class="d">8×A100 DGX: TTFT −57% vs GPU-only, −34% vs Mooncake; 2.4× input throughput; hit rate 83%→36% without SSD vs >84% with SSD</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2609.16215" target="_blank" rel="noopener nofollow">arXiv:2609.16215 — Where Should the KV Cache Live? Placement Policies Across GPU, CPU, and SSD (Sep 2026)</a><span class="d">73× sessions/GPU at 1:8:64 tiers; cost/session $136.23 → $2.20 chat; P99 TTFT; recency vs reuse-frequency policy</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2605.03375" target="_blank" rel="noopener nofollow">arXiv:2605.03375 — Tutti: Making SSD-Backed KV Cache Practical for Long-Context LLM Serving (May 2026)</a><span class="d">GPU-centric SSD KV store; 2× request rate; TTFT −78.3% vs LMCache-SSD; cost −27% vs LMCache-GDS; $/1M token tables</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). Results come from papers and vendor benchmarks with different GPUs, models and workloads; cost figures use the papers' own price assumptions. Measure prefix hit rate and restore latency on your own traffic before sizing hardware.</div>

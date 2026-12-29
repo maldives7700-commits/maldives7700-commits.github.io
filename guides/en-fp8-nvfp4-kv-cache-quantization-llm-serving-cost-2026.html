@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FP8 vs NVFP4 KV Cache Quantization in 2027: vLLM Serving Throughput, Memory Multiples and Cost per Million Tokens</title>
+<meta name="description" content="vLLM&#x27;s April 2026 validation shows --kv-cache-dtype fp8 on an H100 raising Llama-3.1-8B output throughput 14.9% (450.3 → 517.5 tok/s at concurrency 8) and cutting the decode slope to 54% of BF16 past about 7K tokens of context. On Blackwell, NVFP4 stores 3.3–3.4× the KV cache — Gemma 4 31B at 256K fits 6.4 concurrent requests versus 1.9 in BF16 — but Hopper&#x27;s shipped 4-bit kernels are 1.4–2.3× slower than FP8 at batch 8+. This guide covers the numbers, accuracy at 120K and a deployment checklist.">
+<meta name="keywords" content="FP8 KV cache vLLM, NVFP4 KV cache, KV cache quantization throughput, vLLM kv-cache-dtype fp8, Blackwell KV cache fp4, LLM serving cost per million tokens, FP8 vs BF16 KV cache, kv cache memory savings, quantization LLM inference 2027, NVFP4 Blackwell inference">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="FP8 vs NVFP4 KV Cache Quantization in 2027: vLLM Serving Throughput, Memory Multiples and Cost per Million Tokens">
+<meta property="og:description" content="vLLM&#x27;s April 2026 validation shows --kv-cache-dtype fp8 on an H100 raising Llama-3.1-8B output throughput 14.9% (450.3 → 517.5 tok/s at concurrency 8) and cutting the decode slope to 54% of BF16 past about 7K tokens of context. On Blackwell, NVFP4 stores 3.3–3.4× the KV cache — Gemma 4 31B at 256K fits 6.4 concurrent requests versus 1.9 in BF16 — but Hopper&#x27;s shipped 4-bit kernels are 1.4–2.3× slower than FP8 at batch 8+. This guide covers the numbers, accuracy at 120K and a deployment checklist.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-fp8-nvfp4-kv-cache-quantization-llm-serving-cost-2026.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-fp8-nvfp4-kv-cache-quantization-llm-serving-cost-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"FP8 vs NVFP4 KV Cache Quantization in 2027: vLLM Serving Throughput, Memory Multiples and Cost per Million Tokens","item":"https://maldives7700-commits.github.io/guides/en-fp8-nvfp4-kv-cache-quantization-llm-serving-cost-2026.html"}]},{"@type":"Article","headline":"FP8 vs NVFP4 KV Cache Quantization in 2027: vLLM Serving Throughput, Memory Multiples and Cost per Million Tokens","description":"vLLM's April 2026 validation shows --kv-cache-dtype fp8 on an H100 raising Llama-3.1-8B output throughput 14.9% (450.3 → 517.5 tok/s at concurrency 8) and cutting the decode slope to 54% of BF16 past about 7K tokens of context. On Blackwell, NVFP4 stores 3.3–3.4× the KV cache — Gemma 4 31B at 256K fits 6.4 concurrent requests versus 1.9 in BF16 — but Hopper's shipped 4-bit kernels are 1.4–2.3× slower than FP8 at batch 8+. This guide covers the numbers, accuracy at 120K and a deployment checklist.","url":"https://maldives7700-commits.github.io/guides/en-fp8-nvfp4-kv-cache-quantization-llm-serving-cost-2026.html","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-fp8-nvfp4-kv-cache-quantization-llm-serving-cost-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much faster is FP8 KV cache in vLLM?","acceptedAnswer":{"@type":"Answer","text":"On an H100 serving Llama-3.1-8B at concurrency 8 (20K input, 2K output), FP8 KV cache raised output throughput 14.9% (450.3 → 517.5 tok/s), cut median inter-token latency from 15.18 to 12.93 ms and reduced total runtime 13%. Per-token decode cost fell to 54% of BF16 past about 7K tokens of context."}},{"@type":"Question","name":"How much KV cache memory does NVFP4 save?","acceptedAnswer":{"@type":"Answer","text":"About 3.3–3.4× versus BF16 after block-scale overhead (0.5 byte data + 1/16 byte scale per value). In vLLM's startup log, a 27B model at 160K context fit 6.8 concurrent requests in BF16, 13.2 in FP8 and 22.6 in NVFP4."}},{"@type":"Question","name":"Should I use NVFP4 KV cache on H100 or H200?","acceptedAnswer":{"@type":"Answer","text":"Not for throughput today. On Hopper, vLLM's shipped 4-bit KV kernels decode 1.4–2.3× slower than FP8 at batch 8 and above because Hopper lacks FP4 hardware and the kernels issue too many instructions per byte. Use FP8 on Hopper; evaluate NVFP4 on B200/B300."}},{"@type":"Question","name":"Does KV cache quantization hurt answer quality?","acceptedAnswer":{"@type":"Answer","text":"At normal context lengths, FP8 is near baseline on the validated paths. At very long context (120K tokens) the tests showed roughly a 15-point loss for 4-bit KV — comparable to vLLM's default FP8 path in that test. Run your own eval at the contexts you actually serve."}},{"@type":"Question","name":"Which flag turns it on?","acceptedAnswer":{"@type":"Answer","text":"In vLLM: --kv-cache-dtype fp8 (e4m3) or --kv-cache-dtype nvfp4 on Blackwell. SGLang also documents FP8 and FP4 quantized KV cache with block scales."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">FP8 KV(H100·Llama-3.1-8B) 출력 +14.9%(450.3→517.5 tok/s)·ITL 15.18→12.93ms·디코드 기울기 54%·손익분기 ~7K 토큰 · NVFP4 KV 3.3~3.4× 룸(Qwen3.8-27B@160K 6.8→13.2→22.6) · Hopper 4비트 KV는 FP8보다 1.4~2.3× 느림</p>
+<h1>FP8 vs NVFP4 KV Cache Quantization in 2027: vLLM Serving Throughput, Memory Multiples and Cost per Million Tokens</h1>
+<p class="postmeta"><b>2026-12-29 확인</b> · 읽는 시간 약 22분 · 공식 출처 4곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">Quantizing the KV cache is one of the few serving flags that cuts memory and raises throughput at the same time. In vLLM's April 2026 validation, <code>--kv-cache-dtype fp8</code> on an H100 cut Llama-3.1-8B's per-token decode slope to <b>54% of BF16</b> and raised output throughput by <b>14.9%</b> (450.3 → 517.5 tok/s at concurrency 8, 20K-token prompts). NVFP4 on Blackwell stores <b>3.3–3.4×</b> the KV cache of BF16 — Gemma 4 31B at 256K tokens fits 1.9 full-length requests in BF16, 3.6 in FP8 and <b>6.4 in NVFP4</b>. This guide covers what the speedups actually are, where FP4 is slower than FP8 (Hopper), and how to convert the gain into cost per million tokens.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · vLLM blog (22 Apr 2026), JarvisLabs (7 Dec 2026), arXiv:2611.30027 (8 Dec 2026), SGLang quantized-KV docs</dd></div>
+  <div><dt>FP8 KV on H100 (Llama-3.1-8B)</dt><dd>Decode ITL slope 4.37e-05 → 2.37e-05 ms/token (54%) · intercept 6.44 → 6.58 ms · break-even context ~7K tokens</dd></div>
+  <div><dt>FP8 throughput at concurrency 8</dt><dd>Llama-3.1-8B 450.3 → 517.5 tok/s (+14.9%) · median ITL 15.18 → 12.93 ms · TTFT 763.6 → 742.8 ms</dd></div>
+  <div><dt>Hybrid MoE (gpt-oss-20b)</dt><dd>+4.8% output throughput (831.6 → 871.8 tok/s) only with skip-sliding-window; ITL slope 8.94e-06 → 6.34e-06 (71%)</dd></div>
+  <div><dt>KV room vs BF16</dt><dd>FP8 just short of 2× · NVFP4 3.3–3.4×; Qwen3.8-27B @160K: 6.8 → 13.2 → 22.6 concurrent requests; Gemma 4 31B @256K: 1.9 → 3.6 → 6.4</dd></div>
+  <div><dt>NVFP4 effective size</dt><dd>0.5 bytes data + 1/16 byte block scale per value (≈0.5625 B) vs 2 B BF16 — block scales trim the raw 4× to ~3.5×</dd></div>
+  <div><dt>Hopper 4-bit caveat</dt><dd>vLLM's shipped NVFP4 KV kernels decode 1.4–2.3× slower than FP8 on H200 at batch ≥8; a research kernel reaches 1.12–1.64× faster than FP8</dd></div>
+  <div><dt>Accuracy at long context</dt><dd>4-bit KV at 120K tokens lost ~15 points vs BF16 — "about as much as vLLM's default FP8 path" in that test</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#fp8">1. FP8 KV cache: the measured gain on Hopper</a></li>
+<li><a href="#fp4">2. NVFP4 on Blackwell: 3.3–3.4× the KV room</a></li>
+<li><a href="#hopper4bit">3. The Hopper FP4 trap: 4-bit isn't automatically faster</a></li>
+<li><a href="#accuracy">4. Accuracy at long context: what the tests show</a></li>
+<li><a href="#cost">5. Turning the speedup into cost per million tokens</a></li>
+<li><a href="#checklist">6. Deployment checklist</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="fp8">1. FP8 KV cache: the measured gain on Hopper</h2>
+<p>vLLM's <code>--kv-cache-dtype fp8</code> quantizes K and V to FP8 (e4m3) and runs the whole attention computation — QK and Score·V matmuls — in FP8. The vLLM team validated it across decoder-only and MoE models on Hopper (H100, FlashAttention-3) and Blackwell.</p>
+<div class="tbl"><table>
+<thead><tr><th>Workload (1× H100, concurrency 8, ~20K in / ~2K out)</th><th>Median TTFT</th><th>Median ITL</th><th>Output tok/s</th><th>Gain</th></tr></thead>
+<tbody>
+<tr><td>Llama-3.1-8B — BF16 KV</td><td>763.6 ms</td><td>15.18 ms</td><td>450.3</td><td>—</td></tr>
+<tr><td>Llama-3.1-8B — FP8 KV</td><td>742.8 ms</td><td>12.93 ms</td><td>517.5</td><td>+14.9% throughput, −13.0% runtime</td></tr>
+<tr><td>gpt-oss-20b — BF16 KV</td><td>468.9 ms</td><td>8.09 ms</td><td>831.6</td><td>—</td></tr>
+<tr><td>gpt-oss-20b — FP8 KV (full)</td><td>451.7 ms</td><td>7.90 ms</td><td>853.0</td><td>+2.6%</td></tr>
+<tr><td>gpt-oss-20b — FP8, skip sliding-window layers</td><td>456.4 ms</td><td>7.70 ms</td><td>871.8</td><td>+4.8%</td></tr>
+</tbody></table></div>
+<p>The single-request sweep explains the mechanism: fitting the Inter-Token Latency against context length, FP8 nearly halved the decode slope (4.37e-05 → 2.37e-05 ms/token) with almost no intercept penalty (6.44 → 6.58 ms), pulling the break-even context down to about <b>7K tokens</b>. At longer contexts FP8 also gave slight TTFT speedups.</p>
+<ul>
+  <li><b>Why the gains differ:</b> the 2× memory saving lets the scheduler pack more concurrent requests into the same KV space — at higher concurrency or longer context, FP8's memory benefit compounds while BF16 would hit OOM or need aggressive eviction.</li>
+  <li><b>Hybrid-attention models:</b> keep small sliding-window layers in BF16 (skip-SW). Quantizing bounded layers adds constant overhead with no long-context memory saving.</li>
+  <li><b>Large head dimensions:</b> for <code>head_dim = 256</code> models, prefill can still regress with FP8 — test before enabling.</li>
+</ul>
+
+<h2 id="fp4">2. NVFP4 on Blackwell: 3.3–3.4× the KV room</h2>
+<p>On Blackwell GPUs, vLLM's <code>--kv-cache-dtype nvfp4</code> stores each logical KV value in 0.5 bytes of packed FP4 data plus a 1/16-byte block scale (≈0.5625 B vs 2 B BF16). JarvisLabs measured the room from vLLM's startup log in December 2026:</p>
+<div class="tbl"><table>
+<thead><tr><th>Model and full-length context</th><th>BF16</th><th>FP8</th><th>NVFP4</th><th>NVFP4 vs BF16</th></tr></thead>
+<tbody>
+<tr><td>Qwen3.8-27B @ 160K tokens — requests that fit at once</td><td>6.8</td><td>13.2</td><td>22.6</td><td>3.3×</td></tr>
+<tr><td>Gemma 4 31B @ 256K tokens — requests that fit at once</td><td>1.9</td><td>3.6</td><td>6.4</td><td>3.4×</td></tr>
+</tbody></table></div>
+<p>SGLang's documentation makes the same point about block scaling: "FP4 and FP8 quantization require additional memory for block-based scaling factors, which reduces the effective memory savings compared to the raw bit-width reduction." Budget <b>≈3.4× for NVFP4</b> and <b>≈1.9× for FP8</b> rather than 4× and 2×.</p>
+
+<h2 id="hopper4bit">3. The Hopper FP4 trap: 4-bit isn't automatically faster</h2>
+<p>H100 and H200 have no FP4 tensor hardware. A December 2026 paper (arXiv:2611.30027) measured vLLM's shipped 4-bit KV kernels on H200 and found them <b>1.4–2.3× slower than FP8 at batch 8 and above</b> — the kernels executed 2–6× more thread instructions per byte than the H200 memory bandwidth allows. With a custom kernel cutting instruction count, 4-bit decode ran <b>1.12–1.64× faster than FlashInfer FP8</b> at batch ≥8 and held <b>1.63× more tokens</b>, but sustained serving gains were established only on Qwen3-32B (≥1.20× request rate), not on Llama-3.1-8B or Qwen2.5-72B.</p>
+<p class="notebox"><b>Practical rule:</b> on Hopper, use <b>FP8</b>. On Blackwell (B200/B300), NVFP4 is a real option — a vendor NVFP4 kernel on B300 was faster than the research port in the same comparison — but verify throughput and accuracy on your own model.</p>
+
+<h2 id="accuracy">4. Accuracy at long context: what the tests show</h2>
+<ul>
+  <li>At <b>120K tokens</b>, a 4-bit KV cache lost ~15 points versus BF16 KV — described by the authors as "about as much as vLLM's default FP8 path" at that length. Losses above ~3.5 points against BF16 KV were excluded on five models in their accuracy sweep.</li>
+  <li>vLLM says FP8 preserves "near-baseline accuracy" on validated paths — but long context is where quantization error accumulates, so run your own eval on prompts near your maximum context.</li>
+  <li>If a task is highly sensitive to exact recall over a long document (legal, medical, codebase QA), benchmark at 80–120K tokens before switching; consider keeping BF16 for the eval-critical path.</li>
+</ul>
+
+<h2 id="cost">5. Turning the speedup into cost per million tokens</h2>
+<p>Because GPU cost per hour is fixed, a throughput gain of <i>g</i> lowers cost per token by <i>1/(1+g)</i>. At an illustrative $4.00 per GPU-hour for an H100 and the vLLM Llama-3.1-8B numbers (450.3 → 517.5 tok/s, 1.149×):</p>
+<div class="tbl"><table>
+<thead><tr><th>Metric</th><th>BF16 KV</th><th>FP8 KV</th><th>Change</th></tr></thead>
+<tbody>
+<tr><td>Output tokens / GPU-hour</td><td>1.621 M</td><td>1.863 M</td><td>+14.9%</td></tr>
+<tr><td>GPU cost per 1M output tokens</td><td>$2.47</td><td>$2.15</td><td>−13.0%</td></tr>
+<tr><td>Concurrent 160K requests per GPU (27B-class, JarvisLabs)</td><td>6.8</td><td>13.2</td><td>+94%</td></tr>
+<tr><td>Requests per GPU-hour at fixed latency (illustrative)</td><td>1.00×</td><td>1.15×</td><td>+15%</td></tr>
+</tbody></table></div>
+<p>On a fleet burning $30,000/month of H100 time, a 13% effective cost cut is about <b>$3,900/month</b> — from a single deployment flag, provided your workload is decode-heavy and long-context.</p>
+
+<h2 id="checklist">6. Deployment checklist</h2>
+<ol class="steps">
+  <li><b>Check the model type.</b> Hybrid sliding-window models → use FP8 with skip-SW; <code>head_dim</code> 256 → test prefill first.</li>
+  <li><b>Match format to GPU.</b> H100/H200 → FP8. B200/B300 → benchmark NVFP4 vs FP8 on your model and batch profile.</li>
+  <li><b>Budget memory with scales.</b> ≈1.9× for FP8 KV, ≈3.4× for NVFP4 — not 2× and 4×.</li>
+  <li><b>Re-measure at your real batch and context.</b> The 14.9% figure is concurrency 8, ~20K input, ~2K output; single-request decode benefits most at contexts above ~7K.</li>
+  <li><b>Run a long-context accuracy eval</b> (80–120K tokens) against BF16 before flipping production traffic.</li>
+  <li><b>Watch TTFT separately.</b> Memory-bound decode speeds up; prefill may not. If TTFT is your SLO, pair with chunked prefill or disaggregated prefill.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much faster is FP8 KV cache in vLLM?</summary><p>On an H100 serving Llama-3.1-8B at concurrency 8 (20K input, 2K output), FP8 KV cache raised output throughput 14.9% (450.3 → 517.5 tok/s), cut median inter-token latency from 15.18 to 12.93 ms and reduced total runtime 13%. Per-token decode cost fell to 54% of BF16 past about 7K tokens of context.</p></details>
+  <details><summary>How much KV cache memory does NVFP4 save?</summary><p>About 3.3–3.4× versus BF16 after block-scale overhead (0.5 byte data + 1/16 byte scale per value). In vLLM's startup log, a 27B model at 160K context fit 6.8 concurrent requests in BF16, 13.2 in FP8 and 22.6 in NVFP4.</p></details>
+  <details><summary>Should I use NVFP4 KV cache on H100 or H200?</summary><p>Not for throughput today. On Hopper, vLLM's shipped 4-bit KV kernels decode 1.4–2.3× slower than FP8 at batch 8 and above because Hopper lacks FP4 hardware and the kernels issue too many instructions per byte. Use FP8 on Hopper; evaluate NVFP4 on B200/B300.</p></details>
+  <details><summary>Does KV cache quantization hurt answer quality?</summary><p>At normal context lengths, FP8 is near baseline on the validated paths. At very long context (120K tokens) the tests showed roughly a 15-point loss for 4-bit KV — comparable to vLLM's default FP8 path in that test. Run your own eval at the contexts you actually serve.</p></details>
+  <details><summary>Which flag turns it on?</summary><p>In vLLM: <code>--kv-cache-dtype fp8</code> (e4m3) or <code>--kv-cache-dtype nvfp4</code> on Blackwell. SGLang also documents FP8 and FP4 quantized KV cache with block scales.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://vllm.ai/blog/2026-04-22-fp8-kvcache" target="_blank" rel="noopener nofollow">vLLM Blog — The State of FP8 KV-Cache and Attention Quantization in vLLM (22 Apr 2026)</a><span class="d">H100 Llama-3.1-8B and gpt-oss-20b benchmarks; ITL slope and break-even; concurrency-8 throughput tables; skip-SW and head_dim caveats</span></li>
+  <li><a class="t" href="https://jarvislabs.ai/blog/kv-cache-quantization-fp8-nvfp4" target="_blank" rel="noopener nofollow">JarvisLabs — KV Cache Quantization, Measured: What FP8 and NVFP4 Cost in Accuracy (7 Dec 2026)</a><span class="d">KV room from vLLM startup log: 1.9× FP8, 3.3–3.4× NVFP4; concurrent requests at 160K/256K</span></li>
+  <li><a class="t" href="https://arxiv.org/html/2611.30027v3" target="_blank" rel="noopener nofollow">arXiv:2611.30027 — Faster than FP8 Without FP4 Hardware: 4-bit KV-Cache Decoding on Hopper GPUs (8 Dec 2026)</a><span class="d">vLLM NVFP4 1.4–2.3× slower than FP8 at batch ≥8; custom kernel 1.12–1.64× faster; 1.63× tokens; accuracy at 120K</span></li>
+  <li><a class="t" href="https://docs.sglang.io/docs/advanced_features/quantized_kv_cache" target="_blank" rel="noopener nofollow">SGLang — Quantized KV Cache documentation</a><span class="d">Block-scale overhead: nvfp4 = 0.5 B data + 1/16 B scale vs 2 B BF16</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-vllm-sglang-tensorrt-llm-serving-latency-throughput-2026.html"><span class="gcat">AI·개발</span><span class="gt">vLLM vs SGLang vs TensorRT-LLM in 2026: TTFT, ITL, Throughput per GPU and Memory Efficiency Benchmarks</span><span class="gd">vLLM v0.34.0 (16 Nov 2026), SGLang v1.0.0 (4 Dec), TensorRT-LLM v1.3.0 (20 No…</span></a>
+<a class="gcard" href="en-speculative-decoding-mtp-eagle-throughput-cost-2026.html"><span class="gcat">AI·개발</span><span class="gt">Speculative Decoding in 2027: EAGLE-3 vs MTP vs n-gram Drafting — Batch-Size Speedup Curve and Cost per Million Tokens</span><span class="gd">On one H100, SGLang shows Llama-3.1-8B rising from 158 tok/s to 244 (EAGLE-2)…</span></a>
+<a class="gcard" href="en-kv-cache-offload-lmcache-mooncake-dynamo-cost-2026.html"><span class="gcat">AI·개발</span><span class="gt">KV Cache Offloading in 2027: LMCache vs Mooncake vs Tutti — DRAM and SSD Tiering Cost per Session</span><span class="gd">Offloading KV cache from GPU HBM to CPU DRAM and NVMe SSD lets one GPU hold f…</span></a>
+<a class="gcard" href="en-gpu-vram-sizing-llm-inference-weights-kv-cache-quantization-2026.html"><span class="gcat">AI·개발</span><span class="gt">GPU VRAM Sizing for LLM Inference: Weights, KV Cache, Quantization &amp; vLLM gpu_memory_utilization (2026)</span><span class="gd">Checked 2026-12-20. Weights = params x bytes: Llama 3.1 70B (70,553,706,496 p…</span></a>
+<a class="gcard" href="en-cheapest-gpu-for-llm-inference-a100-l40s-h100-h200-mi300x-2026.html"><span class="gcat">AI·개발</span><span class="gt">Cheapest GPU for LLM Inference in 2027: A100, L40S, H100, H200 and MI300X Rentals, tok/s and Cost per Token (Dec 2026)</span><span class="gd">A100 80GB rents from about $0.48/hr (community clouds) to $1.65/hr and remain…</span></a>
+<a class="gcard" href="en-vllm-sglang-kubernetes-production-gpu-sharing-autoscaling-2026.html"><span class="gcat">AI·개발</span><span class="gt">Running vLLM &amp; SGLang on Kubernetes in Production: GPU Sharing (MIG/MPS), KV-Cache Routing &amp; Autoscaling (2026–2027)</span><span class="gd">Production stack for vLLM v0.34 and SGLang v1.0: vLLM Router (Rust; round_rob…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 694편과 생활 가이드 2066편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). Benchmark results depend on GPU model, vLLM/SGLang version, model architecture, batch size and context length. Verify throughput and accuracy on your own workload before switching production serving.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-29 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

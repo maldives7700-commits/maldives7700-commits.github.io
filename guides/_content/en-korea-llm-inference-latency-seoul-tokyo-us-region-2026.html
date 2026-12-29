@@ -1,0 +1,95 @@
+<p class="lead">From Seoul, calling a US-hosted LLM API pays a network tax before the model starts thinking: measured median TCP round-trip times from a Korean VPS were <b>43 ms to OpenAI, 48 ms to Anthropic and 35 ms to Google</b> — because those APIs route to nearby POPs — while from US West the same endpoints measured <b>182 ms, 174 ms and 155 ms</b>. Median time-to-first-token for GPT-4o streaming was <b>312 ms from Korea vs 487 ms from US West</b>, and a full 500-token reply took 3.8 s vs 5.6 s. This guide lays out Seoul–Tokyo–US–Singapore latency, what each region costs, and how to decide where Korean users' inference should run in 2027.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · VPC.KR regional API latency benchmark (published 23 Mar 2026), Azure inter-region RTT statistics (Jul 2026 via ColoPrice), GMI Cloud and n4n latency analyses (Jul 2026)</dd></div>
+  <div><dt>Korean VPS → API RTT (median)</dt><dd>OpenAI 43 ms · Anthropic 48 ms · Gemini 35 ms</dd></div>
+  <div><dt>Tokyo → API RTT (median)</dt><dd>OpenAI 39 ms · Anthropic 51 ms · Gemini 38 ms</dd></div>
+  <div><dt>US West → API RTT (median)</dt><dd>OpenAI 182 ms · Anthropic 174 ms · Gemini 155 ms · Ireland 231 ms (OpenAI)</dd></div>
+  <div><dt>TTFT, GPT-4o streaming (median)</dt><dd>Korea 312 ms · Tokyo 305 · Singapore 380 · US West 487 · Ireland 544</dd></div>
+  <div><dt>Full 500-token completion (median)</dt><dd>Korea 3.8 s · Tokyo 3.7 s · Singapore 4.4 s · US West 5.6 s · Ireland 6.1 s</dd></div>
+  <div><dt>Cloud-region RTT (Azure, Jul 2026 P50)</dt><dd>Tokyo–Seoul 29 ms · Singapore–Seoul 68 ms · Jakarta–Seoul 80 ms · Tokyo–N. Virginia 162 ms · Seoul–N. Virginia 185 ms · Tokyo–Dallas 129 ms</dd></div>
+  <div><dt>Same-country floor</dt><dd>5–30 ms round trip (GMI); a Seoul user → Seoul endpoint typically 5–20 ms</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="rtt">1. Round-trip time from each region to major LLM APIs</h2>
+<div class="tbl"><table>
+<thead><tr><th>Probe location</th><th>api.openai.com RTT (median / P95)</th><th>api.anthropic.com RTT</th><th>Gemini API RTT</th></tr></thead>
+<tbody>
+<tr><td>Korean VPS</td><td>43 / 58 ms</td><td>48 ms</td><td>35 ms</td></tr>
+<tr><td>Japan (Tokyo)</td><td>39 / 52 ms</td><td>51 ms</td><td>38 ms</td></tr>
+<tr><td>Singapore</td><td>78 / 95 ms</td><td>85 ms</td><td>62 ms</td></tr>
+<tr><td>US West (Oregon)</td><td>182 / 210 ms</td><td>174 ms</td><td>155 ms</td></tr>
+<tr><td>Europe (Ireland)</td><td>231 / 268 ms</td><td>—</td><td>—</td></tr>
+</tbody></table></div>
+<p>Korea and Tokyo are nearly identical because frontier APIs terminate at regional edge POPs (Google's global backbone gives Gemini the lowest Korean figure). The jump is to US-hosted endpoints. The benchmark was taken in Q1 2025 from standard cloud VPS instances with 100 samples per location — treat the absolute numbers as dated and re-measure from your own VPC, but the <b>ratio</b> (Korea ≈ Tokyo, both ~4× faster than US West on RTT) holds structurally.</p>
+
+<h2 id="ttft">2. Time to first token and full response</h2>
+<div class="tbl"><table>
+<thead><tr><th>Location</th><th>GPT-4o median TTFT</th><th>GPT-4o P95 TTFT</th><th>Full 500 tokens (median)</th><th>Claude median TTFT</th><th>Gemini median TTFT</th></tr></thead>
+<tbody>
+<tr><td>Korean VPS</td><td>312 ms</td><td>445 ms</td><td>3.8 s</td><td>328 ms</td><td>298 ms</td></tr>
+<tr><td>Tokyo</td><td>305 ms</td><td>438 ms</td><td>3.7 s</td><td>335 ms</td><td>302 ms</td></tr>
+<tr><td>Singapore</td><td>380 ms</td><td>512 ms</td><td>4.4 s</td><td>401 ms</td><td>348 ms</td></tr>
+<tr><td>US West</td><td>487 ms</td><td>638 ms</td><td>5.6 s</td><td>468 ms</td><td>432 ms</td></tr>
+<tr><td>Ireland</td><td>544 ms</td><td>710 ms</td><td>6.1 s</td><td>—</td><td>—</td></tr>
+</tbody></table></div>
+<p>The US West penalty is <b>+175 ms TTFT</b> and <b>+1.8 s per 500-token answer</b> versus Seoul — roughly what a user perceives as "this AI feels slow". Note the full-response gap is larger than the RTT gap because the streaming leg of every chunk also crosses the Pacific.</p>
+
+<h2 id="physics">3. The physics floor between regions</h2>
+<p>Light in fibre travels at ~200,000 km/s. A great-circle path from Singapore to Ashburn (15,500 km) is ~77 ms one-way, ~155 ms round trip before a single switch; real routing pushes that to <b>180–220 ms</b> and observed APAC-to-US API RTT often lands at <b>230–300 ms</b> because of peering and hops. Regional cloud-to-cloud figures from Azure's July 2026 statistics show the same geography:</p>
+<div class="tbl"><table>
+<thead><tr><th>Route</th><th>RTT (ms, P50)</th><th>What it means for a Korean product</th></tr></thead>
+<tbody>
+<tr><td>Tokyo ↔ Seoul</td><td>29</td><td>A Tokyo inference region adds ~30 ms to every request — barely noticeable, and far better than US or EU</td></tr>
+<tr><td>Singapore ↔ Seoul</td><td>68</td><td>Workable for async or batch; +68 ms hurts real-time voice</td></tr>
+<tr><td>Tokyo ↔ N. Virginia</td><td>162</td><td>US East inference costs +160 ms per request from Korea</td></tr>
+<tr><td>Seoul ↔ N. Virginia</td><td>185</td><td>US East from Seoul cloud regions ~185 ms</td></tr>
+<tr><td>Jakarta ↔ Seoul</td><td>80</td><td>SEA expansion later means 70–90 ms across the region</td></tr>
+<tr><td>Same country</td><td>5–30</td><td>Seoul-hosted inference: 5–20 ms to Seoul users</td></tr>
+</tbody></table></div>
+<p>US West to Tokyo is roughly 100–130 ms one-way (GMI Cloud), i.e. 200–260 ms round trip — which is why a US-hosted API feels ~150–250 ms slower than a regional endpoint even when GPU compute is identical.</p>
+
+<h2 id="options">4. Where Korean inference can run in 2027</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Network from Seoul</th><th>Typical price anchor (Dec 2026)</th><th>Best for</th><th>Watch out for</th></tr></thead>
+<tbody>
+<tr><td>Frontier API (OpenAI, Anthropic, Gemini) via regional POPs</td><td>35–50 ms RTT (measured to POP)</td><td>List per-token prices</td><td>Frontier quality, zero ops</td><td>Data leaves Korea; US-hosted long-context jobs slower</td></tr>
+<tr><td>Self-hosted in Seoul cloud (AWS Seoul ap-northeast-2, Naver Cloud KR-1/2, KT Cloud, OnPod Incheon)</td><td>5–20 ms to Seoul users</td><td>AWS Seoul p5.48xlarge ~$76/hr node; OnPod Incheon H100 ₩4,965/hr incl. VAT; Korean providers quote won with tax invoice</td><td>PIPA-sensitive workloads, voice agents, sub-100 ms TTFT</td><td>B300 supply is thin in Korea — ask for lead time</td></tr>
+<tr><td>Tokyo region (GPU cloud or managed API in Japan)</td><td>~29 ms</td><td>Global neocloud list prices</td><td>Broad GPU choice, good latency compromise</td><td>Cross-border data transfer still needs review</td></tr>
+<tr><td>US West GPU cloud / API</td><td>~100–130 ms one-way</td><td>Cheapest list GPU rates (H100 ~$4, B200 ~$8, B300 ~$10.5/GPU-hr)</td><td>Training and offline batch; non-interactive workloads</td><td>+175 ms TTFT and +1.8 s per reply for Korean users</td></tr>
+<tr><td>Edge/API gateway with failover</td><td>Adds 25–250 ms (see gateway guide)</td><td>Free to custom</td><td>Resilience across regions</td><td>A gateway doesn't fix geography — fallback to US still crosses the Pacific</td></tr>
+</tbody></table></div>
+
+<h2 id="decide">5. A decision rule for Korean apps</h2>
+<ol class="steps">
+  <li><b>Voice and real-time chat (first token must feel instant):</b> host the model in Seoul or use a regional API POP; keep total budget under 600 ms TTFT. Every 100 ms of network RTT eats 15–20% of the budget.</li>
+  <li><b>Text chat, tools and agents:</b> regional API POPs (35–50 ms) are fine; avoid US East/West endpoints for interactive paths.</li>
+  <li><b>Batch, reports, classification and eval:</b> latency does not matter — send to US West or Batch tiers where GPUs are cheapest, and pick a 40–50% discounted processing tier.</li>
+  <li><b>PIPA and AI Framework Act checks:</b> if prompts must not leave Korea, self-host in a Seoul region or use a sovereign/korean-hosted offer and confirm where logs are stored.</li>
+  <li><b>Measure, don't assume:</b> the Q1 2025 numbers are old; time the first streamed token from a cloud instance in the same region as your users, to the provider direct and through any gateway, for at least an hour.</li>
+  <li><b>Check peering on weekends and evening peaks:</b> congestion on trans-Pacific segments shows up as P95/P99 spikes, not median changes.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Why is an LLM API slower from Seoul than from the US?</summary><p>Network distance. Measured median RTT to OpenAI was 43 ms from a Korean VPS versus 182 ms from US West; median GPT-4o TTFT was 312 ms vs 487 ms, and a 500-token reply took 3.8 s vs 5.6 s. Streaming thousands of tokens across the Pacific adds latency to every chunk.</p></details>
+  <details><summary>Is a Tokyo inference region almost as fast as Seoul for Korean users?</summary><p>Yes. Azure measured Tokyo–Seoul RTT at 29 ms (July 2026 P50), and the OpenAI API TTFT from Tokyo (305 ms) roughly matched Korean VPS (312 ms). A Tokyo region adds only ~30 ms compared to Seoul, versus 100–185 ms for the US.</p></details>
+  <details><summary>What latency should a voice agent target in Korea?</summary><p>Aim for a first-token budget under 600 ms end-to-end. From Seoul, a local GPU endpoint costs 5–20 ms of network RTT; regional frontier APIs cost 35–50 ms; a hosted gateway may add 25–250 ms more. Anything hosted in the US adds 150–250 ms before compute starts.</p></details>
+  <details><summary>Where can Korean teams rent GPUs inside Korea?</summary><p>Public cloud regions in Seoul include AWS ap-northeast-2 (H100 p5 nodes), Naver Cloud KR-1/KR-2 and KT Cloud. Newer hourly offers in late 2026 include OnPod's Incheon H100 at ₩4,965/hr and B300 at ₩13,000/hr in Gwangju, and quote-based Seoul B300 clusters around $3.20/GPU-hour (8-GPU minimum, InfiniBand) — verify what is included.</p></details>
+  <details><summary>Can a gateway make a US API faster from Korea?</summary><p>No. A gateway cannot beat the speed of light: a request routed from Korea to a US-hosted model still crosses the Pacific. A gateway can add failover or route to a regional model, but geography stays the floor.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://vpc.kr/en/blog/openai-api-latency-benchmark-korean-vps-2025" target="_blank" rel="noopener nofollow">VPC.KR — OpenAI API Latency Benchmark: Korean VPS vs US &amp; Singapore (23 Mar 2026)</a><span class="d">TCP RTT, TTFT and 500-token completion from Korean VPS, Tokyo, Singapore, US West, Ireland; OpenAI, Anthropic, Gemini</span></li>
+  <li><a class="t" href="https://coloprice.com/latency/" target="_blank" rel="noopener nofollow">ColoPrice — Data Center Latency Between 14 Markets: RTT in ms (Azure statistics, Jul 2026)</a><span class="d">Tokyo–Seoul 29 ms, Singapore–Seoul 68 ms, Seoul–N. Virginia 185 ms, Tokyo–N. Virginia 162 ms</span></li>
+  <li><a class="t" href="https://www.gmicloud.ai/en/blog/multi-region-llm-inference-how-to-optimize-latency-for-global-ai-applications" target="_blank" rel="noopener nofollow">GMI Cloud — Multi-Region LLM Inference: How to Optimize Latency (28 Jul 2026)</a><span class="d">Reference RTT ranges; US West–Tokyo 100–130 ms one-way; same-country 5–30 ms; TTFT decomposition</span></li>
+  <li><a class="t" href="https://n4n.ai/blog/why-apac-users-see-higher-latency-on-us-based-llm-apis/" target="_blank" rel="noopener nofollow">n4n AI — Why APAC users see higher latency on US-based LLM APIs (18 Jul 2026)</a><span class="d">Fiber speed-of-light calculation; realistic 180–220 ms floor; observed 230–300 ms APAC→US; 600–1200 ms TTFT vs 250–400 ms regional</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language reference compiled on 2026-12-29 (KST). Latency figures come from third-party benchmarks taken at different dates and cloud networks; prices and region availability change frequently. Measure from your own environment before sizing an architecture.</div>

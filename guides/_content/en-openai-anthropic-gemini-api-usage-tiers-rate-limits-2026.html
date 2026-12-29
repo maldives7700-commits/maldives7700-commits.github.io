@@ -1,0 +1,111 @@
+<p class="lead">Your API's 429 errors are usually a <b>tier</b> problem, not a traffic spike. OpenAI moved from five paid tiers to three — <b>Build, Launch and Grow</b> — on 6 October 2026, qualifying at $5, $100 and $500 of total credit purchases, while Anthropic's Start/Build/Scale tiers are earned by usage history, not deposits, and Google's Gemini API moves a billing account through three spend-based tiers. This guide lists the December 2026 limits side by side, explains what counts toward each meter (cache reads do not count at Anthropic; cached tokens do count at OpenAI), and shows how to raise a ceiling before launch day.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · OpenAI rate-limits guide, Anthropic and Google limits as compiled 5 Dec 2026 (Going Stellar) and 24 Oct 2026 (Dbggr)</dd></div>
+  <div><dt>OpenAI tiers (since 6 Oct 2026)</dt><dd>Free $100/mo · Build ($5 purchased) $500/mo · Launch ($100) $5,000/mo · Grow ($500) $200,000/mo — three paid tiers, down from five</dd></div>
+  <div><dt>OpenAI limits, Astra/Sol/Terra</dt><dd>Build 5,000 RPM / 1M TPM · Launch 10,000 / 4M · Grow 15,000 / 40M; Luna: 5,000/2M · 10,000/10M · 30,000/180M</dd></div>
+  <div><dt>Anthropic tiers</dt><dd>Start (cap $500) · Build ($1,000) · Scale ($200,000) · Custom; plus an Evaluation tier for new orgs — placement is automatic, "no deposit moves you up"</dd></div>
+  <div><dt>Anthropic limits, Claude 5.5 family</dt><dd>Start 1,000 RPM / 2M ITPM / 400K OTPM · Build 5,000 / 5M / 1M · Scale 10,000 / 10M / 2M; cache reads do not count toward ITPM</dd></div>
+  <div><dt>Gemini API tiers</dt><dd>Tier 1: billing linked, $250/mo cap, $10 per 10 min · Tier 2: $100 paid + 3 days, $2,000 cap · Tier 3: $1,000 paid + 30 days, $20,000+ cap — per-model RPM/TPM only in AI Studio</dd></div>
+  <div><dt>Limits scope</dt><dd>OpenAI per organisation and project · Anthropic per organisation/model bucket · Google per project, controlled by the billing account tier</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="openai">1. OpenAI: three paid tiers and what each unlocks</h2>
+<p>Since 6 October 2026, an organisation moves up automatically as its <b>total credit purchases</b> reach each threshold. Each tier carries a monthly usage limit that OpenAI sets, separate from any spend limit you configure yourself.</p>
+<div class="tbl"><table>
+<thead><tr><th>Tier</th><th>Qualification (total credit purchases)</th><th>Monthly usage limit</th><th>Astra / Sol / Terra — RPM / TPM</th><th>Luna — RPM / TPM</th></tr></thead>
+<tbody>
+<tr><td>Free</td><td>Allowed geography only</td><td>$100</td><td>Not published</td><td>Not published</td></tr>
+<tr><td>Build</td><td>$5</td><td>$500</td><td>5,000 / 1,000,000</td><td>5,000 / 2,000,000</td></tr>
+<tr><td>Launch</td><td>$100</td><td>$5,000</td><td>10,000 / 4,000,000</td><td>10,000 / 10,000,000</td></tr>
+<tr><td>Grow</td><td>$500</td><td>$200,000</td><td>15,000 / 40,000,000</td><td>30,000 / 180,000,000</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>TPM counts cached input too.</b> Prompt caching reduces cost but "does not change how rate limits are calculated" — 1M TPM is 1M input tokens including cache hits, and <b>failed requests count too</b>.</li>
+  <li><b>Ramp rule above ~1M TPM.</b> OpenAI asks that increases be no more than 50% every 15 minutes — relevant if you burst with Batch or a big rollout.</li>
+  <li><b>Spend alerts vs hard limits.</b> A spend alert only notifies; a hard spend limit makes affected requests return HTTP 429. Set the hard limit intentionally, not by accident.</li>
+  <li><b>Where to look.</b> Settings → Organization → Limits shows the per-model numbers for your tier; some model families share a combined limit and long-context requests have a separate limit.</li>
+</ul>
+
+<h2 id="anthropic">2. Anthropic: usage-history tiers, cache-aware meters</h2>
+<p>Anthropic consolidated its Claude API tiers to <b>Start, Build, Scale and Custom</b> in June 2026. New organisations may start in a lower <b>Evaluation</b> tier while they build history. Placement is automatic "based on usage history and account standing", and Anthropic's help centre is explicit that there is no deposit or purchase that moves you up.</p>
+<div class="tbl"><table>
+<thead><tr><th>Model bucket</th><th>Tier</th><th>RPM</th><th>Input TPM (ITPM)</th><th>Output TPM (OTPM)</th><th>Monthly spend cap</th></tr></thead>
+<tbody>
+<tr><td>Opus 5.5 / Sonnet 5.5 / Haiku 5.5</td><td>Start</td><td>1,000</td><td>2,000,000</td><td>400,000</td><td>$500</td></tr>
+<tr><td>Opus 5.5 / Sonnet 5.5 / Haiku 5.5</td><td>Build</td><td>5,000</td><td>5,000,000</td><td>1,000,000</td><td>$1,000</td></tr>
+<tr><td>Opus 5.5 / Sonnet 5.5 / Haiku 5.5</td><td>Scale</td><td>10,000</td><td>10,000,000</td><td>2,000,000</td><td>$200,000</td></tr>
+<tr><td>Fable 5.2 (5.1 and 5 share a bucket)</td><td>Start</td><td>1,000</td><td>500,000</td><td>100,000</td><td>$500</td></tr>
+<tr><td>Fable 5.2</td><td>Build</td><td>2,000</td><td>1,500,000</td><td>300,000</td><td>$1,000</td></tr>
+<tr><td>Fable 5.2</td><td>Scale</td><td>4,000</td><td>4,000,000</td><td>800,000</td><td>$200,000</td></tr>
+<tr><td>Older Opus 5 / Sonnet 5 / Sonnet 4.6 / Haiku 4.5 (shared)</td><td>Start</td><td>1,000</td><td>2,000,000</td><td>400,000</td><td>$500</td></tr>
+<tr><td>Older shared bucket</td><td>Build / Scale</td><td>5,000 / 10,000</td><td>5M / 10M</td><td>1M / 2M</td><td>$1,000 / $200,000</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Cache reads are free of ITPM.</b> For current models, only uncached input and cache writes count toward ITPM. Anthropic's own example: with a 2M ITPM limit and an 80% cache hit rate you can process about <b>10M input tokens a minute</b>. For agents and chat where most of each request is a repeated prefix, this matters more than the headline number.</li>
+  <li><b>Separate Opus/Sonnet/Haiku pools.</b> The 5.5 family models do not share a bucket with each other; Fable 5.1/5 share one and Mythos 5.1/5 another.</li>
+  <li><b>Batch API limits</b> are 1,000 / 2,000 / 4,000 RPM by tier, with queues of 200K / 300K / 500K and 100,000 requests per batch.</li>
+  <li><b>How to raise:</b> use "Request tier increase" on the Rate limits page once you are at least 50% of your current limits; above Scale, contact sales.</li>
+</ul>
+
+<h2 id="gemini">3. Google Gemini API: spend-based tiers and a 10-minute rolling cap</h2>
+<p>Google runs two separate limit systems for the same Gemini models: the <b>Gemini API</b> (AI Studio keys) and <b>Vertex AI</b> (Google Cloud). Which applies depends on the endpoint you call. Gemini API tiers are based on cumulative Google Cloud spend on the linked billing account and account age.</p>
+<div class="tbl"><table>
+<thead><tr><th>Gemini API tier</th><th>Qualification</th><th>Monthly spend cap</th><th>Rolling spend limit per 10 min</th></tr></thead>
+<tbody>
+<tr><td>Free</td><td>Active project</td><td>—</td><td>—</td></tr>
+<tr><td>Tier 1</td><td>Link an active billing account</td><td>$250</td><td>$10</td></tr>
+<tr><td>Tier 2</td><td>$100 paid and 3 days since first payment</td><td>$2,000</td><td>$50</td></tr>
+<tr><td>Tier 3</td><td>$1,000 paid and 30 days since first payment</td><td>$20,000–$100,000+</td><td>$200</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>The 10-minute meter triggers first.</b> Exceeding the rolling spend limit returns <code>429 RESOURCE_EXHAUSTED</code>; hitting the monthly cap pauses every project on the billing account until the 1st of next month.</li>
+  <li><b>Per-model RPM/TPM are not published.</b> Google says limits "can be viewed in Google AI Studio" and are not guaranteed; preview models get tighter limits. Tier upgrades are usually instant to Tier 1 and take up to 10 minutes after that.</li>
+  <li><b>Batch capacity is published:</b> for example 5 million enqueued tokens for Gemini 4 Argon and 3 million for Gemini 3.8 Flash at Tier 1, rising to 1 billion each at Tier 3.</li>
+  <li><b>Secondary reports disagree on the Tier 2 rolling limit</b> (some show $50, others $200 per 10 minutes). Check the rate-limits page in your own console rather than budgeting from a blog table.</li>
+</ul>
+
+<h2 id="what-counts">4. What counts toward each meter</h2>
+<div class="tbl"><table>
+<thead><tr><th>Meter</th><th>OpenAI</th><th>Anthropic</th><th>Gemini API</th></tr></thead>
+<tbody>
+<tr><td>Tokens counted</td><td>Input incl. cached input</td><td>Split: ITPM (uncached input + writes) and OTPM</td><td>Input tokens per minute</td></tr>
+<tr><td>Failed requests</td><td>Count</td><td>Count toward RPM</td><td>Count toward RPM</td></tr>
+<tr><td>Cache reads</td><td>Count toward TPM</td><td>Do not count toward ITPM</td><td>Not published</td></tr>
+<tr><td>Scope</td><td>Organisation + project</td><td>Organisation, per model bucket</td><td>Project (tier set by billing account)</td></tr>
+<tr><td>How to raise</td><td>Buy credits to cross $5 / $100 / $500</td><td>Usage history; request increase at ≥50% usage</td><td>Spend $100 / $1,000 + wait 3 / 30 days</td></tr>
+</tbody></table></div>
+
+<h2 id="capacity">5. Sizing a launch against these tiers</h2>
+<ol class="steps">
+  <li><b>Translate traffic into TPM.</b> 8,000 requests/hour × 1,500 input tokens = 12M input tokens/hour = <b>200K TPM</b>. On OpenAI Build (1M TPM) that is 20% of the ceiling — fine — but a 5× traffic day hits the limit.</li>
+  <li><b>Check the output meter separately on Claude.</b> 8,000 requests/hour × 400 output tokens = 3.2M/hour = ~53K OTPM, well under Start's 400K — input and cache are usually the binding constraint.</li>
+  <li><b>Pre-buy credits before launch.</b> On OpenAI, $100 of credit purchases moves you from Build to Launch automatically; do it a day early, not on launch morning.</li>
+  <li><b>Use cache-aware design on Anthropic.</b> A stable system prompt and document prefix turns cache reads into "free" ITPM capacity.</li>
+  <li><b>For Gemini, watch the 10-minute spend cap</b> — a big Batch upload or eval sweep can trip $10 (Tier 1) before the monthly cap is anywhere near.</li>
+  <li><b>Build 429 handling anyway.</b> Retry with exponential backoff and jitter, honour <code>retry-after</code>, and route overflow to a second provider (see our 429 fallback guide).</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How do I move up an OpenAI API usage tier?</summary><p>Usage tiers upgrade automatically as total credit purchases reach $5 (Build), $100 (Launch) and $500 (Grow), unlocking monthly usage limits of $500, $5,000 and $200,000 and higher RPM/TPM. You can also press "Upgrade tier" in Settings → Organization → Usage Tiers.</p></details>
+  <details><summary>Can I buy my way up Anthropic's tiers?</summary><p>No. Anthropic says placement is automatic based on usage history and account standing — "there's no deposit or purchase that moves you up." Once you are using at least 50% of current limits you can request a tier increase in the Claude Console; above Scale you contact sales.</p></details>
+  <details><summary>Do prompt-cache reads count against rate limits?</summary><p>It depends on the provider. Anthropic: cache reads do not count toward ITPM for current models, so an 80% cache hit rate on a 2M ITPM limit processes about 10M input tokens per minute. OpenAI: cached input still counts toward TPM, and failed requests count too.</p></details>
+  <details><summary>Why did my Gemini API request return 429 RESOURCE_EXHAUSTED before I hit the monthly cap?</summary><p>Google also applies a rolling spend limit per 10 minutes — $10 on Tier 1, $50–$200 on Tier 2, $200 on Tier 3 depending on the tier and the source you check. Hitting it returns 429 RESOURCE_EXHAUSTED. The monthly cap pauses all projects on the billing account until the next month.</p></details>
+  <details><summary>Are OpenAI rate limits per API key or per organisation?</summary><p>Per organisation and project. Anthropic's limits are per organisation with per-model buckets, and Google's Gemini API limits are per project with the tier set by the billing account.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://developers.openai.com/api/docs/guides/rate-limits" target="_blank" rel="noopener nofollow">OpenAI API — Rate limits guide (read 29 Dec 2026)</a><span class="d">Build/Launch/Grow tiers; $500–$200,000 monthly limits; RPM/TPM table; spend alerts vs hard limits; 50% per 15 min ramp guidance</span></li>
+  <li><a class="t" href="https://goingstellar.ro/research/llm-api-rate-limits-by-tier-december-2026-openai-anthropic-gemini-xai-deepseek/" target="_blank" rel="noopener nofollow">Going Stellar — LLM API rate limits by tier, Dec 2026 (5 Dec 2026)</a><span class="d">Anthropic Start/Build/Scale RPM, ITPM, OTPM and spend caps; Gemini tier table; Batch limits</span></li>
+  <li><a class="t" href="https://dbggr.dev/articles/ai-api-rate-limits-tiers/" target="_blank" rel="noopener nofollow">Dbggr — OpenAI, Claude and Gemini rate limits: usage tiers, quotas and 429s (24 Oct 2026)</a><span class="d">OpenAI 5→3 tier change on 6 Oct 2026; Anthropic cache-aware ITPM example; Gemini rolling 10-minute spend limits</span></li>
+  <li><a class="t" href="https://fourweekmba.com/gemini-api-tier-2-100-dollars-prepaid-2000-monthly-cap/" target="_blank" rel="noopener nofollow">FourWeekMBA — Gemini API Tier 2: $100 prepaid lifts monthly cap to $2,000 (25 Dec 2026)</a><span class="d">Tier 2 qualification; spend caps; 10-minute rolling limit</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language reference compiled on 2026-12-29 (KST). Rate limits, tier thresholds and model names change often and secondary reports can disagree. Check the provider's live limits page in your own console before sizing a launch.</div>

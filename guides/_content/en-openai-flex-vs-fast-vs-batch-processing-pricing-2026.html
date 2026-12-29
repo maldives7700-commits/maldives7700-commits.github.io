@@ -1,0 +1,116 @@
+<p class="lead">The same OpenAI model can cost <b>0.5× or 6×</b> its list price depending on which processing tier you send the request to. On the December 2026 price list, <b>gpt-6.3-astra is $8 input / $40 output per 1M tokens at Standard, $4 / $20 on Batch, $16 / $80 on Fast (2×, renamed from Priority on 30 July 2026) and $24 / $120 on Ultrafast</b>. Flex still bills at Batch rates on the models that support it but is being wound down and is unavailable on GPT-6.2 Astra and GPT-6.2 Sol. This guide lays out every multiplier, the 30%/40% background-mode discounts, the retirement date for Ultrafast promotional pricing (28 February 2027) and a worked monthly bill.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · OpenAI API pricing and Flex processing guides; plan2api and CalculatorAI price summaries (Oct–Nov 2026)</dd></div>
+  <div><dt>Multipliers vs Standard</dt><dd>Batch 0.5× · Flex 0.5× (where supported) · Background mode −30% (2 h) / −40% (8 h) · Fast 2× · Ultrafast 6× (after 28 Feb 2027 promo)</dd></div>
+  <div><dt>Standard (short, ≤272K input)</dt><dd>gpt-6.3-astra $8.00 / $40.00 · gpt-6.2-sol $2.00 / $10.00 · gpt-6.1-terra $1.00 / $5.00 · gpt-6-luna $0.10 / $0.50 per 1M tokens</dd></div>
+  <div><dt>Long context (&gt;272K input)</dt><dd>Long rates apply to all input and output tokens: astra $16 / $60 · sol $4 / $15 · terra $2 / $7.50 · luna $0.20 / $0.75</dd></div>
+  <div><dt>Fast (ex-Priority)</dt><dd>2× Standard — astra $16 / $80 · sol $4 / $20 · terra $2 / $10 · luna $0.20 / $1.00; up to ~2.5× faster output</dd></div>
+  <div><dt>Ultrafast</dt><dd>gpt-6.2-astra $24 / $120 · gpt-6.2-sol $6 / $30 (promotional, ends 28 Feb 2027 Pacific); from 1 Mar 2027 Ultrafast costs 6× Standard</dd></div>
+  <div><dt>Flex status</dt><dd>Batch-level pricing on Responses / Chat Completions with slower replies and <code>429 flex_unavailable</code>; beta winding down, unavailable on GPT-6.2 Astra and GPT-6.2 Sol</dd></div>
+  <div><dt>Add-ons</dt><dd>Regional processing +10% (models released on/after 5 Mar 2026) · FedRAMP +10% · Private Inference alpha +40%</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="table">1. Every processing tier, price per 1M tokens</h2>
+<p>OpenAI's pricing page lists four speeds — Standard, Fast, Ultrafast and Batch — with prompt-caching columns beside each. Rates below are short-context (up to 272,000 input tokens) list prices read on 29 December 2026.</p>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Standard in / out</th><th>Batch (0.5×) in / out</th><th>Flex (0.5×)</th><th>Fast (2×) in / out</th><th>Ultrafast</th></tr></thead>
+<tbody>
+<tr><td>gpt-6.3-astra</td><td>$8.00 / $40.00</td><td>$4.00 / $20.00</td><td>Not supported</td><td>$16.00 / $80.00</td><td>Not listed</td></tr>
+<tr><td>gpt-6.2-sol</td><td>$2.00 / $10.00</td><td>$1.00 / $5.00</td><td>Not supported (winding down)</td><td>$4.00 / $20.00</td><td>$6.00 / $30.00 promo → $12 / $60 (6×) from 1 Mar 2027</td></tr>
+<tr><td>gpt-6.1-terra</td><td>$1.00 / $5.00</td><td>$0.50 / $2.50</td><td>$0.50 / $2.50</td><td>$2.00 / $10.00</td><td>Not offered</td></tr>
+<tr><td>gpt-6-luna</td><td>$0.10 / $0.50</td><td>$0.05 / $0.25</td><td>$0.05 / $0.25</td><td>$0.20 / $1.00</td><td>Not offered</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Naming trap.</b> "Priority processing" was renamed <b>Fast mode</b> on 30 July 2026, and both <code>service_tier</code> values still work. Older articles that quote "Priority 2×" are describing Fast. Separately, the OpenAI page lists gpt-6.2-sol and gpt-6.1-terra while some October/November summaries still show gpt-6.1-sol and gpt-6-astra at different prices — always re-read the live pricing page before budgeting.</p>
+
+<h2 id="long">2. Long-context rates double input pricing</h2>
+<p>Above 272,000 input tokens (including cached input) the <b>Long</b> rate applies to every input and output token in that request — not just the tokens above the threshold.</p>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Short input / output</th><th>Long input / output</th><th>Long premium</th></tr></thead>
+<tbody>
+<tr><td>gpt-6.3-astra</td><td>$8.00 / $40.00</td><td>$16.00 / $60.00</td><td>2.0× input, 1.5× output</td></tr>
+<tr><td>gpt-6.2-sol</td><td>$2.00 / $10.00</td><td>$4.00 / $15.00</td><td>2.0× / 1.5×</td></tr>
+<tr><td>gpt-6.1-terra</td><td>$1.00 / $5.00</td><td>$2.00 / $7.50</td><td>2.0× / 1.5×</td></tr>
+<tr><td>gpt-6-luna</td><td>$0.10 / $0.50</td><td>$0.20 / $0.75</td><td>2.0× / 1.5×</td></tr>
+</tbody></table></div>
+<p>A 300K-token request on gpt-6.2-sol therefore costs 300K × $4/1M = $1.20 input instead of $0.60. If you send long documents repeatedly, chunking under 272K or moving to Batch (which has its own short/long columns) usually beats paying Long Standard rates.</p>
+
+<h2 id="caching">3. Prompt caching is the second multiplier</h2>
+<p>Cached input is about 5% of the Standard input price, and writes cost a premium: a 30-minute write is 1.25× input and a 12-hour write 2.5× input.</p>
+<div class="tbl"><table>
+<thead><tr><th>gpt-6.3-astra (short)</th><th>Price per 1M</th><th>vs input</th></tr></thead>
+<tbody>
+<tr><td>Input</td><td>$8.00</td><td>100%</td></tr>
+<tr><td>Cached input (read)</td><td>$0.40</td><td>5%</td></tr>
+<tr><td>30-minute cache write</td><td>$10.00</td><td>125%</td></tr>
+<tr><td>12-hour cache write</td><td>$20.00</td><td>250%</td></tr>
+</tbody></table></div>
+<p>With 80% of input tokens served from cache, the effective input price on gpt-6.2-sol falls from $2.00 to $0.20 × 0.80 + $2.00 × 0.20 = $0.56 per 1M — a 72% cut before any tier discount. Batch and Flex apply to cached columns too, so stacking caching with Batch compounds.</p>
+
+<h2 id="background">4. Background mode discounts (30% / 40%)</h2>
+<p>For models gpt-6.3-astra, gpt-6.2-astra, gpt-6.2-sol, gpt-6.1-terra and gpt-6-luna, eligible <b>background requests</b> in the Responses API get model token rates <b>30% below Standard for a 2-hour completion window</b> and <b>40% below Standard for an 8-hour window</b>. The discount applies to every eligible request, including follow-ups. This is now the recommended path for asynchronous work as Flex winds down — 40% off vs Flex's 50% off, but with a supported, documented window instead of beta capacity errors.</p>
+
+<h2 id="flex">5. Flex processing: Batch prices on interactive calls, with a catch</h2>
+<p>Flex sets <code>service_tier</code> to <code>flex</code> on Responses or Chat Completions requests. Tokens are priced at <b>Batch API rates</b> (0.5× Standard) with additional prompt-caching discounts, in exchange for slower responses and occasional resource unavailability. When capacity is short the API returns HTTP 429 with code <code>flex_unavailable</code> and <b>you are not charged for that attempt</b>.</p>
+<ul>
+  <li><b>Unavailable on the newest models.</b> GPT-6.2 Astra and GPT-6.2 Sol do not support Flex, and OpenAI says it will not add it to future models.</li>
+  <li><b>Beta wind-down.</b> OpenAI's Flex guide says the beta is winding down and a retirement date plus migration guidance will be posted. New workloads should plan around background mode or Batch.</li>
+  <li><b>Retry etiquette.</b> OpenAI asks callers to retry on Flex to keep its lower price; if you want to pay Standard for that request instead, get the caller's approval, honour the same delay, and set <code>service_tier</code> to <code>default</code>.</li>
+  <li><b>Batch is still the cleanest 50% off.</b> Batch runs asynchronous jobs that finish within 24 hours, pulls from a separate pool with higher rate limits and works on all four models including Astra.</li>
+</ul>
+
+<h2 id="fast">6. Fast and Ultrafast: paying 2× and 6× for speed</h2>
+<ul>
+  <li><b>Fast (2×):</b> up to ~2.5× faster output than Standard. Use it only where latency is the product — checkout support, live voice agents, interactive code review — and never for batch jobs or nightly reports.</li>
+  <li><b>Ultrafast:</b> only GPT-6.2 Astra and GPT-6.2 Sol. Promotional Ultrafast pricing <b>ends on 28 February 2027</b> (Pacific time); from 1 March 2027 Ultrafast costs <b>6× the Standard rate</b> ($12 / $60 for gpt-6.2-sol). Model any Ultrafast budget past Q1 2027 at the 6× rate.</li>
+  <li><b>Fast is not available for GPT-6 Astra with EU residency</b> — regional processing and fast mode do not combine on that model.</li>
+</ul>
+
+<h2 id="worked">7. Worked monthly bill: 300M input + 30M output tokens on gpt-6.2-sol</h2>
+<div class="tbl"><table>
+<thead><tr><th>Tier</th><th>Input cost</th><th>Output cost</th><th>Total / month</th><th>vs Standard</th></tr></thead>
+<tbody>
+<tr><td>Standard</td><td>$600</td><td>$300</td><td>$900</td><td>—</td></tr>
+<tr><td>Batch (0.5×)</td><td>$300</td><td>$150</td><td>$450</td><td>−$450</td></tr>
+<tr><td>Flex (0.5×, if supported)</td><td>$300</td><td>$150</td><td>$450</td><td>−$450</td></tr>
+<tr><td>Background 2 h (−30%)</td><td>$420</td><td>$210</td><td>$630</td><td>−$270</td></tr>
+<tr><td>Background 8 h (−40%)</td><td>$360</td><td>$180</td><td>$540</td><td>−$360</td></tr>
+<tr><td>Fast (2×)</td><td>$1,200</td><td>$600</td><td>$1,800</td><td>+$900</td></tr>
+<tr><td>Ultrafast promo (3×) — to 28 Feb 2027</td><td>$1,800</td><td>$900</td><td>$2,700</td><td>+$1,800</td></tr>
+<tr><td>Ultrafast after 1 Mar 2027 (6×)</td><td>$3,600</td><td>$1,800</td><td>$5,400</td><td>+$4,500</td></tr>
+</tbody></table></div>
+<p>If 70% of the volume is background/offline and 30% is interactive, a mixed policy (70% Batch, 20% Standard, 10% Fast) costs roughly $315 + $180 + $180 = <b>$675/month</b> versus $900 all-Standard — a 25% saving without touching product latency.</p>
+
+<h2 id="decide">8. How to decide the tier per request</h2>
+<ol class="steps">
+  <li><b>Can the user wait 24 hours?</b> → Batch. Always the default for backfills, nightly reports, classification, embeddings.</li>
+  <li><b>Can the user wait minutes to hours but needs a synchronous API?</b> → Background mode (2 h or 8 h window) or Flex where supported.</li>
+  <li><b>Is the user waiting on screen?</b> → Standard.</li>
+  <li><b>Does a 2.5× faster first-to-last token change conversion?</b> → Fast, for that 5–10% of traffic only.</li>
+  <li><b>Is Ultrafast needed after 1 March 2027?</b> Re-check the 6× price against your margin — most workloads cannot justify it.</li>
+  <li><b>Can the prompt prefix be cached?</b> Do that before choosing a tier; it is the largest single discount (95% off cached input).</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is OpenAI Flex processing still available in 2027?</summary><p>Flex still works on supported models as a beta at Batch-level pricing, but OpenAI says it is winding down the beta, is unavailable on GPT-6.2 Astra and GPT-6.2 Sol, and will not be added to future models. A retirement date has not been posted. For new asynchronous workloads, use background mode (30% off for 2 h, 40% off for 8 h) or Batch (50% off).</p></details>
+  <details><summary>What is Fast mode and how much does it cost?</summary><p>Fast mode is the former Priority processing, renamed 30 July 2026. It costs 2× Standard (for gpt-6.2-sol, $4 input / $20 output per 1M tokens) and gives up to about 2.5× faster output.</p></details>
+  <details><summary>How much does Ultrafast cost after the promotion?</summary><p>Promotional Ultrafast pricing for GPT-6.2 Astra and GPT-6.2 Sol ends 28 February 2027 (Pacific time). From 1 March 2027, Ultrafast costs 6× Standard — for gpt-6.2-sol that is $12 input / $60 output per 1M tokens.</p></details>
+  <details><summary>What happens when a request exceeds 272,000 input tokens?</summary><p>Long rates apply to all input and output tokens in that request. For gpt-6.2-sol that means $4 input and $15 output per 1M tokens instead of $2 and $10 — double the input cost — so chunking or Batch is usually cheaper.</p></details>
+  <details><summary>Do regional processing and FedRAMP add cost?</summary><p>Yes. Regional processing (data residency) adds 10% for models released on or after 5 March 2026, and FedRAMP adds 10%. For GPT-6.3 Astra the total premium is 10% when both apply. Private Inference (alpha) adds 40%.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener nofollow">OpenAI API — Pricing (read 29 Dec 2026)</a><span class="d">Standard, Fast, Ultrafast and Batch tables; prompt-caching write rates; long-context thresholds; background-mode 30%/40%; regional processing +10%</span></li>
+  <li><a class="t" href="https://developers.openai.com/api/docs/guides/flex-processing" target="_blank" rel="noopener nofollow">OpenAI API — Flex processing guide</a><span class="d">Beta wind-down notice; unavailable on GPT-6.2 Astra/Sol; 429 flex_unavailable is not charged; background mode discounts</span></li>
+  <li><a class="t" href="https://plan2api.com/openai-api-pricing" target="_blank" rel="noopener nofollow">Plan2API — OpenAI API Pricing 2026: Batch and Flex 50% off, Fast 2× (30 Oct 2026)</a><span class="d">Tier multipliers; Priority renamed Fast on 30 Jul 2026; Ultrafast 6×</span></li>
+  <li><a class="t" href="https://calculatorai.app/blog/openai-api-pricing-explained" target="_blank" rel="noopener nofollow">CalculatorAI — OpenAI API Pricing Explained: Tokens, Caching, Tiers (22 Sep 2026)</a><span class="d">Batch, Flex, Fast multipliers; regional processing +10%</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-29 (KST). OpenAI changes model names, prices and tier availability frequently — and Flex is in the middle of a wind-down. Confirm the live pricing page before signing a budget.</div>

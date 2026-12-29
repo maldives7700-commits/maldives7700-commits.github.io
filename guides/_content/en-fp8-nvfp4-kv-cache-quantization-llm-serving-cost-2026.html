@@ -1,0 +1,97 @@
+<p class="lead">Quantizing the KV cache is one of the few serving flags that cuts memory and raises throughput at the same time. In vLLM's April 2026 validation, <code>--kv-cache-dtype fp8</code> on an H100 cut Llama-3.1-8B's per-token decode slope to <b>54% of BF16</b> and raised output throughput by <b>14.9%</b> (450.3 → 517.5 tok/s at concurrency 8, 20K-token prompts). NVFP4 on Blackwell stores <b>3.3–3.4×</b> the KV cache of BF16 — Gemma 4 31B at 256K tokens fits 1.9 full-length requests in BF16, 3.6 in FP8 and <b>6.4 in NVFP4</b>. This guide covers what the speedups actually are, where FP4 is slower than FP8 (Hopper), and how to convert the gain into cost per million tokens.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · vLLM blog (22 Apr 2026), JarvisLabs (7 Dec 2026), arXiv:2611.30027 (8 Dec 2026), SGLang quantized-KV docs</dd></div>
+  <div><dt>FP8 KV on H100 (Llama-3.1-8B)</dt><dd>Decode ITL slope 4.37e-05 → 2.37e-05 ms/token (54%) · intercept 6.44 → 6.58 ms · break-even context ~7K tokens</dd></div>
+  <div><dt>FP8 throughput at concurrency 8</dt><dd>Llama-3.1-8B 450.3 → 517.5 tok/s (+14.9%) · median ITL 15.18 → 12.93 ms · TTFT 763.6 → 742.8 ms</dd></div>
+  <div><dt>Hybrid MoE (gpt-oss-20b)</dt><dd>+4.8% output throughput (831.6 → 871.8 tok/s) only with skip-sliding-window; ITL slope 8.94e-06 → 6.34e-06 (71%)</dd></div>
+  <div><dt>KV room vs BF16</dt><dd>FP8 just short of 2× · NVFP4 3.3–3.4×; Qwen3.8-27B @160K: 6.8 → 13.2 → 22.6 concurrent requests; Gemma 4 31B @256K: 1.9 → 3.6 → 6.4</dd></div>
+  <div><dt>NVFP4 effective size</dt><dd>0.5 bytes data + 1/16 byte block scale per value (≈0.5625 B) vs 2 B BF16 — block scales trim the raw 4× to ~3.5×</dd></div>
+  <div><dt>Hopper 4-bit caveat</dt><dd>vLLM's shipped NVFP4 KV kernels decode 1.4–2.3× slower than FP8 on H200 at batch ≥8; a research kernel reaches 1.12–1.64× faster than FP8</dd></div>
+  <div><dt>Accuracy at long context</dt><dd>4-bit KV at 120K tokens lost ~15 points vs BF16 — "about as much as vLLM's default FP8 path" in that test</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="fp8">1. FP8 KV cache: the measured gain on Hopper</h2>
+<p>vLLM's <code>--kv-cache-dtype fp8</code> quantizes K and V to FP8 (e4m3) and runs the whole attention computation — QK and Score·V matmuls — in FP8. The vLLM team validated it across decoder-only and MoE models on Hopper (H100, FlashAttention-3) and Blackwell.</p>
+<div class="tbl"><table>
+<thead><tr><th>Workload (1× H100, concurrency 8, ~20K in / ~2K out)</th><th>Median TTFT</th><th>Median ITL</th><th>Output tok/s</th><th>Gain</th></tr></thead>
+<tbody>
+<tr><td>Llama-3.1-8B — BF16 KV</td><td>763.6 ms</td><td>15.18 ms</td><td>450.3</td><td>—</td></tr>
+<tr><td>Llama-3.1-8B — FP8 KV</td><td>742.8 ms</td><td>12.93 ms</td><td>517.5</td><td>+14.9% throughput, −13.0% runtime</td></tr>
+<tr><td>gpt-oss-20b — BF16 KV</td><td>468.9 ms</td><td>8.09 ms</td><td>831.6</td><td>—</td></tr>
+<tr><td>gpt-oss-20b — FP8 KV (full)</td><td>451.7 ms</td><td>7.90 ms</td><td>853.0</td><td>+2.6%</td></tr>
+<tr><td>gpt-oss-20b — FP8, skip sliding-window layers</td><td>456.4 ms</td><td>7.70 ms</td><td>871.8</td><td>+4.8%</td></tr>
+</tbody></table></div>
+<p>The single-request sweep explains the mechanism: fitting the Inter-Token Latency against context length, FP8 nearly halved the decode slope (4.37e-05 → 2.37e-05 ms/token) with almost no intercept penalty (6.44 → 6.58 ms), pulling the break-even context down to about <b>7K tokens</b>. At longer contexts FP8 also gave slight TTFT speedups.</p>
+<ul>
+  <li><b>Why the gains differ:</b> the 2× memory saving lets the scheduler pack more concurrent requests into the same KV space — at higher concurrency or longer context, FP8's memory benefit compounds while BF16 would hit OOM or need aggressive eviction.</li>
+  <li><b>Hybrid-attention models:</b> keep small sliding-window layers in BF16 (skip-SW). Quantizing bounded layers adds constant overhead with no long-context memory saving.</li>
+  <li><b>Large head dimensions:</b> for <code>head_dim = 256</code> models, prefill can still regress with FP8 — test before enabling.</li>
+</ul>
+
+<h2 id="fp4">2. NVFP4 on Blackwell: 3.3–3.4× the KV room</h2>
+<p>On Blackwell GPUs, vLLM's <code>--kv-cache-dtype nvfp4</code> stores each logical KV value in 0.5 bytes of packed FP4 data plus a 1/16-byte block scale (≈0.5625 B vs 2 B BF16). JarvisLabs measured the room from vLLM's startup log in December 2026:</p>
+<div class="tbl"><table>
+<thead><tr><th>Model and full-length context</th><th>BF16</th><th>FP8</th><th>NVFP4</th><th>NVFP4 vs BF16</th></tr></thead>
+<tbody>
+<tr><td>Qwen3.8-27B @ 160K tokens — requests that fit at once</td><td>6.8</td><td>13.2</td><td>22.6</td><td>3.3×</td></tr>
+<tr><td>Gemma 4 31B @ 256K tokens — requests that fit at once</td><td>1.9</td><td>3.6</td><td>6.4</td><td>3.4×</td></tr>
+</tbody></table></div>
+<p>SGLang's documentation makes the same point about block scaling: "FP4 and FP8 quantization require additional memory for block-based scaling factors, which reduces the effective memory savings compared to the raw bit-width reduction." Budget <b>≈3.4× for NVFP4</b> and <b>≈1.9× for FP8</b> rather than 4× and 2×.</p>
+
+<h2 id="hopper4bit">3. The Hopper FP4 trap: 4-bit isn't automatically faster</h2>
+<p>H100 and H200 have no FP4 tensor hardware. A December 2026 paper (arXiv:2611.30027) measured vLLM's shipped 4-bit KV kernels on H200 and found them <b>1.4–2.3× slower than FP8 at batch 8 and above</b> — the kernels executed 2–6× more thread instructions per byte than the H200 memory bandwidth allows. With a custom kernel cutting instruction count, 4-bit decode ran <b>1.12–1.64× faster than FlashInfer FP8</b> at batch ≥8 and held <b>1.63× more tokens</b>, but sustained serving gains were established only on Qwen3-32B (≥1.20× request rate), not on Llama-3.1-8B or Qwen2.5-72B.</p>
+<p class="notebox"><b>Practical rule:</b> on Hopper, use <b>FP8</b>. On Blackwell (B200/B300), NVFP4 is a real option — a vendor NVFP4 kernel on B300 was faster than the research port in the same comparison — but verify throughput and accuracy on your own model.</p>
+
+<h2 id="accuracy">4. Accuracy at long context: what the tests show</h2>
+<ul>
+  <li>At <b>120K tokens</b>, a 4-bit KV cache lost ~15 points versus BF16 KV — described by the authors as "about as much as vLLM's default FP8 path" at that length. Losses above ~3.5 points against BF16 KV were excluded on five models in their accuracy sweep.</li>
+  <li>vLLM says FP8 preserves "near-baseline accuracy" on validated paths — but long context is where quantization error accumulates, so run your own eval on prompts near your maximum context.</li>
+  <li>If a task is highly sensitive to exact recall over a long document (legal, medical, codebase QA), benchmark at 80–120K tokens before switching; consider keeping BF16 for the eval-critical path.</li>
+</ul>
+
+<h2 id="cost">5. Turning the speedup into cost per million tokens</h2>
+<p>Because GPU cost per hour is fixed, a throughput gain of <i>g</i> lowers cost per token by <i>1/(1+g)</i>. At an illustrative $4.00 per GPU-hour for an H100 and the vLLM Llama-3.1-8B numbers (450.3 → 517.5 tok/s, 1.149×):</p>
+<div class="tbl"><table>
+<thead><tr><th>Metric</th><th>BF16 KV</th><th>FP8 KV</th><th>Change</th></tr></thead>
+<tbody>
+<tr><td>Output tokens / GPU-hour</td><td>1.621 M</td><td>1.863 M</td><td>+14.9%</td></tr>
+<tr><td>GPU cost per 1M output tokens</td><td>$2.47</td><td>$2.15</td><td>−13.0%</td></tr>
+<tr><td>Concurrent 160K requests per GPU (27B-class, JarvisLabs)</td><td>6.8</td><td>13.2</td><td>+94%</td></tr>
+<tr><td>Requests per GPU-hour at fixed latency (illustrative)</td><td>1.00×</td><td>1.15×</td><td>+15%</td></tr>
+</tbody></table></div>
+<p>On a fleet burning $30,000/month of H100 time, a 13% effective cost cut is about <b>$3,900/month</b> — from a single deployment flag, provided your workload is decode-heavy and long-context.</p>
+
+<h2 id="checklist">6. Deployment checklist</h2>
+<ol class="steps">
+  <li><b>Check the model type.</b> Hybrid sliding-window models → use FP8 with skip-SW; <code>head_dim</code> 256 → test prefill first.</li>
+  <li><b>Match format to GPU.</b> H100/H200 → FP8. B200/B300 → benchmark NVFP4 vs FP8 on your model and batch profile.</li>
+  <li><b>Budget memory with scales.</b> ≈1.9× for FP8 KV, ≈3.4× for NVFP4 — not 2× and 4×.</li>
+  <li><b>Re-measure at your real batch and context.</b> The 14.9% figure is concurrency 8, ~20K input, ~2K output; single-request decode benefits most at contexts above ~7K.</li>
+  <li><b>Run a long-context accuracy eval</b> (80–120K tokens) against BF16 before flipping production traffic.</li>
+  <li><b>Watch TTFT separately.</b> Memory-bound decode speeds up; prefill may not. If TTFT is your SLO, pair with chunked prefill or disaggregated prefill.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much faster is FP8 KV cache in vLLM?</summary><p>On an H100 serving Llama-3.1-8B at concurrency 8 (20K input, 2K output), FP8 KV cache raised output throughput 14.9% (450.3 → 517.5 tok/s), cut median inter-token latency from 15.18 to 12.93 ms and reduced total runtime 13%. Per-token decode cost fell to 54% of BF16 past about 7K tokens of context.</p></details>
+  <details><summary>How much KV cache memory does NVFP4 save?</summary><p>About 3.3–3.4× versus BF16 after block-scale overhead (0.5 byte data + 1/16 byte scale per value). In vLLM's startup log, a 27B model at 160K context fit 6.8 concurrent requests in BF16, 13.2 in FP8 and 22.6 in NVFP4.</p></details>
+  <details><summary>Should I use NVFP4 KV cache on H100 or H200?</summary><p>Not for throughput today. On Hopper, vLLM's shipped 4-bit KV kernels decode 1.4–2.3× slower than FP8 at batch 8 and above because Hopper lacks FP4 hardware and the kernels issue too many instructions per byte. Use FP8 on Hopper; evaluate NVFP4 on B200/B300.</p></details>
+  <details><summary>Does KV cache quantization hurt answer quality?</summary><p>At normal context lengths, FP8 is near baseline on the validated paths. At very long context (120K tokens) the tests showed roughly a 15-point loss for 4-bit KV — comparable to vLLM's default FP8 path in that test. Run your own eval at the contexts you actually serve.</p></details>
+  <details><summary>Which flag turns it on?</summary><p>In vLLM: <code>--kv-cache-dtype fp8</code> (e4m3) or <code>--kv-cache-dtype nvfp4</code> on Blackwell. SGLang also documents FP8 and FP4 quantized KV cache with block scales.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://vllm.ai/blog/2026-04-22-fp8-kvcache" target="_blank" rel="noopener nofollow">vLLM Blog — The State of FP8 KV-Cache and Attention Quantization in vLLM (22 Apr 2026)</a><span class="d">H100 Llama-3.1-8B and gpt-oss-20b benchmarks; ITL slope and break-even; concurrency-8 throughput tables; skip-SW and head_dim caveats</span></li>
+  <li><a class="t" href="https://jarvislabs.ai/blog/kv-cache-quantization-fp8-nvfp4" target="_blank" rel="noopener nofollow">JarvisLabs — KV Cache Quantization, Measured: What FP8 and NVFP4 Cost in Accuracy (7 Dec 2026)</a><span class="d">KV room from vLLM startup log: 1.9× FP8, 3.3–3.4× NVFP4; concurrent requests at 160K/256K</span></li>
+  <li><a class="t" href="https://arxiv.org/html/2611.30027v3" target="_blank" rel="noopener nofollow">arXiv:2611.30027 — Faster than FP8 Without FP4 Hardware: 4-bit KV-Cache Decoding on Hopper GPUs (8 Dec 2026)</a><span class="d">vLLM NVFP4 1.4–2.3× slower than FP8 at batch ≥8; custom kernel 1.12–1.64× faster; 1.63× tokens; accuracy at 120K</span></li>
+  <li><a class="t" href="https://docs.sglang.io/docs/advanced_features/quantized_kv_cache" target="_blank" rel="noopener nofollow">SGLang — Quantized KV Cache documentation</a><span class="d">Block-scale overhead: nvfp4 = 0.5 B data + 1/16 B scale vs 2 B BF16</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). Benchmark results depend on GPU model, vLLM/SGLang version, model architecture, batch size and context length. Verify throughput and accuracy on your own workload before switching production serving.</div>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semantic Model Routing vs Cascading in 2027: RouteLLM, FrugalGPT and vLLM Semantic Router — How Much Cost They Really Cut</title>
+<meta name="description" content="RouteLLM reduced cost by more than 85% on MT-Bench, 45% on MMLU and 35% on GSM8K while keeping 95% of GPT-4&#x27;s quality, and its judge-augmented router sent only 14% of calls to GPT-4 versus 49–50% for random routing. A 2026 survey compares one-shot routing with sequential cascading (FrugalGPT) and vLLM Semantic Router. This guide explains both patterns, the published numbers and a 10-million-request cost model that cuts $60,000 a month to $8,580 at 14% strong-model traffic.">
+<meta name="keywords" content="semantic model routing, LLM routing cost savings, RouteLLM, model cascading, FrugalGPT, vLLM Semantic Router, LLM router benchmark, cost per request routing, cascade LLM cost, model router 2027">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="Semantic Model Routing vs Cascading in 2027: RouteLLM, FrugalGPT and vLLM Semantic Router — How Much Cost They Really Cut">
+<meta property="og:description" content="RouteLLM reduced cost by more than 85% on MT-Bench, 45% on MMLU and 35% on GSM8K while keeping 95% of GPT-4&#x27;s quality, and its judge-augmented router sent only 14% of calls to GPT-4 versus 49–50% for random routing. A 2026 survey compares one-shot routing with sequential cascading (FrugalGPT) and vLLM Semantic Router. This guide explains both patterns, the published numbers and a 10-million-request cost model that cuts $60,000 a month to $8,580 at 14% strong-model traffic.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-semantic-model-routing-cascading-cost-savings-2026.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-semantic-model-routing-cascading-cost-savings-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Semantic Model Routing vs Cascading in 2027: RouteLLM, FrugalGPT and vLLM Semantic Router — How Much Cost They Really Cut","item":"https://maldives7700-commits.github.io/guides/en-semantic-model-routing-cascading-cost-savings-2026.html"}]},{"@type":"Article","headline":"Semantic Model Routing vs Cascading in 2027: RouteLLM, FrugalGPT and vLLM Semantic Router — How Much Cost They Really Cut","description":"RouteLLM reduced cost by more than 85% on MT-Bench, 45% on MMLU and 35% on GSM8K while keeping 95% of GPT-4's quality, and its judge-augmented router sent only 14% of calls to GPT-4 versus 49–50% for random routing. A 2026 survey compares one-shot routing with sequential cascading (FrugalGPT) and vLLM Semantic Router. This guide explains both patterns, the published numbers and a 10-million-request cost model that cuts $60,000 a month to $8,580 at 14% strong-model traffic.","url":"https://maldives7700-commits.github.io/guides/en-semantic-model-routing-cascading-cost-savings-2026.html","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-semantic-model-routing-cascading-cost-savings-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much can LLM routing actually save?","acceptedAnswer":{"@type":"Answer","text":"Published results at 95% of the strong model's quality range from 35% (GSM8K) and 45% (MMLU) to more than 85% (MT-Bench) cost reduction versus always calling GPT-4 (RouteLLM). In dollar terms a 3.66× saving was measured on MT-Bench assuming GPT-4 vs Mixtral pricing. Savings scale with the price gap between your strong and weak models."}},{"@type":"Question","name":"What is the difference between model routing and model cascading?","acceptedAnswer":{"@type":"Answer","text":"Routing picks the model before the request is generated (one call). Cascading calls the cheap model first, scores its answer, and escalates to the strong model only if the score is below a threshold — escalated requests pay for two calls and wait for both."}},{"@type":"Question","name":"Does routing hurt answer quality?","acceptedAnswer":{"@type":"Answer","text":"It can. The published 35–85% savings are measured at a fixed quality target (95% of GPT-4 on those benchmarks). Without your own eval set and monthly threshold calibration, quality drifts as the prompt mix changes — especially on out-of-distribution tasks."}},{"@type":"Question","name":"What router do you start with?","acceptedAnswer":{"@type":"Answer","text":"For support and ops traffic, start with keyword rules plus an embedding classifier and measure with a 200–500 prompt eval set. Move to a matrix-factorisation or LLM-classifier router (RouteLLM-style) when the prompt mix is diverse and you can label 1,000–1,500 examples."}},{"@type":"Question","name":"Can I route between open models to save more?","acceptedAnswer":{"@type":"Answer","text":"Yes — the wider the price gap, the larger the saving. But open-model hosting cost and reliability become part of the equation, and quality on your task must be re-verified for the open model you pick."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">RouteLLM &gt;85% MT-Bench·45% MMLU·35% GSM8K 비용 절감(95% GPT-4 품질) · 최적 라우터 GPT-4 호출 14%(판정 보강)·26%(Arena) vs 랜덤 49~50% · 비용절감 3.66× · 1,000만 요청·gpt-6.2-sol $2/$10 → 14% 라우팅 시 월 $8,580 vs $60,000</p>
+<h1>Semantic Model Routing vs Cascading in 2027: RouteLLM, FrugalGPT and vLLM Semantic Router — How Much Cost They Really Cut</h1>
+<p class="postmeta"><b>2026-12-29 확인</b> · 읽는 시간 약 25분 · 공식 출처 5곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">A router decides which model answers each request before it is sent; a cascade runs the cheap model first and escalates only when the answer looks weak. Both cut LLM bills without retraining anything — published results show <b>2× to 3.66× cost savings at near-GPT-4 quality</b> (RouteLLM: &gt;85% on MT-Bench, 45% on MMLU, 35% on GSM8K versus GPT-4 alone at 95% of its quality). This guide compares routing and cascading, explains the numbers behind them, and works out what a 10-million-request-a-month service saves.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · RouteLLM (LMSYS, ICLR 2025), FrugalGPT, arXiv survey 2603.04445, vLLM Semantic Router, Confidence-Driven Router</dd></div>
+  <div><dt>Routing (one decision)</dt><dd>Classify the prompt first → send to a strong or weak model. No second call unless the first is rejected.</dd></div>
+  <div><dt>Cascading (sequential)</dt><dd>Call the cheap model → score the answer → escalate to the strong model if the score is below a threshold.</dd></div>
+  <div><dt>RouteLLM headline</dt><dd>Cost reduction vs GPT-4 alone at 95% of GPT-4 quality: &gt;85% MT-Bench · 45% MMLU · 35% GSM8K</dd></div>
+  <div><dt>RouteLLM router (best variant)</dt><dd>Matrix-factorisation router: 14% of calls to GPT-4 at 95% quality (Arena + LLM-judge augmented) vs 26% without augmentation; random baseline 49–50%</dd></div>
+  <div><dt>Cost-saving ratio (ICLR paper)</dt><dd>Up to 3.66× on MT-Bench at 95% GPT-4 quality — assumes GPT-4 $24.7 vs Mixtral 8x7B $0.24 per 1M tokens</dd></div>
+  <div><dt>vLLM Semantic Router</dt><dd>ModernBERT classifier sends "needs reasoning" prompts to chain-of-thought models and simple ones to standard inference</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#route-vs-cascade">1. Routing vs cascading — different cost profiles</a></li>
+<li><a href="#numbers">2. What the published results actually say</a></li>
+<li><a href="#math">3. The cost math for a 10M-request service</a></li>
+<li><a href="#build">4. How to build a router that survives production</a></li>
+<li><a href="#pitfalls">5. Pitfalls</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="route-vs-cascade">1. Routing vs cascading — different cost profiles</h2>
+<div class="tbl"><table>
+<thead><tr><th>Approach</th><th>When the model is chosen</th><th>Calls per request</th><th>Cost behaviour</th><th>Added latency</th><th>What it needs</th></tr></thead>
+<tbody>
+<tr><td>Model routing</td><td>Before generation, from prompt features</td><td>1</td><td>Predictable: % routed to the strong model × its price</td><td>Classifier cost only (typically tens of ms; latency ~87–91 ms in published semantic-tool tests)</td><td>Preference data or classifier; threshold calibrated on your own traffic</td></tr>
+<tr><td>Cascading</td><td>After the cheap model answers</td><td>1 + escalations</td><td>Cheap for accepted answers, double cost for escalated ones</td><td>Escalated requests wait for both calls</td><td>A reliable quality estimator (verifier, judge, confidence score)</td></tr>
+<tr><td>Semantic router (vLLM / ModernBERT)</td><td>Before generation, by intent class</td><td>1</td><td>Routes reasoning prompts to thinking models, chat to standard</td><td>Classifier inference inside the gateway</td><td>Category examples; periodic recalibration</td></tr>
+<tr><td>No routing</td><td>—</td><td>1</td><td>Strong model for 100% of traffic</td><td>Lowest</td><td>—</td></tr>
+</tbody></table></div>
+<p>The 2026 survey <i>Dynamic Model Routing and Cascading for Efficient LLM Inference</i> (arXiv:2603.04445) stresses that production systems usually combine the two: route first, cascade on a subset of uncertain prompts. It also warns that benchmark numbers are not comparable across methods because each uses its own quality metric and cost basis.</p>
+
+<h2 id="numbers">2. What the published results actually say</h2>
+<ul>
+  <li><b>RouteLLM (LMSYS).</b> Routers trained on Chatbot Arena preference data reduce cost by <b>&gt;85% on MT-Bench, 45% on MMLU and 35% on GSM8K</b> while reaching <b>95% of GPT-4's performance</b>. The best matrix-factorisation router needed <b>26% GPT-4 calls</b> to hit 95% quality on MT-Bench (about 48% cheaper than the random baseline); with LLM-judge augmented training that dropped to <b>14% of calls</b> (75% cheaper than random). On MMLU, where Arena-trained routers were near-random, a 1,500-sample golden-label augmentation brought the best causal-LLM router to <b>54% GPT-4 calls</b> — showing that calibration data matters more than the router architecture.</li>
+  <li><b>RouteLLM ICLR 2025 paper.</b> The cost-saving ratio over GPT-4 alone is <b>3.66× on MT-Bench (95% quality), 1.41× on MMLU (92%) and 1.49× on GSM8K (87%)</b>, assuming $24.7/M tokens for GPT-4 and $0.24/M for Mixtral 8x7B.</li>
+  <li><b>Random baseline vs trained router.</b> In the survey's comparison table, RouteLLM reached the 50%-quality-gap threshold (CPT(50%)) with <b>13.40%</b> of queries routed to GPT-4 vs <b>49.03%</b> for random routing — a 60.4% improvement. The Confidence-Driven Router needed 55.61% of queries to hit CPT(80%) versus 78.55% for random ($3.74 vs $4.06 in that setting).</li>
+  <li><b>vLLM Semantic Router.</b> Uses a ModernBERT classifier to decide whether a prompt needs chain-of-thought "thinking" (expensive) or standard inference, keeping reasoning budgets for the prompts that benefit.</li>
+  <li><b>FrugalGPT.</b> The original cascade paper; matched GPT-4 accuracy on QA benchmarks (HEADQA, CoQA) at substantially lower cost by scoring cheap-model answers before escalating.</li>
+</ul>
+<p class="notebox"><b>Do not copy the percentages.</b> Every published saving depends on the gap between the strong and weak model, the prompt mix and the quality bar. RouteLLM's own README recommends calibrating the threshold on a sample of <i>your</i> queries so the share sent to the strong model matches your target.</p>
+
+<h2 id="math">3. The cost math for a 10M-request service</h2>
+<p>Take a support + ops assistant with <b>10 million requests a month</b>, an average input of 1,500 tokens and output of 300 tokens. Compare a frontier model (using the December 2026 list price of <b>gpt-6.2-sol at $2.00 in / $10.00 out per 1M tokens</b>) with a small model (<b>gpt-6-luna at $0.10 / $0.50</b>). Per request: strong = $0.0060, cheap = $0.00030.</p>
+<div class="tbl"><table>
+<thead><tr><th>Share sent to the strong model</th><th>Monthly cost (list)</th><th>vs all-strong</th><th>Where RouteLLM-like routers typically land</th></tr></thead>
+<tbody>
+<tr><td>100%</td><td>$60,000</td><td>—</td><td>Baseline</td></tr>
+<tr><td>50% (random)</td><td>$30,150</td><td>−50%</td><td>No routing skill</td></tr>
+<tr><td>26%</td><td>$15,780</td><td>−74%</td><td>Arena-trained matrix-factorisation router (MT-Bench 95% quality)</td></tr>
+<tr><td>14%</td><td>$8,580</td><td>−86%</td><td>Judge-augmented router (95% GPT-4 quality on MT-Bench)</td></tr>
+<tr><td>5%</td><td>$3,285</td><td>−95%</td><td>Aggressive; only if quality holds on your eval set</td></tr>
+</tbody></table></div>
+<p>Now add the router itself. A hosted classifier call at ~$0.00005 per request adds $500/month; a self-hosted ModernBERT/embedding classifier on your existing CPU slice adds compute but no API line. Compare that to <b>$22,000/month saved</b> going from 50% to 14% strong-model traffic at this price gap.</p>
+<ul>
+  <li><b>If your strong/weak price gap is only 3×</b> (e.g., $2 vs $0.70 input), the same 14% routing still saves ~55–60%, not 86%.</li>
+  <li><b>If outputs dominate</b> (long reports), routing on output length matters: an output-heavy request sent to the cheap model is where most of the saving comes from.</li>
+  <li><b>Add cache and batch on top.</b> Routing is multiplicative with prompt caching and Batch/Flex tiers — route the cached, cheap-model-eligible traffic first.</li>
+</ul>
+
+<h2 id="build">4. How to build a router that survives production</h2>
+<ol class="steps">
+  <li><b>Define the quality metric before the router.</b> Pick a 200–500 prompt eval set from real traffic with a binary pass/fail (or pairwise judge) score. Without it you cannot tell 14% from 40%.</li>
+  <li><b>Choose the cheapest signal that works.</b> Keyword rules (e.g., "refund", "legal", "calculate") and an embedding classifier cover most support traffic; matrix-factorisation or LLM-classifier routers are for harder mixes.</li>
+  <li><b>Calibrate the threshold on your traffic.</b> RouteLLM's <code>calibrate_threshold</code> takes a target strong-model percentage; the actual share will drift as query mix changes. Re-calibrate monthly.</li>
+  <li><b>Pin a deterministic fallback.</b> If the classifier errors or times out, default to the strong model for refunds, account access and anything with legal or medical wording.</li>
+  <li><b>Log the route with the answer.</b> Store the router decision, threshold and model used with each trace so you can compute the saving and spot quality misses.</li>
+  <li><b>Try a cascade only where a verifier exists.</b> Math, SQL, code and structured extraction have cheap verifiers (tests, schema validation); free-form chat usually does not.</li>
+  <li><b>Run an A/B against the strong model.</b> 5% of traffic stays on the baseline for a week; compare escalation rate, satisfaction proxy and cost per resolved task.</li>
+</ol>
+
+<h2 id="pitfalls">5. Pitfalls</h2>
+<ul>
+  <li><b>Out-of-distribution prompts.</b> RouteLLM's Arena-trained routers were near-random on MMLU until augmented with 1,500 domain labels — expect to label your own data.</li>
+  <li><b>Goodhart on the classifier.</b> Users learn the system; prompts that look simple can hide hard requests. Watch escalation complaints, not only classifier accuracy.</li>
+  <li><b>Latency budget.</b> A cascade adds a full cheap-model round trip before the strong model even starts. For interactive chat, routing is the safer pattern.</li>
+  <li><b>Two bills, two rate limits.</b> You now depend on two providers' quotas; route around 429s as well as by difficulty.</li>
+  <li><b>Compliance.</b> If a prompt category must stay on a specific vendor or region, encode that rule ahead of the cost router.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much can LLM routing actually save?</summary><p>Published results at 95% of the strong model's quality range from 35% (GSM8K) and 45% (MMLU) to more than 85% (MT-Bench) cost reduction versus always calling GPT-4 (RouteLLM). In dollar terms a 3.66× saving was measured on MT-Bench assuming GPT-4 vs Mixtral pricing. Savings scale with the price gap between your strong and weak models.</p></details>
+  <details><summary>What is the difference between model routing and model cascading?</summary><p>Routing picks the model before the request is generated (one call). Cascading calls the cheap model first, scores its answer, and escalates to the strong model only if the score is below a threshold — escalated requests pay for two calls and wait for both.</p></details>
+  <details><summary>Does routing hurt answer quality?</summary><p>It can. The published 35–85% savings are measured at a fixed quality target (95% of GPT-4 on those benchmarks). Without your own eval set and monthly threshold calibration, quality drifts as the prompt mix changes — especially on out-of-distribution tasks.</p></details>
+  <details><summary>What router do you start with?</summary><p>For support and ops traffic, start with keyword rules plus an embedding classifier and measure with a 200–500 prompt eval set. Move to a matrix-factorisation or LLM-classifier router (RouteLLM-style) when the prompt mix is diverse and you can label 1,000–1,500 examples.</p></details>
+  <details><summary>Can I route between open models to save more?</summary><p>Yes — the wider the price gap, the larger the saving. But open-model hosting cost and reliability become part of the equation, and quality on your task must be re-verified for the open model you pick.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.lmsys.org/blog/2024-07-01-routellm/" target="_blank" rel="noopener nofollow">LMSYS — RouteLLM: An Open-Source Framework for Cost-Effective LLM Routing</a><span class="d">&gt;85% MT-Bench, 45% MMLU, 35% GSM8K cost reduction at 95% GPT-4 quality; 26% vs 14% GPT-4 calls; 1,500-sample augmentation</span></li>
+  <li><a class="t" href="https://proceedings.iclr.cc/paper_files/paper/2025/file/5503a7c69d48a2f86fc00b3dc09de686-Paper-Conference.pdf" target="_blank" rel="noopener nofollow">RouteLLM — ICLR 2025 paper (PDF)</a><span class="d">Cost saving ratios 3.66× MT-Bench, 1.41× MMLU, 1.49× GSM8K; GPT-4 $24.7 vs Mixtral $0.24 per 1M tokens</span></li>
+  <li><a class="t" href="https://arxiv.org/html/2603.04445v3" target="_blank" rel="noopener nofollow">arXiv:2603.04445 — Dynamic Model Routing and Cascading for Efficient LLM Inference: A Survey (Aug 2026)</a><span class="d">Routing vs cascading definitions; vLLM Semantic Router; CPT comparison table (RouteLLM 13.40% vs 49.03% random)</span></li>
+  <li><a class="t" href="https://github.com/lm-sys/RouteLLM/" target="_blank" rel="noopener nofollow">RouteLLM GitHub — threshold calibration guide</a><span class="d">calibrate_threshold usage; strong-model percentage targets; calibrate on your own query distribution</span></li>
+  <li><a class="t" href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener nofollow">OpenAI API Pricing (read 29 Dec 2026)</a><span class="d">Standard rates used in the cost example: gpt-6.2-sol $2.00/$10.00, gpt-6-luna $0.10/$0.50 per 1M tokens</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-multi-llm-router-api-gateway-comparison-2026.html"><span class="gcat">AI·개발</span><span class="gt">Multi-LLM Router &amp; Unified API Gateway Comparison (2026): OpenRouter vs LiteLLM vs Portkey vs AWS Bedrock</span><span class="gd">OpenRouter 5.5% Standard / 8% Business platform fee vs LiteLLM MIT self-host …</span></a>
+<a class="gcard" href="en-llm-gateway-latency-overhead-benchmark-2026.html"><span class="gcat">AI·개발</span><span class="gt">LLM Gateway Latency Overhead Benchmark 2027: Cloudflare AI Gateway vs OpenRouter vs Kong vs LiteLLM — What 16,344 Measurements Show</span><span class="gd">In the largest public test of LLM gateway latency (Edgee, 5–6 August 2026, 16…</span></a>
+<a class="gcard" href="en-claude-vs-gpt-vs-gemini-api-price-per-million-tokens-2026.html"><span class="gcat">AI·개발</span><span class="gt">Claude vs GPT vs Gemini API Price per Million Tokens (Dec 2026–2027): Input, Output, Cache, Batch and Long-Context Tiers</span><span class="gd">Top tiers sit at $8/$40 (Claude Fable 5.2, gpt-6.3-astra) or $4/$20 (Gemini 4…</span></a>
+<a class="gcard" href="en-open-weight-llm-api-pricing-kimi-glm-qwen-minimax-deepseek-2026.html"><span class="gcat">AI·개발</span><span class="gt">Open-Weight LLM API Pricing in 2027: Kimi K3.1 Pro, GLM-5.4, Qwen4-Max, MiniMax M4 and DeepSeek V4 Compared with GPT and Claude</span><span class="gd">Chinese open-weight flagship APIs now match mid-tier Western models to the ce…</span></a>
+<a class="gcard" href="en-anthropic-openai-prompt-caching-cost-math-hit-rate-2026.html"><span class="gcat">AI·개발</span><span class="gt">Prompt Caching Cost Math in 2026: Anthropic vs OpenAI vs Gemini Write/Read Multipliers, TTLs and Hit-Rate Break-even</span><span class="gd">Claude: 5m write 1.25x, 1h write 2x, read 0.1x (0.05x Opus 5.5/Sonnet 5.5, 0.…</span></a>
+<a class="gcard" href="en-ai-coding-agent-token-cost-benchmarks-2026.html"><span class="gcat">AI·개발</span><span class="gt">AI Coding Agents &amp; CLI Tools Pricing &amp; Token Cost Benchmarks (Claude Code, Codex CLI, Cursor, Windsurf, Aider) (2026–2027)</span><span class="gd">Artificial Analysis Coding Agent Index v2.0 (Oct 2026): cost per hard task $0…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 694편과 생활 가이드 2066편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language reference compiled on 2026-12-29 (KST). Published routing results were measured on specific benchmarks with specific model pairs; savings on your traffic depend on prompt mix, price gap and quality bar. Validate on your own evaluation set before routing production traffic.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-29 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<p class="lead">The same sentence costs more in Korean. Measuring 285 articles translated 1:1 into four languages, Korean used <b>1.38× the tokens of English on OpenAI's o200k tokenizer, 1.82× on the older cl100k tokenizer and 1.88× on Claude's tokenizer</b> — while being 20% <i>shorter</i> in characters. On the FLORES-200 benchmark (2,009 parallel sentences) the Korean-to-English token ratio runs from <b>0.93× on A.X K2 to 2.37× on cl100k</b>. This guide lists the multiplier for every major tokenizer, turns it into dollars per million Korean characters, and shows which model families actually charge you a Korean premium.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · jangwook.net multilingual token-tax experiment (23 Jun 2026), CODE:BAILEY tokenizer measurement (31 Oct 2026), ITPlain 9-model count (30 Nov 2026), DUOLABS (8 Oct 2026)</dd></div>
+  <div><dt>Same article, 285 articles (token count)</dt><dd>English o200k 908,938 · Korean o200k 1,256,718 (<b>1.38×</b>) · English cl100k 915,128 · Korean cl100k 1,668,007 (<b>1.82×</b>) · Korean on Claude 1,882,800 (<b>1.88×</b>)</dd></div>
+  <div><dt>Characters vs tokens</dt><dd>English 3.86M chars → 0.235 tokens/char · Korean 3.08M chars → 0.408 tokens/char (Korean is shorter in characters but uses 38% more tokens on o200k)</dd></div>
+  <div><dt>FLORES-200 extreme</dt><dd>cl100k 2.369× (125,503 vs 52,983 tokens) · o200k 1.472× · Llama 3.1 1.490× · EXAONE 4.5 1.101× · HyperCLOVA X SEED Think 1.132× · Kanana-2 1.003× · A.X K1/K2 0.929×</dd></div>
+  <div><dt>One 4,439-character Korean post, 9 models</dt><dd>2,042 tokens (Kanana 2) to 4,489 tokens (Claude) — a 2.2× spread; Claude ≈0.99 chars/token, GPT-6.2 Sol 1.6, EXAONE 4.5 2.1, Kanana 2 2.17</dd></div>
+  <div><dt>Same price, different bill</dt><dd>Sonnet 5.5 vs GPT-6.2 Sol at $2/$10 per 1M: 1,000 copies of that post = $8.98 vs $5.56 (1.6×); the English version was $6.51 vs $4.64 (1.4×)</dd></div>
+  <div><dt>Sentence-level noise</dt><dd>o200k per-sentence ratio: median 1.46, 90% between 1.12 and 1.94 (±30%) — use multipliers for monthly budgets, not single requests</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="table">1. Korean-to-English token multiplier by tokenizer</h2>
+<p>CODE:BAILEY measured the same 2,009 FLORES-200 sentences in Korean and English across 15 tokenizers downloaded on 31 October 2026. English token counts are nearly flat across tokenizers (~53K); Korean varies from 49,761 to 125,503 tokens.</p>
+<div class="tbl"><table>
+<thead><tr><th>Tokenizer (model family)</th><th>Vocab</th><th>Korean tokens</th><th>English tokens</th><th>Multiplier (Korean ÷ English)</th><th>Korean chars / token</th></tr></thead>
+<tbody>
+<tr><td>cl100k_base (GPT-4 era)</td><td>100,277</td><td>125,503</td><td>52,983</td><td>2.369</td><td>1.03</td></tr>
+<tr><td>DeepSeek V4.1</td><td>129,280</td><td>86,947</td><td>52,736</td><td>1.649</td><td>1.48</td></tr>
+<tr><td>Qwen3 (older)</td><td>151,669</td><td>88,072</td><td>53,876</td><td>1.635</td><td>1.46</td></tr>
+<tr><td>Llama 3.1</td><td>128,256</td><td>78,907</td><td>52,963</td><td>1.490</td><td>1.64</td></tr>
+<tr><td>o200k_base (GPT-4o–5, gpt-oss)</td><td>200,019</td><td>77,155</td><td>52,409</td><td>1.472</td><td>1.67</td></tr>
+<tr><td>Gemma 4</td><td>262,144</td><td>72,643</td><td>52,995</td><td>1.371</td><td>1.78</td></tr>
+<tr><td>Mistral Tekken (Nemo)</td><td>131,072</td><td>69,556</td><td>54,305</td><td>1.281</td><td>1.85</td></tr>
+<tr><td>Qwen3.6</td><td>248,070</td><td>65,985</td><td>53,698</td><td>1.229</td><td>1.96</td></tr>
+<tr><td>bge-m3 · KURE-v1 (XLM-R)</td><td>250,002</td><td>69,124</td><td>59,656</td><td>1.159</td><td>1.87</td></tr>
+<tr><td>HyperCLOVA X SEED Think</td><td>128,256</td><td>61,309</td><td>54,147</td><td>1.132</td><td>2.10</td></tr>
+<tr><td>EXAONE 4.5 · K-EXAONE</td><td>153,600</td><td>50,362</td><td>45,747</td><td>1.101</td><td>2.56</td></tr>
+<tr><td>Kanana-2</td><td>128,256</td><td>52,697</td><td>52,563</td><td>1.003</td><td>2.45</td></tr>
+<tr><td>A.X K1 · A.X K2</td><td>163,840</td><td>49,761</td><td>53,550</td><td>0.929</td><td>2.59</td></tr>
+<tr><td>A.X-Encoder · KURE-v2 (encoder)</td><td>50,000</td><td>69,322</td><td>81,164</td><td>0.854</td><td>1.86</td></tr>
+</tbody></table></div>
+<p>The multiplier comes from vocabulary allocation: tokenizers with many Hangul syllable pairs ("습니다", "에서") merge common endings into one token. A.X Encoder's 0.854 multiplier looks Korean-friendly but its 1.86 Korean chars/token is the same as bge-m3 — its English is just split finer (3.17 chars/token). Compare models on <b>Korean chars per token</b>, not on the multiplier, when the content is Korean.</p>
+
+<h2 id="real">2. Real documents: 1.4×–1.9× on production tokenizers</h2>
+<ul>
+  <li><b>285-article bilingual corpus (technical blog).</b> Korean used 1.38× English on o200k, 1.82× on cl100k and <b>1.88× on Claude's tokenizer</b>. Japanese came in at 1.34× (o200k) / 1.64× (cl100k) / 1.57× (Claude) and Chinese at 1.15× / 1.39× / 1.34× — Korean was the most expensive of the three on Claude.</li>
+  <li><b>Short UI-style sentences (DUOLABS, 3 pairs).</b> Three developer sentences: cl100k 135 tokens vs 61 English (2.21×), o200k 84 vs 59 (1.42×), Qwen3-8B 98 vs 62 (1.58×), Kanana 1.5 85 vs 61 (1.39×), EXAONE 4.0 70 vs 64 (1.09×), Mistral 7B v0.3 152 vs 66 (2.30×). Note EXAONE only wins because it tokenizes English poorly — 64 tokens for English vs 61 for cl100k.</li>
+  <li><b>One real Korean blog post (4,439 characters), 9 models.</b> Claude counted 4,489 tokens (≈0.99 chars/token), Incling 2 mini 1.25, GPT-6.2 Sol 1.6 (o200k), EXAONE 4.5 2.1, Kanana 2 2.17 — a <b>2.2× gap</b> between the cheapest and the most expensive tokenizer for the same text.</li>
+  <li><b>Korean vs English ratio per model</b> in that post: EXAONE 0.97× and Kanana 0.88× (Korean used fewer tokens than English), Claude 1.38× and Incling 2 mini 1.42×.</li>
+</ul>
+
+<h2 id="dollars">3. What it costs: dollars per million Korean characters</h2>
+<p>Given a tokenizer's Korean chars-per-token <i>c</i> and an input price <i>P</i> per 1M tokens, the cost of 1M Korean characters is <b>P × (1,000,000 / c) / 1,000,000 = P / c</b> dollars. Use the input price of your model and the tokenizer it uses:</p>
+<div class="tbl"><table>
+<thead><tr><th>Model (input $/1M)</th><th>Tokenizer</th><th>Korean chars/token</th><th>Tokens per 1M Korean chars</th><th>Cost per 1M Korean chars</th><th>vs English text at 4.9 chars/token</th></tr></thead>
+<tbody>
+<tr><td>GPT-6.2-sol ($2.00)</td><td>o200k</td><td>1.67</td><td>598,800</td><td>$1.20</td><td>2.93× per character</td></tr>
+<tr><td>GPT-6-luna ($0.10)</td><td>o200k</td><td>1.67</td><td>598,800</td><td>$0.06</td><td>2.93×</td></tr>
+<tr><td>Claude Sonnet 5.5 ($2.00)</td><td>Claude (~0.99)</td><td>0.99–1.0</td><td>~1,000,000</td><td>$2.00</td><td>4.9×</td></tr>
+<tr><td>Llama 3.1 70B self-hosted ($0.60 equivalent)</td><td>Llama 3.1</td><td>1.64</td><td>610,000</td><td>$0.36</td><td>3.0×</td></tr>
+<tr><td>EXAONE 4.5 / K-EXAONE</td><td>EXAONE</td><td>2.56</td><td>391,000</td><td>depends on price</td><td>1.9×</td></tr>
+<tr><td>Kanana-2 / A.X K2</td><td>Kanana / A.X</td><td>2.45–2.59</td><td>386,000–408,000</td><td>depends on price</td><td>1.9×</td></tr>
+</tbody></table></div>
+<p>Concrete example from ITPlain: 1,000 inputs of the same 4,439-character Korean post on two models with <b>identical list prices</b> ($2/$10) cost <b>$8.98 on Claude Sonnet 5.5 and $5.56 on GPT-6.2 Sol</b> — 1.6× — purely from tokenization. The English version cost $6.51 vs $4.64 (1.4×), so the Korean gap is wider than the English gap even when the sticker price is the same.</p>
+<ul>
+  <li><b>Output tokens follow the same tokenizer.</b> Korean answers are also split more finely; if your app produces Korean output, test output length in tokens, not characters.</li>
+  <li><b>The tax hits everything metered by tokens:</b> rate-limit TPM, context window (a 128K context holds less Korean text than English), and cached-input pricing all scale with the multiplier.</li>
+  <li><b>Prompt caching softens it.</b> A stable Korean system prompt and document prefix served from cache at 5% of input price removes most of the per-request tax.</li>
+</ul>
+
+<h2 id="choose">4. How to reduce the Korean token tax</h2>
+<ol class="steps">
+  <li><b>Count before you buy.</b> Run a 1,000-sentence sample of your real Korean content through each candidate model's tokenizer (tiktoken for o200k, Hugging Face tokenizer.json for open models) and record Korean chars/token.</li>
+  <li><b>Prefer tokenizers with ≥2.0 Korean chars/token</b> for Korean-heavy traffic: EXAONE 4.5, Kanana-2, A.X K2, HyperCLOVA X SEED are at 2.1–2.6; o200k is 1.67.</li>
+  <li><b>Compare cost per Korean character</b>, not per token: a cheaper per-token model with a 0.99 chars/token tokenizer can cost more per Korean page than a pricier model at 2.5.</li>
+  <li><b>Cache the Korean system prompt and long shared documents.</b> Cache reads at ~5% of input price cut the recurring tax by 70–90%.</li>
+  <li><b>Use batch/background tiers</b> for bulk Korean text; the 40–50% discount more than offsets a 1.4× token multiplier for offline jobs.</li>
+  <li><b>Avoid translating Korean to English and back</b> just to save tokens — translation loses nuance and adds output tokens; only consider it for classification-style tasks.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Do Korean prompts really use more tokens than English?</summary><p>Yes on most Western tokenizers. Across 285 translated articles Korean used 1.38× as many tokens as English on o200k, 1.82× on cl100k and 1.88× on Claude's tokenizer — even though Korean was 20% shorter in characters. Korean tokenizers such as EXAONE 4.5, Kanana-2 and A.X K2 are near or below 1.0× on FLORES-200.</p></details>
+  <details><summary>Which tokenizer is cheapest for Korean?</summary><p>By Korean characters per token: A.X K1/K2 (2.59), EXAONE 4.5/K-EXAONE (2.56), Kanana-2 (2.45), HyperCLOVA X SEED Think (2.10). The big Western ones are lower: o200k 1.67, Llama 3.1 1.64, DeepSeek V4.1 1.48, cl100k 1.03.</p></details>
+  <details><summary>How much more does Claude cost for Korean than GPT?</summary><p>In a test with a 4,439-character Korean post and identical $2/$10 list prices, Claude Sonnet 5.5 counted 4,489 tokens and $8.98 per 1,000 copies versus GPT-6.2 Sol's 2,781 tokens and $5.56 — 1.6×. Claude used about one token per Korean character in that text.</p></details>
+  <details><summary>How do I estimate my Korean token costs?</summary><p>Divide 1,000,000 characters by your tokenizer's Korean chars-per-token to get tokens, then multiply by your model's price per 1M tokens. For example, o200k at 1.67 chars/token needs ~599K tokens per 1M Korean characters — $1.20 at $2/1M input.</p></details>
+  <details><summary>Can I avoid the Korean token tax without switching models?</summary><p>Partly. Prompt caching (cache reads at about 5% of input price), Batch or background tiers (40–50% off) and trimming repeated boilerplate reduce the bill substantially. Switching to a Korean-efficient tokenizer is the structural fix.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://jangwook.net/en/blog/en/multilingual-llm-token-tax-experiment/" target="_blank" rel="noopener nofollow">jangwook.net — The Non-English Token Tax — Korean Costs 1.4×, Measured (23 Jun 2026)</a><span class="d">285-article 1:1:1:1 comparison; o200k 1.38×, cl100k 1.82×, Claude 1.88×; tokens per character</span></li>
+  <li><a class="t" href="https://blog.codebailey.com/posts/korean-tokenizer-premium/" target="_blank" rel="noopener nofollow">CODE:BAILEY — 한국어는 영어보다 토큰을 몇 배 쓸까 (31 Oct 2026)</a><span class="d">FLORES-200 2,009 sentence pairs across 15 tokenizers; Korean tokens, multipliers, chars/token, confidence intervals</span></li>
+  <li><a class="t" href="https://itplain.com/llm-token-count-korean/" target="_blank" rel="noopener nofollow">ITPlain — 같은 한국어 글, 클로드 5.5는 GPT-6.2 솔보다 토큰이 1.6배 (30 Nov 2026)</a><span class="d">9-model token count of a 4,439-character post; chars/token by model; $8.98 vs $5.56 per 1,000 copies</span></li>
+  <li><a class="t" href="https://duolabs.co.kr/blog/" target="_blank" rel="noopener nofollow">DUOLABS — 토크나이저와 한국어 토큰 비용 (8 Oct 2026)</a><span class="d">Six tokenizers on three sentence pairs; cl100k 2.21×, o200k 1.42×, EXAONE 4.0 1.09×, Mistral 7B v0.3 2.30×</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language reference compiled on 2026-12-29 (KST). Token counts were measured on specific corpora (technical blog articles and FLORES-200); multipliers vary with domain, formality and code mixed into the text. Re-measure on your own content before committing to a model.</div>
