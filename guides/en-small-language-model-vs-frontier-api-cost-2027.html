@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fine-Tuned Small Language Model vs Frontier API in 2027: $3 vs $45–$6,241 per Million Requests — Break-Even and Utilisation</title>
+<meta name="description" content="In the distil labs Inference Tax benchmark a fine-tuned 0.6B–8B model served on one H100 cost about $3 per million requests against $45 for GPT-5 nano, $75 for Gemini 2.5 Flash Lite, $313 for Gemini 2.5 Flash and $6,241 for Claude Opus 4.6 — with an average accuracy rank of 3.2, close to Gemini 2.5 Flash&#x27;s 3.5. But the $3 assumes full utilisation (dedicated GPU beats per-token pricing only above ~30%) and narrow tasks; tool-calling workloads returned 2–4× fewer requests per dollar. This guide gives the numbers and a hybrid routing pattern.">
+<meta name="keywords" content="small language model vs API cost, fine-tuned SLM cost per request, self-host vs API LLM, H100 cost per million requests, small model serving cost, GPT-5 nano price comparison, distill labs inference tax, SLM break-even utilisation, small language model 2027, on-prem LLM cost">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="Fine-Tuned Small Language Model vs Frontier API in 2027: $3 vs $45–$6,241 per Million Requests — Break-Even and Utilisation">
+<meta property="og:description" content="In the distil labs Inference Tax benchmark a fine-tuned 0.6B–8B model served on one H100 cost about $3 per million requests against $45 for GPT-5 nano, $75 for Gemini 2.5 Flash Lite, $313 for Gemini 2.5 Flash and $6,241 for Claude Opus 4.6 — with an average accuracy rank of 3.2, close to Gemini 2.5 Flash&#x27;s 3.5. But the $3 assumes full utilisation (dedicated GPU beats per-token pricing only above ~30%) and narrow tasks; tool-calling workloads returned 2–4× fewer requests per dollar. This guide gives the numbers and a hybrid routing pattern.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-small-language-model-vs-frontier-api-cost-2027.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-small-language-model-vs-frontier-api-cost-2027.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Fine-Tuned Small Language Model vs Frontier API in 2027: $3 vs $45–$6,241 per Million Requests — Break-Even and Utilisation","item":"https://maldives7700-commits.github.io/guides/en-small-language-model-vs-frontier-api-cost-2027.html"}]},{"@type":"Article","headline":"Fine-Tuned Small Language Model vs Frontier API in 2027: $3 vs $45–$6,241 per Million Requests — Break-Even and Utilisation","description":"In the distil labs Inference Tax benchmark a fine-tuned 0.6B–8B model served on one H100 cost about $3 per million requests against $45 for GPT-5 nano, $75 for Gemini 2.5 Flash Lite, $313 for Gemini 2.5 Flash and $6,241 for Claude Opus 4.6 — with an average accuracy rank of 3.2, close to Gemini 2.5 Flash's 3.5. But the $3 assumes full utilisation (dedicated GPU beats per-token pricing only above ~30%) and narrow tasks; tool-calling workloads returned 2–4× fewer requests per dollar. This guide gives the numbers and a hybrid routing pattern.","url":"https://maldives7700-commits.github.io/guides/en-small-language-model-vs-frontier-api-cost-2027.html","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-small-language-model-vs-frontier-api-cost-2027.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much does a fine-tuned small model cost per million requests?","acceptedAnswer":{"@type":"Answer","text":"About $3 per million requests at full utilisation on one H100 (~$2.40/hour) in the distil labs benchmark for 0.6B–8B students, equivalent to roughly $0.04 per million tokens for a 4B student and $0.08 for a 9B student at a 3:1 input/output blend. At 50% utilisation the effective cost doubles to about $0.16 per million tokens."}},{"@type":"Question","name":"Is self-hosting a small model cheaper than using a frontier API?","acceptedAnswer":{"@type":"Answer","text":"Only when utilisation is high enough and the task is narrow. Below roughly 30% utilisation a dedicated GPU is worse value than paying per token; GPTracker's earlier analysis put the break-even near 70% for standard models. For a fine-tuned model no API serves, self-hosting is often the only option and can be 2× cheaper than custom model hosting from day one."}},{"@type":"Question","name":"Which tasks are still too hard for a small fine-tuned model?","acceptedAnswer":{"@type":"Answer","text":"The benchmark's students ranked 5th–6th on docstring generation and Banking77 fine-grained intent classification — tasks that need broad world knowledge or fine-grained label distinctions. They performed best on narrow, structured tasks such as classification, extraction and Text2SQL, where they reached 222 requests/s on one H100."}},{"@type":"Question","name":"Why did tool calling cost 2–4× more per request?","acceptedAnswer":{"@type":"Answer","text":"Tool schemas inflate the prompt: every request carries the JSON definitions of the tools the model may call, so prefill tokens rise and the same GPU serves 2–4× fewer calls per dollar than for classification or short Q&amp;A. Trim tool catalogs or use progressive tool discovery to recover the cost."}},{"@type":"Question","name":"Do I need an H100 for a 4B model?","acceptedAnswer":{"@type":"Answer","text":"Usually not for the weights — the Text2SQL 4B student used only 7.6 GiB of an 80 GB card, and the H100 was chosen for prefill throughput on prompt-heavy work. For short prompts and moderate concurrency an L40S or A10-class GPU (or even a CPU for offline batch jobs) can be far cheaper; use an H100 when long prompts or high request rates make prefill the bottleneck."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">파인튜닝 SLM 0.6B~8B $3/100만 요청(H100 $2.40/h) vs GPT-5 nano $45·Gemini 2.5 Flash Lite $75·GPT-5 mini $222·Gemini 2.5 Flash $313·Haiku 4.5 $1,331·Opus 4.6 $6,241 · 평균 순위 3.2 vs Opus 2.5·Flash 3.5 · 4B $0.04/M·9B $0.08/M · Text2SQL 4B 222 rps·7.6GiB·&gt;19M/일 · 30% 사용률 손익분기 · 도구호출 2~4× 비쌈 · FP8 +15% 속도·−44% 메모리</p>
+<h1>Fine-Tuned Small Language Model vs Frontier API in 2027: $3 vs $45–$6,241 per Million Requests — Break-Even and Utilisation</h1>
+<p class="postmeta"><b>2026-12-29 확인</b> · 읽는 시간 약 24분 · 공식 출처 4곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">A fine-tuned small language model (0.6B–8B) served on one H100 can cost about <b>$3 per million requests at full utilisation</b> — against $45 for GPT-5 nano, $75 for Gemini 2.5 Flash-Lite, $313 for Gemini 2.5 Flash and $6,241 for Claude Opus 4.6 in the same benchmark. The catch is equally blunt: that $3 assumes the GPU is busy and the task is narrow, and the study's own per-dataset breakdown shows students falling to 5th–6th place on tasks needing broad world knowledge. This guide lays out the measured numbers, the utilisation and task-shape multipliers, and how to split traffic between a small self-hosted model and a frontier API.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · distil labs "Inference Tax" benchmark (2 Aug 2026), llmhosting.ai cost floors (28 Dec 2026), GPTracker breakeven thread (19 Feb 2026), jslet breakeven calculator (28 Dec 2026)</dd></div>
+  <div><dt>$ per 1M requests (fine-tuned SLM vs frontier)</dt><dd>Fine-tuned SLMs 0.6B–8B <b>$3</b> · GPT-5 nano $45 · Gemini 2.5 Flash Lite $75 · Grok 4.1 Fast $160 · GPT-5 mini $222 · Gemini 2.5 Flash $313 · Claude Haiku 4.5 $1,331 · Claude Opus 4.6 $6,241</dd></div>
+  <div><dt>Average accuracy rank (1.0 = best every task)</dt><dd>Fine-tuned SLM <b>3.2</b> · Claude Opus 4.6 2.5 · Gemini 2.5 Flash 3.5 · Claude Haiku 4.5 6.0 · Gemini 2.5 Flash Lite 7.4 · Grok 4.1 Fast 7.8 · GPT-5 mini 8.4 · GPT-5 nano 9.2</dd></div>
+  <div><dt>Measured throughput (Text2SQL 4B student, 1 H100)</dt><dd>Max sustained <b>222 requests/s</b> · p50/p95/p99 390/640/870 ms · GPU memory 7.6 GiB · &gt;19M requests/day</dd></div>
+  <div><dt>Per-token effective rate</dt><dd>~$0.04 per 1M tokens (4B student) · ~$0.08 per 1M tokens (9B student) · blended at 3 input : 1 output · H100 at $2.40/hour · FP8 gave ~15% more throughput and 44% less memory</dd></div>
+  <div><dt>Break-even conditions</dt><dd>Dedicated GPU beat paying per token only above roughly <b>30% utilisation</b> (distil labs); GPTracker puts the threshold near 70% for standard models; tool-calling workloads returned 2–4× fewer requests per dollar than classification</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#numbers">1. The headline numbers: $3 vs $45–$6,241 per million requests</a></li>
+<li><a href="#per-token">2. Per-request vs per-token: two denominators for the same bill</a></li>
+<li><a href="#utilisation">3. Utilisation: the multiplier that decides the answer</a></li>
+<li><a href="#taskshape">4. Task shape: where SLMs win and where they lose</a></li>
+<li><a href="#split">5. The hybrid pattern: route by confidence</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="numbers">1. The headline numbers: $3 vs $45–$6,241 per million requests</h2>
+<p>The "Inference Tax" benchmark set fine-tuned students between 0.6B and 8B against ten frontier APIs across eight datasets, measuring cost alongside accuracy rank. The cost denominator was a single H100 node at about $2.40/hour, served through vLLM, with metrics taken by dividing GPU time by measured sustained throughput rather than estimating.</p>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Cost per 1M requests</th><th>Average rank</th><th>Multiple of fine-tuned SLM</th></tr></thead>
+<tbody>
+<tr><td class="n">Fine-tuned SLMs (0.6B–8B)</td><td><b>$3</b></td><td>3.2</td><td>1×</td></tr>
+<tr><td>GPT-5 nano</td><td>$45</td><td>9.2</td><td>15×</td></tr>
+<tr><td>Gemini 2.5 Flash Lite</td><td>$75</td><td>7.4</td><td>25×</td></tr>
+<tr><td>Grok 4.1 Fast</td><td>$160</td><td>7.8</td><td>53×</td></tr>
+<tr><td>GPT-5 mini</td><td>$222</td><td>8.4</td><td>74×</td></tr>
+<tr><td>Gemini 2.5 Flash</td><td>$313</td><td>3.5</td><td>104×</td></tr>
+<tr><td>Claude Haiku 4.5</td><td>$1,331</td><td>6.0</td><td>444×</td></tr>
+<tr><td>Claude Opus 4.6</td><td>$6,241</td><td>2.5</td><td>2,080×</td></tr>
+</tbody></table></div>
+<p>Two things stand out. First, the student's average rank (3.2) was closer to Gemini 2.5 Flash (3.5) and Claude Opus 4.6 (2.5) than to the other cheap APIs — the nearest model on quality cost over <b>100× more per million requests</b>. Second, the frontier prices in this table are a <b>February 2026 snapshot</b>; frontier APIs have continued to fall (see our 2023–2027 LLM price history guide), so re-check current rates before reusing the comparison.</p>
+
+<h2 id="per-token">2. Per-request vs per-token: two denominators for the same bill</h2>
+<p>Per-request and per-token numbers describe the same GPU spend. A classification call with a short label output and a document-summarisation call can cost the same per request and differ tenfold per token.</p>
+<div class="tbl"><table>
+<thead><tr><th>Metric</th><th>4B student</th><th>9B student</th></tr></thead>
+<tbody>
+<tr><td>Effective blended rate (3 in : 1 out)</td><td>~$0.04 per 1M tokens</td><td>~$0.08 per 1M tokens</td></tr>
+<tr><td>GPU</td><td>1× H100 at $2.40/h</td><td>1× H100 at $2.40/h</td></tr>
+<tr><td>Memory (Text2SQL 4B, FP8-class)</td><td>7.6 GiB</td><td>—</td></tr>
+<tr><td>Max sustained RPS (Text2SQL 4B)</td><td>222</td><td>—</td></tr>
+<tr><td>Requests/day at ceiling</td><td>&gt;19 million</td><td>—</td></tr>
+</tbody></table></div>
+<p>The 4B student used only 7.6 GiB of an 80 GB card — the H100 was chosen for prefill throughput on prompt-heavy work, not because the weights needed the room. For short-prompt classification a smaller card (L40S, A10, or a 24 GB consumer card) can do the same job for a fraction of the hourly rate; see our CPU inference guide for the extreme low-cost end.</p>
+
+<h2 id="utilisation">3. Utilisation: the multiplier that decides the answer</h2>
+<p>A rented GPU bills whether or not requests arrive. The benchmark reports its $3 at full utilisation and says the conclusions survive a pessimistic 10% assumption; the pricing page puts the threshold for a dedicated GPU at roughly <b>30% utilisation</b>. GPTracker's earlier breakeven analysis put it nearer 70% for standard (non-fine-tuned) models, and jslet's calculator treats utilisation below 50% as doubling the effective cost per token.</p>
+<div class="tbl"><table>
+<thead><tr><th>Utilisation</th><th>Effective cost per 1M tokens (9B student at $0.08 list)</th><th>vs frontier light model ($0.10–$0.50 per 1M)</th></tr></thead>
+<tbody>
+<tr><td>100%</td><td>$0.08</td><td>Cheaper</td></tr>
+<tr><td>50%</td><td>$0.16</td><td>Comparable to a light frontier model</td></tr>
+<tr><td>30%</td><td>$0.27</td><td>Roughly break-even with mid-tier APIs</td></tr>
+<tr><td>10%</td><td>$0.80</td><td>Frontier light APIs win</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Peak, not average.</b> Capacity must cover the busiest hour. A business-hours workload with a 3× peak multiplier provisions three times the average concurrency, which pulls utilisation down. Burst-friendly serverless GPU (Modal, RunPod, Baseten) is often the better fit for spiky traffic — see our serverless GPU cold-start guide.</p>
+
+<h2 id="taskshape">4. Task shape: where SLMs win and where they lose</h2>
+<ul>
+  <li><b>Win:</b> classification (support ticket labels), extraction (SQL, invoice fields), short structured answers over a fixed schema. Narrow, high-volume, cheap-to-verify outputs.</li>
+  <li><b>Lose:</b> docstring generation, Banking77 fine-grained intent distinctions, open-ended writing, multi-step reasoning. The benchmark's students ranked 5th–6th on docstring generation and Banking77 — "a cheap model that's wrong isn't a saving."</li>
+  <li><b>Tool-calling tax:</b> tool-calling workloads got <b>2–4× fewer requests per dollar</b> than classification or Q&A in the same study, because tool schemas inflate the prompt. Count your schema tokens before budgeting.</li>
+  <li><b>Knowledge:</b> a fine-tuned 4B model does not carry a frontier model's world knowledge; RAG passages still need to fit alongside the prompt, which raises prefill cost.</li>
+  <li><b>Retraining:</b> each student refresh needs teacher data and a training run (Together/Fireworks LoRA SFT at ~$0.48–$0.50 per 1M tokens for ≤16B), so tasks whose policy changes monthly carry a recurring hidden cost.</li>
+</ul>
+
+<h2 id="split">5. The hybrid pattern: route by confidence</h2>
+<ol class="steps">
+  <li><b>Measure a cheap frontier baseline first.</b> Run the 1M requests of a typical month on the cheapest model that passes your quality bar; that is your comparison number.</li>
+  <li><b>Distill only the high-volume, structured slice.</b> Fine-tune a 0.6B–8B student on teacher outputs for that task (see our distillation cost guide).</li>
+  <li><b>Add a confidence router.</b> Send low-confidence student outputs and out-of-distribution inputs to the frontier model; keep the student for the 70–90% it handles confidently.</li>
+  <li><b>Right-size hardware.</b> Start with one L40S or A10 if the student fits and traffic is modest; move to H100 when prefill (long RAG prompts) becomes the bottleneck.</li>
+  <li><b>Run FP8 if the GPU supports it.</b> The benchmark's FP8 experiments gave ~15% more throughput and 44% less memory with no measurable accuracy loss.</li>
+  <li><b>Re-check every quarter:</b> frontier price cuts and new small models can flip the answer quickly; the break-even is a moving target.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does a fine-tuned small model cost per million requests?</summary><p>About $3 per million requests at full utilisation on one H100 (~$2.40/hour) in the distil labs benchmark for 0.6B–8B students, equivalent to roughly $0.04 per million tokens for a 4B student and $0.08 for a 9B student at a 3:1 input/output blend. At 50% utilisation the effective cost doubles to about $0.16 per million tokens.</p></details>
+  <details><summary>Is self-hosting a small model cheaper than using a frontier API?</summary><p>Only when utilisation is high enough and the task is narrow. Below roughly 30% utilisation a dedicated GPU is worse value than paying per token; GPTracker's earlier analysis put the break-even near 70% for standard models. For a fine-tuned model no API serves, self-hosting is often the only option and can be 2× cheaper than custom model hosting from day one.</p></details>
+  <details><summary>Which tasks are still too hard for a small fine-tuned model?</summary><p>The benchmark's students ranked 5th–6th on docstring generation and Banking77 fine-grained intent classification — tasks that need broad world knowledge or fine-grained label distinctions. They performed best on narrow, structured tasks such as classification, extraction and Text2SQL, where they reached 222 requests/s on one H100.</p></details>
+  <details><summary>Why did tool calling cost 2–4× more per request?</summary><p>Tool schemas inflate the prompt: every request carries the JSON definitions of the tools the model may call, so prefill tokens rise and the same GPU serves 2–4× fewer calls per dollar than for classification or short Q&amp;A. Trim tool catalogs or use progressive tool discovery to recover the cost.</p></details>
+  <details><summary>Do I need an H100 for a 4B model?</summary><p>Usually not for the weights — the Text2SQL 4B student used only 7.6 GiB of an 80 GB card, and the H100 was chosen for prefill throughput on prompt-heavy work. For short prompts and moderate concurrency an L40S or A10-class GPU (or even a CPU for offline batch jobs) can be far cheaper; use an H100 when long prompts or high request rates make prefill the bottleneck.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.distillabs.ai/learn/what-does-it-cost-to-run-a-small-language-model/" target="_blank" rel="noopener nofollow">distil labs — What Does It Cost to Run a Small Language Model? (2 Aug 2026)</a><span class="d">$3 per 1M requests; frontier comparison table; 222 rps Text2SQL 4B; per-token rates $0.04/$0.08; 30% utilisation threshold; FP8 15% throughput / 44% memory</span></li>
+  <li><a class="t" href="https://llmhosting.ai/self-hosting-llm-cost" target="_blank" rel="noopener nofollow">llmhosting.ai — What self-hosting an LLM actually costs (GPU and token floors 28 Dec 2026)</a><span class="d">Every open-weight model priced against cheapest fitting GPU at 50% utilisation; API wins for 23 of 58 models at default assumptions</span></li>
+  <li><a class="t" href="https://gputracker.dev/blog/self-hosted-vs-api-breakeven" target="_blank" rel="noopener nofollow">GPTracker — Self-Hosted vs API: The Exact Breakeven Point for Every Model Size (19 Feb 2026)</a><span class="d">8B/13B/30B/70B breakeven; ~70% utilisation threshold; fine-tuned 8B vs custom hosting day-1 economics</span></li>
+  <li><a class="t" href="https://www.jslet.com/llm-selfhost-vs-api-breakeven" target="_blank" rel="noopener nofollow">jslet — Self-Hosted LLM vs API Cost — Breakeven Calculator (rates checked 28 Dec 2026)</a><span class="d">VRAM and monthly rental table for 8B–405B; 3× peak multiplier; hidden costs (MLOps 4–10 hours/month, eval drift); utilisation below 50% doubles cost per token</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-serverless-inference-vs-dedicated-gpu-break-even-2026.html"><span class="gcat">AI·개발</span><span class="gt">Serverless GPU &amp; Per-Token APIs vs Dedicated GPU Clusters: LLM Inference Break-even Calculator (2026–2027)</span><span class="gd">Break-even math for LLM inference on Dec 2026 rates: Modal H100 $4.29/hr (≈$4…</span></a>
+<a class="gcard" href="en-llm-fine-tuning-cost-openai-shutdown-bedrock-vertex-together-fireworks-2026.html"><span class="gcat">AI·개발</span><span class="gt">LLM Fine-Tuning Costs in 2027: OpenAI Shut Its API on Dec 15, 2026 — Bedrock, Vertex, Together, Fireworks, Predibase and Open-Weight LoRA Compared</span><span class="gd">OpenAI&#x27;s fine-tuning API (HTTP 410) and base models shut down on 15 December …</span></a>
+<a class="gcard" href="en-claude-vs-gpt-vs-gemini-api-price-per-million-tokens-2026.html"><span class="gcat">AI·개발</span><span class="gt">Claude vs GPT vs Gemini API Price per Million Tokens (Dec 2026–2027): Input, Output, Cache, Batch and Long-Context Tiers</span><span class="gd">Top tiers sit at $8/$40 (Claude Fable 5.2, gpt-6.3-astra) or $4/$20 (Gemini 4…</span></a>
+<a class="gcard" href="en-open-weight-llm-api-pricing-kimi-glm-qwen-minimax-deepseek-2026.html"><span class="gcat">AI·개발</span><span class="gt">Open-Weight LLM API Pricing in 2027: Kimi K3.1 Pro, GLM-5.4, Qwen4-Max, MiniMax M4 and DeepSeek V4 Compared with GPT and Claude</span><span class="gd">Chinese open-weight flagship APIs now match mid-tier Western models to the ce…</span></a>
+<a class="gcard" href="en-semantic-model-routing-cascading-cost-savings-2026.html"><span class="gcat">AI·개발</span><span class="gt">Semantic Model Routing vs Cascading in 2027: RouteLLM, FrugalGPT and vLLM Semantic Router — How Much Cost They Really Cut</span><span class="gd">RouteLLM reduced cost by more than 85% on MT-Bench, 45% on MMLU and 35% on GS…</span></a>
+<a class="gcard" href="en-vllm-sglang-kubernetes-production-gpu-sharing-autoscaling-2026.html"><span class="gcat">AI·개발</span><span class="gt">Running vLLM &amp; SGLang on Kubernetes in Production: GPU Sharing (MIG/MPS), KV-Cache Routing &amp; Autoscaling (2026–2027)</span><span class="gd">Production stack for vLLM v0.34 and SGLang v1.0: vLLM Router (Rust; round_rob…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 709편과 생활 가이드 2081편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). The frontier API prices in the distil labs benchmark are a February 2026 snapshot and benchmark results depend on task, prompt length and hardware; re-run your own cost model with current rates and traffic.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-29 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

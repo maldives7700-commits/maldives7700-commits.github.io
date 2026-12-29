@@ -1,0 +1,86 @@
+<p class="lead">When the input side of the bill dominates — RAG pipelines, long documents, agents that resend context every turn — deleting tokens is the most direct cost lever. Published results are dramatic: LLMLingua reports up to <b>20× compression with little performance loss</b>, LongLLMLingua cut GPT-3.5-Turbo token use about <b>4×</b> while boosting NaturalQuestions performance 21.4% and cutting cost 94% on LooGLE, and a 2026 index-time method (HLLC) removed <b>47.2% of input tokens at moderate compression</b> while keeping most accuracy. But a 2026 evidence-grounding study warns that when compression increases, <b>answer correctness drops only 2–4% while citation grounding drops 40–50%</b>. This guide covers the methods, the numbers and the guardrails.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · LLMLingua (EMNLP 2023), LongLLMLingua (ACL 2024), HLLC (Scientific Reports, 9 Aug 2026), Evidence-aware RAG compression study (2026), CostCompressRAG (ICAI 2026), 2024–2025 GPT Semantic Cache context</dd></div>
+  <div><dt>Compression results</dt><dd>LLMLingua up to 20× · LongLLMLingua ~4× fewer tokens, +21.4% NaturalQuestions performance, 94.0% cost reduction on LooGLE, 1.4–2.6× faster latency at 2–6× compression · HLLC r=0.5: −47.2% tokens (RACE), −44.4% (QuALITY); r=0.1: −89.1% / −86.6%</dd></div>
+  <div><dt>Cost-compression budget</dt><dd>CostCompressRAG: −54.7% input tokens and −54.8% estimated input cost vs full context; RAGAS faithfulness 0.91 → 0.89; EM/F1 close to baseline across 3 benchmarks</dd></div>
+  <div><dt>The warning</dt><dd>Evidence-aware RAG study: as compression increases, answer correctness drops only 2–4% but citation grounding drops <b>40–50%</b>; a hierarchical evidence-priority strategy recovered nearly all grounding loss</dd></div>
+  <div><dt>What to compress first</dt><dd>Retrieved passages and repeated chat history — not the instruction block (provider prefix caching already discounts repeated prefixes)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="methods">1. The methods: query-time, index-time and budget allocation</h2>
+<div class="tbl"><table>
+<thead><tr><th>Method</th><th>When it runs</th><th>How it works</th><th>Published effect</th><th>Trade-off</th></tr></thead>
+<tbody>
+<tr><td class="n">LLMLingua</td><td>Before the model call</td><td>Coarse-to-fine budget controller + token-level iterative compression + instruction-tuned alignment</td><td>Up to 20× compression with little performance loss (GSM8K, BBH, ShareGPT, Arxiv)</td><td>Runs per query; small model needed; can drop exact quotes/numbers</td></tr>
+<tr><td class="n">LongLLMLingua</td><td>Before the model call</td><td>Question-aware compression for long contexts; improves key-info density and position bias</td><td>~4× fewer tokens on NaturalQuestions with +21.4% performance; 94% cost cut on LooGLE; 1.4–2.6× latency gain</td><td>Question-aware, so must run after retrieval</td></tr>
+<tr><td class="n">HLLC (index-time)</td><td>Once, during indexing</td><td>Compresses corpus chunks using linguistic features, lexical salience and embedding contribution before retrieval</td><td>Moderate r=0.5: −47.2% tokens on RACE and −44.4% on QuALITY; strongest setting retains 10.9% / 13.4% tokens; no online compression latency</td><td>Fixed compression, not question-aware; can remove text a later question needs</td></tr>
+<tr><td class="n">CostCompressRAG</td><td>Before the model call</td><td>Scores each chunk by query alignment, document importance, freshness, retrieval confidence; allocates a fixed context budget by marginal value per token</td><td>−54.7% input tokens / −54.8% estimated input cost; RAGAS faithfulness 0.91 → 0.89</td><td>Chunk-level, so citations stay intact at chunk granularity</td></tr>
+<tr><td class="n">Chunk selection (top-k / rerank cutoff)</td><td>After retrieval</td><td>Just send fewer chunks — the simplest budget control</td><td>Depends on reranker quality; recall@k is the ceiling</td><td>Misses evidence that ranks below the cutoff</td></tr>
+<tr><td class="n">Provider prefix caching</td><td>At the provider</td><td>Reuses the KV cache of a repeated prefix; billed at a discounted cached-input rate</td><td>e.g. cached input at 10% of input price at OpenAI; Anthropic cache hits at 0.05× base input</td><td>Only helps repeated prefixes; does not shrink fresh passages</td></tr>
+</tbody></table></div>
+
+<h2 id="evidence">2. What the numbers actually say</h2>
+<p><b>Query-time token compression (LLMLingua family).</b> In the LongLLMLingua paper, compressing prompts of about 10,000 tokens at ratios of 2×–6× accelerated end-to-end latency 1.4×–2.6× and achieved a 94.0% cost reduction on LooGLE. LLMLingua's original claim of up to 20× compression came from four datasets where the compressed prompt still let a large model answer correctly — the ratio is the setting, not a guarantee for every task.</p>
+<p><b>Index-time compression (HLLC, Aug 2026).</b> Because compression happens before retrieval, the compressed index is built once and reused across queries — there is no per-query compression call (LLMLingua-2 added about 36–38 ms per query in the same paper's comparison). At a moderate keep ratio (r=0.5), HLLC retained 52.76% of tokens on RACE and 55.63% on QuALITY, with accuracy differences of +1.18 and +1.92 points versus comparison methods. At r=0.1 it kept only 10.9–13.4% of tokens. Note these were multiple-choice benchmarks over open-weight models; the authors caution they do not establish open-ended answer quality or removallessness of reasoning chains.</p>
+<p><b>Budget allocation (CostCompressRAG, Oct 2026).</b> Allocating a fixed context budget by marginal value per token cut input tokens 54.7% versus full context and moved RAGAS faithfulness only from 0.91 to 0.89, with exact match and F1 close to baseline on Natural Questions, HotpotQA and TriviaQA. This is the most production-friendly shape: keep chunk text whole for citations, just send fewer, better chunks.</p>
+
+<h2 id="grounding">3. The hidden cost: citation grounding collapses first</h2>
+<p>A 2026 study asked whether compression that preserves answers also preserves grounding. Using Self-RAG and LLMLingua-2 on ASQA, it measured both answer correctness and citation grounding as compression increased.</p>
+<div class="tbl"><table>
+<thead><tr><th>As compression increases</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td>Answer correctness</td><td>Drops only <b>2–4%</b></td></tr>
+<tr><td>Citation grounding</td><td>Drops <b>40–50%</b></td></tr>
+<tr><td>Fix</td><td>A lightweight hierarchical compression that prioritises evidence-bearing spans recovered nearly all grounding loss with comparable answer quality</td></tr>
+</tbody></table></div>
+<p><b>Practical rule:</b> if your product shows citations, highlights or "sources" to users, do not evaluate compression with answer accuracy alone. Measure whether the cited passage actually contains the claim, and prefer chunk-level selection (which keeps spans intact) over token-level deletion for evidence-aware tasks.</p>
+
+<h2 id="savings">4. Turning compression into dollars</h2>
+<p>Input compression saves money in proportion to the input share of the bill. Assume a RAG answer: 8,000 input tokens (fixed instructions + retrieved passages) and 600 output tokens, at $2 input / $10 output per million.</p>
+<div class="tbl"><table>
+<thead><tr><th>Scenario</th><th>Input tokens</th><th>Input cost / 1k queries</th><th>Output cost / 1k queries</th><th>Total</th><th>Saving</th></tr></thead>
+<tbody>
+<tr><td>Uncompressed</td><td>8,000</td><td>$16.00</td><td>$6.00</td><td>$22.00</td><td>—</td></tr>
+<tr><td>−50% input (budget allocation / r=0.5)</td><td>4,000</td><td>$8.00</td><td>$6.00</td><td>$14.00</td><td>36%</td></tr>
+<tr><td>−75% input</td><td>2,000</td><td>$4.00</td><td>$6.00</td><td>$10.00</td><td>55%</td></tr>
+<tr><td>−50% input + 50% cache hit on fixed 2,000-token instructions</td><td>~3,000 billed</td><td>$6.10</td><td>$6.00</td><td>$12.10</td><td>45%</td></tr>
+</tbody></table></div>
+<p>At a million queries a month the uncompressed bill is $22,000; a 50% input cut saves $8,000 a month. Note the output share (here 27% of cost) is untouched by input compression — combine it with output-length control (shorter answers, structured outputs) for larger gains.</p>
+<p class="notebox"><b>Cost of the compressor itself.</b> Query-time compression needs a small model call or CPU pass: LLMLingua-2 added ~36–38 ms per query in the HLLC comparison. At 1M queries that is ~10 hours of compressor time — cheap, but budget latency at p99 and count the compressor's own tokens if it is an API model.</p>
+
+<h2 id="deploy">5. Deployment checklist</h2>
+<ol class="steps">
+  <li><b>Measure the input/output split first.</b> If output tokens are 70% of spend, compression has little room; target shorter answers or a cheaper output model instead.</li>
+  <li><b>Start with chunk selection and a budget</b> (CostCompressRAG-style) rather than token deletion — it preserves citations and is easy to explain.</li>
+  <li><b>Cache repeated prefixes at the provider</b> (system prompt, instructions) and keep them out of the compression path.</li>
+  <li><b>Compress fresh retrieved passages per query with a question-aware method</b> (LongLLMLingua) or pre-compress the corpus at index time (HLLC) if queries are unpredictable and you need zero online latency.</li>
+  <li><b>Evaluate answer accuracy AND citation grounding</b> on 200–500 labelled questions before and after; the two move very differently.</li>
+  <li><b>Keep verbatim spans for numbers, names and dates</b> — recall questions and structured extraction are the first to break under token deletion.</li>
+  <li><b>Watch p99 latency:</b> compression adds a step before generation; for voice agents with a 600 ms budget it may cost more than it saves.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much can prompt compression reduce LLM costs?</summary><p>Published results range from about 36% (a 50% input cut on a RAG-shaped call where input is most of the cost) to 94% cost reduction on LongLLMLingua's LooGLE benchmark. LLMLingua reports up to 20× compression with little performance loss, and CostCompressRAG cut input tokens 54.7% versus full context. Your saving equals the input share of your bill times the compression ratio you can tolerate on your quality bar.</p></details>
+  <details><summary>Is prompt compression safe for RAG with citations?</summary><p>Be careful. A 2026 evidence-aware RAG study found that as compression increases, answer correctness drops only 2–4% while citation grounding drops 40–50%. If your product displays sources, evaluate citation accuracy separately and prefer chunk-level selection (keeping spans intact) or evidence-prioritising hierarchical compression, which recovered nearly all grounding loss in the study.</p></details>
+  <details><summary>Query-time vs index-time compression — which should I choose?</summary><p>Index-time compression (HLLC) is done once when chunks are indexed and adds no online latency; it cut tokens 47.2% at moderate compression in 2026 while retaining much of accuracy on multiple-choice benchmarks. Query-time methods (LongLLMLingua, LLMLingua-2) are question-aware and more precise but add ~36–38 ms per query and a compressor call. Many teams combine them: index-time to shrink the corpus, query-time only on the top-k passages.</p></details>
+  <details><summary>Does prompt compression replace prompt caching?</summary><p>No. Provider prefix caching reuses the KV cache of a repeated prefix (system instructions, few-shot examples) and bills cached input at a fraction of the normal rate. Prompt compression shrinks the fresh text (retrieved passages, history) that cannot be cached. Use both: cache the instructions, compress the passages.</p></details>
+  <details><summary>What breaks first when you compress prompts?</summary><p>Exact numbers, names, dates and quotes — token-level deletion can drop the very evidence a question depends on — and citation grounding, which falls 40–50% in the evidence-aware study. Structured extraction and numeric questions are the first to show accuracy loss; open-ended summaries degrade more slowly.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aclanthology.org/2023.emnlp-main.825/" target="_blank" rel="noopener nofollow">Jiang et al. — LLMLingua: Compressing Prompts for Accelerated Inference of Large Language Models (EMNLP 2023)</a><span class="d">Up to 20× compression with little performance loss on GSM8K, BBH, ShareGPT, Arxiv</span></li>
+  <li><a class="t" href="https://aclanthology.org/2024.acl-long.91/" target="_blank" rel="noopener nofollow">Jiang et al. — LongLLMLingua: Accelerating and Enhancing LLMs in Long Context Scenarios via Prompt Compression (ACL 2024)</a><span class="d">+21.4% NaturalQuestions performance with ~4× fewer tokens; 94.0% cost reduction on LooGLE; 1.4–2.6× latency gain</span></li>
+  <li><a class="t" href="https://doi.org/10.1038/s41598-026-65702-2" target="_blank" rel="noopener nofollow">Masood et al. — Efficient retrieval-augmented generation via multi-signal token compression (Scientific Reports, 9 Aug 2026)</a><span class="d">HLLC index-time compression: −47.2% tokens (RACE) and −44.4% (QuALITY) at r=0.5; r=0.1 keeps 10.9–13.4%; LLMLingua-2 adds ~36–38 ms/query</span></li>
+  <li><a class="t" href="https://doi.org/10.18653/v1/2026.customnlp4u-1.19" target="_blank" rel="noopener nofollow">Li, Peng, Chen — Efficiency vs. Verifiability in Evidence-Aware RAG: Does Prompt Compression Preserve Citation Grounding? (2026)</a><span class="d">Answer correctness −2–4% vs citation grounding −40–50%; hierarchical evidence-priority compression recovers most grounding loss</span></li>
+  <li><a class="t" href="https://doi.org/10.1109/icai71882.2026.11821802" target="_blank" rel="noopener nofollow">Paidi — CostCompressRAG: Cost-Aware Context Compression for Enterprise RAG (ICAI 2026)</a><span class="d">−54.7% input tokens / −54.8% estimated input cost; RAGAS faithfulness 0.91 → 0.89 on NQ, HotpotQA, TriviaQA</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). Compression results come from academic benchmarks on specific datasets and models; your corpus, question types and citation requirements determine the safe compression ratio. Evaluate on your own labelled questions before deploying.</div>

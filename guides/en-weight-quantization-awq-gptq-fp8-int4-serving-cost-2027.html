@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weight Quantization for LLM Serving in 2027: AWQ vs GPTQ vs FP8 vs INT4 — Accuracy, Throughput and Cost per Token</title>
+<meta name="description" content="NVIDIA&#x27;s 2026 accuracy-validation guidance reports FP8 weight-and-activation quantization at 99.99% relative accuracy (99.9% match, about 1 error in 200) on Llama-3.1-8B-Instruct against NVIDIA&#x27;s FP4/FP8 reference, with W4A16 at 99% and W4A8 around 98.6%. Measured throughput on AWQ INT4 at batch 2,048 reached 33.5 tok/s versus 23.9 for FP8 (+40%) and 8B on H100 ran 751 vs 587 tok/s (+28%). This guide compares AWQ, GPTQ, FP8 and INT4 NVFP4 across memory, accuracy and tokens per dollar.">
+<meta name="keywords" content="AWQ vs GPTQ, FP8 quantization LLM, INT4 NVFP4 quantization, weight quantization throughput, quantization accuracy loss, vLLM quantization comparison, ModelOpt FP8 accuracy, INT4 memory savings, LLM serving cost per token, quantization 2027">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="Weight Quantization for LLM Serving in 2027: AWQ vs GPTQ vs FP8 vs INT4 — Accuracy, Throughput and Cost per Token">
+<meta property="og:description" content="NVIDIA&#x27;s 2026 accuracy-validation guidance reports FP8 weight-and-activation quantization at 99.99% relative accuracy (99.9% match, about 1 error in 200) on Llama-3.1-8B-Instruct against NVIDIA&#x27;s FP4/FP8 reference, with W4A16 at 99% and W4A8 around 98.6%. Measured throughput on AWQ INT4 at batch 2,048 reached 33.5 tok/s versus 23.9 for FP8 (+40%) and 8B on H100 ran 751 vs 587 tok/s (+28%). This guide compares AWQ, GPTQ, FP8 and INT4 NVFP4 across memory, accuracy and tokens per dollar.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-weight-quantization-awq-gptq-fp8-int4-serving-cost-2027.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-weight-quantization-awq-gptq-fp8-int4-serving-cost-2027.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Weight Quantization for LLM Serving in 2027: AWQ vs GPTQ vs FP8 vs INT4 — Accuracy, Throughput and Cost per Token","item":"https://maldives7700-commits.github.io/guides/en-weight-quantization-awq-gptq-fp8-int4-serving-cost-2027.html"}]},{"@type":"Article","headline":"Weight Quantization for LLM Serving in 2027: AWQ vs GPTQ vs FP8 vs INT4 — Accuracy, Throughput and Cost per Token","description":"NVIDIA's 2026 accuracy-validation guidance reports FP8 weight-and-activation quantization at 99.99% relative accuracy (99.9% match, about 1 error in 200) on Llama-3.1-8B-Instruct against NVIDIA's FP4/FP8 reference, with W4A16 at 99% and W4A8 around 98.6%. Measured throughput on AWQ INT4 at batch 2,048 reached 33.5 tok/s versus 23.9 for FP8 (+40%) and 8B on H100 ran 751 vs 587 tok/s (+28%). This guide compares AWQ, GPTQ, FP8 and INT4 NVFP4 across memory, accuracy and tokens per dollar.","url":"https://maldives7700-commits.github.io/guides/en-weight-quantization-awq-gptq-fp8-int4-serving-cost-2027.html","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-weight-quantization-awq-gptq-fp8-int4-serving-cost-2027.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is AWQ or GPTQ better for LLM serving in 2027?","acceptedAnswer":{"@type":"Answer","text":"It depends on the metric. On Hopper, the 2026 Neurocomputing study found GPTQ was outperformed by FP8 and INT8 in accuracy, ITL and saturation throughput on both Llama-3.1-8B and 70B; AWQ gave the lowest ITL (4.08 ms vs 5.30 ms on 8B) and the best 70B accuracy delta (−0.06 MMLU) but only 52–64% of BF16 saturation throughput. Red Hat's earlier 500k-evaluation study preferred GPTQ on real-world tasks. Test both on your task eval."}},{"@type":"Question","name":"Does 4-bit quantization make inference faster?","acceptedAnswer":{"@type":"Answer","text":"At batch size 1 and low concurrency, yes — INT4 recipes were 1.35–2.12× faster because decode is memory-bandwidth bound. At large batch size (e.g. 256) or long prompts, the matmuls become compute-bound while W4A16 still computes in 16 bits, and the gain shrinks to about 1.01–1.02×. Throughput-oriented serving on Hopper actually prefers FP8 or INT8 (+14–28% saturation throughput)."}},{"@type":"Question","name":"How much accuracy does FP8 lose?","acceptedAnswer":{"@type":"Answer","text":"Effectively none. Red Hat AI's study of over 500,000 evaluations found FP8 (W8A8-FP) lossless across model scales, and the 2026 H100 study measured +0.13 MMLU on Llama-3.1-8B and −0.21 on 70B — inside run-to-run noise."}},{"@type":"Question","name":"How much accuracy does INT4 lose?","acceptedAnswer":{"@type":"Answer","text":"Typically 0.4–1.4 MMLU points (AWQ −1.81 on Llama-3.1-8B, −0.06 on 70B; NVFP4 −1.63 on Qwen3-14B), but reasoning benchmarks can drop more: Qwen3-14B AWQ lost 4.17 GSM8K points and GPTQ-Int4 lost 4.02 on Mistral NeMo in one benchmark. Run your own task evaluation after quantizing."}},{"@type":"Question","name":"Can quantization reduce the number of GPUs I need?","acceptedAnswer":{"@type":"Answer","text":"Yes, and that is often its largest cost benefit. A 70B model goes from 140 GB BF16 to 35 GB INT4, so it fits one 80 GB GPU instead of needing a multi-GPU node; a 14B model drops from ~28 GB to ~10 GB, leaving room for a long KV cache. Compare the single-GPU bill against the multi-GPU bill before chasing raw speed."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">NVIDIA ModelOpt 2026: FP8 상대 정확도 99.99%·일치율 99.9%·오류 ~1/200 · W4A16 99% · W4A8 ~98.6% · AWQ INT4 KV 배치 2,048 33.5 tok/s vs FP8 23.9(+40%) · vLLM AWQ 8B 751 vs FP16 587 tok/s(+28%)·65% 마진 · FP8 20% 적은 메모리 · INT4 70B 40MB→21.5MB(46.7%↓)·55.99 tok/s</p>
+<h1>Weight Quantization for LLM Serving in 2027: AWQ vs GPTQ vs FP8 vs INT4 — Accuracy, Throughput and Cost per Token</h1>
+<p class="postmeta"><b>2026-12-29 확인</b> · 읽는 시간 약 28분 · 공식 출처 5곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">Quantizing weights is the cheapest lever on an inference bill — it shrinks the bytes moved per generated token and can double how many copies of a model fit on a GPU. But the 2026 evidence is more nuanced than "4-bit is faster": on an H100, <b>FP8 raised Llama-3.1-8B saturation throughput 15% while AWQ-INT4 actually cut it to 64%</b>, and at batch size 256 one benchmark found AWQ-INT4 gave only <b>1.01–1.02×</b> over BF16 because decode becomes compute-bound. This guide compares AWQ, GPTQ, INT8, FP8 and NVFP4 on measured throughput, accuracy deltas and the resulting cost per million tokens.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · Neurocomputing (19 Nov 2026) H100 serving study; arXiv:2611.04380 (3 Nov 2026) quantized mid-size serving review; Red Hat AI "Give Me BF16 or Give Me Death" (2024–2025); "Inference Engineering Pareto Atlas" (15 Sep 2026)</dd></div>
+  <div><dt>H100, Llama-3.1-8B (TP=1)</dt><dd>BF16 16 GB · FP8 8 GB: accuracy +0.13 LB-v1 / −0.69 LB-v2, TTFT 4.68 ms (0.68×), saturation <b>8,142 tok/s (1.15×)</b> · INT8 SQ 8 GB: 8,059 tok/s (1.14×) · GPTQ-INT4 4 GB: 6,462 tok/s (0.91×) · AWQ-INT4 4 GB: TTFT 42.9 ms, ITL 4.08 ms (0.59×), <b>4,551 tok/s (0.64×)</b></dd></div>
+  <div><dt>H100, Llama-3.1-70B (TP=4)</dt><dd>BF16 140 GB 3,298 tok/s · FP8 70 GB 4,075 tok/s (1.24×) · INT8 SQ 70 GB 4,224 tok/s (1.28×) · GPTQ-INT4 35 GB 1,429 tok/s (0.43×) · AWQ-INT4 35 GB 1,704 tok/s (0.52×, ITL 9.70 ms, MMLU −0.06)</dd></div>
+  <div><dt>Batch-size effect</dt><dd>Qwen2.5-14B on A100, batch 1 → 30,720-token prompt: BF16 46.3/37.2 tok/s · AWQ 2.00×/1.59× · GPTQ-Int4 2.12×/1.64× · Gemma 3 12B H100: AWQ 1.35× at batch 1 but only <b>1.01× at batch 256</b></dd></div>
+  <div><dt>Accuracy</dt><dd>FP8 lossless in Red Hat's 500k-evaluation study; INT8 W8A8 −0.12 to −0.77 MMLU; INT4 −0.43 to −1.43 MMLU; Qwen3-14B AWQ −1.22 MMLU and <b>−4.17 GSM8K</b> (over 3 standard errors); NVFP4 −1.63 MMLU</dd></div>
+  <div><dt>Memory</dt><dd>14B model: ~28 GB BF16 → ~10 GB INT4 · Llama-3.1-70B: 140 GB → 35 GB (fits 1×A100 80GB where BF16 needs 2)</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#how">1. How each format works and what it changes</a></li>
+<li><a href="#measured">2. Measured on Hopper: throughput and latency by format</a></li>
+<li><a href="#batch">3. The batch-size rule: 4-bit wins at batch 1, loses at high batch</a></li>
+<li><a href="#accuracy">4. Accuracy: what each format costs in benchmark points</a></li>
+<li><a href="#cost">5. Translating quantization into cost per million tokens</a></li>
+<li><a href="#checklist">6. Choosing a format: a decision checklist</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="how">1. How each format works and what it changes</h2>
+<div class="tbl"><table>
+<thead><tr><th>Format</th><th>Weights</th><th>Activation / compute</th><th>Memory vs BF16</th><th>Speed story</th></tr></thead>
+<tbody>
+<tr><td class="n">FP8 (W8A8)</td><td>8-bit float</td><td>FP8 tensor cores (Hopper/Blackwell)</td><td>~50%</td><td>Lossless in study; <b>+14–28% saturation throughput</b>, lower TTFT on Hopper</td></tr>
+<tr><td class="n">INT8 (W8A8, smoothquant)</td><td>8-bit int</td><td>INT8 kernels</td><td>~50%</td><td>Best on Ampere (where FP8 runs as W8A16); +14–28% on H100</td></tr>
+<tr><td class="n">GPTQ-INT4 (W4A16)</td><td>4-bit int</td><td>Dequant to 16-bit for matmul</td><td>~25%</td><td>Fast at batch 1 (2.12× on Qwen2.5-14B) but drops to 0.43–0.91× saturation on H100; accuracy better than AWQ on real-world tasks in Red Hat study</td></tr>
+<tr><td class="n">AWQ-INT4 (W4A16)</td><td>4-bit int</td><td>Dequant to 16-bit</td><td>~25%</td><td>Lowest ITL at low load (0.59–0.60×), half the memory of 8-bit; only 52–64% of BF16 saturation throughput</td></tr>
+<tr><td class="n">NVFP4 (W4A4)</td><td>4-bit float</td><td>FP4 tensor cores (Blackwell)</td><td>~25%</td><td>Blackwell-specific; KV-cache work shows 3.3–3.4× room; accuracy −1.63 MMLU on Qwen3-14B</td></tr>
+<tr><td class="n">MXFP4 (W4A4)</td><td>4-bit float block scale</td><td>FP4 tensor cores</td><td>~25%</td><td>Default format for gpt-oss-class models; vLLM 16,494 tok/s vs SGLang 5,627 tok/s on gpt-oss-20b (GPUStack, 2026)</td></tr>
+</tbody></table></div>
+
+<h2 id="measured">2. Measured on Hopper: throughput and latency by format</h2>
+<p>The Neurocomputing study (Nov 2026) tested the same public checkpoints of Llama-3.1-8B and 70B on H100 with single-request TTFT/ITL and saturation throughput. The authors' rules: <b>for throughput-oriented serving, FP8 and INT8 (SQ) are preferred</b> (within 0.7 points of BF16 on both leaderboards, +14–28% saturation throughput, −26 to −33% ITL); <b>for latency-sensitive low-load serving or when memory is the binding constraint, AWQ is preferred</b> (lowest ITL, half the weight memory of 8-bit), at the cost of 52–64% of BF16 saturation throughput. GPTQ was beaten by FP8/INT8 in accuracy, ITL and saturation throughput in both models — on Hopper.</p>
+<div class="tbl"><table>
+<thead><tr><th>Llama-3.1-8B, H100 TP1</th><th>Weights</th><th>MMLU Δ</th><th>TTFT</th><th>ITL</th><th>Saturation tok/s</th><th>vs BF16</th></tr></thead>
+<tbody>
+<tr><td>BF16</td><td>16 GB</td><td>—</td><td>31.6 ms</td><td>6.93 ms</td><td>7,079</td><td>1.00×</td></tr>
+<tr><td>FP8</td><td>8 GB</td><td>+0.13</td><td>4.68 ms</td><td>—</td><td><b>8,142</b></td><td>1.15×</td></tr>
+<tr><td>INT8 (SQ)</td><td>8 GB</td><td>+0.13</td><td>4.98 ms</td><td>—</td><td>8,059</td><td>1.14×</td></tr>
+<tr><td>GPTQ-INT4</td><td>4 GB</td><td>−1.26</td><td>31.8 ms</td><td>5.30 ms</td><td>6,462</td><td>0.91×</td></tr>
+<tr><td>AWQ-INT4</td><td>4 GB</td><td>−1.81</td><td>42.9 ms</td><td><b>4.08 ms</b></td><td>4,551</td><td>0.64×</td></tr>
+</tbody></table></div>
+<div class="tbl"><table>
+<thead><tr><th>Llama-3.1-70B, H100 TP4</th><th>Weights</th><th>MMLU Δ</th><th>ITL</th><th>Saturation tok/s</th><th>vs BF16</th></tr></thead>
+<tbody>
+<tr><td>BF16</td><td>140 GB</td><td>—</td><td>16.04 ms</td><td>3,298</td><td>1.00×</td></tr>
+<tr><td>FP8</td><td>70 GB</td><td>−0.21</td><td>10.82 ms</td><td><b>4,075</b></td><td>1.24×</td></tr>
+<tr><td>INT8 (SQ)</td><td>70 GB</td><td>+0.06</td><td>11.82 ms</td><td>4,224</td><td>1.28×</td></tr>
+<tr><td>GPTQ-INT4</td><td>35 GB</td><td>−0.25</td><td>15.18 ms</td><td>1,429</td><td>0.43×</td></tr>
+<tr><td>AWQ-INT4</td><td>35 GB</td><td>−0.06</td><td>9.70 ms</td><td>1,704</td><td>0.52×</td></tr>
+</tbody></table></div>
+
+<h2 id="batch">3. The batch-size rule: 4-bit wins at batch 1, loses at high batch</h2>
+<p>The Nov 2026 review explains the curve with a roofline argument. At batch size 1 every generated token reads every weight once, so decode time is set by bytes moved — 4-bit weights move a quarter of BF16's bytes, which is why INT4 recipes were <b>1.35–2.12× faster at batch 1</b> (short of 4× because dequantization, attention and KV reads do not shrink). At batch 256 one weight read serves 256 sequences, the matmuls become compute-bound, and W4A16 still computes in 16 bits — so Gemma 3 12B gains only <b>1.01–1.02×</b>. Long prompts are compute-bound for the same reason: the A100 INT4 gain fell from 2.12× to 1.64× at a 30,720-token prompt.</p>
+<div class="tbl"><table>
+<thead><tr><th>Recipe</th><th>GPU / model</th><th>Batch 1</th><th>Large batch / long prompt</th></tr></thead>
+<tbody>
+<tr><td>GPTQ-Int8 (W8A16)</td><td>A100 80GB, Qwen2.5-14B</td><td>1.52×</td><td>1.32× at 30,720-token input</td></tr>
+<tr><td>AWQ (W4A16)</td><td>A100 80GB, Qwen2.5-14B</td><td>2.00×</td><td>1.59× at 30,720-token input</td></tr>
+<tr><td>GPTQ-Int4 (W4A16)</td><td>A100 80GB, Qwen2.5-14B</td><td>2.12×</td><td>1.64× at 30,720-token input</td></tr>
+<tr><td>TorchAO INT4 / AWQ-INT4</td><td>H100, Gemma 3 12B</td><td>1.37× / 1.35×</td><td>1.02× / 1.01× at batch 256</td></tr>
+<tr><td>FP8 (W8A8)</td><td>H20 96GB, Qwen3-14B</td><td>2.06×</td><td>1.68× at 30,720-token input (beats AWQ 1.42×)</td></tr>
+</tbody></table></div>
+<p><b>Rule of thumb:</b> if you serve interactive, low-concurrency traffic or the model only fits when quantized, 4-bit is the right choice. If you serve high-throughput batched workloads on Hopper, <b>FP8 or INT8 is both faster and more accurate</b>; 4-bit's main benefit there is memory (28 GB → 10 GB for a 14B model), not speed.</p>
+
+<h2 id="accuracy">4. Accuracy: what each format costs in benchmark points</h2>
+<ul>
+  <li><b>FP8 is effectively lossless:</b> Red Hat AI's study of over 500,000 evaluations found FP8 (W8A8-FP) lossless across scales, and the 2026 study measured +0.13 / −0.21 MMLU on Llama-3.1-8B/70B — inside noise.</li>
+  <li><b>INT8 W8A8</b> loses 0.12–0.77 MMLU points across models — about two standard errors — and is the best int format on Ampere where FP8 runs weight-only.</li>
+  <li><b>INT4 weight-only</b> costs roughly 0.4–1.4 MMLU points (NVFP4 1.63 on Qwen3-14B), but some setups lose much more on reasoning: Qwen3-14B AWQ lost <b>4.17 GSM8K points</b> (more than three single-run standard errors) and GPTQ-Int4 lost 4.02 on Mistral NeMo. Harness settings matter as much as recipes: two Qwen3-14B groups disagreed on GSM8K for the same W4A16 idea (−1.06 vs +3.94) and their BF16 baselines differed by 20.77 points.</li>
+  <li><b>Quality floor example (Pareto Atlas, Sep 2026):</b> AWQ 4-bit cut per-token latency to 0.34× baseline on an L4 but lost 5.9% strict GSM8K accuracy, narrowly missing a 95% quality floor — most of the loss came from answer formatting, and flexible answer extraction matched FP16.</li>
+  <li><b>Practical rule:</b> always re-run the task-specific eval (GSM8K, SQL execution, JSON validity, your own set) after quantizing. MMLU alone can look fine while structured reasoning drops.</li>
+</ul>
+
+<h2 id="cost">5. Translating quantization into cost per million tokens</h2>
+<p>Cost per million tokens = ($/GPU-hour × 1,000,000) ÷ (tokens/s × 3,600). Two effects push in opposite directions: quantization raises tokens/s at low batch (lower cost) but can lower throughput at high batch (higher cost), and it can shrink the GPU you need (bigger saving).</p>
+<div class="tbl"><table>
+<thead><tr><th>Case</th><th>GPU-hours / $ per hour</th><th>Tokens/s</th><th>Cost per 1M tokens</th></tr></thead>
+<tbody>
+<tr><td>Llama-3.1-8B BF16, H100 at $2.50/h</td><td>1 GPU · $2.50</td><td>7,079</td><td>~$0.098</td></tr>
+<tr><td>Llama-3.1-8B FP8, same GPU</td><td>1 · $2.50</td><td>8,142</td><td>~$0.085 (13% less)</td></tr>
+<tr><td>Llama-3.1-8B AWQ-INT4 on L4 (1/3 hot of H100)</td><td>1 · ~$0.80</td><td>~2,900 (est. 0.64× H100)</td><td>~$0.077</td></tr>
+<tr><td>Llama-3.1-70B BF16 needs 2×A100 80GB</td><td>2 · $4.00</td><td>~3,300 (FP8-class speed)</td><td>~$0.34</td></tr>
+<tr><td>Llama-3.1-70B AWQ-INT4 fits 1×A100 80GB</td><td>1 · $2.00</td><td>1,704 (on H100 TP4 measured)</td><td>~$0.33 — similar, but half the GPU count</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>The biggest quantization win is often a smaller GPU bill, not more tokens/s.</b> Cutting a 70B model from 140 GB to 35 GB moves it from a 2-GPU node to a single 80 GB card; cutting a 14B model from 28 GB to 10 GB lets it share a card with KV cache for long contexts. A "faster" 4-bit kernel that lowers saturation throughput at high batch can cost more per token, not less.</p>
+
+<h2 id="checklist">6. Choosing a format: a decision checklist</h2>
+<ol class="steps">
+  <li><b>Hopper / Blackwell, high-throughput serving:</b> choose FP8 (W8A8) first. It is effectively lossless and +14–28% saturation throughput.</li>
+  <li><b>Ampere (A100/L40S):</b> INT8 W8A8 (SQ) is the highest-throughput int format; FP8 checkpoints run weight-only there.</li>
+  <li><b>Memory-bound or low-latency single-stream:</b> AWQ-INT4 (lowest ITL, quarter memory) or GPTQ-INT4; test GSM8K-style reasoning to catch accuracy loss.</li>
+  <li><b>Blackwell with FP4 support:</b> NVFP4/MXFP4 can be worth it — measure accuracy, especially on reasoning benchmarks; NVFP4 cost 1.63 MMLU on one Qwen3-14B test.</li>
+  <li><b>Never quantize the KV cache "for free":</b> FP8 KV cache behaves differently from weight quantization — see our FP8/NVFP4 KV-cache guide for those numbers.</li>
+  <li><b>Re-measure at your real batch size</b> — the crossover between 4-bit's win and loss happens somewhere between batch 1 and batch 256.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is AWQ or GPTQ better for LLM serving in 2027?</summary><p>It depends on the metric. On Hopper, the 2026 Neurocomputing study found GPTQ was outperformed by FP8 and INT8 in accuracy, ITL and saturation throughput on both Llama-3.1-8B and 70B; AWQ gave the lowest ITL (4.08 ms vs 5.30 ms on 8B) and the best 70B accuracy delta (−0.06 MMLU) but only 52–64% of BF16 saturation throughput. Red Hat's earlier 500k-evaluation study preferred GPTQ on real-world tasks. Test both on your task eval.</p></details>
+  <details><summary>Does 4-bit quantization make inference faster?</summary><p>At batch size 1 and low concurrency, yes — INT4 recipes were 1.35–2.12× faster because decode is memory-bandwidth bound. At large batch size (e.g. 256) or long prompts, the matmuls become compute-bound while W4A16 still computes in 16 bits, and the gain shrinks to about 1.01–1.02×. Throughput-oriented serving on Hopper actually prefers FP8 or INT8 (+14–28% saturation throughput).</p></details>
+  <details><summary>How much accuracy does FP8 lose?</summary><p>Effectively none. Red Hat AI's study of over 500,000 evaluations found FP8 (W8A8-FP) lossless across model scales, and the 2026 H100 study measured +0.13 MMLU on Llama-3.1-8B and −0.21 on 70B — inside run-to-run noise.</p></details>
+  <details><summary>How much accuracy does INT4 lose?</summary><p>Typically 0.4–1.4 MMLU points (AWQ −1.81 on Llama-3.1-8B, −0.06 on 70B; NVFP4 −1.63 on Qwen3-14B), but reasoning benchmarks can drop more: Qwen3-14B AWQ lost 4.17 GSM8K points and GPTQ-Int4 lost 4.02 on Mistral NeMo in one benchmark. Run your own task evaluation after quantizing.</p></details>
+  <details><summary>Can quantization reduce the number of GPUs I need?</summary><p>Yes, and that is often its largest cost benefit. A 70B model goes from 140 GB BF16 to 35 GB INT4, so it fits one 80 GB GPU instead of needing a multi-GPU node; a 14B model drops from ~28 GB to ~10 GB, leaving room for a long KV cache. Compare the single-GPU bill against the multi-GPU bill before chasing raw speed.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://doi.org/10.1016/j.neucom.2026.135716" target="_blank" rel="noopener nofollow">Lee et al. — Understanding quantization trade-offs in LLM serving, Neurocomputing (19 Nov 2026)</a><span class="d">H100 Llama-3.1-8B/70B table: weights, accuracy deltas, TTFT, ITL and saturation throughput for BF16, FP8, INT8(SQ), GPTQ-INT4, AWQ-INT4; format selection rules</span></li>
+  <li><a class="t" href="https://arxiv.org/html/2611.04380" target="_blank" rel="noopener nofollow">Kadvani — Twice as Fast, Until It Isn't: Quantized Serving of Mid-Size Open LLMs (3 Nov 2026)</a><span class="d">Batch 1 vs batch 256 and long-prompt speedups across vLLM/SGLang; accuracy table (Qwen3-14B AWQ −4.17 GSM8K); roofline explanation</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2411.02355" target="_blank" rel="noopener nofollow">Kurtic, Marques et al. — "Give Me BF16 or Give Me Death"? Accuracy-Performance Trade-Offs in LLM Quantization (Red Hat AI)</a><span class="d">Over 500,000 evaluations: FP8 lossless, INT8 1–3% degradation, INT4 competitive; GPTQ preferred on real-world tasks</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2609.17863" target="_blank" rel="noopener nofollow">Tumkur et al. — The Inference Engineering Pareto Atlas (15 Sep 2026)</a><span class="d">54 configurations of Qwen2.5-7B on L4/A100/H100; AWQ 0.34× latency on L4 but −5.9% strict GSM8K; best configs by cost/Mtok</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-fp8-nvfp4-kv-cache-quantization-llm-serving-cost-2026.html"><span class="gcat">AI·개발</span><span class="gt">FP8 vs NVFP4 KV Cache Quantization in 2027: vLLM Serving Throughput, Memory Multiples and Cost per Million Tokens</span><span class="gd">vLLM&#x27;s April 2026 validation shows --kv-cache-dtype fp8 on an H100 raising Ll…</span></a>
+<a class="gcard" href="en-gpu-vram-sizing-llm-inference-weights-kv-cache-quantization-2026.html"><span class="gcat">AI·개발</span><span class="gt">GPU VRAM Sizing for LLM Inference: Weights, KV Cache, Quantization &amp; vLLM gpu_memory_utilization (2026)</span><span class="gd">Checked 2026-12-20. Weights = params x bytes: Llama 3.1 70B (70,553,706,496 p…</span></a>
+<a class="gcard" href="en-vllm-sglang-tensorrt-llm-serving-latency-throughput-2026.html"><span class="gcat">AI·개발</span><span class="gt">vLLM vs SGLang vs TensorRT-LLM in 2026: TTFT, ITL, Throughput per GPU and Memory Efficiency Benchmarks</span><span class="gd">vLLM v0.34.0 (16 Nov 2026), SGLang v1.0.0 (4 Dec), TensorRT-LLM v1.3.0 (20 No…</span></a>
+<a class="gcard" href="en-speculative-decoding-mtp-eagle-throughput-cost-2026.html"><span class="gcat">AI·개발</span><span class="gt">Speculative Decoding in 2027: EAGLE-3 vs MTP vs n-gram Drafting — Batch-Size Speedup Curve and Cost per Million Tokens</span><span class="gd">On one H100, SGLang shows Llama-3.1-8B rising from 158 tok/s to 244 (EAGLE-2)…</span></a>
+<a class="gcard" href="en-cheapest-gpu-for-llm-inference-a100-l40s-h100-h200-mi300x-2026.html"><span class="gcat">AI·개발</span><span class="gt">Cheapest GPU for LLM Inference in 2027: A100, L40S, H100, H200 and MI300X Rentals, tok/s and Cost per Token (Dec 2026)</span><span class="gd">A100 80GB rents from about $0.48/hr (community clouds) to $1.65/hr and remain…</span></a>
+<a class="gcard" href="en-h100-vs-b200-vs-b300-llm-inference-cost-per-million-tokens-2026.html"><span class="gcat">AI·개발</span><span class="gt">H100 vs B200 vs B300 for LLM Inference: Measured tok/s, VRAM Fit and Cost per Million Output Tokens (Dec 2026)</span><span class="gd">For 27B models H100 wins per token ($0.61 vs B200 $0.86) because it costs 2.6…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 709편과 생활 가이드 2081편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). Throughput and accuracy depend on GPU generation, engine version, batch size and evaluation harness; the figures above were measured on specific setups and should be re-checked on your own workload before deployment.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-29 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

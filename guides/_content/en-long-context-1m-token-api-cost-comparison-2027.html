@@ -1,0 +1,102 @@
+<p class="lead">A "1M-token context window" does not mean a 1M-token prompt costs 1M times the headline price. As of late December 2026, providers fall into two groups: <b>Claude Sonnet / Opus / Fable, Gemini 4 and DeepSeek keep one flat price to 1M</b>, while <b>OpenAI doubles input and cache rates above 272K, Claude Haiku 5.5 charges 5× above 100K, and Grok 4.7 doubles at 200K</b>. Worse for budgets, the higher rate usually applies to the <i>whole request</i>, not just the tokens above the line — a 500K-token prompt on GPT-6.2 Astra costs about $8.24 versus $0.10 on GPT-6 Luna.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · LimitDigest 1M-context pricing (updated 28 Dec 2026), APICostCheck long-context table (synced 29 Dec 2026 09:00 UTC), LeanOps (updated 15 Dec 2026), QCode 1M long-context analysis (7 Oct 2026)</dd></div>
+  <div><dt>Thresholds</dt><dd>No step: Claude Sonnet 5.5, Opus 5.5, Fable 5.2 (to 1M) · Gemini 4 Carbon/Neon/Hydrogen/Argon · DeepSeek V4.1 Flash · Kimi K3.1 Pro · Qwen4-Max · 100K: Claude Haiku 5.5 (5×) · 200K: Grok 4.7, Gemini 3.1 Pro Preview · 272K: OpenAI GPT-6 Luna, GPT-6.1 Terra/Sol, GPT-6.2 Sol/Astra, GPT-6 Astra</dd></div>
+  <div><dt>One 500K-token prompt + 4,000 out (list, no cache)</dt><dd>GPT-6 Luna <b>$0.10</b> · Qwen3.7 Flash $0.10 · DeepSeek V4.1 Flash $0.15 · Claude Haiku 5.5 $0.26 · Gemini 4 Hydrogen $0.78 · GPT-6.2 Sol $2.06 · Claude Opus 5.5 $2.08 · Claude Fable 5.2 $4.16 · GPT-6.2 Astra <b>$8.24</b> · GPT-6 Astra $10.30</dd></div>
+  <div><dt>Whole-request billing</dt><dd>Once the prompt crosses the threshold, all input and output tokens of that request use the long-context rate (OpenAI, Anthropic Haiku 5.5, xAI grok-4.7)</dd></div>
+  <div><dt>Cache on long prompts</dt><dd>Claude Sonnet 5.5 cache hit $0.05 per 1M on a 500K prompt (vs $1.00 uncached) · Haiku 5.5 long-prompt cache hit $0.05 · GPT-6.2 Sol long-context cached input $0.20 (short prompts $0.10) · DeepSeek cache hit $0.006</dd></div>
+  <div><dt>Upcoming change</dt><dd>Gemini 3.8 Flash doubles input/cached/output rates on 1 January 2027 · Gemini 4 Argon already doubled from $2 to $4 input on 1 December 2026</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="thresholds">1. Where each API steps up — and by how much</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Step-up point</th><th>Input / output below the line</th><th>Above the line</th></tr></thead>
+<tbody>
+<tr><td class="n">Claude Fable 5.2</td><td>None (to 1M)</td><td>$8 / $40</td><td>Same</td></tr>
+<tr><td class="n">Claude Opus 5.5, Sonnet 5.5</td><td>None (to 1M)</td><td>$4 / $20, $2 / $10</td><td>Same</td></tr>
+<tr><td class="n">Claude Haiku 5.5</td><td>&gt;100,000</td><td>$0.10 / $0.50</td><td><b>$0.50 / $2.50</b> (5×)</td></tr>
+<tr><td class="n">GPT-6.2 Astra</td><td>&gt;272K</td><td>$8 / $40</td><td><b>$16 / $60</b></td></tr>
+<tr><td class="n">GPT-6.2 Sol</td><td>&gt;272K</td><td>$2 / $10</td><td>$4 / $15</td></tr>
+<tr><td class="n">GPT-6.1 Terra</td><td>&gt;272K</td><td>$1 / $5</td><td>$2 / $7.50</td></tr>
+<tr><td class="n">GPT-6 Luna</td><td>&gt;272K</td><td>$0.10 / $0.50</td><td>$0.20 / $0.75</td></tr>
+<tr><td class="n">Gemini 4 Carbon, Argon</td><td>None (to 1M)</td><td>$4 / $20 (since 1 Dec 2026; was $2/$10)</td><td>Same</td></tr>
+<tr><td class="n">Gemini 4 Neon</td><td>None</td><td>$3 / $15</td><td>Same</td></tr>
+<tr><td class="n">Gemini 4 Hydrogen</td><td>None</td><td>$1.50 / $7.50</td><td>Same</td></tr>
+<tr><td class="n">Gemini 3.1 Pro Preview</td><td>&gt;200K</td><td>$2 / $12</td><td>$4 / $18 (cache 2×)</td></tr>
+<tr><td class="n">Gemini 3.8 Flash</td><td>None to 1M (launch price doubles 1 Jan 2027)</td><td>$0.75 / $3.75</td><td>Same (then 2×)</td></tr>
+<tr><td class="n">Grok 4.7</td><td>At 200K</td><td>$2 / $6</td><td>$4 / $12</td></tr>
+<tr><td class="n">DeepSeek V4.1 Flash</td><td>None (flat to 1M; half price off-peak)</td><td>$0.30 / $1.20</td><td>Same</td></tr>
+<tr><td class="n">Kimi K3.1 Pro</td><td>None (flat to 1M)</td><td>$2 / $10</td><td>Same</td></tr>
+<tr><td class="n">Qwen4-Max</td><td>None (launched 16 Nov 2026, one price to 1M)</td><td>—</td><td>Same</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Read the rules carefully.</b> Anthropic's pricing page says models from Claude 4.6 onward (except Haiku 5.5) "include the full 1M token context window at standard pricing", and "a 900k-token request is billed at the same per-token rate as a 9k-token request". OpenAI's GPT-6 Luna page states its rule as "more than 272K input tokens means 2× input and cache rates and 1.5× output for the full request". xAI: long rates apply for all tokens in a request once the prompt reaches the threshold.</p>
+
+<h2 id="request">2. What one long request actually costs</h2>
+<p>LimitDigest's table estimates one request with a 100K, 500K or 900K prompt and 4,000 output tokens at list prices, no caching. Sorted by 500K cost:</p>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Per 1M (in / out)</th><th>Long-prompt rule</th><th>100K prompt</th><th>500K prompt</th><th>900K prompt</th></tr></thead>
+<tbody>
+<tr><td>GPT-6 Luna</td><td>$0.10 / $0.50</td><td>&gt;272K: $0.20 in, $0.75 out</td><td>$0.012</td><td><b>$0.10</b></td><td>$0.18</td></tr>
+<tr><td>Qwen3.7 Flash</td><td>$0.03 / $0.13</td><td>&gt;32K: $0.10/$0.40; &gt;256K: $0.20/$0.80</td><td>$0.012</td><td><b>$0.10</b></td><td>$0.18</td></tr>
+<tr><td>DeepSeek V4.1 Flash</td><td>$0.30 / $1.20</td><td>Flat to 1M (half price off-peak)</td><td>$0.035</td><td>$0.15</td><td>$0.27</td></tr>
+<tr><td>Claude Haiku 5.5</td><td>$0.10 / $0.50</td><td>&gt;100K: $0.50 in, $2.50 out</td><td>$0.012</td><td>$0.26</td><td>$0.46</td></tr>
+<tr><td>Gemini 4 Hydrogen</td><td>$1.50 / $7.50</td><td>Flat to 1M</td><td>$0.18</td><td>$0.78</td><td>$1.38</td></tr>
+<tr><td>GPT-6.1 Terra</td><td>$1 / $5</td><td>&gt;272K: $2 in, $7.50 out</td><td>$0.12</td><td>$1.03</td><td>$1.83</td></tr>
+<tr><td>Claude Sonnet 5.5</td><td>$2 / $10</td><td>Flat to 1M</td><td>$0.24</td><td>$1.04</td><td>$1.84</td></tr>
+<tr><td>GPT-6.2 Sol</td><td>$2 / $10</td><td>&gt;272K: $4 in, $15 out</td><td>$0.24</td><td>$2.06</td><td>$3.66</td></tr>
+<tr><td>Claude Opus 5.5</td><td>$4 / $20</td><td>Flat to 1M</td><td>$0.48</td><td>$2.08</td><td>$3.68</td></tr>
+<tr><td>Gemini 4 Argon</td><td>$4 / $20</td><td>Flat to 1M</td><td>$0.48</td><td>$2.08</td><td>$3.68</td></tr>
+<tr><td>Claude Fable 5.2</td><td>$8 / $40</td><td>Flat to 1M</td><td>$0.96</td><td>$4.16</td><td>$7.36</td></tr>
+<tr><td>GPT-6.2 Astra</td><td>$8 / $40</td><td>&gt;272K: $16 in, $60 out</td><td>$0.96</td><td><b>$8.24</b></td><td>$14.64</td></tr>
+<tr><td>GPT-6 Astra</td><td>$10 / $50</td><td>&gt;272K: $20 in, $75 out</td><td>$1.20</td><td>$10.30</td><td>$18.30</td></tr>
+</tbody></table></div>
+<p>The cheapest 500K requests (GPT-6 Luna, Qwen3.7 Flash) cost about <b>$0.10</b>; GPT-6 Astra costs <b>$10.30</b> — roughly 100× more. The cliff is not gradual: moving GPT-6.1 Sol from a 270K to a 300K prompt raises the bill about <b>2.2×</b> because the whole request flips to the long-context rate.</p>
+
+<h2 id="cache">3. Caching changes the long-context bill more than the headline price</h2>
+<p>When you ask several questions about the same long document, a cached prefix is billed at a small fraction of input. On a 500K-token prompt:</p>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Cached input per 1M</th><th>500K uncached (input only)</th><th>500K cache hit (input only)</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>Claude Sonnet 5.5</td><td>$0.10</td><td>$1.00</td><td>$0.05</td><td>0.05× base input, full 1M window</td></tr>
+<tr><td>Claude Haiku 5.5</td><td>$0.05</td><td>$0.25</td><td>$0.025</td><td>Long-prompt cache hit $0.05</td></tr>
+<tr><td>GPT-6.1 Sol</td><td>$0.20</td><td>$2.00</td><td>$0.10</td><td>Long-context cached input $0.20 (short prompts $0.10)</td></tr>
+<tr><td>GPT-6.2 Sol</td><td>$0.20</td><td>$2.00</td><td>$0.10</td><td>Same</td></tr>
+<tr><td>GPT-6.2 Astra</td><td>$0.80</td><td>$8.00</td><td>$0.40</td><td>Long-context cached input $0.80 (short $0.40)</td></tr>
+<tr><td>Gemini 4 Hydrogen</td><td>$0.075</td><td>$0.75</td><td>$0.037</td><td>Implicit caching only</td></tr>
+<tr><td>DeepSeek V4.1 Flash</td><td>$0.006</td><td>$0.15</td><td>$0.003</td><td>Cache hit at peak rate</td></tr>
+</tbody></table></div>
+<p>Cache writes and storage fees are extra on the first request where a provider charges them. Anthropic also notes Haiku 5.5's long-prompt rate applies even when part of the prompt is a cache hit — a good reason to keep long-context traffic on a flat-priced model.</p>
+
+<h2 id="math">4. Long context vs RAG vs compression: how to decide</h2>
+<ul>
+  <li><b>Single pass over one long document:</b> long context wins. A 500K-token report summary costs $0.10–$2 on most mid-tier models — far less than building a RAG pipeline — and you avoid retrieval misses.</li>
+  <li><b>Repeated questions on the same corpus:</b> compare the cache-hit price (e.g. $0.05 per 1M on Sonnet 5.5) plus a small output with a RAG answer that sends 6,000–8,000 fresh tokens per query. At high question counts, caching the 500K document is often cheaper than re-retrieving chunks — but only if the document is static.</li>
+  <li><b>Very long prompts on a thresholded model:</b> keep prompts under 100K/200K/272K if you can. Splitting a 300K prompt into two 150K passes can be cheaper than one pass that flips the whole request to the 2× tier, if the task allows it.</li>
+  <li><b>Capability at length:</b> a model keeping one flat price does not guarantee it uses all 1M tokens well; run needle-style checks on your own documents before relying on the full window.</li>
+  <li><b>Compression and RAG still matter</b> for cost at scale: our prompt-compression guide reports LongLLMLingua cutting ~4× tokens with 94% cost reduction on LooGLE.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Which LLM APIs charge extra for long prompts?</summary><p>As of 29 December 2026: OpenAI GPT-6 Luna, GPT-6.1 Terra, GPT-6.1/6.2 Sol, GPT-6.2 Astra and GPT-6 Astra double input and cache rates and raise output rates above 272K tokens; Claude Haiku 5.5 charges 5× above 100K; Grok 4.7 doubles at 200K; Gemini 3.1 Pro Preview steps up above 200K. Claude Sonnet/Opus/Fable 5.x, Gemini 4 models, DeepSeek V4.1 Flash, Kimi K3.1 Pro and Qwen4-Max keep one price to 1M.</p></details>
+  <details><summary>What does a 500K-token prompt cost?</summary><p>With 4,000 output tokens at list prices, about $0.10 on GPT-6 Luna or Qwen3.7 Flash, $0.15 on DeepSeek V4.1 Flash, $0.26 on Claude Haiku 5.5, $0.78 on Gemini 4 Hydrogen, $1.03 on GPT-6.1 Terra, $1.04 on Claude Sonnet 5.5, $2.06 on GPT-6.2 Sol, $2.08 on Claude Opus 5.5, $4.16 on Claude Fable 5.2, $8.24 on GPT-6.2 Astra and $10.30 on GPT-6 Astra.</p></details>
+  <details><summary>Is the higher long-context rate applied only to the extra tokens?</summary><p>No — for most providers the whole request switches once the prompt crosses the threshold. OpenAI's GPT-6 Luna page says more than 272K input tokens means 2× input and cache rates and 1.5× output "for the full request", Anthropic applies Haiku 5.5's long rate to the whole request (even cache hits), and xAI applies long rates to all tokens once the prompt reaches the threshold.</p></details>
+  <details><summary>Does prompt caching help with 1M-token contexts?</summary><p>Yes, a lot, if you ask multiple questions about the same document. On a 500K-token prompt a cache hit drops input-only cost from $1.00 to $0.05 on Claude Sonnet 5.5, from $2.00 to $0.10 on GPT-6.2 Sol, from $8.00 to $0.40 on GPT-6.2 Astra, and from $0.15 to $0.003 on DeepSeek V4.1 Flash. Cache writes and storage fees are extra on the first request where charged.</p></details>
+  <details><summary>What changes on 1 January 2027?</summary><p>Gemini 3.8 Flash's flat launch price doubles its input, cached and output rates on 1 January 2027 according to Google's pricing page. Gemini 4 Argon already doubled from $2 to $4 per 1M input on 1 December 2026. Re-check any December budget that depends on those promotional rates.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://limitdigest.com/guides/1m-context-llm-api-pricing/" target="_blank" rel="noopener nofollow">LimitDigest — Cheapest 1M context LLM API: 500K-token prompt costs (updated 28 Dec 2026)</a><span class="d">25-model 100K/500K/900K request table, long-prompt rules, flat-price list, cache-hit comparison, Gemini 3.8 Flash 1 Jan 2027 change</span></li>
+  <li><a class="t" href="https://apicostcheck.com/long-context-pricing/" target="_blank" rel="noopener nofollow">APICostCheck — Long-context pricing (Claude, GPT, Gemini) thresholds (synced 29 Dec 2026)</a><span class="d">Threshold table with normal → long rates and 500K request cost per model</span></li>
+  <li><a class="t" href="https://leanopstech.com/blog/long-context-pricing/" target="_blank" rel="noopener nofollow">LeanOps — Long Context Pricing: Where Each LLM API Charges More (updated 15 Dec 2026)</a><span class="d">Current rate table (Claude Fable 5.2, GPT-6.2 Astra/Sol, Gemini 4 family, grok-4.7); 100K/200K/272K thresholds; whole-request rule quotes</span></li>
+  <li><a class="t" href="https://qcode.cc/en/long-context-pricing-1m-comparison" target="_blank" rel="noopener nofollow">QCode — 1M Long-Context Pricing 2026: 272K and 200K Thresholds (7 Oct 2026)</a><span class="d">Anthropic 1M standard-pricing statement for Claude 4.6 and later; Opus 5.5 $4/$20, Sonnet 5.5 $2/$10</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). Prices are list rates from third-party trackers and provider pages and change often, especially promotional rates; verify on each provider's official pricing page before budgeting.</div>

@@ -1,0 +1,96 @@
+<p class="lead">Distillation has three bills, not one: <b>teacher inference to build the training set, a one-time training run, and the student's inference forever</b>. In 2027 the managed route is closing fast — OpenAI stops accepting new fine-tuning jobs on <b>6 January 2027</b>, Microsoft retired Azure's stored completions on 15 October 2026, and Bedrock lists no Anthropic teacher — while per-token student training at Together and Fireworks has become very cheap. This guide prices every remaining path and works the break-even against routing hard cases to a frontier model.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · global-distillation.com (3 Sep 2026, 58 sources), Inference Tribune (25 Nov 2026), OpenAI / Together / Fireworks / Bedrock / Vertex / Databricks / Modal pricing pages, Google Cloud distillation walkthrough (11 Jul 2026)</dd></div>
+  <div><dt>Managed status (Dec 2026)</dt><dd>OpenAI: no new orgs since 7 May 2026, no new jobs after <b>6 Jan 2027</b> · Azure: stored completions retired 15 Oct 2026 · Bedrock: no Anthropic teacher, no restoration date · Vertex AI: distillation documented for open models (Llama 3.1, Qwen) via GenAI SDK; Gemini tuning limited to SFT, RL, preference tuning</dd></div>
+  <div><dt>OpenAI training price (winding down)</dt><dd>gpt-4.1-nano $1.50 · gpt-4.1-mini $5 · gpt-4.1 $25 · gpt-4o $25 per 1M training tokens · o4-mini RFT $100/hour · batch halves the rates · no GPT-5.x model is fine-tunable</dd></div>
+  <div><dt>Together AI per-token SFT</dt><dd>LoRA $0.48/M (≤16B) · $1.50/M (17–69B) · $2.90/M (70–100B) · full SFT $1.20 / $3.75 / $7.25 · $4 minimum</dd></div>
+  <div><dt>Fireworks per-token SFT</dt><dd>LoRA $0.50/M (≤16B) · $3/M (16.1–80B) · $6/M (80–300B) · $10/M (&gt;300B) · full 2× · RFT at GPU rate ($8/h H100 from 1 Sep 2026)</dd></div>
+  <div><dt>Teacher bill example</dt><dd>Gemini 2.5 Pro at $1.25 / $10 per 1M: 1M-class ticket classifier at 800 in / 400 out — routing 85% to Flash-Lite costs ~$954/mo; one distilled Flash-Lite handling all 1M costs ~$240/mo (saving ~$714/mo)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="status">1. Which distillation platforms still work in 2027</h2>
+<div class="tbl"><table>
+<thead><tr><th>Platform</th><th>Distillation product</th><th>Teacher options</th><th>Student options</th><th>Published price</th><th>Status (Dec 2026)</th></tr></thead>
+<tbody>
+<tr><td class="n">OpenAI</td><td>Stored completions → Evals → fine-tune (dashboard "Distill")</td><td>Any OpenAI model called with store=true</td><td>gpt-4.1 / mini / nano (SFT, DPO); o4-mini (RFT)</td><td>$25 / $5 / $1.50 per 1M training tokens; o4-mini RFT $100/h</td><td>Winding down — no new orgs since 2026-05-07, no new jobs after <b>2027-01-06</b></td></tr>
+<tr><td class="n">Amazon Bedrock</td><td>Model Distillation (synthetic data + student fine-tune in one job)</td><td>Nova Pro, Nova Premier, Llama 3.1 405B/70B, Llama 3.3 70B</td><td>Nova Micro/Lite/Pro; Llama 3.1 8B/70B, 3.2 1B/3B, 3.3 70B</td><td>Teacher at on-demand rate (up to 15k pairs) + student customization rate</td><td>GA; Anthropic teachers "not currently available", no timeline</td></tr>
+<tr><td class="n">Azure / Microsoft Foundry</td><td>Stored completions → Distill → Azure OpenAI fine-tune (classic portal)</td><td>Azure OpenAI models with store=true</td><td>Azure OpenAI fine-tunable models</td><td>Azure OpenAI fine-tuning rates</td><td>Stored completions retired <b>2026-10-15</b> (min. 10 completions)</td></tr>
+<tr><td class="n">Google Vertex AI</td><td>Distillation fine-tuning for open models (teacher → student via GenAI SDK)</td><td>Supported open/Gemini models as teacher for open-model distillation</td><td>Llama 3.1, Qwen (distillation); Gemini 2.5/3.5 Flash-Lite/Pro (SFT/RL/preference)</td><td>Not disclosed on the tuning overview page</td><td>GA; legacy Gemini-to-Gemini distillation page returns 404 — status unclear</td></tr>
+<tr><td class="n">Together AI</td><td>Per-token SFT/DPO API (bring teacher-generated data)</td><td>Any — you generate the data</td><td>Open models up to 100B+</td><td>LoRA $0.48 / $1.50 / $2.90 per 1M; full $1.20 / $3.75 / $7.25 ($4 min)</td><td>GA</td></tr>
+<tr><td class="n">Fireworks AI</td><td>Per-token SFT/DPO, RFT per GPU-hour</td><td>Any — you generate the data</td><td>Open models up to &gt;300B</td><td>LoRA $0.50 / $3 / $6 / $10 per 1M by size; full 2×; RFT $8/h H100</td><td>GA; dataset 3 to 3M examples</td></tr>
+<tr><td class="n">Databricks Mosaic AI</td><td>Foundation Model Fine-tuning (DBU-priced)</td><td>Any — you generate the data</td><td>Llama 3.x and others</td><td>$0.65/DBU; Llama 3.1 8B ~100 DBU (~$65) per 10M words; 70B ~225 DBU (~$146)</td><td>GA</td></tr>
+<tr><td class="n">Modal</td><td>Serverless GPUs — run TRL / Unsloth yourself</td><td>Any</td><td>Any</td><td>H100 $3.95/h · A100-80GB $2.50/h · L40S $1.95/h · per-second billing · $30/mo free</td><td>GA</td></tr>
+<tr><td class="n">Predibase</td><td>SFT / Turbo LoRA / RFT (self-serve)</td><td>Any</td><td>Open models</td><td>Not disclosed</td><td>Folded into Rubrik Agent Cloud; docs redirect</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>What this means for a project starting in January 2027:</b> if you want a closed student (gpt-4.1 family), the only window is a job created before 6 January 2027 under an org that was already onboarded. For everyone else the practical recipe is: generate teacher outputs from any frontier API (GPT, Claude, Gemini), then fine-tune an open student on Together, Fireworks or Modal. Gemini→Flash-Lite distillation on Vertex is the exception that still exists on Google's platform, but pricing is not public.</p>
+
+<h2 id="costs">2. The three bills and how big each one is</h2>
+<div class="tbl"><table>
+<thead><tr><th>Cost</th><th>When</th><th>How it scales</th><th>Rough size</th></tr></thead>
+<tbody>
+<tr><td>Teacher inference (build the dataset)</td><td>Once, before training</td><td>Number of prompts × (input + output) at teacher rates</td><td>Often the largest one-time item if you distill 100k–1M examples</td></tr>
+<tr><td>Student training</td><td>Once</td><td>Training tokens × per-token rate (or GPU-hours for RFT)</td><td>Tiny at Together/Fireworks: 10M tokens on an 8B LoRA at $0.48/M = $4.80</td></tr>
+<tr><td>Student inference</td><td>Every request, forever</td><td>Volume × student price</td><td>The recurring bill distillation is meant to cut</td></tr>
+</tbody></table></div>
+<p>Worked dataset example: generating <b>200,000</b> training examples with 1,000 input and 500 output tokens each consumes 200M input and 100M output tokens. On a teacher at $1.25 / $10 per 1M that is <b>$250 input + $1,000 output = $1,250</b> in teacher calls; on GPT-6.2 Astra at $8 / $40 it would be $1,600 + $4,000 = $5,600. The same 200k examples can be truncated or diversified to 50k if quality holds — every extra prompt is another paid teacher call.</p>
+<div class="tbl"><table>
+<thead><tr><th>Student size</th><th>Training tokens</th><th>Together LoRA</th><th>Fireworks LoRA</th><th>Together full</th><th>Fireworks full</th></tr></thead>
+<tbody>
+<tr><td>≤16B</td><td>10M</td><td>$4.80</td><td>$5.00</td><td>$12.00</td><td>$10.00</td></tr>
+<tr><td>≤16B</td><td>100M</td><td>$48</td><td>$50</td><td>$120</td><td>$100</td></tr>
+<tr><td>17–69B / 16–80B</td><td>10M</td><td>$15</td><td>$30</td><td>$37.50</td><td>$60</td></tr>
+<tr><td>70–100B / 80–300B</td><td>10M</td><td>$29</td><td>$60</td><td>$72.50</td><td>$120</td></tr>
+</tbody></table></div>
+
+<h2 id="worked">3. Worked example: ticket classifier (from Google Cloud's walkthrough)</h2>
+<p>A support-ticket classifier handles <b>1,000,000 requests a month</b>, about 800 input and 400 output tokens each. Today 85% of easy tickets go to Gemini 2.5 Flash-Lite and the hard 15% to Gemini 2.5 Pro at roughly $1.25 / $10 per 1M.</p>
+<div class="tbl"><table>
+<thead><tr><th>Strategy</th><th>Input cost</th><th>Output cost</th><th>Monthly total</th></tr></thead>
+<tbody>
+<tr><td>Route 85% Flash-Lite / 15% Pro (850k + 150k requests)</td><td>~$68 + $150</td><td>~$136 + $600</td><td><b>~$954</b></td></tr>
+<tr><td>One distilled Flash-Lite for all 1,000,000 requests</td><td>~$80</td><td>~$160</td><td><b>~$240</b></td></tr>
+</tbody></table></div>
+<p>Recurring saving ≈ <b>$714 a month</b>. Against that sit two one-time costs: teacher calls to build the training set and the training run. Even if the one-time bill were $1,500, payback is just over two months. The catch: the student only matches the teacher on the ticket distribution you trained it on — new categories or policy changes require fresh teacher data.</p>
+
+<h2 id="breakeven">4. Break-even: when does distillation pay back?</h2>
+<ul>
+  <li><b>High volume, narrow task:</b> classification, extraction, routing, summarising a fixed document type. The student's accuracy gap is small and the per-request saving multiplies by millions.</li>
+  <li><b>Low volume, broad task:</b> if you make 20,000 calls a month, the teacher-call bill to build a decent dataset can exceed a year of savings. Routing easy traffic to a cheap model and hard traffic to the frontier model is cheaper to operate.</li>
+  <li><b>Data that cannot leave the boundary:</b> distillation is the only way to combine a frontier teacher's behaviour with an open student you host yourself. Cloud distillation services (Bedrock, Vertex) keep data inside the cloud's boundary; OpenAI's stored completions do not exist after January 2027.</li>
+  <li><b>Teacher re-calls:</b> each retrain needs new teacher outputs. Budget 10–30% of the initial teacher bill per quarter for refreshes.</li>
+</ul>
+<ol class="steps">
+  <li><b>Start from real prompts.</b> Export 5,000 production inputs, de-duplicate and redact personal data before sending anything to a teacher.</li>
+  <li><b>Decide the teacher by cost per example, not brand.</b> A mid-tier teacher (Gemini 2.5 Pro at $1.25/$10, or a mid-tier GPT/Claude) often suffices; reserve a top-tier teacher for the hardest 10%.</li>
+  <li><b>Generate, filter, split.</b> Drop examples where the teacher is uncertain or the output fails schema checks; hold out 10–20% for evaluation.</li>
+  <li><b>Fine-tune a LoRA first.</b> Together or Fireworks LoRA SFT at ≤$0.50 per 1M tokens is cheap enough to iterate; move to full SFT only if the LoRA underfits.</li>
+  <li><b>Evaluate against the production baseline, including the routed mix.</b> Compare accuracy and cost per resolved task, not raw loss.</li>
+  <li><b>Keep a router fallback.</b> Send low-confidence student outputs to the frontier model — the student does not have to handle everything.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Can I still use OpenAI's distillation in 2027?</summary><p>Only for jobs created before the cut-off. OpenAI stopped onboarding new organisations to fine-tuning on 7 May 2026 and stops accepting new fine-tuning jobs on 6 January 2027. Existing stored completions and jobs remain on their terms, but a new project should plan on Together, Fireworks, Vertex open-model distillation, Bedrock (Nova/Llama teachers) or self-hosted training.</p></details>
+  <details><summary>What does distillation cost at Together AI or Fireworks?</summary><p>Per-token student training: Together LoRA SFT is $0.48 per 1M tokens for models up to 16B, $1.50 for 17–69B and $2.90 for 70–100B (full SFT $1.20 / $3.75 / $7.25, $4 minimum). Fireworks LoRA is $0.50 / $3 / $6 / $10 per 1M across its size bands and full SFT is double. You generate and pay for the teacher data separately.</p></details>
+  <details><summary>How much does the teacher cost to build the dataset?</summary><p>Teacher cost = examples × (input tokens × teacher input price + output tokens × teacher output price). For 200,000 examples at 1,000 input and 500 output tokens on a $1.25 / $10 teacher, that is $250 + $1,000 = $1,250 once. At a top-tier $8 / $40 teacher the same set costs $5,600 — which is why many teams filter or generate fewer, higher-quality examples.</p></details>
+  <details><summary>Is fine-tuning a small model cheaper than just routing to a cheap model?</summary><p>It depends on the task and volume. In the worked ticket example, routing 15% of traffic to a Pro model cost about $954/month versus about $240/month for a distilled Flash-Lite model. At low volume or when the task shifts often, routing to a cheap model with a frontier fallback avoids the teacher bill and retraining cycle entirely.</p></details>
+  <details><summary>Does a distilled student need its own inference hosting?</summary><p>Not necessarily. Together and Fireworks serve the fine-tuned model per token; you can also self-host the adapter with vLLM/SGLang or a multi-LoRA setup. If you already serve an open base model, adding a LoRA adapter is usually cheaper than a separate deployment — see our multi-LoRA serving guide.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://global-distillation.com/developer" target="_blank" rel="noopener nofollow">How to Distill an LLM: Tools, Recipes and Costs (compiled 3 Sep 2026, 58 sources)</a><span class="d">Managed platform status table; Together / Fireworks / OpenAI per-token training prices; Modal GPU rates; dataset and status notes</span></li>
+  <li><a class="t" href="https://inferencetribune.com/story/llm-distillation-services-compared-bedrock-google-alibaba-pai-and-open-toolkits" target="_blank" rel="noopener nofollow">Inference Tribune — LLM Distillation Services Compared (25 Nov 2026)</a><span class="d">Azure stored completions retired 15 Oct 2026; OpenAI fine-tuning wind-down; Gemini-to-Gemini distillation page no longer published</span></li>
+  <li><a class="t" href="https://drpranayjha.com/vertex-ai-distillation-gemini-teacher-student/" target="_blank" rel="noopener nofollow">Dr. Pranay Jha — Distilling Gemini on Vertex AI, from Teacher to Student Model (11 Jul 2026)</a><span class="d">Three cost components (teacher inference, training run, student inference); worked 1M-request ticket classifier: ~$954/month routed vs ~$240/month distilled</span></li>
+  <li><a class="t" href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener nofollow">OpenAI — API pricing (fine-tuning and token rates)</a><span class="d">Training rates $1.50 / $5 / $25 per 1M for gpt-4.1-nano / mini / 4.1; batch halves; no GPT-5.x fine-tuning</span></li>
+  <li><a class="t" href="https://docs.aws.amazon.com/bedrock/" target="_blank" rel="noopener nofollow">Amazon Bedrock — Model Distillation documentation</a><span class="d">Nova and Llama teacher/student options; synthesis up to 15k pairs; Anthropic models not supported for distillation</span></li>
+  <li><a class="t" href="https://together.ai/pricing" target="_blank" rel="noopener nofollow">Together AI — pricing</a><span class="d">LoRA SFT $0.48 / $1.50 / $2.90 per 1M by size band; full SFT $1.20 / $3.75 / $7.25; $4 minimum</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). Platform availability and per-token prices change frequently in this market; confirm current terms and model support on each vendor's page before committing a project.</div>

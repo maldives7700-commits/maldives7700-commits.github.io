@@ -1,0 +1,104 @@
+<p class="lead">Hugging Face Inference Providers is a router, not a host: it sends each request to a third-party inference provider — Fireworks, Together, Cerebras, DeepInfra, Cohere, Baseten and others — through one OpenAI-compatible endpoint and <b>charges you exactly the provider's price with no markup</b>. Routing runs on OpenRouter, which weighs effective price, speed and reliability in real time; you can override it with a suffix like <code>:cheapest</code>, <code>:fastest</code> or <code>:fireworks</code>. The catch is that "price" differs up to <b>3×</b> between providers for the same open model — this guide lists the December 2026 prices, the routing policies and the billing rules.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · Hugging Face Inference Providers docs (pricing, routing, providers) and the Inference Models catalogue</dd></div>
+  <div><dt>Billing model</dt><dd>Pay-as-you-go at the provider's rate, <b>no markup</b> from Hugging Face · Free users: purchase credits · PRO: $2.00/month compute credit · Team/Enterprise: $2.00 per seat per month, shared; credits also spendable on Inference Endpoints, Spaces GPU and Jobs</dd></div>
+  <div><dt>Routing</dt><dd>Every request goes through the HF router (OpenRouter picks the provider). Default = best mix of effective price, throughput/TTFT and reliability, updated in real time; failover retries another provider on error</dd></div>
+  <div><dt>Suffixes</dt><dd><code>:fastest</code> (highest tokens/s) · <code>:cheapest</code> (lowest price) · <code>:provider</code> (pin one, e.g. <code>:together</code>, <code>:fireworks-ai</code>, <code>:cerebras</code>, <code>:deepinfra</code>) — pinned providers are never replaced on failure</dd></div>
+  <div><dt>Model example prices (per 1M in / cached / out)</dt><dd>DeepSeek V4.1 Flash: Fireworks $0.08/&lt;$0.01/$0.30 · Together fastest $0.08/&lt;$0.01/$0.30 · Cohere $0.10/&lt;$0.01/$0.38 · Kimi K3.1 Pro: Fireworks $1.00/$0.10/$5.00 vs Together $2.00/$0.20/$10.00</dd></div>
+  <div><dt>Speed example</dt><dd>Qwen3.8-27B: DeepInfra $0.15/$0.04/$1.88 at 0.53 s latency, 57 tok/s · Cerebras $0.99/—/$1.49 at 0.23 s, <b>776 tok/s</b> · gpt-oss-120b: DeepInfra $0.04/$0.02/$0.17 (20 tok/s) vs Cerebras $0.35/—/$0.75 (986 tok/s)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="how">1. How Hugging Face Inference Providers works</h2>
+<p>The Inference Providers API exposes 200+ models from leading providers behind one endpoint and one bill. For language, vision, speech and embedding models, requests go through <b>OpenRouter</b>, which routes each one to a provider serving that model. For each request OpenRouter compares:</p>
+<ul>
+  <li><b>Effective price</b> — what the provider actually charges, including its real cache-hit rate and the model's usual mix of input and output tokens, not just the list price.</li>
+  <li><b>Speed</b> — throughput and time to first token, so a faster provider can win even at a higher price.</li>
+  <li><b>Reliability</b> — how often the provider fails, returns malformed tool calls or rejects requests for capacity.</li>
+</ul>
+<p>These measures update in real time: when a provider slows or fails, traffic moves away until it recovers. You get provider selection policies through the model id suffix — default auto, or a forced provider. Failover is automatic on chat errors unless you pinned a provider (a pinned provider is never replaced).</p>
+<h3>Billing and credits</h3>
+<div class="tbl"><table>
+<thead><tr><th>Account</th><th>Monthly included credit</th><th>What it can be spent on</th><th>Extra usage</th></tr></thead>
+<tbody>
+<tr><td>Free</td><td>None</td><td>—</td><td>Pay-as-you-go (credits purchase required)</td></tr>
+<tr><td>PRO</td><td>$2.00</td><td>Inference Providers, Inference Endpoints, Spaces GPU, Jobs</td><td>Yes, pay-as-you-go</td></tr>
+<tr><td>Team / Enterprise</td><td>$2.00 per seat, shared</td><td>Same compute services</td><td>Yes; specify the organization to bill</td></tr>
+</tbody></table></div>
+<p class="notebox">Credits are credited every month and applied automatically before any pay-as-you-go charge. Hugging Face states plainly that it charges the same rates as the provider with no additional fees — the value is one API, one bill and automatic failover, not a discount.</p>
+
+<h2 id="prices">2. Provider prices: the same model at different rates</h2>
+<p>From the Hugging Face Inference Models catalogue (checked December 2026), input / cached input / output in USD per 1M tokens:</p>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Provider</th><th>Input</th><th>Cached in</th><th>Output</th><th>Context</th><th>Speed note</th></tr></thead>
+<tbody>
+<tr><td rowspan="3">DeepSeek V4.1 Flash</td><td>Fireworks AI</td><td>$0.08</td><td>&lt;$0.01</td><td>$0.30</td><td>1,048,576</td><td>0.53 s · 230 tok/s</td></tr>
+<tr><td>Together (fastest)</td><td>$0.08</td><td>&lt;$0.01</td><td>$0.30</td><td>1,048,576</td><td>0.31 s · 241 tok/s</td></tr>
+<tr><td>Cohere</td><td>$0.10</td><td>&lt;$0.01</td><td>$0.38</td><td>1,048,576</td><td>0.74 s · 187 tok/s</td></tr>
+<tr><td rowspan="2">Kimi K3.1 Pro</td><td>Fireworks (cheapest)</td><td>$1.00</td><td>$0.10</td><td>$5.00</td><td>1,048,576</td><td>—</td></tr>
+<tr><td>Together</td><td>$2.00</td><td>$0.20</td><td>$10.00</td><td>1,048,576</td><td>3.05 s · 42 tok/s</td></tr>
+<tr><td rowspan="2">Qwen3.8-27B</td><td>DeepInfra</td><td>$0.15</td><td>$0.04</td><td>$1.88</td><td>262,144</td><td>0.53 s · 57 tok/s</td></tr>
+<tr><td>Cerebras (fastest)</td><td>$0.99</td><td>—</td><td>$1.49</td><td>65,536</td><td>0.23 s · <b>776 tok/s</b></td></tr>
+<tr><td rowspan="2">GLM-5.3</td><td>Fireworks</td><td>$1.05</td><td>$0.20</td><td>$3.30</td><td>1,048,576</td><td>0.35 s · 151 tok/s</td></tr>
+<tr><td>Together</td><td>$1.26</td><td>$0.23</td><td>$3.96</td><td>1,048,575</td><td>0.33 s · 123 tok/s</td></tr>
+<tr><td rowspan="2">GLM-5.3-Flash</td><td>Fireworks</td><td>$0.08</td><td>$0.02</td><td>$0.25</td><td>1,048,576</td><td>—</td></tr>
+<tr><td>Together</td><td>$0.15</td><td>$0.03</td><td>$0.50</td><td>1,048,575</td><td>0.51 s · 174 tok/s</td></tr>
+<tr><td rowspan="2">Kimi K3</td><td>Fireworks (cheapest)</td><td>$1.50</td><td>$0.15</td><td>$7.50</td><td>1,048,576</td><td>0.89 s · 80 tok/s</td></tr>
+<tr><td>Together</td><td>$3.00</td><td>$0.30</td><td>$15.00</td><td>1,048,576</td><td>1.09 s · 93 tok/s</td></tr>
+<tr><td rowspan="3">gpt-oss-120b</td><td>DeepInfra (cheapest)</td><td>$0.04</td><td>$0.02</td><td>$0.17</td><td>131,072</td><td>0.62 s · 20 tok/s</td></tr>
+<tr><td>Baseten</td><td>$0.13</td><td>$0.13</td><td>$0.65</td><td>128,072</td><td>0.20 s · 270 tok/s</td></tr>
+<tr><td>Cerebras (fastest)</td><td>$0.35</td><td>—</td><td>$0.75</td><td>131,072</td><td>0.14 s · <b>986 tok/s</b></td></tr>
+<tr><td rowspan="4">Inkling-2-Small</td><td>DeepInfra (cheapest)</td><td>$0.30</td><td>$0.03</td><td>$1.00</td><td>1,048,576</td><td>0.77 s · 164 tok/s</td></tr>
+<tr><td>Cerebras (fastest)</td><td>$0.19</td><td>—</td><td>$1.50</td><td>262,144</td><td>0.35 s · 525 tok/s</td></tr>
+<tr><td>Fireworks</td><td>$0.30</td><td>$0.03</td><td>$1.00</td><td>1,048,576</td><td>0.95 s · 94 tok/s</td></tr>
+<tr><td>Together</td><td>$0.30</td><td>$0.03</td><td>$1.00</td><td>1,048,576</td><td>0.45 s · 222 tok/s</td></tr>
+<tr><td rowspan="2">Qwen3.5-9B</td><td>DeepInfra</td><td>$0.10</td><td>—</td><td>$0.15</td><td>262,144</td><td>0.30 s · 123 tok/s</td></tr>
+<tr><td>Together</td><td>$0.17</td><td>—</td><td>$0.25</td><td>262,144</td><td>0.49 s · 77 tok/s</td></tr>
+<tr><td>Muse-Glimmer-30B</td><td>Together</td><td>$0.35</td><td>$0.04</td><td>$1.50</td><td>131,072</td><td>0.27 s · 100 tok/s</td></tr>
+<tr><td>DeepSeek V4.1 Flash-1214</td><td>Fireworks / Together</td><td>$0.08</td><td>&lt;$0.01</td><td>$0.30</td><td>1,048,576</td><td>0.53 s / 0.31 s</td></tr>
+</tbody></table></div>
+
+<h2 id="suffixes">3. When to use :cheapest, :fastest or a pinned provider</h2>
+<div class="tbl"><table>
+<thead><tr><th>Suffix</th><th>What it does</th><th>Use when</th><th>Risk</th></tr></thead>
+<tbody>
+<tr><td><code>model</code> (default)</td><td>Balances effective price, speed and reliability per request in real time</td><td>Most production traffic</td><td>Provider can change request to request; pin for reproducibility</td></tr>
+<tr><td><code>:cheapest</code></td><td>Routes to the lowest-price provider</td><td>Batch, offline, cost-first internal tools</td><td>May pick a 20 tok/s provider; long tail latency can be high</td></tr>
+<tr><td><code>:fastest</code></td><td>Routes to the highest tokens/s provider</td><td>Interactive chat, voice agents, coding assistants</td><td>Can cost 3–10× more (Cerebras Qwen3.8-27B $0.99 vs DeepInfra $0.15 input)</td></tr>
+<tr><td><code>:provider</code></td><td>Pins one provider (e.g. <code>:together</code>, <code>:fireworks-ai</code>, <code>:cerebras</code>, <code>:deepinfra</code>); error if it does not serve the model</td><td>Compliance, data-retention requirements, benchmarking, consistent behaviour</td><td>No failover: pinned providers are never replaced</td></tr>
+</tbody></table></div>
+<p><b>Cost example — 1M chat turns of 1,500 input + 300 output tokens on Kimi K3.1 Pro:</b> on Fireworks ($1.00/$5.00) that is $1,500 + $1,500 = <b>$3,000</b>; on Together ($2.00/$10.00) it is $3,000 + $3,000 = <b>$6,000</b> — double for the same model. On DeepSeek V4.1 Flash ($0.08/$0.30) the same turns cost about $120 + $90 = <b>$210</b>. Checking provider prices before relying on default routing is worth thousands a month at scale.</p>
+
+<h2 id="settings">4. Privacy, provider settings and routing notes</h2>
+<ul>
+  <li><b>Turn providers on and off in settings.</b> The router never sends requests to providers you disabled, and pinning a disabled provider returns an error.</li>
+  <li><b>OpenRouter's "Other providers".</b> OpenRouter can route to providers not listed in the settings, all with Zero Data Retention; a separate setting lets you turn those off too.</li>
+  <li><b>Organization billing.</b> Requests billed to a Team or Enterprise organization follow the organization's settings, not your personal ones.</li>
+  <li><b>Provider API list.</b> To compare price, speed, context and availability programmatically, call <code>GET https://router.huggingface.co/v1/models</code>.</li>
+  <li><b>Other modalities.</b> Language, vision, agent, speech and embedding requests go through the OpenRouter route; image generation goes to providers such as fal-ai, Replicate and others.</li>
+  <li><b>Zero vendor lock-in</b> is the design goal: the same request shape works across Cerebras, Fireworks, Together, Replicate and others, and switching a provider is a suffix change.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Does Hugging Face add a markup on Inference Providers?</summary><p>No. Hugging Face states that it charges the same rates as the provider with no additional fees, passing through provider costs directly. Free users pay as they go by purchasing credits; PRO includes $2.00 of monthly compute credit and Team/Enterprise $2.00 per seat, which can also be spent on Inference Endpoints, Spaces GPU and Jobs.</p></details>
+  <details><summary>Which routing policy should I use?</summary><p>Default routing balances effective price, throughput and reliability per request and is a good fit for most production traffic. Use <code>:cheapest</code> for batch or cost-first work, <code>:fastest</code> for interactive chat or voice (Cerebras served Qwen3.8-27B at 776 tok/s versus DeepInfra's 57 tok/s), and a pinned <code>:provider</code> suffix when you need compliance, reproducibility or failover-free behaviour.</p></details>
+  <details><summary>Why do prices differ between providers for the same model?</summary><p>Each provider sets its own rates and speed. On Hugging Face's catalogue in December 2026, Kimi K3.1 Pro was $1.00/$5.00 on Fireworks and $2.00/$10.00 on Together; GLM-5.3-Flash was $0.08/$0.25 on Fireworks and $0.15/$0.50 on Together; gpt-oss-120b ranged from $0.04 input on DeepInfra to $0.35 on Cerebras. The router's "effective price" uses those real rates plus cache behaviour, not one headline price.</p></details>
+  <details><summary>What happens if a provider fails?</summary><p>On chat requests, OpenRouter retries the request on another provider serving the model automatically — unless you pinned a provider with a suffix, in which case the pin is never replaced and the request errors. The router also moves traffic away from providers that slow down or fail until they recover.</p></details>
+  <details><summary>Can I use Hugging Face's router as a drop-in OpenAI client?</summary><p>Yes — it is a unified OpenAI-compatible interface with provider selection policies (<code>provider: "auto"</code> for default routing or a specific provider). For programmatic price, speed and context comparisons across providers, query <code>GET https://router.huggingface.co/v1/models</code>.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://huggingface.co/docs/inference-providers/pricing" target="_blank" rel="noopener nofollow">Hugging Face — Inference Providers: Pricing and Billing</a><span class="d">No markup; PRO $2/month, Team $2/seat credits; pay-as-you-go details; credits also usable on Inference Endpoints, Spaces GPU, Jobs</span></li>
+  <li><a class="t" href="https://huggingface.co/docs/inference-providers/routing" target="_blank" rel="noopener nofollow">Hugging Face — Inference Providers: Routing and Providers</a><span class="d">OpenRouter routing by effective price, speed and reliability; suffixes :fastest/:cheapest/:provider; failover rules; provider settings and Zero Data Retention</span></li>
+  <li><a class="t" href="https://huggingface.co/docs/inference-providers/providers" target="_blank" rel="noopener nofollow">Hugging Face — Inference Providers: Providers list</a><span class="d">Provider suffixes and cards (Baseten, Cerebras, DeepInfra, Fireworks, Together, Zai and others); model comparison via router.huggingface.co/v1/models</span></li>
+  <li><a class="t" href="https://huggingface.co/inference/models" target="_blank" rel="noopener nofollow">Hugging Face — Inference Providers: Supported Models catalogue</a><span class="d">Per-provider input, cached input, output prices, context length, latency and throughput for DeepSeek V4.1 Flash, Kimi K3/K3.1 Pro, Qwen3.8-27B, GLM-5.3, gpt-oss-120b and others</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). Provider prices, availability and routing behaviour change frequently; the prices above were read from the Hugging Face catalogue in December 2026 and should be re-checked before budgeting.</div>

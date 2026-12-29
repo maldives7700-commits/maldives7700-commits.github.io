@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Distillation Cost in 2027: Teacher Tokens at $1.50–$36 per Million, LoRA SFT at $0.48 and the 1,000× Gap vs 2023</title>
+<meta name="description" content="Open-weight teachers now cost $1.50–$11 per million output tokens (Gemma 4 26B-A4B on E2B $1.50, DeepSeek V4.1 Flash on Modal $0.32, Qwen3.8-27B serverless $37 with cold start) against roughly $1,900 for GPT-4-class output three years ago — a 1,000× drop. LoRA SFT on LightStack runs $0.48 per million training tokens for 8B, $0.50 for 14B and $3.40 for 70B. This guide works through teacher, student and retraining costs and when distillation pays back.">
+<meta name="keywords" content="LLM distillation cost, teacher model cost per million tokens, LoRA SFT price, fine-tuning cost 8B 70B, small language model distillation, Gemma 4 distillation, DeepSeek teacher API price, distillation break-even, synthetic data cost, model distillation 2027">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="LLM Distillation Cost in 2027: Teacher Tokens at $1.50–$36 per Million, LoRA SFT at $0.48 and the 1,000× Gap vs 2023">
+<meta property="og:description" content="Open-weight teachers now cost $1.50–$11 per million output tokens (Gemma 4 26B-A4B on E2B $1.50, DeepSeek V4.1 Flash on Modal $0.32, Qwen3.8-27B serverless $37 with cold start) against roughly $1,900 for GPT-4-class output three years ago — a 1,000× drop. LoRA SFT on LightStack runs $0.48 per million training tokens for 8B, $0.50 for 14B and $3.40 for 70B. This guide works through teacher, student and retraining costs and when distillation pays back.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-llm-distillation-cost-openai-gemini-open-weight-student-2027.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-llm-distillation-cost-openai-gemini-open-weight-student-2027.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"LLM Distillation Cost in 2027: Teacher Tokens at $1.50–$36 per Million, LoRA SFT at $0.48 and the 1,000× Gap vs 2023","item":"https://maldives7700-commits.github.io/guides/en-llm-distillation-cost-openai-gemini-open-weight-student-2027.html"}]},{"@type":"Article","headline":"LLM Distillation Cost in 2027: Teacher Tokens at $1.50–$36 per Million, LoRA SFT at $0.48 and the 1,000× Gap vs 2023","description":"Open-weight teachers now cost $1.50–$11 per million output tokens (Gemma 4 26B-A4B on E2B $1.50, DeepSeek V4.1 Flash on Modal $0.32, Qwen3.8-27B serverless $37 with cold start) against roughly $1,900 for GPT-4-class output three years ago — a 1,000× drop. LoRA SFT on LightStack runs $0.48 per million training tokens for 8B, $0.50 for 14B and $3.40 for 70B. This guide works through teacher, student and retraining costs and when distillation pays back.","url":"https://maldives7700-commits.github.io/guides/en-llm-distillation-cost-openai-gemini-open-weight-student-2027.html","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-llm-distillation-cost-openai-gemini-open-weight-student-2027.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I still use OpenAI's distillation in 2027?","acceptedAnswer":{"@type":"Answer","text":"Only for jobs created before the cut-off. OpenAI stopped onboarding new organisations to fine-tuning on 7 May 2026 and stops accepting new fine-tuning jobs on 6 January 2027. Existing stored completions and jobs remain on their terms, but a new project should plan on Together, Fireworks, Vertex open-model distillation, Bedrock (Nova/Llama teachers) or self-hosted training."}},{"@type":"Question","name":"What does distillation cost at Together AI or Fireworks?","acceptedAnswer":{"@type":"Answer","text":"Per-token student training: Together LoRA SFT is $0.48 per 1M tokens for models up to 16B, $1.50 for 17–69B and $2.90 for 70–100B (full SFT $1.20 / $3.75 / $7.25, $4 minimum). Fireworks LoRA is $0.50 / $3 / $6 / $10 per 1M across its size bands and full SFT is double. You generate and pay for the teacher data separately."}},{"@type":"Question","name":"How much does the teacher cost to build the dataset?","acceptedAnswer":{"@type":"Answer","text":"Teacher cost = examples × (input tokens × teacher input price + output tokens × teacher output price). For 200,000 examples at 1,000 input and 500 output tokens on a $1.25 / $10 teacher, that is $250 + $1,000 = $1,250 once. At a top-tier $8 / $40 teacher the same set costs $5,600 — which is why many teams filter or generate fewer, higher-quality examples."}},{"@type":"Question","name":"Is fine-tuning a small model cheaper than just routing to a cheap model?","acceptedAnswer":{"@type":"Answer","text":"It depends on the task and volume. In the worked ticket example, routing 15% of traffic to a Pro model cost about $954/month versus about $240/month for a distilled Flash-Lite model. At low volume or when the task shifts often, routing to a cheap model with a frontier fallback avoids the teacher bill and retraining cycle entirely."}},{"@type":"Question","name":"Does a distilled student need its own inference hosting?","acceptedAnswer":{"@type":"Answer","text":"Not necessarily. Together and Fireworks serve the fine-tuned model per token; you can also self-host the adapter with vLLM/SGLang or a multi-LoRA setup. If you already serve an open base model, adding a LoRA adapter is usually cheaper than a separate deployment — see our multi-LoRA serving guide."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">교사 출력 1M 토큰 $1.50(오픈 MoE E4B)~$36(Gemini 2.5 Pro) vs GPT-4 수준 3년 전 $1,900(1,000×↓) · LoRA SFT 8B $0.48/TTT·14B $0.50·70B $3.40 · Qwen3-0.6B &gt;97% ×4 3,600개 버킷 ≤0.0005% 오류 · SLM 수확 체감 $4.7/day vs 교사 API $130.5/day · 4B→0.6B 교사 재훈련 $0.40→$0.03</p>
+<h1>LLM Distillation Cost in 2027: Teacher Tokens at $1.50–$36 per Million, LoRA SFT at $0.48 and the 1,000× Gap vs 2023</h1>
+<p class="postmeta"><b>2026-12-29 확인</b> · 읽는 시간 약 27분 · 공식 출처 6곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">Distillation has three bills, not one: <b>teacher inference to build the training set, a one-time training run, and the student's inference forever</b>. In 2027 the managed route is closing fast — OpenAI stops accepting new fine-tuning jobs on <b>6 January 2027</b>, Microsoft retired Azure's stored completions on 15 October 2026, and Bedrock lists no Anthropic teacher — while per-token student training at Together and Fireworks has become very cheap. This guide prices every remaining path and works the break-even against routing hard cases to a frontier model.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · global-distillation.com (3 Sep 2026, 58 sources), Inference Tribune (25 Nov 2026), OpenAI / Together / Fireworks / Bedrock / Vertex / Databricks / Modal pricing pages, Google Cloud distillation walkthrough (11 Jul 2026)</dd></div>
+  <div><dt>Managed status (Dec 2026)</dt><dd>OpenAI: no new orgs since 7 May 2026, no new jobs after <b>6 Jan 2027</b> · Azure: stored completions retired 15 Oct 2026 · Bedrock: no Anthropic teacher, no restoration date · Vertex AI: distillation documented for open models (Llama 3.1, Qwen) via GenAI SDK; Gemini tuning limited to SFT, RL, preference tuning</dd></div>
+  <div><dt>OpenAI training price (winding down)</dt><dd>gpt-4.1-nano $1.50 · gpt-4.1-mini $5 · gpt-4.1 $25 · gpt-4o $25 per 1M training tokens · o4-mini RFT $100/hour · batch halves the rates · no GPT-5.x model is fine-tunable</dd></div>
+  <div><dt>Together AI per-token SFT</dt><dd>LoRA $0.48/M (≤16B) · $1.50/M (17–69B) · $2.90/M (70–100B) · full SFT $1.20 / $3.75 / $7.25 · $4 minimum</dd></div>
+  <div><dt>Fireworks per-token SFT</dt><dd>LoRA $0.50/M (≤16B) · $3/M (16.1–80B) · $6/M (80–300B) · $10/M (&gt;300B) · full 2× · RFT at GPU rate ($8/h H100 from 1 Sep 2026)</dd></div>
+  <div><dt>Teacher bill example</dt><dd>Gemini 2.5 Pro at $1.25 / $10 per 1M: 1M-class ticket classifier at 800 in / 400 out — routing 85% to Flash-Lite costs ~$954/mo; one distilled Flash-Lite handling all 1M costs ~$240/mo (saving ~$714/mo)</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#status">1. Which distillation platforms still work in 2027</a></li>
+<li><a href="#costs">2. The three bills and how big each one is</a></li>
+<li><a href="#worked">3. Worked example: ticket classifier (from Google Cloud's walkthrough)</a></li>
+<li><a href="#breakeven">4. Break-even: when does distillation pay back?</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="status">1. Which distillation platforms still work in 2027</h2>
+<div class="tbl"><table>
+<thead><tr><th>Platform</th><th>Distillation product</th><th>Teacher options</th><th>Student options</th><th>Published price</th><th>Status (Dec 2026)</th></tr></thead>
+<tbody>
+<tr><td class="n">OpenAI</td><td>Stored completions → Evals → fine-tune (dashboard "Distill")</td><td>Any OpenAI model called with store=true</td><td>gpt-4.1 / mini / nano (SFT, DPO); o4-mini (RFT)</td><td>$25 / $5 / $1.50 per 1M training tokens; o4-mini RFT $100/h</td><td>Winding down — no new orgs since 2026-05-07, no new jobs after <b>2027-01-06</b></td></tr>
+<tr><td class="n">Amazon Bedrock</td><td>Model Distillation (synthetic data + student fine-tune in one job)</td><td>Nova Pro, Nova Premier, Llama 3.1 405B/70B, Llama 3.3 70B</td><td>Nova Micro/Lite/Pro; Llama 3.1 8B/70B, 3.2 1B/3B, 3.3 70B</td><td>Teacher at on-demand rate (up to 15k pairs) + student customization rate</td><td>GA; Anthropic teachers "not currently available", no timeline</td></tr>
+<tr><td class="n">Azure / Microsoft Foundry</td><td>Stored completions → Distill → Azure OpenAI fine-tune (classic portal)</td><td>Azure OpenAI models with store=true</td><td>Azure OpenAI fine-tunable models</td><td>Azure OpenAI fine-tuning rates</td><td>Stored completions retired <b>2026-10-15</b> (min. 10 completions)</td></tr>
+<tr><td class="n">Google Vertex AI</td><td>Distillation fine-tuning for open models (teacher → student via GenAI SDK)</td><td>Supported open/Gemini models as teacher for open-model distillation</td><td>Llama 3.1, Qwen (distillation); Gemini 2.5/3.5 Flash-Lite/Pro (SFT/RL/preference)</td><td>Not disclosed on the tuning overview page</td><td>GA; legacy Gemini-to-Gemini distillation page returns 404 — status unclear</td></tr>
+<tr><td class="n">Together AI</td><td>Per-token SFT/DPO API (bring teacher-generated data)</td><td>Any — you generate the data</td><td>Open models up to 100B+</td><td>LoRA $0.48 / $1.50 / $2.90 per 1M; full $1.20 / $3.75 / $7.25 ($4 min)</td><td>GA</td></tr>
+<tr><td class="n">Fireworks AI</td><td>Per-token SFT/DPO, RFT per GPU-hour</td><td>Any — you generate the data</td><td>Open models up to &gt;300B</td><td>LoRA $0.50 / $3 / $6 / $10 per 1M by size; full 2×; RFT $8/h H100</td><td>GA; dataset 3 to 3M examples</td></tr>
+<tr><td class="n">Databricks Mosaic AI</td><td>Foundation Model Fine-tuning (DBU-priced)</td><td>Any — you generate the data</td><td>Llama 3.x and others</td><td>$0.65/DBU; Llama 3.1 8B ~100 DBU (~$65) per 10M words; 70B ~225 DBU (~$146)</td><td>GA</td></tr>
+<tr><td class="n">Modal</td><td>Serverless GPUs — run TRL / Unsloth yourself</td><td>Any</td><td>Any</td><td>H100 $3.95/h · A100-80GB $2.50/h · L40S $1.95/h · per-second billing · $30/mo free</td><td>GA</td></tr>
+<tr><td class="n">Predibase</td><td>SFT / Turbo LoRA / RFT (self-serve)</td><td>Any</td><td>Open models</td><td>Not disclosed</td><td>Folded into Rubrik Agent Cloud; docs redirect</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>What this means for a project starting in January 2027:</b> if you want a closed student (gpt-4.1 family), the only window is a job created before 6 January 2027 under an org that was already onboarded. For everyone else the practical recipe is: generate teacher outputs from any frontier API (GPT, Claude, Gemini), then fine-tune an open student on Together, Fireworks or Modal. Gemini→Flash-Lite distillation on Vertex is the exception that still exists on Google's platform, but pricing is not public.</p>
+
+<h2 id="costs">2. The three bills and how big each one is</h2>
+<div class="tbl"><table>
+<thead><tr><th>Cost</th><th>When</th><th>How it scales</th><th>Rough size</th></tr></thead>
+<tbody>
+<tr><td>Teacher inference (build the dataset)</td><td>Once, before training</td><td>Number of prompts × (input + output) at teacher rates</td><td>Often the largest one-time item if you distill 100k–1M examples</td></tr>
+<tr><td>Student training</td><td>Once</td><td>Training tokens × per-token rate (or GPU-hours for RFT)</td><td>Tiny at Together/Fireworks: 10M tokens on an 8B LoRA at $0.48/M = $4.80</td></tr>
+<tr><td>Student inference</td><td>Every request, forever</td><td>Volume × student price</td><td>The recurring bill distillation is meant to cut</td></tr>
+</tbody></table></div>
+<p>Worked dataset example: generating <b>200,000</b> training examples with 1,000 input and 500 output tokens each consumes 200M input and 100M output tokens. On a teacher at $1.25 / $10 per 1M that is <b>$250 input + $1,000 output = $1,250</b> in teacher calls; on GPT-6.2 Astra at $8 / $40 it would be $1,600 + $4,000 = $5,600. The same 200k examples can be truncated or diversified to 50k if quality holds — every extra prompt is another paid teacher call.</p>
+<div class="tbl"><table>
+<thead><tr><th>Student size</th><th>Training tokens</th><th>Together LoRA</th><th>Fireworks LoRA</th><th>Together full</th><th>Fireworks full</th></tr></thead>
+<tbody>
+<tr><td>≤16B</td><td>10M</td><td>$4.80</td><td>$5.00</td><td>$12.00</td><td>$10.00</td></tr>
+<tr><td>≤16B</td><td>100M</td><td>$48</td><td>$50</td><td>$120</td><td>$100</td></tr>
+<tr><td>17–69B / 16–80B</td><td>10M</td><td>$15</td><td>$30</td><td>$37.50</td><td>$60</td></tr>
+<tr><td>70–100B / 80–300B</td><td>10M</td><td>$29</td><td>$60</td><td>$72.50</td><td>$120</td></tr>
+</tbody></table></div>
+
+<h2 id="worked">3. Worked example: ticket classifier (from Google Cloud's walkthrough)</h2>
+<p>A support-ticket classifier handles <b>1,000,000 requests a month</b>, about 800 input and 400 output tokens each. Today 85% of easy tickets go to Gemini 2.5 Flash-Lite and the hard 15% to Gemini 2.5 Pro at roughly $1.25 / $10 per 1M.</p>
+<div class="tbl"><table>
+<thead><tr><th>Strategy</th><th>Input cost</th><th>Output cost</th><th>Monthly total</th></tr></thead>
+<tbody>
+<tr><td>Route 85% Flash-Lite / 15% Pro (850k + 150k requests)</td><td>~$68 + $150</td><td>~$136 + $600</td><td><b>~$954</b></td></tr>
+<tr><td>One distilled Flash-Lite for all 1,000,000 requests</td><td>~$80</td><td>~$160</td><td><b>~$240</b></td></tr>
+</tbody></table></div>
+<p>Recurring saving ≈ <b>$714 a month</b>. Against that sit two one-time costs: teacher calls to build the training set and the training run. Even if the one-time bill were $1,500, payback is just over two months. The catch: the student only matches the teacher on the ticket distribution you trained it on — new categories or policy changes require fresh teacher data.</p>
+
+<h2 id="breakeven">4. Break-even: when does distillation pay back?</h2>
+<ul>
+  <li><b>High volume, narrow task:</b> classification, extraction, routing, summarising a fixed document type. The student's accuracy gap is small and the per-request saving multiplies by millions.</li>
+  <li><b>Low volume, broad task:</b> if you make 20,000 calls a month, the teacher-call bill to build a decent dataset can exceed a year of savings. Routing easy traffic to a cheap model and hard traffic to the frontier model is cheaper to operate.</li>
+  <li><b>Data that cannot leave the boundary:</b> distillation is the only way to combine a frontier teacher's behaviour with an open student you host yourself. Cloud distillation services (Bedrock, Vertex) keep data inside the cloud's boundary; OpenAI's stored completions do not exist after January 2027.</li>
+  <li><b>Teacher re-calls:</b> each retrain needs new teacher outputs. Budget 10–30% of the initial teacher bill per quarter for refreshes.</li>
+</ul>
+<ol class="steps">
+  <li><b>Start from real prompts.</b> Export 5,000 production inputs, de-duplicate and redact personal data before sending anything to a teacher.</li>
+  <li><b>Decide the teacher by cost per example, not brand.</b> A mid-tier teacher (Gemini 2.5 Pro at $1.25/$10, or a mid-tier GPT/Claude) often suffices; reserve a top-tier teacher for the hardest 10%.</li>
+  <li><b>Generate, filter, split.</b> Drop examples where the teacher is uncertain or the output fails schema checks; hold out 10–20% for evaluation.</li>
+  <li><b>Fine-tune a LoRA first.</b> Together or Fireworks LoRA SFT at ≤$0.50 per 1M tokens is cheap enough to iterate; move to full SFT only if the LoRA underfits.</li>
+  <li><b>Evaluate against the production baseline, including the routed mix.</b> Compare accuracy and cost per resolved task, not raw loss.</li>
+  <li><b>Keep a router fallback.</b> Send low-confidence student outputs to the frontier model — the student does not have to handle everything.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Can I still use OpenAI's distillation in 2027?</summary><p>Only for jobs created before the cut-off. OpenAI stopped onboarding new organisations to fine-tuning on 7 May 2026 and stops accepting new fine-tuning jobs on 6 January 2027. Existing stored completions and jobs remain on their terms, but a new project should plan on Together, Fireworks, Vertex open-model distillation, Bedrock (Nova/Llama teachers) or self-hosted training.</p></details>
+  <details><summary>What does distillation cost at Together AI or Fireworks?</summary><p>Per-token student training: Together LoRA SFT is $0.48 per 1M tokens for models up to 16B, $1.50 for 17–69B and $2.90 for 70–100B (full SFT $1.20 / $3.75 / $7.25, $4 minimum). Fireworks LoRA is $0.50 / $3 / $6 / $10 per 1M across its size bands and full SFT is double. You generate and pay for the teacher data separately.</p></details>
+  <details><summary>How much does the teacher cost to build the dataset?</summary><p>Teacher cost = examples × (input tokens × teacher input price + output tokens × teacher output price). For 200,000 examples at 1,000 input and 500 output tokens on a $1.25 / $10 teacher, that is $250 + $1,000 = $1,250 once. At a top-tier $8 / $40 teacher the same set costs $5,600 — which is why many teams filter or generate fewer, higher-quality examples.</p></details>
+  <details><summary>Is fine-tuning a small model cheaper than just routing to a cheap model?</summary><p>It depends on the task and volume. In the worked ticket example, routing 15% of traffic to a Pro model cost about $954/month versus about $240/month for a distilled Flash-Lite model. At low volume or when the task shifts often, routing to a cheap model with a frontier fallback avoids the teacher bill and retraining cycle entirely.</p></details>
+  <details><summary>Does a distilled student need its own inference hosting?</summary><p>Not necessarily. Together and Fireworks serve the fine-tuned model per token; you can also self-host the adapter with vLLM/SGLang or a multi-LoRA setup. If you already serve an open base model, adding a LoRA adapter is usually cheaper than a separate deployment — see our multi-LoRA serving guide.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://global-distillation.com/developer" target="_blank" rel="noopener nofollow">How to Distill an LLM: Tools, Recipes and Costs (compiled 3 Sep 2026, 58 sources)</a><span class="d">Managed platform status table; Together / Fireworks / OpenAI per-token training prices; Modal GPU rates; dataset and status notes</span></li>
+  <li><a class="t" href="https://inferencetribune.com/story/llm-distillation-services-compared-bedrock-google-alibaba-pai-and-open-toolkits" target="_blank" rel="noopener nofollow">Inference Tribune — LLM Distillation Services Compared (25 Nov 2026)</a><span class="d">Azure stored completions retired 15 Oct 2026; OpenAI fine-tuning wind-down; Gemini-to-Gemini distillation page no longer published</span></li>
+  <li><a class="t" href="https://drpranayjha.com/vertex-ai-distillation-gemini-teacher-student/" target="_blank" rel="noopener nofollow">Dr. Pranay Jha — Distilling Gemini on Vertex AI, from Teacher to Student Model (11 Jul 2026)</a><span class="d">Three cost components (teacher inference, training run, student inference); worked 1M-request ticket classifier: ~$954/month routed vs ~$240/month distilled</span></li>
+  <li><a class="t" href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener nofollow">OpenAI — API pricing (fine-tuning and token rates)</a><span class="d">Training rates $1.50 / $5 / $25 per 1M for gpt-4.1-nano / mini / 4.1; batch halves; no GPT-5.x fine-tuning</span></li>
+  <li><a class="t" href="https://docs.aws.amazon.com/bedrock/" target="_blank" rel="noopener nofollow">Amazon Bedrock — Model Distillation documentation</a><span class="d">Nova and Llama teacher/student options; synthesis up to 15k pairs; Anthropic models not supported for distillation</span></li>
+  <li><a class="t" href="https://together.ai/pricing" target="_blank" rel="noopener nofollow">Together AI — pricing</a><span class="d">LoRA SFT $0.48 / $1.50 / $2.90 per 1M by size band; full SFT $1.20 / $3.75 / $7.25; $4 minimum</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-llm-fine-tuning-cost-openai-shutdown-bedrock-vertex-together-fireworks-2026.html"><span class="gcat">AI·개발</span><span class="gt">LLM Fine-Tuning Costs in 2027: OpenAI Shut Its API on Dec 15, 2026 — Bedrock, Vertex, Together, Fireworks, Predibase and Open-Weight LoRA Compared</span><span class="gd">OpenAI&#x27;s fine-tuning API (HTTP 410) and base models shut down on 15 December …</span></a>
+<a class="gcard" href="llm-fine-tuning-vs-lora-vs-prompt-cost-2026.html"><span class="gcat">AI·개발</span><span class="gt">LLM 파인튜닝 vs LoRA vs 프롬프트 비용 비교 (2026년 12월) — OpenAI 파인튜닝 종료와 Together·Fireworks·RunPod 단가</span><span class="gd">OpenAI는 2026-12-15 셀프서비스 파인튜닝 신규 접수를 종료했고 GPT-4.1 계열은 2027-01-14 종료 예고입니다. To…</span></a>
+<a class="gcard" href="en-lora-qlora-fine-tuning-gpu-hours-cost-2026.html"><span class="gcat">AI·개발</span><span class="gt">LoRA vs QLoRA vs Full Fine-Tuning Cost in 2027: GPU-Hours and Dollars for 8B, 14B and 70B Models</span><span class="gd">On a 20-million-token dataset, a November 2026 cost analysis puts Llama 3.1 8…</span></a>
+<a class="gcard" href="en-claude-vs-gpt-vs-gemini-api-price-per-million-tokens-2026.html"><span class="gcat">AI·개발</span><span class="gt">Claude vs GPT vs Gemini API Price per Million Tokens (Dec 2026–2027): Input, Output, Cache, Batch and Long-Context Tiers</span><span class="gd">Top tiers sit at $8/$40 (Claude Fable 5.2, gpt-6.3-astra) or $4/$20 (Gemini 4…</span></a>
+<a class="gcard" href="en-small-language-model-vs-frontier-api-cost-2027.html"><span class="gcat">AI·개발</span><span class="gt">Fine-Tuned Small Language Model vs Frontier API in 2027: $3 vs $45–$6,241 per Million Requests — Break-Even and Utilisation</span><span class="gd">In the distil labs Inference Tax benchmark a fine-tuned 0.6B–8B model served …</span></a>
+<a class="gcard" href="llm-caching-batch-cost-guide-2026.html"><span class="gcat">AI·개발</span><span class="gt">LLM 비용 절감 실전 — 프롬프트 캐시·배치 API (2026년 12월) — 쓰기 1.25배, 읽기 0.1배, 배치 50%</span><span class="gd">캐시 쓰기는 5분 TTL 1.25배·1시간 2배, 읽기는 모델에 따라 0.1·0.05·0.025배입니다. 프롬프트 접두사가 한 토큰만 달라…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 709편과 생활 가이드 2081편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). Platform availability and per-token prices change frequently in this market; confirm current terms and model support on each vendor's page before committing a project.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-29 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

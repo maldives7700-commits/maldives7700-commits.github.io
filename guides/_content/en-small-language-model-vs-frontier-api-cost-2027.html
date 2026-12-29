@@ -1,0 +1,94 @@
+<p class="lead">A fine-tuned small language model (0.6B–8B) served on one H100 can cost about <b>$3 per million requests at full utilisation</b> — against $45 for GPT-5 nano, $75 for Gemini 2.5 Flash-Lite, $313 for Gemini 2.5 Flash and $6,241 for Claude Opus 4.6 in the same benchmark. The catch is equally blunt: that $3 assumes the GPU is busy and the task is narrow, and the study's own per-dataset breakdown shows students falling to 5th–6th place on tasks needing broad world knowledge. This guide lays out the measured numbers, the utilisation and task-shape multipliers, and how to split traffic between a small self-hosted model and a frontier API.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · distil labs "Inference Tax" benchmark (2 Aug 2026), llmhosting.ai cost floors (28 Dec 2026), GPTracker breakeven thread (19 Feb 2026), jslet breakeven calculator (28 Dec 2026)</dd></div>
+  <div><dt>$ per 1M requests (fine-tuned SLM vs frontier)</dt><dd>Fine-tuned SLMs 0.6B–8B <b>$3</b> · GPT-5 nano $45 · Gemini 2.5 Flash Lite $75 · Grok 4.1 Fast $160 · GPT-5 mini $222 · Gemini 2.5 Flash $313 · Claude Haiku 4.5 $1,331 · Claude Opus 4.6 $6,241</dd></div>
+  <div><dt>Average accuracy rank (1.0 = best every task)</dt><dd>Fine-tuned SLM <b>3.2</b> · Claude Opus 4.6 2.5 · Gemini 2.5 Flash 3.5 · Claude Haiku 4.5 6.0 · Gemini 2.5 Flash Lite 7.4 · Grok 4.1 Fast 7.8 · GPT-5 mini 8.4 · GPT-5 nano 9.2</dd></div>
+  <div><dt>Measured throughput (Text2SQL 4B student, 1 H100)</dt><dd>Max sustained <b>222 requests/s</b> · p50/p95/p99 390/640/870 ms · GPU memory 7.6 GiB · &gt;19M requests/day</dd></div>
+  <div><dt>Per-token effective rate</dt><dd>~$0.04 per 1M tokens (4B student) · ~$0.08 per 1M tokens (9B student) · blended at 3 input : 1 output · H100 at $2.40/hour · FP8 gave ~15% more throughput and 44% less memory</dd></div>
+  <div><dt>Break-even conditions</dt><dd>Dedicated GPU beat paying per token only above roughly <b>30% utilisation</b> (distil labs); GPTracker puts the threshold near 70% for standard models; tool-calling workloads returned 2–4× fewer requests per dollar than classification</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="numbers">1. The headline numbers: $3 vs $45–$6,241 per million requests</h2>
+<p>The "Inference Tax" benchmark set fine-tuned students between 0.6B and 8B against ten frontier APIs across eight datasets, measuring cost alongside accuracy rank. The cost denominator was a single H100 node at about $2.40/hour, served through vLLM, with metrics taken by dividing GPU time by measured sustained throughput rather than estimating.</p>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Cost per 1M requests</th><th>Average rank</th><th>Multiple of fine-tuned SLM</th></tr></thead>
+<tbody>
+<tr><td class="n">Fine-tuned SLMs (0.6B–8B)</td><td><b>$3</b></td><td>3.2</td><td>1×</td></tr>
+<tr><td>GPT-5 nano</td><td>$45</td><td>9.2</td><td>15×</td></tr>
+<tr><td>Gemini 2.5 Flash Lite</td><td>$75</td><td>7.4</td><td>25×</td></tr>
+<tr><td>Grok 4.1 Fast</td><td>$160</td><td>7.8</td><td>53×</td></tr>
+<tr><td>GPT-5 mini</td><td>$222</td><td>8.4</td><td>74×</td></tr>
+<tr><td>Gemini 2.5 Flash</td><td>$313</td><td>3.5</td><td>104×</td></tr>
+<tr><td>Claude Haiku 4.5</td><td>$1,331</td><td>6.0</td><td>444×</td></tr>
+<tr><td>Claude Opus 4.6</td><td>$6,241</td><td>2.5</td><td>2,080×</td></tr>
+</tbody></table></div>
+<p>Two things stand out. First, the student's average rank (3.2) was closer to Gemini 2.5 Flash (3.5) and Claude Opus 4.6 (2.5) than to the other cheap APIs — the nearest model on quality cost over <b>100× more per million requests</b>. Second, the frontier prices in this table are a <b>February 2026 snapshot</b>; frontier APIs have continued to fall (see our 2023–2027 LLM price history guide), so re-check current rates before reusing the comparison.</p>
+
+<h2 id="per-token">2. Per-request vs per-token: two denominators for the same bill</h2>
+<p>Per-request and per-token numbers describe the same GPU spend. A classification call with a short label output and a document-summarisation call can cost the same per request and differ tenfold per token.</p>
+<div class="tbl"><table>
+<thead><tr><th>Metric</th><th>4B student</th><th>9B student</th></tr></thead>
+<tbody>
+<tr><td>Effective blended rate (3 in : 1 out)</td><td>~$0.04 per 1M tokens</td><td>~$0.08 per 1M tokens</td></tr>
+<tr><td>GPU</td><td>1× H100 at $2.40/h</td><td>1× H100 at $2.40/h</td></tr>
+<tr><td>Memory (Text2SQL 4B, FP8-class)</td><td>7.6 GiB</td><td>—</td></tr>
+<tr><td>Max sustained RPS (Text2SQL 4B)</td><td>222</td><td>—</td></tr>
+<tr><td>Requests/day at ceiling</td><td>&gt;19 million</td><td>—</td></tr>
+</tbody></table></div>
+<p>The 4B student used only 7.6 GiB of an 80 GB card — the H100 was chosen for prefill throughput on prompt-heavy work, not because the weights needed the room. For short-prompt classification a smaller card (L40S, A10, or a 24 GB consumer card) can do the same job for a fraction of the hourly rate; see our CPU inference guide for the extreme low-cost end.</p>
+
+<h2 id="utilisation">3. Utilisation: the multiplier that decides the answer</h2>
+<p>A rented GPU bills whether or not requests arrive. The benchmark reports its $3 at full utilisation and says the conclusions survive a pessimistic 10% assumption; the pricing page puts the threshold for a dedicated GPU at roughly <b>30% utilisation</b>. GPTracker's earlier breakeven analysis put it nearer 70% for standard (non-fine-tuned) models, and jslet's calculator treats utilisation below 50% as doubling the effective cost per token.</p>
+<div class="tbl"><table>
+<thead><tr><th>Utilisation</th><th>Effective cost per 1M tokens (9B student at $0.08 list)</th><th>vs frontier light model ($0.10–$0.50 per 1M)</th></tr></thead>
+<tbody>
+<tr><td>100%</td><td>$0.08</td><td>Cheaper</td></tr>
+<tr><td>50%</td><td>$0.16</td><td>Comparable to a light frontier model</td></tr>
+<tr><td>30%</td><td>$0.27</td><td>Roughly break-even with mid-tier APIs</td></tr>
+<tr><td>10%</td><td>$0.80</td><td>Frontier light APIs win</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Peak, not average.</b> Capacity must cover the busiest hour. A business-hours workload with a 3× peak multiplier provisions three times the average concurrency, which pulls utilisation down. Burst-friendly serverless GPU (Modal, RunPod, Baseten) is often the better fit for spiky traffic — see our serverless GPU cold-start guide.</p>
+
+<h2 id="taskshape">4. Task shape: where SLMs win and where they lose</h2>
+<ul>
+  <li><b>Win:</b> classification (support ticket labels), extraction (SQL, invoice fields), short structured answers over a fixed schema. Narrow, high-volume, cheap-to-verify outputs.</li>
+  <li><b>Lose:</b> docstring generation, Banking77 fine-grained intent distinctions, open-ended writing, multi-step reasoning. The benchmark's students ranked 5th–6th on docstring generation and Banking77 — "a cheap model that's wrong isn't a saving."</li>
+  <li><b>Tool-calling tax:</b> tool-calling workloads got <b>2–4× fewer requests per dollar</b> than classification or Q&A in the same study, because tool schemas inflate the prompt. Count your schema tokens before budgeting.</li>
+  <li><b>Knowledge:</b> a fine-tuned 4B model does not carry a frontier model's world knowledge; RAG passages still need to fit alongside the prompt, which raises prefill cost.</li>
+  <li><b>Retraining:</b> each student refresh needs teacher data and a training run (Together/Fireworks LoRA SFT at ~$0.48–$0.50 per 1M tokens for ≤16B), so tasks whose policy changes monthly carry a recurring hidden cost.</li>
+</ul>
+
+<h2 id="split">5. The hybrid pattern: route by confidence</h2>
+<ol class="steps">
+  <li><b>Measure a cheap frontier baseline first.</b> Run the 1M requests of a typical month on the cheapest model that passes your quality bar; that is your comparison number.</li>
+  <li><b>Distill only the high-volume, structured slice.</b> Fine-tune a 0.6B–8B student on teacher outputs for that task (see our distillation cost guide).</li>
+  <li><b>Add a confidence router.</b> Send low-confidence student outputs and out-of-distribution inputs to the frontier model; keep the student for the 70–90% it handles confidently.</li>
+  <li><b>Right-size hardware.</b> Start with one L40S or A10 if the student fits and traffic is modest; move to H100 when prefill (long RAG prompts) becomes the bottleneck.</li>
+  <li><b>Run FP8 if the GPU supports it.</b> The benchmark's FP8 experiments gave ~15% more throughput and 44% less memory with no measurable accuracy loss.</li>
+  <li><b>Re-check every quarter:</b> frontier price cuts and new small models can flip the answer quickly; the break-even is a moving target.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does a fine-tuned small model cost per million requests?</summary><p>About $3 per million requests at full utilisation on one H100 (~$2.40/hour) in the distil labs benchmark for 0.6B–8B students, equivalent to roughly $0.04 per million tokens for a 4B student and $0.08 for a 9B student at a 3:1 input/output blend. At 50% utilisation the effective cost doubles to about $0.16 per million tokens.</p></details>
+  <details><summary>Is self-hosting a small model cheaper than using a frontier API?</summary><p>Only when utilisation is high enough and the task is narrow. Below roughly 30% utilisation a dedicated GPU is worse value than paying per token; GPTracker's earlier analysis put the break-even near 70% for standard models. For a fine-tuned model no API serves, self-hosting is often the only option and can be 2× cheaper than custom model hosting from day one.</p></details>
+  <details><summary>Which tasks are still too hard for a small fine-tuned model?</summary><p>The benchmark's students ranked 5th–6th on docstring generation and Banking77 fine-grained intent classification — tasks that need broad world knowledge or fine-grained label distinctions. They performed best on narrow, structured tasks such as classification, extraction and Text2SQL, where they reached 222 requests/s on one H100.</p></details>
+  <details><summary>Why did tool calling cost 2–4× more per request?</summary><p>Tool schemas inflate the prompt: every request carries the JSON definitions of the tools the model may call, so prefill tokens rise and the same GPU serves 2–4× fewer calls per dollar than for classification or short Q&amp;A. Trim tool catalogs or use progressive tool discovery to recover the cost.</p></details>
+  <details><summary>Do I need an H100 for a 4B model?</summary><p>Usually not for the weights — the Text2SQL 4B student used only 7.6 GiB of an 80 GB card, and the H100 was chosen for prefill throughput on prompt-heavy work. For short prompts and moderate concurrency an L40S or A10-class GPU (or even a CPU for offline batch jobs) can be far cheaper; use an H100 when long prompts or high request rates make prefill the bottleneck.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.distillabs.ai/learn/what-does-it-cost-to-run-a-small-language-model/" target="_blank" rel="noopener nofollow">distil labs — What Does It Cost to Run a Small Language Model? (2 Aug 2026)</a><span class="d">$3 per 1M requests; frontier comparison table; 222 rps Text2SQL 4B; per-token rates $0.04/$0.08; 30% utilisation threshold; FP8 15% throughput / 44% memory</span></li>
+  <li><a class="t" href="https://llmhosting.ai/self-hosting-llm-cost" target="_blank" rel="noopener nofollow">llmhosting.ai — What self-hosting an LLM actually costs (GPU and token floors 28 Dec 2026)</a><span class="d">Every open-weight model priced against cheapest fitting GPU at 50% utilisation; API wins for 23 of 58 models at default assumptions</span></li>
+  <li><a class="t" href="https://gputracker.dev/blog/self-hosted-vs-api-breakeven" target="_blank" rel="noopener nofollow">GPTracker — Self-Hosted vs API: The Exact Breakeven Point for Every Model Size (19 Feb 2026)</a><span class="d">8B/13B/30B/70B breakeven; ~70% utilisation threshold; fine-tuned 8B vs custom hosting day-1 economics</span></li>
+  <li><a class="t" href="https://www.jslet.com/llm-selfhost-vs-api-breakeven" target="_blank" rel="noopener nofollow">jslet — Self-Hosted LLM vs API Cost — Breakeven Calculator (rates checked 28 Dec 2026)</a><span class="d">VRAM and monthly rental table for 8B–405B; 3× peak multiplier; hidden costs (MLOps 4–10 hours/month, eval drift); utilisation below 50% doubles cost per token</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). The frontier API prices in the distil labs benchmark are a February 2026 snapshot and benchmark results depend on task, prompt length and hardware; re-run your own cost model with current rates and traffic.</div>

@@ -1,0 +1,103 @@
+<p class="lead">Semantic caching answers a paraphrased question from a vector index instead of calling the model again — and the savings stage is set by one ratio: <b>monthly output-token spend × cache hit rate</b>. Redis's own docs put the formula that plainly, and its customer Mangoes.ai reports a <b>70% hit rate on a healthcare voice assistant, saving 70% of its LLM spend and 4× faster replies</b>. A Brazilian edtech study found a 0.98 cosine threshold hit <b>45.1% of questions</b> with 87.5% of matched pairs truly equivalent, versus 30.4% with exact-match Redis. This guide compares LangCache, GPTCache, Portkey and gateway caches, prices them, and shows where a cache silently returns the wrong answer.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · EMNLP 2026 Industry Track (Redis/NYU), Redis LangCache docs &amp; pricing pages, SBRC 2025 edtech study, GPT Semantic Cache (2024–2025), Redis Cloud pricing 15 Dec 2026</dd></div>
+  <div><dt>Savings formula (Redis)</dt><dd>Estimated monthly savings = monthly output-token cost × cache hit rate. Input-token cost is assumed to be offset by embedding and storage fees.</dd></div>
+  <div><dt>Published hit rates</dt><dd>Mangoes.ai voice app 70% · edtech prototype 45.1% at 0.98 threshold (39.9% at 0.99, 53.8% at 0.95) · GPT Semantic Cache 61.6–68.8% by FAQ category · GPTCache 1,160-query test ~50%</dd></div>
+  <div><dt>Latency</dt><dd>LangCache demo: 2.232 s direct vs 0.37 s cached (~6×) on 514 input + 250 output tokens · Redis cites up to 15× faster cache hits and up to 90% API cost savings</dd></div>
+  <div><dt>Default similarity threshold</dt><dd>LangCache tutorial default <code>LANGCACHE_CACHE_THRESHOLD=0.65</code>; production edtech study needed 0.98 to keep wrong matches out</dd></div>
+  <div><dt>LangCache pricing (illustrative)</dt><dd>Redis calculator: $1.5 per 1M input tokens for embeddings, $0 output · storage ~$100/month · fully managed is in public preview, GA price TBD</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="economics">1. The economics: why output tokens decide the payoff</h2>
+<p>Every cache hit removes one full model call — input tokens, output tokens and decode latency all disappear. Redis's guide is deliberately conservative about what to count: on a hit you clearly avoid the output tokens, while the input-token saving is roughly consumed by the embedding call and vector storage that made the match possible. So start with the output share of your bill.</p>
+<div class="tbl"><table>
+<thead><tr><th>Monthly LLM spend</th><th>Output share</th><th>Hit rate</th><th>Output spend avoided</th><th>Cache bill (illustrative)</th><th>Net saving</th></tr></thead>
+<tbody>
+<tr><td>$200</td><td>60%</td><td>50%</td><td>$60</td><td>~$1.50 embed + storage</td><td>~$58</td></tr>
+<tr><td>$2,000</td><td>60%</td><td>30%</td><td>$360</td><td>~$15 + $100 storage</td><td>~$245</td></tr>
+<tr><td>$20,000</td><td>70%</td><td>50%</td><td>$7,000</td><td>~$150 + storage</td><td>~$6,850</td></tr>
+<tr><td>$200,000</td><td>70%</td><td>70%</td><td>$98,000</td><td>~$1,500 + storage</td><td>~$96,500</td></tr>
+</tbody></table></div>
+<p>The Redis calculator uses a larger example: 1,000,000 queries a day, 100 input and 1,000 output tokens each, GPT-4o list pricing of $2.50 / $10 per 1M. Without caching the annual bill is <b>$3,741,250</b>; with an 85% hit rate and LangCache's illustrative $1.5 per 1M embedding price it falls to <b>$617,137.50</b> — a saving of <b>$3.12 million a year</b>. Treat the 85% as a scenario, not a promise: the calculator lets you type your own hit rate.</p>
+<p class="notebox"><b>Worked output-only view.</b> A support bot with 1M queries a month, 300 output tokens each, on a $10-per-1M-output model, spends $3,000 a month on output. At a 40% hit rate that is $1,200 saved before embedding and storage — the same arithmetic Redis's docs show with $200 × 60% × 50% = $60.</p>
+
+<h2 id="options">2. The options: LangCache vs GPTCache vs gateway caches</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>What it is</th><th>Embedding &amp; storage</th><th>Pricing signal</th><th>Best for</th></tr></thead>
+<tbody>
+<tr><td class="n">Redis LangCache</td><td>Managed semantic cache on Redis Cloud, or self-managed on Kubernetes (private preview)</td><td>Handled by the service; REST API + Python/JS SDKs; similarity threshold, TTL, eviction, access scopes</td><td>$1.5 per 1M input tokens (illustrative) + storage ~$100/mo; Redis Cloud semantic-cache example (5 GB, 5,000 ops/s) ≈ $198/mo Essentials or ~$314/mo Pro (15 Dec 2026)</td><td>Teams already on Redis that want a drop-in managed cache with hit-rate monitoring</td></tr>
+<tr><td class="n">GPTCache</td><td>Open-source semantic cache library (embedding → vector store → similarity evaluator)</td><td>You pick the embedder and vector store (FAISS, Milvus, pgvector…)</td><td>Software is free; you pay embedding + vector DB</td><td>Full control and on-prem/self-hosted requirements</td></tr>
+<tr><td class="n">Gateway caches (Portkey, Cloudflare AI Gateway, etc.)</td><td>Cache layer inside an LLM gateway, often exact-match plus semantic option</td><td>Managed by the gateway; tied to its routing and logging</td><td>Bundled with gateway plan or free tier</td><td>Teams already routing through a gateway that want one more switch</td></tr>
+<tr><td class="n">Prompt/prefix cache (provider-side)</td><td>Caches the prompt prefix (system prompt, long context) at the model provider — not the answer</td><td>Provider-managed</td><td>Discounted cached-input rates (e.g. 10% of input price at OpenAI)</td><td>Repeated long system prompts, not repeated questions</td></tr>
+<tr><td class="n">Exact-match cache</td><td>Hash of the normalized prompt → stored answer</td><td>Your Redis/Memcached key-value store</td><td>Cheapest</td><td>Identical automated calls; a baseline to beat</td></tr>
+</tbody></table></div>
+<p>Semantic caching and <b>prefix caching are complements</b>, not alternatives. Prefix caching (see our prompt-caching cost math guide) cuts the price of re-reading a 3,000-token system prompt on every call, which the edtech study's teaching assistant does on every request anyway. Semantic caching removes the call entirely when the question itself repeats. In production, run both: prefix cache on the request path, semantic cache in front.</p>
+
+<h2 id="hitrate">3. What hit rate is realistic? Evidence from four deployments</h2>
+<ul>
+  <li><b>Mangoes.ai healthcare voice assistant (Redis customer story):</b> a <b>70% cache hit rate</b>, 70% of LLM spend saved and 4× faster responses. Voice intents repeat heavily, which is why it sits at the top of the range.</li>
+  <li><b>Alura edtech (SBRC 2025):</b> 94,913 answers from 20,639 students covering 33 distinct questions. With a 0.98 cosine threshold, semantic caching served <b>45.1%</b> of queries versus <b>30.38%</b> for exact-match Redis; at 0.95 the hit rate rose to 53.76% but manual review found hits on questions that needed a more specific answer. Of 256 pairs above 0.98, 87.5% were truly equivalent.</li>
+  <li><b>GPT Semantic Cache (2024–2025):</b> hit rates by FAQ category — basics of Python programming 67%, network technical support 67%, order and shipping questions <b>68.8%</b>, customer shopping QA 61.6%.</li>
+  <li><b>GPTCache paper:</b> 1,160 queries (50% positive, 50% unrelated) produced roughly a <b>50% hit ratio</b> while negative hit ratio stayed similar to earlier experiments.</li>
+</ul>
+<p>The pattern: <b>narrow, high-repetition intents (support FAQs, voice assistants, onboarding questions) hit 45–70%</b>. Open-ended chat, coding assistants and personalised answers hit far less, because the answer depends on context the cache does not compare.</p>
+<div class="tbl"><table>
+<thead><tr><th>Workload</th><th>Realistic hit rate</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Voice assistant / IVR FAQ</td><td>50–70%</td><td>Small intent set, many paraphrases</td></tr>
+<tr><td>Support deflection bot</td><td>30–50%</td><td>Repeated policies, but account-specific questions must miss</td></tr>
+<tr><td>RAG over changing documents</td><td>10–30%</td><td>Answers date quickly; TTL must be short</td></tr>
+<tr><td>Agent / coding sessions</td><td>&lt;5%</td><td>Every session carries unique state; use prefix cache instead</td></tr>
+<tr><td>Per-user personalised replies</td><td>~0% unless keyed per user</td><td>Must isolate cache entries by tenant and user</td></tr>
+</tbody></table></div>
+
+<h2 id="risk">4. The failure mode: the operational gap between offline AUC and live hits</h2>
+<p>A 2026 EMNLP Industry Track paper from Redis and NYU explains why teams that picked an embedder by a leaderboard score end up with a cache that fires wrongly. Standard retrieval metrics such as PR-AUC measure how well scores <i>rank</i> candidates; a cache makes a <i>threshold decision</i> on the top candidate. The authors evaluated on the LangCache SentencePairs v3 test set (74,265 pairs, 45% positive) and found:</p>
+<ul>
+  <li>All 9 retrievers showed an <b>operational gap of 0.26–0.39</b> between offline ranking quality and deployed quality.</li>
+  <li>Two BCE-trained rerankers posted high PR-AUC (0.816 and 0.748) but P-CHR AUC of only <b>0.290 and 0.171</b> — retaining 36% and 23% of offline quality at the threshold. Selecting by PR-AUC would pick the worst productions.</li>
+  <li>Scaling reranker training data 38× did not close the gap: the threshold-utility gap is set by the training objective, not data size.</li>
+</ul>
+<p>Practical translation: <b>you cannot choose a similarity model or threshold from a benchmark table</b>. Sample 200–500 real queries, label which ones may share an answer, and measure hit rate and wrong-hit rate at your threshold. The edtech team's experience — needing 0.98 instead of the commonly cited 0.7–0.83 — is the normal outcome.</p>
+<div class="tbl"><table>
+<thead><tr><th>Threshold</th><th>Hit rate (edtech)</th><th>What manual review found</th></tr></thead>
+<tbody>
+<tr><td>0.95</td><td>53.76%</td><td>Hits even when a more specific answer was needed</td></tr>
+<tr><td>0.98</td><td>45.1%</td><td>87.5% of matched pairs truly equivalent → chosen</td></tr>
+<tr><td>0.99</td><td>39.88%</td><td>Safe but leaves savings on the table</td></tr>
+</tbody></table></div>
+
+<h2 id="deploy">5. Deployment checklist: TTL, isolation, invalidation and measurement</h2>
+<ol class="steps">
+  <li><b>Exclude personal and time-sensitive questions first.</b> A refund policy can be shared; an "where is my order" answer cannot. Route by intent before the cache lookup.</li>
+  <li><b>Isolate by tenant and, where needed, by user.</b> LangCache exposes access scopes and custom filters; a shared cache keyed only on text leaks one customer's answer to another.</li>
+  <li><b>Set TTL from the content's half-life.</b> Policy pages change monthly; prices change weekly. Short TTLs (hours to days) for RAG answers, longer for stable FAQs.</li>
+  <li><b>Store the source prompt with the answer.</b> The LangCache tutorial returns the matched prompt and similarity score alongside the answer so support agents can audit it.</li>
+  <li><b>Measure three numbers, not one:</b> hit rate (share of requests served from cache), wrong-hit rate (manual audit of a sample), and net saving after embedding and storage. Publish them weekly.</li>
+  <li><b>Watch tail latency.</b> In the edtech study the semantic cache's p99 lookup was 1.6 s (most lookups under 800 ms) versus 0.12 ms for exact-match Redis — the cache lookup is itself a network call and can become the slow path.</li>
+  <li><b>Invalidate on writes.</b> When a source document or price changes, delete or version its entries; otherwise the cache serves stale answers with high confidence.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much can semantic caching really cut LLM API costs?</summary><p>Redis's formula says savings ≈ monthly output-token cost × hit rate. Published results range from 45.1% hit rate in an edtech Q&amp;A deployment to 70% in a healthcare voice assistant (Mangoes.ai, which reports 70% of LLM spend saved). For open-ended chat or agent workloads the hit rate is usually low and prefix caching is the better lever.</p></details>
+  <details><summary>What similarity threshold should I start with?</summary><p>LangCache's tutorial default is 0.65 for support-style FAQs, but a production edtech study found 0.95 produced wrong hits and settled on 0.98, where 87.5% of matched pairs were truly equivalent. Start at the default, then run a labelled sample of 200–500 real queries and raise the threshold until wrong hits are acceptable.</p></details>
+  <details><summary>Is semantic caching the same as prompt caching?</summary><p>No. Prompt (prefix) caching lets the model provider reuse the computation of a repeated prompt prefix, billed at a discounted cached-input rate; the model still generates the answer. Semantic caching skips the model call entirely when a semantically similar question has been answered before. Use both: prefix caching for long system prompts, semantic caching for repeated questions.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aclanthology.org/2026.emnlp-industry.60.pdf" target="_blank" rel="noopener nofollow">Baral, Ralev, Zhechev, Rajamohan, Agarwal (NYU &amp; Redis) — Closing the Operational Gap in Semantic Caching, EMNLP 2026 Industry Track</a><span class="d">LangCache SentencePairs v3 (74,265 pairs, 45% positive); P-CHR AUC, operational gap 0.26–0.39, BCE rerankers retaining 23–36% of offline quality</span></li>
+  <li><a class="t" href="https://redis.io/docs/latest/develop/ai/langcache/" target="_blank" rel="noopener nofollow">Redis — LangCache documentation</a><span class="d">Savings formula, $200 × 60% × 50% = $60 example, REST API and SDKs, preview status, threshold/TTL/eviction controls</span></li>
+  <li><a class="t" href="https://www.marktechpost.com/2026/09/10/meet-redis-langcache-a-managed-semantic-cache-that-cuts-llm-api-costs-by-up-to-90-and-returns-cache-hits-up-to-15x-faster/" target="_blank" rel="noopener nofollow">MarkTechPost — Meet Redis LangCache (10 Sep 2026)</a><span class="d">Up to 90% cost savings, up to 15× faster hits, 2.232 s vs 0.37 s demo, Mangoes.ai 70% hit rate, preview terms</span></li>
+  <li><a class="t" href="https://doi.org/10.5753/sbrc_estendido.2025.6685" target="_blank" rel="noopener nofollow">Nóbrega, Maia, Brunet — Evaluating Semantic Caching in Practice: a Brazilian EdTech study, SBRC 2025</a><span class="d">94,913 answers / 20,639 students; 0.95/0.98/0.99 thresholds; hit rates 53.76%/45.1%/39.88%; 87.5% true equivalence above 0.98; p99 lookup 1,635 ms</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2411.05276" target="_blank" rel="noopener nofollow">Regmi &amp; Pun — GPT Semantic Cache: Reducing LLM Costs and Latency via Semantic Embedding Caching</a><span class="d">Category hit rates 61.6–68.8% (programming, technical support, order/shipping, shopping QA)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). Hit rates come from published deployments on specific workloads; your traffic mix, threshold and review process determine the real saving. Prices and preview terms change — confirm on the vendor's pricing page before budgeting.</div>

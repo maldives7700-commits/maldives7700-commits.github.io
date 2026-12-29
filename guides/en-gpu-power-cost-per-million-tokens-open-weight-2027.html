@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU Power Cost per Million Tokens in 2027: Electricity Is 1.5–2.5% of the Bill — Utilisation Is the Real Lever</title>
+<meta name="description" content="On one H100 NVL at $2.34 per GPU-hour, Qwen2.5-7B bf16 served a million tokens for $7.03 with one user and $0.12 with 256 users, using 97% less GPU energy per token (2.634 J to 0.076 J) while power rose only 1.6×. Electricity was 1.5–2.5% of the cost at every load. The Wh/M index runs from 13.0 (Llama 3.1 8B on a B200) to 572.9 (Llama 3.1 405B FP8 on 8×H100) — a 44× span. This guide covers energy per token, node power, PUE and how to put electricity in the cost formula.">
+<meta name="keywords" content="GPU power cost per million tokens, LLM energy per token, H100 power draw inference, data center PUE LLM, Wh per million tokens, electricity cost AI inference, GPU utilisation cost per token, B300 power consumption, self-host electricity cost, LLM inference energy 2027">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="GPU Power Cost per Million Tokens in 2027: Electricity Is 1.5–2.5% of the Bill — Utilisation Is the Real Lever">
+<meta property="og:description" content="On one H100 NVL at $2.34 per GPU-hour, Qwen2.5-7B bf16 served a million tokens for $7.03 with one user and $0.12 with 256 users, using 97% less GPU energy per token (2.634 J to 0.076 J) while power rose only 1.6×. Electricity was 1.5–2.5% of the cost at every load. The Wh/M index runs from 13.0 (Llama 3.1 8B on a B200) to 572.9 (Llama 3.1 405B FP8 on 8×H100) — a 44× span. This guide covers energy per token, node power, PUE and how to put electricity in the cost formula.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-gpu-power-cost-per-million-tokens-open-weight-2027.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-gpu-power-cost-per-million-tokens-open-weight-2027.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"GPU Power Cost per Million Tokens in 2027: Electricity Is 1.5–2.5% of the Bill — Utilisation Is the Real Lever","item":"https://maldives7700-commits.github.io/guides/en-gpu-power-cost-per-million-tokens-open-weight-2027.html"}]},{"@type":"Article","headline":"GPU Power Cost per Million Tokens in 2027: Electricity Is 1.5–2.5% of the Bill — Utilisation Is the Real Lever","description":"On one H100 NVL at $2.34 per GPU-hour, Qwen2.5-7B bf16 served a million tokens for $7.03 with one user and $0.12 with 256 users, using 97% less GPU energy per token (2.634 J to 0.076 J) while power rose only 1.6×. Electricity was 1.5–2.5% of the cost at every load. The Wh/M index runs from 13.0 (Llama 3.1 8B on a B200) to 572.9 (Llama 3.1 405B FP8 on 8×H100) — a 44× span. This guide covers energy per token, node power, PUE and how to put electricity in the cost formula.","url":"https://maldives7700-commits.github.io/guides/en-gpu-power-cost-per-million-tokens-open-weight-2027.html","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-gpu-power-cost-per-million-tokens-open-weight-2027.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much electricity does an LLM inference call use?","acceptedAnswer":{"@type":"Answer","text":"In a measured H100 NVL test on Qwen2.5-7B bf16, energy per generated token fell from 2.634 J at 1 user to 0.076 J at 256 users. The Lead Green index reports floors of 13.0 Wh per million output tokens (Llama 3.1 8B on one B200) to 572.9 Wh/M (Llama 3.1 405B FP8 on 8×H100) — at $0.10/kWh that is about $0.0013 to $0.057 per million tokens."}},{"@type":"Question","name":"What share of self-hosting cost is electricity?","acceptedAnswer":{"@type":"Answer","text":"Small. In the H100 NVL benchmark electricity was 1.5–2.5% of the GPU-hour cost at every load ($0.110 vs $7.03 per million tokens at 1 user; $0.003 vs $0.12 at 256 users). In owned data-centre models, power plus colocation is a larger line item but the GPU rental or amortisation still dominates; the big lever is utilisation, not the kWh price."}},{"@type":"Question","name":"How does GPU utilisation change cost per token?","acceptedAnswer":{"@type":"Answer","text":"Dramatically. The same H100 NVL at $2.34/h cost $7.03 per million tokens with 1 user and $0.12 with 256 users — 57× less — because tokens/s rose 57× while power rose only 1.6×. Similarly, an 8×H200 setup serving Kimi K2 Thinking went from $76.93 per million tokens at 1 user to $1.61 at 256 users."}},{"@type":"Question","name":"How much power does a B300 node draw?","acceptedAnswer":{"@type":"Answer","text":"Aircloud's model uses 11.9, 13.0 and 14.1 kW average per node (low/mid/high) with PUE 1.3, 1.4 and 1.5 and electricity at $0.07, $0.09 and $0.12 per kWh. At $0.10/kWh an 8-GPU B300 node's electricity is roughly $1.20–$2.00 per hour, or $0.15–$0.25 per GPU-hour, against rental or ownership costs of several dollars per GPU-hour."}},{"@type":"Question","name":"Does hosting in Korea change the power-cost picture?","acceptedAnswer":{"@type":"Answer","text":"Only slightly. The electricity tariff and grid carbon intensity are higher than in France or Sweden, but electricity is 1.5–3% of token cost, so a higher tariff raises the total by a few percent at most. The bigger Korean cost factors are GPU rental rates and utilisation — a B300 cluster in Seoul at $3.20 per GPU-hour is the number to put into the cost formula."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">H100 NVL Qwen2.5-7B bf16 사용자 1명 92.3 tok/s·2.634 J/토큰·243W·$7.03/M vs 256명 5,231 tok/s·0.076 J/토큰·395W·$0.12/M · 전기 $0.110→$0.003/M(1.5~2.5%) · Wh/M 최저 13.0(Llama 3.1 8B B200)·기준 63.5(Qwen3 32B 2×H100)·최고 572.9(405B FP8 8×H100) · Lithium Kimi K2 Thinking $76.93→$1.61/M · B300 노드 11.9~14.1kW·PUE 1.3~1.5</p>
+<h1>GPU Power Cost per Million Tokens in 2027: Electricity Is 1.5–2.5% of the Bill — Utilisation Is the Real Lever</h1>
+<p class="postmeta"><b>2026-12-29 확인</b> · 읽는 시간 약 25분 · 공식 출처 5곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">People keep asking whether electricity is the hidden cost of self-hosting an LLM. Measured with the GPUs' own energy counters, it is not: <b>electricity was 1.5–2.5% of the cost of an H100 hour at every load</b> in one benchmark, and 1–3% across eight-GPU setups in another. What sets the cost per million tokens is <b>how full the GPU is</b>. On the same H100 NVL at $2.34 per GPU-hour, Qwen2.5-7B bf16 served a million tokens for $7.03 with one user and $0.12 with 256 users, using 97% less GPU energy per token. This guide lays out the energy and cost numbers per GPU and per model, the Wh/M index, and how to price power correctly.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · WattOps H100 NVL measurement (24 Oct 2026) and cost-per-token board, Lead Green Wh/M index (updated 19 Oct 2026, ML.ENERGY v3.0), Aircloud on-prem vs cloud cost model (6 Aug 2026), BareGPU cost ceilings (20 Oct 2026)</dd></div>
+  <div><dt>H100 NVL, Qwen2.5-7B bf16 (400 W limit, $2.34/GPU-hr, $0.15/kWh)</dt><dd>1 user: 92.3 tok/s · 2.634 J/token · 243 W · $7.03 GPU / $0.110 electricity per 1M · 256 users: 5,231 tok/s · <b>0.076 J/token</b> · 395 W · $0.12 / $0.003 per 1M · idle 89.1 W</dd></div>
+  <div><dt>Energy per million output tokens (Wh/M)</dt><dd>Lowest floor on index: <b>13.0 Wh/M</b> (Llama 3.1 8B, 1×B200, batch 2,043) · reference <b>63.5 Wh/M</b> (Qwen3 32B, 2×H100, batch 256) · highest <b>572.9 Wh/M</b> (Llama 3.1 405B FP8, 8×H100) · 44× span; same model on same GPUs moves 7.1× by load</dd></div>
+  <div><dt>Cost per token at 20/50/80% utilisation (DeepSeek-R1, MLPerf v6.1 B300 server)</dt><dd>B300 owned all-in 32 nodes: $0.78/$0.31/$0.20 per 1M at low/mid/high · hardware+power+colo only: $0.49/$0.20/$0.12 · hyperscaler volume $0.56/$0.23/$0.14 · AWS on-demand $4.45/$1.78/$1.11</dd></div>
+  <div><dt>Power infrastructure</dt><dd>B300 node averages 11.9–14.1 kW; PUE 1.3–1.5; electricity $0.07–0.12/kWh (US, Aug 2026) · B300 owned all-in $4.51/6.76/9.79 per GPU-hour at 8 nodes (low/mid/high)</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#measure">1. The measurement: a 400 W GPU, eight loads</a></li>
+<li><a href="#index">2. The energy-per-token index: Wh per million output tokens</a></li>
+<li><a href="#cusum">3. Putting power into the cost-per-token formula</a></li>
+<li><a href="#caps">4. Power ceilings and performance caps</a></li>
+<li><a href="#carbon">5. Carbon and regional grid factors (brief)</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="measure">1. The measurement: a 400 W GPU, eight loads</h2>
+<p>WattOps served Qwen2.5-7B-Instruct in bf16 on one H100 NVL with a 400 W power limit, reading the GPU's energy counter through NVML, at 1, 8, 32, 128 and 256 simultaneous users (each generating exactly 256 new tokens).</p>
+<div class="tbl"><table>
+<thead><tr><th>Users</th><th>Tokens/s</th><th>GPU energy/token</th><th>Average power</th><th>GPU cost per 1M tokens</th><th>Electricity per 1M tokens</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>92.3</td><td>2.634 J</td><td>243 W</td><td>$7.03</td><td>$0.110</td></tr>
+<tr><td>8</td><td>556.0</td><td>0.419 J</td><td>233 W</td><td>$1.17</td><td>$0.017</td></tr>
+<tr><td>32</td><td>1,865.7</td><td>0.147 J</td><td>275 W</td><td>$0.35</td><td>$0.006</td></tr>
+<tr><td>128</td><td>4,413.0</td><td>0.086 J</td><td>378 W</td><td>$0.15</td><td>$0.004</td></tr>
+<tr><td>256</td><td>5,231.2</td><td><b>0.076 J</b></td><td>395 W</td><td><b>$0.12</b></td><td>$0.003</td></tr>
+</tbody></table></div>
+<p>From 1 to 256 users, power rose 1.6× (243 W to 395 W) while tokens per second rose 57× — so the same GPU hour served 57× more tokens and used <b>97% less GPU energy per token</b>. Idle power with the model loaded was 89.1 W. The gains flatten near the top: 32 → 128 users cut cost from $0.35 to $0.15, but 128 → 256 only from $0.15 to $0.12 while batch latency rose from 7.4 s to 12.4 s at the 400 W ceiling.</p>
+<p class="notebox"><b>Scope caveat:</b> this test used fixed batches through Hugging Face <code>generate</code>, not vLLM continuous batching, and measures GPU board energy only — not the CPU, host memory or power at the wall. The shape (a full GPU is far cheaper per token) carries over; absolute numbers differ on a production server.</p>
+
+<h2 id="index">2. The energy-per-token index: Wh per million output tokens</h2>
+<p>Lead Green's public index compiles measured and manufacturer-spec figures into watt-hours per million output tokens (Wh/M; 1 Wh/M = 0.0036 J per token), GPU only, busy server. Every row is a floor.</p>
+<div class="tbl"><table>
+<thead><tr><th>Row</th><th>Wh per million output tokens</th><th>Config</th></tr></thead>
+<tbody>
+<tr><td>Lowest floor</td><td><b>13.0 Wh/M</b></td><td>Llama 3.1 8B Instruct, 1×B200, batch 2,043, median ITL 125 ms</td></tr>
+<tr><td>Reference floor</td><td><b>63.5 Wh/M</b></td><td>Qwen3 32B, 2×H100, batch 256, median ITL 44 ms</td></tr>
+<tr><td>Highest floor</td><td><b>572.9 Wh/M</b></td><td>Llama 3.1 405B Instruct FP8, 8×H100, batch 255, median ITL 67 ms</td></tr>
+<tr><td>Spread</td><td>44× across rows; 7.1× for the same model on the same GPUs by load</td><td>ML.ENERGY v3.0 data (compiled 16 Feb 2026)</td></tr>
+</tbody></table></div>
+<p>At the reference row (63.5 Wh/M) and $0.10 per kWh, electricity costs about <b>$0.0064 per million output tokens</b> — a fraction of a cent. The index's own framing: trivial as a bill, decisive as a signal, because it tracks GPU-hours, which is where the real money goes.</p>
+<p>For larger models the energy story is less trivial but still secondary. WattOps' board shows Kimi K2 Thinking (1T parameters, 32B active) on 8×H200 at $37.37/hour: <b>$76.93 per million tokens with 1 user and $1.61 at 256 users</b>, using 0.79 J per token at the busiest load — 48× less at full load in the same hour.</p>
+
+<h2 id="cusum">3. Putting power into the cost-per-token formula</h2>
+<p>The self-hosting formula is: <b>cost per million tokens = ($/GPU-hour × 1,000,000) ÷ (tokens/s × 3,600)</b>. Electricity enters only if you own the hardware and pay the power bill separately. Aircloud's ownership model (Aug 2026) separates the parts:</p>
+<div class="tbl"><table>
+<thead><tr><th>B300 option (DeepSeek-R1, MLPerf v6.1 server throughput)</th><th>$/GPU-hour</th><th>20% util</th><th>50% util</th><th>80% util</th></tr></thead>
+<tbody>
+<tr><td>AWS on-demand</td><td>$17.80</td><td>$4.45</td><td>$1.78</td><td>$1.11</td></tr>
+<tr><td>AWS 3-year reserved</td><td>$13.28</td><td>$3.32</td><td>$1.33</td><td>$0.83</td></tr>
+<tr><td>Owned all-in, 8 nodes (low/mid/high)</td><td>$4.51 / $6.76 / $9.79</td><td>$1.13 / $1.69 / $2.45</td><td>$0.45 / $0.68 / $0.98</td><td>$0.28 / $0.42 / $0.61</td></tr>
+<tr><td>Owned all-in, 32 nodes</td><td>$3.13 / $4.84 / $7.23</td><td>$0.78 / $1.21 / $1.81</td><td>$0.31 / $0.48 / $0.72</td><td>$0.20 / $0.30 / $0.45</td></tr>
+<tr><td>Hardware, power and colocation only</td><td>$1.96 / $2.49 / $3.15</td><td>$0.49 / $0.62 / $0.79</td><td>$0.20 / $0.25 / $0.32</td><td>$0.12 / $0.16 / $0.20</td></tr>
+<tr><td>Owned at hyperscaler volume</td><td>$2.26</td><td>$0.56</td><td>$0.23</td><td>$0.14</td></tr>
+<tr><td>H100, AWS 3-year reserved (SGLang figure)</td><td>$2.97</td><td>$1.48</td><td>$0.59</td><td>$0.37</td></tr>
+</tbody></table></div>
+<p><b>Power share in the owned rows.</b> The "hardware, power and colocation only" row is 43–44% of the "owned all-in" low estimate at 8 nodes ($1.96 of $4.51) — and that includes the hardware amortisation, not just electricity. A B300 node draws 11.9–14.1 kW average with PUE 1.3–1.5; at $0.10/kWh that is roughly <b>$1.20–$2.00 per hour for an 8-GPU node</b>, or $0.15–$0.25 per GPU-hour. Compare with the $2.26–$7.20 per GPU-hour rental rate: <b>power is roughly 2–10% of an owned GPU-hour and 1.5–3% of the token cost</b>, which is why the WattOps headline says "GPU cost per 1M tokens" and lists electricity as a small line item.</p>
+
+<h2 id="caps">4. Power ceilings and performance caps</h2>
+<ul>
+  <li><b>Power limit changes throughput.</b> The H100 NVL test ran at a 400 W limit; desktop or server cards run at different TDPs (H100 SXM ~700 W, B300 higher), so a "same GPU" comparison can differ if one side is capped.</li>
+  <li><b>Bigger batch at fixed power</b> is the only free efficiency gain: in the H100 test, going 128 → 256 users added only 4% power (378 → 395 W) for 19% more tokens/s — but latency per answer rose 68% (7.4 s → 12.4 s), so the sweet spot is where your latency SLO sits.</li>
+  <li><b>Tokens/s per MW</b> is the metric for capacity planning: InferenceX reported B300 at 18.1M tok/s/MW and MI355X at 26.6M tok/s/MW on GLM-5.3 Flash at 153 tok/s/user — the cheaper chip also wins on power efficiency there.</li>
+  <li><b>Don't confuse busy with useful.</b> 8×H200 with one user drew 2,424 W for only 135 tok/s — power and utilisation look "busy" long before the GPUs are full.</li>
+</ul>
+
+<h2 id="carbon">5. Carbon and regional grid factors (brief)</h2>
+<p>The Lead Green index prices grid carbon using Ember's yearly electricity data (2024). Carbon per token is the Wh/M figure multiplied by the local grid intensity: a 63.5 Wh/M model on a 0.4 kg CO₂/kWh grid emits about <b>25 g CO₂ per million output tokens</b>; the same model on a 0.1 kg CO₂/kWh grid emits about 6 g. Korea's grid is carbon-intensive relative to France or Sweden, so a Seoul-hosted GPU has a higher carbon per token than the same GPU in a low-carbon region — but the electricity bill remains small in either case.</p>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much electricity does an LLM inference call use?</summary><p>In a measured H100 NVL test on Qwen2.5-7B bf16, energy per generated token fell from 2.634 J at 1 user to 0.076 J at 256 users. The Lead Green index reports floors of 13.0 Wh per million output tokens (Llama 3.1 8B on one B200) to 572.9 Wh/M (Llama 3.1 405B FP8 on 8×H100) — at $0.10/kWh that is about $0.0013 to $0.057 per million tokens.</p></details>
+  <details><summary>What share of self-hosting cost is electricity?</summary><p>Small. In the H100 NVL benchmark electricity was 1.5–2.5% of the GPU-hour cost at every load ($0.110 vs $7.03 per million tokens at 1 user; $0.003 vs $0.12 at 256 users). In owned data-centre models, power plus colocation is a larger line item but the GPU rental or amortisation still dominates; the big lever is utilisation, not the kWh price.</p></details>
+  <details><summary>How does GPU utilisation change cost per token?</summary><p>Dramatically. The same H100 NVL at $2.34/h cost $7.03 per million tokens with 1 user and $0.12 with 256 users — 57× less — because tokens/s rose 57× while power rose only 1.6×. Similarly, an 8×H200 setup serving Kimi K2 Thinking went from $76.93 per million tokens at 1 user to $1.61 at 256 users.</p></details>
+  <details><summary>How much power does a B300 node draw?</summary><p>Aircloud's model uses 11.9, 13.0 and 14.1 kW average per node (low/mid/high) with PUE 1.3, 1.4 and 1.5 and electricity at $0.07, $0.09 and $0.12 per kWh. At $0.10/kWh an 8-GPU B300 node's electricity is roughly $1.20–$2.00 per hour, or $0.15–$0.25 per GPU-hour, against rental or ownership costs of several dollars per GPU-hour.</p></details>
+  <details><summary>Does hosting in Korea change the power-cost picture?</summary><p>Only slightly. The electricity tariff and grid carbon intensity are higher than in France or Sweden, but electricity is 1.5–3% of token cost, so a higher tariff raises the total by a few percent at most. The bigger Korean cost factors are GPU rental rates and utilisation — a B300 cluster in Seoul at $3.20 per GPU-hour is the number to put into the cost formula.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://wattops.dev/blog/h100-cost-per-million-tokens" target="_blank" rel="noopener nofollow">WattOps — What a GPU hour buys: $7.03 or $0.12 per million tokens on an H100 (24 Oct 2026)</a><span class="d">H100 NVL, Qwen2.5-7B bf16, 1–256 users: tokens/s, J/token, average power, GPU and electricity cost per million tokens; idle 89.1 W</span></li>
+  <li><a class="t" href="https://wattops.dev/cost-per-token" target="_blank" rel="noopener nofollow">WattOps — What a million tokens really costs on your own GPUs</a><span class="d">Measured board: Kimi K2 Thinking 8×H200 $76.93 at 1 user → $1.61 at 256 users, 0.79 J/token; formula and measurement method</span></li>
+  <li><a class="t" href="https://leadgreen.ai/" target="_blank" rel="noopener nofollow">Lead Green — the energy behind the token (Wh per million output tokens index, updated 19 Oct 2026)</a><span class="d">13.0 Wh/M lowest floor (Llama 3.1 8B, B200); 63.5 Wh/M reference (Qwen3 32B, 2×H100); 572.9 Wh/M highest; 44× span; 7.1× load effect; ML.ENERGY v3.0 and Ember sources</span></li>
+  <li><a class="t" href="https://aircloud.dev/blog/on-prem-vs-cloud-inference-cost" target="_blank" rel="noopener nofollow">Aircloud — On-Prem vs Cloud AI Cost per Million Tokens (6 Aug 2026)</a><span class="d">B300 owned vs cloud at 20/50/80% utilisation; node power 11.9–14.1 kW, PUE 1.3–1.5, $0.07–0.12/kWh</span></li>
+  <li><a class="t" href="https://baregpu.com/blog/what-does-llm-inference-cost-per-million-tokens-on-h100-h200-b200-and-b300/" target="_blank" rel="noopener nofollow">Bare Metal Partners — Cost per million tokens on H100, H200, B200 and B300 (20 Oct 2026)</a><span class="d">Ceiling throughput and cost per million output tokens at H100/H200/B200/B300 rental rates; utilisation multiplier</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-h100-vs-b200-vs-b300-llm-inference-cost-per-million-tokens-2026.html"><span class="gcat">AI·개발</span><span class="gt">H100 vs B200 vs B300 for LLM Inference: Measured tok/s, VRAM Fit and Cost per Million Output Tokens (Dec 2026)</span><span class="gd">For 27B models H100 wins per token ($0.61 vs B200 $0.86) because it costs 2.6…</span></a>
+<a class="gcard" href="en-buy-vs-rent-gpu-server-h100-b300-3-year-tco-2026.html"><span class="gcat">AI·개발</span><span class="gt">Buy or Rent a GPU Server? 36-Month TCO for 8× H100, H200, B200 and B300 (2026–2029)</span><span class="gd">A new 8× B300 HGX server costs $490,000–$591,000 at single-unit prices (volum…</span></a>
+<a class="gcard" href="en-ai-data-center-colocation-power-cost-per-mw-2026.html"><span class="gcat">AI·개발</span><span class="gt">AI Data Center Colocation and Power Cost in 2027: $/kW-Month, Electricity, PUE and What a GB300 Rack Really Costs</span><span class="gd">Colocation in primary North American markets asks about $196 per kW-month for…</span></a>
+<a class="gcard" href="en-korea-gpu-cloud-seoul-h100-b300-pricing-2026.html"><span class="gcat">AI·개발</span><span class="gt">Korea GPU Cloud Pricing (Seoul Regions) — B300 &amp; H100 Hourly Cost, Latency and Minimum Purchase Units (Dec 2026)</span><span class="gd">Seoul-region GPU pricing verified Dec 18, 2026: Ellis AI Cloud H100 from ₩5,5…</span></a>
+<a class="gcard" href="en-gpu-cloud-spot-vs-reserved-vs-on-demand-interruption-savings-2026.html"><span class="gcat">AI·개발</span><span class="gt">GPU Cloud Spot vs Reserved vs On-Demand in 2027: Interruption Rates, Commitments and Break-even Utilization (H100, B200, B300)</span><span class="gd">At the Dec 2026 median, on-demand H100 is about $2.00–$2.60 per GPU-hour, 1-y…</span></a>
+<a class="gcard" href="en-vllm-production-tuning-prefix-cache-chunked-prefill-cost-2027.html"><span class="gcat">AI·개발</span><span class="gt">vLLM Production Tuning in 2027: Prefix Caching, Chunked Prefill and Concurrency — Measured TTFT, ITL and Cost per Million Tokens</span><span class="gd">A 3,200-token shared prefix dropped time to first token from 174.7 ms cold to…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 709편과 생활 가이드 2081편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). Energy figures are GPU-board measurements or indexed floors from different models, loads and prices; your server's host power, cooling (PUE) and tariffs add to the bill. Re-measure on your own hardware.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-29 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

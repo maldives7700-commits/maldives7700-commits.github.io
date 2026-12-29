@@ -1,0 +1,84 @@
+<p class="lead">Two vLLM servers on the same GPU can differ in cost per million tokens by an order of magnitude. The gap comes from three settings most teams leave at defaults: <b>prefix caching</b>, <b>chunked prefill</b> (<code>max-num-batched-tokens</code>) and the concurrency your admission control allows. Measured examples: a 3,200-token shared prefix dropped TTFT from <b>174.7 ms to 18.9 ms</b> (9.2×); a 90% prefix-cache hit rate raised request throughput <b>82%</b> on one H100; and on the same H100 NVL the cost per million tokens fell from <b>$7.03 at 1 user to $0.12 at 256 users</b>. This guide collects those measurements and converts them into a tuning checklist.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · TT Lab / Toss ML Infra vLLM measurements (vLLM 0.31/0.32, Oct 2026), Tokenwatt prefix-cache benchmark (2 Nov 2026), Niello continuous-batching tuning table (May 2026), Hugging Face production-agent field report (19 Sep 2026), WattOps (24 Oct 2026)</dd></div>
+  <div><dt>Prefix caching</dt><dd>3,200-token common prefix: cold 174.7 ms → warm <b>18.9 ms</b> (9.2×) · cache disabled: 173.8 ms every time · blocks hash in 16-token units by default · Qwen3-30B-A3B FP8 on H100: 90% hit rate → 21.0 rps vs 11.5 rps (+82%), p99 TTFT 380 → 257 ms</dd></div>
+  <div><dt>Chunked prefill</dt><dd><code>max-num-batched-tokens</code> 512: interleaved decode max stall <b>35.6 ms</b>, interleaved TTFT 232 ms · default 2,048: stall 109.8 ms, TTFT 216 ms · no chunking (4,096): stall 197.6 ms · concurrency 16: 512 halves TTFT median (131→86.3 ms) but raises ITL p99 (9.4→22.9 ms)</dd></div>
+  <div><dt>Utilisation → cost</dt><dd>H100 NVL (400 W) Qwen2.5-7B bf16: 1 user 92.3 tok/s $7.03/M · 8 users $1.17 · 32 users $0.35 · 128 users $0.15 · 256 users 5,231 tok/s <b>$0.12/M</b> at $2.34/GPU-hr</dd></div>
+  <div><dt>Tuned vs default (A100 80GB spot, 70% util)</dt><dd>vLLM 0.7 default 4,200 tok/s $0.27/M · vLLM tuned 6,200 tok/s $0.18/M · tuned + FP8 KV 7,100 tok/s <b>$0.16/M</b> · SGLang 0.4 6,800 tok/s $0.17/M</dd></div>
+  <div><dt>Field report (14 days, 2×RTX 5090)</dt><dd>Qwen3.8-27B NVFP4: 28,097 requests, 860.6M prompt tokens, 28.6M generated · prefix-cache hit rate <b>82.6%</b> · p50 prompt 6,466, p90 90,530 tokens · mean prefill 1.10 s, decode 16.1 s · ITL p90 23.6 ms</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="prefix">1. Prefix caching: the biggest lever for agent and RAG traffic</h2>
+<p>vLLM's automatic prefix caching hashes KV blocks (16 tokens by default) and reuses them when a new request shares a prefix. In TT Lab's measurement on a small Qwen3 model (vLLM 0.31/0.32, 8 GB Ada GPU), a 3,200-token common prefix cost <b>174.7 ms</b> cold and <b>18.9 ms</b> warm — a 9.2× speedup, identical to within 1.5% on 0.32.0. With caching disabled every request paid 173.8 ms.</p>
+<div class="tbl"><table>
+<thead><tr><th>Shared prefix (Qwen3-30B-A3B FP8, 1×H100, $3.99/h)</th><th>vLLM hit rate</th><th>Requests/s within SLO</th><th>Input tok/s</th><th>Output tok/s</th><th>p99 TTFT</th></tr></thead>
+<tbody>
+<tr><td>0%</td><td>0%</td><td>11.5</td><td>19,430</td><td>4,740</td><td>380 ms</td></tr>
+<tr><td>50%</td><td>48.7%</td><td>16.4 (+42%)</td><td>27,363</td><td>6,678</td><td>294 ms</td></tr>
+<tr><td>75%</td><td>74.0%</td><td>19.8 (+72%)</td><td>33,522</td><td>8,041</td><td>248 ms</td></tr>
+<tr><td>90%</td><td>89.2%</td><td><b>21.0 (+82%)</b></td><td>35,648</td><td>8,508</td><td>257 ms</td></tr>
+</tbody></table></div>
+<p><b>What this is worth.</b> Tokenwatt's provider-side view: at flat prices, a 90% hit rate nearly doubles what the GPU earns per hour ($10.37 → $18.84); the customer's average input price at an 89% hit rate falls from $0.08 to about $0.027 per million even after the cache discount. For a self-hosting team, the same effect shows up as 82% more requests per GPU-hour — roughly 45% lower cost per request.</p>
+<p><b>Real traffic looks like this too.</b> A 14-day production report serving Qwen3.8-27B NVFP4 (2×RTX 5090) to coding agents saw prompt lengths with a p50 of 6,466, p90 of 90,530 and p99 of 183,800 tokens, and <b>82.6% of prefilled tokens served from cache</b> (712.8M of 863.5M). Agent sessions resend the entire system prompt, tool schemas and history every turn — without prefix caching, the same GPU would have prefilled 4× more tokens.</p>
+
+<h2 id="chunk">2. Chunked prefill: which tail do you want to shorten?</h2>
+<p><code>max-num-batched-tokens</code> controls how many prefill tokens are processed per scheduler step. Larger chunks finish prefills sooner (lower TTFT) but pause running decodes longer (higher ITL); smaller chunks protect decoding at the cost of slightly slower prefill.</p>
+<div class="tbl"><table>
+<thead><tr><th>Setting</th><th>Max tokens/step</th><th>Max ITL during interleaved 3,700-token prefill</th><th>Interleaved input TTFT</th></tr></thead>
+<tbody>
+<tr><td><code>--max-num-batched-tokens 512</code></td><td>512</td><td><b>35.6 ms</b></td><td>232 ms</td></tr>
+<tr><td>Default 2,048</td><td>2,048</td><td>109.8 ms</td><td>216 ms</td></tr>
+<tr><td>No chunked prefill, 4,096</td><td>4,096</td><td>197.6 ms</td><td>214 ms</td></tr>
+</tbody></table></div>
+<p>At concurrency 16 with short 256-token inputs, a 512-token chunk kept throughput flat (1,682.7 vs 1,683.1 tok/s) and cut TTFT median from 131.0 to 86.3 ms, but ITL p99 rose from 9.4 to 22.9 ms. <b>The 512 setting is a trade — lower TTFT and smaller decode stalls for higher ITL tail — not a free win.</b> Choose by your SLO: voice agents care about TTFT; streaming chat cares about ITL jitter.</p>
+<p class="notebox"><b>Production example:</b> the 2×RTX 5090 agent server set a 6,272-token prefill budget and held ITL p90 at 23.6 ms and p99 at 25.0 ms even with 12 requests running. Its p99 TTFT of 18.9 s was an uncached p99-length prompt (183,800 tokens); a cold 255,000-token prompt took 85.4 s once during rollout — which is what prefix caching turns into milliseconds on every later turn.</p>
+
+<h2 id="cost">3. Utilisation: the difference between $7.03 and $0.12 per million tokens</h2>
+<p>The same H100 NVL (400 W) serving Qwen2.5-7B bf16 served a million tokens for <b>$7.03 with one user and $0.12 with 256 users</b> — 57× less — while GPU power rose only 1.6× (243 W to 395 W).</p>
+<div class="tbl"><table>
+<thead><tr><th>Users at once</th><th>Tokens/s</th><th>GPU energy/token</th><th>Avg power</th><th>GPU cost / 1M tokens</th><th>Electricity / 1M tokens</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>92.3</td><td>2.634 J</td><td>243 W</td><td>$7.03</td><td>$0.110</td></tr>
+<tr><td>8</td><td>556.0</td><td>0.419 J</td><td>233 W</td><td>$1.17</td><td>$0.017</td></tr>
+<tr><td>32</td><td>1,865.7</td><td>0.147 J</td><td>275 W</td><td>$0.35</td><td>$0.006</td></tr>
+<tr><td>128</td><td>4,413.0</td><td>0.086 J</td><td>378 W</td><td>$0.15</td><td>$0.004</td></tr>
+<tr><td>256</td><td>5,231.2</td><td>0.076 J</td><td>395 W</td><td><b>$0.12</b></td><td>$0.003</td></tr>
+</tbody></table></div>
+<p>Two caveats: the test used fixed batches through Hugging Face <code>generate</code>, not vLLM's continuous batching, and the GPU hit its 400 W limit at 256 users (batch latency 12.4 s vs 7.4 s at 128). The shape — a full GPU is far cheaper per token — carries over. For vLLM specifically, Niello's May 2026 table on an A100 80GB (AWS spot, 70% utilisation) puts vLLM 0.7 default at 4,200 tok/s / $0.27 per million and a tuned config at 6,200 tok/s / $0.18, with tuned + FP8 KV cache reaching 7,100 tok/s / <b>$0.16</b>.</p>
+
+<h2 id="tuning">4. The tuning checklist</h2>
+<ol class="steps">
+  <li><b>Keep prefix caching on (default) and make prompts prefix-stable.</b> Put the system prompt and tool schemas first, never put timestamps or per-request IDs before the cached block, and hash in 16-token block units so the common part ends on a block boundary.</li>
+  <li><b>Set <code>max-num-batched-tokens</code> from the SLO.</b> 512 for TTFT-sensitive, low-jitter chat; 2,048–4,096 when throughput and long-document prefill dominate. Verify on your GPU — the stall is proportional to chunk size and prefill speed.</li>
+  <li><b>Raise concurrency via admission control, not blind queueing.</b> Tokenwatt's gateway admitted up to 110 requests based on a no-reuse benchmark; at 90% hit rate the node handled ~280. Re-measure admission limits when cache hit rate rises.</li>
+  <li><b>Enable KV-cache FP8 on Hopper/Blackwell</b> where accuracy allows: tuned + FP8 KV cut cost from $0.18 to $0.16 per million on the A100 table, and the FP8/NVFP4 KV guide has the measured throughput gains.</li>
+  <li><b>Check gpu-memory-utilization and max_model_len</b> so the KV cache can hold enough concurrent sequences; when VRAM is under 70 GB vLLM's defaults shift (e.g. max_num_batched_tokens 2,048, max_num_seqs 256) and smaller GPUs get different defaults.</li>
+  <li><b>Monitor prefix-cache hit rate, queue wait, TTFT and ITL p99 separately.</b> In the production report, queue wait p50 0.15 s vs p99 5.2 s was the first sign of saturation, while ITL stayed flat.</li>
+  <li><b>Use the prefix-aware router</b> when you run multiple replicas: route requests with the same prefix to the replica that already cached it, or each replica rebuilds the cache.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does vLLM prefix caching speed up requests?</summary><p>In a small-model measurement (vLLM 0.31/0.32), a 3,200-token shared prefix dropped TTFT from 174.7 ms cold to 18.9 ms warm — 9.2×. On a production H100 with Qwen3-30B-A3B FP8, an 89.2% cache hit rate raised requests/s within SLO from 11.5 to 21.0 (+82%) and cut p99 TTFT from 380 to 257 ms. A 14-day coding-agent deployment saw 82.6% of prefilled tokens served from cache.</p></details>
+  <details><summary>What is the best max-num-batched-tokens setting?</summary><p>It depends on your latency target. With a 3,700-token prefill interleaved with decoding, 512-token chunks capped the decode stall at 35.6 ms versus 109.8 ms at the 2,048 default and 197.6 ms with no chunking, at a small TTFT cost (232 vs 216 ms). At concurrency 16, 512 halved TTFT median but raised ITL p99 from 9.4 to 22.9 ms. Test both at your real prompt lengths.</p></details>
+  <details><summary>How much does GPU utilisation affect cost per token?</summary><p>Enormously. On one H100 NVL at $2.34 per GPU-hour, Qwen2.5-7B bf16 cost $7.03 per million tokens at 1 user and $0.12 at 256 users — 57× less — because tokens/s rose 57× while power rose only 1.6×. The GPU price doesn't change; the tokens served per hour do.</p></details>
+  <details><summary>Do I need prefix caching if I use an API provider?</summary><p>Providers do it for you at the model layer and bill cached input at a discount (e.g. OpenAI cached input at 10% of input price; Anthropic cache hits at 0.05× base input for Claude Sonnet 5.5). Self-hosted, vLLM's automatic prefix caching is on by default — but it only helps if your prompts actually share a stable prefix, so put system instructions and tool definitions first and keep per-request data after them.</p></details>
+  <details><summary>What else should I tune besides prefix caching and chunk size?</summary><p>FP8 KV cache (one tuning table went from $0.18 to $0.16 per million tokens), admission control tuned to your cache hit rate (limits set for no-reuse traffic leave capacity unused when prefixes are cached), max_num_seqs and gpu-memory-utilization for KV capacity, and a prefix-aware router across replicas. Measure throughput at your latency SLO — goodput, not raw tokens/s.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://ttlab.hopto.org/blog/vllm-features-02-scheduler-measured?lang=en" target="_blank" rel="noopener nofollow">TT Lab — Re-measuring continuous batching, chunked prefill, and prefix caching with repeated measurements (27 Oct 2026)</a><span class="d">vLLM 0.31/0.32: 3,200-token prefix 174.7→18.9 ms; chunk 512/2,048/no-chunk stalls 35.6/109.8/197.6 ms; concurrency-16 TTFT and ITL; block-level hashing</span></li>
+  <li><a class="t" href="https://www.tokenwatt.io/blog/prefix-cache-revenue-per-gpu-hour.html" target="_blank" rel="noopener nofollow">Tokenwatt — Prefix Caching Benchmark: Cache Hit Rate vs Throughput and Revenue on H100 (2 Nov 2026)</a><span class="d">Qwen3-30B-A3B FP8 on 1×H100 ($3.99/h): 0/50/75/90% prefixes → 11.5/16.4/19.8/21.0 rps, p99 TTFT, provider revenue per GPU-hour, admission-control note</span></li>
+  <li><a class="t" href="https://niello.ai/blog/vllm-continuous-batching-deep-dive" target="_blank" rel="noopener nofollow">Niello — vLLM Continuous Batching Deep Dive: PagedAttention, Scheduling, and Tuning (3 May 2026)</a><span class="d">A100 80GB spot at 70% util: vLLM default $0.27/M → tuned $0.18 → tuned + FP8 KV $0.16; TGI, SGLang and managed comparisons</span></li>
+  <li><a class="t" href="https://huggingface.co/blog/pavle-scalably/qwen3-8-27b-nvfp4-production-agents-rtx-5090" target="_blank" rel="noopener nofollow">Hugging Face blog — Prefix cache, not throughput: 14 days serving Qwen3.8-27B NVFP4 to production agents on two RTX 5090s (19 Sep 2026)</a><span class="d">28,097 requests; 82.6% prefix-cache hit rate; p50/p90/p99 prompt lengths; latency breakdown; 6,272-token prefill budget</span></li>
+  <li><a class="t" href="https://wattops.dev/blog/h100-cost-per-million-tokens" target="_blank" rel="noopener nofollow">WattOps — What a GPU hour buys: $7.03 or $0.12 per million tokens on an H100 (24 Oct 2026)</a><span class="d">1–256 users: tokens/s, energy/token, power, GPU and electricity cost per million tokens</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). Measurements come from different GPUs, models and engine releases and are not directly comparable across rows; tune settings on your own hardware and traffic with goodput measured at your latency SLO.</div>

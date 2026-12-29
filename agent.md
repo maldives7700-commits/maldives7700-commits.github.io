@@ -2830,6 +2830,36 @@
 | 2758 | 지원금·혜택 | 2027 초등 방과후·돌봄·늘봄 1학기 신청 — 무상 범위·초3·4 이용권 50만 원·증빙 서류·일정 (2026~2027) | https://maldives7700-commits.github.io/guides/elementary-after-school-neulbom-2027-first-semester-guide.html |
 | 2759 | 소비·절약 | 2027 지역사랑상품권 할인율 — 최대 19%·발행 32조 6,000억, 지자체별 한도와 구매 시기 (2026~2027) | https://maldives7700-commits.github.io/guides/regional-love-gift-certificate-2027-discount-guide.html |
 | 2760 | 금융·안전 | 2027 건강보험료율 동결·장기요양보험료 인상 — 보수월액별 부담 계산·지역가입자·국민연금 (2026~2027) | https://maldives7700-commits.github.io/guides/health-insurance-rate-2027-long-term-care-premium-guide.html |
+| 2761 | AI·개발 | Semantic Caching for LLM APIs in 2027: Redis LangCache, GPTCache and Vector Thresholds — Hit Rates, False Positives and Cost per Month | https://maldives7700-commits.github.io/guides/en-semantic-cache-llm-api-redis-langcache-gptcache-cost-2027.html |
+| 2762 | AI·개발 | LLM Distillation Cost in 2027: Teacher Tokens at $1.50–$36 per Million, LoRA SFT at $0.48 and the 1,000× Gap vs 2023 | https://maldives7700-commits.github.io/guides/en-llm-distillation-cost-openai-gemini-open-weight-student-2027.html |
+| 2763 | AI·개발 | Multi-LoRA Serving in 2027: vLLM vs SGLang vs LoRAX Cold Starts, Throughput and Cost per Adapter | https://maldives7700-commits.github.io/guides/en-multi-lora-serving-vllm-sglang-lorax-cost-2027.html |
+| 2764 | AI·개발 | AMD MI355X vs NVIDIA B300 for LLM Inference in 2027: Measured Throughput, Tokens/s/MW and Cost per Million Tokens | https://maldives7700-commits.github.io/guides/en-amd-mi355x-vs-nvidia-b300-inference-cost-2027.html |
+| 2765 | AI·개발 | Weight Quantization for LLM Serving in 2027: AWQ vs GPTQ vs FP8 vs INT4 — Accuracy, Throughput and Cost per Token | https://maldives7700-commits.github.io/guides/en-weight-quantization-awq-gptq-fp8-int4-serving-cost-2027.html |
+| 2766 | AI·개발 | Fine-Tuned Small Language Model vs Frontier API in 2027: $3 vs $45–$6,241 per Million Requests — Break-Even and Utilisation | https://maldives7700-commits.github.io/guides/en-small-language-model-vs-frontier-api-cost-2027.html |
+| 2767 | AI·개발 | CPU Inference for LLMs in 2027: llama.cpp on EPYC vs Ryzen — Measured Tokens/s, Bandwidth Math and Cost per Token | https://maldives7700-commits.github.io/guides/en-cpu-inference-llamacpp-epyc-ryzen-gpu-cost-2027.html |
+| 2768 | AI·개발 | Prompt Compression and Context Pruning for RAG in 2027: LLMLingua, LongLLMLingua, HLLC — Savings and the Citation-Grounding Trade-off | https://maldives7700-commits.github.io/guides/en-prompt-compression-context-pruning-cost-2027.html |
+| 2769 | AI·개발 | vLLM Production Tuning in 2027: Prefix Caching, Chunked Prefill and Concurrency — Measured TTFT, ITL and Cost per Million Tokens | https://maldives7700-commits.github.io/guides/en-vllm-production-tuning-prefix-cache-chunked-prefill-cost-2027.html |
+| 2770 | AI·개발 | Cost per AI Task in 2027: Support Labels, RAG Answers, Report Summaries and Agent Sessions — Priced per 1,000 Runs on 23 Models | https://maldives7700-commits.github.io/guides/en-cost-per-ai-task-benchmark-support-rag-coding-2027.html |
+| 2771 | AI·개발 | Hugging Face Inference Providers Pricing in 2027: No Markup, 200+ Models and Per-Provider Price Spreads of up to 3× | https://maldives7700-commits.github.io/guides/en-hugging-face-inference-providers-pricing-2027.html |
+| 2772 | AI·개발 | GPU Power Cost per Million Tokens in 2027: Electricity Is 1.5–2.5% of the Bill — Utilisation Is the Real Lever | https://maldives7700-commits.github.io/guides/en-gpu-power-cost-per-million-tokens-open-weight-2027.html |
+| 2773 | AI·개발 | 1M-Token Context API Pricing in 2027: Thresholds at 100K, 200K and 272K — What a 500K-Token Prompt Actually Costs | https://maldives7700-commits.github.io/guides/en-long-context-1m-token-api-cost-comparison-2027.html |
+| 2774 | AI·개발 | Structured Output Decoding in 2027: XGrammar vs llguidance vs Outlines — Compile Cost, the 17% Mask Tax and Cost Rules | https://maldives7700-commits.github.io/guides/en-structured-output-backend-xgrammar-outlines-llguidance-cost-2027.html |
+| 2775 | AI·개발 | LLM API Price History 2023–2027: From $37.50 to $0.0575 per Million Tokens — Tier-by-Tier Decline and Where It Plateaued | https://maldives7700-commits.github.io/guides/en-llm-api-price-history-2023-2027-cost-decline-2027.html |
+| 2776 | 지원금·혜택 | 2027 육아휴직 급여 총정리 — 1년 6개월·6+6 부모육아휴직제 450만 원·구간별 급여·신청 절차 (2026~2027) | https://maldives7700-commits.github.io/guides/parental-leave-2027-benefit-6plus6-application-guide.html |
+| 2777 | 지원금·혜택 | 2027 배우자 출산휴가 20일 완전 정리 — 급여 상한 1,722,400원·분할 4구간·신청 서류·기한 (2026~2027) | https://maldives7700-commits.github.io/guides/spouse-maternity-leave-2027-20-days-guide.html |
+| 2778 | 금융·안전 | 2027 주택청약 1순위 조건 완전 정리 — 국민주택·민영주택 가입기간, 납입횟수, 예치금, 저축총액 25만 원 상한 (2026~2027) | https://maldives7700-commits.github.io/guides/housing-subscription-first-priority-2027-guide.html |
+| 2779 | 여행·레저 | 2027 설 연휴 궁궐·미술관 무료 개방 정리 — 4대 궁·종묘·조선왕릉·국립박물관 휴관일과 관람 코스 (2026~2027) | https://maldives7700-commits.github.io/guides/seollal-2027-palace-museum-free-opening-guide.html |
+| 2780 | 제도·변화 | 2027 대학 새내기 일정·준비물 총정리 — 정시 등록 2/10~12, 학생증 신청, 국가장학금, 수강신청, 기숙사, OT (2027) | https://maldives7700-commits.github.io/guides/university-freshman-2027-orientation-student-id-guide.html |
+| 2781 | 건강·생활 | 2027 겨울 일산화탄소 중독 예방 — 보일러 배기통·환기구·CO 경보기 점검, 증상과 119 대처, 캠핑·차박 안전 (2026~2027) | https://maldives7700-commits.github.io/guides/winter-2027-carbon-monoxide-poisoning-heater-safety-guide.html |
+| 2782 | 건강·생활 | 2027 겨울 영유아 독감·RSV·코로나 구별법 — 증상 차이, 검사 시점, 베이포투스 예방항체주사, 입원 신호 (2026~2027) | https://maldives7700-commits.github.io/guides/winter-2027-rsv-influenza-covid-children-guide.html |
+| 2783 | 일정·달력 | 2027 초·중·고 졸업식 날짜 총정리 — 나이스 10,615개교 최다 날짜, 시도별 차이, 종업식 후 방학 일수 (2026~2027) | https://maldives7700-commits.github.io/guides/school-graduation-2027-date-schedule-guide.html |
+| 2784 | 제도·변화 | 2027 전학 절차 총정리 — 초등 전입신고·학교 지정, 중학교 교육지원청 배정, 고등학교 전 가족 이전·3개월 규칙, 서류 (2026~2027) | https://maldives7700-commits.github.io/guides/school-transfer-2027-move-procedure-guide.html |
+| 2785 | 건강·생활 | 2027 겨울 한파 심뇌혈관질환 예방 — 심근경색·뇌졸중 조기증상 119 신고, 목표 혈압 140/90·130/90, 혈압약·생활수칙 (2026~2027) | https://maldives7700-commits.github.io/guides/winter-2027-stroke-heart-attack-blood-pressure-guide.html |
+| 2786 | 세금·절세 | 2027 지급명세서 제출기한 완전 정리 — 근로 3월 10일, 이자·기타 3월 2일, 간이지급명세서 매월, 가산세와 제출방법 (2026~2027) | https://maldives7700-commits.github.io/guides/withholding-tax-payment-statement-2027-submission-guide.html |
+| 2787 | 세금·절세 | 2027 연말정산 달라지는 점 — 2027년 1~2월은 종전 그대로, 월세 1,400만 원·부양가족 300만 원·대중교통 공제 폐지·출산 세액공제 삭제 (2027) | https://maldives7700-commits.github.io/guides/year-end-tax-2027-changes-guide.html |
+| 2788 | 건강·생활 | 2027 겨울 전기장판·전기난로 화재·저온화상 예방 — 5년 2,354건 통계, 안전 수칙, 응급처치, 구매 체크리스트 (2026~2027) | https://maldives7700-commits.github.io/guides/winter-2027-electric-mat-heater-fire-burn-safety-guide.html |
+| 2789 | 소비·절약 | 2027 설 가족사진 가격 비교 — 헬독스·오드필름·우트·더라임 촬영 방식별 비용, 대가족·셀프사진관, 예약 시기 (2026~2027) | https://maldives7700-commits.github.io/guides/seollal-2027-family-photo-studio-cost-guide.html |
+| 2790 | 건강·생활 | 2027 겨울 계절성 우울장애 광치료 — 10,000럭스 30분·2주 프로토콜, 부작용, 비용, 병원 진료 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/winter-2027-seasonal-depression-light-therapy-guide.html |
 
 ## 전체 목록 (마감 임박순)
 

@@ -1,0 +1,87 @@
+<p class="lead">People keep asking whether electricity is the hidden cost of self-hosting an LLM. Measured with the GPUs' own energy counters, it is not: <b>electricity was 1.5–2.5% of the cost of an H100 hour at every load</b> in one benchmark, and 1–3% across eight-GPU setups in another. What sets the cost per million tokens is <b>how full the GPU is</b>. On the same H100 NVL at $2.34 per GPU-hour, Qwen2.5-7B bf16 served a million tokens for $7.03 with one user and $0.12 with 256 users, using 97% less GPU energy per token. This guide lays out the energy and cost numbers per GPU and per model, the Wh/M index, and how to price power correctly.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · WattOps H100 NVL measurement (24 Oct 2026) and cost-per-token board, Lead Green Wh/M index (updated 19 Oct 2026, ML.ENERGY v3.0), Aircloud on-prem vs cloud cost model (6 Aug 2026), BareGPU cost ceilings (20 Oct 2026)</dd></div>
+  <div><dt>H100 NVL, Qwen2.5-7B bf16 (400 W limit, $2.34/GPU-hr, $0.15/kWh)</dt><dd>1 user: 92.3 tok/s · 2.634 J/token · 243 W · $7.03 GPU / $0.110 electricity per 1M · 256 users: 5,231 tok/s · <b>0.076 J/token</b> · 395 W · $0.12 / $0.003 per 1M · idle 89.1 W</dd></div>
+  <div><dt>Energy per million output tokens (Wh/M)</dt><dd>Lowest floor on index: <b>13.0 Wh/M</b> (Llama 3.1 8B, 1×B200, batch 2,043) · reference <b>63.5 Wh/M</b> (Qwen3 32B, 2×H100, batch 256) · highest <b>572.9 Wh/M</b> (Llama 3.1 405B FP8, 8×H100) · 44× span; same model on same GPUs moves 7.1× by load</dd></div>
+  <div><dt>Cost per token at 20/50/80% utilisation (DeepSeek-R1, MLPerf v6.1 B300 server)</dt><dd>B300 owned all-in 32 nodes: $0.78/$0.31/$0.20 per 1M at low/mid/high · hardware+power+colo only: $0.49/$0.20/$0.12 · hyperscaler volume $0.56/$0.23/$0.14 · AWS on-demand $4.45/$1.78/$1.11</dd></div>
+  <div><dt>Power infrastructure</dt><dd>B300 node averages 11.9–14.1 kW; PUE 1.3–1.5; electricity $0.07–0.12/kWh (US, Aug 2026) · B300 owned all-in $4.51/6.76/9.79 per GPU-hour at 8 nodes (low/mid/high)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="measure">1. The measurement: a 400 W GPU, eight loads</h2>
+<p>WattOps served Qwen2.5-7B-Instruct in bf16 on one H100 NVL with a 400 W power limit, reading the GPU's energy counter through NVML, at 1, 8, 32, 128 and 256 simultaneous users (each generating exactly 256 new tokens).</p>
+<div class="tbl"><table>
+<thead><tr><th>Users</th><th>Tokens/s</th><th>GPU energy/token</th><th>Average power</th><th>GPU cost per 1M tokens</th><th>Electricity per 1M tokens</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>92.3</td><td>2.634 J</td><td>243 W</td><td>$7.03</td><td>$0.110</td></tr>
+<tr><td>8</td><td>556.0</td><td>0.419 J</td><td>233 W</td><td>$1.17</td><td>$0.017</td></tr>
+<tr><td>32</td><td>1,865.7</td><td>0.147 J</td><td>275 W</td><td>$0.35</td><td>$0.006</td></tr>
+<tr><td>128</td><td>4,413.0</td><td>0.086 J</td><td>378 W</td><td>$0.15</td><td>$0.004</td></tr>
+<tr><td>256</td><td>5,231.2</td><td><b>0.076 J</b></td><td>395 W</td><td><b>$0.12</b></td><td>$0.003</td></tr>
+</tbody></table></div>
+<p>From 1 to 256 users, power rose 1.6× (243 W to 395 W) while tokens per second rose 57× — so the same GPU hour served 57× more tokens and used <b>97% less GPU energy per token</b>. Idle power with the model loaded was 89.1 W. The gains flatten near the top: 32 → 128 users cut cost from $0.35 to $0.15, but 128 → 256 only from $0.15 to $0.12 while batch latency rose from 7.4 s to 12.4 s at the 400 W ceiling.</p>
+<p class="notebox"><b>Scope caveat:</b> this test used fixed batches through Hugging Face <code>generate</code>, not vLLM continuous batching, and measures GPU board energy only — not the CPU, host memory or power at the wall. The shape (a full GPU is far cheaper per token) carries over; absolute numbers differ on a production server.</p>
+
+<h2 id="index">2. The energy-per-token index: Wh per million output tokens</h2>
+<p>Lead Green's public index compiles measured and manufacturer-spec figures into watt-hours per million output tokens (Wh/M; 1 Wh/M = 0.0036 J per token), GPU only, busy server. Every row is a floor.</p>
+<div class="tbl"><table>
+<thead><tr><th>Row</th><th>Wh per million output tokens</th><th>Config</th></tr></thead>
+<tbody>
+<tr><td>Lowest floor</td><td><b>13.0 Wh/M</b></td><td>Llama 3.1 8B Instruct, 1×B200, batch 2,043, median ITL 125 ms</td></tr>
+<tr><td>Reference floor</td><td><b>63.5 Wh/M</b></td><td>Qwen3 32B, 2×H100, batch 256, median ITL 44 ms</td></tr>
+<tr><td>Highest floor</td><td><b>572.9 Wh/M</b></td><td>Llama 3.1 405B Instruct FP8, 8×H100, batch 255, median ITL 67 ms</td></tr>
+<tr><td>Spread</td><td>44× across rows; 7.1× for the same model on the same GPUs by load</td><td>ML.ENERGY v3.0 data (compiled 16 Feb 2026)</td></tr>
+</tbody></table></div>
+<p>At the reference row (63.5 Wh/M) and $0.10 per kWh, electricity costs about <b>$0.0064 per million output tokens</b> — a fraction of a cent. The index's own framing: trivial as a bill, decisive as a signal, because it tracks GPU-hours, which is where the real money goes.</p>
+<p>For larger models the energy story is less trivial but still secondary. WattOps' board shows Kimi K2 Thinking (1T parameters, 32B active) on 8×H200 at $37.37/hour: <b>$76.93 per million tokens with 1 user and $1.61 at 256 users</b>, using 0.79 J per token at the busiest load — 48× less at full load in the same hour.</p>
+
+<h2 id="cusum">3. Putting power into the cost-per-token formula</h2>
+<p>The self-hosting formula is: <b>cost per million tokens = ($/GPU-hour × 1,000,000) ÷ (tokens/s × 3,600)</b>. Electricity enters only if you own the hardware and pay the power bill separately. Aircloud's ownership model (Aug 2026) separates the parts:</p>
+<div class="tbl"><table>
+<thead><tr><th>B300 option (DeepSeek-R1, MLPerf v6.1 server throughput)</th><th>$/GPU-hour</th><th>20% util</th><th>50% util</th><th>80% util</th></tr></thead>
+<tbody>
+<tr><td>AWS on-demand</td><td>$17.80</td><td>$4.45</td><td>$1.78</td><td>$1.11</td></tr>
+<tr><td>AWS 3-year reserved</td><td>$13.28</td><td>$3.32</td><td>$1.33</td><td>$0.83</td></tr>
+<tr><td>Owned all-in, 8 nodes (low/mid/high)</td><td>$4.51 / $6.76 / $9.79</td><td>$1.13 / $1.69 / $2.45</td><td>$0.45 / $0.68 / $0.98</td><td>$0.28 / $0.42 / $0.61</td></tr>
+<tr><td>Owned all-in, 32 nodes</td><td>$3.13 / $4.84 / $7.23</td><td>$0.78 / $1.21 / $1.81</td><td>$0.31 / $0.48 / $0.72</td><td>$0.20 / $0.30 / $0.45</td></tr>
+<tr><td>Hardware, power and colocation only</td><td>$1.96 / $2.49 / $3.15</td><td>$0.49 / $0.62 / $0.79</td><td>$0.20 / $0.25 / $0.32</td><td>$0.12 / $0.16 / $0.20</td></tr>
+<tr><td>Owned at hyperscaler volume</td><td>$2.26</td><td>$0.56</td><td>$0.23</td><td>$0.14</td></tr>
+<tr><td>H100, AWS 3-year reserved (SGLang figure)</td><td>$2.97</td><td>$1.48</td><td>$0.59</td><td>$0.37</td></tr>
+</tbody></table></div>
+<p><b>Power share in the owned rows.</b> The "hardware, power and colocation only" row is 43–44% of the "owned all-in" low estimate at 8 nodes ($1.96 of $4.51) — and that includes the hardware amortisation, not just electricity. A B300 node draws 11.9–14.1 kW average with PUE 1.3–1.5; at $0.10/kWh that is roughly <b>$1.20–$2.00 per hour for an 8-GPU node</b>, or $0.15–$0.25 per GPU-hour. Compare with the $2.26–$7.20 per GPU-hour rental rate: <b>power is roughly 2–10% of an owned GPU-hour and 1.5–3% of the token cost</b>, which is why the WattOps headline says "GPU cost per 1M tokens" and lists electricity as a small line item.</p>
+
+<h2 id="caps">4. Power ceilings and performance caps</h2>
+<ul>
+  <li><b>Power limit changes throughput.</b> The H100 NVL test ran at a 400 W limit; desktop or server cards run at different TDPs (H100 SXM ~700 W, B300 higher), so a "same GPU" comparison can differ if one side is capped.</li>
+  <li><b>Bigger batch at fixed power</b> is the only free efficiency gain: in the H100 test, going 128 → 256 users added only 4% power (378 → 395 W) for 19% more tokens/s — but latency per answer rose 68% (7.4 s → 12.4 s), so the sweet spot is where your latency SLO sits.</li>
+  <li><b>Tokens/s per MW</b> is the metric for capacity planning: InferenceX reported B300 at 18.1M tok/s/MW and MI355X at 26.6M tok/s/MW on GLM-5.3 Flash at 153 tok/s/user — the cheaper chip also wins on power efficiency there.</li>
+  <li><b>Don't confuse busy with useful.</b> 8×H200 with one user drew 2,424 W for only 135 tok/s — power and utilisation look "busy" long before the GPUs are full.</li>
+</ul>
+
+<h2 id="carbon">5. Carbon and regional grid factors (brief)</h2>
+<p>The Lead Green index prices grid carbon using Ember's yearly electricity data (2024). Carbon per token is the Wh/M figure multiplied by the local grid intensity: a 63.5 Wh/M model on a 0.4 kg CO₂/kWh grid emits about <b>25 g CO₂ per million output tokens</b>; the same model on a 0.1 kg CO₂/kWh grid emits about 6 g. Korea's grid is carbon-intensive relative to France or Sweden, so a Seoul-hosted GPU has a higher carbon per token than the same GPU in a low-carbon region — but the electricity bill remains small in either case.</p>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much electricity does an LLM inference call use?</summary><p>In a measured H100 NVL test on Qwen2.5-7B bf16, energy per generated token fell from 2.634 J at 1 user to 0.076 J at 256 users. The Lead Green index reports floors of 13.0 Wh per million output tokens (Llama 3.1 8B on one B200) to 572.9 Wh/M (Llama 3.1 405B FP8 on 8×H100) — at $0.10/kWh that is about $0.0013 to $0.057 per million tokens.</p></details>
+  <details><summary>What share of self-hosting cost is electricity?</summary><p>Small. In the H100 NVL benchmark electricity was 1.5–2.5% of the GPU-hour cost at every load ($0.110 vs $7.03 per million tokens at 1 user; $0.003 vs $0.12 at 256 users). In owned data-centre models, power plus colocation is a larger line item but the GPU rental or amortisation still dominates; the big lever is utilisation, not the kWh price.</p></details>
+  <details><summary>How does GPU utilisation change cost per token?</summary><p>Dramatically. The same H100 NVL at $2.34/h cost $7.03 per million tokens with 1 user and $0.12 with 256 users — 57× less — because tokens/s rose 57× while power rose only 1.6×. Similarly, an 8×H200 setup serving Kimi K2 Thinking went from $76.93 per million tokens at 1 user to $1.61 at 256 users.</p></details>
+  <details><summary>How much power does a B300 node draw?</summary><p>Aircloud's model uses 11.9, 13.0 and 14.1 kW average per node (low/mid/high) with PUE 1.3, 1.4 and 1.5 and electricity at $0.07, $0.09 and $0.12 per kWh. At $0.10/kWh an 8-GPU B300 node's electricity is roughly $1.20–$2.00 per hour, or $0.15–$0.25 per GPU-hour, against rental or ownership costs of several dollars per GPU-hour.</p></details>
+  <details><summary>Does hosting in Korea change the power-cost picture?</summary><p>Only slightly. The electricity tariff and grid carbon intensity are higher than in France or Sweden, but electricity is 1.5–3% of token cost, so a higher tariff raises the total by a few percent at most. The bigger Korean cost factors are GPU rental rates and utilisation — a B300 cluster in Seoul at $3.20 per GPU-hour is the number to put into the cost formula.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://wattops.dev/blog/h100-cost-per-million-tokens" target="_blank" rel="noopener nofollow">WattOps — What a GPU hour buys: $7.03 or $0.12 per million tokens on an H100 (24 Oct 2026)</a><span class="d">H100 NVL, Qwen2.5-7B bf16, 1–256 users: tokens/s, J/token, average power, GPU and electricity cost per million tokens; idle 89.1 W</span></li>
+  <li><a class="t" href="https://wattops.dev/cost-per-token" target="_blank" rel="noopener nofollow">WattOps — What a million tokens really costs on your own GPUs</a><span class="d">Measured board: Kimi K2 Thinking 8×H200 $76.93 at 1 user → $1.61 at 256 users, 0.79 J/token; formula and measurement method</span></li>
+  <li><a class="t" href="https://leadgreen.ai/" target="_blank" rel="noopener nofollow">Lead Green — the energy behind the token (Wh per million output tokens index, updated 19 Oct 2026)</a><span class="d">13.0 Wh/M lowest floor (Llama 3.1 8B, B200); 63.5 Wh/M reference (Qwen3 32B, 2×H100); 572.9 Wh/M highest; 44× span; 7.1× load effect; ML.ENERGY v3.0 and Ember sources</span></li>
+  <li><a class="t" href="https://aircloud.dev/blog/on-prem-vs-cloud-inference-cost" target="_blank" rel="noopener nofollow">Aircloud — On-Prem vs Cloud AI Cost per Million Tokens (6 Aug 2026)</a><span class="d">B300 owned vs cloud at 20/50/80% utilisation; node power 11.9–14.1 kW, PUE 1.3–1.5, $0.07–0.12/kWh</span></li>
+  <li><a class="t" href="https://baregpu.com/blog/what-does-llm-inference-cost-per-million-tokens-on-h100-h200-b200-and-b300/" target="_blank" rel="noopener nofollow">Bare Metal Partners — Cost per million tokens on H100, H200, B200 and B300 (20 Oct 2026)</a><span class="d">Ceiling throughput and cost per million output tokens at H100/H200/B200/B300 rental rates; utilisation multiplier</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). Energy figures are GPU-board measurements or indexed floors from different models, loads and prices; your server's host power, cooling (PUE) and tariffs add to the bill. Re-measure on your own hardware.</div>

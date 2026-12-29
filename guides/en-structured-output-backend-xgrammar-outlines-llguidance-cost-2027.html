@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structured Output Decoding in 2027: XGrammar vs llguidance vs Outlines — Compile Cost, the 17% Mask Tax and Cost Rules</title>
+<meta name="description" content="On a small vLLM server the first request with a new JSON schema paid 445.7 ms of time to first token with XGrammar and 974.6 ms with llguidance versus 43.6 ms unguided; afterwards the grammar is cached (~14 ms). The per-token mask tax grows from +6.8% at concurrency 1 to +17.5% at concurrency 16, cutting per-sequence throughput from 159 to 135 tok/s. An August 2026 benchmark with caching disabled found XGrammar faster in all 162 aggregate comparisons. This guide compares the backends, engines and cost implications.">
+<meta name="keywords" content="structured output vLLM, XGrammar vs llguidance, guided decoding latency, JSON schema constrained decoding cost, Outlines grammar, vLLM guided decoding overhead, token mask tax, grammar caching, SGLang structured output, constrained decoding 2027">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="Structured Output Decoding in 2027: XGrammar vs llguidance vs Outlines — Compile Cost, the 17% Mask Tax and Cost Rules">
+<meta property="og:description" content="On a small vLLM server the first request with a new JSON schema paid 445.7 ms of time to first token with XGrammar and 974.6 ms with llguidance versus 43.6 ms unguided; afterwards the grammar is cached (~14 ms). The per-token mask tax grows from +6.8% at concurrency 1 to +17.5% at concurrency 16, cutting per-sequence throughput from 159 to 135 tok/s. An August 2026 benchmark with caching disabled found XGrammar faster in all 162 aggregate comparisons. This guide compares the backends, engines and cost implications.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-structured-output-backend-xgrammar-outlines-llguidance-cost-2027.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-structured-output-backend-xgrammar-outlines-llguidance-cost-2027.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Structured Output Decoding in 2027: XGrammar vs llguidance vs Outlines — Compile Cost, the 17% Mask Tax and Cost Rules","item":"https://maldives7700-commits.github.io/guides/en-structured-output-backend-xgrammar-outlines-llguidance-cost-2027.html"}]},{"@type":"Article","headline":"Structured Output Decoding in 2027: XGrammar vs llguidance vs Outlines — Compile Cost, the 17% Mask Tax and Cost Rules","description":"On a small vLLM server the first request with a new JSON schema paid 445.7 ms of time to first token with XGrammar and 974.6 ms with llguidance versus 43.6 ms unguided; afterwards the grammar is cached (~14 ms). The per-token mask tax grows from +6.8% at concurrency 1 to +17.5% at concurrency 16, cutting per-sequence throughput from 159 to 135 tok/s. An August 2026 benchmark with caching disabled found XGrammar faster in all 162 aggregate comparisons. This guide compares the backends, engines and cost implications.","url":"https://maldives7700-commits.github.io/guides/en-structured-output-backend-xgrammar-outlines-llguidance-cost-2027.html","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-structured-output-backend-xgrammar-outlines-llguidance-cost-2027.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much latency does structured output add?","acceptedAnswer":{"@type":"Answer","text":"In TT Lab's 2026 measurements on a small model, the first request with a new JSON schema added about 402 ms with XGrammar (445.7 ms TTFT vs 43.6 ms unguided) or 931 ms with llguidance (974.6 ms). Subsequent requests reuse the compiled grammar (~14 ms). The per-token tax is +6.8% at concurrency 1 and +17.5% at concurrency 16 for JSON/XGrammar; regex and enum constraints are close to free to compile."}},{"@type":"Question","name":"XGrammar vs llguidance — which is faster?","acceptedAnswer":{"@type":"Answer","text":"It depends on schema reuse. SqueezeBits found XGrammar faster on a repeating shared schema (pre-computation and caching win), while llguidance was faster with unique complex schemas per request; an August 2026 benchmark with compile caching disabled found XGrammar faster in all 162 aggregate comparisons (compile 1.56–5.18×, mask 1.14–4.40×). Test against your real schema mix, and re-test after engine upgrades."}},{"@type":"Question","name":"Is vLLM or SGLang better for guided decoding?","acceptedAnswer":{"@type":"Answer","text":"SqueezeBits measured a larger performance drop on vLLM because its mask generation is sequential and not overlapped with GPU execution, while SGLang overlaps mask generation and stays close to its unconstrained baseline. vLLM PR #61456 (parallel llguidance bitmask fill) cut batch-64 end-to-end decode time 15.2% and bitmask time 62%, narrowing the gap for the guidance backend."}},{"@type":"Question","name":"Does structured output hurt throughput at high batch size?","acceptedAnswer":{"@type":"Answer","text":"Yes — the mask tax more than doubles from concurrency 1 (+6.8%) to concurrency 16 (+17.5%), and per-sequence throughput fell from 159 to 135 tok/s in the measurement. Mask generation is CPU work per request per step, so the larger the batch, the bigger the share of step time it takes. Parallel bitmask generation and mask residency reduce it."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">첫 JSON 스키마 요청 TTFT XGrammar 445.7ms·llguidance 974.6ms vs 무제한 43.6ms · ITL 세금 동시성1 +6.8% → 16 +17.5% · 처리량 159→135 tok/s · XGrammar 162개 비교 전승(컴파일 1.56~5.18×·마스크 1.14~4.40×) · 무제한 정답률 최대 72% vs 100% · vLLM PR #61456 배치64 디코드 −15.2%·비트마스크 시간 −62%(946→362µs)</p>
+<h1>Structured Output Decoding in 2027: XGrammar vs llguidance vs Outlines — Compile Cost, the 17% Mask Tax and Cost Rules</h1>
+<p class="postmeta"><b>2026-12-29 확인</b> · 읽는 시간 약 30분 · 공식 출처 5곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">Constrained decoding — JSON Schema, regex, grammar, tool-call schemas — turns "usually valid" into 100% valid output, but it is not free. On a small vLLM server, the first request with a new JSON schema paid <b>445.7 ms with XGrammar and 974.6 ms with llguidance</b> versus 43.6 ms unguided; the per-token mask tax grew from +6.8% at concurrency 1 to <b>+17.5% at concurrency 16</b>; and a benchmark of three production tokenizers found XGrammar faster in all 162 aggregate comparisons. This guide compares XGrammar, llguidance, Outlines and LMFE, the vLLM/SGLang integration differences and the cost implications.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · TT Lab guided-decoding measurements (vLLM 0.31/0.32, xgrammar 0.2.7/0.2.8, llguidance 1.7.6), SqueezeBits guided-decoding benchmark (16 Sep 2025), XGrammar benchmark repo (16 Aug 2026), vLLM PR #61456 (parallel guidance bitmask), GrammarLab (scaling), arXiv Pareto Atlas</dd></div>
+  <div><dt>First-request compile (new JSON schema)</dt><dd>XGrammar <b>445.7 ms</b> · llguidance <b>974.6 ms</b> · unguided 43.6 ms → compile overhead roughly 402 ms / 931 ms · regex 15.0 ms and choice 22.3 ms first-request TTFT · cached afterwards (~14 ms median)</dd></div>
+  <div><dt>Per-token mask tax</dt><dd>Concurrency 1: unguided ITL 5.9 ms · JSON/XGrammar 6.3 ms (+6.8%) · regex 6.5 ms (+10.2%) · choice 6.4 ms (+8.5%) · concurrency 16: unguided 6.3 ms → JSON 7.4 ms (<b>+17.5%</b>), regex 7.8 ms (+23.8%); per-sequence throughput 159 → 135 tok/s</dd></div>
+  <div><dt>XGrammar vs llguidance (Aug 2026, 162 comparisons)</dt><dd>XGrammar faster in <b>all 162</b> aggregate comparisons: compile 1.56–5.18×, token mask 1.14–4.40×, constraint processing 1.20–2.84× (P90 1.24–2.77×); heavy tasks 262–352 ms → 109–124 ms; same Modal container, 16 threads, compile cache disabled</dd></div>
+  <div><dt>Correctness</dt><dd>Without guided decoding correct rate never exceeded 72% on the Book-Info schema task; XGrammar and llguidance both reached 100%</dd></div>
+  <div><dt>Batch-64 gain (vLLM PR #61456)</dt><dd>Parallel llguidance bitmask fill: end-to-end decode time −15.2% (1.18× throughput), grammar bitmask time/step −62% (946 → 362 µs), batch 1–4 unchanged</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#engines">1. The four backends and how they differ</a></li>
+<li><a href="#latency">2. Latency: compile cost, per-token tax and concurrency</a></li>
+<li><a href="#backend">3. XGrammar vs llguidance: which wins depends on schema reuse</a></li>
+<li><a href="#engines2">4. vLLM vs SGLang: engine architecture matters as much as backend</a></li>
+<li><a href="#cost">5. Cost model and design rules</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="engines">1. The four backends and how they differ</h2>
+<div class="tbl"><table>
+<thead><tr><th>Backend</th><th>Approach</th><th>Strength</th><th>Weakness</th></tr></thead>
+<tbody>
+<tr><td class="n">XGrammar</td><td>Pre-computes context-independent tokens and overlaps grammar work with GPU execution; caches compiled grammars</td><td>Fast compile and mask reuse when schemas repeat; up to 100× faster than naive approaches (MLSys 2025); best in 162-comparison benchmark and in SqueezeBits' repetitive-schema test</td><td>With unique, complex schemas each request, caching is neutralised and mask generation can stall the engine (SqueezeBits saw erratic throughput drops)</td></tr>
+<tr><td class="n">llguidance</td><td>Dynamic mask generation per request; native parallel batch fill in newer versions</td><td>Fastest on a single thread for unique schemas (SqueezeBits unique-schema test); vLLM PR #61456's parallel fill cuts batch-64 bitmask time 62%</td><td>Generates a new mask per request — CPU-bound at high concurrency; slowest compile for new schemas (931 ms)</td></tr>
+<tr><td class="n">Outlines (outlines-core)</td><td>FSM/index-based structured generation</td><td>Mature Python ecosystem; simple regex/choice</td><td>GrammarLab: exactly serialised (scales 1/C), holds the interpreter lock; fewest real schemas handled</td></tr>
+<tr><td class="n">LMFE (llama.cpp)</td><td>Grammar sampling in llama.cpp</td><td>Edge/CPU-friendly</td><td>Separate ecosystem; vLLM PR #61456 leaves it unchanged</td></tr>
+</tbody></table></div>
+
+<h2 id="latency">2. Latency: compile cost, per-token tax and concurrency</h2>
+<p>TT Lab measured guided decoding on vLLM 0.31/0.32 with small Qwen3 models on an 8 GB Ada laptop GPU. The ratios travel; absolute milliseconds do not.</p>
+<div class="tbl"><table>
+<thead><tr><th>Constraint</th><th>First-request TTFT</th><th>Subsequent median TTFT</th><th>Compile overhead</th></tr></thead>
+<tbody>
+<tr><td>Unguided</td><td>43.6 ms</td><td>~14 ms</td><td>—</td></tr>
+<tr><td>JSON Schema, XGrammar</td><td><b>445.7 ms</b></td><td>~14 ms</td><td>~402 ms</td></tr>
+<tr><td>JSON Schema, llguidance</td><td><b>974.6 ms</b></td><td>~14 ms</td><td>~931 ms</td></tr>
+<tr><td>Regex</td><td>15.0 ms</td><td>~14 ms</td><td>~0 (at or below baseline)</td></tr>
+<tr><td>Choice (enum)</td><td>22.3 ms</td><td>~14 ms</td><td>~0</td></tr>
+</tbody></table></div>
+<p>Once a grammar is compiled it is cached and reused, so the compile bill is paid once per schema (or once per process restart). Regex and enum constraints are nearly free to set up.</p>
+<div class="tbl"><table>
+<thead><tr><th>Per-token interval (ITL)</th><th>Concurrency 1</th><th>Concurrency 16</th></tr></thead>
+<tbody>
+<tr><td>Unguided</td><td>5.9 ms</td><td>6.3 ms</td></tr>
+<tr><td>JSON / XGrammar</td><td>6.3 ms (+6.8%)</td><td>7.4 ms (<b>+17.5%</b>)</td></tr>
+<tr><td>Regex</td><td>6.5 ms (+10.2%)</td><td>7.8 ms (+23.8%)</td></tr>
+<tr><td>Choice</td><td>6.4 ms (+8.5%)</td><td>—</td></tr>
+<tr><td>Per-sequence throughput</td><td>—</td><td>159 → 135 tok/s</td></tr>
+</tbody></table></div>
+<p><b>Why the tax grows with batch:</b> mask generation is CPU work done per request per step, while the GPU forward pass amortises across the batch. At a 128K vocabulary a bitmask is 15.7 KiB per request per step (32 KiB at 262K); at batch 256 and 50 decode steps/s that is 205–419 MB/s of CPU→GPU bitmask traffic — a synchronisation point every step unless masks are kept resident and generated in bulk.</p>
+
+<h2 id="backend">3. XGrammar vs llguidance: which wins depends on schema reuse</h2>
+<ul>
+  <li><b>Repetitive / shared schemas</b> (the same JSON schema for every request, e.g. extraction): <b>XGrammar wins clearly.</b> SqueezeBits' Book-Info dataset (all requests share one schema) showed XGrammar ahead in throughput and TPOT on both vLLM and SGLang, with the gap widening at larger batches because XGrammar's pre-computation and caching shine while llguidance regenerates masks per request.</li>
+  <li><b>Unique / complex schemas per request</b> (agent tool calls with varying schemas): <b>llguidance wins.</b> On SqueezeBits' unique-schema test, llguidance outperformed XGrammar in throughput and TPOT on both engines; XGrammar's caching is neutralised and its throughput dropped erratically on vLLM at concurrency 64.</li>
+  <li><b>Production-tokenizer benchmark (Aug 2026):</b> Ubospica's xgrammar-benchmark compared xgrammar 0.2.6rc2 and llguidance 1.8.0 on GPT-OSS, Kimi K3 and DeepSeek V4 Pro tokenizers across 37,734 paired records with compile cache disabled: XGrammar was faster in all 162 aggregate comparisons — compile 1.56–5.18×, mask generation 1.14–4.40×, constraint processing 1.20–2.84×. Caching disabled is a deliberately controlled configuration; production caching may change relative performance.</li>
+  <li><b>Parallelism caveat (GrammarLab):</b> at one generator per physical core, scaling efficiency was 0.125 (outlines-core), 0.079 (XGrammar) and 0.019 (llguidance); llguidance was fastest single-threaded (74× outlines-core) and worst under concurrency. No engine was good at both compile robustness and scaling — XGrammar handled 98% of real schemas, Outlines the fewest.</li>
+</ul>
+
+<h2 id="engines2">4. vLLM vs SGLang: engine architecture matters as much as backend</h2>
+<p>SqueezeBits benchmarked guided decoding on vLLM and SGLang with XGrammar and LLGuidance:</p>
+<ul>
+  <li><b>vLLM</b> showed a significant performance drop with guided decoding versus its baseline, especially at batch size 8 or greater, because its sequential, non-overlapped mask generation adds overhead that directly hurts performance.</li>
+  <li><b>SGLang</b> overlaps mask generation with the GPU inference step, keeping structured-output performance close to its unconstrained baseline.</li>
+  <li><b>vLLM is closing the gap:</b> PR #61456 (parallel llguidance bitmask fill using LLExecutor) cut batch-64 end-to-end decode time by 15.2% (1.18× throughput) and grammar-bitmask time per step by 62%, with outputs token-identical to the serial path in all 360 runs. Only the guidance backend without speculative decoding takes the new path; xgrammar, outlines and LMFE were unchanged in that PR.</li>
+</ul>
+<p class="notebox"><b>What this means for cost per million tokens.</b> If structured output adds 17.5% to ITL at concurrency 16, the same GPU serves roughly 15% fewer tokens per second — a 15% higher cost per token. If the mask step stalls the engine (XGrammar with unique schemas on vLLM), the penalty can be far larger. Moving to SGLang, upgrading vLLM to get parallel bitmask fill, or reusing one compiled schema across requests claws that back.</p>
+
+<h2 id="cost">5. Cost model and design rules</h2>
+<div class="tbl"><table>
+<thead><tr><th>Design choice</th><th>Effect on latency / throughput</th><th>Effect on cost per 1M tokens</th></tr></thead>
+<tbody>
+<tr><td>Reuse one schema across requests (XGrammar)</td><td>Compile once; mask cached; 6.8–8.5% ITL tax at low concurrency</td><td>~7% overhead — acceptable</td></tr>
+<tr><td>Unique complex schema per request (llguidance)</td><td>~931 ms compile on first use per schema; +17.5% ITL at batch 16</td><td>15–20% overhead plus tail latency</td></tr>
+<tr><td>Regex / enum instead of JSON Schema</td><td>Compile ~15–22 ms first request; +10.2% ITL at batch 1</td><td>Small — use when the output shape allows</td></tr>
+<tr><td>Unguided + validation/retry</td><td>No mask tax, but up to ~28% invalid on the benchmark task</td><td>Retries multiply cost; often worse</td></tr>
+<tr><td>Batch-64 with parallel bitmask (vLLM PR #61456)</td><td>−15.2% decode time; bitmask time −62%</td><td>Recovers ~15% of guided overhead at high batch</td></tr>
+</tbody></table></div>
+<ol class="steps">
+  <li><b>Prefer enums and regex over free-form schemas</b> where the output is a label or code — compile cost is near zero and the per-token tax is smaller.</li>
+  <li><b>Keep a small number of stable schemas</b> so compiled grammars stay cached; version schemas explicitly rather than generating new ones with embedded timestamps or IDs.</li>
+  <li><b>Choose the backend by schema diversity:</b> XGrammar for repeated schemas (and better compile speed), llguidance for unique, complex schemas — and re-test after engine upgrades since vLLM's parallel guidance path changed the batch-64 numbers in 2026.</li>
+  <li><b>Upgrade vLLM for parallel bitmask fill</b> if you use llguidance at high concurrency; run SGLang if mask overlap with GPU execution matters more.</li>
+  <li><b>Measure valid-output rate without constraints on your own task</b> — if the model already produces valid JSON 99% of the time, validation plus retry may be cheaper than a 17% mask tax.</li>
+  <li><b>Watch GPU→CPU synchronisation per step</b> at high batch and long outputs; mask bandwidth scales with vocabulary and decode rate.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much latency does structured output add?</summary><p>In TT Lab's 2026 measurements on a small model, the first request with a new JSON schema added about 402 ms with XGrammar (445.7 ms TTFT vs 43.6 ms unguided) or 931 ms with llguidance (974.6 ms). Subsequent requests reuse the compiled grammar (~14 ms). The per-token tax is +6.8% at concurrency 1 and +17.5% at concurrency 16 for JSON/XGrammar; regex and enum constraints are close to free to compile.</p></details>
+  <details><summary>XGrammar vs llguidance — which is faster?</summary><p>It depends on schema reuse. SqueezeBits found XGrammar faster on a repeating shared schema (pre-computation and caching win), while llguidance was faster with unique complex schemas per request; an August 2026 benchmark with compile caching disabled found XGrammar faster in all 162 aggregate comparisons (compile 1.56–5.18×, mask 1.14–4.40×). Test against your real schema mix, and re-test after engine upgrades.</p></details>
+  <details><summary>Is vLLM or SGLang better for guided decoding?</summary><p>SqueezeBits measured a larger performance drop on vLLM because its mask generation is sequential and not overlapped with GPU execution, while SGLang overlaps mask generation and stays close to its unconstrained baseline. vLLM PR #61456 (parallel llguidance bitmask fill) cut batch-64 end-to-end decode time 15.2% and bitmask time 62%, narrowing the gap for the guidance backend.</p></details>
+  <details><summary>Does structured output hurt throughput at high batch size?</summary><p>Yes — the mask tax more than doubles from concurrency 1 (+6.8%) to concurrency 16 (+17.5%), and per-sequence throughput fell from 159 to 135 tok/s in the measurement. Mask generation is CPU work per request per step, so the larger the batch, the bigger the share of step time it takes. Parallel bitmask generation and mask residency reduce it.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://dev.to/danielsamfdo/guided-decoding-in-vllm-the-402ms-first-request-and-the-17-token-tax-4ln" target="_blank" rel="noopener nofollow">Dev Community — Guided Decoding in vLLM: The 402ms First Request and the 17% Token Tax (23 Dec 2026)</a><span class="d">TT Lab October 2026 measurements: first-request TTFT 445.7/974.6/43.6 ms, ITL +6.8% → +17.5%, bitmask bandwidth at 128K/262K vocab</span></li>
+  <li><a class="t" href="https://blog.squeezebits.com/guided-decoding-performance-vllm-sglang" target="_blank" rel="noopener nofollow">SqueezeBits — Guided Decoding Performance on vLLM and SGLang (16 Sep 2025)</a><span class="d">XGrammar vs LLGuidance on shared vs unique schemas; vLLM non-overlapped mask generation vs SGLang overlap; correct rate 72% → 100%</span></li>
+  <li><a class="t" href="https://github.com/Ubospica/xgrammar-benchmark/blob/main/results.md" target="_blank" rel="noopener nofollow">Ubospica — xgrammar-benchmark results (16 Aug 2026)</a><span class="d">162 aggregate comparisons across GPT-OSS, Kimi K3 and DeepSeek V4 Pro tokenizers; compile 1.56–5.18×, mask 1.14–4.40×, constraint processing 1.20–2.84×</span></li>
+  <li><a class="t" href="https://github.com/vllm-project/vllm/pull/61456" target="_blank" rel="noopener nofollow">vLLM PR #61456 — Parallel guidance bitmask fill: 15% faster decode at batch 64</a><span class="d">H100, Qwen2.5-0.5B, 54 JSONSchemaBench schemas: −15.2% E2E decode time, bitmask µs/step 946 → 362, outputs identical in 360 runs</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="llm-tool-calling-structured-outputs-spec-comparison-2026.html"><span class="gcat">AI·개발</span><span class="gt">LLM 툴콜(Function Calling)·Structured Outputs 스펙 비교 (2026년 12월) — OpenAI·Anthropic·Gemini·MCP</span><span class="gd">OpenAI Responses API는 평면 {type:&#x27;function&#x27;, name, parameters, strict}, strict는…</span></a>
+<a class="gcard" href="en-llm-structured-outputs-json-schema-reliability-2026.html"><span class="gcat">AI·개발</span><span class="gt">LLM Structured Outputs &amp; JSON Schema Reliability in 2026: OpenAI vs Anthropic vs Gemini Limits, Nested Schemas, Refusals and Retry Design</span><span class="gd">OpenAI strict: root object (no top-level anyOf), all fields required, additio…</span></a>
+<a class="gcard" href="en-vllm-sglang-tensorrt-llm-serving-latency-throughput-2026.html"><span class="gcat">AI·개발</span><span class="gt">vLLM vs SGLang vs TensorRT-LLM in 2026: TTFT, ITL, Throughput per GPU and Memory Efficiency Benchmarks</span><span class="gd">vLLM v0.34.0 (16 Nov 2026), SGLang v1.0.0 (4 Dec), TensorRT-LLM v1.3.0 (20 No…</span></a>
+<a class="gcard" href="en-vllm-sglang-kubernetes-production-gpu-sharing-autoscaling-2026.html"><span class="gcat">AI·개발</span><span class="gt">Running vLLM &amp; SGLang on Kubernetes in Production: GPU Sharing (MIG/MPS), KV-Cache Routing &amp; Autoscaling (2026–2027)</span><span class="gd">Production stack for vLLM v0.34 and SGLang v1.0: vLLM Router (Rust; round_rob…</span></a>
+<a class="gcard" href="en-vllm-production-tuning-prefix-cache-chunked-prefill-cost-2027.html"><span class="gcat">AI·개발</span><span class="gt">vLLM Production Tuning in 2027: Prefix Caching, Chunked Prefill and Concurrency — Measured TTFT, ITL and Cost per Million Tokens</span><span class="gd">A 3,200-token shared prefix dropped time to first token from 174.7 ms cold to…</span></a>
+<a class="gcard" href="llm-inference-engine-comparison-2026.html"><span class="gcat">AI·개발</span><span class="gt">LLM 추론 엔진 비교 (2026년 12월) — vLLM·SGLang·TensorRT-LLM·Ollama·llama.cpp 처리량·메모리·라이선스</span><span class="gd">vLLM v0.34.0·SGLang v1.0.0·TensorRT-LLM v1.3.0·Ollama v0.40.19·llama.cpp v1.1…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 709편과 생활 가이드 2081편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). Measurements come from small models on laptop GPUs and from specific engine releases; ratios are indicative, not your production numbers. Benchmark on your own GPUs, engine versions and schema set.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-29 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

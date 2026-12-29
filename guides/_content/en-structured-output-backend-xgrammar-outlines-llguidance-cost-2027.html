@@ -1,0 +1,102 @@
+<p class="lead">Constrained decoding — JSON Schema, regex, grammar, tool-call schemas — turns "usually valid" into 100% valid output, but it is not free. On a small vLLM server, the first request with a new JSON schema paid <b>445.7 ms with XGrammar and 974.6 ms with llguidance</b> versus 43.6 ms unguided; the per-token mask tax grew from +6.8% at concurrency 1 to <b>+17.5% at concurrency 16</b>; and a benchmark of three production tokenizers found XGrammar faster in all 162 aggregate comparisons. This guide compares XGrammar, llguidance, Outlines and LMFE, the vLLM/SGLang integration differences and the cost implications.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · TT Lab guided-decoding measurements (vLLM 0.31/0.32, xgrammar 0.2.7/0.2.8, llguidance 1.7.6), SqueezeBits guided-decoding benchmark (16 Sep 2025), XGrammar benchmark repo (16 Aug 2026), vLLM PR #61456 (parallel guidance bitmask), GrammarLab (scaling), arXiv Pareto Atlas</dd></div>
+  <div><dt>First-request compile (new JSON schema)</dt><dd>XGrammar <b>445.7 ms</b> · llguidance <b>974.6 ms</b> · unguided 43.6 ms → compile overhead roughly 402 ms / 931 ms · regex 15.0 ms and choice 22.3 ms first-request TTFT · cached afterwards (~14 ms median)</dd></div>
+  <div><dt>Per-token mask tax</dt><dd>Concurrency 1: unguided ITL 5.9 ms · JSON/XGrammar 6.3 ms (+6.8%) · regex 6.5 ms (+10.2%) · choice 6.4 ms (+8.5%) · concurrency 16: unguided 6.3 ms → JSON 7.4 ms (<b>+17.5%</b>), regex 7.8 ms (+23.8%); per-sequence throughput 159 → 135 tok/s</dd></div>
+  <div><dt>XGrammar vs llguidance (Aug 2026, 162 comparisons)</dt><dd>XGrammar faster in <b>all 162</b> aggregate comparisons: compile 1.56–5.18×, token mask 1.14–4.40×, constraint processing 1.20–2.84× (P90 1.24–2.77×); heavy tasks 262–352 ms → 109–124 ms; same Modal container, 16 threads, compile cache disabled</dd></div>
+  <div><dt>Correctness</dt><dd>Without guided decoding correct rate never exceeded 72% on the Book-Info schema task; XGrammar and llguidance both reached 100%</dd></div>
+  <div><dt>Batch-64 gain (vLLM PR #61456)</dt><dd>Parallel llguidance bitmask fill: end-to-end decode time −15.2% (1.18× throughput), grammar bitmask time/step −62% (946 → 362 µs), batch 1–4 unchanged</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="engines">1. The four backends and how they differ</h2>
+<div class="tbl"><table>
+<thead><tr><th>Backend</th><th>Approach</th><th>Strength</th><th>Weakness</th></tr></thead>
+<tbody>
+<tr><td class="n">XGrammar</td><td>Pre-computes context-independent tokens and overlaps grammar work with GPU execution; caches compiled grammars</td><td>Fast compile and mask reuse when schemas repeat; up to 100× faster than naive approaches (MLSys 2025); best in 162-comparison benchmark and in SqueezeBits' repetitive-schema test</td><td>With unique, complex schemas each request, caching is neutralised and mask generation can stall the engine (SqueezeBits saw erratic throughput drops)</td></tr>
+<tr><td class="n">llguidance</td><td>Dynamic mask generation per request; native parallel batch fill in newer versions</td><td>Fastest on a single thread for unique schemas (SqueezeBits unique-schema test); vLLM PR #61456's parallel fill cuts batch-64 bitmask time 62%</td><td>Generates a new mask per request — CPU-bound at high concurrency; slowest compile for new schemas (931 ms)</td></tr>
+<tr><td class="n">Outlines (outlines-core)</td><td>FSM/index-based structured generation</td><td>Mature Python ecosystem; simple regex/choice</td><td>GrammarLab: exactly serialised (scales 1/C), holds the interpreter lock; fewest real schemas handled</td></tr>
+<tr><td class="n">LMFE (llama.cpp)</td><td>Grammar sampling in llama.cpp</td><td>Edge/CPU-friendly</td><td>Separate ecosystem; vLLM PR #61456 leaves it unchanged</td></tr>
+</tbody></table></div>
+
+<h2 id="latency">2. Latency: compile cost, per-token tax and concurrency</h2>
+<p>TT Lab measured guided decoding on vLLM 0.31/0.32 with small Qwen3 models on an 8 GB Ada laptop GPU. The ratios travel; absolute milliseconds do not.</p>
+<div class="tbl"><table>
+<thead><tr><th>Constraint</th><th>First-request TTFT</th><th>Subsequent median TTFT</th><th>Compile overhead</th></tr></thead>
+<tbody>
+<tr><td>Unguided</td><td>43.6 ms</td><td>~14 ms</td><td>—</td></tr>
+<tr><td>JSON Schema, XGrammar</td><td><b>445.7 ms</b></td><td>~14 ms</td><td>~402 ms</td></tr>
+<tr><td>JSON Schema, llguidance</td><td><b>974.6 ms</b></td><td>~14 ms</td><td>~931 ms</td></tr>
+<tr><td>Regex</td><td>15.0 ms</td><td>~14 ms</td><td>~0 (at or below baseline)</td></tr>
+<tr><td>Choice (enum)</td><td>22.3 ms</td><td>~14 ms</td><td>~0</td></tr>
+</tbody></table></div>
+<p>Once a grammar is compiled it is cached and reused, so the compile bill is paid once per schema (or once per process restart). Regex and enum constraints are nearly free to set up.</p>
+<div class="tbl"><table>
+<thead><tr><th>Per-token interval (ITL)</th><th>Concurrency 1</th><th>Concurrency 16</th></tr></thead>
+<tbody>
+<tr><td>Unguided</td><td>5.9 ms</td><td>6.3 ms</td></tr>
+<tr><td>JSON / XGrammar</td><td>6.3 ms (+6.8%)</td><td>7.4 ms (<b>+17.5%</b>)</td></tr>
+<tr><td>Regex</td><td>6.5 ms (+10.2%)</td><td>7.8 ms (+23.8%)</td></tr>
+<tr><td>Choice</td><td>6.4 ms (+8.5%)</td><td>—</td></tr>
+<tr><td>Per-sequence throughput</td><td>—</td><td>159 → 135 tok/s</td></tr>
+</tbody></table></div>
+<p><b>Why the tax grows with batch:</b> mask generation is CPU work done per request per step, while the GPU forward pass amortises across the batch. At a 128K vocabulary a bitmask is 15.7 KiB per request per step (32 KiB at 262K); at batch 256 and 50 decode steps/s that is 205–419 MB/s of CPU→GPU bitmask traffic — a synchronisation point every step unless masks are kept resident and generated in bulk.</p>
+
+<h2 id="backend">3. XGrammar vs llguidance: which wins depends on schema reuse</h2>
+<ul>
+  <li><b>Repetitive / shared schemas</b> (the same JSON schema for every request, e.g. extraction): <b>XGrammar wins clearly.</b> SqueezeBits' Book-Info dataset (all requests share one schema) showed XGrammar ahead in throughput and TPOT on both vLLM and SGLang, with the gap widening at larger batches because XGrammar's pre-computation and caching shine while llguidance regenerates masks per request.</li>
+  <li><b>Unique / complex schemas per request</b> (agent tool calls with varying schemas): <b>llguidance wins.</b> On SqueezeBits' unique-schema test, llguidance outperformed XGrammar in throughput and TPOT on both engines; XGrammar's caching is neutralised and its throughput dropped erratically on vLLM at concurrency 64.</li>
+  <li><b>Production-tokenizer benchmark (Aug 2026):</b> Ubospica's xgrammar-benchmark compared xgrammar 0.2.6rc2 and llguidance 1.8.0 on GPT-OSS, Kimi K3 and DeepSeek V4 Pro tokenizers across 37,734 paired records with compile cache disabled: XGrammar was faster in all 162 aggregate comparisons — compile 1.56–5.18×, mask generation 1.14–4.40×, constraint processing 1.20–2.84×. Caching disabled is a deliberately controlled configuration; production caching may change relative performance.</li>
+  <li><b>Parallelism caveat (GrammarLab):</b> at one generator per physical core, scaling efficiency was 0.125 (outlines-core), 0.079 (XGrammar) and 0.019 (llguidance); llguidance was fastest single-threaded (74× outlines-core) and worst under concurrency. No engine was good at both compile robustness and scaling — XGrammar handled 98% of real schemas, Outlines the fewest.</li>
+</ul>
+
+<h2 id="engines2">4. vLLM vs SGLang: engine architecture matters as much as backend</h2>
+<p>SqueezeBits benchmarked guided decoding on vLLM and SGLang with XGrammar and LLGuidance:</p>
+<ul>
+  <li><b>vLLM</b> showed a significant performance drop with guided decoding versus its baseline, especially at batch size 8 or greater, because its sequential, non-overlapped mask generation adds overhead that directly hurts performance.</li>
+  <li><b>SGLang</b> overlaps mask generation with the GPU inference step, keeping structured-output performance close to its unconstrained baseline.</li>
+  <li><b>vLLM is closing the gap:</b> PR #61456 (parallel llguidance bitmask fill using LLExecutor) cut batch-64 end-to-end decode time by 15.2% (1.18× throughput) and grammar-bitmask time per step by 62%, with outputs token-identical to the serial path in all 360 runs. Only the guidance backend without speculative decoding takes the new path; xgrammar, outlines and LMFE were unchanged in that PR.</li>
+</ul>
+<p class="notebox"><b>What this means for cost per million tokens.</b> If structured output adds 17.5% to ITL at concurrency 16, the same GPU serves roughly 15% fewer tokens per second — a 15% higher cost per token. If the mask step stalls the engine (XGrammar with unique schemas on vLLM), the penalty can be far larger. Moving to SGLang, upgrading vLLM to get parallel bitmask fill, or reusing one compiled schema across requests claws that back.</p>
+
+<h2 id="cost">5. Cost model and design rules</h2>
+<div class="tbl"><table>
+<thead><tr><th>Design choice</th><th>Effect on latency / throughput</th><th>Effect on cost per 1M tokens</th></tr></thead>
+<tbody>
+<tr><td>Reuse one schema across requests (XGrammar)</td><td>Compile once; mask cached; 6.8–8.5% ITL tax at low concurrency</td><td>~7% overhead — acceptable</td></tr>
+<tr><td>Unique complex schema per request (llguidance)</td><td>~931 ms compile on first use per schema; +17.5% ITL at batch 16</td><td>15–20% overhead plus tail latency</td></tr>
+<tr><td>Regex / enum instead of JSON Schema</td><td>Compile ~15–22 ms first request; +10.2% ITL at batch 1</td><td>Small — use when the output shape allows</td></tr>
+<tr><td>Unguided + validation/retry</td><td>No mask tax, but up to ~28% invalid on the benchmark task</td><td>Retries multiply cost; often worse</td></tr>
+<tr><td>Batch-64 with parallel bitmask (vLLM PR #61456)</td><td>−15.2% decode time; bitmask time −62%</td><td>Recovers ~15% of guided overhead at high batch</td></tr>
+</tbody></table></div>
+<ol class="steps">
+  <li><b>Prefer enums and regex over free-form schemas</b> where the output is a label or code — compile cost is near zero and the per-token tax is smaller.</li>
+  <li><b>Keep a small number of stable schemas</b> so compiled grammars stay cached; version schemas explicitly rather than generating new ones with embedded timestamps or IDs.</li>
+  <li><b>Choose the backend by schema diversity:</b> XGrammar for repeated schemas (and better compile speed), llguidance for unique, complex schemas — and re-test after engine upgrades since vLLM's parallel guidance path changed the batch-64 numbers in 2026.</li>
+  <li><b>Upgrade vLLM for parallel bitmask fill</b> if you use llguidance at high concurrency; run SGLang if mask overlap with GPU execution matters more.</li>
+  <li><b>Measure valid-output rate without constraints on your own task</b> — if the model already produces valid JSON 99% of the time, validation plus retry may be cheaper than a 17% mask tax.</li>
+  <li><b>Watch GPU→CPU synchronisation per step</b> at high batch and long outputs; mask bandwidth scales with vocabulary and decode rate.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much latency does structured output add?</summary><p>In TT Lab's 2026 measurements on a small model, the first request with a new JSON schema added about 402 ms with XGrammar (445.7 ms TTFT vs 43.6 ms unguided) or 931 ms with llguidance (974.6 ms). Subsequent requests reuse the compiled grammar (~14 ms). The per-token tax is +6.8% at concurrency 1 and +17.5% at concurrency 16 for JSON/XGrammar; regex and enum constraints are close to free to compile.</p></details>
+  <details><summary>XGrammar vs llguidance — which is faster?</summary><p>It depends on schema reuse. SqueezeBits found XGrammar faster on a repeating shared schema (pre-computation and caching win), while llguidance was faster with unique complex schemas per request; an August 2026 benchmark with compile caching disabled found XGrammar faster in all 162 aggregate comparisons (compile 1.56–5.18×, mask 1.14–4.40×). Test against your real schema mix, and re-test after engine upgrades.</p></details>
+  <details><summary>Is vLLM or SGLang better for guided decoding?</summary><p>SqueezeBits measured a larger performance drop on vLLM because its mask generation is sequential and not overlapped with GPU execution, while SGLang overlaps mask generation and stays close to its unconstrained baseline. vLLM PR #61456 (parallel llguidance bitmask fill) cut batch-64 end-to-end decode time 15.2% and bitmask time 62%, narrowing the gap for the guidance backend.</p></details>
+  <details><summary>Does structured output hurt throughput at high batch size?</summary><p>Yes — the mask tax more than doubles from concurrency 1 (+6.8%) to concurrency 16 (+17.5%), and per-sequence throughput fell from 159 to 135 tok/s in the measurement. Mask generation is CPU work per request per step, so the larger the batch, the bigger the share of step time it takes. Parallel bitmask generation and mask residency reduce it.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://dev.to/danielsamfdo/guided-decoding-in-vllm-the-402ms-first-request-and-the-17-token-tax-4ln" target="_blank" rel="noopener nofollow">Dev Community — Guided Decoding in vLLM: The 402ms First Request and the 17% Token Tax (23 Dec 2026)</a><span class="d">TT Lab October 2026 measurements: first-request TTFT 445.7/974.6/43.6 ms, ITL +6.8% → +17.5%, bitmask bandwidth at 128K/262K vocab</span></li>
+  <li><a class="t" href="https://blog.squeezebits.com/guided-decoding-performance-vllm-sglang" target="_blank" rel="noopener nofollow">SqueezeBits — Guided Decoding Performance on vLLM and SGLang (16 Sep 2025)</a><span class="d">XGrammar vs LLGuidance on shared vs unique schemas; vLLM non-overlapped mask generation vs SGLang overlap; correct rate 72% → 100%</span></li>
+  <li><a class="t" href="https://github.com/Ubospica/xgrammar-benchmark/blob/main/results.md" target="_blank" rel="noopener nofollow">Ubospica — xgrammar-benchmark results (16 Aug 2026)</a><span class="d">162 aggregate comparisons across GPT-OSS, Kimi K3 and DeepSeek V4 Pro tokenizers; compile 1.56–5.18×, mask 1.14–4.40×, constraint processing 1.20–2.84×</span></li>
+  <li><a class="t" href="https://github.com/vllm-project/vllm/pull/61456" target="_blank" rel="noopener nofollow">vLLM PR #61456 — Parallel guidance bitmask fill: 15% faster decode at batch 64</a><span class="d">H100, Qwen2.5-0.5B, 54 JSONSchemaBench schemas: −15.2% E2E decode time, bitmask µs/step 946 → 362, outputs identical in 360 runs</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). Measurements come from small models on laptop GPUs and from specific engine releases; ratios are indicative, not your production numbers. Benchmark on your own GPUs, engine versions and schema set.</div>

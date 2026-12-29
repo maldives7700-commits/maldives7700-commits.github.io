@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt Compression and Context Pruning for RAG in 2027: LLMLingua, LongLLMLingua, HLLC — Savings and the Citation-Grounding Trade-off</title>
+<meta name="description" content="LLMLingua reports up to 20× prompt compression with little performance loss, and LongLLMLingua cut token use about 4× while improving NaturalQuestions performance 21.4% and reducing cost 94% on LooGLE. A 2026 index-time method (HLLC) removed 47.2% of tokens at moderate compression, and CostCompressRAG cut input tokens 54.7% with faithfulness moving only 0.91 to 0.89. But increasing compression cuts answer correctness just 2–4% while citation grounding falls 40–50%. This guide covers the methods, the dollar math and a deployment checklist.">
+<meta name="keywords" content="prompt compression LLM cost, LLMLingua, LongLLMLingua, context pruning RAG, HLLC compression, CostCompressRAG, citation grounding compression, input token reduction, RAG cost savings 2027, prompt compression vs caching">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="Prompt Compression and Context Pruning for RAG in 2027: LLMLingua, LongLLMLingua, HLLC — Savings and the Citation-Grounding Trade-off">
+<meta property="og:description" content="LLMLingua reports up to 20× prompt compression with little performance loss, and LongLLMLingua cut token use about 4× while improving NaturalQuestions performance 21.4% and reducing cost 94% on LooGLE. A 2026 index-time method (HLLC) removed 47.2% of tokens at moderate compression, and CostCompressRAG cut input tokens 54.7% with faithfulness moving only 0.91 to 0.89. But increasing compression cuts answer correctness just 2–4% while citation grounding falls 40–50%. This guide covers the methods, the dollar math and a deployment checklist.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-prompt-compression-context-pruning-cost-2027.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-prompt-compression-context-pruning-cost-2027.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Prompt Compression and Context Pruning for RAG in 2027: LLMLingua, LongLLMLingua, HLLC — Savings and the Citation-Grounding Trade-off","item":"https://maldives7700-commits.github.io/guides/en-prompt-compression-context-pruning-cost-2027.html"}]},{"@type":"Article","headline":"Prompt Compression and Context Pruning for RAG in 2027: LLMLingua, LongLLMLingua, HLLC — Savings and the Citation-Grounding Trade-off","description":"LLMLingua reports up to 20× prompt compression with little performance loss, and LongLLMLingua cut token use about 4× while improving NaturalQuestions performance 21.4% and reducing cost 94% on LooGLE. A 2026 index-time method (HLLC) removed 47.2% of tokens at moderate compression, and CostCompressRAG cut input tokens 54.7% with faithfulness moving only 0.91 to 0.89. But increasing compression cuts answer correctness just 2–4% while citation grounding falls 40–50%. This guide covers the methods, the dollar math and a deployment checklist.","url":"https://maldives7700-commits.github.io/guides/en-prompt-compression-context-pruning-cost-2027.html","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-prompt-compression-context-pruning-cost-2027.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much can prompt compression reduce LLM costs?","acceptedAnswer":{"@type":"Answer","text":"Published results range from about 36% (a 50% input cut on a RAG-shaped call where input is most of the cost) to 94% cost reduction on LongLLMLingua's LooGLE benchmark. LLMLingua reports up to 20× compression with little performance loss, and CostCompressRAG cut input tokens 54.7% versus full context. Your saving equals the input share of your bill times the compression ratio you can tolerate on your quality bar."}},{"@type":"Question","name":"Is prompt compression safe for RAG with citations?","acceptedAnswer":{"@type":"Answer","text":"Be careful. A 2026 evidence-aware RAG study found that as compression increases, answer correctness drops only 2–4% while citation grounding drops 40–50%. If your product displays sources, evaluate citation accuracy separately and prefer chunk-level selection (keeping spans intact) or evidence-prioritising hierarchical compression, which recovered nearly all grounding loss in the study."}},{"@type":"Question","name":"Query-time vs index-time compression — which should I choose?","acceptedAnswer":{"@type":"Answer","text":"Index-time compression (HLLC) is done once when chunks are indexed and adds no online latency; it cut tokens 47.2% at moderate compression in 2026 while retaining much of accuracy on multiple-choice benchmarks. Query-time methods (LongLLMLingua, LLMLingua-2) are question-aware and more precise but add ~36–38 ms per query and a compressor call. Many teams combine them: index-time to shrink the corpus, query-time only on the top-k passages."}},{"@type":"Question","name":"Does prompt compression replace prompt caching?","acceptedAnswer":{"@type":"Answer","text":"No. Provider prefix caching reuses the KV cache of a repeated prefix (system instructions, few-shot examples) and bills cached input at a fraction of the normal rate. Prompt compression shrinks the fresh text (retrieved passages, history) that cannot be cached. Use both: cache the instructions, compress the passages."}},{"@type":"Question","name":"What breaks first when you compress prompts?","acceptedAnswer":{"@type":"Answer","text":"Exact numbers, names, dates and quotes — token-level deletion can drop the very evidence a question depends on — and citation grounding, which falls 40–50% in the evidence-aware study. Structured extraction and numeric questions are the first to show accuracy loss; open-ended summaries degrade more slowly."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">LLMLingua 최대 20× · LongLLMLingua 4× 적은 토큰·NQ +21.4%·LooGLE 94% 비용↓·지연 1.4~2.6×↓ · HLLC r=0.5 토큰 −47.2%/−44.4%·r=0.1 −89.1%/−86.6% · CostCompressRAG 입력 −54.7%·비용 −54.8%·faithfulness 0.91→0.89 · 압축↑ 시 정답 −2~4% vs 인용 근거 −40~50% · LLMLingua-2 36~38ms/쿼리</p>
+<h1>Prompt Compression and Context Pruning for RAG in 2027: LLMLingua, LongLLMLingua, HLLC — Savings and the Citation-Grounding Trade-off</h1>
+<p class="postmeta"><b>2026-12-29 확인</b> · 읽는 시간 약 28분 · 공식 출처 5곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">When the input side of the bill dominates — RAG pipelines, long documents, agents that resend context every turn — deleting tokens is the most direct cost lever. Published results are dramatic: LLMLingua reports up to <b>20× compression with little performance loss</b>, LongLLMLingua cut GPT-3.5-Turbo token use about <b>4×</b> while boosting NaturalQuestions performance 21.4% and cutting cost 94% on LooGLE, and a 2026 index-time method (HLLC) removed <b>47.2% of input tokens at moderate compression</b> while keeping most accuracy. But a 2026 evidence-grounding study warns that when compression increases, <b>answer correctness drops only 2–4% while citation grounding drops 40–50%</b>. This guide covers the methods, the numbers and the guardrails.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · LLMLingua (EMNLP 2023), LongLLMLingua (ACL 2024), HLLC (Scientific Reports, 9 Aug 2026), Evidence-aware RAG compression study (2026), CostCompressRAG (ICAI 2026), 2024–2025 GPT Semantic Cache context</dd></div>
+  <div><dt>Compression results</dt><dd>LLMLingua up to 20× · LongLLMLingua ~4× fewer tokens, +21.4% NaturalQuestions performance, 94.0% cost reduction on LooGLE, 1.4–2.6× faster latency at 2–6× compression · HLLC r=0.5: −47.2% tokens (RACE), −44.4% (QuALITY); r=0.1: −89.1% / −86.6%</dd></div>
+  <div><dt>Cost-compression budget</dt><dd>CostCompressRAG: −54.7% input tokens and −54.8% estimated input cost vs full context; RAGAS faithfulness 0.91 → 0.89; EM/F1 close to baseline across 3 benchmarks</dd></div>
+  <div><dt>The warning</dt><dd>Evidence-aware RAG study: as compression increases, answer correctness drops only 2–4% but citation grounding drops <b>40–50%</b>; a hierarchical evidence-priority strategy recovered nearly all grounding loss</dd></div>
+  <div><dt>What to compress first</dt><dd>Retrieved passages and repeated chat history — not the instruction block (provider prefix caching already discounts repeated prefixes)</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#methods">1. The methods: query-time, index-time and budget allocation</a></li>
+<li><a href="#evidence">2. What the numbers actually say</a></li>
+<li><a href="#grounding">3. The hidden cost: citation grounding collapses first</a></li>
+<li><a href="#savings">4. Turning compression into dollars</a></li>
+<li><a href="#deploy">5. Deployment checklist</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="methods">1. The methods: query-time, index-time and budget allocation</h2>
+<div class="tbl"><table>
+<thead><tr><th>Method</th><th>When it runs</th><th>How it works</th><th>Published effect</th><th>Trade-off</th></tr></thead>
+<tbody>
+<tr><td class="n">LLMLingua</td><td>Before the model call</td><td>Coarse-to-fine budget controller + token-level iterative compression + instruction-tuned alignment</td><td>Up to 20× compression with little performance loss (GSM8K, BBH, ShareGPT, Arxiv)</td><td>Runs per query; small model needed; can drop exact quotes/numbers</td></tr>
+<tr><td class="n">LongLLMLingua</td><td>Before the model call</td><td>Question-aware compression for long contexts; improves key-info density and position bias</td><td>~4× fewer tokens on NaturalQuestions with +21.4% performance; 94% cost cut on LooGLE; 1.4–2.6× latency gain</td><td>Question-aware, so must run after retrieval</td></tr>
+<tr><td class="n">HLLC (index-time)</td><td>Once, during indexing</td><td>Compresses corpus chunks using linguistic features, lexical salience and embedding contribution before retrieval</td><td>Moderate r=0.5: −47.2% tokens on RACE and −44.4% on QuALITY; strongest setting retains 10.9% / 13.4% tokens; no online compression latency</td><td>Fixed compression, not question-aware; can remove text a later question needs</td></tr>
+<tr><td class="n">CostCompressRAG</td><td>Before the model call</td><td>Scores each chunk by query alignment, document importance, freshness, retrieval confidence; allocates a fixed context budget by marginal value per token</td><td>−54.7% input tokens / −54.8% estimated input cost; RAGAS faithfulness 0.91 → 0.89</td><td>Chunk-level, so citations stay intact at chunk granularity</td></tr>
+<tr><td class="n">Chunk selection (top-k / rerank cutoff)</td><td>After retrieval</td><td>Just send fewer chunks — the simplest budget control</td><td>Depends on reranker quality; recall@k is the ceiling</td><td>Misses evidence that ranks below the cutoff</td></tr>
+<tr><td class="n">Provider prefix caching</td><td>At the provider</td><td>Reuses the KV cache of a repeated prefix; billed at a discounted cached-input rate</td><td>e.g. cached input at 10% of input price at OpenAI; Anthropic cache hits at 0.05× base input</td><td>Only helps repeated prefixes; does not shrink fresh passages</td></tr>
+</tbody></table></div>
+
+<h2 id="evidence">2. What the numbers actually say</h2>
+<p><b>Query-time token compression (LLMLingua family).</b> In the LongLLMLingua paper, compressing prompts of about 10,000 tokens at ratios of 2×–6× accelerated end-to-end latency 1.4×–2.6× and achieved a 94.0% cost reduction on LooGLE. LLMLingua's original claim of up to 20× compression came from four datasets where the compressed prompt still let a large model answer correctly — the ratio is the setting, not a guarantee for every task.</p>
+<p><b>Index-time compression (HLLC, Aug 2026).</b> Because compression happens before retrieval, the compressed index is built once and reused across queries — there is no per-query compression call (LLMLingua-2 added about 36–38 ms per query in the same paper's comparison). At a moderate keep ratio (r=0.5), HLLC retained 52.76% of tokens on RACE and 55.63% on QuALITY, with accuracy differences of +1.18 and +1.92 points versus comparison methods. At r=0.1 it kept only 10.9–13.4% of tokens. Note these were multiple-choice benchmarks over open-weight models; the authors caution they do not establish open-ended answer quality or removallessness of reasoning chains.</p>
+<p><b>Budget allocation (CostCompressRAG, Oct 2026).</b> Allocating a fixed context budget by marginal value per token cut input tokens 54.7% versus full context and moved RAGAS faithfulness only from 0.91 to 0.89, with exact match and F1 close to baseline on Natural Questions, HotpotQA and TriviaQA. This is the most production-friendly shape: keep chunk text whole for citations, just send fewer, better chunks.</p>
+
+<h2 id="grounding">3. The hidden cost: citation grounding collapses first</h2>
+<p>A 2026 study asked whether compression that preserves answers also preserves grounding. Using Self-RAG and LLMLingua-2 on ASQA, it measured both answer correctness and citation grounding as compression increased.</p>
+<div class="tbl"><table>
+<thead><tr><th>As compression increases</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td>Answer correctness</td><td>Drops only <b>2–4%</b></td></tr>
+<tr><td>Citation grounding</td><td>Drops <b>40–50%</b></td></tr>
+<tr><td>Fix</td><td>A lightweight hierarchical compression that prioritises evidence-bearing spans recovered nearly all grounding loss with comparable answer quality</td></tr>
+</tbody></table></div>
+<p><b>Practical rule:</b> if your product shows citations, highlights or "sources" to users, do not evaluate compression with answer accuracy alone. Measure whether the cited passage actually contains the claim, and prefer chunk-level selection (which keeps spans intact) over token-level deletion for evidence-aware tasks.</p>
+
+<h2 id="savings">4. Turning compression into dollars</h2>
+<p>Input compression saves money in proportion to the input share of the bill. Assume a RAG answer: 8,000 input tokens (fixed instructions + retrieved passages) and 600 output tokens, at $2 input / $10 output per million.</p>
+<div class="tbl"><table>
+<thead><tr><th>Scenario</th><th>Input tokens</th><th>Input cost / 1k queries</th><th>Output cost / 1k queries</th><th>Total</th><th>Saving</th></tr></thead>
+<tbody>
+<tr><td>Uncompressed</td><td>8,000</td><td>$16.00</td><td>$6.00</td><td>$22.00</td><td>—</td></tr>
+<tr><td>−50% input (budget allocation / r=0.5)</td><td>4,000</td><td>$8.00</td><td>$6.00</td><td>$14.00</td><td>36%</td></tr>
+<tr><td>−75% input</td><td>2,000</td><td>$4.00</td><td>$6.00</td><td>$10.00</td><td>55%</td></tr>
+<tr><td>−50% input + 50% cache hit on fixed 2,000-token instructions</td><td>~3,000 billed</td><td>$6.10</td><td>$6.00</td><td>$12.10</td><td>45%</td></tr>
+</tbody></table></div>
+<p>At a million queries a month the uncompressed bill is $22,000; a 50% input cut saves $8,000 a month. Note the output share (here 27% of cost) is untouched by input compression — combine it with output-length control (shorter answers, structured outputs) for larger gains.</p>
+<p class="notebox"><b>Cost of the compressor itself.</b> Query-time compression needs a small model call or CPU pass: LLMLingua-2 added ~36–38 ms per query in the HLLC comparison. At 1M queries that is ~10 hours of compressor time — cheap, but budget latency at p99 and count the compressor's own tokens if it is an API model.</p>
+
+<h2 id="deploy">5. Deployment checklist</h2>
+<ol class="steps">
+  <li><b>Measure the input/output split first.</b> If output tokens are 70% of spend, compression has little room; target shorter answers or a cheaper output model instead.</li>
+  <li><b>Start with chunk selection and a budget</b> (CostCompressRAG-style) rather than token deletion — it preserves citations and is easy to explain.</li>
+  <li><b>Cache repeated prefixes at the provider</b> (system prompt, instructions) and keep them out of the compression path.</li>
+  <li><b>Compress fresh retrieved passages per query with a question-aware method</b> (LongLLMLingua) or pre-compress the corpus at index time (HLLC) if queries are unpredictable and you need zero online latency.</li>
+  <li><b>Evaluate answer accuracy AND citation grounding</b> on 200–500 labelled questions before and after; the two move very differently.</li>
+  <li><b>Keep verbatim spans for numbers, names and dates</b> — recall questions and structured extraction are the first to break under token deletion.</li>
+  <li><b>Watch p99 latency:</b> compression adds a step before generation; for voice agents with a 600 ms budget it may cost more than it saves.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much can prompt compression reduce LLM costs?</summary><p>Published results range from about 36% (a 50% input cut on a RAG-shaped call where input is most of the cost) to 94% cost reduction on LongLLMLingua's LooGLE benchmark. LLMLingua reports up to 20× compression with little performance loss, and CostCompressRAG cut input tokens 54.7% versus full context. Your saving equals the input share of your bill times the compression ratio you can tolerate on your quality bar.</p></details>
+  <details><summary>Is prompt compression safe for RAG with citations?</summary><p>Be careful. A 2026 evidence-aware RAG study found that as compression increases, answer correctness drops only 2–4% while citation grounding drops 40–50%. If your product displays sources, evaluate citation accuracy separately and prefer chunk-level selection (keeping spans intact) or evidence-prioritising hierarchical compression, which recovered nearly all grounding loss in the study.</p></details>
+  <details><summary>Query-time vs index-time compression — which should I choose?</summary><p>Index-time compression (HLLC) is done once when chunks are indexed and adds no online latency; it cut tokens 47.2% at moderate compression in 2026 while retaining much of accuracy on multiple-choice benchmarks. Query-time methods (LongLLMLingua, LLMLingua-2) are question-aware and more precise but add ~36–38 ms per query and a compressor call. Many teams combine them: index-time to shrink the corpus, query-time only on the top-k passages.</p></details>
+  <details><summary>Does prompt compression replace prompt caching?</summary><p>No. Provider prefix caching reuses the KV cache of a repeated prefix (system instructions, few-shot examples) and bills cached input at a fraction of the normal rate. Prompt compression shrinks the fresh text (retrieved passages, history) that cannot be cached. Use both: cache the instructions, compress the passages.</p></details>
+  <details><summary>What breaks first when you compress prompts?</summary><p>Exact numbers, names, dates and quotes — token-level deletion can drop the very evidence a question depends on — and citation grounding, which falls 40–50% in the evidence-aware study. Structured extraction and numeric questions are the first to show accuracy loss; open-ended summaries degrade more slowly.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aclanthology.org/2023.emnlp-main.825/" target="_blank" rel="noopener nofollow">Jiang et al. — LLMLingua: Compressing Prompts for Accelerated Inference of Large Language Models (EMNLP 2023)</a><span class="d">Up to 20× compression with little performance loss on GSM8K, BBH, ShareGPT, Arxiv</span></li>
+  <li><a class="t" href="https://aclanthology.org/2024.acl-long.91/" target="_blank" rel="noopener nofollow">Jiang et al. — LongLLMLingua: Accelerating and Enhancing LLMs in Long Context Scenarios via Prompt Compression (ACL 2024)</a><span class="d">+21.4% NaturalQuestions performance with ~4× fewer tokens; 94.0% cost reduction on LooGLE; 1.4–2.6× latency gain</span></li>
+  <li><a class="t" href="https://doi.org/10.1038/s41598-026-65702-2" target="_blank" rel="noopener nofollow">Masood et al. — Efficient retrieval-augmented generation via multi-signal token compression (Scientific Reports, 9 Aug 2026)</a><span class="d">HLLC index-time compression: −47.2% tokens (RACE) and −44.4% (QuALITY) at r=0.5; r=0.1 keeps 10.9–13.4%; LLMLingua-2 adds ~36–38 ms/query</span></li>
+  <li><a class="t" href="https://doi.org/10.18653/v1/2026.customnlp4u-1.19" target="_blank" rel="noopener nofollow">Li, Peng, Chen — Efficiency vs. Verifiability in Evidence-Aware RAG: Does Prompt Compression Preserve Citation Grounding? (2026)</a><span class="d">Answer correctness −2–4% vs citation grounding −40–50%; hierarchical evidence-priority compression recovers most grounding loss</span></li>
+  <li><a class="t" href="https://doi.org/10.1109/icai71882.2026.11821802" target="_blank" rel="noopener nofollow">Paidi — CostCompressRAG: Cost-Aware Context Compression for Enterprise RAG (ICAI 2026)</a><span class="d">−54.7% input tokens / −54.8% estimated input cost; RAGAS faithfulness 0.91 → 0.89 on NQ, HotpotQA, TriviaQA</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-anthropic-openai-prompt-caching-cost-math-hit-rate-2026.html"><span class="gcat">AI·개발</span><span class="gt">Prompt Caching Cost Math in 2026: Anthropic vs OpenAI vs Gemini Write/Read Multipliers, TTLs and Hit-Rate Break-even</span><span class="gd">Claude: 5m write 1.25x, 1h write 2x, read 0.1x (0.05x Opus 5.5/Sonnet 5.5, 0.…</span></a>
+<a class="gcard" href="long-context-vs-rag-vs-cache-cost-breakeven-2026.html"><span class="gcat">AI·개발</span><span class="gt">롱컨텍스트 LLM vs RAG vs 프롬프트 캐시 비용·손익분기 (2026년 12월) — OpenAI·Anthropic·Gemini 단가</span><span class="gd">Sonnet 5.5($2/$10, 캐시 읽기 $0.10)로 10만 토큰 문서에 하루 1,000질문 시 캐시 없음 $205/일, 프롬프트 캐…</span></a>
+<a class="gcard" href="en-vllm-production-tuning-prefix-cache-chunked-prefill-cost-2027.html"><span class="gcat">AI·개발</span><span class="gt">vLLM Production Tuning in 2027: Prefix Caching, Chunked Prefill and Concurrency — Measured TTFT, ITL and Cost per Million Tokens</span><span class="gd">A 3,200-token shared prefix dropped time to first token from 174.7 ms cold to…</span></a>
+<a class="gcard" href="en-cost-per-ai-task-benchmark-support-rag-coding-2027.html"><span class="gcat">AI·개발</span><span class="gt">Cost per AI Task in 2027: Support Labels, RAG Answers, Report Summaries and Agent Sessions — Priced per 1,000 Runs on 23 Models</span><span class="gd">Priced per task on 7 December 2026, 1,000 support-ticket labels cost $0.09 on…</span></a>
+<a class="gcard" href="en-gpu-vram-sizing-llm-inference-weights-kv-cache-quantization-2026.html"><span class="gcat">AI·개발</span><span class="gt">GPU VRAM Sizing for LLM Inference: Weights, KV Cache, Quantization &amp; vLLM gpu_memory_utilization (2026)</span><span class="gd">Checked 2026-12-20. Weights = params x bytes: Llama 3.1 70B (70,553,706,496 p…</span></a>
+<a class="gcard" href="en-embedding-rerank-api-pricing-cost-per-million-tokens-2026.html"><span class="gcat">AI·개발</span><span class="gt">Embedding &amp; Rerank API Pricing in 2026–2027: OpenAI vs Cohere vs Voyage AI vs Jina vs Gemini — Cost per Million Tokens and per Search</span><span class="gd">Cheapest embedding tier is $0.02 per million tokens (OpenAI text-embedding-3-…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 709편과 생활 가이드 2081편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). Compression results come from academic benchmarks on specific datasets and models; your corpus, question types and citation requirements determine the safe compression ratio. Evaluate on your own labelled questions before deploying.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-29 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

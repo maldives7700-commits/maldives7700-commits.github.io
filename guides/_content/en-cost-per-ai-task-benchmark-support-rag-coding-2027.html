@@ -1,0 +1,110 @@
+<p class="lead">Per-million-token prices mislead because real jobs mix cached input, fresh input and output in very different proportions. Priced per actual task on 7 December 2026, <b>1,000 support-ticket labels</b> cost $0.09 on GPT-6 Luna or Claude Haiku 5.5 and $7.20 on GPT-6.2 Astra; <b>1,000 RAG answers</b> cost $0.91 to $72.40; <b>1,000 report summaries</b> cost $2.94 to $380; and <b>1,000 25-turn coding-agent sessions</b> cost $27 to $1,920. This guide reproduces the five-task cost table, adds the SWE-bench cost-per-solved-issue data and explains why the same model can be cheap on one task and expensive on another.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · routed.sh cost-per-task table (7 Dec 2026), Inferya agent-cost-per-task data (benchmarks Feb–Jul 2026), HAL budget-constrained agent selection paper (16 Nov 2026)</dd></div>
+  <div><dt>The five fixed tasks</dt><dd>1. Ticket label: 800 uncached in, 20 out · 2. Chat turn: 500 uncached + 3,000 cached in, 400 out · 3. RAG answer: 6,000 uncached + 1,000 cached in, 600 out · 4. Report summary: 40,000 in, 1,500 out · 5. Agent session: 60,000 uncached + 600,000 cached in, 30,000 out (25 requests)</dd></div>
+  <div><dt>Spread at list prices</dt><dd>Ticket label $0.055–$7.20 per 1,000 · Chat turn $0.28–$21.20 · RAG answer $0.64–$72.40 · Report summary $2.94–$380 (129×) · Agent session $27.00–$1,920 (71×)</dd></div>
+  <div><dt>Price twins</dt><dd>GPT-6 Luna and Claude Haiku 5.5 tie on all five tasks ($0.09/$0.28/$0.91/$4.75/$27.00) · GPT-6.2 Sol and Claude Sonnet 5.5 tie ($1.80/$5.30/$18.10/$95.00/$480) · Gemini 4 Carbon and Claude Opus 5.5 tie on tasks 1–4</dd></div>
+  <div><dt>Coding-agent evidence (SWE-bench Verified, mini-SWE-agent v2.0.0)</dt><dd>MiniMax M2.5 high 75.8% resolved at $0.092 per solved issue · GPT 5 mini 56.2% at $0.089 · Claude 4.5 Opus high 76.8% at $0.977 · Gemini 3 Pro high 69.6% at $1.379 · attempts to reach 90% success = 1.58–1.93×</dd></div>
+  <div><dt>Statistics warning</dt><dd>Across 7 benchmarks, 27 of 35 steps on the accuracy–cost Pareto frontier are statistically unresolved; reported agent costs differ from standardized token estimates by up to 11.7×</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="table">1. The five-task cost table: dollars per 1,000 runs</h2>
+<p>routed.sh priced five fixed token mixes on 23 models with a maker list price on 7 December 2026, standard tier, no batch or flex discounts. Each task is charged for identical token counts, so differences reflect the price sheet (plain input, cache-hit input, output). Sorted by the report-summary task:</p>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>1. Ticket label</th><th>2. Chat turn</th><th>3. RAG answer</th><th>4. Report summary</th><th>5. Agent session</th></tr></thead>
+<tbody>
+<tr><td class="n">Qwen4 35B A3B</td><td>$0.0552</td><td>$0.354</td><td>$0.636</td><td>$2.94</td><td>$50.40</td></tr>
+<tr><td class="n">GPT-6 Luna</td><td>$0.09</td><td>$0.28</td><td>$0.91</td><td>$4.75</td><td><b>$27.00</b></td></tr>
+<tr><td class="n">Claude Haiku 5.5</td><td>$0.09</td><td>$0.28</td><td>$0.91</td><td>$4.75</td><td><b>$27.00</b></td></tr>
+<tr><td>GLM-5.3-Flash</td><td>$0.13</td><td>$0.365</td><td>$1.23</td><td>$6.75</td><td>$42.00</td></tr>
+<tr><td>MiniMax M3.1 Flash</td><td>$0.132</td><td>$0.36</td><td>$1.28</td><td>$6.90</td><td>$36.00</td></tr>
+<tr><td>DeepSeek V4.1 Flash</td><td>$0.264</td><td>$0.648</td><td>$2.53</td><td>$13.80</td><td>$57.60</td></tr>
+<tr><td>Qwen3.8 27B</td><td>$0.46</td><td>$1.75</td><td>$4.90</td><td>$24.50</td><td>$180.00</td></tr>
+<tr><td>Gemini 3.8 Flash</td><td>$0.675</td><td>$2.10</td><td>$6.83</td><td>$35.63</td><td>$202.50</td></tr>
+<tr><td>GPT-6.1 Terra</td><td>$0.90</td><td>$2.65</td><td>$9.05</td><td>$47.50</td><td>$240.00</td></tr>
+<tr><td>DeepSeek V4 Pro</td><td>$1.14</td><td>$2.38</td><td>$10.34</td><td>$58.74</td><td>$224.40</td></tr>
+<tr><td>GLM-5.3 / 5.4</td><td>$1.21</td><td>$3.24</td><td>$11.30</td><td>$62.60</td><td>$372.00</td></tr>
+<tr><td>Gemini 4 Hydrogen</td><td>$1.35</td><td>$3.98</td><td>$13.58</td><td>$71.25</td><td>$360.00</td></tr>
+<tr><td>Grok 4.7</td><td>$1.72</td><td>$4.90</td><td>$16.10</td><td>$89.00</td><td>$600.00</td></tr>
+<tr><td>GPT-6.2 Sol / Claude Sonnet 5.5</td><td>$1.80</td><td>$5.30</td><td>$18.10</td><td>$95.00</td><td>$480.00</td></tr>
+<tr><td>Kimi K3.1 Pro</td><td>$1.80</td><td>$5.60</td><td>$18.20</td><td>$95.00</td><td>$540.00</td></tr>
+<tr><td>Gemini 4 Neon</td><td>$2.70</td><td>$7.95</td><td>$27.15</td><td>$142.50</td><td>$720.00</td></tr>
+<tr><td>Kimi K3</td><td>$2.70</td><td>$8.40</td><td>$27.30</td><td>$142.50</td><td>$810.00</td></tr>
+<tr><td>Claude Opus 5.5 / Gemini 4 Carbon</td><td>$3.60</td><td>$10.60</td><td>$36.20</td><td>$190.00</td><td>$960.00</td></tr>
+<tr><td>Claude Fable 5.2 / GPT-6.2 Astra</td><td>$7.20</td><td>$20.60–21.20</td><td>$72.20–72.40</td><td>$380.00</td><td>$1,800–$1,920</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>How to read it.</b> The cheapest and dearest models differ by <b>129×</b> on a report summary but only <b>71×</b> on an agent session — cached input prices compress the gap on cache-heavy workloads. The same model can move rank completely between tasks: DeepSeek V4 Pro beats Gemini 4 Hydrogen on the chat turn and RAG answer but is cheaper on report summaries — its uncached input price and output price leave it mid-pack ($224 vs $360 per 1,000 agent sessions).</p>
+
+<h2 id="drivers">2. What drives the cost of each task shape</h2>
+<div class="tbl"><table>
+<thead><tr><th>Task</th><th>Token mix that sets the bill</th><th>What to optimise</th></tr></thead>
+<tbody>
+<tr><td>Ticket label</td><td>800 uncached input + 20 output → input price dominates</td><td>A cheap-input model with a short prompt; a small fine-tuned model costs ~$3 per million requests (≈$0.003 per 1,000)</td></tr>
+<tr><td>Chat turn</td><td>3,000 cached input (system prompt + history) + 500 fresh + 400 output</td><td>Cache-hit price and output price; keep the cached prefix stable</td></tr>
+<tr><td>RAG answer</td><td>6,000 fresh input + 1,000 cached + 600 output</td><td>Input price × chunk count; context compression and rerank cut-offs</td></tr>
+<tr><td>Report summary</td><td>40,000 input + 1,500 output → plain input dominates</td><td>Long-context tier rules: Anthropic/Gemini flat to 1M vs OpenAI 2× above 272K; context compression</td></tr>
+<tr><td>Agent session</td><td>600,000 cached + 60,000 fresh + 30,000 output across 25 turns</td><td>Cache-hit price, prefix stability and output length; the 30,000 output tokens are 5% of tokens but often 25–40% of cost</td></tr>
+</tbody></table></div>
+<p>Two practical patterns follow. First, <b>input compression and reranking matter most for RAG and report summaries</b>, where fresh input is 80–95% of tokens. Second, <b>for coding agents the cache price and output price rule</b> — a model with a cheap cached-input rate but a high output price can be worse than its headline price suggests.</p>
+
+<h2 id="swe">3. Cost per solved software-engineering issue</h2>
+<p>Ranking agents by benchmark accuracy hides the fact that a cheaper agent may need more attempts. Inferya's agent-cost-per-task data (SWE-bench Verified, mini-SWE-agent v2.0.0, runs 17–26 Feb 2026) gives cost per solved issue and attempts needed to reach 90% success:</p>
+<div class="tbl"><table>
+<thead><tr><th>Model (effort)</th><th>Resolved %</th><th>Cost per task</th><th>Cost per solved issue</th><th>Attempts to 90%</th><th>Cost to 90%</th></tr></thead>
+<tbody>
+<tr><td>Claude 4.5 Opus high</td><td>76.80</td><td>$0.75</td><td>$0.977</td><td>1.576</td><td>$1.18</td></tr>
+<tr><td>Gemini 3 Flash high</td><td>75.80</td><td>$0.36</td><td>$0.475</td><td>1.623</td><td>$0.58</td></tr>
+<tr><td>MiniMax M2.5 high</td><td>75.80</td><td>$0.07</td><td><b>$0.092</b></td><td>1.623</td><td>$0.11</td></tr>
+<tr><td>Claude 4.6 Opus</td><td>75.60</td><td>$0.55</td><td>$0.728</td><td>1.632</td><td>$0.90</td></tr>
+<tr><td>GPT 5.2 Codex</td><td>72.80</td><td>$0.45</td><td>$0.618</td><td>1.769</td><td>$0.80</td></tr>
+<tr><td>GLM 5 high</td><td>72.80</td><td>$0.53</td><td>$0.728</td><td>1.769</td><td>$0.94</td></tr>
+<tr><td>GPT 5.2 high</td><td>72.80</td><td>$0.47</td><td>$0.646</td><td>1.769</td><td>$0.83</td></tr>
+<tr><td>Kimi K2.5 high</td><td>70.80</td><td>$0.15</td><td>$0.212</td><td>1.870</td><td>$0.28</td></tr>
+<tr><td>Gemini 3 Pro high</td><td>69.60</td><td>$0.96</td><td>$1.379</td><td>1.934</td><td>$1.86</td></tr>
+<tr><td>GPT 5 mini</td><td>56.20</td><td>$0.05</td><td>$0.089</td><td>2.789</td><td>$0.14</td></tr>
+</tbody></table></div>
+<p>MiniMax M2.5 and Gemini 3 Flash matched Opus-level resolve rates at <b>$0.09–$0.47 per solved issue</b>, 2–10× cheaper than Claude 4.5 Opus or Gemini 3 Pro. On harder agent benchmarks the numbers grow dramatically: in terminal-bench@2.1 (Jun–Jul 2026), Claude Code with Fable 5 at xhigh resolved 83.8% at <b>$659.51 per solved task</b> ($552.67 per attempt), Codex with GPT-5.5 xhigh 83.1% at $2,477.97 per solved task, Cursor CLI with Grok 4.5 high 79.3% at $169.09, and mini-SWE-agent with Muse Spark 1.1 xhigh 76.2% at $259.91.</p>
+
+<h2 id="stats">4. Why you should not over-trust a single benchmark number</h2>
+<p>A November 2026 paper analysed 58,197 run–task records from the Holistic Agent Leaderboard across SWE-bench and six other benchmarks:</p>
+<ul>
+  <li>Across seven benchmarks, <b>27 of 35 steps</b> along the accuracy–cost Pareto frontier are <b>statistically unresolved</b> — the available tasks cannot distinguish their accuracy.</li>
+  <li>On SWE-bench, a run costing $34.16 trails the $170.78 leader by 14.6 points, but the difference is not statistically significant with the available tasks.</li>
+  <li>Reported agent costs differ from standardized token-based estimates by up to <b>11.7×</b> — scaffolding, retries and caching conventions change the bill.</li>
+  <li>Selective task evaluation can bias full-benchmark cost estimates.</li>
+</ul>
+<p><b>Implication:</b> pick a small set of models within statistical noise of each other on the frontier and choose the cheapest that passes your own quality gate; do not pay 5–10× for a rank difference the benchmark cannot resolve.</p>
+
+<h2 id="model">5. Building your own cost-per-task model</h2>
+<ol class="steps">
+  <li><b>Log real token mixes</b> for one week: uncached input, cached input, output per request type. The five-task shapes above are a good starting template.</li>
+  <li><b>Multiply by each model's four prices</b> — input, cache-hit input, cache-write input (if charged), output — plus long-context tier rules above 100K/200K/272K tokens and thinking-token billing.</li>
+  <li><b>Add retry and escalation rates.</b> A model that needs 1.6 attempts per solved task costs 60% more per solve than per attempt; a router that escalates 15% to a frontier model adds that model's bill on 15% of traffic.</li>
+  <li><b>Include the price-change calendar.</b> Gemini 3.8 Flash doubles its rates on 1 January 2027; OpenAI's Fast mode promotion ends 28 February 2027 — a December table can be wrong in January.</li>
+  <li><b>Re-run the table quarterly</b> against your actual invoices and per-task quality; the cheapest model on paper often loses once retries and escalations are counted.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does one AI agent session cost?</summary><p>For the routed.sh fixed shape — 25 requests, 60,000 uncached and 600,000 cached input tokens, 30,000 output tokens — 1,000 sessions cost $27 on GPT-6 Luna or Claude Haiku 5.5, $480 on GPT-6.2 Sol or Claude Sonnet 5.5, and $1,800–$1,920 on Claude Fable 5.2 or GPT-6.2 Astra. That is $0.027 to $1.92 per session at list prices. Real coding agents on hard tasks cost far more: terminal-bench@2.1 runs reached $170–$660 per solved task for top configurations.</p></details>
+  <details><summary>Which task has the biggest cost gap between models?</summary><p>The report summary: 40,000 input tokens and 1,500 output tokens cost $2.94 per 1,000 runs on Qwen4 35B A3B and $380 on GPT-6.2 Astra or Claude Fable 5.2 — about 129×. Agent sessions compress the gap to about 71× because cached-input discounts reward models with cheap cache prices.</p></details>
+  <details><summary>Why do two models with the same headline price cost different amounts?</summary><p>Because the mix of cached input, fresh input and output differs, and providers set different cache-hit prices and long-context rules. GPT-6 Luna and Claude Haiku 5.5 happen to tie on all five tasks, while GPT-6.2 Sol and Claude Sonnet 5.5 tie too — but GPT-6.2 Astra and Claude Fable 5.2 split on the three cache-heavy tasks because their cache prices differ.</p></details>
+  <details><summary>What does it cost to solve one SWE-bench issue?</summary><p>On SWE-bench Verified with mini-SWE-agent v2.0.0, cost per solved issue ranged from about $0.09 (GPT 5 mini, 56.2% resolved; MiniMax M2.5 high, 75.8% resolved) to $1.38 (Gemini 3 Pro high, 69.6%). Reaching 90% reliability takes roughly 1.6–2.8 attempts, so multiply by that factor for the cost to a 90% success rate.</p></details>
+  <details><summary>Is the cheapest model per token always the cheapest per task?</summary><p>No. A cheap model that needs more retries or escalations can cost more per solved task, while a model with a low cache-hit price wins on agent sessions even if its input price is higher. Also, statistical noise means a 2–3 point benchmark difference may not be real: 27 of 35 accuracy–cost Pareto steps were statistically unresolved in a Nov 2026 analysis.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://routed.sh/data/cost-per-task" target="_blank" rel="noopener nofollow">routed.sh — LLM cost per task benchmark: five tasks, 23 models (updated 7 Dec 2026)</a><span class="d">Full five-task table (dollars per 1,000 runs), token mixes, pricing rules and price-twin observations</span></li>
+  <li><a class="t" href="https://inferya.com/data/agent-cost-per-task.csv" target="_blank" rel="noopener nofollow">Inferya — agent-cost-per-task dataset</a><span class="d">SWE-bench Verified and terminal-bench@2.1 resolved %, cost per attempt, cost per solved issue, attempts to 90% (Feb–Jul 2026)</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2611.21515" target="_blank" rel="noopener nofollow">Srinivasan &amp; Menzies — Beyond Leaderboard Ranks: Selecting Software Engineering Agents Under Budget Constraints (16 Nov 2026)</a><span class="d">58,197 run–task records; 27/35 Pareto steps statistically unresolved; reported vs standardized cost differ up to 11.7×</span></li>
+  <li><a class="t" href="https://apicostcheck.com/long-context-pricing/" target="_blank" rel="noopener nofollow">APICostCheck — Long-context pricing thresholds (synced 29 Dec 2026)</a><span class="d">272K/200K/100K thresholds and rate steps per model, used to check long-prompt cost rules</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). Cost figures use list prices on 7 December 2026 and fixed token mixes; your prompts, retries, cache hit rates and provider discounts will change the result. Re-price with your own logs before committing a budget.</div>

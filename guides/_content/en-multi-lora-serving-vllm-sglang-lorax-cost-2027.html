@@ -1,0 +1,109 @@
+<p class="lead">One fine-tuned adapter per customer is cheap to train and expensive to <i>operate</i> if you deploy one model per adapter. Multi-LoRA serving lets vLLM, SGLang and LoRAX load dozens to thousands of rank-16 adapters onto one frozen base model and batch requests across them. The 2026 literature, however, is a minefield: a study of 62 multi-LoRA papers found the "vLLM" baseline meant at least five different configurations, and goodput can move <b>more than 7×</b> just by changing one setting — <code>max_loras</code>. This guide explains the mechanics, the measured numbers and the cost per million tokens of serving adapters properly.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · arXiv:2611.35270 (25 Nov 2026, 62-paper survey), arXiv:2612.25800 (16 Dec 2026, baseline re-measurement), InfiniLoRA (14 Nov 2026), S-LoRA (2023), vLLM and SGLang docs</dd></div>
+  <div><dt>Fixed-workload measurement</dt><dd>Qwen3-8B bf16, A100 80GB, vLLM 0.34.0, 128 synthetic rank-16 adapters, 512 in / 128 out tokens, 72 GiB budget, goodput = max rps with ≥95% requests at TTFT ≤1 s and TPOT ≤50 ms</dd></div>
+  <div><dt>Slots matter</dt><dd>128 adapters: 16 slots 4.06 rps · 32 slots <b>5.30 rps</b> · 64 slots 4.78 · 128 slots 3.93 · default 1 slot <b>&lt;0.51 rps</b> · bare base model 14.1–14.9 rps</dd></div>
+  <div><dt>Merged copies</dt><dd>1 adapter merged copy = 1.25–1.33× native 1-adapter path; 2 merged copies 0.70–0.72× native 2-adapter without MPS, 1.10–1.20× with MPS daemon</dd></div>
+  <div><dt>Paper claims (not comparable)</dt><dd>Punica up to 12× vs HF PEFT / DeepSpeed / vLLM backbone; S-LoRA up to 4× vs merged copies; dLoRA up to 57.9× on 70B; LoRazor 3.02× at 128 adapters, 1.04–1.12× at 4; EpiLoRA 1.05–1.09×; InfiniLoRA 3.05× vs S-LoRA</dd></div>
+  <div><dt>Engine support (Nov 2026)</dt><dd>vLLM: runtime load/unload, resident adapter caps, LRU cache. SGLang: S-LoRA/Punica batching, cap per batch and loaded adapters, LRU or FIFO eviction, pinning. LoRAX: just-in-time loading, heterogeneous continuous batching (SGMV)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="why">1. Why multi-LoRA exists — and when it beats merged copies</h2>
+<p>Fine-tuning one adapter for a customer, a language or a task costs dollars at Together ($0.48 per 1M tokens for ≤16B LoRA on per-token SFT) or a few GPU-hours on your own hardware. The deployment bill is the problem. Merging each adapter into a full copy of a 70B model needs 140 GB of weights per tenant and a separate process or server per copy; serving 100 tenants is 100 copies. A shared base model plus paged adapters replaces that with one base in memory, a small rank-16 adapter per tenant (tens to hundreds of MB) and dynamic loading.</p>
+<ul>
+  <li><b>Many tenants, one base model:</b> SaaS products with per-customer tone, schema or domain adapters.</li>
+  <li><b>Many tasks, one base model:</b> extraction, classification and summarise adapters served from the same pool.</li>
+  <li><b>Short-lived or long-tail adapters:</b> adapters used once a week still fit in CPU memory and load on demand.</li>
+  <li><b>Not a fit:</b> a single high-traffic adapter. A merged copy (or a dedicated endpoint) has no adapter-switching overhead: in the 2026 measurement a merged copy beat the native 1-adapter path by 1.25–1.33×.</li>
+</ul>
+
+<h2 id="measured">2. Measured goodput: the slot setting is the whole game</h2>
+<p>The companion study <i>Which vLLM?</i> (Dec 2026) ran a fixed workload on one release and one GPU — Qwen3-8B bf16 on an A100 80GB with vLLM 0.34.0, 128 rank-16 adapters on all linear layers, 512-token inputs and 128-token outputs, uniform adapter popularity at 1–2 adapters and Zipf(0.8) at 128.</p>
+<div class="tbl"><table>
+<thead><tr><th>Configuration</th><th>Goodput (requests/s), 5 seeds</th><th>Ratio vs native 1 adapter</th></tr></thead>
+<tbody>
+<tr><td>Bare base model</td><td>14.06 · &lt;12.74 · 14.91 · 14.77 · 14.95</td><td>1.25–1.32× faster</td></tr>
+<tr><td>Merged copy, 1 adapter</td><td>14.12 · &lt;12.74 · 15.19 · 14.80 · 14.95</td><td>1.25–1.33×</td></tr>
+<tr><td>Native, 1 adapter</td><td>11.26 · 10.31 · 11.42 · 11.68 · 11.34</td><td>1.00</td></tr>
+<tr><td>Native, 128 adapters, <b>1 slot (default)</b></td><td colspan="2">&lt;0.51 in the single seed run — more than 7× below any other slot setting</td></tr>
+<tr><td>Native, 128 adapters, 16 slots</td><td>4.06 · 4.10 · 4.06 · – · 4.09</td><td>0.36×</td></tr>
+<tr><td>Native, 128 adapters, <b>32 slots</b></td><td>5.30 · 5.24 · ≥5.48 · 5.64 · 5.73</td><td><b>0.47×</b> — best tested</td></tr>
+<tr><td>Native, 128 adapters, 64 slots</td><td>4.78 · 4.79 · 4.92 · 4.98 · 4.96</td><td>0.42×</td></tr>
+<tr><td>Native, 128 adapters, 128 slots</td><td>3.93 · – · &lt;4.13 · – · –</td><td>0.35×</td></tr>
+<tr><td>Native, 2 adapters / 2 merged copies (MPS off)</td><td>10.99–11.61 / 7.67–8.00</td><td>Merged 0.70–0.72× native</td></tr>
+<tr><td>Native, 2 adapters / 2 merged copies (MPS on)</td><td>~11.0 / 12.77–13.35</td><td>Merged 1.10–1.20× native</td></tr>
+</tbody></table></div>
+<p><b>Read the lessons:</b></p>
+<ol class="steps">
+  <li><b>Never leave <code>max_loras=1</code>.</b> At 128 adapters, one slot sustained less than 0.51 rps while 32 slots doubled that at 5.3 rps. That single setting is a factor of ~10.</li>
+  <li><b>More slots is not monotonically better.</b> 32 slots beat 64 and 128. Each resident slot displaces KV cache and enlarges adapter computation per batch.</li>
+  <li><b>Benchmark against the right baseline.</b> "2.6× over vLLM" can mean "2.6× over the bare base model" — at 128 adapters bare base ran 2.61–2.65× the native 32-slot path. The native multi-adapter path is 2.6–3.7× slower than the base model at best settings, so the honest question is: does this system close that gap?</li>
+  <li><b>For 1–2 adapters, merge.</b> Merged copies are 1.25–1.33× faster than native 1-adapter; only when you have many adapters does dynamic serving win on memory and cost.</li>
+</ol>
+
+<h2 id="market">3. What the 62-paper survey found — and why it matters to buyers</h2>
+<p>Kliukovkin audited 62 multi-LoRA serving papers against a 25-field schema and found the reported speedups "cannot be ordered":</p>
+<ul>
+  <li>The baseline called "vLLM" in 27 papers was five different things: the engine's native multi-adapter path (17 papers), adapter weights merged into the model (6), the bare backbone (3), an engine beside a separate fine-tuning framework (3), and an authors' model-swapping baseline (1).</li>
+  <li>Reported throughput gains over "vLLM" ranged from a few percent to <b>57.9×</b> (dLoRA, 70B).</li>
+  <li>"S-LoRA" likewise referred to the released system, a reimplementation, a vLLM integration and a tensor-parallel sharding scheme in different papers.</li>
+</ul>
+<p><b>Buyer's rule:</b> ask any vendor claiming a multi-LoRA speedup (a) what the baseline was — native path, merged copies or bare base; (b) <code>max_loras</code>, <code>max_loras_per_batch</code>, adapter popularity distribution (uniform vs Zipf), input/output lengths and TP size; and (c) whether the benchmark ran with prefix caching and chunked prefill on. A number without these is marketing.</p>
+
+<h2 id="platforms">4. Platform choices and the cost model</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Model</th><th>Strength</th><th>Watch out</th></tr></thead>
+<tbody>
+<tr><td class="n">vLLM (open source)</td><td>Runtime load/unload API; resident GPU/CPU adapter caps; adapter requests run in parallel up to the resident limit; LRU cache; LoRA kernels from Punica</td><td>Widest adoption, OpenAI-compatible server, strong baseline</td><td>Set <code>max_loras</code> ≥16–32 for 100+ adapters; base-model penalty remains 2.6–3.7×</td></tr>
+<tr><td class="n">SGLang (open source)</td><td>S-LoRA/Punica batching with two kernel backends; cap per batch and loaded adapters; LRU or FIFO eviction; pinning</td><td>Fine-grained eviction and pinning controls for hot adapters</td><td>Same benchmark-discipline caveats; verify adapter popularity assumptions</td></tr>
+<tr><td class="n">LoRAX (Predibase lineage)</td><td>Just-in-time adapter loading; heterogeneous continuous batching (SGMV)</td><td>Built for many-tenant adapter serving since launch</td><td>Predibase itself folded into Rubrik Agent Cloud in 2026 — confirm support and licensing</td></tr>
+<tr><td class="n">Managed (Fireworks, Together)</td><td>Per-token fine-tuned model serving; adapters handled by provider</td><td>No GPU ops; pay per token</td><td>Per-provider pricing and adapter count limits; egress and lock-in</td></tr>
+</tbody></table></div>
+<p><b>Cost per million tokens.</b> Use the same formula as any self-hosted model: cost/M tokens = ($/GPU-hour × 1,000,000) ÷ (goodput tokens/s × 3,600). For a rough example, an A100 80GB at ~$2.00/hour serving 5.3 rps of 640 tokens each (128 out + 512 in treated as total for simplicity) = 3,392 tokens/s → <b>$0.16 per million total tokens</b>. At one slot (&lt;0.51 rps, ~326 tokens/s) the same GPU costs about <b>$1.70 per million tokens</b> — a 10× swing from one setting.</p>
+<div class="tbl"><table>
+<thead><tr><th>Goodput at 128 adapters</th><th>Tokens/s (640/req)</th><th>$ per GPU-hour</th><th>Cost per 1M total tokens</th></tr></thead>
+<tbody>
+<tr><td>1 slot (default) &lt;0.51 rps</td><td>&lt;326</td><td>$2.00</td><td>&gt;$1.70</td></tr>
+<tr><td>16 slots 4.08 rps</td><td>2,611</td><td>$2.00</td><td>~$0.21</td></tr>
+<tr><td>32 slots 5.48 rps</td><td>3,507</td><td>$2.00</td><td>~$0.16</td></tr>
+<tr><td>Bare base model 14.8 rps</td><td>9,472</td><td>$2.00</td><td>~$0.06</td></tr>
+</tbody></table></div>
+<p class="notebox">The 300–400% gap between the multi-adapter path and the bare base model is the price of adapter multiplexing. It is still far cheaper than hosting 128 merged copies: even a 16-slot pod at $0.21/M tokens beats paying for separate per-tenant deployments at low traffic.</p>
+
+<h2 id="deploy">5. Deployment checklist</h2>
+<ol class="steps">
+  <li><b>Count adapters and their popularity.</b> If 80% of traffic goes to five adapters, pin them and let the rest load on demand (SGLang pinning, vLLM resident set).</li>
+  <li><b>Tune <code>max_loras</code> and <code>max_loras_per_batch</code> on your traffic</b> — start at 16–32 and measure goodput at your latency SLO.</li>
+  <li><b>Keep adapter rank small</b> (rank-16 was used in the benchmark); higher ranks shrink how many adapters fit in GPU and CPU memory.</li>
+  <li><b>Size CPU adapter memory</b> for the long tail; evicted adapters reload from storage, adding tail latency.</li>
+  <li><b>Use prefix caching with shared system prompts</b> — agent workloads reuse system prompts heavily, and multi-LoRA adds its own overhead you should not double with uncached prefill.</li>
+  <li><b>Measure p99 TTFT per adapter</b>, not just aggregate goodput; a cold adapter load can blow the SLO for its first request.</li>
+  <li><b>Decide merge-vs-serve per tier:</b> hot adapters merged into dedicated copies, long-tail adapters multiplexed on the shared base.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How many LoRA adapters can vLLM serve on one GPU?</summary><p>vLLM can keep far more adapters in CPU memory than in GPU memory and load them dynamically; the number resident at once is set by <code>max_loras</code>. In a Dec 2026 measurement on an A100 80GB with Qwen3-8B, 128 adapters ran with 16, 32, 64 or 128 slots — 32 slots gave the best goodput (5.30–5.73 rps) and more slots were slower, because each slot displaces KV cache.</p></details>
+  <details><summary>Why was vLLM multi-LoRA so slow out of the box?</summary><p>The engine's default <code>max_loras</code> is 1. With 128 adapters and one slot the workload sustained less than 0.51 requests/s, more than 7× below any multi-slot setting. Many published papers either changed the setting silently or benchmarked a different baseline, which is why reported speedups vary from a few percent to 57.9×.</p></details>
+  <details><summary>Is it cheaper to merge adapters into separate model copies?</summary><p>For one or two adapters, yes: a merged copy is 1.25–1.33× the goodput of the native 1-adapter path. For many adapters, no: each merged copy is a full set of weights, so memory and hosting cost grow linearly with tenant count. With MPS enabled, two merged copies reached 1.10–1.20× native 2-adapter serving, so low adapter counts can use either.</p></details>
+  <details><summary>What is the cost per million tokens of multi-LoRA serving?</summary><p>It depends almost entirely on goodput. On an A100 80GB at $2.00/hour, 5.3 rps of 640-token requests works out to roughly $0.16 per million total tokens; the default one-slot configuration pushes the same GPU above $1.70 per million. Measure goodput at your latency SLO and plug it into $/GPU-hour × 1,000,000 ÷ (tokens/s × 3,600).</p></details>
+  <details><summary>Do managed Fine-tuning providers also serve LoRA adapters?</summary><p>Yes — Together and Fireworks fine-tune and serve LoRA (and full) adapters on a per-token basis, which removes the GPU ops entirely. They are a good fit when the adapter count and traffic are moderate; self-hosted vLLM/SGLang/LoRAX makes sense at high adapter counts or when data must stay in your own VPC.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://arxiv.org/abs/2611.35270" target="_blank" rel="noopener nofollow">Kliukovkin — How Are Multi-Adapter LLM Serving Systems Evaluated? An Empirical Study of 62 Multi-LoRA Serving Papers (25 Nov 2026)</a><span class="d">Five different "vLLM" baselines; gains 57.9× down to a few percent; engine support table (vLLM, SGLang, LoRAX)</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2612.25800" target="_blank" rel="noopener nofollow">Kliukovkin — Which vLLM? Baseline Identity and Version Sensitivity in Multi-LoRA Serving Evaluations (16 Dec 2026)</a><span class="d">Qwen3-8B / A100 80GB / vLLM 0.34.0 / 128 adapters: goodput by slot count, merged vs native, MPS effects, factor ~10 from max_loras</span></li>
+  <li><a class="t" href="https://doi.org/10.1145/3828523.3857067" target="_blank" rel="noopener nofollow">Chen et al. — InfiniLoRA: Disaggregated Multi-LoRA Serving for Large Language Models (14 Nov 2026)</a><span class="d">Adapter cache constraints and tail TTFT; 3.05× serviceable request rate over S-LoRA as reported</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2311.03285" target="_blank" rel="noopener nofollow">Sheng et al. — S-LoRA: Serving Thousands of Concurrent LoRA Adapters (2023)</a><span class="d">Base paper for adapter batching; up to 4× over merged copies with few adapters, up to 2,000 adapters on one A100 80GB</span></li>
+  <li><a class="t" href="https://docs.vllm.ai/" target="_blank" rel="noopener nofollow">vLLM documentation — LoRA serving</a><span class="d">Runtime load/unload endpoints, max_loras and max_loras_per_batch, LRU adapter cache, Punica kernels</span></li>
+  <li><a class="t" href="https://docs.sglang.ai/" target="_blank" rel="noopener nofollow">SGLang documentation — LoRA</a><span class="d">S-LoRA/Punica batching backends, adapter caps per batch, LRU/FIFO eviction, pinning</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). Published multi-LoRA benchmarks are not comparable across papers; the fixed-workload numbers above come from one model, GPU and engine release and will move with your adapter count, rank, popularity distribution and latency SLO.</div>
