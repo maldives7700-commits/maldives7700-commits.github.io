@@ -1,0 +1,94 @@
+<p class="lead">An 8× B300 server does not have InfiniBand cables because it is fast — it has <b>eight 800G ConnectX-8 SuperNIC ports, one per GPU</b>, and a 64-GPU cluster therefore needs <b>64 GPU-side 800G links</b> plus the matching switch ports, transceivers and fibre. The optics are not a rounding error: an 800G OSFP DR4 transceiver costs about <b>$1,199–$1,499</b> (NVIDIA original up to $1,961), an active optical cable <b>$600–$1,271</b>, and a Quantum-X800 Q3400-RA switch (144 × 800G) starts around <b>$101,350</b>. A naive 64-GPU build with 128 optical ends is roughly <b>$150,000–$190,000</b> in transceivers alone. This guide does the port math, compares DAC vs AOC vs DR4/SR8 optics, and gives a cabling bill of materials for 8, 16, 32 and 64 GPUs.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · NVIDIA HGX B300 / Supermicro B300 system docs, NVIDIA Quantum-X800 Q3400-RA/Q3200-RA listings, optical vendor price pages (Naddod, QSFPTEK, PhoScale, Moyan, Nexus Compute, Dec 2026), Live Cloud Seoul B300 offer; USD at ₩1,350</dd></div>
+  <div><dt>Per 8× B300 node</dt><dd>8 × NVIDIA ConnectX-8 SuperNICs, each up to <b>800 Gb/s</b>, 8 OSFP ports on the front panel; NVLink 5 at <b>1.8 TB/s per GPU</b> inside the node (NVSwitch)</dd></div>
+  <div><dt>Fabric options</dt><dd>InfiniBand <b>XDR 800G</b> (Quantum-X800 Q3400-RA: 144 × 800G, 72 twin-port OSFP, 115.2 Tb/s, 4U; Q3200-RA: 72 × 800G) or Spectrum-X Ethernet 800G. One 800G port per GPU (rail-optimized 1:1) is the common B300 design</dd></div>
+  <div><dt>800G optic prices (Dec 2026)</dt><dd>800G OSFP224 DR4 SMF 500 m, MPO-12/APC: compatible <b>$1,199–$1,479</b>; NVIDIA original MMS4A20-XM800 <b>$1,499–$1,961</b> · 800G SR8 MMF 50–100 m $459–$999 · 800G DR8 $650–$1,199 · 1.6T (2×800G) 2×DR4 OSFP224 <b>$1,459–$1,659</b> · 800G AOC/breakout $600–$1,271</dd></div>
+  <div><dt>Switches &amp; NICs</dt><dd>Quantum-X800 Q3400-RA from <b>$101,350</b>; Q3200-RA <b>$74,225–$98,052</b>; ConnectX-8 C8180 single-port 800G PCIe Gen6 x16 <b>$1,540–$1,983</b></dd></div>
+  <div><dt>Port math (1:1 rail-optimized)</dt><dd>GPU-side links = number of GPUs (8, 16, 32, 64). Switch-side ports = same. Optical ends = 2 per link if optics on both sides (128 ends for 64 GPUs), or one AOC/DAC per link inside a rack</dd></div>
+  <div><dt>64-GPU optics-only estimate</dt><dd>128 × $1,200 = <b>$153,600</b> (compatible DR4); with NVIDIA original at $1,499 = <b>$191,872</b>; in-rack AOC for 32–64 short links drops it to <b>$600–$1,271 per link</b></dd></div>
+  <div><dt>Compare with rent</dt><dd>Live Cloud Seoul B300 at $3.20/GPU-hr: 64 GPUs = $204.80/hr. $153,600 of optics equals <b>750 hours (31 days)</b> of the whole 64-GPU cluster — the reason rented clusters bundle the fabric</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="ports">1. Port math: from 8 GPUs to 64 GPUs</h2>
+<p>B300 systems are built around a <b>rail-optimized</b> fabric: GPU <i>i</i> in every node connects to switch rail <i>i</i>. With eight GPUs per node, that gives eight parallel rails, each carrying 800 Gb/s per GPU. The number of GPU-side links equals the number of GPUs — but every link has two ends.</p>
+<div class="tbl"><table>
+<thead><tr><th>Cluster</th><th>GPU-side 800G links</th><th>Switch ports needed (1:1)</th><th>Optical ends (both sides)</th><th>Transceiver cost @ $1,200 / $1,499 per end</th><th>Switch cost share (Q3200-RA 72-port, ~$74k–$98k)</th></tr></thead>
+<tbody>
+<tr><td class="n">8 GPUs (1 node)</td><td>8</td><td>8</td><td>16</td><td>$19,200 / $23,984</td><td>1 switch (8 of 72 ports used) — $74k–$98k sits mostly idle; use in-rack AOC/DAC first</td></tr>
+<tr><td class="n">16 GPUs (2 nodes)</td><td>16</td><td>16</td><td>32</td><td>$38,400 / $47,968</td><td>1–2 switches; 16/72 ports used</td></tr>
+<tr><td class="n">32 GPUs (4 nodes)</td><td>32</td><td>32</td><td>64</td><td>$76,800 / $95,936</td><td>1–2 switches; 32/72 ports used</td></tr>
+<tr><td class="n">64 GPUs (8 nodes)</td><td>64</td><td>64</td><td>128</td><td><b>$153,600 / $191,872</b></td><td>1 switch for leaf-only islands, or 2+ for 1:1 with uplinks; 64/72 ports on Q3200-RA or 64/144 on Q3400-RA</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Why the switch count looks too small:</b> a single Q3200-RA has 72 × 800G ports, enough for 64 GPU downlinks in one island. But an island with no uplinks cannot reach another island. For a 64-GPU scale-up pod this is fine; once you add a second pod or need 1:1 bisection across pods, budget spine switches, 1.6T (2×800G) switch-to-switch links at $1,459–$1,659 each, and 1:2 or 1:4 oversubscription as a cost lever.</p>
+
+<h2 id="media">2. DAC vs AOC vs DR4 vs SR8 — pick by distance and loss budget</h2>
+<div class="tbl"><table>
+<thead><tr><th>Media</th><th>Reach</th><th>Typical price (800G)</th><th>Use it for</th><th>Watch out for</th></tr></thead>
+<tbody>
+<tr><td class="n">Passive copper DAC / twinax</td><td>~1–2 m (in-rack)</td><td>Lowest (varies; quote)</td><td>Node to top-of-rack switch in the same rack</td><td>Bulk, bend radius, reach; not for cross-rack or 800G long runs</td></tr>
+<tr><td class="n">Active optical cable (AOC)</td><td>1–50 m (up to ~100 m)</td><td><b>$600–$1,271</b></td><td>Same-row racks, leaf-to-spine within a hall</td><td>Fixed length; if one end fails you replace the whole cable</td></tr>
+<tr><td class="n">800G OSFP224 DR4 (SMF, MPO-12/APC)</td><td>500 m</td><td>Compatible <b>$1,199–$1,479</b>; NVIDIA <b>$1,499–$1,961</b></td><td>ConnectX-8 to Quantum-X800 in liquid-cooled B300 nodes; rack rows up to 500 m</td><td>Single-mode fibre and MPO cleaning; RHS/flat-top form factor for B300/ConnectX-8 cages</td></tr>
+<tr><td class="n">800G SR8 (MMF, MPO-16)</td><td>50–100 m</td><td><b>$459–$999</b></td><td>Short-reach multimode runs where OM4/OM5 is already installed</td><td>Multimode distance limit; larger fibre count; cost difference vs DR4 is smaller than the cabling difference</td></tr>
+<tr><td class="n">800G DR8 (SMF, MPO-16)</td><td>500 m</td><td><b>$650–$1,199</b></td><td>Older 8×100G PAM4 NDR-style paths; some 800G Ethernet</td><td>MPO-16 vs MPO-12 mismatch with DR4; check switch/port breakout</td></tr>
+<tr><td class="n">1.6T OSFP224 2×DR4</td><td>500 m (dual MPO-12)</td><td><b>$1,459–$1,659</b></td><td>Quantum-X800 switch-to-switch spine links (two 800G links in one module)</td><td>Twin-port switch ports; needs the right OSFP224 cage and fibre map</td></tr>
+</tbody></table></div>
+<p class="warnbox"><b>The B300-specific gotcha:</b> the ConnectX-8 mezzanine in the liquid-cooled HGX B300 uses OSFP224 cages at the front panel and is validated with the <b>RHS (flat-top)</b> 800G DR4 module (NVIDIA MMS4A20-XM800 / 980-9IAT0-00XM00). A “compatible” transceiver that works in a Q3400-RA switch may not fit the ConnectX-8 cage or its thermal profile. Confirm form factor, firmware and the exact NVIDIA part number with the vendor before buying 64+ modules.</p>
+
+<h2 id="cost">3. What a fabric actually costs per node and per GPU</h2>
+<p>Take a 64-GPU, eight-node cluster with one 800G port per GPU and a rail-optimized leaf layer. Two realistic bills:</p>
+<div class="tbl"><table>
+<thead><tr><th>Item</th><th>Assumption</th><th>Low (compatible optics)</th><th>High (NVIDIA optics)</th></tr></thead>
+<tbody>
+<tr><td class="n">GPU-side transceivers</td><td>64 × 800G DR4 @ $1,200 / $1,499</td><td>$76,800</td><td>$95,936</td></tr>
+<tr><td class="n">Switch-side transceivers</td><td>64 × 800G DR4 @ $1,200 / $1,499</td><td>$76,800</td><td>$95,936</td></tr>
+<tr><td class="n">MPO-12 APC fibre</td><td>64 links × 20–50 m, ~$80–$200 per trunk (estimate)</td><td>$5,120</td><td>$12,800</td></tr>
+<tr><td class="n">Leaf switch</td><td>1 × Q3200-RA (72 × 800G); Q3400-RA 144 × 800G if more headroom</td><td>$74,225</td><td>$101,350</td></tr>
+<tr><td class="n">Optics + fibre + switch</td><td>one leaf island for 64 GPUs</td><td><b>≈ $232,945</b></td><td><b>≈ $306,022</b></td></tr>
+<tr><td class="n">Per GPU</td><td>÷64</td><td>≈ $3,640</td><td>≈ $4,781</td></tr>
+<tr><td class="n">Per 8-GPU node</td><td>÷8</td><td>≈ $29,118</td><td>≈ $38,253</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>If you rent the cluster, this is the provider’s bill, not yours.</b> Live Cloud’s Seoul B300 offer at $3.20/GPU-hr with InfiniBand included is $204.80/hr for 64 GPUs. $232,945 of fabric equals 1,137 hours (47 days) of that cluster; $306,022 equals 1,494 hours (62 days). Owning fabric only makes sense when you will run the cluster for years or you are building your own cloud.</p>
+
+<h2 id="bom">4. Cabling checklist for an 8–64 GPU B300 quote</h2>
+<ol class="steps">
+  <li><b>Count GPU NICs, not GPUs.</b> Confirm the node actually has 8 × ConnectX-8 800G (not 4 × 400G). Eight GPUs = eight ports = one rail each.</li>
+  <li><b>Decide topology first.</b> Rail-optimized 1:1 (no oversubscription) for training; 1:2 oversubscription if costs must fall and workload is inference-oriented.</li>
+  <li><b>Fix the switch count and UFM licence.</b> Q3200-RA (72 ports) vs Q3400-RA (144 ports); ask whether NVIDIA UFM / management software and support are included.</li>
+  <li><b>State the transceiver part number and form factor.</b> OSFP224 RHS/flat-top for the B300 ConnectX-8; twin-port OSFP224 for Q3400-RA switch-to-switch.</li>
+  <li><b>Separate GPU-side and switch-side optics in the quote.</b> A vendor that quotes “optics included” may mean only one end.</li>
+  <li><b>Match fibre and connectors.</b> DR4 is MPO-12/APC single-mode; DR8/SR8 are MPO-16; DAC/AOC has fixed ends. Mismatched patch panels add loss and cost.</li>
+  <li><b>Budget 5–10% spares.</b> Transceivers fail and get swapped during burn-in; waiting weeks for a replacement module stalls the whole node.</li>
+  <li><b>Include power and cooling for the switch.</b> Q3400-RA is 4U air-cooled; the B300 nodes are liquid-cooled (about 14 kW/node, 105–109 kW per 64-GPU rack) — the switch room heat is separate from the CDU loop.</li>
+  <li><b>Validate before acceptance.</b> Run <code>nccl-tests</code> all-reduce across all nodes and <code>ib_write_bw</code> per link; a single degraded optic shows up as one slow rail.</li>
+  <li><b>Check lead time and duty.</b> Ask for the Korean import duty/VAT treatment, warranty length (3-year vs 1-year) and whether the vendor brings spare parts on site.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How many cables does an 8× B300 server need?</summary><p>Eight 800G links total (one per GPU via ConnectX-8) to the leaf/switches — eight ports on the GPU side plus eight switch ports, or eight DAC/AOC cables if the switch is in the same rack. A 64-GPU cluster with 8 nodes needs 64 GPU-side links.</p></details>
+  <details><summary>How much does one 800G InfiniBand transceiver cost in 2026?</summary><p>A compatible 800G OSFP224 DR4 single-mode module is about $1,199–$1,479; NVIDIA original MMS4A20-XM800 ranges $1,499–$1,961. 800G AOC cables cost $600–$1,271 and 1.6T (2×800G) modules $1,459–$1,659.</p></details>
+  <details><summary>Should I use DAC or optics inside the rack?</summary><p>Use passive DAC/twinax for the shortest runs (roughly 1–2 m) within the same rack, AOC for 1–50 m across rows, and single-mode DR4 optics for anything to 500 m. Each choice changes cost per link by 2–3×.</p></details>
+  <details><summary>Is 1:1 rail-optimized really needed for 64 GPUs?</summary><p>For large-model training, yes — a 1:2 or 1:4 oversubscribed fabric cuts cost but slows collective operations. For inference-only clusters, oversubscription may be acceptable. Decide with the workload, not the discount.</p></details>
+  <details><summary>What does the fabric cost per GPU?</summary><p>For a 64-GPU single leaf island, optics + fibre + switch comes to roughly $3,640 per GPU with compatible optics and about $4,780 with NVIDIA original optics (table above). At live-rental rates that equals about 6–8 weeks of the whole cluster, so renting rather than owning usually wins for short projects.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.supermicro.com/datasheet/datasheet_SuperCluster_B300_2OU_Systems.pdf" target="_blank" rel="noopener nofollow">Supermicro — 2-OU NVIDIA HGX B300 system datasheet</a><span class="d">8 × B300 up to 1,100 W TDP; Quantum-X800 InfiniBand 800G; 1.8 TB/s NVLink; 18 nodes / 144 GPUs per rack</span></li>
+  <li><a class="t" href="https://www.cisco.com/c/dam/en/us/solutions/collateral/global-partners/supermicro/nvidia-hgx-b300-liquid-cooled-ds.pdf" target="_blank" rel="noopener nofollow">Cisco/Supermicro — NVIDIA HGX B300 liquid-cooled datasheet</a><span class="d">8 × 800 Gb/s OSFP ports via ConnectX-8 SuperNICs; 4U DLC; 4 × 6,600 W PSU; 415 V rack PDU</span></li>
+  <li><a class="t" href="https://www.naddod.com/products/102622.html" target="_blank" rel="noopener nofollow">Naddod — 800G DR4 OSFP224 for ConnectX-8/B300/GB300</a><span class="d">$1,229 compatible module; OSFP224 RHS/flat-top; MPO-12/APC; 500 m SMF; validated with ConnectX-8</span></li>
+  <li><a class="t" href="https://www.qsfptek.com/product/103646.html" target="_blank" rel="noopener nofollow">QSFPTEK — 800GBASE-DR4 OSFP224 compatible module</a><span class="d">$1,479; OSFP MSA 5.1; CMIS 5.2; 4×200G PAM4</span></li>
+  <li><a class="t" href="https://www.naddod.com/products/nvidia-networking/103421" target="_blank" rel="noopener nofollow">Naddod — NVIDIA original MMS4A20-XM800 (980-9IAT0-00XM00)</a><span class="d">NVIDIA original 800G DR4 $1,499–$1,599 list</span></li>
+  <li><a class="t" href="https://moyanhardware.com/networking/" target="_blank" rel="noopener nofollow">Moyan Technology — InfiniBand &amp; 800G indicative pricing (Aug 2026)</a><span class="d">Q3400-RA from $101,350; Q3200-RA $74,225–$98,052; ConnectX-8 $1,540–$1,983; DR8/SR8/AOC ranges</span></li>
+  <li><a class="t" href="https://www.phoscale.com/collections/infiniband-xdr-transceivers" target="_blank" rel="noopener nofollow">PhoScale — 800G/1.6T InfiniBand XDR transceivers</a><span class="d">1.6T 2×DR4 $1,459–$1,659; 800G DR4 $1,199–$1,479</span></li>
+  <li><a class="t" href="https://maldives7700-commits.github.io/guides/en-b300-gpu-cluster-seoul-contract-checklist-infiniband-hourly-2027.html" target="_blank" rel="noopener nofollow">Renting a B300 GPU Cluster in Seoul: 2027 Contract Checklist</a><span class="d">Live Cloud $3.20/GPU-hr with InfiniBand, 8-GPU minimum; fabric share ~$16,000/node</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language hardware and cabling reference compiled on 2026-12-30 (KST). Optic and switch prices are indicative list prices from vendor pages and third-party resellers; confirm form factor, firmware validation and current quotes with the supplier. USD figures exclude Korean VAT, duty and installation.</div>

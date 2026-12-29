@@ -1,0 +1,90 @@
+<p class="lead">An 8-GPU B300 server draws about <b>14 kW at 100% load</b> (8 × 1,100 W GPUs plus CPUs, memory, NICs and PSU losses); eight of them in a 42U rack reach <b>105–109 kW</b>. That is 4–5× what an air-cooled AI rack handled in 2023, and the reason every HGX B300 system is offered in a <b>direct-to-chip liquid-cooled (DLC) 4U chassis</b> with an in-rack <b>200–250 kW coolant distribution unit (CDU)</b> and a <b>415 V three-phase rack PDU</b>. Samsung/Supermicro/2CRSi/Gigabyte specs agree on the shape; they differ on heat-capture ratio (92% vs 98%) and CDU size. This guide does the kW and litre-per-minute math, prices the CDU, cold plates and retrofit, and lists the facility questions a Korean buyer must answer before signing a Seoul rack.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · Supermicro HGX B300 4U/2-OU datasheets, Cisco/Supermicro HGX B300 DLC datasheet, 2CRSi HGX B300 DLC spec, Gigabyte GIGAPOD B300, OCP system liquid-cooling guidelines (Mar 2023), ASHRAE TC 9.9 liquid-cooling classes, coloprice liquid-cooling guide (Aug 2026), QS Compute CoolIT CHx200 listing</dd></div>
+  <div><dt>Power per node/rack</dt><dd>HGX B300 8-GPU: GPU up to <b>1,100 W TDP</b>, node <b>~14 kW at 100% load</b> (2CRSi: 5+5 redundant 3,000 W PSUs; Supermicro: 4 × 6,600 W 2+2 Titanium). 8 nodes / 64 GPUs per 42U rack: <b>105–109 kW</b>. 2-OU 9-node / 72-GPU ORV3 rack: 132 kW power shelves</dd></div>
+  <div><dt>Rack PDU</dt><dd>Gigabyte B300 rack: <b>6 × PDU, 415 V, 100 A, 3-phase</b>; Cisco/Supermicro: 415 V rack PDU; 4 × 6,600 W inputs per node</dd></div>
+  <div><dt>CDU</dt><dd>In-rack liquid-to-liquid: <b>200 kW</b> (Gigabyte, 4°C approach temperature, 1+1 pumps) or <b>250 kW</b> (Supermicro, redundant PSU, dual hot-swap pumps); optional <b>1.8 MW in-row CDU</b>; CoolIT CHx200 200 kW rack-mount CDU listed around <b>$80,000–$120,000</b> (N+1 pumps, ±0.5°C)</dd></div>
+  <div><dt>Flow and temperature</dt><dd>OCP OAM cold plate: 1–2 L/min per plate; chassis 4–14 L/min; keep coolant ΔT <b>7.5–12°C</b> → <b>1.25–2.0 L/min per kW</b> (typical 10°C rise = <b>1.5 L/min/kW</b> with PG25). A 14 kW node needs about <b>21 L/min</b>; a 109 kW rack about <b>164 L/min</b></dd></div>
+  <div><dt>Heat capture and PUE</dt><dd>Liquid captures <b>92%</b> (2CRSi) to <b>98%</b> (Supermicro DLC-2) of node heat; remaining air heat still needs room cooling. DTC PUE falls to roughly <b>1.05–1.15</b> from 1.3–1.6 for air-cooled halls; Supermicro claims up to 40% data-centre power savings</dd></div>
+  <div><dt>Cost</dt><dd>DTC retrofit of a 42U rack: <b>$28,000–$42,000</b> (cold plates, manifolds, in-rack CDU). Rack-level DTC content ≈ <b>$430–$680/kW</b>; CDU + secondary loop <b>$260–$420/kW</b>; blended liquid-cooling content ≈ <b>$1,180/kW</b>. Facility retrofit ≈ <b>$2 million/MW</b> vs $11M+/MW new liquid-ready build</dd></div>
+  <div><dt>ASHRAE water classes</dt><dd>W17 (17°C), W27, W32, W40, W45 — facility water supply maximum; warmer classes (W40/W45) allow dry-cooler heat rejection most of the year; CDU keeps secondary supply at least <b>2°C above room dew point</b> to prevent condensation</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="node">1. From GPU wattage to a rack that a building can actually support</h2>
+<p>Start at the chip and work outward. The B300 GPU is rated to 1,100 W; an 8-GPU HGX B300 node is about 14 kW; eight nodes make a 105–109 kW rack. An air-cooled rack in a typical Korean colocation hall was designed for 8–15 kW; air cooling starts to struggle above 20–25 kW per rack.</p>
+<div class="tbl"><table>
+<thead><tr><th>Level</th><th>Power</th><th>Heat to liquid (DTC)</th><th>Heat left to air</th><th>Implication</th></tr></thead>
+<tbody>
+<tr><td class="n">1 × B300 GPU</td><td>up to 1,100 W</td><td>~90–98% via cold plate</td><td>small</td><td>Cold plate over GPU; VRM and memory partly air-cooled</td></tr>
+<tr><td class="n">8-GPU HGX B300 node</td><td><b>~14 kW</b></td><td>~13 kW</td><td>~0.3–1.1 kW</td><td>4U DLC chassis (air-cooled equivalent needs 8U); ~21 L/min at ΔT 10°C</td></tr>
+<tr><td class="n">4 nodes / 32 GPUs</td><td>~56 kW</td><td>~52 kW</td><td>~4 kW</td><td>Half rack; 1 in-rack CDU handles it with headroom</td></tr>
+<tr><td class="n">8 nodes / 64 GPUs (42U)</td><td><b>105–109 kW</b></td><td>~97–107 kW</td><td>~2–9 kW</td><td>6 × 415 V 100 A 3-phase PDUs; 200–250 kW in-rack CDU; ~164 L/min</td></tr>
+<tr><td class="n">9 nodes / 72 GPUs (ORV3 44OU)</td><td><b>132 kW</b></td><td>~120+ kW</td><td>~10 kW</td><td>8 × 33 kW power shelves; 250 kW in-rack CDU or 1.8 MW in-row CDU</td></tr>
+</tbody></table></div>
+<p class="warnbox"><b>Power is the retrofitting bottleneck, not plumbing.</b> A hall without spare electrical headroom cannot host a 109 kW rack regardless of how good the CDU is. Check the building’s committed power and switchgear before you order racks — and confirm floor loading (roughly 350 lb/sq ft for high-density liquid racks is the common threshold cited by integrators).</p>
+
+<h2 id="flow">2. CDU sizing and coolant flow: the numbers to put in the quote</h2>
+<ul>
+  <li><b>Flow rule:</b> OCP’s liquid-cooling guidelines recommend keeping coolant temperature rise between 7.5°C and 12°C — <b>1.25–2.0 L/min per kW</b> with PG25 coolant, typically <b>1.5 L/min/kW</b> at a 10°C rise. For a 14 kW node that is <b>21 L/min (1,260 L/h)</b>; for a 109 kW rack, <b>164 L/min (~9.8 m³/h)</b>.</li>
+  <li><b>Cold-plate range:</b> 1–2 L/min per OAM cold plate; an 8-GPU chassis sits around 4–14 L/min depending on loop design and GPU power. Parallel vs series-parallel loops change preheat and pressure drop.</li>
+  <li><b>Supply temperature class:</b> ASHRAE W17/W27/W32/W40/W45 defines the maximum facility-water supply. W40/W45 (40–45°C) allow dry coolers with little or no chiller — the efficiency target in Seoul’s cool winters; W27/W32 need chillers or economizers. The CDU controls the secondary (TCS) loop and raises its supply at least <b>2°C above room dew point</b> to prevent condensation.</li>
+  <li><b>CDU capacity:</b> size for the rack plus headroom and redundancy: a 200–250 kW in-rack CDU covers a 105–109 kW rack (roughly 2× headroom) and allows future 2-OU nodes or higher-power parts. For more than 8 racks, a 1.8–2 MW in-row CDU serves a row and frees rack space.</li>
+  <li><b>Coolant:</b> single-phase PG25 (25% propylene glycol) for freeze and biological protection; keep wetted materials and water quality within the ASHRAE/OCP limits; use quick-disconnect blind-mate couplings (OCP ORV3) for service.</li>
+  <li><b>Leak detection:</b> drip trays, rope leak sensors at manifolds and under CDUs, and a documented shutdown procedure. Air-cooled ops teams need training on fluid handling and purging.</li>
+</ul>
+
+<h2 id="cost">3. What the liquid-cooling layer costs</h2>
+<div class="tbl"><table>
+<thead><tr><th>Scope</th><th>2026 cost range</th><th>What it includes</th><th>Source/assumption</th></tr></thead>
+<tbody>
+<tr><td class="n">In-rack CDU (200 kW class)</td><td><b>$80,000–$120,000</b></td><td>200 kW L2L CDU, N+1 pumps, controller, monitoring (SNMP/Redfish)</td><td>CoolIT CHx200 listing (QS Compute); Gigabyte/Supermicro in-rack CDU 200–250 kW</td></tr>
+<tr><td class="n">DTC retrofit per 42U rack</td><td><b>$28,000–$42,000</b></td><td>Cold plates, manifolds, in-rack CDU</td><td>Coloprice 2026 integrator pricing (retrofit, per rack)</td></tr>
+<tr><td class="n">Per-kW content</td><td>Cold plates $430–$680/kW · CDU + secondary loop $260–$420/kW · blended <b>$1,180/kW</b></td><td>Rack-side hardware, CDUs, secondary piping, commissioning</td><td>Douglas Insights 2025–2026 model</td></tr>
+<tr><td class="n">109 kW rack, blended</td><td>≈ <b>$128,600</b></td><td>Whole liquid-cooling content at $1,180/kW (order-of-magnitude)</td><td>109 × $1,180</td></tr>
+<tr><td class="n">Facility retrofit</td><td>≈ <b>$2M per MW</b></td><td>Facility water loop, heat rejection, piping, commissioning</td><td>STL Partners (via Coloprice); vs $11M+/MW new build</td></tr>
+<tr><td class="n">PUE saving</td><td>1.05–1.15 vs 1.3–1.6</td><td>Reduces the electricity bill per GPU-hour</td><td>Vertiv field data / Coloprice</td></tr>
+<tr><td class="n">Power savings claim</td><td>up to 40% DC power saving; 27% facility power reduction at 75% liquid; fan power −80%</td><td>Vendor claims; verify with your own load profile</td><td>Supermicro DLC-2; NVIDIA/Vertiv analysis via integrator</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Sanity check with GPU rental.</b> A 109 kW rack running 64 B300s at Live Cloud’s $3.20/GPU-hour earns $204.80/hour in revenue. Electricity at 109 kW × PUE 1.15 × ₩180/kWh ≈ ₩22,563/hour (about $16.71) — roughly 8% of revenue. Cooling capex (~$128k per rack) is paid back in about 6–8 weeks of full utilisation at that rate, which is why liquid cooling is standard rather than optional for B300-class density.</p>
+
+<h2 id="facility">4. Questions to ask a Korean colocation or GPU cloud provider</h2>
+<ol class="steps">
+  <li><b>“Is the rack rated for 109 kW, and what is the committed power?”</b> Ask for the electrical design per rack, breaker size and whether 415 V 3-phase is available — not “AI-ready”.</li>
+  <li><b>“What is the facility-water supply temperature class?”</b> W32/W40/W45 changes whether chillers run year-round and what PUE you can expect; Seoul winters favour W40/W45 with dry coolers if the CDU and servers are rated for it.</li>
+  <li><b>“Is the CDU in-rack or in-row, and who owns it?”</b> In-rack 200–250 kW CDUs fit one rack; in-row 1.8–2 MW CDUs serve a row. Clarify whether the CDU capex is in the rack rate.</li>
+  <li><b>“What are the leak-detection, maintenance and coolant-replacement terms?”</b> Coolant quality testing, filter changes, pump service and emergency leak procedures; who is on site at 2 a.m.</li>
+  <li><b>“What is the secondary-loop flow and pressure drop guarantee?”</b> A 14 kW node needs ~21 L/min; verify the CDU and manifold can deliver it at the quoted ΔT.</li>
+  <li><b>“What residual air cooling is available?”</b> DTC captures 92–98% of heat; the remaining air heat (2–9 kW per rack) still needs room cooling, or the room will overheat in summer.</li>
+  <li><b>“What is the SLA for power and cooling, and the credit?”</b> A thermal throttle event on a B300 node is lost training time; ask for temperature thresholds, alerts and downtime credits.</li>
+  <li><b>“What does the grow path look like?”</b> 109 kW now; can the row take 132 kW (72-GPU ORV3) or an in-row CDU later without shutting the existing racks?</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much power does an 8× B300 server draw?</summary><p>About 14 kW at 100% load (8 GPUs at up to 1,100 W TDP plus CPUs, memory, NICs and PSU losses; 2CRSi lists ~14 kW with 5+5 redundant 3,000 W PSUs). Eight nodes in a 42U rack reach 105–109 kW; a 72-GPU ORV3 rack is about 132 kW.</p></details>
+  <details><summary>How much coolant flow does a B300 rack need?</summary><p>At the OCP-recommended 10°C temperature rise, about 1.5 L/min per kW with PG25. A 14 kW node needs ~21 L/min; a 109 kW rack ~164 L/min. The acceptable range (7.5–12°C rise) is 1.25–2.0 L/min/kW.</p></details>
+  <details><summary>What does a 200 kW in-rack CDU cost?</summary><p>A CoolIT CHx200-class 200 kW rack-mount CDU is listed around $80,000–$120,000. A full DTC retrofit of a 42U rack (cold plates, manifolds and in-rack CDU) is quoted at $28,000–$42,000 in 2026 integrator pricing, and blended liquid-cooling content is about $1,180 per kW of IT load.</p></details>
+  <details><summary>Can we keep air cooling for B300?</summary><p>HGX B300 is offered in 4U DLC vs 8U air-cooled chassis, and the DLC version fits twice the density and captures 92–98% of heat to water. At 109 kW per 64-GPU rack, air cooling is not practical; direct-to-chip is the standard design.</p></details>
+  <details><summary>Does liquid cooling cut the electricity bill?</summary><p>Yes, mainly through PUE: DTC halls run around PUE 1.05–1.15 versus 1.3–1.6 for air. An NVIDIA/Vertiv analysis cited by integrators found that moving 75% of heat to liquid cut facility power 27% and server fan power up to 80%. Power savings claims depend on your load profile — verify with the provider.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://2crsi.com/catalog/godi-18e2d-nv8-dlc-68462" target="_blank" rel="noopener nofollow">2CRSi — Godì 1.8E2D-NV8 DLC HGX B300 server</a><span class="d">~14 kW at 100% load; 5+5 redundant 3,000 W PSUs; 92% liquid heat capture; 42U rack max 109 kW; 8 integrated ConnectX-8 connections</span></li>
+  <li><a class="t" href="https://www.cisco.com/c/dam/en/us/solutions/collateral/global-partners/supermicro/nvidia-hgx-b300-liquid-cooled-ds.pdf" target="_blank" rel="noopener nofollow">Cisco/Supermicro — NVIDIA HGX B300 liquid-cooled datasheet</a><span class="d">4U DLC; 4 × 6,600 W 2+2 Titanium PSUs; 415 V rack PDU; in-rack/1.8 MW in-row CDU; 8 × 800G OSFP</span></li>
+  <li><a class="t" href="https://www.supermicro.com/datasheet/datasheet_SuperCluster_B300_2OU_Systems.pdf" target="_blank" rel="noopener nofollow">Supermicro — 2OU HGX B300 SuperCluster datasheet</a><span class="d">2-OU node up to 1,100 W GPU TDP; 132 kW power shelves; 250 kW in-rack CDU; 1.8 MW in-row CDU; DLC-2 up to 98% heat capture</span></li>
+  <li><a class="t" href="https://www.gigabyte.com/Enterprise/GIGAPOD-Rack-Scale/AI-DLC-Rack_NVIDIA-HGX-B300" target="_blank" rel="noopener nofollow">Gigabyte — NVIDIA HGX B300 GIGAPOD AI DLC rack</a><span class="d">Up to 109 kW rack; 6 × PDU 415 V 100 A 3-phase; in-rack 200 kW CDU at 4°C approach, 1+1 pumps</span></li>
+  <li><a class="t" href="https://www.opencompute.org/documents/oai-system-liquid-cooling-guidelines-in-ocp-template-mar-3-2023-update-pdf/" target="_blank" rel="noopener nofollow">Open Compute Project — System liquid cooling guidelines (Mar 2023)</a><span class="d">Cold plate 1–2 L/min; coolant ΔT 7.5–12°C = 1.25–2.0 L/min/kW (PG25); typical 10°C rise = 1.5 L/min/kW; supply temperature groups</span></li>
+  <li><a class="t" href="https://tpc.ashrae.org/FileDownload?idx=0c61b286-059f-46f1-9858-9af91968cf89" target="_blank" rel="noopener nofollow">ASHRAE — Liquid cooling resiliency guidance for cold plate deployments</a><span class="d">S-class inlet temperatures; heat capture ratio; manufacturer requirements; facility water classes</span></li>
+  <li><a class="t" href="https://coloprice.com/guides/liquid-cooling-guide/" target="_blank" rel="noopener nofollow">Coloprice — Liquid cooling for AI data centers (6 Aug 2026)</a><span class="d">DTC retrofit $28k–$42k per 42U rack; PUE 1.05–1.15; facility retrofit ~$2M/MW vs $11M+/MW new build; GB200 NVL72 120–132 kW</span></li>
+  <li><a class="t" href="https://qscompute.com/products/liquid-cooling/coolit-chx200-cdu/" target="_blank" rel="noopener nofollow">QS Compute — CoolIT CHx200 200 kW CDU</a><span class="d">200 kW L2L CDU, N+1 pumps, ±0.5°C, ~$80,000–$120,000</span></li>
+  <li><a class="t" href="https://www.douglasinsights.com/data-centre-liquid-cooling-market/" target="_blank" rel="noopener nofollow">Douglas Insights — Data centre liquid cooling market (24 Sep 2026)</a><span class="d">Blended $1,180/kW; cold plates $430–$680/kW; CDU/secondary loop $260–$420/kW; retrofit vs new build</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language engineering and cost reference compiled on 2026-12-30 (KST). Vendor specs, CDU prices and facility costs vary by configuration and site; confirm electrical design, floor loading and CDU capacity with your colocation provider and OEM before ordering. Figures exclude Korean VAT and installation labour.</div>

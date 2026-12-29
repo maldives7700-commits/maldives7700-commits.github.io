@@ -1,0 +1,101 @@
+<p class="lead">Monitoring 64 B300 GPUs does not cost much — unless you get the scrape interval and label cardinality wrong. NVIDIA’s <b>DCGM Exporter</b> ships <b>25 metric families enabled by default per GPU</b> (SM/memory clock, temperatures, power, energy, PCIe, utilisation, XID, framebuffer, NVLink bandwidth, row remap, profiling) and exposes <b>60–100+</b> more optional fields (ECC counters, violation counters, NVLink CRC/replay, per-profile metrics). Two labels — <code>gpu</code> and <code>hostname</code> — multiply every metric by GPU count. <b>Grafana Cloud</b> bills on active series at the 95th percentile, and <b>14–15 second scraping counts 4 data points per minute against a 1 DPM allowance, quadrupling the billable series</b>. This guide calculates the series count and monthly bill for 8, 32 and 64 GPUs, compares self-hosted Prometheus on a Korean PaaS, and lists the alerts that actually catch a dying GPU.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · NVIDIA DCGM Exporter metrics docs (12 Nov 2026) and profiling docs, Grafana Cloud pricing page and metrics-pricing docs (2026), Prometheus storage docs, OnPod pricing and disk speed add-on (Standard 2GB ₩42,525; 300 MB/s disk ₩20/hr)</dd></div>
+  <div><dt>DCGM Exporter default</dt><dd><b>25 numeric metric families + 1 label per GPU</b>: SM clock, mem clock, memory temp, GPU temp, power usage (W), total energy, PCIe TX/RX bytes, PCIe replay, GPU util, mem copy util, encoder/decoder util, XID errors, FB free/used/reserved, NVLink bandwidth, vGPU license, row remap correctable/uncorrectable/failure, driver label, GR engine active, tensor pipe active, DRAM active</dd></div>
+  <div><dt>Optional (commented) fields</dt><dd>ECC SBE/DBE volatile and aggregate, retired pages, NVLink CRC/replay/recovery errors, power/thermal/sync-boost violation counters, reliability violation, per-link NVLink throughput L0, profiling cycles (SM/FP32/FP16/Tensor/MMA), serial/brand/Inforom labels, VBIOS — enabling all roughly <b>60–100+ series per GPU</b></dd></div>
+  <div><dt>Grafana Cloud pricing</dt><dd>Free: <b>10,000 active series</b>, 14-day retention, $0 · Pro: <b>$19/month platform fee includes 10k active series</b>, then <b>$6.50 per 1,000 series</b>, 13-month retention · Enterprise from $3/1k series, $25k/year minimum. Billable series = <b>max(active series, total DPM ÷ included DPM)</b>; included DPM = 1 per series (60 s scrape); 15 s scrape = 4 DPM → <b>4× billable</b>; measured at 95th percentile (top ~36 h/month forgiven)</dd></div>
+  <div><dt>Worked bill — 64 GPUs, default metrics</dt><dd>64 × 26 = 1,664 GPU series + ~300 node/DCGM/switch series = <b>≈1,964 active series</b>. At 60 s (1 DPM): 1,964 → Pro $19 · At 15 s (4 DPM): 7,856 → Pro $19 + (7,856−10k → within 10k? no, 7,856 &lt; 10,000) → <b>$19</b> · With 60 metrics/GPU (3,840 + 300 = 4,140): 15 s → 16,560 billable → $19 + 6.56 × $6.50 ≈ <b>$61.64/month</b></dd></div>
+  <div><dt>Worked bill — 8 GPUs</dt><dd>8 × 26 = 208 + 100 node = 308 series → 15 s = 1,232 billable → <b>Free tier ($0)</b>; all the way to 10,000 billable series the Free plan suffices</dd></div>
+  <div><dt>Self-hosted alternative</dt><dd>Prometheus (compressed TSDB ~1–2 bytes per sample) for 2,000 series at 60 s = 2,000 × 1,440 × 30 × 1.5 B ≈ <b>130 MB/month</b>; fits an OnPod Standard 2GB app (₩42,525) + 300 MB/s disk add-on (₩20/hr ≈ ₩14,600/mo) ≈ <b>₩57,125/month</b> plus your own Grafana/labour — competitive with Grafana Cloud Pro ($61) only if you value your time at zero</dd></div>
+  <div><dt>Cardinality traps</dt><dd><code>gpu</code> × <code>hostname</code> × <code>modelName</code> per GPU; MIG instances add <code>GPU_I_PROFILE</code>/<code>GPU_I_ID</code> and multiply series; per-request labels (user_id, request_id) explode series to millions; scraping 64 nodes at 15 s with full profiling metrics is the single biggest cost driver</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="metrics">1. What to collect from an 8–64 GPU cluster</h2>
+<div class="tbl"><table>
+<thead><tr><th>Layer</th><th>Metrics that matter</th><th>Source</th><th>Series per unit (approx.)</th></tr></thead>
+<tbody>
+<tr><td class="n">GPU health</td><td>GPU temp, memory temp, power, total energy, SM/mem clock, XID errors, row remap failures, ECC DBE/SBE (optional), NVLink bandwidth, GPU util, tensor/DRAM active</td><td>DCGM Exporter</td><td>26 default / 40–75 with ECC and profiling</td></tr>
+<tr><td class="n">Node</td><td>CPU, memory, disk, network, NVMe temp/life, PSU, BMC/fan</td><td>node_exporter, IPMI exporter</td><td>300–800 per node</td></tr>
+<tr><td class="n">Fabric</td><td>Port errors, link flaps, throughput per 800G port, PFC/ECN (RoCE)</td><td>Switch Prometheus exporter / UFM / SNMP</td><td>100–500 per switch</td></tr>
+<tr><td class="n">Scheduler</td><td>Queue depth, job states, GPU allocation, pending pods</td><td>Slurm/Kueue/Kubernetes metrics</td><td>100–1,000</td></tr>
+<tr><td class="n">Application</td><td>Tokens/s, TTFT, request latency, batch size, GPU memory used, queue wait</td><td>vLLM/Triton/your app</td><td>10–50 per model replica (keep labels bounded)</td></tr>
+<tr><td class="n">Storage</td><td>NVMe throughput, latency, GDS errors, Lustre/Weka client metrics</td><td>node_exporter, GDS exporter</td><td>20–50 per node</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Keep per-request labels out of Prometheus.</b> User ID, request ID, prompt length bucket — cardinally exploding labels turn 2,000 series into 2 million. Put high-cardinality data in logs/traces, and keep metric labels to fixed enums (host, gpu, model, status).</p>
+
+<h2 id="cardinality">2. Count your series before choosing a plan</h2>
+<p>Series count = metric families × label-value combinations. Each GPU is its own <code>gpu</code> label value, so worry about the product of GPUs × metric families × replication.</p>
+<div class="tbl"><table>
+<thead><tr><th>Cluster</th><th>Default DCGM (26/GPU)</th><th>Extended DCGM (60/GPU)</th><th>Node exporter</th><th>Total default</th><th>Total extended</th></tr></thead>
+<tbody>
+<tr><td class="n">8 GPUs (1 node)</td><td>208</td><td>480</td><td>≈100</td><td>≈308</td><td>≈580</td></tr>
+<tr><td class="n">32 GPUs (4 nodes)</td><td>832</td><td>1,920</td><td>≈400</td><td>≈1,232</td><td>≈2,320</td></tr>
+<tr><td class="n">64 GPUs (8 nodes)</td><td>1,664</td><td>3,840</td><td>≈300–800</td><td>≈1,964–2,464</td><td>≈4,140–4,640</td></tr>
+<tr><td class="n">MIG (4 slices/GPU)</td><td colspan="2">× 4 plus GPU instance labels</td><td>—</td><td>× up to 4</td><td>× up to 4</td></tr>
+</tbody></table></div>
+
+<h2 id="grafana">3. Grafana Cloud: the 15-second scrape multiplier</h2>
+<p>Grafana Cloud’s metric billing is based on <b>billable series = max(active_series, total_DPM / included_DPM)</b>, measured at the 95th percentile. Pro includes 1 DPM per series (a 60 s scrape). A 15 s scrape sends 4 data points per series per minute, so the DPM term becomes 4 × series and — if that exceeds 10,000 — you pay for it.</p>
+<div class="tbl"><table>
+<thead><tr><th>Scenario</th><th>Active series</th><th>Scrape</th><th>Billable series</th><th>Plan cost</th><th>Overage</th><th>Monthly total</th></tr></thead>
+<tbody>
+<tr><td class="n">8 GPUs, default</td><td>308</td><td>15 s / 60 s</td><td>1,232 / 308</td><td>Free ($0)</td><td>$0</td><td><b>$0</b></td></tr>
+<tr><td class="n">32 GPUs, default</td><td>1,232</td><td>15 s</td><td>4,928</td><td>Free</td><td>$0</td><td><b>$0</b> (within 10k)</td></tr>
+<tr><td class="n">64 GPUs, default + node</td><td>1,964</td><td>15 s</td><td>7,856</td><td>Free / Pro</td><td>$0</td><td><b>$0</b> on Free; $19 on Pro</td></tr>
+<tr><td class="n">64 GPUs, extended (60/GPU)</td><td>4,140</td><td>15 s</td><td>16,560</td><td>Pro $19</td><td>6.56 × $6.50 = $42.64</td><td><b>$61.64</b></td></tr>
+<tr><td class="n">64 GPUs, extended</td><td>4,640</td><td>60 s</td><td>4,640</td><td>Pro $19</td><td>$0</td><td><b>$19</b> (or Free if ≤10k)</td></tr>
+<tr><td class="n">64 GPUs, extended + 15 s + 2 extra labels</td><td>≈9,000</td><td>15 s</td><td>36,000</td><td>Pro $19</td><td>26 × $6.50 = $169</td><td><b>$188</b></td></tr>
+</tbody></table></div>
+<p class="warnbox"><b>Fix the scrape interval before cutting metrics.</b> Moving from 15 s to 60 s for GPU metrics cuts the DPM term 4× with almost no loss for capacity monitoring (use 15–30 s only on the 4–6 health metrics you alert on, and 60 s for the rest). Grafana Cloud also bills usage at the 95th percentile, forgiving ~36 hours per month of spikes — transient test clusters barely move the bill, steady overages do.</p>
+
+<h2 id="selfhost">4. Self-hosted Prometheus on a Korean PaaS vs Grafana Cloud</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Monthly cost</th><th>What you get</th><th>Hidden cost</th></tr></thead>
+<tbody>
+<tr><td class="n">Grafana Cloud Free</td><td>$0</td><td>10k active series, 14-day retention, hosted Grafana</td><td>Less retention; 14 days may be too short for capacity planning</td></tr>
+<tr><td class="n">Grafana Cloud Pro</td><td>$19 + $6.50/1k over 10k at 1 DPM</td><td>13-month retention, hosted alerting, no servers</td><td>15 s scrape ×4 DPM; overages at 4× series</td></tr>
+<tr><td class="n">Self-hosted Prometheus on OnPod Standard 2GB</td><td>₩42,525 + disk add-on ≈ ₩14,600 (300 MB/s) = <b>₩57,125</b></td><td>2,000–5,000 series at 60 s, ~130–300 MB/month TSDB, full control</td><td>You operate Prometheus and Grafana (another app or a local dashboard); no off-site backup unless configured</td></tr>
+<tr><td class="n">Self-hosted on OnPod 4 GB CPU pod</td><td>₩147,825 (2 vCPU·4GB)</td><td>Larger series/retention and scrape concurrency</td><td>Still your labour; disk extra</td></tr>
+<tr><td class="n">Grafana Agent/Alloy + remote write to Cloud</td><td>Free tier + $0–$20</td><td>Local collection, cloud storage</td><td>Same DPM billing rules apply</td></tr>
+</tbody></table></div>
+<p>For a single 8–64 GPU cluster, <b>Grafana Cloud Free or Pro at 60 s scrape</b> is usually cheaper and less work than self-hosting. Self-host when you need long retention, data residency in Korea, or more than ~20k series. If data must stay in Korea, run Prometheus + Grafana on a Korean PaaS/VPC and keep a second copy in another zone.</p>
+
+<h2 id="alerts">5. Alerts that catch a dying GPU before the job does</h2>
+<ol class="steps">
+  <li><b>XID errors &gt; 0</b> — <code>DCGM_FI_DEV_XID_ERRORS</code>; any XID (especially 79, 48, 64, 94, 95) opens a ticket; 79 = GPU fallen off the bus.</li>
+  <li><b>Row remap failure</b> — <code>DCGM_FI_DEV_ROW_REMAP_FAILURE == 1</code> or uncorrectable remapped rows increasing → schedule RMA.</li>
+  <li><b>ECC DBE &gt; 0</b> — enable optional <code>DCGM_FI_DEV_ECC_DBE_VOL_TOTAL</code>; uncorrectable errors mean data corruption risk.</li>
+  <li><b>Thermal throttle</b> — GPU temp approaching vendor limit (e.g. &gt; 85–90°C) or power/thermal violation counters increasing; check CDU flow and inlet temperature.</li>
+  <li><b>Clock/power drop below expected</b> — SM clock and board power below 90% of expected under load suggests power cap, PSU or thermal issue.</li>
+  <li><b>NVLink bandwidth or errors</b> — NVLink throughput drop or CRC/replay errors → check NVSwitch and link.</li>
+  <li><b>GPU utilisation low while jobs are queued</b> — scheduler/Kubernetes queue depth vs GPU util — catches stuck NCCL or dataloader bottlenecks.</li>
+  <li><b>Node down / exporter absent</b> — <code>up == 0</code> for DCGM exporter → check node, IPMI, driver reload.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How many Prometheus series does one GPU produce with DCGM Exporter?</summary><p>The shipped default collector CSV enables 25 numeric metric families plus a driver label per GPU — about 26 series per GPU. Enabling optional ECC, violation, NVLink error and profiling metrics brings that to roughly 60–100+ series per GPU; MIG multiplies it per slice.</p></details>
+  <details><summary>What does Grafana Cloud cost for 64 GPUs?</summary><p>With default DCGM metrics (~2,000 active series), 64 GPUs fit the Free tier even at a 15-second scrape (7,856 billable series). With 60 metrics per GPU (~4,140 series) at 15 s, billable series become 16,560 and Grafana Cloud Pro costs about $61.64/month ($19 platform + $42.64 overage); at a 60-second scrape it drops to $19 or Free.</p></details>
+  <details><summary>Why does a 15-second scrape cost four times more than 60 seconds on Grafana Cloud?</summary><p>Grafana Cloud Pro includes 1 data point per minute (DPM) per active series, and billable series = max(active series, total DPM ÷ included DPM). A 15-second scrape sends 4 DPM, so the DPM term is 4× the series count before it is compared with the 10,000 included series.</p></details>
+  <details><summary>Can we self-host Prometheus in Korea for less?</summary><p>Prometheus compresses roughly 1–2 bytes per sample, so 2,000 series at 60 s is about 130 MB/month. On OnPod a Standard 2 GB app plus the 300 MB/s disk add-on is about ₩57,125/month — similar to Grafana Cloud Pro’s $61 for the same scale, but you operate both Prometheus and Grafana yourself.</p></details>
+  <details><summary>What is the single most important GPU alert?</summary><p>XID errors (DCGM_FI_DEV_XID_ERRORS) and row-remap failure. An XID 79 (GPU fallen off the bus) or an increasing uncorrectable ECC/row-remap count is a hardware fault; alerting on it immediately saves hours of failed multi-node training.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://docs.nvidia.com/datacenter/dcgm/latest/reference/dcgm-exporter-metrics.html" target="_blank" rel="noopener nofollow">NVIDIA — DCGM Exporter metrics (12 Nov 2026)</a><span class="d">Shipped default vs optional metrics; metric family names; health status; MIG labels</span></li>
+  <li><a class="t" href="https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/health-monitoring.html" target="_blank" rel="noopener nofollow">NVIDIA — DCGM health monitoring</a><span class="d">DCGM_EXP_GPU_HEALTH_STATUS values PASS/WARN/FAIL and error labels</span></li>
+  <li><a class="t" href="https://grafana.com/pricing/" target="_blank" rel="noopener nofollow">Grafana — Pricing</a><span class="d">Free 10k active series, 14-day retention; Pro $19/month + $6.50/1k series, 13-month retention; Enterprise from $3/1k</span></li>
+  <li><a class="t" href="https://grafana.com/docs/grafana-cloud/platform/pricing-and-usage/metrics/" target="_blank" rel="noopener nofollow">Grafana Cloud — Metrics pricing documentation</a><span class="d">Active series definition; billable series = max(active, DPM/included DPM); included 1 DPM; 95th percentile billing</span></li>
+  <li><a class="t" href="https://prometheus.io/docs/prometheus/latest/storage/" target="_blank" rel="noopener nofollow">Prometheus — Storage</a><span class="d">TSDB sample compression (~1–2 bytes per sample); retention configuration</span></li>
+  <li><a class="t" href="https://console.onpod.ai/docs/billing" target="_blank" rel="noopener nofollow">OnPod — Billing basics &amp; updates</a><span class="d">Standard 2GB ₩42,525; disk speed add-on ₩20/hr (300 MB/s); CPU pod/server pricing</span></li>
+  <li><a class="t" href="https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html" target="_blank" rel="noopener nofollow">NVIDIA — DCGM profiling metrics</a><span class="d">Per-profile metric families (SM, tensor, DRAM, PCIe cycles)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language observability-cost reference compiled on 2026-12-30 (KST). Series counts and bills depend on your scrape configuration, labels and retention; verify with a test scrape and each vendor’s calculator before choosing a plan. USD figures exclude Korean VAT and FX.</div>

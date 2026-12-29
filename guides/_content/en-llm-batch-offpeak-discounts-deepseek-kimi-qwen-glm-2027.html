@@ -1,0 +1,102 @@
+<p class="lead">Batch discounts are no longer only an OpenAI/Anthropic/Gemini feature. In December 2026 the discount map is: <b>OpenAI Batch 50%</b> (24 h), <b>Anthropic Batch 50%</b> (usually under 1 h, 24 h expiry), <b>Gemini Batch 50%</b> (48 h expiry), <b>Qwen batch half price</b> on Qwen3.8-Max and Qwen4 Max, <b>Kimi batch at 60% of standard</b> (40% off) on K3 and K3.1 Pro, and <b>DeepSeek half price off-peak</b> — peak is only 01:00–04:00 and 06:00–10:00 UTC on weekdays, everything else is half rate, and its batch discount does <b>not</b> stack with off-peak on the same tokens. GLM and MiniMax publish no batch discount as of 10 December 2026. On a 100M input / 20M output token job, the same work ranges from <b>$13.77</b> (DeepSeek V4.1 Flash off-peak with 90% cache hits) to <b>$400</b> (Sonnet 5.5 or GPT-6.2 Sol realtime). This guide compares the discounts, the windows and the non-stacking rules, with worked bills.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · OpenAI, Anthropic and Google batch pricing docs, DeepSeek official pricing (15 Dec 2026 capture), Kimi international pricing, Z.ai GLM pricing, MiniMax pricing, Qwen/Alibaba model pricing, Upstash-style provider matrix (tomrochette.com, 29 Dec 2026), su8.codes/oneaiapikey price captures (Dec 2026)</dd></div>
+  <div><dt>Batch (file) discounts</dt><dd>OpenAI <b>50%</b> (24 h window; 50,000 requests / 200 MB per batch; 2,000 batches/hour; results deleted after 30 days) · Anthropic <b>50%</b> (up to 100,000 requests or 256 MB; most jobs under 1 h; 24 h expiry unbilled; results 29 days) · Gemini <b>50%</b> (inline &lt;20 MB or JSONL up to 2 GB; 48 h expiry; results ~6 weeks; 20 GB storage; 100 concurrent jobs)</dd></div>
+  <div><dt>Chinese / open-weight batch</dt><dd>Qwen: batch <b>half price</b> on Qwen3.8-Max and Qwen4 Max · Kimi: batch at <b>60% of standard</b> on K3 and K3.1 Pro · DeepSeek: batch <b>50%</b> of real-time, but does not stack with off-peak · GLM and MiniMax: <b>no batch discount stated</b> (Dec 2026) · Fireworks: batch 50% off input and output; Together: separate batch price tab</dd></div>
+  <div><dt>Off-peak pricing</dt><dd>DeepSeek: peak = <b>01:00–04:00 and 06:00–10:00 UTC, Mon–Fri</b>, excluding Chinese public holidays; all other hours (including weekends) are <b>half price</b>. DeepSeek V4.1 Flash: $0.30/$1.20 peak → <b>$0.15/$0.60</b> off-peak; V4 Pro: $1.32/$3.96 → <b>$0.66/$1.98</b></dd></div>
+  <div><dt>Cache pricing</dt><dd>DeepSeek V4.1 Flash cache hit $0.006 peak / $0.003 off-peak (98% off input); Qwen4 Max cached $0.075 (95% off); Kimi K3.1 Pro cached $0.20 with 5-min/1-h cache writes; GLM-5.3 cached $0.26 (81% off); MiniMax M4 cache read $0.05; Fireworks cached input half price or less</dd></div>
+  <div><dt>Worked job — 100M in / 20M out</dt><dd>GPT-6.2 Sol or Claude Sonnet 5.5 ($2/$10): realtime <b>$400</b> → batch $200 · Gemini 4 Carbon ($4/$20): $800 → batch $400 · Kimi K3.1 Pro ($2/$10): $400 → batch (60%) <b>$240</b> · Qwen4 Max ($1.43/$4.28): $228.60 → batch <b>$114.30</b> · DeepSeek V4.1 Flash: $54 peak → off-peak <b>$27</b> → batch $27 · GLM-5.4 ($1.40/$4.40): $228 · MiniMax M4 ($0.80/$3.10): $142</dd></div>
+  <div><dt>With 90% cache hits</dt><dd>DeepSeek V4.1 Flash off-peak: 90M cached × $0.003 + 10M miss × $0.15 = $0.27 + $1.50 input, + $12 output = <b>$13.77</b> — half of the off-peak uncached $27, and 3.5% of a $400 Sonnet bill</dd></div>
+  <div><dt>Non-stacking rules</dt><dd>DeepSeek: batch and off-peak discounts do not stack on the same tokens. OpenAI: Batch vs Flex are separate lanes (Flex 2 h/8 h, Batch 24 h). Anthropic/Gemini: batch price is its own rate; cache hits may be reported differently inside batch — test a small job before planning savings</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="types">1. Three different discounts — do not add them up blindly</h2>
+<div class="tbl"><table>
+<thead><tr><th>Discount</th><th>What you give up</th><th>How it applies</th><th>Can it stack?</th></tr></thead>
+<tbody>
+<tr><td class="n">Batch / asynchronous</td><td>Latency (hours, not seconds); you submit a file and poll</td><td>A separate price list at 50–60% of standard (OpenAI, Anthropic, Gemini, Qwen, Kimi, DeepSeek, Fireworks)</td><td>With caching, sometimes inside the batch rate; with off-peak, not on DeepSeek</td></tr>
+<tr><td class="n">Off-peak / time-of-day</td><td>When the job runs (weekends/nights)</td><td>DeepSeek halves rates outside 01:00–04:00 &amp; 06:00–10:00 UTC weekdays; interactive traffic cannot move</td><td>Not with DeepSeek batch on the same tokens</td></tr>
+<tr><td class="n">Prompt / context caching</td><td>Nothing if the prefix repeats; requires stable prompt order</td><td>Cached input tokens at 2–20% of the input price (DeepSeek 98% off, Qwen 95%, Kimi 90%, GLM 81%)</td><td>Yes — cache hits are a token-level rate inside whatever lane you use</td></tr>
+<tr><td class="n">Flex / processing tiers</td><td>Some latency (OpenAI Flex 2 h 30% off, 8 h 40% off, per prior docs)</td><td>Per-request tier selection</td><td>Not with Batch (separate lane); caching applies</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>The 30-second rule:</b> if your job can wait a day → batch lane (50–60% off). If it can run at specific hours and the provider prices by time → off-peak (DeepSeek, 50%). If every request shares a long prefix → cache first (up to 98% off input). Most production bills use all three on different traffic classes.</p>
+
+<h2 id="providers">2. Batch discounts and limits, provider by provider</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Batch discount</th><th>Window / expiry</th><th>Limits</th><th>Off-peak</th></tr></thead>
+<tbody>
+<tr><td class="n">OpenAI</td><td><b>50%</b></td><td>24 h; results deleted after 30 days; expired partial billed</td><td>50,000 requests / 200 MB per batch; 2,000 batches/hour; queued-token pool by tier</td><td>Flex 2 h 30% / 8 h 40% (separate from Batch)</td></tr>
+<tr><td class="n">Anthropic</td><td><b>50%</b></td><td>Most &lt;1 h; 24 h expiry (unbilled if expired); results 29 days</td><td>100,000 requests or 256 MB; tier batch RPM/queue limits</td><td>None</td></tr>
+<tr><td class="n">Google Gemini</td><td><b>50%</b></td><td>48 h expiry; results ~6 weeks</td><td>Inline &lt;20 MB or JSONL up to 2 GB; 20 GB storage; 100 concurrent jobs</td><td>None</td></tr>
+<tr><td class="n">Qwen (Alibaba)</td><td><b>Half price</b> on Qwen3.8-Max and Qwen4 Max</td><td>Per model batch endpoint</td><td>Batch Chat / Batch File endpoints (docs note rows change)</td><td>None stated</td></tr>
+<tr><td class="n">Kimi (Moonshot)</td><td><b>60% of standard</b> (40% off) on K3 and K3.1 Pro</td><td>Asynchronous batch</td><td>K3.1 Pro standard $2/$10 → batch $1.20/$6.00</td><td>None</td></tr>
+<tr><td class="n">DeepSeek</td><td><b>50%</b> of real-time</td><td>Batch endpoint</td><td>Does not stack with off-peak</td><td><b>50% off-peak</b> (all hours except 01–04, 06–10 UTC weekdays)</td></tr>
+<tr><td class="n">Z.ai GLM</td><td>None stated (Dec 2026)</td><td>—</td><td>Cache storage limited-time free</td><td>None stated</td></tr>
+<tr><td class="n">MiniMax</td><td>None stated as of 10 Dec 2026</td><td>—</td><td>Legacy M3 carried a 1.5× priority tier</td><td>None</td></tr>
+<tr><td class="n">Fireworks / Together (hosts)</td><td>Fireworks batch 50% off input/output; Together separate batch price tab</td><td>Per host</td><td>Check per-model batch availability</td><td>Some hosts show DeepSeek at peak rates only</td></tr>
+</tbody></table></div>
+
+<h2 id="offpeak">3. DeepSeek off-peak: the clock is UTC, and weekends count</h2>
+<ul>
+  <li><b>Peak:</b> 01:00–04:00 and 06:00–10:00 <b>UTC</b>, Monday–Friday, excluding Chinese public holidays. In Seoul (UTC+9) that is <b>10:00–13:00 and 15:00–19:00</b> on weekdays — the Korean working afternoon.</li>
+  <li><b>Off-peak:</b> every other hour, including all weekend. A nightly batch started after 19:00 KST runs at half price. A job started at 15:00 KST on Tuesday pays peak.</li>
+  <li><b>Rates (V4.1 Flash):</b> peak $0.30 input / $0.006 cached / $1.20 output per 1M tokens; off-peak <b>$0.15 / $0.003 / $0.60</b>. V4 Pro: peak $1.32 / $0.044 / $3.96; off-peak $0.66 / $0.022 / $1.98.</li>
+  <li><b>Batch vs off-peak:</b> DeepSeek’s batch is 50% of real-time and does not combine with the off-peak discount on the same tokens. Pick the cheaper lane: a weekday-afternoon batch pays 50%; a weekend batch also pays 50%; a nightly real-time call pays 50% off-peak.</li>
+  <li><b>Third-party hosts:</b> Together and Fireworks list DeepSeek V4.1 Flash at DeepSeek’s peak rate with no off-peak line, so a workload that can wait is cheaper at DeepSeek’s own endpoint. Cached rates also differ (DeepSeek peak $0.044 vs Together $0.13 for V4 Pro).</li>
+</ul>
+
+<h2 id="bills">4. The same job on every lane</h2>
+<p>Job: <b>100M input + 20M output tokens</b> (e.g. 100,000 documents classified or summarised), no cache first, then with a 90% cached prefix.</p>
+<div class="tbl"><table>
+<thead><tr><th>Model (input/output per 1M)</th><th>Realtime</th><th>Batch</th><th>Off-peak</th><th>Best lane (no cache)</th><th>With 90% cache hits</th></tr></thead>
+<tbody>
+<tr><td class="n">GPT-6.2 Sol / Claude Sonnet 5.5 ($2 / $10)</td><td>$400</td><td><b>$200</b></td><td>—</td><td>$200</td><td>$238 realtime ($18 cached + $20 miss + $200 out); ≈$119 in batch</td></tr>
+<tr><td class="n">Gemini 4 Carbon ($4 / $20)</td><td>$800</td><td><b>$400</b></td><td>—</td><td>$400</td><td>$458 realtime ($18 + $40 + $400); ≈$229 in batch</td></tr>
+<tr><td class="n">Kimi K3.1 Pro ($2 / $10)</td><td>$400</td><td><b>$240</b> (60%)</td><td>—</td><td>$240</td><td>$238 realtime ($18 + $20 + $200); $142.80 in batch ($238 × 60%)</td></tr>
+<tr><td class="n">Qwen4 Max ($1.43 / $4.28)</td><td>$228.60</td><td><b>$114.30</b></td><td>—</td><td>$114.30</td><td>$106.65 realtime ($6.75 + $14.30 + $85.60); $53.33 in batch</td></tr>
+<tr><td class="n">DeepSeek V4.1 Flash ($0.30 / $1.20)</td><td>$54</td><td>$27</td><td><b>$27</b></td><td>$27</td><td><b>$13.77</b> off-peak ($0.27 + $1.50 + $12)</td></tr>
+<tr><td class="n">GLM-5.4 ($1.40 / $4.40)</td><td>$228</td><td>—</td><td>—</td><td>$228</td><td>$125.40 realtime ($23.40 + $14 + $88)</td></tr>
+<tr><td class="n">MiniMax M4 ($0.80 / $3.10)</td><td>$142</td><td>—</td><td>—</td><td>$142</td><td>$74.50 realtime ($4.50 + $8 + $62)</td></tr>
+</tbody></table></div>
+<p class="warnbox"><b>The cache column assumes 90% of input tokens hit the cache</b> at the listed cached-input rate (Sonnet/GPT ≈ $0.20, Gemini $0.20, Kimi $0.20, Qwen $0.075, DeepSeek $0.003 off-peak, GLM $0.26, MiniMax $0.05 per 1M) and all 20M output tokens at standard output rate. Real hit rates are often 50–80%, and Kimi’s default cache TTL is 5 minutes, so bursty jobs pay full input again. Measure <code>cached_tokens</code> from your own traffic. A cheap model that fails 10% of classifications and needs a re-run can also cost more than a 2× price difference.</p>
+
+<h2 id="choose">5. Choosing a lane: a decision checklist</h2>
+<ol class="steps">
+  <li><b>Is the job allowed to finish tomorrow?</b> Yes → batch lane first (OpenAI/Anthropic/Gemini 50%, Kimi 60%, Qwen 50%, DeepSeek 50%). No → realtime or off-peak.</li>
+  <li><b>Can it run at night or on weekends?</b> Yes and you use DeepSeek → off-peak realtime at 50% (no batch stacking). For DeepSeek weekday afternoons, batch at 50% matches off-peak.</li>
+  <li><b>Does the prompt share a long prefix?</b> Yes → put the stable system prompt and documents first and measure cache hits; DeepSeek’s 98% cache discount can beat batch by a wide margin.</li>
+  <li><b>Check expiry and storage rules:</b> batch results are deleted after 30 days (OpenAI) or expire in 24/48 h (Anthropic/Gemini); expired Anthropic jobs are unbilled but Gemini jobs beyond 48 h are not returned. Design your polling and storage around the window.</li>
+  <li><b>Check size limits:</b> 200 MB / 50,000 requests (OpenAI), 256 MB / 100,000 (Anthropic), 2 GB JSONL (Gemini). Chunk bigger jobs and track each chunk ID.</li>
+  <li><b>Check model quality on a 200-item sample first.</b> Run the sample in both lanes and compare accuracy/F1; a cheap lane that needs a retry is not cheap.</li>
+  <li><b>Watch off-peak time zones:</b> DeepSeek’s peak is defined in UTC; schedule cron in UTC, not KST, and remember Chinese public holidays are off-peak all day.</li>
+  <li><b>Do not pay list price for retries:</b> keep request IDs and idempotency; failed or expired batch output should be resubmitted only for missing items.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Which LLM providers offer 50% batch discounts in 2027?</summary><p>OpenAI, Anthropic, Google Gemini, Qwen (Qwen3.8-Max and Qwen4 Max), DeepSeek, and Fireworks on its hosted models list batch at 50% off. Kimi K3 and K3.1 Pro bill batch at 60% of standard (40% off). GLM and MiniMax published no batch discount as of 10 December 2026.</p></details>
+  <details><summary>When is DeepSeek off-peak cheaper than batch?</summary><p>Both are 50% off real-time, and they do not stack. DeepSeek off-peak applies to realtime calls outside 01:00–04:00 and 06:00–10:00 UTC on weekdays (including all weekend), so a nightly realtime workload pays the same 50% as a batch job without waiting for a batch queue.</p></details>
+  <details><summary>How much does a 100M input / 20M output job cost on DeepSeek V4.1 Flash?</summary><p>$54 realtime at peak, $27 off-peak or batch. If 90% of the input tokens hit the prompt cache at $0.003 per million, the off-peak bill falls to about $13.77.</p></details>
+  <details><summary>Can I combine prompt caching with batch pricing?</summary><p>Caching is a token-level rate and generally applies inside batch lanes, but the exact reporting varies by provider. Test a small batch job and check the usage fields (cached tokens) before budgeting the savings. On DeepSeek, batch does not stack with off-peak.</p></details>
+  <details><summary>What happens to a batch job that does not finish in time?</summary><p>OpenAI: results are deleted after 30 days, and partially expired jobs are billed for completed work. Anthropic: jobs expire at 24 hours and expired work is unbilled; results are kept 29 days. Gemini: 48-hour expiry and results available for about 6 weeks. Always store outputs you need outside the batch system.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://platform.openai.com/docs/guides/batch" target="_blank" rel="noopener nofollow">OpenAI — Batch API documentation</a><span class="d">50% discount; 24 h window; 50,000 requests / 200 MB; 2,000 batches/hour; 30-day result retention</span></li>
+  <li><a class="t" href="https://platform.claude.com/docs/en/build-with-claude/batch-processing" target="_blank" rel="noopener nofollow">Anthropic — Batch processing</a><span class="d">50% discount; 100,000 requests or 256 MB; most under 1 h; 24 h expiry unbilled; results 29 days</span></li>
+  <li><a class="t" href="https://cloud.google.com/model-garden/pricing" target="_blank" rel="noopener nofollow">Google — Gemini API pricing (Batch)</a><span class="d">50% batch discount; inline &lt;20 MB or JSONL up to 2 GB; 48 h expiry; 20 GB storage; 100 concurrent jobs</span></li>
+  <li><a class="t" href="https://api-docs.deepseek.com/quick_start/pricing/" target="_blank" rel="noopener nofollow">DeepSeek — API pricing</a><span class="d">Peak 01:00–04:00 &amp; 06:00–10:00 UTC weekdays; 50% off-peak; cache-hit rates; batch 50% not stacked with off-peak</span></li>
+  <li><a class="t" href="https://www.su8.codes/blog/chinese-llm-api-pricing" target="_blank" rel="noopener nofollow">SU8 Codes — Chinese LLM API pricing (15 Dec 2026)</a><span class="d">DeepSeek, GLM, Kimi and MiniMax international USD rates; Kimi batch 60% on K3/K3.1 Pro; cache write TTLs; MiniMax M4</span></li>
+  <li><a class="t" href="https://oneaiapikey.com/resources/blog/cheap-open-model-api-prices" target="_blank" rel="noopener nofollow">One API Key — Cheap open-model API prices (26 Nov 2026)</a><span class="d">Qwen4 Max $1.43/$4.28; Qwen3.8 Flash; host pricing; cache discount percentages; off-peak/batch differences</span></li>
+  <li><a class="t" href="https://tomrochette.com/agents/model-provider-feature-matrix/index.md" target="_blank" rel="noopener nofollow">Model provider feature matrix (29 Dec 2026)</a><span class="d">Batch/time discounts per provider: Qwen half, Anthropic half, DeepSeek off-peak instead of batch, Gemini half, MiniMax none, Kimi 60%, OpenAI half, GLM unverified</span></li>
+  <li><a class="t" href="https://maldives7700-commits.github.io/guides/en-openai-anthropic-batch-api-async-queue-cost-guide-2026.html" target="_blank" rel="noopener nofollow">Batch API Cost and Queue Design in 2026 (29 Dec 2026)</a><span class="d">Queue architecture, JSONL chunking and retry design for OpenAI/Anthropic/Gemini</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Discounts, time windows and non-stacking rules change frequently; prices are Dec 2026 list rates in USD and exclude Korean VAT, FX and card fees. Verify current terms on each provider’s pricing page before committing a large batch job.</div>

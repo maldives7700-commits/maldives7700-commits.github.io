@@ -1,0 +1,107 @@
+<p class="lead">A free or <b>₩14,175/month</b> OnPod Hobby app has <b>0.5 vCPU and 512 MB of RAM</b> (VAT included, always on); Standard gives <b>2 GB for ₩42,525/month</b>. A Node.js or Next.js server, a FastAPI/Django worker, and a Playwright browser all fit in different sizes: Node’s default heap would like up to 2 GB, Python workers take 60–120 MB each, and one headless Chromium tab needs <b>330–360 MB</b> by itself. This guide shows how to measure real RSS, set Node heap flags, run one Python worker, strip memory-hungry code, and decide when the ₩28,350/month jump to 2 GB is cheaper than the debugging time — with working numbers and an upgrade checklist.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · OnPod docs (app, billing), OnPod pricing update 3 Nov 2026 and updates 21–27 Dec 2026, Node.js CLI/V8 heap documentation, Gunicorn/Uvicorn worker guidance, browser memory benchmarks cited in OnPod hosting guide (hivenet, iron-mind)</dd></div>
+  <div><dt>OnPod plans (VAT incl.)</dt><dd>Free sleeping app: 512 MB, sleeps after 30 idle minutes, wakes in seconds · <b>Hobby ₩14,175/mo</b> (0.5 vCPU · 512 MB · 2 GB disk, ≈₩19.42/hr) · <b>Standard ₩42,525</b> (2 GB RAM · 5 GB disk) · Pro ₩103,950 · Business ₩207,900 · dedicated CPU pod 2 vCPU·4 GB ₩147,825 · 16 vCPU·128 GB server ₩2,300/hr (~₩1,679,000/mo)</dd></div>
+  <div><dt>What counts as memory</dt><dd>RSS = V8 heap + Node/C runtime + native addons + buffers + stacks. Node’s default old-space limit on 64-bit is about 2 GB (4 GB on newer versions with some settings); a 512 MB container is killed by the cgroup long before Node’s own limit</dd></div>
+  <div><dt>Typical RSS</dt><dd>Next.js SSR server 120–250 MB · Express/Fastify API 60–120 MB · FastAPI/Uvicorn 1 worker 60–120 MB · Gunicorn 2–4 workers 200–450 MB · pandas/numpy import 30–80 MB extra · headless Chromium (Playwright) <b>330–360 MB per browser</b> · Redis client 10–30 MB</dd></div>
+  <div><dt>Evidence of an OOM</dt><dd>HTTP 502/503 or connection reset, container exit code <b>137</b> (128+9 SIGKILL), restarts during a heavy endpoint, cgroup <code>memory.events</code> showing <code>oom_kill</code>; the app works locally and dies only on the 512 MB plan</dd></div>
+  <div><dt>Upgrade trigger</dt><dd>Steady RSS above <b>75–80%</b> of the plan (≈400 MB on 512 MB), or a single endpoint that spikes past 400 MB, or any need to run Chromium/Playwright, or more than one Python worker</dd></div>
+  <div><dt>Cost of the jump</dt><dd>Hobby 512 MB → Standard 2 GB: <b>₩28,350/month</b> (₩14,175 → ₩42,525). One hour of a developer’s time or a lost customer usually exceeds a month of the difference; do not spend days squeezing a 512 MB app that genuinely needs 1.2 GB</dd></div>
+  <div><dt>Downgrade path</dt><dd>Since 21 Dec 2026 OnPod supports <code>onpod app downgrade</code> — same address, data and DB connection; the switch takes about a minute and refuses to start if recent memory use is too close to the smaller plan</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="measure">1. Measure first: what your app actually uses</h2>
+<p>Before changing code, get three numbers: steady RSS after 10 minutes of real traffic, peak RSS during your heaviest endpoint, and whether the cgroup recorded an OOM kill.</p>
+<div class="tbl"><table>
+<thead><tr><th>Signal</th><th>Node.js</th><th>Python</th><th>Container/cgroup</th></tr></thead>
+<tbody>
+<tr><td class="n">Current usage</td><td><code>process.memoryUsage()</code> → rss, heapUsed, heapTotal, external, arrayBuffers</td><td><code>resource.getrusage(resource.RUSAGE_SELF).ru_maxrss</code> (KB on Linux); <code>tracemalloc</code></td><td><code>cat /sys/fs/cgroup/memory.current</code> vs <code>memory.max</code> (cgroup v2)</td></tr>
+<tr><td class="n">Peak</td><td>Log <code>heapUsed</code> every 30 s; compare over 24 h</td><td><code>ru_maxrss</code> is peak RSS for the process</td><td><code>cat /sys/fs/cgroup/memory.peak</code></td></tr>
+<tr><td class="n">OOM evidence</td><td>Exit code 137 in logs; container restart</td><td>same</td><td><code>cat /sys/fs/cgroup/memory.events</code> → <code>oom_kill N</code></td></tr>
+<tr><td class="n">OnPod view</td><td colspan="2">Console → Usage &amp; billing: utilization (CPU/memory) over 24 h/7 d/30 d, current hourly spend; CLI <code>onpod usage</code></td><td>Logs show restart reason and 502/503</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Use the heap, not “free memory”.</b> Linux reports most of a container’s memory as available because of page cache; the number the OOM killer looks at is the cgroup’s anonymous memory plus cache. Read <code>memory.current</code> and <code>memory.peak</code>, or Node’s <code>rss</code>, not <code>free</code>.</p>
+
+<h2 id="node">2. Node.js and Next.js on 512 MB</h2>
+<ul>
+  <li><b>Cap the heap:</b> start Node with <code>NODE_OPTIONS=--max-old-space-size=352</code> (or 384) so garbage collection happens earlier and the process stays under the cgroup limit. A 512 MB container has ~80–120 MB of non-heap memory (code, buffers, stacks, native modules); leaving the default 2 GB heap lets the process grow until the kernel kills it.</li>
+  <li><b>Next.js runtime:</b> a standalone server (<code>output: 'standalone'</code>) avoids shipping the whole <code>node_modules</code> tree; the runtime typically sits at 120–250 MB. Build memory is separate — if your build runs in a restricted build container, lower <code>--max-old-space-size</code> for the build too, or build in CI.</li>
+  <li><b>Streaming and buffers:</b> do not call <code>req.json()</code> on multi-megabyte uploads; stream to disk/object storage. Large base64 strings double memory (string + buffer). Set body-size limits (e.g. 1–5 MB) at the framework edge.</li>
+  <li><b>Leaks look like stairs:</b> log <code>heapUsed</code> every 30 s; a sawtooth that returns to the same baseline is normal GC; a staircase that never comes back is a leak (listeners, timers, caches without TTL, unbounded Maps).</li>
+  <li><b>Native modules and dev tooling:</b> do not run <code>next dev</code> or nodemon in production; use <code>node server.js</code>. Source maps and verbose logging add memory.</li>
+  <li><b>HTTP keep-alive and agents:</b> set sensible connection-pool limits to Postgres/Redis/HTTP providers; each idle socket holds buffers and a DB connection slot.</li>
+</ul>
+
+<h2 id="python">3. Python: FastAPI, Django and Gunicorn on 512 MB</h2>
+<div class="tbl"><table>
+<thead><tr><th>Stack</th><th>Typical RSS</th><th>512 MB safe?</th><th>How to fit</th></tr></thead>
+<tbody>
+<tr><td class="n">Uvicorn 1 worker + FastAPI</td><td>60–120 MB</td><td>Yes</td><td>Run a single async worker; no pandas/numpy import at startup if not needed</td></tr>
+<tr><td class="n">Gunicorn 2 workers (sync)</td><td>200–300 MB</td><td>Yes, tight</td><td>Start with 1 worker on 512 MB; add workers only after moving to 2 GB</td></tr>
+<tr><td class="n">Gunicorn 4 workers (Django)</td><td>350–500 MB+</td><td>No</td><td>Use 2 GB plan or 1–2 workers</td></tr>
+<tr><td class="n">pandas + numpy loaded in a request</td><td>+80–250 MB peak</td><td>Risky</td><td>Process data in chunks or a background job with its own memory; avoid loading full CSVs per request</td></tr>
+<tr><td class="n">Playwright / Chromium</td><td><b>330–360 MB per browser</b></td><td>No</td><td>2 GB plan or a browser-as-a-service; close pages and browsers in <code>finally</code></td></tr>
+<tr><td class="n">ML inference in-process</td><td>hundreds of MB–GB</td><td>No</td><td>Call an API or use a GPU pod; do not load models in the web container</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>One worker, not two:</b> on 0.5 vCPU / 512 MB, a second worker doubles RSS and gives little throughput. Use async workers for I/O-bound LLM calls.</li>
+  <li><b>Import cost:</b> measure <code>import</code> timing and RSS with <code>python -X importtime</code>; lazy-import heavy libraries inside the job that needs them.</li>
+  <li><b>Stream responses:</b> for LLM answers use <code>StreamingResponse</code> so you do not build the full string in memory; the same SSE rules as any stream apply.</li>
+  <li><b>Gunicorn preload:</b> <code>--preload</code> shares the application’s initial memory copy-on-write across workers, which can help on 2 GB but is not a cure for 512 MB with 4 workers.</li>
+  <li><b>Background jobs:</b> a job that parses a 100 MB file should run as a separate worker/pod or with streaming; running it in the web worker spikes RSS for every concurrent user.</li>
+</ul>
+
+<h2 id="workloads">4. What each workload needs — a sizing table</h2>
+<div class="tbl"><table>
+<thead><tr><th>Workload</th><th>Minimum plan</th><th>Monthly cost (VAT incl.)</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">Static site, landing page</td><td>Static site (free)</td><td>₩0</td><td>No runtime process; custom domains and HTTPS included</td></tr>
+<tr><td class="n">Webhook bot, cron, small API</td><td>Free sleeping app or Hobby</td><td>₩0 / ₩14,175</td><td>512 MB; sleeping apps wake on request; bots need always-on (no sleep)</td></tr>
+<tr><td class="n">Next.js SSR + auth + DB</td><td>Hobby 512 MB → Standard 2 GB</td><td>₩14,175 → ₩42,525</td><td>Node runtime 120–250 MB; builds and traffic spikes push past 400 MB</td></tr>
+<tr><td class="n">FastAPI + Postgres + Redis client</td><td>Hobby 512 MB</td><td>₩14,175</td><td>1 async worker, 60–120 MB + clients</td></tr>
+<tr><td class="n">Django + 2+ sync workers</td><td>Standard 2 GB</td><td>₩42,525</td><td>2 workers 200–300 MB plus headroom</td></tr>
+<tr><td class="n">Browser agent / Playwright</td><td>Standard 2 GB (or cloud browser)</td><td>₩42,525</td><td>Chromium 330–360 MB per browser plus Node and tabs</td></tr>
+<tr><td class="n">Continuous data processing / indexer</td><td>CPU pod 2 vCPU·4 GB</td><td>₩147,825</td><td>CPU and memory headroom for batch work</td></tr>
+<tr><td class="n">Large in-memory analysis</td><td>16 vCPU·128 GB server</td><td>₩2,300/hr (~₩1,679,000/mo)</td><td>Whole server, Seoul region; pay while on</td></tr>
+</tbody></table></div>
+
+<h2 id="steps">5. Eight-step fix for a crashing 512 MB app</h2>
+<ol class="steps">
+  <li><b>Confirm the OOM.</b> Check exit code 137, container restarts and cgroup <code>memory.events</code>; a 502 with no restart might be an app exception or a DB cert problem instead.</li>
+  <li><b>Find the time of the spike.</b> Compare the crash timestamp with access logs and the heaviest endpoint (large upload, search, report generation).</li>
+  <li><b>Set the runtime limits.</b> Node: <code>NODE_OPTIONS=--max-old-space-size=352</code>; Python: one worker (<code>--workers 1</code> / <code>uvicorn</code> single process); cap request body size.</li>
+  <li><b>Remove per-request heavy work.</b> Stream uploads to object storage; paginate DB queries; avoid loading full tables into memory; lazy-import heavy libraries.</li>
+  <li><b>Add memory logging.</b> Log RSS/heap every 30 s to the app log; read it after 24 hours to see steady and peak numbers.</li>
+  <li><b>Check leaks.</b> Unbounded in-memory caches, event listeners, timers and global arrays are the usual culprits; put TTLs on caches or move them to Redis.</li>
+  <li><b>Decide: stay on 512 MB or upgrade.</b> If steady usage is under ~400 MB and no endpoint spikes above it, stay. If not, run <code>onpod app upgrade</code> to Standard 2 GB (₩42,525/month) — or <code>onpod app downgrade</code> later when traffic drops.</li>
+  <li><b>Re-measure after a week.</b> Use the console’s 7-day utilization view; right-size down if the 2 GB plan is consistently below 40% used.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much memory does a 512 MB OnPod app really have?</summary><p>The Hobby plan gives 512 MB RAM, 0.5 vCPU and 2 GB disk for ₩14,175/month including VAT, billed hourly while running. The free sleeping app also has 512 MB but sleeps after 30 idle minutes and wakes on the next visit.</p></details>
+  <details><summary>What Node heap size should I set on a 512 MB container?</summary><p>Set <code>NODE_OPTIONS=--max-old-space-size=352</code> (or 384). The container needs 80–120 MB for code, buffers, native modules and stacks; leaving Node’s ~2 GB default lets the heap grow until the kernel OOM-kills the process.</p></details>
+  <details><summary>Why does my app get killed only on the 512 MB plan?</summary><p>Exit code 137 or an <code>oom_kill</code> event in <code>/sys/fs/cgroup/memory.events</code> means the cgroup hit its limit. Common causes: two or more Python workers, a large JSON or file body, pandas loading a full file, a memory leak, or Chromium being started in the app.</p></details>
+  <details><summary>When should I upgrade to 2 GB?</summary><p>When steady RSS exceeds about 400 MB, a single request spikes past 400 MB, you need more than one Python worker, or you run a headless browser. Standard 2 GB costs ₩42,525/month — ₩28,350 more than Hobby — and one hour of debugging usually costs more than that.</p></details>
+  <details><summary>Can I move back to a smaller plan later?</summary><p>Yes. Since 21 December 2026 <code>onpod app downgrade</code> moves an app to a smaller plan in about a minute with the same address, data and DB connection; it refuses if recent memory use is too close to the smaller plan’s limit.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://console.onpod.ai/docs/app" target="_blank" rel="noopener nofollow">OnPod Docs — Deploy your app</a><span class="d">App shapes; free sleeping app 512 MB; Hobby 0.5 vCPU · 512 MB · ₩14,175/mo; Standard 2 GB ₩42,525; bots; pause/sleep/delete</span></li>
+  <li><a class="t" href="https://console.onpod.ai/docs/billing" target="_blank" rel="noopener nofollow">OnPod — Billing basics</a><span class="d">Hourly billing; disk, DB and static IP charges; usage overview 24h/7d/30d; spend caps</span></li>
+  <li><a class="t" href="https://onpod.ai/updates" target="_blank" rel="noopener nofollow">OnPod — Updates (Nov–Dec 2026)</a><span class="d">3 Nov 2026 price table (Hobby ₩14,175, Standard ₩42,525, Pro ₩103,950, Business ₩207,900; CPU pods); 21 Dec 2026 <code>onpod app downgrade</code>; 26 Dec 2026 128 GB CPU server ₩2,300/hr</span></li>
+  <li><a class="t" href="https://nodejs.org/api/cli.html" target="_blank" rel="noopener nofollow">Node.js — CLI documentation (<code>--max-old-space-size</code>)</a><span class="d">V8 old-space heap flags and defaults</span></li>
+  <li><a class="t" href="https://nodejs.org/api/process.html#processmemoryusage" target="_blank" rel="noopener nofollow">Node.js — process.memoryUsage()</a><span class="d">rss, heapTotal, heapUsed, external, arrayBuffers definitions</span></li>
+  <li><a class="t" href="https://docs.gunicorn.org/en/stable/settings.html" target="_blank" rel="noopener nofollow">Gunicorn — Settings (workers, preload)</a><span class="d">Worker count and <code>--preload</code> behaviour</span></li>
+  <li><a class="t" href="https://hivenet.com/post/playwright-memory-usage" target="_blank" rel="noopener nofollow">Hivenet — Playwright memory usage</a><span class="d">Chromium browser memory footprint (~330–360 MB) cited for browser-agent sizing</span></li>
+  <li><a class="t" href="https://www.kernel.org/doc/Documentation/cgroup-v2.txt" target="_blank" rel="noopener nofollow">Linux kernel — cgroup v2 memory interface</a><span class="d">memory.current, memory.max, memory.peak, memory.events (oom_kill)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language engineering reference compiled on 2026-12-30 (KST). Memory measurements depend on your framework, dependencies and traffic; take your own numbers from the console and cgroup files before resizing. Plan prices are OnPod’s 3 November 2026 rates including VAT.</div>

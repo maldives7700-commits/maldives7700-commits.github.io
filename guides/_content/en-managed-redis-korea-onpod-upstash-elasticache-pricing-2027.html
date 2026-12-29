@@ -1,0 +1,101 @@
+<p class="lead">Redis is the quiet line item in a Korean AI app: a queue for the agent, session state, a rate limiter, a cache in front of Postgres. On <b>OnPod</b>, a Seoul-based PaaS, Redis runs next to your app at <b>₩23,625/month for 1 GB</b> including VAT (Dev 256 MB is free), reachable only from your own OnPod apps, with AOF persistence but <b>no automatic backups</b>. On <b>Upstash</b> the same gigabyte costs <b>$20/month fixed</b> or <b>$0.20 per 100,000 commands</b> pay-as-you-go — which is $100.25/month at 50 million commands. <b>ElastiCache Valkey</b> is about <b>$14.97/month</b> for a t4g.small node in US East, and <b>Redis Cloud Essentials</b> about <b>$18–$22/month</b>. This guide compares the five realistic options for a Korean team in 2027 on billing unit, memory, persistence, network access and won cost per month.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · OnPod managed DB/Redis docs and 3 Nov 2026 pricing update, Upstash pricing &amp; 2026 comparisons, Redis Cloud pricing (via Upstash, Jun 2026), AWS ElastiCache pricing (US East list, Nov 2026), hisandeep Redis hosting comparison (16 Dec 2026); USD at ₩1,350</dd></div>
+  <div><dt>OnPod Redis (Seoul)</dt><dd>Billed hourly, plan = memory cap: <b>Dev 256 MB free</b> (1 per account) · <b>Basic 1 GB ₩23,625/mo</b> (VAT incl.) · Pro 2 GB ₩42,525 · Business 4 GB ₩80,325. Internal-only (OnPod apps only, no laptop/outside access), password-protected, <b>no TLS</b>; AOF persistence across restarts; <b>no automatic backup/restore</b>; deleted kept 7 days; full = writes rejected, no eviction</dd></div>
+  <div><dt>Upstash</dt><dd>Free 250 MB + 500,000 commands/month. Pay-as-you-go <b>$0.20 per 100,000 commands + $0.25/GB-month storage</b>, first 200 GB bandwidth free; fixed plans 250 MB <b>$10</b>, 1 GB <b>$20</b>, 5 GB $100/month with unlimited commands; scales to zero</dd></div>
+  <div><dt>Redis Cloud</dt><dd>Free 30 MB; Essentials shared from <b>$5/mo (250 MB)</b>, 1 GB around <b>$18–$22/mo</b>; Pro dedicated from <b>$200/mo minimum</b> (includes modules: RedisJSON, RediSearch, RedisTimeSeries, RedisBloom). HA doubles paid memory; Active-Active multiplies it again</dd></div>
+  <div><dt>AWS ElastiCache</dt><dd>Node (US East, 730 h): cache.t4g.micro Valkey <b>$0.0128/hr ≈ $9.34/mo</b>; cache.t4g.small Valkey <b>$0.0205/hr ≈ $14.97</b> (1.37 GiB), Redis OSS $0.0256/hr ≈ $18.69. Serverless Valkey $0.084/GB-hr + $0.0023/million ECPU (min 100 MB → $6.13/mo idle); Redis OSS $0.125/GB-hr, min 1 GB → $91.25/mo</dd></div>
+  <div><dt>Same workload, 1 GB + 50M commands/mo</dt><dd>OnPod Basic 1 GB <b>₩23,625</b> (≈$17.50 incl. VAT; ≈$15.91 net for a VAT-registered business) · Upstash PAYG <b>$100.25</b> · Upstash Fixed 1 GB <b>$20</b> · Redis Cloud Essentials 1 GB ≈$18–$22 · ElastiCache t4g.small Valkey ≈$14.97 (US East) · ElastiCache Serverless Valkey ≈$61.43</dd></div>
+  <div><dt>Persistence &amp; safety</dt><dd>OnPod: AOF, no backups → keep critical data in Postgres. Upstash: durable with replication on paid plans, scales to zero. ElastiCache: Multi-AZ, backups and snapshots available (extra cost). Redis Cloud: HA and backups by plan</dd></div>
+  <div><dt>Network &amp; residency</dt><dd>OnPod Redis is Seoul-only and private to your OnPod apps. ElastiCache sits in your AWS VPC in <code>ap-northeast-2</code> (priced higher than US East). Upstash and Redis Cloud are global managed services — choose a nearby region and check where backups and metadata live</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="units">1. Every provider bills a different unit</h2>
+<p>Before comparing prices, look at what the meter counts. Two Redis services with the same monthly fee can differ 5× at real command volume.</p>
+<div class="tbl"><table>
+<thead><tr><th>Service</th><th>Billing unit</th><th>What happens when you grow</th><th>Hidden limit</th></tr></thead>
+<tbody>
+<tr><td class="n">OnPod Redis</td><td>Memory plan, billed hourly</td><td>Jump to the next memory tier (1 → 2 → 4 GB)</td><td>No eviction: when memory is full, <b>writes are rejected</b> — set TTLs and monitor used_memory</td></tr>
+<tr><td class="n">Upstash (PAYG)</td><td>Per 100K commands + GB-month storage</td><td>Cost grows linearly with traffic — cheap at low traffic, expensive at high traffic</td><td>$0.20/100K means 50M commands = $100/month before storage</td></tr>
+<tr><td class="n">Upstash (Fixed)</td><td>Flat monthly plan, unlimited commands</td><td>Move to a larger GB plan</td><td>250 MB plan is $10, not $10 per GB — 1 GB is $20</td></tr>
+<tr><td class="n">Redis Cloud Essentials</td><td>Provisioned memory (shared)</td><td>Next GB tier; ops-per-second cap on Essentials</td><td>HA doubles memory billed; some modules only on Pro ($200/mo min)</td></tr>
+<tr><td class="n">ElastiCache node</td><td>Node-hour (730 h/month)</td><td>Bigger node type; pay whether busy or idle</td><td>AWS recommends treating ~75% of listed memory as usable (replication buffers/overhead)</td></tr>
+<tr><td class="n">ElastiCache Serverless</td><td>GB-hours stored + ECPUs</td><td>Auto-scales; billed on higher of storage/DPM</td><td>Minimum billed storage: 100 MB Valkey, 1 GB Redis OSS → idle Redis OSS ≈ $91/month</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>The crossover that surprises teams:</b> Upstash PAYG is the cheapest option at 1 million commands a month (about $2.25) and one of the most expensive at 50 million ($100.25). Upstash’s own 1 GB Fixed plan ($20) or a small ElastiCache/OnPod plan wins once traffic is steady. Measure your actual monthly command count from <code>INFO commandstats</code> before choosing a per-command plan.</p>
+
+<h2 id="onpod">2. OnPod Redis — the Seoul option that lives inside your app</h2>
+<ul>
+  <li><b>Price:</b> Dev 256 MB free (1 per account); Basic 1 GB <b>₩23,625/month</b>; Pro 2 GB ₩42,525; Business 4 GB ₩80,325 (VAT included, billed hourly). A VAT-registered business recovers the 10% VAT, so the net is about ₩21,477 (≈$15.91) for 1 GB.</li>
+  <li><b>Setup:</b> choose Redis under New DB in the console, or run <code>onpod db create --name myapp-cache --engine redis --plan dev</code>. Attach it with <code>--attach-db</code> and <code>REDIS_URL</code> is injected into your app (you can attach Postgres and Redis to one app with two <code>--attach-db</code> flags).</li>
+  <li><b>Network:</b> internal-only — reachable from your OnPod apps in Seoul, never public; laptops and outside servers cannot connect. The app user gets data commands only, no admin commands. Password-protected, <b>no TLS</b>.</li>
+  <li><b>Persistence:</b> data survives restarts on disk (AOF), but there is <b>no automatic backup or restore</b>; deleted Redis is kept 7 days. Keep anything you cannot lose in Postgres.</li>
+  <li><b>Memory behaviour:</b> the plan is the memory cap. When full, writes are rejected and no data is evicted — unlike a cache configured with <code>allkeys-lru</code>. Set TTLs on sessions and cache keys, and alert before 80% usage.</li>
+  <li><b>Good fit:</b> BullMQ, Celery or Sidekiq queues; session stores; rate limiting; small caches for a Next.js, Django or FastAPI app already hosted on OnPod. <b>Bad fit:</b> you need Redis modules (search/JSON/timeseries), you need to connect from another cloud, or you need point-in-time backups.</li>
+</ul>
+
+<h2 id="global">3. Upstash, Redis Cloud and ElastiCache in Korean won</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>1 GB + 5M commands/mo</th><th>1 GB + 50M commands/mo</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">OnPod Basic 1 GB (Seoul)</td><td><b>₩23,625</b> (₩21,477 net)</td><td><b>₩23,625</b> (flat)</td><td>Private, Seoul, AOF, no backups, no TLS</td></tr>
+<tr><td class="n">Upstash PAYG</td><td>$10.25 (≈₩13,838)</td><td><b>$100.25</b> (≈₩135,338)</td><td>$0.20/100K commands + $0.25 storage; scales to zero</td></tr>
+<tr><td class="n">Upstash Fixed 1 GB</td><td>$20 (≈₩27,000)</td><td>$20 (≈₩27,000)</td><td>Unlimited commands, 100 GB bandwidth</td></tr>
+<tr><td class="n">Redis Cloud Essentials 1 GB</td><td>≈$18–$22 (≈₩24,300–₩29,700)</td><td>≈$18–$22</td><td>Shared; ops/sec cap; Redis 8 modules on Pro</td></tr>
+<tr><td class="n">ElastiCache t4g.small Valkey (US East)</td><td>$14.97 (≈₩20,210)</td><td>$14.97</td><td>Node-hour; 1.37 GiB; Seoul region adds a premium; VPC setup, backups extra</td></tr>
+<tr><td class="n">ElastiCache Serverless Valkey (US East)</td><td>≈$61.43 (≈₩82,931)</td><td>higher (ECPU scales)</td><td>1 GB + 50M 1-KB ECPUs; min 100 MB storage</td></tr>
+<tr><td class="n">ElastiCache Serverless Redis OSS (US East)</td><td>≈$91.42 idle minimum</td><td>≈$91.42+</td><td>1 GB minimum storage × $0.125/GB-hr = $91.25 before compute</td></tr>
+</tbody></table></div>
+<p>USD prices are US East list (Nov 2026) before Korean VAT/reverse charge and card FX; OnPod is VAT-included won. For a VAT-registered Korean company, add ~0.8–1.5% card FX to the USD routes, and treat reverse-charge VAT as neutral.</p>
+
+<h2 id="persist">4. Persistence, TLS and failover — the part the price table hides</h2>
+<div class="tbl"><table>
+<thead><tr><th>Feature</th><th>OnPod Redis</th><th>Upstash</th><th>Redis Cloud</th><th>ElastiCache</th></tr></thead>
+<tbody>
+<tr><td class="n">TLS in transit</td><td>No (password, private network)</td><td>Yes (HTTPS/TLS)</td><td>Yes</td><td>Yes (in-transit encryption)</td></tr>
+<tr><td class="n">Reachable from outside</td><td>No — OnPod apps only</td><td>Public endpoint + REST</td><td>Public/VPC peering</td><td>VPC only</td></tr>
+<tr><td class="n">Persistence</td><td>AOF across restarts</td><td>Managed replication/durability</td><td>RDB/AOF by plan</td><td>Snapshots, Multi-AZ optional</td></tr>
+<tr><td class="n">Automatic backup / PITR</td><td><b>No</b> (deleted kept 7 days)</td><td>Paid plans</td><td>Paid plans</td><td>Backups/snapshots (extra)</td></tr>
+<tr><td class="n">Eviction on full</td><td>Writes rejected, no eviction</td><td>Managed eviction policies</td><td>Configurable</td><td>Configurable <code>maxmemory-policy</code></td></tr>
+<tr><td class="n">Modules (JSON, Search, TS)</td><td>Core Redis commands only</td><td>Upstash Search separately</td><td>Pro plan</td><td>Valkey/Redis OSS; modules limited</td></tr>
+<tr><td class="n">Failover</td><td>Managed by OnPod (no replica option)</td><td>Multi-region replicas (paid)</td><td>HA doubles memory</td><td>Multi-AZ replica (extra node)</td></tr>
+</tbody></table></div>
+<p class="warnbox"><b>“No backups” is a design decision, not a bug.</b> OnPod’s 1 GB plan is a cache/queue store, not a system of record. If losing the queue on a disk event is unacceptable, use a durable queue (Postgres-backed jobs, SQS, Upstash with replication) or an ElastiCache Multi-AZ setup, and keep Redis for what you can rebuild.</p>
+
+<h2 id="pick">5. How to pick in 2027</h2>
+<ol class="steps">
+  <li><b>Already on OnPod in Seoul?</b> Start with Dev 256 MB free; move to Basic 1 GB (₩23,625) when you outgrow it. The private network, won invoice and low latency are the reasons to stay.</li>
+  <li><b>Serverless/edge app with bursty traffic?</b> Upstash PAYG is cheapest below ~2–3 million commands a month and scales to zero; switch to its Fixed 1 GB plan once steady traffic exceeds ~10 million commands.</li>
+  <li><b>AWS-native shop?</b> ElastiCache t4g.small on Valkey (about $15/month in US East) is the lowest list price, but add VPC/NAT, snapshots, Multi-AZ and Seoul-region premium to the real cost.</li>
+  <li><b>Need RedisJSON, RediSearch, TimeSeries or Active-Active?</b> Redis Cloud Pro ($200/month minimum) is the only one of these with the full module set.</li>
+  <li><b>Need point-in-time backup of session/queue state?</b> Choose ElastiCache Multi-AZ, Redis Cloud or Upstash paid durability — OnPod explicitly has no auto backup.</li>
+  <li><b>Estimate memory first.</b> Sessions at ~2–5 KB each, 10,000 users ≈ 20–50 MB; job payloads and caches dominate. Measure <code>used_memory_peak</code> after a normal week before picking a plan.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Redis cost on OnPod in Korea?</summary><p>Dev 256 MB is free (one per account), Basic 1 GB is ₩23,625 per month including VAT, Pro 2 GB ₩42,525 and Business 4 GB ₩80,325, billed hourly. Prices were set on 3 November 2026; a VAT-registered business recovers the 10% VAT.</p></details>
+  <details><summary>Can I connect to OnPod Redis from my laptop or another server?</summary><p>No. OnPod Redis is internal-only and reachable only from your OnPod apps in Seoul; the app user gets data commands only, with a password and no TLS. Use <code>onpod ssh</code> or run a command inside the app to inspect it.</p></details>
+  <details><summary>Is OnPod Redis the same as an LRU cache that evicts old keys?</summary><p>No. The plan is the memory cap and when it is full, writes are rejected and no data is evicted. Set TTLs on cache and session keys and monitor memory use; run <code>INFO memory</code> or use the console DB page.</p></details>
+  <details><summary>When is Upstash per-command billing worse than ElastiCache?</summary><p>At 50 million commands a month with 1 GB stored, Upstash pay-as-you-go costs about $100 versus about $15 for an ElastiCache t4g.small Valkey node in US East ($20 for Upstash Fixed 1 GB). Below a few million commands a month, Upstash is cheaper and scales to zero.</p></details>
+  <details><summary>Does OnPod Redis back up my data?</summary><p>No automatic backups or restores. Data persists on disk (AOF) across restarts, and deleted Redis is kept for 7 days, but OnPod’s docs say to keep critical data in Postgres. Use another provider with backups if the data is a system of record.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://console.onpod.ai/docs/db" target="_blank" rel="noopener nofollow">OnPod Docs — Managed Postgres and Redis</a><span class="d">Redis plans by memory; internal-only, no TLS; AOF; no auto backup; deleted kept 7 days; CLI commands</span></li>
+  <li><a class="t" href="https://onpod.ai/updates" target="_blank" rel="noopener nofollow">OnPod — Updates (3 Nov 2026 Redis and price table)</a><span class="d">Redis Dev 256MB free; Basic 1GB ₩23,625; Pro 2GB ₩42,525; Business 4GB ₩80,325</span></li>
+  <li><a class="t" href="https://upstash.com/blog/redis-pricing-comparison-every-major-provider-in-2026-with-numbers" target="_blank" rel="noopener nofollow">Upstash — Redis pricing comparison of major providers (3 Jun 2026)</a><span class="d">Upstash PAYG $0.20/100K commands + $0.25/GB; Fixed plans $10–$1,500; Redis Cloud Essentials/Pro; ElastiCache comparison</span></li>
+  <li><a class="t" href="https://upstash.com/blog/upstash-vs-redis-cloud-a-2026-comparison" target="_blank" rel="noopener nofollow">Upstash — Upstash vs Redis Cloud (11 Jun 2026)</a><span class="d">Free tiers; Redis Cloud Essentials from $5; Pro $200 minimum; bandwidth pricing</span></li>
+  <li><a class="t" href="https://aws.amazon.com/elasticache/pricing/" target="_blank" rel="noopener nofollow">AWS — Amazon ElastiCache pricing</a><span class="d">Valkey vs Redis OSS serverless rates; minimum metered storage 100 MB / 1 GB; ECPU definition</span></li>
+  <li><a class="t" href="https://www.hisandeep.com/blog/redis-hosting-compared" target="_blank" rel="noopener nofollow">Redis hosting compared: Upstash, Redis Cloud, ElastiCache (16 Dec 2026)</a><span class="d">Node-hour list prices: cache.t4g.micro/small Valkey; 1 GB + 50M commands monthly cost table</span></li>
+  <li><a class="t" href="https://en.wikipedia.org/wiki/Redis" target="_blank" rel="noopener nofollow">Redis — licensing and Valkey fork reference</a><span class="d">Background on Redis OSS vs Valkey naming used in the AWS rows</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language cost reference compiled on 2026-12-30 (KST). Cloud prices, currencies and plan limits change; USD figures are US East list before Korean VAT, FX and card fees. Verify in each provider console before choosing a plan.</div>

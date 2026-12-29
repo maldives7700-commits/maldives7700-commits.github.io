@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fitting Node.js, Next.js and Python in 512 MB on a Korean PaaS (OnPod Hobby): OOM Diagnosis, --max-old-space-size, Worker Count and Upgrade Math</title>
+<meta name="description" content="OnPod Hobby costs ₩14,175/month incl. VAT for 0.5 vCPU, 512 MB and 2 GB disk; Standard 2 GB is ₩42,525. In 512 MB, Node should run with NODE_OPTIONS=--max-old-space-size=352, Next.js SSR uses 120–250 MB, FastAPI needs one async worker (60–120 MB), Gunicorn 2 workers take 200–300 MB and headless Chromium 330–360 MB. Diagnose OOM by exit code 137 and /sys/fs/cgroup/memory.events oom_kill; upgrade when steady RSS passes ~400 MB. Includes a sizing table and the 8-step fix; downgrade is supported since 21 Dec 2026.">
+<meta name="keywords" content="OnPod 512MB OOM, Node max-old-space-size 512MB, Next.js memory limit, Gunicorn workers 512MB, FastAPI memory usage, container exit code 137, cgroup memory.events oom_kill, OnPod pricing Hobby, Playwright Chromium memory, PaaS OOM Korea 2027">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="Fitting Node.js, Next.js and Python in 512 MB on a Korean PaaS (OnPod Hobby): OOM Diagnosis, --max-old-space-size, Worker Count and Upgrade Math">
+<meta property="og:description" content="OnPod Hobby costs ₩14,175/month incl. VAT for 0.5 vCPU, 512 MB and 2 GB disk; Standard 2 GB is ₩42,525. In 512 MB, Node should run with NODE_OPTIONS=--max-old-space-size=352, Next.js SSR uses 120–250 MB, FastAPI needs one async worker (60–120 MB), Gunicorn 2 workers take 200–300 MB and headless Chromium 330–360 MB. Diagnose OOM by exit code 137 and /sys/fs/cgroup/memory.events oom_kill; upgrade when steady RSS passes ~400 MB. Includes a sizing table and the 8-step fix; downgrade is supported since 21 Dec 2026.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-paas-512mb-memory-oom-node-python-tuning-2027.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-paas-512mb-memory-oom-node-python-tuning-2027.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Fitting Node.js, Next.js and Python in 512 MB on a Korean PaaS (OnPod Hobby): OOM Diagnosis, --max-old-space-size, Worker Count and Upgrade Math","item":"https://maldives7700-commits.github.io/guides/en-paas-512mb-memory-oom-node-python-tuning-2027.html"}]},{"@type":"Article","headline":"Fitting Node.js, Next.js and Python in 512 MB on a Korean PaaS (OnPod Hobby): OOM Diagnosis, --max-old-space-size, Worker Count and Upgrade Math","description":"OnPod Hobby costs ₩14,175/month incl. VAT for 0.5 vCPU, 512 MB and 2 GB disk; Standard 2 GB is ₩42,525. In 512 MB, Node should run with NODE_OPTIONS=--max-old-space-size=352, Next.js SSR uses 120–250 MB, FastAPI needs one async worker (60–120 MB), Gunicorn 2 workers take 200–300 MB and headless Chromium 330–360 MB. Diagnose OOM by exit code 137 and /sys/fs/cgroup/memory.events oom_kill; upgrade when steady RSS passes ~400 MB. Includes a sizing table and the 8-step fix; downgrade is supported since 21 Dec 2026.","url":"https://maldives7700-commits.github.io/guides/en-paas-512mb-memory-oom-node-python-tuning-2027.html","datePublished":"2026-12-30","dateModified":"2026-12-30","inLanguage":"en","isAccessibleForFree":true,"articleSection":"웹 개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-paas-512mb-memory-oom-node-python-tuning-2027.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much memory does a 512 MB OnPod app really have?","acceptedAnswer":{"@type":"Answer","text":"The Hobby plan gives 512 MB RAM, 0.5 vCPU and 2 GB disk for ₩14,175/month including VAT, billed hourly while running. The free sleeping app also has 512 MB but sleeps after 30 idle minutes and wakes on the next visit."}},{"@type":"Question","name":"What Node heap size should I set on a 512 MB container?","acceptedAnswer":{"@type":"Answer","text":"Set NODE_OPTIONS=--max-old-space-size=352 (or 384). The container needs 80–120 MB for code, buffers, native modules and stacks; leaving Node’s ~2 GB default lets the heap grow until the kernel OOM-kills the process."}},{"@type":"Question","name":"Why does my app get killed only on the 512 MB plan?","acceptedAnswer":{"@type":"Answer","text":"Exit code 137 or an oom_kill event in /sys/fs/cgroup/memory.events means the cgroup hit its limit. Common causes: two or more Python workers, a large JSON or file body, pandas loading a full file, a memory leak, or Chromium being started in the app."}},{"@type":"Question","name":"When should I upgrade to 2 GB?","acceptedAnswer":{"@type":"Answer","text":"When steady RSS exceeds about 400 MB, a single request spikes past 400 MB, you need more than one Python worker, or you run a headless browser. Standard 2 GB costs ₩42,525/month — ₩28,350 more than Hobby — and one hour of debugging usually costs more than that."}},{"@type":"Question","name":"Can I move back to a smaller plan later?","acceptedAnswer":{"@type":"Answer","text":"Yes. Since 21 December 2026 onpod app downgrade moves an app to a smaller plan in about a minute with the same address, data and DB connection; it refuses if recent memory use is too close to the smaller plan’s limit."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/web-dev/">웹 개발</a></nav>
+<header class="post">
+<p class="kicker">ONPOD 512MB · OOM · NODE &amp; PYTHON MEMORY · 2027</p>
+<h1>Fitting Node.js, Next.js and Python in 512 MB on a Korean PaaS (OnPod Hobby): OOM Diagnosis, --max-old-space-size, Worker Count and Upgrade Math</h1>
+<p class="postmeta"><b>2026-12-30 확인</b> · 읽는 시간 약 12분 · 공식 출처 8곳 대조</p>
+<p class="postmeta">웹 개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">A free or <b>₩14,175/month</b> OnPod Hobby app has <b>0.5 vCPU and 512 MB of RAM</b> (VAT included, always on); Standard gives <b>2 GB for ₩42,525/month</b>. A Node.js or Next.js server, a FastAPI/Django worker, and a Playwright browser all fit in different sizes: Node’s default heap would like up to 2 GB, Python workers take 60–120 MB each, and one headless Chromium tab needs <b>330–360 MB</b> by itself. This guide shows how to measure real RSS, set Node heap flags, run one Python worker, strip memory-hungry code, and decide when the ₩28,350/month jump to 2 GB is cheaper than the debugging time — with working numbers and an upgrade checklist.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · OnPod docs (app, billing), OnPod pricing update 3 Nov 2026 and updates 21–27 Dec 2026, Node.js CLI/V8 heap documentation, Gunicorn/Uvicorn worker guidance, browser memory benchmarks cited in OnPod hosting guide (hivenet, iron-mind)</dd></div>
+  <div><dt>OnPod plans (VAT incl.)</dt><dd>Free sleeping app: 512 MB, sleeps after 30 idle minutes, wakes in seconds · <b>Hobby ₩14,175/mo</b> (0.5 vCPU · 512 MB · 2 GB disk, ≈₩19.42/hr) · <b>Standard ₩42,525</b> (2 GB RAM · 5 GB disk) · Pro ₩103,950 · Business ₩207,900 · dedicated CPU pod 2 vCPU·4 GB ₩147,825 · 16 vCPU·128 GB server ₩2,300/hr (~₩1,679,000/mo)</dd></div>
+  <div><dt>What counts as memory</dt><dd>RSS = V8 heap + Node/C runtime + native addons + buffers + stacks. Node’s default old-space limit on 64-bit is about 2 GB (4 GB on newer versions with some settings); a 512 MB container is killed by the cgroup long before Node’s own limit</dd></div>
+  <div><dt>Typical RSS</dt><dd>Next.js SSR server 120–250 MB · Express/Fastify API 60–120 MB · FastAPI/Uvicorn 1 worker 60–120 MB · Gunicorn 2–4 workers 200–450 MB · pandas/numpy import 30–80 MB extra · headless Chromium (Playwright) <b>330–360 MB per browser</b> · Redis client 10–30 MB</dd></div>
+  <div><dt>Evidence of an OOM</dt><dd>HTTP 502/503 or connection reset, container exit code <b>137</b> (128+9 SIGKILL), restarts during a heavy endpoint, cgroup <code>memory.events</code> showing <code>oom_kill</code>; the app works locally and dies only on the 512 MB plan</dd></div>
+  <div><dt>Upgrade trigger</dt><dd>Steady RSS above <b>75–80%</b> of the plan (≈400 MB on 512 MB), or a single endpoint that spikes past 400 MB, or any need to run Chromium/Playwright, or more than one Python worker</dd></div>
+  <div><dt>Cost of the jump</dt><dd>Hobby 512 MB → Standard 2 GB: <b>₩28,350/month</b> (₩14,175 → ₩42,525). One hour of a developer’s time or a lost customer usually exceeds a month of the difference; do not spend days squeezing a 512 MB app that genuinely needs 1.2 GB</dd></div>
+  <div><dt>Downgrade path</dt><dd>Since 21 Dec 2026 OnPod supports <code>onpod app downgrade</code> — same address, data and DB connection; the switch takes about a minute and refuses to start if recent memory use is too close to the smaller plan</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#measure">1. Measure first: what your app actually uses</a></li>
+<li><a href="#node">2. Node.js and Next.js on 512 MB</a></li>
+<li><a href="#python">3. Python: FastAPI, Django and Gunicorn on 512 MB</a></li>
+<li><a href="#workloads">4. What each workload needs — a sizing table</a></li>
+<li><a href="#steps">5. Eight-step fix for a crashing 512 MB app</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="measure">1. Measure first: what your app actually uses</h2>
+<p>Before changing code, get three numbers: steady RSS after 10 minutes of real traffic, peak RSS during your heaviest endpoint, and whether the cgroup recorded an OOM kill.</p>
+<div class="tbl"><table>
+<thead><tr><th>Signal</th><th>Node.js</th><th>Python</th><th>Container/cgroup</th></tr></thead>
+<tbody>
+<tr><td class="n">Current usage</td><td><code>process.memoryUsage()</code> → rss, heapUsed, heapTotal, external, arrayBuffers</td><td><code>resource.getrusage(resource.RUSAGE_SELF).ru_maxrss</code> (KB on Linux); <code>tracemalloc</code></td><td><code>cat /sys/fs/cgroup/memory.current</code> vs <code>memory.max</code> (cgroup v2)</td></tr>
+<tr><td class="n">Peak</td><td>Log <code>heapUsed</code> every 30 s; compare over 24 h</td><td><code>ru_maxrss</code> is peak RSS for the process</td><td><code>cat /sys/fs/cgroup/memory.peak</code></td></tr>
+<tr><td class="n">OOM evidence</td><td>Exit code 137 in logs; container restart</td><td>same</td><td><code>cat /sys/fs/cgroup/memory.events</code> → <code>oom_kill N</code></td></tr>
+<tr><td class="n">OnPod view</td><td colspan="2">Console → Usage &amp; billing: utilization (CPU/memory) over 24 h/7 d/30 d, current hourly spend; CLI <code>onpod usage</code></td><td>Logs show restart reason and 502/503</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Use the heap, not “free memory”.</b> Linux reports most of a container’s memory as available because of page cache; the number the OOM killer looks at is the cgroup’s anonymous memory plus cache. Read <code>memory.current</code> and <code>memory.peak</code>, or Node’s <code>rss</code>, not <code>free</code>.</p>
+
+<h2 id="node">2. Node.js and Next.js on 512 MB</h2>
+<ul>
+  <li><b>Cap the heap:</b> start Node with <code>NODE_OPTIONS=--max-old-space-size=352</code> (or 384) so garbage collection happens earlier and the process stays under the cgroup limit. A 512 MB container has ~80–120 MB of non-heap memory (code, buffers, stacks, native modules); leaving the default 2 GB heap lets the process grow until the kernel kills it.</li>
+  <li><b>Next.js runtime:</b> a standalone server (<code>output: 'standalone'</code>) avoids shipping the whole <code>node_modules</code> tree; the runtime typically sits at 120–250 MB. Build memory is separate — if your build runs in a restricted build container, lower <code>--max-old-space-size</code> for the build too, or build in CI.</li>
+  <li><b>Streaming and buffers:</b> do not call <code>req.json()</code> on multi-megabyte uploads; stream to disk/object storage. Large base64 strings double memory (string + buffer). Set body-size limits (e.g. 1–5 MB) at the framework edge.</li>
+  <li><b>Leaks look like stairs:</b> log <code>heapUsed</code> every 30 s; a sawtooth that returns to the same baseline is normal GC; a staircase that never comes back is a leak (listeners, timers, caches without TTL, unbounded Maps).</li>
+  <li><b>Native modules and dev tooling:</b> do not run <code>next dev</code> or nodemon in production; use <code>node server.js</code>. Source maps and verbose logging add memory.</li>
+  <li><b>HTTP keep-alive and agents:</b> set sensible connection-pool limits to Postgres/Redis/HTTP providers; each idle socket holds buffers and a DB connection slot.</li>
+</ul>
+
+<h2 id="python">3. Python: FastAPI, Django and Gunicorn on 512 MB</h2>
+<div class="tbl"><table>
+<thead><tr><th>Stack</th><th>Typical RSS</th><th>512 MB safe?</th><th>How to fit</th></tr></thead>
+<tbody>
+<tr><td class="n">Uvicorn 1 worker + FastAPI</td><td>60–120 MB</td><td>Yes</td><td>Run a single async worker; no pandas/numpy import at startup if not needed</td></tr>
+<tr><td class="n">Gunicorn 2 workers (sync)</td><td>200–300 MB</td><td>Yes, tight</td><td>Start with 1 worker on 512 MB; add workers only after moving to 2 GB</td></tr>
+<tr><td class="n">Gunicorn 4 workers (Django)</td><td>350–500 MB+</td><td>No</td><td>Use 2 GB plan or 1–2 workers</td></tr>
+<tr><td class="n">pandas + numpy loaded in a request</td><td>+80–250 MB peak</td><td>Risky</td><td>Process data in chunks or a background job with its own memory; avoid loading full CSVs per request</td></tr>
+<tr><td class="n">Playwright / Chromium</td><td><b>330–360 MB per browser</b></td><td>No</td><td>2 GB plan or a browser-as-a-service; close pages and browsers in <code>finally</code></td></tr>
+<tr><td class="n">ML inference in-process</td><td>hundreds of MB–GB</td><td>No</td><td>Call an API or use a GPU pod; do not load models in the web container</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>One worker, not two:</b> on 0.5 vCPU / 512 MB, a second worker doubles RSS and gives little throughput. Use async workers for I/O-bound LLM calls.</li>
+  <li><b>Import cost:</b> measure <code>import</code> timing and RSS with <code>python -X importtime</code>; lazy-import heavy libraries inside the job that needs them.</li>
+  <li><b>Stream responses:</b> for LLM answers use <code>StreamingResponse</code> so you do not build the full string in memory; the same SSE rules as any stream apply.</li>
+  <li><b>Gunicorn preload:</b> <code>--preload</code> shares the application’s initial memory copy-on-write across workers, which can help on 2 GB but is not a cure for 512 MB with 4 workers.</li>
+  <li><b>Background jobs:</b> a job that parses a 100 MB file should run as a separate worker/pod or with streaming; running it in the web worker spikes RSS for every concurrent user.</li>
+</ul>
+
+<h2 id="workloads">4. What each workload needs — a sizing table</h2>
+<div class="tbl"><table>
+<thead><tr><th>Workload</th><th>Minimum plan</th><th>Monthly cost (VAT incl.)</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">Static site, landing page</td><td>Static site (free)</td><td>₩0</td><td>No runtime process; custom domains and HTTPS included</td></tr>
+<tr><td class="n">Webhook bot, cron, small API</td><td>Free sleeping app or Hobby</td><td>₩0 / ₩14,175</td><td>512 MB; sleeping apps wake on request; bots need always-on (no sleep)</td></tr>
+<tr><td class="n">Next.js SSR + auth + DB</td><td>Hobby 512 MB → Standard 2 GB</td><td>₩14,175 → ₩42,525</td><td>Node runtime 120–250 MB; builds and traffic spikes push past 400 MB</td></tr>
+<tr><td class="n">FastAPI + Postgres + Redis client</td><td>Hobby 512 MB</td><td>₩14,175</td><td>1 async worker, 60–120 MB + clients</td></tr>
+<tr><td class="n">Django + 2+ sync workers</td><td>Standard 2 GB</td><td>₩42,525</td><td>2 workers 200–300 MB plus headroom</td></tr>
+<tr><td class="n">Browser agent / Playwright</td><td>Standard 2 GB (or cloud browser)</td><td>₩42,525</td><td>Chromium 330–360 MB per browser plus Node and tabs</td></tr>
+<tr><td class="n">Continuous data processing / indexer</td><td>CPU pod 2 vCPU·4 GB</td><td>₩147,825</td><td>CPU and memory headroom for batch work</td></tr>
+<tr><td class="n">Large in-memory analysis</td><td>16 vCPU·128 GB server</td><td>₩2,300/hr (~₩1,679,000/mo)</td><td>Whole server, Seoul region; pay while on</td></tr>
+</tbody></table></div>
+
+<h2 id="steps">5. Eight-step fix for a crashing 512 MB app</h2>
+<ol class="steps">
+  <li><b>Confirm the OOM.</b> Check exit code 137, container restarts and cgroup <code>memory.events</code>; a 502 with no restart might be an app exception or a DB cert problem instead.</li>
+  <li><b>Find the time of the spike.</b> Compare the crash timestamp with access logs and the heaviest endpoint (large upload, search, report generation).</li>
+  <li><b>Set the runtime limits.</b> Node: <code>NODE_OPTIONS=--max-old-space-size=352</code>; Python: one worker (<code>--workers 1</code> / <code>uvicorn</code> single process); cap request body size.</li>
+  <li><b>Remove per-request heavy work.</b> Stream uploads to object storage; paginate DB queries; avoid loading full tables into memory; lazy-import heavy libraries.</li>
+  <li><b>Add memory logging.</b> Log RSS/heap every 30 s to the app log; read it after 24 hours to see steady and peak numbers.</li>
+  <li><b>Check leaks.</b> Unbounded in-memory caches, event listeners, timers and global arrays are the usual culprits; put TTLs on caches or move them to Redis.</li>
+  <li><b>Decide: stay on 512 MB or upgrade.</b> If steady usage is under ~400 MB and no endpoint spikes above it, stay. If not, run <code>onpod app upgrade</code> to Standard 2 GB (₩42,525/month) — or <code>onpod app downgrade</code> later when traffic drops.</li>
+  <li><b>Re-measure after a week.</b> Use the console’s 7-day utilization view; right-size down if the 2 GB plan is consistently below 40% used.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much memory does a 512 MB OnPod app really have?</summary><p>The Hobby plan gives 512 MB RAM, 0.5 vCPU and 2 GB disk for ₩14,175/month including VAT, billed hourly while running. The free sleeping app also has 512 MB but sleeps after 30 idle minutes and wakes on the next visit.</p></details>
+  <details><summary>What Node heap size should I set on a 512 MB container?</summary><p>Set <code>NODE_OPTIONS=--max-old-space-size=352</code> (or 384). The container needs 80–120 MB for code, buffers, native modules and stacks; leaving Node’s ~2 GB default lets the heap grow until the kernel OOM-kills the process.</p></details>
+  <details><summary>Why does my app get killed only on the 512 MB plan?</summary><p>Exit code 137 or an <code>oom_kill</code> event in <code>/sys/fs/cgroup/memory.events</code> means the cgroup hit its limit. Common causes: two or more Python workers, a large JSON or file body, pandas loading a full file, a memory leak, or Chromium being started in the app.</p></details>
+  <details><summary>When should I upgrade to 2 GB?</summary><p>When steady RSS exceeds about 400 MB, a single request spikes past 400 MB, you need more than one Python worker, or you run a headless browser. Standard 2 GB costs ₩42,525/month — ₩28,350 more than Hobby — and one hour of debugging usually costs more than that.</p></details>
+  <details><summary>Can I move back to a smaller plan later?</summary><p>Yes. Since 21 December 2026 <code>onpod app downgrade</code> moves an app to a smaller plan in about a minute with the same address, data and DB connection; it refuses if recent memory use is too close to the smaller plan’s limit.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://console.onpod.ai/docs/app" target="_blank" rel="noopener nofollow">OnPod Docs — Deploy your app</a><span class="d">App shapes; free sleeping app 512 MB; Hobby 0.5 vCPU · 512 MB · ₩14,175/mo; Standard 2 GB ₩42,525; bots; pause/sleep/delete</span></li>
+  <li><a class="t" href="https://console.onpod.ai/docs/billing" target="_blank" rel="noopener nofollow">OnPod — Billing basics</a><span class="d">Hourly billing; disk, DB and static IP charges; usage overview 24h/7d/30d; spend caps</span></li>
+  <li><a class="t" href="https://onpod.ai/updates" target="_blank" rel="noopener nofollow">OnPod — Updates (Nov–Dec 2026)</a><span class="d">3 Nov 2026 price table (Hobby ₩14,175, Standard ₩42,525, Pro ₩103,950, Business ₩207,900; CPU pods); 21 Dec 2026 <code>onpod app downgrade</code>; 26 Dec 2026 128 GB CPU server ₩2,300/hr</span></li>
+  <li><a class="t" href="https://nodejs.org/api/cli.html" target="_blank" rel="noopener nofollow">Node.js — CLI documentation (<code>--max-old-space-size</code>)</a><span class="d">V8 old-space heap flags and defaults</span></li>
+  <li><a class="t" href="https://nodejs.org/api/process.html#processmemoryusage" target="_blank" rel="noopener nofollow">Node.js — process.memoryUsage()</a><span class="d">rss, heapTotal, heapUsed, external, arrayBuffers definitions</span></li>
+  <li><a class="t" href="https://docs.gunicorn.org/en/stable/settings.html" target="_blank" rel="noopener nofollow">Gunicorn — Settings (workers, preload)</a><span class="d">Worker count and <code>--preload</code> behaviour</span></li>
+  <li><a class="t" href="https://hivenet.com/post/playwright-memory-usage" target="_blank" rel="noopener nofollow">Hivenet — Playwright memory usage</a><span class="d">Chromium browser memory footprint (~330–360 MB) cited for browser-agent sizing</span></li>
+  <li><a class="t" href="https://www.kernel.org/doc/Documentation/cgroup-v2.txt" target="_blank" rel="noopener nofollow">Linux kernel — cgroup v2 memory interface</a><span class="d">memory.current, memory.max, memory.peak, memory.events (oom_kill)</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-always-on-ai-agent-hosting-cost-paas-2027.html"><span class="gcat">AI·개발</span><span class="gt">What an Always-On AI Agent Costs to Host in 2027: 24/7 Worker, Browser RAM, Queue and Postgres — Monthly Bills at 1 and 10 Concurrent Users</span><span class="gd">An always-on AI agent is four bills: worker, browser, state and tokens. On On…</span></a>
+<a class="gcard" href="en-sse-streaming-llm-proxy-timeout-korea-paas-2027.html"><span class="gcat">웹 개발</span><span class="gt">SSE Streaming for LLM Apps in Production 2027: nginx proxy_buffering, Cloudflare 524 at 125s, OnPod 95/300/600s Limits and Cloud Run Timeouts</span><span class="gd">Streaming LLM answers break on buffering or timeouts, not on the model. nginx…</span></a>
+<a class="gcard" href="python-toolchain-uv-ruff-fastapi-litestar-granian-2026.html"><span class="gcat">웹 개발</span><span class="gt">Python 웹·툴체인 실무 비교 (2026년 12월) — uv·Ruff·FastAPI·Litestar·Granian 벤치·패키징</span><span class="gd">uv는 Apache-2.0/MIT 이중 라이선스로 pip·poetry·pyenv·pipx 등을 대체하고 공식 표현으로 pip보다 10~10…</span></a>
+<a class="gcard" href="en-managed-postgres-korea-tax-invoice-pricing-2027.html"><span class="gcat">AI·개발</span><span class="gt">Managed Postgres With a Korean Tax Invoice in 2027: OnPod vs Neon, Supabase, Aurora and Cloud SQL — Storage, Connections, PITR and Monthly Bills</span><span class="gd">OnPod gives a Korean-tax-invoice managed Postgres: free Dev 10GB, Basic ₩27,0…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 741편과 생활 가이드 2099편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language engineering reference compiled on 2026-12-30 (KST). Memory measurements depend on your framework, dependencies and traffic; take your own numbers from the console and cgroup files before resizing. Plan prices are OnPod’s 3 November 2026 rates including VAT.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-30 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

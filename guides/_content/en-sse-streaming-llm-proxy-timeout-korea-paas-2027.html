@@ -1,0 +1,137 @@
+<p class="lead">A streaming LLM answer works on localhost and then breaks in production for one of three reasons: an intermediary <b>buffers</b> the response, an <b>idle timeout</b> closes a quiet stream, or a <b>total timeout</b> cuts a long generation. The numbers differ by layer: nginx defaults to <code>proxy_buffering on</code> and a <b>60-second</b> <code>proxy_read_timeout</code>; Cloudflare returns a <b>524</b> after a <b>125-second</b> proxy read timeout; Envoy’s route request timeout is <b>15 seconds</b>; Google API Gateway’s streaming deadline defaults to <b>15 seconds</b>; Cloud Run defaults to <b>5 minutes</b> total. On OnPod, the default URL waits <b>95 seconds</b> for a response to start, custom domains and the direct URL <b>300 seconds</b> (<code>onpod pod response-timeout</code> up to <b>600</b>), and <b>streaming has no limit</b> once bytes are flowing. This guide configures every layer and gives a copy-paste SSE recipe.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · OnPod docs (app: gateway timeout, WebSocket idle, upload limits), nginx proxy module docs, Cloudflare Error 524 docs, Google Cloud API Gateway streaming docs (16 Dec 2026), Cloud Run request timeout docs, AWS ALB/Azure/Envoy documented defaults via SSE proxy references, MDN EventSource</dd></div>
+  <div><dt>OnPod</dt><dd>Default URL <code>your-site.onpod.ai</code>: response must start within <b>95 s</b>; custom domains <b>300 s</b>; direct URL <code>your-site.direct.onpod.ai</code> <b>300 s</b>, can raise with <code>onpod pod response-timeout</code> to <b>600 s</b>. “Streaming has no limit.” WebSockets on the default URL close after ~<b>100 s idle</b> (heartbeat every 20–30 s, or use the direct URL/custom domain). Upload bodies: 50 s default, 300 s direct</dd></div>
+  <div><dt>nginx</dt><dd><code>proxy_buffering on</code> by default; <code>X-Accel-Buffering: no</code> disables it per response; <code>proxy_read_timeout</code> default <b>60 s</b> between successive upstream reads (not a total limit); use HTTP/1.1, <code>Connection ""</code>, <code>gzip off</code>, <code>proxy_cache off</code></dd></div>
+  <div><dt>Cloudflare proxy</dt><dd>Error <b>524</b> if the origin does not respond within the Proxy Read Timeout — <b>125 seconds</b> by default; Proxy Write Timeout is <b>30 seconds</b> and cannot be adjusted; Enterprise can raise the 524 timeout up to <b>6,000 seconds</b>. Send response headers and an initial comment immediately; keep heartbeats flowing</dd></div>
+  <div><dt>Cloud Run / Google API Gateway</dt><dd>Cloud Run request timeout default <b>5 minutes</b> total, configurable up to 60 minutes. API Gateway streaming deadline default <b>15 seconds</b>, maximum 3,600 s; on SSE/chunked HTTP the deadline is a wall-clock bound (not idle); gRPC/WebSocket idle 300 s, total 3,600 s</dd></div>
+  <div><dt>ALB / Envoy</dt><dd>AWS ALB connection idle timeout default <b>60 s</b> (configurable 1–4,000 s). Envoy <code>stream_idle_timeout</code> default <b>5 minutes</b>; route request timeout default <b>15 s</b>. Google Cloud external HTTPS LB default total timeout <b>30 s</b> for SSE unless raised</dd></div>
+  <div><dt>SSE basics</dt><dd><code>Content-Type: text/event-stream</code>; events end with a blank line; lines starting with <code>:</code> are comments (use as heartbeat); <code>retry:</code> sets reconnection delay; <code>id:</code> enables <code>Last-Event-ID</code> resume; EventSource auto-reconnects. HTTP/1.1 browsers allow ~6 connections per domain — use HTTP/2 or <code>fetch</code> + <code>ReadableStream</code></dd></div>
+  <div><dt>Billing while streaming</dt><dd>Tokens generated are billed even if the client disconnects mid-stream (BizRouter settles tokens already generated; OpenAI/Anthropic bill output tokens produced). Abort the upstream request when the client goes away — do not let orphaned streams burn budget</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="layers">1. Where a stream breaks: seven layers and their defaults</h2>
+<div class="tbl"><table>
+<thead><tr><th>Layer</th><th>Default that breaks SSE</th><th>Type</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td class="n">Your framework</td><td>Buffers the response body until the handler returns</td><td>Buffering</td><td>Use a streaming response type and flush after each event; test direct to the app with no proxy</td></tr>
+<tr><td class="n">App server / WSGI</td><td>Sync worker blocked by one long request; gzip middleware batches events</td><td>Buffering / worker starvation</td><td>Async server (uvicorn/gunicorn workers), disable compression for <code>text/event-stream</code>, one worker per concurrent stream</td></tr>
+<tr><td class="n">nginx</td><td><code>proxy_buffering on</code>; <code>proxy_read_timeout 60s</code></td><td>Buffering + idle</td><td><code>X-Accel-Buffering: no</code>; <code>proxy_buffering off; proxy_cache off; gzip off; proxy_read_timeout 3600s; proxy_http_version 1.1; proxy_set_header Connection "";</code></td></tr>
+<tr><td class="n">OnPod default URL</td><td>95 s to first response; 300 s custom domain/direct; WebSocket 100 s idle</td><td>First-byte + idle (WS)</td><td>Send headers and first event immediately; stream long answers; raise <code>onpod pod response-timeout</code> to 600 s on the direct URL; WebSocket ping every 20–30 s</td></tr>
+<tr><td class="n">Cloudflare proxy</td><td>524 after 125 s without a response; 30 s write timeout</td><td>First-response timeout</td><td>Send headers + `: keepalive` at once; heartbeat; Enterprise can raise 524 timeout; do not put an API behind an unproxied hostname without TLS/auth</td></tr>
+<tr><td class="n">Cloud Run / API Gateway</td><td>300 s total (Cloud Run default); 15 s deadline (API Gateway default); 30 s GCLB total</td><td>Total timeout</td><td>Set <code>deadline</code>/request timeout explicitly; end streams cleanly before the ceiling and let the client resume with <code>Last-Event-ID</code></td></tr>
+<tr><td class="n">ALB / Envoy</td><td>60 s idle (ALB); 15 s route timeout and 5 min idle (Envoy)</td><td>Idle / total</td><td>Raise idle timeout and heartbeat inside it; raise route timeout if total is enforced</td></tr>
+</tbody></table></div>
+<p class="warnbox"><b>Idle vs total is the first diagnostic.</b> If the stream fails at the same number of seconds regardless of how much data is flowing, it is a <b>total</b> timeout (Cloud Run default, API Gateway deadline, GCLB 30 s, Envoy route timeout) — heartbeats cannot fix it. If it fails after N seconds of silence, it is an <b>idle</b> timeout (nginx 60 s, ALB 60 s, OnPod WebSocket 100 s, Cloudflare 125 s for first response) — heartbeats fix it.</p>
+
+<h2 id="headers">2. The five settings that make SSE survive</h2>
+<ol class="steps">
+  <li><b>Send the right response headers before any work:</b> <code>Content-Type: text/event-stream; charset=utf-8</code>, <code>Cache-Control: no-cache, no-transform</code>, <code>X-Accel-Buffering: no</code>, <code>Connection: keep-alive</code> (HTTP/1.1). Send an initial comment <code>: stream-open</code> immediately so the edge starts its response clock with bytes, not thinking.</li>
+  <li><b>Disable buffering at every hop:</b> app flush per event; nginx <code>proxy_buffering off</code> or the <code>X-Accel-Buffering</code> header; <code>proxy_cache off</code>; <code>gzip off</code> for the stream location; make sure your CDN does not compress <code>text/event-stream</code>.</li>
+  <li><b>Keep the connection noisy:</b> send a comment heartbeat (<code>: ping\n\n</code>) every <b>15 seconds</b> while the model is silent (tool calls, long reasoning, RAG retrieval). A 15 s heartbeat survives 60 s idle timeouts and OnPod’s 95 s first-response window.</li>
+  <li><b>Set idle and total timeouts on purpose:</b> nginx <code>proxy_read_timeout 3600s</code>; ALB idle timeout ≥ 120 s; Cloud Run timeout ≥ your longest answer; OnPod custom domain 300 s default, direct URL 600 s via <code>onpod pod response-timeout</code>; Cloudflare Enterprise timeout only if you need &gt;125 s before the first byte.</li>
+  <li><b>Make disconnects safe:</b> listen for client disconnect, abort the upstream provider request, and record usage. If you want resumability, give each event an <code>id:</code> and have the client send <code>Last-Event-ID</code> on reconnect; keep the last N events server-side or regenerate from a checkpoint.</li>
+</ol>
+
+<h2 id="onpod">3. OnPod specifics: 95 s, 300 s, 600 s and the direct URL</h2>
+<ul>
+  <li><b>The default URL is the strictest hop.</b> <code>your-site.onpod.ai</code> waits <b>95 seconds</b> for a response to start; a non-streaming LLM call that takes 100 seconds fails with “Gateway timeout”. Switch the endpoint to streaming (headers and first token arrive in seconds) or use the direct URL.</li>
+  <li><b>Custom domains and direct URL:</b> both wait <b>300 seconds</b>; the direct URL <code>your-site.direct.onpod.ai</code> supports <code>onpod pod response-timeout</code> up to <b>600 seconds</b>. OnPod’s docs say streaming has <b>no limit</b> — the response-start timeout stops applying once bytes flow.</li>
+  <li><b>WebSockets are different:</b> on the default URL, an idle WebSocket closes after about <b>100 seconds</b>. Send a ping every 20–30 seconds, or use the direct URL/custom domain where that idle limit does not apply.</li>
+  <li><b>Uploads:</b> body upload on the default URL is cut at 50 seconds; the direct URL allows 300 seconds. For large file uploads feeding an LLM, use the direct URL.</li>
+  <li><b>Test with curl, not just a browser:</b> <code>curl -N -H "Accept: text/event-stream" https://your-app/stream</code> shows whether events arrive immediately or in one burst at the end.</li>
+</ul>
+
+<h2 id="recipe">4. Copy-paste SSE recipe (FastAPI + nginx)</h2>
+<pre style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:12.5px;line-height:1.55;margin:10px 0 14px"><code>from fastapi import FastAPI, Request
+from fastapi.responses import StreamingResponse
+import asyncio, json
+
+app = FastAPI()
+
+async def gen(req: Request, upstream):
+    yield ": stream-open\n\n"
+    try:
+        async for chunk in upstream:
+            if await req.is_disconnected():
+                await upstream.aclose()   # stop billing/GPU work
+                return
+            yield f"id: {chunk.id}\nevent: token\ndata: {json.dumps({'t': chunk.text})}\n\n"
+    except asyncio.CancelledError:
+        await upstream.aclose()
+        raise
+    yield "event: done\ndata: {}\n\n"
+
+@app.post("/stream")
+async def stream(req: Request):
+    upstream = await open_provider_stream(req)   # OpenAI/Anthropic/BizRouter
+    return StreamingResponse(gen(req, upstream), media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache, no-transform",
+                 "X-Accel-Buffering": "no",
+                 "Content-Encoding": "none"})
+
+# nginx (only for the stream location)
+# location /stream {
+#   proxy_pass http://app;
+#   proxy_http_version 1.1;
+#   proxy_set_header Connection "";
+#   proxy_buffering off;   # or rely on X-Accel-Buffering: no
+#   proxy_cache off;
+#   gzip off;
+#   proxy_read_timeout 3600s;
+# }</code></pre>
+<ul>
+  <li><b>Heartbeat separately:</b> if the model can be silent for more than 15 seconds (tool calls, reasoning models, agent loops), wrap the generator with an asyncio task that yields <code>: ping\n\n</code> every 15 s.</li>
+  <li><b>Error events after the stream started:</b> do not just close the socket. Send <code>event: error</code> with a JSON payload, then <code>event: done</code>. Clients can distinguish a cut connection from a real error.</li>
+  <li><b>Client side:</b> use <code>fetch</code> + <code>ReadableStream</code> for POST streams and <code>EventSource</code> for GET; remember HTTP/1.1’s ~6-connection-per-domain limit — stream multiple replies over HTTP/2 or a single multiplexed connection.</li>
+</ul>
+
+<h2 id="billing">5. Streaming, disconnects and the token bill</h2>
+<ul>
+  <li><b>Streamed tokens are billed as generated.</b> If a user closes the tab after 500 tokens, those 500 are chargeable; the provider does not refund output already produced. BizRouter’s docs say a client that disconnects mid-stream is still settled for tokens generated.</li>
+  <li><b>Abort upstream on disconnect.</b> Framework-level disconnect detection (FastAPI <code>is_disconnected</code>, Node <code>req.on('close')</code>) should cancel the provider request; otherwise the model keeps generating and you pay for output nobody sees.</li>
+  <li><b>Cost of silence:</b> long reasoning models can generate thinking tokens without sending visible output — streaming does not make those free. Monitor output-token usage per request and cap <code>max_tokens</code>.</li>
+  <li><b>Timeouts are a billing control:</b> a stream cut by Cloud Run at 5 minutes still bills the tokens produced up to then. Set the server-side total timeout to the maximum answer your product actually needs.</li>
+  <li><b>Retries:</b> if the client reconnects and you replay the prompt, you pay twice. Use <code>id:</code>/<code>Last-Event-ID</code> or a server-side buffer to resume instead.</li>
+</ul>
+
+<h2 id="test">6. Pre-launch test checklist</h2>
+<ul>
+  <li>☐ Call the app directly (no proxy) with <code>curl -N</code> — events should appear within 1–2 seconds.</li>
+  <li>☐ Call through every production hop (CDN, Ingress, PaaS default URL, custom domain) and time the first byte.</li>
+  <li>☐ Force a 60-second silence (tool call stub) and confirm heartbeats keep the connection alive.</li>
+  <li>☐ Run a 4-minute answer through Cloud Run/API Gateway/Cloudflare and confirm no 504/524/timeout.</li>
+  <li>☐ Disconnect the client mid-stream and verify in provider logs that the upstream request was cancelled.</li>
+  <li>☐ Test HTTP/2 and a mobile network; check that gzip is off for <code>text/event-stream</code>.</li>
+  <li>☐ Confirm WebSocket heartbeats on OnPod default URL (ping every 20–30 s) or move to the direct URL.</li>
+  <li>☐ Keep an error event and <code>done</code> event in the stream so clients can tell a cut from a finish.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Why does my LLM stream arrive all at once in production?</summary><p>An intermediary is buffering it. Check, in order: your framework (does it flush per event?), gzip middleware, nginx <code>proxy_buffering on</code> (send <code>X-Accel-Buffering: no</code> or set <code>proxy_buffering off</code>), CDN compression, and any API gateway that buffers response bodies.</p></details>
+  <details><summary>What timeout does OnPod have for streaming LLM answers?</summary><p>The default URL waits 95 seconds for a response to start, custom domains and the direct URL 300 seconds, and the direct URL can be raised with <code>onpod pod response-timeout</code> to 600 seconds. OnPod’s docs state streaming has no limit once the stream is flowing. WebSockets on the default URL close after about 100 seconds idle.</p></details>
+  <details><summary>Is Cloudflare’s 524 timeout 100 seconds or 125 seconds?</summary><p>Cloudflare’s current Error 524 documentation gives the default Proxy Read Timeout as 125 seconds (some third-party guides round it to ~100 s). Enterprise customers can raise it up to 6,000 seconds. Send headers and a first comment immediately so the origin starts responding before the limit.</p></details>
+  <details><summary>How do I keep a long reasoning model from dropping the stream?</summary><p>Send a <code>: ping</code> SSE comment every 15 seconds while the model is silent, ensure the hop’s idle timeout is above that, and use a total timeout long enough for the longest answer. On stacks with a total timeout (Cloud Run 5 min, API Gateway 15 s deadline by default), raise it explicitly or end the stream and resume via <code>Last-Event-ID</code>.</p></details>
+  <details><summary>Does the provider bill tokens if the user closes the tab?</summary><p>Yes for tokens already generated. Abort the upstream request when the client disconnects to stop further generation, and avoid automatic re-prompting on reconnect — resume with the last event ID or a server-side buffer instead.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://console.onpod.ai/docs/app" target="_blank" rel="noopener nofollow">OnPod Docs — Deploy your app</a><span class="d">Gateway timeout: default URL 95 s, custom domains 300 s, direct URL 300 s, <code>onpod pod response-timeout</code> up to 600 s; streaming no limit; WebSocket idle ~100 s; upload 50 s/300 s</span></li>
+  <li><a class="t" href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html" target="_blank" rel="noopener nofollow">nginx — ngx_http_proxy_module</a><span class="d">proxy_buffering default on; X-Accel-Buffering; proxy_read_timeout default 60 s</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-5xx-errors/error-524/" target="_blank" rel="noopener nofollow">Cloudflare — Error 524</a><span class="d">Proxy Read Timeout 125 s default; Proxy Write Timeout 30 s; Enterprise up to 6,000 s</span></li>
+  <li><a class="t" href="https://docs.cloud.google.com/api-gateway/docs/streaming-configure" target="_blank" rel="noopener nofollow">Google Cloud — Configure streaming for LLM responses (16 Dec 2026)</a><span class="d">API Gateway streaming deadline default 15 s, max 3,600 s; gRPC/WebSocket idle 300 s; Cloud Run default 300 s</span></li>
+  <li><a class="t" href="https://developer.mozilla.org/en-US/docs/Web/API/EventSource" target="_blank" rel="noopener nofollow">MDN — EventSource</a><span class="d">SSE format, retry, reconnection, Last-Event-ID</span></li>
+  <li><a class="t" href="https://objectgraph.com/blog/optimizing-sse-nginx-streaming/" target="_blank" rel="noopener nofollow">ObjectGraph — Streaming SSE through nginx and Cloudflare without buffering</a><span class="d">nginx settings; X-Accel-Buffering: no; Content-Encoding none; proxy_read_timeout semantics</span></li>
+  <li><a class="t" href="https://aicassindra.com/blogs/bidi/sse_middlebox_and_proxy_gotchas.html" target="_blank" rel="noopener nofollow">SSE through proxies, CDNs and middleboxes (3 Oct 2026)</a><span class="d">Idle vs total timeout table: nginx, ALB, Envoy, Cloud Run, Cloudflare, GCLB</span></li>
+  <li><a class="t" href="https://bizrouter.ai/docs/faq/credits" target="_blank" rel="noopener nofollow">BizRouter Docs — 요금·크레딧 FAQ</a><span class="d">Streamed output cut off by the client is still settled for tokens generated</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language engineering reference compiled on 2026-12-30 (KST). Timeouts and buffering defaults change by provider and plan; test through every production hop before launch and confirm current limits in each console.</div>

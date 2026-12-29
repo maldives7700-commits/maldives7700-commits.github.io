@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU Cluster Acceptance Testing in 2027: 72-Hour Runbook, DCGM r1–r4 Durations, NCCL busbw Thresholds, HPL-MxP and Burn-In Cost</title>
+<meta name="description" content="DCGM diagnostics on 8 GPUs take under 2.5 s (r1), 10.5 min (r2), 35 min (r3: adds targeted stress/power, nvbandwidth, single-node NCCL) and 2.25 h (r4: memtest, pulse). Then multi-node all_reduce_perf (mpirun -np 64 -N 8, -b 8 -e 8G -f 2 -g 1), HPL-MxP (B300 low native FP64), power/thermal soak, fio/GDS and an 18h workload. Pass thresholds: ≥85% golden-node busbw, ≥80% link ceiling (XDR 100 GB/s → 80 GB/s/GPU), zero XID/ECC, HPL residual PASS. Cost: $1,843 per 8 GPUs or $14,746 per 64 GPUs for 72h at $3.20/GPU-hr.">
+<meta name="keywords" content="GPU cluster acceptance test, DCGM r3 r4 duration, nccl-tests all_reduce_perf busbw, HPL-MxP B300, GPU burn-in 72 hours, nvbandwidth, GPUDirect Storage gdsio, XID ECC check, B300 cluster validation, AI server acceptance checklist 2027">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="GPU Cluster Acceptance Testing in 2027: 72-Hour Runbook, DCGM r1–r4 Durations, NCCL busbw Thresholds, HPL-MxP and Burn-In Cost">
+<meta property="og:description" content="DCGM diagnostics on 8 GPUs take under 2.5 s (r1), 10.5 min (r2), 35 min (r3: adds targeted stress/power, nvbandwidth, single-node NCCL) and 2.25 h (r4: memtest, pulse). Then multi-node all_reduce_perf (mpirun -np 64 -N 8, -b 8 -e 8G -f 2 -g 1), HPL-MxP (B300 low native FP64), power/thermal soak, fio/GDS and an 18h workload. Pass thresholds: ≥85% golden-node busbw, ≥80% link ceiling (XDR 100 GB/s → 80 GB/s/GPU), zero XID/ECC, HPL residual PASS. Cost: $1,843 per 8 GPUs or $14,746 per 64 GPUs for 72h at $3.20/GPU-hr.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-gpu-cluster-acceptance-burn-in-nccl-hpl-2027.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-gpu-cluster-acceptance-burn-in-nccl-hpl-2027.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"GPU Cluster Acceptance Testing in 2027: 72-Hour Runbook, DCGM r1–r4 Durations, NCCL busbw Thresholds, HPL-MxP and Burn-In Cost","item":"https://maldives7700-commits.github.io/guides/en-gpu-cluster-acceptance-burn-in-nccl-hpl-2027.html"}]},{"@type":"Article","headline":"GPU Cluster Acceptance Testing in 2027: 72-Hour Runbook, DCGM r1–r4 Durations, NCCL busbw Thresholds, HPL-MxP and Burn-In Cost","description":"DCGM diagnostics on 8 GPUs take under 2.5 s (r1), 10.5 min (r2), 35 min (r3: adds targeted stress/power, nvbandwidth, single-node NCCL) and 2.25 h (r4: memtest, pulse). Then multi-node all_reduce_perf (mpirun -np 64 -N 8, -b 8 -e 8G -f 2 -g 1), HPL-MxP (B300 low native FP64), power/thermal soak, fio/GDS and an 18h workload. Pass thresholds: ≥85% golden-node busbw, ≥80% link ceiling (XDR 100 GB/s → 80 GB/s/GPU), zero XID/ECC, HPL residual PASS. Cost: $1,843 per 8 GPUs or $14,746 per 64 GPUs for 72h at $3.20/GPU-hr.","url":"https://maldives7700-commits.github.io/guides/en-gpu-cluster-acceptance-burn-in-nccl-hpl-2027.html","datePublished":"2026-12-30","dateModified":"2026-12-30","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-gpu-cluster-acceptance-burn-in-nccl-hpl-2027.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How long does GPU cluster acceptance testing take?","acceptedAnswer":{"@type":"Answer","text":"About 72 hours for a full runbook: DCGM r1–r4, single-node and multi-node NCCL, HPL-MxP and power soak, storage tests and an 18-hour real-workload soak. DCGM alone takes under 2.25 hours per node at r4 on 8 GPUs."}},{"@type":"Question","name":"What NCCL bandwidth should a healthy B300 cluster show?","acceptedAnswer":{"@type":"Answer","text":"Set thresholds from a golden node: ≥85% of its busbw for single-node tests. For multi-node, XDR 800G gives 100 GB/s per GPU, so a healthy large-message all-reduce is around 80 GB/s per GPU (about 80% of link ceiling); NDR 400G is around 40 GB/s per GPU."}},{"@type":"Question","name":"Why does HPL show low FLOPS on B300?","acceptedAnswer":{"@type":"Answer","text":"NVIDIA’s HPC Benchmarks v26.11 notes that B300 (sm103) has low native FP64 throughput and supports FP64-emulation DGEMM via Ozaki-II instead. Judge AI clusters with HPL-MxP (mixed precision) and compare against a golden B300 node, not a native-FP64 spec sheet."}},{"@type":"Question","name":"Does DCGM test multi-node NCCL?","acceptedAnswer":{"@type":"Answer","text":"No. The DCGM NCCL tests plugin runs single-node NCCL tests only. Multi-node collectives need nccl-tests built with MPI and run via mpirun (for example mpirun -np 64 -N 8 ./build/all_reduce_perf -b 8 -e 8G -f 2 -g 1)."}},{"@type":"Question","name":"How much does the test window cost?","acceptedAnswer":{"@type":"Answer","text":"At Live Cloud’s $3.20/GPU-hour, 8 GPUs for 72 hours cost $1,843.20 and 64 GPUs cost $14,745.60. On OnPod’s ₩13,000/hr VAT-included B300 rate, 8 GPUs for 72 hours is ₩7,488,000. Compare that with a week of wasted production time if a slow node is found later."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">GPU CLUSTER ACCEPTANCE · DCGM · NCCL · HPL · 72H BURN-IN</p>
+<h1>GPU Cluster Acceptance Testing in 2027: 72-Hour Runbook, DCGM r1–r4 Durations, NCCL busbw Thresholds, HPL-MxP and Burn-In Cost</h1>
+<p class="postmeta"><b>2026-12-30 확인</b> · 읽는 시간 약 14분 · 공식 출처 8곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">A rented 8× B300 node costs <b>$25.60/hour</b> at Live Cloud’s Seoul rate; a 64-GPU cluster costs <b>$204.80/hour</b>. Finding a bad GPU, a slow optic or a thermal-throttling node after the contract starts is expensive — accepting the cluster takes about <b>72 hours of planned tests</b>. NVIDIA’s own DCGM diagnostics give the ladder: <b>r1 under 2.5 seconds, r2 under 10.5 minutes on 8 GPUs, r3 under 35 minutes, r4 under 2.25 hours</b>, adding PCIe/NVLink, memory bandwidth, targeted stress/power, <code>nvbandwidth</code> and single-node NCCL tests. Then you run multi-node <code>nccl-tests</code>, HPL/HPL-MxP, NVMe and GPUDirect Storage bandwidth, and a 24–48 hour soak. This guide gives the runbook, the commands and pass/fail numbers to write into the contract before you pay.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · NVIDIA DCGM diagnostics docs (17 Jun 2026), dcgmi diag CLI reference (12 Nov 2026), NVIDIA HPC Benchmarks v26.11 release notes, nccl-tests README &amp; performance notes, nvbandwidth, HPL FAQ, kismetlabs cluster bring-up runbook (15 Nov 2026), Live Cloud &amp; OnPod list rates; USD at ₩1,350</dd></div>
+  <div><dt>DCGM diag ladder (8-GPU durations)</dt><dd>r1 quick &lt;2.5 s · r2 medium <b>&lt;10.5 min</b> (pcie, memory, memory_bandwidth) · r3 long <b>&lt;35 min</b> (+ diagnostic, targeted_stress, targeted_power, nvbandwidth, nccl_tests) · r4 xlong <b>&lt;2.25 h</b> (+ memtest, pulse)</dd></div>
+  <div><dt>NCCL tests</dt><dd>Single-node via DCGM r3 nccl_tests plugin (needs <code>libnccl.so</code> and nccl-tests binaries; <code>DCGM_NCCL_TESTS_BIN_PATH</code>); multi-node: <code>mpirun -np 64 -N 8 ./build/all_reduce_perf -b 8 -e 8G -f 2 -g 1</code>. For large messages read <b>busbw</b> = algbw × 2(n−1)/n; small messages measure latency</dd></div>
+  <div><dt>Link ceilings</dt><dd>Intra-node NVLink 5: 1.8 TB/s per GPU (B300) · InfiniBand XDR 800G: 100 GB/s per GPU · NDR 400G: 50 GB/s per GPU. Expect large-message all-reduce busbw at roughly 80–90% of the theoretical link ceiling on a healthy cluster</dd></div>
+  <div><dt>HPL / HPL-MxP</dt><dd>HPL solves dense FP64 systems and checks the residual; NVIDIA’s HPC Benchmarks v26.11 includes HPL, HPL-MxP (mixed precision), HPCG and STREAM, with B300 (sm103) support via FP64-emulation DGEMM (Ozaki-II). Choose problem size N so the matrix fills about <b>80% of memory</b>; read efficiency against a golden node/server</dd></div>
+  <div><dt>Storage / interconnect</dt><dd><code>nvbandwidth</code> prints a GPU-pair matrix in GB/s (compare pairs on identical links); fio / <code>gdsio</code> test NVMe and GPUDirect Storage throughput; <code>ib_write_bw</code> per fat-tree rail proves each 800G link</dd></div>
+  <div><dt>What passes</dt><dd>No ECC/XID errors, no row remap failures, no throttling below the contracted clock/power; all collective tests ≥ <b>85%</b> of golden-node busbw (node) and ≥ <b>80%</b> of link ceiling (multi-node); HPL residual PASS and ≥ 90% of golden-node efficiency; every NVMe within 10% of its siblings</dd></div>
+  <div><dt>Cost of the test window</dt><dd>8× B300: $25.60/hr → 72 h = <b>$1,843.20</b>; OnPod B300 (₩13,000 incl. VAT) 8×72 h = <b>₩7,488,000</b>; 64× B300 at Live Cloud: $204.80/hr → 72 h = <b>$14,745.60</b>. Compare with a week of wasted 64-GPU time ($34,406) plus rescheduling</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#runbook">1. The 72-hour acceptance runbook</a></li>
+<li><a href="#dcgm">2. DCGM diagnostics: what each level actually tests</a></li>
+<li><a href="#nccl">3. NCCL all-reduce: how to read busbw and set thresholds</a></li>
+<li><a href="#compute">4. HPL, HPL-MxP, power and thermal: catching the slow node</a></li>
+<li><a href="#storage">5. NVMe, GPUDirect Storage and the network rails</a></li>
+<li><a href="#contract">6. Put the thresholds in the contract before you rent</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="runbook">1. The 72-hour acceptance runbook</h2>
+<p>Run the ladder from the smallest test to the largest. Each rung has a threshold written into the order or acceptance agreement before delivery. Record software versions, environment variables and unedited outputs.</p>
+<div class="tbl"><table>
+<thead><tr><th>Window</th><th>Step</th><th>What to run</th><th>Pass</th><th>If it fails</th></tr></thead>
+<tbody>
+<tr><td class="n">0–1 h</td><td>Inventory &amp; software</td><td>Record GPU serials, VBIOS, driver, CUDA, NCCL, firmware, switch firmware; <code>nvidia-smi topo -m</code>; confirm NVLink/NIC mapping</td><td>All GPUs and 8 × 800G NICs visible; topology matches rail design</td><td>Stop — wrong part or firmware</td></tr>
+<tr><td class="n">1–1.5 h</td><td>Quick health</td><td><code>dcgmi diag -r 1</code>; nvidia-smi -q ECC/XID counters</td><td>PASS; zero XID; ECC counts zero</td><td>RMA the GPU/board</td></tr>
+<tr><td class="n">1.5–12 h</td><td>Hardware validation</td><td><code>dcgmi diag -r 2</code>, then <code>-r 3</code> (DCGM_NCCL_TESTS_BIN_PATH set)</td><td>PASS on every node; NVLink and memory bandwidth normal</td><td>Isolate failing GPU/link; re-run r2</td></tr>
+<tr><td class="n">12–14 h</td><td>Extended diagnostics</td><td><code>dcgmi diag -r 4</code> (memtest, pulse) on each node</td><td>PASS; no memory errors under power transients</td><td>RMA node; do not proceed to cluster tests</td></tr>
+<tr><td class="n">14–26 h</td><td>Single-node NCCL + nvbandwidth</td><td><code>all_reduce_perf -b 8 -e 8G -f 2 -g 8</code>; <code>nvbandwidth -t</code></td><td>busbw ≥ 85% of golden node; pair matrix uniform</td><td>Check PCIe/NVLink seating, topology, NCCL version</td></tr>
+<tr><td class="n">26–34 h</td><td>Multi-node fabric</td><td><code>mpirun -np N -N 8 ./all_reduce_perf -b 8 -e 8G -f 2 -g 1</code>; <code>ib_write_bw</code> per rail</td><td>Large-message busbw ≥ 80% of link ceiling (XDR 100 GB/s → ≥80 GB/s/GPU); per-rail bandwidth uniform</td><td>Swap optic/cable on the slow rail; check switch port errors</td></tr>
+<tr><td class="n">34–46 h</td><td>Compute &amp; power</td><td>HPL-MxP (mixed precision) and HPL (or HPL-AI style) with N ≈ 80% memory; <code>targeted_power</code> soak at 100%</td><td>Residual PASS; efficiency ≥ 90% of golden node; no throttle; stable clocks/power</td><td>Investigate cooling (CDU flow, inlet temp) or PSU</td></tr>
+<tr><td class="n">46–54 h</td><td>Storage &amp; GDS</td><td>fio sequential read/write on every NVMe; <code>gdsio</code> GPUDirect Storage</td><td>Every drive within 10% of siblings/spec; GDS ≥80% of expected</td><td>Replace the slow drive or cable</td></tr>
+<tr><td class="n">54–72 h</td><td>Real workload soak</td><td>Your own model for 18 h at target concurrency; monitor XID/ECC/latency; checkpoint/restore test</td><td>No errors; throughput within agreed margin of reference; checkpoint restore works</td><td>Fix or reject before signing acceptance</td></tr>
+</tbody></table></div>
+
+<h2 id="dcgm">2. DCGM diagnostics: what each level actually tests</h2>
+<div class="tbl"><table>
+<thead><tr><th>Level</th><th>Alias</th><th>Duration (8-GPU, NVIDIA figures)</th><th>Tests added</th><th>Use it for</th></tr></thead>
+<tbody>
+<tr><td class="n">r1</td><td>quick / short</td><td>&lt; 2.5 seconds</td><td><code>software</code> deployment checks</td><td>Every node at provisioning, after any reboot</td></tr>
+<tr><td class="n">r2</td><td>medium</td><td>&lt; 10.5 min</td><td><code>pcie</code> (PCIe + NVLink), <code>memory</code>, <code>memory_bandwidth</code></td><td>After a job fails; before r3</td></tr>
+<tr><td class="n">r3</td><td>long</td><td>&lt; 35 min</td><td><code>diagnostic</code>, <code>targeted_stress</code>, <code>targeted_power</code>, <code>nvbandwidth</code>, <code>nccl_tests</code></td><td>Acceptance: the shortest level that reaches nvbandwidth and NCCL</td></tr>
+<tr><td class="n">r4</td><td>xlong</td><td>&lt; 2.25 h</td><td><code>memtest</code>, <code>pulse</code> (power transients)</td><td>Acceptance after burn-in; post-mortem on a suspect node</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>NCCL plugin is single-node only.</b> DCGM’s NCCL tests validate communication on one node; multi-node collectives need <code>nccl-tests</code> with MPI (<code>mpirun</code>) or an equivalent harness.</li>
+  <li><b>Prerequisites:</b> <code>libnccl.so</code> is not bundled with DCGM; install NCCL and build nccl-tests separately, then set <code>DCGM_NCCL_TESTS_BIN_PATH</code> before starting nv-hostengine.</li>
+  <li><b>Run levels sequentially per node.</b> Diagnostics load GPU, CPU, memory, power and fabric; do not run them while another test is active on the same node.</li>
+  <li><b>Log everything.</b> <code>dcgmi diag -r 3 -j</code> (JSON) per node, plus <code>nvidia-smi -q -x</code> before and after. These are your evidence for an RMA or downtime credit.</li>
+</ul>
+
+<h2 id="nccl">3. NCCL all-reduce: how to read busbw and set thresholds</h2>
+<ul>
+  <li><b>Read the right column.</b> For small messages read <b>time</b> (latency); for large messages read <b>busbw</b>. The bus-bandwidth factor for all-reduce is 2(n−1)/n, so it can be compared with hardware peak independently of rank count.</li>
+  <li><b>Single node (8 GPUs):</b> run <code>./build/all_reduce_perf -b 8 -e 8G -f 2 -g 8</code>. With NVLink 5 at 1.8 TB/s per GPU (900 GB/s one-way), a healthy large-message busbw should land near the golden-node figure — set the threshold as ≥ 85% of a golden node on the same software/firmware, not an absolute number from a spec sheet.</li>
+  <li><b>Multi-node (64 GPUs):</b> <code>mpirun -np 64 -N 8 ./build/all_reduce_perf -b 8 -e 8G -f 2 -g 1</code>. Reference ceilings: XDR 800G = 100 GB/s per GPU; NDR 400G = 50 GB/s per GPU. A healthy XDR rail should give large-message busbw around 80 GB/s per GPU; NDR around 40 GB/s.</li>
+  <li><b>Check every collective, not only all-reduce:</b> <code>all_gather_perf</code>, <code>reduce_scatter_perf</code>, <code>alltoall_perf</code> (especially important for MoE workloads).</li>
+  <li><b>Set NCCL environment on purpose:</b> record <code>NCCL_DEBUG=INFO</code> topology output, <code>NCCL_IB_HCA</code>, rail/NIC mapping and algorithm/protocol choices; different NCCL versions change results.</li>
+  <li><b>Per-link test:</b> run <code>ib_write_bw</code> (or <code>perftest</code>) on each GID/rail to prove the physical link, then the collective test to prove the topology and NCCL.</li>
+</ul>
+
+<h2 id="compute">4. HPL, HPL-MxP, power and thermal: catching the slow node</h2>
+<ul>
+  <li><b>HPL:</b> solves dense linear systems in double precision and reports time, rate and a residual check. Pick a problem size N that fills about 80% of memory; the residual must say PASS — a wrong residual is a hardware or software fault regardless of speed.</li>
+  <li><b>HPL-MxP / HPL-AI:</b> mixed-precision version using Tensor Cores; for B300 (sm103), NVIDIA’s HPC Benchmarks v26.11 supports FP64-emulation DGEMM (Ozaki-II) and warns native FP64 throughput on B300 is low, so do not judge B300 on native HPL FLOPS. Use HPL-MxP for AI-relevant efficiency.</li>
+  <li><b>Compare against a golden node</b> running the same binary, versions and problem size; an efficiency gap of more than 10% is a finding to chase (thermal throttle, PSU, PCIe width, ECC errors).</li>
+  <li><b>Power/thermal soak:</b> <code>targeted_power</code> (DCGM r3/r4) drives the GPU toward a requested power level and exposes cooling limits. Watch SM clock, memory clock, GPU temperature, power draw, throttle reasons and XID in <code>nvidia-smi -q -d PERFORMANCE</code>.</li>
+  <li><b>ECC and XID:</b> any uncorrectable ECC error, row-remap failure, XID 79 (GPU fallen off bus), XID 64/94/95 or repeated correctable ECC growth should be escalated before acceptance.</li>
+  <li><b>Run long enough:</b> 24–48 hours of sustained load is the point of burn-in; a node that passes 30 minutes can still throttle at hour six when the CDU loop warms up.</li>
+</ul>
+
+<h2 id="storage">5. NVMe, GPUDirect Storage and the network rails</h2>
+<ul>
+  <li><b><code>nvbandwidth</code>:</b> prints a matrix of GB/s for every GPU pair (copy engine and SM tests). Every pair on identical links should show comparable figures; a short row points to a link or slot.</li>
+  <li><b>NVMe fio:</b> sequential read/write on each drive, direct I/O, queue depth 32–64; compare drives within the node — one drive 20–30% slower than siblings is a bad drive or a PCIe lane issue.</li>
+  <li><b>GPUDirect Storage:</b> <code>gdsio</code> verifies storage-to-GPU direct paths for checkpoint loading; if checkpoints take longer than expected, the loss is measured in idle GPU-hours.</li>
+  <li><b>Fabric rails:</b> with 8 × 800G per node in a rail-optimized design, test each rail separately (<code>NCCL_IB_HCA</code> filtering or per-rail <code>ib_write_bw</code>). One degraded optic shows up in the multi-node all-reduce as a 10–15% dip.</li>
+  <li><b>Switch counters:</b> ask for before/after port error counters (symbol errors, link-down, retransmits) and confirm the leaf/spine firmware matches the contract.</li>
+</ul>
+
+<h2 id="contract">6. Put the thresholds in the contract before you rent</h2>
+<ol class="steps">
+  <li><b>Define the hardware unit:</b> GPU model, memory size, 8 × 800G NIC, NVLink version, CPU model, RAM, NVMe count and capacity, node count.</li>
+  <li><b>Write the acceptance window:</b> who pays for the 72 hours (usually the customer), when the clock starts, and what happens if a node fails and is replaced (re-run r2–r4 on the replacement, add days).</li>
+  <li><b>List the thresholds:</b> DCGM r1–r4 PASS, zero XID/ECC, NCCL busbw ≥85% of golden node (node) and ≥80% of link ceiling (multi-node), HPL-MxP efficiency ≥90% of golden node, NVMe within 10% of siblings.</li>
+  <li><b>Define remedies:</b> swap GPU/node/optic within X hours, no charge for the failed test window, and the right to reject the cluster if more than N nodes fail.</li>
+  <li><b>Capture the software stack:</b> driver, CUDA, NCCL, switch firmware, NCCL environment variables — a change to any of them re-opens the baseline.</li>
+  <li><b>Ask for the burn-in evidence</b> the provider already ran, then run your own shorter verification (r2 + r3 + multi-node all-reduce) on arrival.</li>
+  <li><b>Keep the 72-hour fatigue test:</b> one full day of your actual workload with checkpoint save/restore; acceptance is not just synthetic benchmarks.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How long does GPU cluster acceptance testing take?</summary><p>About 72 hours for a full runbook: DCGM r1–r4, single-node and multi-node NCCL, HPL-MxP and power soak, storage tests and an 18-hour real-workload soak. DCGM alone takes under 2.25 hours per node at r4 on 8 GPUs.</p></details>
+  <details><summary>What NCCL bandwidth should a healthy B300 cluster show?</summary><p>Set thresholds from a golden node: ≥85% of its busbw for single-node tests. For multi-node, XDR 800G gives 100 GB/s per GPU, so a healthy large-message all-reduce is around 80 GB/s per GPU (about 80% of link ceiling); NDR 400G is around 40 GB/s per GPU.</p></details>
+  <details><summary>Why does HPL show low FLOPS on B300?</summary><p>NVIDIA’s HPC Benchmarks v26.11 notes that B300 (sm103) has low native FP64 throughput and supports FP64-emulation DGEMM via Ozaki-II instead. Judge AI clusters with HPL-MxP (mixed precision) and compare against a golden B300 node, not a native-FP64 spec sheet.</p></details>
+  <details><summary>Does DCGM test multi-node NCCL?</summary><p>No. The DCGM NCCL tests plugin runs single-node NCCL tests only. Multi-node collectives need nccl-tests built with MPI and run via mpirun (for example <code>mpirun -np 64 -N 8 ./build/all_reduce_perf -b 8 -e 8G -f 2 -g 1</code>).</p></details>
+  <details><summary>How much does the test window cost?</summary><p>At Live Cloud’s $3.20/GPU-hour, 8 GPUs for 72 hours cost $1,843.20 and 64 GPUs cost $14,745.60. On OnPod’s ₩13,000/hr VAT-included B300 rate, 8 GPUs for 72 hours is ₩7,488,000. Compare that with a week of wasted production time if a slow node is found later.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/dcgm-diagnostics.html" target="_blank" rel="noopener nofollow">NVIDIA — DCGM Diagnostics</a><span class="d">Run levels r1–r4 and test list; single-node NCCL plugin; durations on 8-GPU systems</span></li>
+  <li><a class="t" href="https://docs.nvidia.com/datacenter/dcgm/latest/reference/command-line-reference/dcgmi/dcgmi-diag.html" target="_blank" rel="noopener nofollow">NVIDIA — dcgmi diag CLI reference (12 Nov 2026)</a><span class="d">Suite selectors 1–4, production_testing, test names, resource warnings</span></li>
+  <li><a class="t" href="https://github.com/NVIDIA/nccl-tests" target="_blank" rel="noopener nofollow">NVIDIA/nccl-tests — README and performance notes</a><span class="d">all_reduce_perf usage; busbw = algbw × 2(n−1)/n; multi-node mpirun example</span></li>
+  <li><a class="t" href="https://docs.nvidia.com/nvidia-hpc-benchmarks/release_notes.html" target="_blank" rel="noopener nofollow">NVIDIA HPC Benchmarks — Release notes v26.11</a><span class="d">HPL, HPL-MxP, HPCG, STREAM; B300 (sm103) FP64-emulation DGEMM via Ozaki-II; low native FP64 throughput note</span></li>
+  <li><a class="t" href="https://kismetlabs.xyz/blog/cluster-bringup-and-acceptance/" target="_blank" rel="noopener nofollow">kismetlabs — Bringing up a GPU cluster: ordered runbook and acceptance thresholds (15 Nov 2026)</a><span class="d">DCGM level table; nccl-tests reading; HPL 80% memory rule; ladder thresholds and golden-node approach</span></li>
+  <li><a class="t" href="https://eurokommerz.at/blog/gpu-server-acceptance-testing-burn-in/" target="_blank" rel="noopener nofollow">GPU Server Burn-In and Acceptance Test with DCGM (11 Oct 2026)</a><span class="d">targeted_power burn-in; nvbandwidth pair matrix; all_reduce_perf example with 8 GPUs</span></li>
+  <li><a class="t" href="https://www.aguasto.com/learn/gpu-burn-in-testing-before-go-live" target="_blank" rel="noopener nofollow">Aguasto — GPU burn-in before go-live (4 Dec 2026)</a><span class="d">Burn-in vs acceptance benchmarking distinction</span></li>
+  <li><a class="t" href="https://maldives7700-commits.github.io/guides/en-b300-gpu-cluster-seoul-contract-checklist-infiniband-hourly-2027.html" target="_blank" rel="noopener nofollow">Renting a B300 GPU Cluster in Seoul: 2027 Contract Checklist</a><span class="d">Live Cloud $3.20/GPU-hr; 8-GPU minimum; InfiniBand; quote checklist</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-nvlink-vs-infiniband-b300-cluster-nccl-allreduce-2027.html"><span class="gcat">AI·개발</span><span class="gt">NVLink 5 vs InfiniBand NDR/XDR for B300 Clusters in 2027: Bandwidth, NVSwitch Domains, NCCL All-Reduce Math and Where Scaling Breaks</span><span class="gd">Inside an HGX B300 node, 8 GPUs talk over NVLink 5 at 1.8 TB/s per GPU (900 G…</span></a>
+<a class="gcard" href="en-b300-gpu-cluster-seoul-contract-checklist-infiniband-hourly-2027.html"><span class="gcat">AI·개발</span><span class="gt">Renting a B300 GPU Cluster in Seoul: 2027 Contract Checklist for Hourly Billing, InfiniBand, VAT, Storage and SLA</span><span class="gd">A Seoul B300 quote of $3.20 per GPU-hour with InfiniBand and hourly billing i…</span></a>
+<a class="gcard" href="en-gpu-cluster-idle-utilization-scheduling-slurm-kueue-2027.html"><span class="gcat">AI·개발</span><span class="gt">GPU Idle Time Is the Bill: Cluster Utilization Benchmarks and Slurm vs Kubernetes (Kueue) Scheduling in 2027</span><span class="gd">An 8× B300 node at $3.20 per GPU-hour costs $25.60/hour ($18,688/month) wheth…</span></a>
+<a class="gcard" href="en-gpu-cluster-dcgm-prometheus-grafana-monitoring-cost-2027.html"><span class="gcat">AI·개발</span><span class="gt">GPU Cluster Monitoring Cost in 2027: DCGM Exporter Cardinality, Grafana Cloud 1 DPM Rule and Prometheus Retention for 8–64 GPUs</span><span class="gd">DCGM Exporter ships 25 numeric metric families + 1 label per GPU by default (…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 741편과 생활 가이드 2099편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language acceptance-testing reference compiled on 2026-12-30 (KST). GPU, firmware and NCCL behaviour changes with versions; set thresholds against a golden node on the same software stack and confirm test durations with the hardware vendor. Figures are Dec 2026 list rates.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-30 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>
