@@ -1,0 +1,101 @@
+<p class="lead">Prepaid credits feel like a cap — they are not. <b>OpenAI turns auto-reload on by default</b>, its monthly reload limit controls purchases rather than usage, and its documentation warns “API access may not stop immediately after your credits run out,” leaving a negative balance. A retry loop without a cap can burn <b>$144 an hour</b> on a mid-tier model: 60 calls a minute at 10,000 input and 2,000 output tokens costs <b>$1,152 over eight hours</b>. A real hard stop has to be set in three places — a provider spend limit, a routed alert, and a circuit breaker in code. This guide compares where OpenAI, Anthropic, Gemini, Google Cloud, OpenRouter and Korean resellers (BizRouter) put their caps, the error you get at each, and the eight guardrails to set first.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · OpenAI prepaid billing help (28 Dec 2026) and spend limits docs, Anthropic rate-limit docs &amp; API billing help (18 Dec 2026), Gemini API billing docs, Google Cloud spend cap budgets docs (16 Dec 2026), BizRouter/OpenRouter fee data (Aug–Dec 2026)</dd></div>
+  <div><dt>OpenAI</dt><dd>Prepaid (min $5); <b>auto-reload ON by default</b>; reload limit ≠ usage limit; hard limits at <b>org, project and key</b> → <b>HTTP 429</b> <code>*_spend_limit_exceeded</code>; not instantaneous · tiers: Free $100 · Build $500 · Launch $5,000 · Grow $200,000/mo</dd></div>
+  <div><dt>Anthropic</dt><dd>Prepaid credits + auto-reload (credits expire 1 year, non-refundable); own org/workspace limit → <b>HTTP 400</b> <code>invalid_request_error</code>; tier cap (Start <b>$500</b> · Build $1,000 · Scale $200,000) → <b>HTTP 429</b> <code>enforced_spend_limit_reached</code>, no retry-after, until 00:00 UTC on the 1st</dd></div>
+  <div><dt>Gemini API</dt><dd>Billing-account tier caps: Tier 1 <b>$250</b> · Tier 2 $2,000 · Tier 3 $20,000–$100,000+ → all linked projects pause until the 1st; project caps in AI Studio are experimental with ~10-minute lag and <b>overages possible</b> (batch, agent sessions)</dd></div>
+  <div><dt>Google Cloud spend cap budgets</dt><dd>Enforced for Gemini API, Gemini Enterprise Agent Platform (ex-Vertex AI), Cloud Run and Cloud Run functions · single project + single service · monthly · gross estimated costs · pauses at 100% · not instant; ordinary budgets are alerts only</dd></div>
+  <div><dt>Resellers</dt><dd>OpenRouter: USD prepaid credit, <b>5.5% card top-up</b> (min $0.80), no Korean tax invoice · BizRouter: 0% fee, 1 credit = ₩1, +10% VAT on charge, tax invoice on bank transfer, org/project/key limits, postpaid monthly credit limit for large orgs</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="myth">1. Why “prepaid” is not a hard stop</h2>
+<ul>
+  <li><b>Auto-reload buys more credits for you.</b> OpenAI's setup leaves “Use auto-reload” on by default; Anthropic's console offers auto-reload with a threshold and restore-to amount. OpenAI's monthly reload limit caps automatic <i>purchases</i> — not usage of credits already in the account.</li>
+  <li><b>Balance exhaustion is not instantaneous.</b> OpenAI: requests start returning <code>credit_balance_exhausted</code>, but “API access may not stop immediately” — usage during the delay becomes a negative balance. “Do not rely on the prepaid balance as an instantaneous spending cutoff.”</li>
+  <li><b>Tier ceilings too.</b> Anthropic Start caps monthly spend at $500 and your own limit cannot exceed your tier cap; Gemini Tier 1 pauses every linked project at $250 — a new account can hit a tier ceiling before its own budget.</li>
+</ul>
+
+<h2 id="compare">2. Where the cap lives — provider by provider</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Prepaid / auto-recharge</th><th>Hard limit location</th><th>Account ceiling</th><th>At the limit</th></tr></thead>
+<tbody>
+<tr><td class="n">OpenAI</td><td>Prepaid min $5; auto-reload on by default; optional monthly reload limit</td><td><b>Org, project, API key</b> monthly spend limit with “Enforce a hard limit”</td><td>Tier: Free $100 · Build $500 · Launch $5,000 · Grow $200,000</td><td>429 with limit-exceeded code; slight overshoot possible; resets next month</td></tr>
+<tr><td class="n">Anthropic</td><td>Prepaid credits; auto-reload; credits expire 1 year</td><td><b>Org</b> spend limit and per-<b>workspace</b> limits</td><td>Start $500 · Build $1,000 · Scale $200,000 · Custom none</td><td>Own limit → 400; tier cap → 429 <code>enforced_spend_limit_reached</code> until the 1st</td></tr>
+<tr><td class="n">Gemini API</td><td>Prepay or postpay</td><td><b>Project spend cap</b> (experimental, ~10 min lag)</td><td>Tier 1 $250 · Tier 2 $2,000 · Tier 3 $20,000–$100,000+</td><td>All linked projects paused until the 1st; project cap may allow overages</td></tr>
+<tr><td class="n">Google Cloud</td><td>Billing account</td><td><b>Spend cap budget</b>: one project + one eligible service, monthly</td><td>Tier / quota</td><td>Service paused for the month; alerts 50/80/100%; estimated costs; auto-reset</td></tr>
+<tr><td class="n">OpenRouter</td><td>USD prepaid credit; 5.5% card / 5% crypto top-up</td><td>Credit balance</td><td>—</td><td>Requests fail when balance is empty; no Korean invoice</td></tr>
+<tr><td class="n">BizRouter (Korea)</td><td>₩ credit +10% VAT, min ₩10,000; 500 free credits</td><td>Org, project, key usage limits</td><td>Postpaid credit limit under contract</td><td>Credit or limit exhausted; bank transfer → tax invoice</td></tr>
+</tbody></table></div>
+
+<h2 id="errors">3. What hitting the cap looks like in your code</h2>
+<div class="tbl"><table>
+<thead><tr><th>Signal</th><th>Provider</th><th>Meaning</th><th>Correct handling</th></tr></thead>
+<tbody>
+<tr><td class="n">429 <code>organization_spend_limit_exceeded</code></td><td>OpenAI</td><td>Org hard limit reached</td><td><b>Do not retry</b> — raise the limit or wait for the monthly reset</td></tr>
+<tr><td class="n">429 <code>project_spend_limit_exceeded</code> / <code>api_key_spend_limit_exceeded</code></td><td>OpenAI</td><td>Project or key limit reached</td><td>Fallback to another budgeted provider, or fail gracefully</td></tr>
+<tr><td class="n">400 <code>invalid_request_error</code> (“specified API usage limits”)</td><td>Anthropic</td><td>Your own org or workspace limit reached</td><td>Not a transient rate limit — pause and raise the limit to resume</td></tr>
+<tr><td class="n">429 <code>enforced_spend_limit_reached</code> (no retry-after)</td><td>Anthropic</td><td>Tier monthly cap reached</td><td>Stop retrying — SDK auto-retries fail until the 1st</td></tr>
+<tr><td class="n">Service paused</td><td>Gemini / Google Cloud</td><td>Tier cap or spend cap budget enforced</td><td>Resumes on the 1st or after lifting the cap; allow for ~10 min lag</td></tr>
+<tr><td class="n"><code>credit_balance_exhausted</code></td><td>OpenAI</td><td>No prepaid credits</td><td>Purchase credits; expect a negative balance for usage during the delay</td></tr>
+</tbody></table></div>
+<p class="warnbox"><b>Retry logic makes it worse.</b> SDKs auto-retry 429s; a loop treating a spend-limit 429 like a rate limit keeps failing until reset — or keeps spending on a fallback provider. Check the code: Anthropic's own limit returns <b>400</b>, its tier cap returns <b>429</b> <code>enforced_spend_limit_reached</code>.</p>
+
+<h2 id="gemini">4. Gemini and Google Cloud: tier cap, project cap, and a budget that is not a cap</h2>
+<ul>
+  <li><b>Billing-account tier cap is the real ceiling</b> — $250 / $2,000 / $20,000–$100,000+ aggregated across all linked projects; at the limit the service pauses for <b>all</b> of them until the 1st. Prepay qualifications (March 2026) reach Tier 2 with $100 prepaid and Tier 3 with $1,000 immediately.</li>
+  <li><b>Project spend caps</b> are set per project in AI Studio. Google labels them experimental: billing data can lag ~10 minutes, users bear overages during that window, and <b>batch and agent sessions may incur overages beyond the project cap</b>. Set the project cap below the tier cap as a cushion.</li>
+  <li><b>Google Cloud spend cap budgets</b> (16 Dec 2026) are enforceable only for Gemini API, Gemini Enterprise Agent Platform, Cloud Run and Cloud Run functions; one project and one service; monthly; on <b>gross estimated costs</b>; usage pauses at 100% and resets next month. Ordinary budgets only alert.</li>\n  <li><b>2027 price change:</b> Gemini 3.8 Flash doubled on 1 January 2027 from $0.75/$3.75 per million tokens to $1.50/$7.50 — revisit caps set in December 2026.</li>
+</ul>
+
+<h2 id="resellers">5. OpenRouter and Korean resellers</h2>
+<ul>
+  <li><b>OpenRouter</b> sells USD prepaid credit at model list prices plus a <b>5.5% card top-up fee</b> (min $0.80; 5% crypto); spending is bounded only by the balance, and there is no Korean tax invoice.</li>
+  <li><b>BizRouter</b> charges <b>0%</b> above the model's list price; 1 credit = ₩1; 10% VAT on charge (₩10,000 credits → ₩11,000), recoverable via a tax invoice on bank transfer; minimum ₩10,000; 500 free credits; org/project/key limits; postpaid monthly credit limit for large organisations. A balance running dry at 2 a.m. stops an agent just like a hard limit.</li>
+</ul>
+
+<h2 id="runaway">6. Runaway-bill math and the eight guardrails</h2>
+<p>Model: 60 calls/minute, 10,000 input and 2,000 output tokens each, 8 hours overnight (288M in + 57.6M out) at Dec 2026 list prices:</p>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Input / output per 1M</th><th>1 hour</th><th>8 hours</th><th>48-hour weekend</th></tr></thead>
+<tbody>
+<tr><td class="n">Claude Haiku 5.5 / GPT-6 Luna</td><td>$0.10 / $0.50</td><td>$7.20</td><td>$57.60</td><td>$345.60</td></tr>
+<tr><td class="n">DeepSeek V4.1 Flash</td><td>$0.30 / $1.20 (half off-peak)</td><td>$21.60 → $10.80</td><td>$172.80 → $86.40</td><td>$1,036.80 → $518.40</td></tr>
+<tr><td class="n">GPT-6.2 Sol / Claude Sonnet 5.5</td><td>$2.00 / $10.00</td><td><b>$144.00</b></td><td><b>$1,152.00</b></td><td>$6,912.00</td></tr>
+<tr><td class="n">Gemini 4 Carbon</td><td>$4.00 / $20.00</td><td>$288.00</td><td>$2,304.00</td><td>$13,824.00</td></tr>
+</tbody></table></div>
+<p>With 80% prompt-cache hits at one-tenth the input price, the Sonnet loop falls to roughly $100/hr — still four figures overnight. Guardrails:</p>
+<ol class="steps">
+  <li><b>Set an organisation hard limit at ~1.5× expected monthly spend</b> (OpenAI org limit + “Enforce a hard limit”; Anthropic org spend limit; Gemini project cap below the tier cap). Hard limits interrupt production — set them deliberately.</li>
+  <li><b>Separate limits per project and key.</b> Give agents, CI and developers their own keys/workspaces with monthly limits so one runaway agent cannot drain the production budget. <b>Control auto-reload</b>: turn it off, or set a monthly reload limit to what you can lose in one night (a purchase cap, not a usage cap).</li>
+  <li><b>Set spend alerts at 50% and 80%</b> to a channel that wakes someone — the early warning before a hard limit cuts production.</li>
+  <li><b>Put a circuit breaker in the agent loop:</b> max output tokens, 1–2 retries with backoff, per-run token budget, per-tool timeout, request dedupe, and a kill switch on the key.</li>
+  <li><b>Branch on the error code.</b> Stop retrying on <code>*_spend_limit_exceeded</code>, <code>enforced_spend_limit_reached</code> and Anthropic's 400; retry only true rate limits.</li>
+  <li><b>Watch batch jobs and test the cap:</b> Gemini batch/agent sessions can overrun the project cap during its reporting lag; on a staging key with a $1 limit confirm the app shows the right error instead of retrying forever, and reconcile daily spend against provider usage logs.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Does OpenAI stop charging when prepaid credits run out?</summary><p>Not instantly. OpenAI warns API access may not stop immediately; usage during the delay appears as a negative balance. Set an organisation, project or API-key hard spend limit instead — affected requests return HTTP 429 with a spend-limit error code.</p></details>
+  <details><summary>What is the difference between Anthropic's 400 and 429 spend errors?</summary><p>A spend limit you set on your organisation or workspace returns HTTP 400 <code>invalid_request_error</code> (“You have reached your specified API usage limits”). Reaching your tier's monthly cap ($500 Start, $1,000 Build, $200,000 Scale) returns HTTP 429 with <code>details.error_code: enforced_spend_limit_reached</code> and no retry-after header; retries fail until 00:00 UTC on the 1st of the next month.</p></details>
+  <details><summary>How much can a runaway LLM agent cost in one night?</summary><p>A loop of 60 calls a minute at 10,000 input and 2,000 output tokens costs $144/hour on a $2/$10 model — $1,152 over eight hours and $6,912 over a weekend. On Claude Haiku 5.5 ($0.10/$0.50) the same loop costs $7.20/hour, $57.60 overnight. Hard limits, per-key caps and a retry circuit breaker are the protection.</p></details>
+  <details><summary>What is the fee difference between OpenRouter and BizRouter?</summary><p>OpenRouter charges a 5.5% card top-up fee on USD credits with no Korean tax invoice. BizRouter charges 0% above list price; 10% VAT on charge is recoverable via a tax invoice on bank transfer, so the net cost is the model price.</p></details>
+  <details><summary>Is a Google Cloud budget a hard cap?</summary><p>Not by itself — ordinary budgets only alert. Spend cap budgets pause usage at 100% for Gemini API, Agent Platform, Cloud Run and Cloud Run functions, per single project and service, monthly, on estimated cost, not instantly. Gemini tier caps ($250/$2,000/$20,000+) pause all linked projects.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://help.openai.com/en/articles/8264644-setting-up-and-managing-prepaid-api-billing" target="_blank" rel="noopener nofollow">OpenAI Help Center — Prepaid API billing (28 Dec 2026)</a><span class="d">Min $5 prepaid; auto-reload on by default; threshold, restore-to</span></li>
+  <li><a class="t" href="https://developers.openai.com/api/docs/guides/spend-limits" target="_blank" rel="noopener nofollow">OpenAI API — Spend limits docs</a><span class="d">Spend alerts vs hard limits; org, project and API-key monthly limits; 429 codes</span></li>
+  <li><a class="t" href="https://platform.claude.com/docs/en/api/rate-limits" target="_blank" rel="noopener nofollow">Anthropic — Rate limits and spend limits</a><span class="d">Tier caps $500 / $1,000 / $200,000; org and workspace limits; 400 vs 429 enforced_spend_limit_reached</span></li>
+  <li><a class="t" href="https://aistudio.google.com/docs/billing" target="_blank" rel="noopener nofollow">Google AI Studio — Gemini API billing</a><span class="d">Tier caps $250 / $2,000 / $20,000–$100,000+; prepay qualifications $5/$100/$1,000</span></li>
+  <li><a class="t" href="https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps" target="_blank" rel="noopener nofollow">Google Cloud Billing — Spend cap budgets (16 Dec 2026)</a><span class="d">Eligible services; single project and service; monthly; gross estimated costs</span></li>
+  <li><a class="t" href="https://maldives7700-commits.github.io/guides/en-bizrouter-vs-openrouter-korea-llm-router-krw-tax-invoice-2027.html" target="_blank" rel="noopener nofollow">BizRouter vs OpenRouter for Korean Teams in 2027 (29 Dec 2026)</a><span class="d">OpenRouter 5.5% card / 5% crypto; BizRouter 0% fee, 1 credit = ₩1, 10% VAT</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language cost-control reference compiled on 2026-12-29 (KST). Provider limits, tiers and error behaviour change; verify settings in each provider console. Dollar figures are Dec 2026 list prices; test limits in staging first.</div>

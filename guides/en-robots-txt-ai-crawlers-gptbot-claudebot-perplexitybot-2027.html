@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>robots.txt for AI Crawlers in 2027: GPTBot, ClaudeBot, PerplexityBot, Google-Extended and CCBot — Rules, Crawl-to-Referral Ratios and Bandwidth Cost</title>
+<meta name="description" content="Training bots (GPTBot, ClaudeBot), search bots (OAI-SearchBot, Claude-SearchBot, PerplexityBot), user-triggered fetchers and Googlebot all obey different rules. Cloudflare measured Perplexity at ~3,700 crawls per referral, Anthropic 500.9 and OpenAI 210.6 in the week to 1 Oct 2026. This guide lists each token, three copy-paste robots.txt recipes (allow AI search, block training; full opt-out; allow all), the Content Signals policy, Anthropic&#x27;s Oct 2026 aipref signal and Google&#x27;s early-2027 plan, plus what 1M AI page fetches cost in bandwidth.">
+<meta name="keywords" content="robots.txt AI crawlers, GPTBot robots.txt, ClaudeBot Claude-SearchBot, PerplexityBot robots.txt, Google-Extended, CCBot, crawl-to-refer ratio, Cloudflare AI Crawl Control, Content Signals policy, usage_ai-training, block AI training 2027">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="robots.txt for AI Crawlers in 2027: GPTBot, ClaudeBot, PerplexityBot, Google-Extended and CCBot — Rules, Crawl-to-Referral Ratios and Bandwidth Cost">
+<meta property="og:description" content="Training bots (GPTBot, ClaudeBot), search bots (OAI-SearchBot, Claude-SearchBot, PerplexityBot), user-triggered fetchers and Googlebot all obey different rules. Cloudflare measured Perplexity at ~3,700 crawls per referral, Anthropic 500.9 and OpenAI 210.6 in the week to 1 Oct 2026. This guide lists each token, three copy-paste robots.txt recipes (allow AI search, block training; full opt-out; allow all), the Content Signals policy, Anthropic&#x27;s Oct 2026 aipref signal and Google&#x27;s early-2027 plan, plus what 1M AI page fetches cost in bandwidth.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-robots-txt-ai-crawlers-gptbot-claudebot-perplexitybot-2027.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-robots-txt-ai-crawlers-gptbot-claudebot-perplexitybot-2027.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"robots.txt for AI Crawlers in 2027: GPTBot, ClaudeBot, PerplexityBot, Google-Extended and CCBot — Rules, Crawl-to-Referral Ratios and Bandwidth Cost","item":"https://maldives7700-commits.github.io/guides/en-robots-txt-ai-crawlers-gptbot-claudebot-perplexitybot-2027.html"}]},{"@type":"Article","headline":"robots.txt for AI Crawlers in 2027: GPTBot, ClaudeBot, PerplexityBot, Google-Extended and CCBot — Rules, Crawl-to-Referral Ratios and Bandwidth Cost","description":"Training bots (GPTBot, ClaudeBot), search bots (OAI-SearchBot, Claude-SearchBot, PerplexityBot), user-triggered fetchers and Googlebot all obey different rules. Cloudflare measured Perplexity at ~3,700 crawls per referral, Anthropic 500.9 and OpenAI 210.6 in the week to 1 Oct 2026. This guide lists each token, three copy-paste robots.txt recipes (allow AI search, block training; full opt-out; allow all), the Content Signals policy, Anthropic's Oct 2026 aipref signal and Google's early-2027 plan, plus what 1M AI page fetches cost in bandwidth.","url":"https://maldives7700-commits.github.io/guides/en-robots-txt-ai-crawlers-gptbot-claudebot-perplexitybot-2027.html","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-robots-txt-ai-crawlers-gptbot-claudebot-perplexitybot-2027.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which robots.txt token blocks ChatGPT from using my site?","acceptedAnswer":{"@type":"Answer","text":"Use GPTBot to opt out of OpenAI model training and OAI-SearchBot to opt out of ChatGPT search indexing. Blocking GPTBot alone keeps you eligible for ChatGPT search; blocking OAI-SearchBot removes you from search answers. ChatGPT-User is user-triggered and may not follow robots.txt."}},{"@type":"Question","name":"Does blocking Google-Extended hurt my Google rankings?","acceptedAnswer":{"@type":"Answer","text":"No. Google states Google-Extended is not a ranking signal and doesn't affect Search inclusion; it limits training and non-Search grounding in Google generative AI products. For AI Overviews/AI Mode grounding use the Search Console Search generative AI control."}},{"@type":"Question","name":"How much bandwidth does AI crawling cost?","acceptedAnswer":{"@type":"Answer","text":"At 50 KB per HTML page, 1 million AI-bot page fetches a month is about 50 GB — ₩9,900 at OnPod's ₩198/GB gateway rate or $6.30 on AWS Seoul, and $0 on a CDN or R2. For most sites bandwidth is minor; origin compute and content-use terms are the bigger issues."}},{"@type":"Question","name":"What is the new AI training preference signal?","acceptedAnswer":{"@type":"Answer","text":"An IETF aipref-based machine-readable signal that lets a site state “no AI training”. Anthropic began honouring it on 30 October 2026 (ClaudeBot rules in robots.txt take priority), and Google intends to support user-agent: __usage_ai-training in early 2027. Cloudflare's Content Signals Policy (search, ai-input, ai-train) is a separate, already-deployed way to state terms inside robots.txt."}},{"@type":"Question","name":"What is the difference between ClaudeBot and Claude-SearchBot?","acceptedAnswer":{"@type":"Answer","text":"ClaudeBot collects content for Anthropic model training; Claude-SearchBot indexes content for Claude search; Claude-User fetches a page for a user's question. You can allow Claude-SearchBot while disallowing ClaudeBot."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">AI CRAWLERS · ROBOTS.TXT · GPTBOT · CLAUDEBOT · PERPLEXITYBOT · 2027</p>
+<h1>robots.txt for AI Crawlers in 2027: GPTBot, ClaudeBot, PerplexityBot, Google-Extended and CCBot — Rules, Crawl-to-Referral Ratios and Bandwidth Cost</h1>
+<p class="postmeta"><b>2026-12-29 확인</b> · 읽는 시간 약 25분 · 공식 출처 6곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">AI crawling in 2026 is four jobs with different rules: <b>training</b> (GPTBot, ClaudeBot), <b>search indexing</b> (OAI-SearchBot, Claude-SearchBot, PerplexityBot), <b>user-triggered fetches</b> (ChatGPT-User, Perplexity-User) and <b>mixed crawlers</b> like Googlebot. Block the wrong one and you vanish from AI search; block none and training crawlers pull tens of thousands of pages per referral — Cloudflare measured <b>Perplexity ~3,700 crawls per referral, Anthropic 500.9, OpenAI 210.6</b> in the week to 1 October 2026. Here are the tokens, three robots.txt recipes, the 2027 shared training signal and the bandwidth cost.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · OpenAI crawler docs, Anthropic crawler help (4 Nov 2026), Perplexity crawler docs, Google-Extended docs (24 Nov 2026), Cloudflare AI Crawl Control bot reference, Cloudflare Radar AI Insights (week to 1 Oct 2026), contentsignals.org</dd></div>
+  <div><dt>Training bots</dt><dd><b>GPTBot</b> · <b>ClaudeBot</b> · <b>Google-Extended</b> (token, not a crawler) · <b>CCBot</b> (Common Crawl)</dd></div>
+  <div><dt>Search bots</dt><dd><b>OAI-SearchBot</b> · <b>Claude-SearchBot</b> · <b>PerplexityBot</b> · mixed <b>Googlebot</b> (AI grounding controlled separately in Search Console)</dd></div>
+  <div><dt>User-triggered</dt><dd><b>ChatGPT-User</b> (robots.txt “may not apply”) · <b>Claude-User</b> · <b>Perplexity-User</b> (“generally ignores robots.txt”)</dd></div>
+  <div><dt>Crawl-to-referral (Radar, wk to 1 Oct 2026)</dt><dd>Perplexity <b>~3,700 : 1</b> · Anthropic <b>500.9 : 1</b> · OpenAI <b>210.6 : 1</b> · Microsoft 42.5 : 1 · Google 5.4 : 1 · DuckDuckGo 4.9 : 1</dd></div>
+  <div><dt>Traffic and next signal</dt><dd>Top AI bots: Googlebot 25.7%, ClaudeBot 12.2% · 59.5% of AI-bot requests got 200, 16.1% 403 · 344 of 4,242 top-10k robots.txt disallow GPTBot (27 Sep 2026) · Anthropic honours an IETF aipref no-training signal since <b>30 Oct 2026</b>; Google plans <code>__usage_ai-training</code> in <b>early 2027</b></dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#bots">1. Four buckets: know which bot you are blocking</a></li>
+<li><a href="#controls">2. What robots.txt controls per operator</a></li>
+<li><a href="#recipes">3. Three copy-paste robots.txt recipes</a></li>
+<li><a href="#signals">4. 2027: one shared training signal arrives</a></li>
+<li><a href="#ratios">5. Crawl-to-referral in 2026</a></li>
+<li><a href="#cost">6. What AI crawling costs in bandwidth</a></li>
+<li><a href="#verify">7. Verify in the logs</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="bots">1. Four buckets: know which bot you are blocking</h2>
+<div class="tbl"><table>
+<thead><tr><th>Bot token</th><th>Operator</th><th>Purpose</th><th>Obeys robots.txt?</th><th>What blocking it costs you</th></tr></thead>
+<tbody>
+<tr><td class="n">GPTBot</td><td>OpenAI</td><td>Model training</td><td>Yes</td><td>Excluded from future OpenAI training data</td></tr>
+<tr><td class="n">OAI-SearchBot</td><td>OpenAI</td><td>ChatGPT search index</td><td>Yes</td><td>Not shown in ChatGPT search answers (may still appear as navigational links)</td></tr>
+<tr><td class="n">ClaudeBot</td><td>Anthropic</td><td>Model training</td><td>Yes (honours Crawl-delay)</td><td>Excluded from Anthropic training data</td></tr>
+<tr><td class="n">Claude-SearchBot</td><td>Anthropic</td><td>Claude search index</td><td>Yes</td><td>Reduced visibility and accuracy in Claude search results</td></tr>
+<tr><td class="n">PerplexityBot</td><td>Perplexity</td><td>Search index</td><td>Yes</td><td>Site not surfaced in Perplexity results</td></tr>
+<tr><td class="n">Perplexity-User</td><td>Perplexity</td><td>User-triggered fetch</td><td>Generally ignores</td><td>Can't block via robots.txt effectively</td></tr>
+<tr><td class="n">Googlebot</td><td>Google</td><td>Search + AI grounding</td><td>Yes</td><td>Removes you from Google Search — never block it to stop AI features</td></tr>
+<tr><td class="n">Google-Extended</td><td>Google</td><td>Gemini training/grounding token</td><td>Yes (recorded on Googlebot crawls)</td><td>Does not affect Google Search inclusion or ranking</td></tr>
+<tr><td class="n">CCBot</td><td>Common Crawl</td><td>Open crawl dataset used by many models</td><td>Yes</td><td>Excluded from Common Crawl's next crawl</td></tr>
+</tbody></table></div>
+<p>User-triggered fetchers (<b>ChatGPT-User</b>, <b>Claude-User</b>, <b>Perplexity-User</b>) fetch a page because a person asked for it; OpenAI and Perplexity say robots.txt may not apply to theirs. Internal shares explain the ratios: in the four weeks to 27 October 2026 <b>ClaudeBot made 84.5%</b> of Anthropic's requests, <b>GPTBot 69.7%</b> of OpenAI's and <b>PerplexityBot 92.3%</b> of Perplexity's — training crawlers fetch most and refer nothing back by design.</p>
+
+<h2 id="controls">2. What robots.txt controls per operator</h2>
+<ul>
+  <li><b>Most-specific group wins.</b> A crawler obeys the group naming it and ignores <code>User-agent: *</code>. If you add a <code>GPTBot</code> group, repeat general <code>Disallow</code> rules (e.g., <code>/admin/</code>) inside it.</li>
+  <li><b>OpenAI:</b> separate <code>GPTBot</code> and <code>OAI-SearchBot</code> tokens; changes take ~24 hours; published IP lists (gptbot.json, searchbot.json, chatgpt-user.json).</li>
+  <li><b>Anthropic:</b> three robots, all honour robots.txt; supports <code>Crawl-delay</code> (e.g., <code>Crawl-delay: 1</code>); IP blocking may not work persistently — edit robots.txt on every subdomain.</li>
+  <li><b>Perplexity:</b> <code>PerplexityBot</code> obeys robots.txt; <code>Perplexity-User</code> generally ignores it; ~24 hours to apply.</li>
+  <li><b>Google:</b> <code>Google-Extended</code> is a token recorded when Googlebot or GoogleOther crawls. AI Overviews/AI Mode grounding is a separate Search Console control; disallowing Google-Extended limits Gemini training/non-Search grounding. Neither affects Search ranking.</li>
+</ul>
+
+<h2 id="recipes">3. Three copy-paste robots.txt recipes</h2>
+<h3>Recipe A — visible in AI search, opted out of training (common for B2B and publishers)</h3>
+<pre style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:12.5px;line-height:1.55;margin:10px 0 14px"><code># Training crawlers: no
+User-agent: GPTBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Disallow: /
+
+User-agent: ClaudeBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+# AI search crawlers: yes
+User-agent: OAI-SearchBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+User-agent: Claude-SearchBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+User-agent: PerplexityBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+# Everyone else
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /admin/
+Sitemap: https://example.com/sitemap.xml</code></pre>
+<h3>Recipe B — full opt-out of AI</h3>
+<pre style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:12.5px;line-height:1.55;margin:10px 0 14px"><code>User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: CCBot
+Disallow: /</code></pre>
+<p class="warnbox"><b>What full opt-out does not do.</b> User-triggered fetchers (ChatGPT-User, Perplexity-User) may still reach pages when a person asks them to. Googlebot is not blocked, so Google Search and AI Overviews keep working unless you also use the Search generative AI control. robots.txt is a request, not a lock — enforcement needs a WAF or bot-management layer.</p>
+<h3>Recipe C — allow everything, state terms with Content Signals</h3>
+<pre style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:12.5px;line-height:1.55;margin:10px 0 14px"><code>User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Sitemap: https://example.com/sitemap.xml</code></pre>
+<p>Content Signals (contentsignals.org) states what bots may do with content <i>after</i> fetching: <code>search</code> (index and link back), <code>ai-input</code> (grounding) and <code>ai-train</code> (training), each <code>yes</code> or <code>no</code>. It blocks nothing and obliges no one.</p>
+
+<h2 id="signals">4. 2027: one shared training signal arrives</h2>
+<ul>
+  <li><b>Anthropic (30 Oct 2026):</b> recognises a machine-readable “no AI training” signal based on an IETF <code>aipref</code> draft. Rules naming <code>ClaudeBot</code> directly in robots.txt take priority; if ClaudeBot isn't named, the general setting applies.</li>
+  <li><b>Google (early 2027):</b> intends to support the shared signal with <code>user-agent: __usage_ai-training</code>. Until then, Google-Extended and the Search Console control are the two levers.</li>
+  <li><b>Cloudflare:</b> in July 2026 split AI access control by purpose into <b>Search, Agent and Training</b> on all plans including free. AI Crawl Control is open to all since Aug 2025; customers send over a billion HTTP 402 responses a day to AI crawlers. <b>Pay Per Crawl</b> charges for access; <b>Pay Per Use</b> (beta, 30 Sep 2026) pays for a specific use after access.</li>
+</ul>
+
+<h2 id="ratios">5. Crawl-to-referral in 2026</h2>
+<div class="tbl"><table>
+<thead><tr><th>Platform</th><th>Crawls per referral (wk to 1 Oct 2026)</th><th>4 wks to 27 Oct 2026</th><th>July 2025 reference</th></tr></thead>
+<tbody>
+<tr><td class="n">Perplexity</td><td>~3,700 : 1</td><td>~4,000 : 1</td><td>194.8 : 1</td></tr>
+<tr><td class="n">Anthropic</td><td>500.9 : 1</td><td>487 : 1</td><td>38,065.7 : 1</td></tr>
+<tr><td class="n">OpenAI</td><td>210.6 : 1</td><td>882 : 1</td><td>1,091.4 : 1</td></tr>
+<tr><td class="n">Microsoft</td><td>42.5 : 1</td><td>—</td><td>—</td></tr>
+<tr><td class="n">Google / DuckDuckGo</td><td>5.4 : 1 / 4.9 : 1</td><td>4.7 : 1 / 4.1 : 1</td><td>—</td></tr>
+</tbody></table></div>
+<p>Cloudflare divides HTML crawl requests by referred HTML visits. App referrals often lack a Referer header, so AI ratios are overstated; treat one week as a snapshot and compare it to your own logs.</p>
+
+<h2 id="cost">6. What AI crawling costs in bandwidth</h2>
+<p>At 50 KB of compressed HTML per page fetch:</p>
+<div class="tbl"><table>
+<thead><tr><th>AI bot page fetches / month</th><th>Bandwidth</th><th>OnPod gateway ₩198/GB</th><th>AWS Seoul $0.126/GB</th><th>CDN / R2 egress</th><th>Example scale</th></tr></thead>
+<tbody>
+<tr><td class="n">10,000</td><td>0.5 GB</td><td>₩99</td><td>$0.06</td><td>$0</td><td>1,000-page site crawled 10 times</td></tr>
+<tr><td class="n">100,000</td><td>5 GB</td><td>₩990</td><td>$0.63</td><td>$0</td><td>1,000 pages crawled 100 times</td></tr>
+<tr><td class="n">1,000,000</td><td>50 GB</td><td>₩9,900</td><td>$6.30</td><td>$0</td><td>Daily crawl of 33,000 pages</td></tr>
+</tbody></table></div>
+<p>AI bots made only <b>5.9% of HTML page requests</b> network-wide (humans 35.6%, non-AI bots 54.5%). Serve public pages from a CDN or public bucket (OnPod: unlimited free CDN transfer at ₩60/GB-month storage), keep the origin for API calls, and enforce policy at the bot layer rather than through bandwidth.</p>
+
+<h2 id="verify">7. Verify in the logs</h2>
+<ol class="steps">
+  <li><b>Filter by verified operator IP lists</b>, not just the user-agent string: OpenAI gptbot.json / searchbot.json / chatgpt-user.json, Perplexity perplexitybot.json / perplexity-user.json, Anthropic bots.json, Cloudflare's verified bots directory. User agents can be spoofed.</li>
+  <li><b>Count per bot per week</b>: requests, distinct URLs, bytes, 200 vs 403, and compare with referrals (Referer, UTM, GA4 AI traffic) to compute your own crawl-to-refer ratio.</li>
+  <li><b>Measure origin load</b> before and after a rule change; block on the CDN/WAF layer and re-check after ~24 hours — named groups override <code>*</code>.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Which robots.txt token blocks ChatGPT from using my site?</summary><p>Use <code>GPTBot</code> to opt out of OpenAI model training and <code>OAI-SearchBot</code> to opt out of ChatGPT search indexing. Blocking GPTBot alone keeps you eligible for ChatGPT search; blocking OAI-SearchBot removes you from search answers. <code>ChatGPT-User</code> is user-triggered and may not follow robots.txt.</p></details>
+  <details><summary>Does blocking Google-Extended hurt my Google rankings?</summary><p>No. Google states Google-Extended is not a ranking signal and doesn't affect Search inclusion; it limits training and non-Search grounding in Google generative AI products. For AI Overviews/AI Mode grounding use the Search Console Search generative AI control.</p></details>
+  <details><summary>How much bandwidth does AI crawling cost?</summary><p>At 50 KB per HTML page, 1 million AI-bot page fetches a month is about 50 GB — ₩9,900 at OnPod's ₩198/GB gateway rate or $6.30 on AWS Seoul, and $0 on a CDN or R2. For most sites bandwidth is minor; origin compute and content-use terms are the bigger issues.</p></details>
+  <details><summary>What is the new AI training preference signal?</summary><p>An IETF aipref-based machine-readable signal that lets a site state “no AI training”. Anthropic began honouring it on 30 October 2026 (ClaudeBot rules in robots.txt take priority), and Google intends to support <code>user-agent: __usage_ai-training</code> in early 2027. Cloudflare's Content Signals Policy (search, ai-input, ai-train) is a separate, already-deployed way to state terms inside robots.txt.</p></details>
+  <details><summary>What is the difference between ClaudeBot and Claude-SearchBot?</summary><p>ClaudeBot collects content for Anthropic model training; Claude-SearchBot indexes content for Claude search; Claude-User fetches a page for a user's question. You can allow Claude-SearchBot while disallowing ClaudeBot.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://developers.openai.com/api/docs/bots" target="_blank" rel="noopener nofollow">OpenAI — Overview of OpenAI Crawlers</a><span class="d">GPTBot, OAI-SearchBot, ChatGPT-User; independent settings; ~24 h; published IP JSON files</span></li>
+  <li><a class="t" href="https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler" target="_blank" rel="noopener nofollow">Anthropic — Crawler help centre (4 Nov 2026)</a><span class="d">ClaudeBot, Claude-SearchBot, Claude-User; Crawl-delay; per-subdomain robots.txt</span></li>
+  <li><a class="t" href="https://docs.perplexity.ai/docs/resources/perplexity-crawlers" target="_blank" rel="noopener nofollow">Perplexity — Perplexity Crawlers</a><span class="d">PerplexityBot (obeys robots.txt), Perplexity-User (generally ignores); ~24 h; IP lists</span></li>
+  <li><a class="t" href="https://developers.google.com/crawling/docs/google-extended" target="_blank" rel="noopener nofollow">Google for Developers — Google-Extended token (24 Nov 2026)</a><span class="d">Token recorded on Googlebot/GoogleOther crawls; no Search effect</span></li>
+  <li><a class="t" href="https://rankbox.xyz/blog/cloudflare-ai-bots" target="_blank" rel="noopener nofollow">Cloudflare Radar AI Insights summary (Rankbox, 6 Nov 2026)</a><span class="d">Week to 1 Oct 2026: crawl-to-refer ratios, top bots, purposes, 200/403 responses</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-edge-cdn-ai-crawler-bot-management-2026.html"><span class="gcat">웹 개발</span><span class="gt">Edge &amp; Global CDN Rate Limiting, Bot Mitigation &amp; AI Crawler Management (Cloudflare, CloudFront, Fastly) (2026)</span><span class="gd">Checked 2026-12-20. Cloudflare Pro $20/mo annual ($25 monthly), Business $200…</span></a>
+<a class="gcard" href="en-llms-txt-vs-llms-full-txt-vs-mcp-agent-discovery-2026.html"><span class="gcat">AI·개발</span><span class="gt">llms.txt vs llms-full.txt vs MCP in 2027: What Each File Does, Real Sizes and Why 97% of llms.txt Files Get Zero Requests</span><span class="gd">llms.txt is a small markdown index defined by llmstxt.org v2.1 — one H1, a bl…</span></a>
+<a class="gcard" href="en-ai-readable-docs-mcp-llms-txt-migration-playbook-2027.html"><span class="gcat">AI·개발</span><span class="gt">Migrating Company Docs to an AI-Readable Knowledge Base in 2027: MCP, llms.txt and Markdown — Steps, Token Budgets and Cost</span><span class="gd">An AI-ready knowledge base publishes nine surfaces: an MCP server, hybrid RRF…</span></a>
+<a class="gcard" href="en-ai-readable-knowledge-base-llms-txt-mcp-wisdombase-gitbook-mintlify-2026.html"><span class="gcat">업무·생산성</span><span class="gt">AI-Readable Knowledge Bases in 2026–2027: Wisdombase vs GitBook vs Mintlify vs ReadMe vs Notion — MCP, llms.txt and Real Pricing</span><span class="gd">Wisdombase gives MCP, llms.txt, per-page .md and hybrid AI search on every pl…</span></a>
+<a class="gcard" href="geo-aeo-llms-txt-json-ld-indexnow-guide-2026.html"><span class="gcat">AI·개발</span><span class="gt">AI 검색 최적화(GEO/AEO) 실전 구현 가이드 (2026년 12월) — llms.txt v2.1·JSON-LD·IndexNow·Google AI 검색 공식 안내</span><span class="gd">Google은 AI Overviews·AI Mode 최적화가 곧 SEO라며 llms.txt·특별 마크업은 Google Search가 무시한…</span></a>
+<a class="gcard" href="en-seo-tools-ahrefs-semrush-moz-keyword-pricing-2026.html"><span class="gcat">업무·생산성</span><span class="gt">Ahrefs vs Semrush vs Moz Pro in 2026: New Plan Names, Seat Costs and What a 5-Person Agency Pays Monthly and Annually</span><span class="gd">December 2026 vendor prices after 2026 plan changes: Ahrefs Starter $29 (mont…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 729편과 생활 가이드 2091편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language AI-crawler reference compiled on 2026-12-29 (KST). Crawler user agents and operator policies change frequently, and robots.txt is a voluntary standard that user-triggered fetchers may not follow. Cloudflare Radar ratios are network-wide snapshots, not measurements of your site. Verify current operator documentation before relying on any block rule.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-29 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

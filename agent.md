@@ -2880,6 +2880,16 @@
 | 2808 | 제도·변화 | 2027년 1월 아파트 종이팩 분리배출 의무 — 우유팩·두유팩 헹궈 납작하게, 말리지 않아도 되는 이유와 과태료 오해 | https://maldives7700-commits.github.io/guides/apartment-paper-pack-separate-recycling-2027-guide.html |
 | 2809 | 세금·절세 | 2027년 프리랜서 원천징수 3.3%→2.2% — 1월 지급분부터, 실수령액·5월 환급·3.3% 남는 4종 정리 | https://maldives7700-commits.github.io/guides/freelancer-withholding-tax-22-percent-2027-guide.html |
 | 2810 | 제도·변화 | 2027 예비 고1 겨울방학·고입 일정 — 배정 발표·반배치고사·고교학점제 192학점·과목별 준비와 교과서 | https://maldives7700-commits.github.io/guides/2027-pre-high1-winter-vacation-high-school-admission-guide.html |
+| 2811 | AI·개발 | NVLink 5 vs InfiniBand NDR/XDR for B300 Clusters in 2027: Bandwidth, NVSwitch Domains, NCCL All-Reduce Math and Where Scaling Breaks | https://maldives7700-commits.github.io/guides/en-nvlink-vs-infiniband-b300-cluster-nccl-allreduce-2027.html |
+| 2812 | AI·개발 | What Fits on One 8× B300 Server in 2027: 2,304 GB HBM, DeepSeek V4, Kimi K3.1 and 70B Fit, KV Cache Math and Max Concurrent Users | https://maldives7700-commits.github.io/guides/en-8xb300-288gb-hbm-model-fit-concurrency-2027.html |
+| 2813 | AI·개발 | Just One GPU in Korea in 2027: H100 at ₩4,965/hr and B300 at ₩13,000/hr, Per-Minute Billing and When the 8-GPU Minimum Blocks You | https://maldives7700-commits.github.io/guides/en-single-gpu-pod-korea-h100-b300-per-minute-2027.html |
+| 2814 | AI·개발 | Getting 10 TB Into and Out of a Seoul GPU Cluster in 2027: Upload Time by Link Speed (1–100 Gbps), Object Storage, ₩198/GB Egress and Checkpoint Math | https://maldives7700-commits.github.io/guides/en-gpu-cluster-data-upload-download-time-cost-2027.html |
+| 2815 | AI·개발 | robots.txt for AI Crawlers in 2027: GPTBot, ClaudeBot, PerplexityBot, Google-Extended and CCBot — Rules, Crawl-to-Referral Ratios and Bandwidth Cost | https://maldives7700-commits.github.io/guides/en-robots-txt-ai-crawlers-gptbot-claudebot-perplexitybot-2027.html |
+| 2816 | AI·개발 | From Vibe-Coded Prototype to Production in 2027: The 14-Point Launch Checklist (Auth, Secrets, Backups, Domain, Spend Caps) and Monthly Cost | https://maldives7700-commits.github.io/guides/en-vibe-coded-app-production-launch-checklist-2027.html |
+| 2817 | AI·개발 | VAT and Tax Invoices on Cloud and LLM API Bills in Korea (2027): Domestic Invoice vs Foreign Invoice, Input VAT Deduction and Worked Examples | https://maldives7700-commits.github.io/guides/en-korea-cloud-llm-bill-vat-tax-invoice-deduction-2027.html |
+| 2818 | AI·개발 | Managed Postgres With a Korean Tax Invoice in 2027: OnPod vs Neon, Supabase, Aurora and Cloud SQL — Storage, Connections, PITR and Monthly Bills | https://maldives7700-commits.github.io/guides/en-managed-postgres-korea-tax-invoice-pricing-2027.html |
+| 2819 | AI·개발 | What an Always-On AI Agent Costs to Host in 2027: 24/7 Worker, Browser RAM, Queue and Postgres — Monthly Bills at 1 and 10 Concurrent Users | https://maldives7700-commits.github.io/guides/en-always-on-ai-agent-hosting-cost-paas-2027.html |
+| 2820 | AI·개발 | Hard Spend Caps and Prepaid Credits for LLM APIs in 2027: OpenAI, Anthropic, Gemini, OpenRouter and Korean Resellers — Where the Cap Actually Stops | https://maldives7700-commits.github.io/guides/en-llm-spend-caps-prepaid-credits-runaway-bill-2027.html |
 
 ## 전체 목록 (마감 임박순)
 

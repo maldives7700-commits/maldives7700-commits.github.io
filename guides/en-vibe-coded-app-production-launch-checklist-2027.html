@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Vibe-Coded Prototype to Production in 2027: The 14-Point Launch Checklist (Auth, Secrets, Backups, Domain, Spend Caps) and Monthly Cost</title>
+<meta name="description" content="A coding agent builds the app; what breaks at launch is secrets, auth, ephemeral disks, missing backups, open endpoints and an uncapped autoscale bill. This 14-point checklist covers env vars and key scoping, auth, managed Postgres and the Node sslmode=no-verify trap, connection-limit math (pool × replicas ≤ 30/100), tested 7-day point-in-time restore, custom domain plus HTTPS, spend caps (defaults ₩500k/app, ₩2M/account), sleep vs always-on, object storage for uploads, rollback and cleanup — on OnPod from ₩0 (sleeping app + free 10GB Dev Postgres) to ₩14,175/mo always-on, with global comparisons.">
+<meta name="keywords" content="vibe coded app production checklist, deploy lovable cursor app, OnPod production checklist, free Dev Postgres, spend cap paas, sslmode no-verify, custom domain HTTPS, PITR 7 days, always-on vs sleeping, vibe coding launch cost 2027">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="From Vibe-Coded Prototype to Production in 2027: The 14-Point Launch Checklist (Auth, Secrets, Backups, Domain, Spend Caps) and Monthly Cost">
+<meta property="og:description" content="A coding agent builds the app; what breaks at launch is secrets, auth, ephemeral disks, missing backups, open endpoints and an uncapped autoscale bill. This 14-point checklist covers env vars and key scoping, auth, managed Postgres and the Node sslmode=no-verify trap, connection-limit math (pool × replicas ≤ 30/100), tested 7-day point-in-time restore, custom domain plus HTTPS, spend caps (defaults ₩500k/app, ₩2M/account), sleep vs always-on, object storage for uploads, rollback and cleanup — on OnPod from ₩0 (sleeping app + free 10GB Dev Postgres) to ₩14,175/mo always-on, with global comparisons.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-vibe-coded-app-production-launch-checklist-2027.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-vibe-coded-app-production-launch-checklist-2027.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"From Vibe-Coded Prototype to Production in 2027: The 14-Point Launch Checklist (Auth, Secrets, Backups, Domain, Spend Caps) and Monthly Cost","item":"https://maldives7700-commits.github.io/guides/en-vibe-coded-app-production-launch-checklist-2027.html"}]},{"@type":"Article","headline":"From Vibe-Coded Prototype to Production in 2027: The 14-Point Launch Checklist (Auth, Secrets, Backups, Domain, Spend Caps) and Monthly Cost","description":"A coding agent builds the app; what breaks at launch is secrets, auth, ephemeral disks, missing backups, open endpoints and an uncapped autoscale bill. This 14-point checklist covers env vars and key scoping, auth, managed Postgres and the Node sslmode=no-verify trap, connection-limit math (pool × replicas ≤ 30/100), tested 7-day point-in-time restore, custom domain plus HTTPS, spend caps (defaults ₩500k/app, ₩2M/account), sleep vs always-on, object storage for uploads, rollback and cleanup — on OnPod from ₩0 (sleeping app + free 10GB Dev Postgres) to ₩14,175/mo always-on, with global comparisons.","url":"https://maldives7700-commits.github.io/guides/en-vibe-coded-app-production-launch-checklist-2027.html","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-vibe-coded-app-production-launch-checklist-2027.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I launch a vibe-coded app on OnPod for free?","acceptedAnswer":{"@type":"Answer","text":"Yes. A free sleeping app (512MB, sleeps after 30 idle minutes, wakes in seconds) plus the free Dev Postgres (10GB, one per account) costs ₩0 with no card; static sites and a custom domain with auto HTTPS are free. A sleeping app cannot run background jobs or bots, and free apps cannot attach a persistent data disk."}},{"@type":"Question","name":"Why does my Node.js app fail with DEPTH_ZERO_SELF_SIGNED_CERT?","acceptedAnswer":{"@type":"Answer","text":"OnPod Postgres uses self-signed TLS certificates. psql, Python, Go, Java and Prisma accept them, but Node.js's pg driver rejects the chain. Change ?sslmode=require to ?sslmode=no-verify (encryption stays on) or use verify-full with the CA from onpod db ca."}},{"@type":"Question","name":"What happens when I hit OnPod's spend cap?","acceptedAnswer":{"@type":"Answer","text":"At the cap (default ₩500,000/month per app, ₩2,000,000/month per account) only cost-raising automation — replicas or machine upsizing — stops for the month; running services continue and you are emailed (warning at 80%). Raise it with onpod spend-cap-account if growth is real."}},{"@type":"Question","name":"How do I stop paying for an app I no longer use?","acceptedAnswer":{"@type":"Answer","text":"Stopping ends runtime billing, but disk storage continues: a paused Hobby app's 2GB disk is about ₩400/month, a stopped pod's disk ₩200/GB-month, a data disk ₩236/GB-month. Delete the app, pod, disk and paid database to stop all charges."}},{"@type":"Question","name":"Do users' files survive a redeploy?","acceptedAnswer":{"@type":"Answer","text":"Only if stored outside the container — in managed Postgres or object storage. Redeploying swaps the container; DB and uploads stay for single-instance apps, but container files reset, and a free app cannot attach a persistent disk."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">VIBE-CODED APP → PRODUCTION · 14-POINT CHECKLIST · 2027</p>
+<h1>From Vibe-Coded Prototype to Production in 2027: The 14-Point Launch Checklist (Auth, Secrets, Backups, Domain, Spend Caps) and Monthly Cost</h1>
+<p class="postmeta"><b>2026-12-29 확인</b> · 읽는 시간 약 25분 · 공식 출처 6곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">A coding agent can build a working app in an afternoon; what it usually doesn't leave behind is what breaks at launch — a key pasted into the chat, a SQLite file on an ephemeral disk, no backup, an open CORS rule, an autoscale bill with no ceiling. On a Korean PaaS like <b>OnPod</b>, the production shape can still start at <b>₩0</b> (a free sleeping app plus a free 10 GB Dev Postgres) and step up to <b>₩14,175/month</b> for an always-on app including VAT. Here is the 14-point checklist between “works on my machine” and “a stranger can use it”, with limits and prices checked on 29 December 2026.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · OnPod docs (app, db, billing, website) and pricing (3 Nov 2026), OnPod updates (Nov–Dec 2026), OnPod home comparison (16 Dec 2026), Railway/Render/Fly/Cloud Run rate cards (Dec 2026); USD at ₩1,350</dd></div>
+  <div><dt>Free start</dt><dd>Sleeping app 512MB (sleeps after 30 idle min, wakes in seconds, no card) · free Dev Postgres 10GB (1 per account, pauses after 30 days unused) · static sites · custom domain with auto HTTPS</dd></div>
+  <div><dt>Always-on plans (VAT incl.)</dt><dd>Hobby ₩14,175/mo (0.5 vCPU · 512MB · 2GB disk) · Standard ₩42,525 (2GB RAM · 5GB) · Pro ₩103,950 · Business ₩207,900 — billed hourly only while running (~₩19.42/hr for Hobby)</dd></div>
+  <div><dt>Database and storage</dt><dd>Postgres Dev free (10GB) · Basic ₩27,000/mo (50GB) · Pro ₩378,000 · Business ₩708,750 · object storage ₩45/GB-mo private (₩60 public CDN) · gateway download ₩198/GB · data disk ₩236/GB-mo · backup ₩76/GB-mo</dd></div>
+  <div><dt>Safety rails</dt><dd>Default spend caps <b>₩500,000/month per app, ₩2,000,000/month per account</b> · alerts at 80% · auto-upsize stops at the cap · DB backup every minute + daily snapshots, restore any point in <b>7 days</b></dd></div>
+  <div><dt>Connection limits &amp; traps</dt><dd>Dev/Basic <b>30 guaranteed → auto-grow to 100</b>; Pro/Business 100 · keep pool × max replicas (+1 deploy) under the limit · Node <code>pg</code> fails on self-signed DB cert → <code>?sslmode=no-verify</code> · listen on <code>0.0.0.0</code> · SSE/WebSocket may drop at <code>--min 0</code> sleep</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#checklist">1. The 14-point production checklist</a></li>
+<li><a href="#shapes">2. Pick the right deployment shape</a></li>
+<li><a href="#secrets">3. Secrets, API keys and rollback</a></li>
+<li><a href="#db">4. Database: TLS, connections and the limit math</a></li>
+<li><a href="#spend">5. Spend caps, sleep and the runaway bill</a></li>
+<li><a href="#cost">6. What the launch month costs</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="checklist">1. The 14-point production checklist</h2>
+<ol class="steps">
+  <li><b>Secrets out of the repo and the chat.</b> Keys go in platform environment variables, never in code, <code>.env</code> or screenshots. OnPod skips <code>.env</code>, <code>*.pem</code>, <code>*.key</code>, <code>id_rsa</code> and <code>.aws</code> on upload and takes secrets with <code>--env</code>. Any key an agent printed in a log is burned — rotate it.</li>
+  <li><b>Real authentication.</b> If a page shows data, it needs login, not a hidden URL. Session cookies need <code>Secure</code>, <code>HttpOnly</code>, <code>SameSite</code>. For internal tools, OnPod's access gate limits the whole app to signed-in members.</li>
+  <li><b>Managed Postgres, not a file on the container.</b> Container files reset on redeploy unless you buy a data disk. Use the managed DB: <code>DATABASE_URL</code> is injected and migrations run at app start (Prisma, Django, Directus) persist.</li>
+  <li><b>Backups you have actually restored.</b> Backups run every minute plus daily snapshots with restore to any point in 7 days — but a restore creates a <i>new</i> DB (10–40 minutes) that you switch the app to. Test one restore before launch; deleted DBs are recoverable for 7 days.</li>
+  <li><b>Custom domain and HTTPS.</b> Connect a domain you own (free): apex and <code>www</code> work, the certificate issues in 1–2 minutes, and a <code>_onpod-verify</code> TXT record stops someone else attaching your domain. Test the <code>http://</code> → <code>https://</code> redirect and canonical host.</li>
+  <li><b>Spend cap set on purpose.</b> Defaults are ₩500,000/month per app and ₩2,000,000/month per account. Lower them before launch; at the cap only cost-raising automation (more replicas, bigger machines) stops — running services stay up and you get an email at 80%. <code>--warn-only</code> turns the cap into an alert line.</li>
+  <li><b>Decide sleep vs always-on.</b> Free apps sleep after 30 idle minutes and wake in seconds; autoscaled apps at <code>--min 0</code> sleep to zero and the next visitor waits 1–2 minutes. SSE/WebSockets aren't counted as activity — live features need <code>--min 1</code>+.</li>
+  <li><b>Uploads go to object storage.</b> User files belong in S3-compatible storage (<code>api.onpod.ai/s3</code>, path-style), not the app disk. Private buckets ₩45/GB-month, gateway downloads ₩198/GB; public buckets ₩60/GB-month serve through <code>pub.onpod.ai</code> with unlimited free transfer; R2 direct keys bypass gateway fees.</li>
+  <li><b>Rate-limit and lock the outbound side.</b> Per-IP and per-token limits on login and expensive endpoints, a CAPTCHA on public forms, and an outbound firewall allowlist (free) so AI-written code cannot send stolen keys to unknown hosts.</li>
+  <li><b>Logs, health and crash behaviour.</b> Listen on <code>0.0.0.0</code> and the deployed port; otherwise visitors see 503 “Starting” and <code>onpod app status</code> shows <code>not_listening</code> after 30 s. A 502/503 is usually a DB certificate or password error in the logs. Crashes auto-restart; repeated start-up crashes pause auto-recovery and email you.</li>
+  <li><b>Privacy policy, terms and data location.</b> Replace AI-written policies with real ones. For Korean users the app and DB run in Seoul by default — data stays in Korea — and a business gets a Korean tax invoice.</li>
+  <li><b>AI-readable by default — check it.</b> OnPod generates <code>llms.txt</code>, JSON-LD, <code>sitemap.xml</code> and <code>robots.txt</code> from app metadata unless you pass <code>--no-ai-ready</code>, never overwriting existing files. Verify titles, URLs and description match your product.</li>
+  <li><b>Deploy pipeline with rollback.</b> Connect GitHub or GitLab for push-to-deploy, or deploy a Dockerfile built on the server (no local Docker). <code>roll back</code> restores the previous image and env-var set together; build once and deploy several apps from the same image URL.</li>
+  <li><b>Clean up what bills while idle.</b> A paused Hobby app still bills its 2 GB disk (~₩400/month), data disks bill ₩236/GB-month even when detached, paid Postgres plans bill hourly. Deleting is the only way to stop storage charges.</li>
+</ol>
+
+<h2 id="shapes">2. Pick the right deployment shape</h2>
+<div class="tbl"><table>
+<thead><tr><th>Shape</th><th>When to use</th><th>Sleep / scaling</th><th>Free?</th></tr></thead>
+<tbody>
+<tr><td class="n">Single-instance app</td><td>MVP, internal tool, low traffic</td><td>Free: sleeps after 30 idle min; paid: always on</td><td>Yes (sleeping, 512MB)</td></tr>
+<tr><td class="n">Autoscaled app</td><td>Public launch, traffic spikes; state in a managed DB</td><td>1–N replicas; <code>--min 0</code> sleeps; upsizes once a day within the cap</td><td>Paid only</td></tr>
+<tr><td class="n">Bot / worker</td><td>Discord/Slack/Telegram bots, polling workers</td><td>Always on, no port, no sleep, auto-restart — from Hobby</td><td>No (webhook bots can sleep with the buffer)</td></tr>
+<tr><td class="n">Training job</td><td>One GPU + checkpoint backups</td><td>No public URL; GPU per minute</td><td>No</td></tr>
+</tbody></table></div>
+
+<h2 id="secrets">3. Secrets, API keys and rollback</h2>
+<ul>
+  <li><b>Three leak spots:</b> committed <code>.env</code>, keys in client-side JavaScript, and keys printed in agent transcripts. If an agent read a key in a log, regenerate it.</li>
+  <li><b>Scope keys & rollback:</b> OnPod API keys can be narrowed to one pod or asset, given a maximum lifetime and restricted to your company network. <code>roll back</code> restores the previous image and env-var set together (fixing deleted or overwritten variables); agent actions through the MCP connector are in the audit log.</li>
+</ul>
+
+<h2 id="db">4. Database: TLS, connections and the limit math</h2>
+<p>OnPod Postgres uses self-signed TLS: encrypted, not CA-signed. <code>psql</code>, Python, Go, Java and Prisma accept it; Node.js <code>pg</code> fails with <code>DEPTH_ZERO_SELF_SIGNED_CERT</code> — use <code>?sslmode=no-verify</code> (or <code>DB_SSL__REJECT_UNAUTHORIZED=false</code> for Directus) or <code>verify-full</code> with the CA from <code>onpod db ca</code>.</p>
+<div class="tbl"><table>
+<thead><tr><th>Plan</th><th>Storage</th><th>Connections</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td class="n">Dev (free)</td><td>10 GB</td><td>30 → auto-grow 100</td><td>1 per account; pauses after 30 days unused; 1–2 min to create</td></tr>
+<tr><td class="n">Basic — ₩27,000/mo</td><td>50 GB</td><td>30 → auto-grow 100</td><td>Always on; disk autoscaling at 80%</td></tr>
+<tr><td class="n">Pro — ₩378,000/mo</td><td>up to 500 GB</td><td>100</td><td>Optional standby (2×): failover in 20–30 s</td></tr>
+<tr><td class="n">Business — ₩708,750/mo</td><td>up to 1,000 GB</td><td>100</td><td>Standby 2×</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>The connection formula.</b> Idle connections count: <b>pool size per replica × max replicas (+1 during deploys) ≤ limit</b> (limit 30, 2 replicas → at most 8 each). Past the limit, enable pooling (<code>onpod db pool</code>), which also injects <code>DATABASE_URL_DIRECT</code> for LISTEN and session locks. pgvector, PostGIS, pgcrypto and pg_trgm are enabled at creation; Redis (Dev 256MB free, Basic 1GB ₩23,625/mo) handles queues, sessions and cache.</p>
+
+<h2 id="spend">5. Spend caps, sleep and the runaway bill</h2>
+<ul>
+  <li><b>Caps are on by default:</b> ₩500,000/month per app, ₩2,000,000/month per account. At the cap, automation that raises cost stops for the month; running services keep serving. Set the app cap lower for a new launch and the account cap as your ceiling.</li>
+  <li><b>Sleeping is cheap but visible:</b> free apps wake in seconds; autoscaled apps at <code>--min 0</code> take 1–2 minutes. Search bots can wake public apps, so pair sleep with a spend cap.</li>
+  <li><b>Auto-upsize is bounded:</b> an app running out of memory is bumped one size and restarted (max once a day, never past the spend cap) with an email and a one-command revert; idle apps get a downsize suggestion after 7 days but never shrink themselves.</li>
+  <li><b>Bill leaks:</b> unused data disks, paused Hobby disks, always-on bots that could be webhook bots, and gateway downloads at ₩198/GB.</li>
+</ul>
+
+<h2 id="cost">6. What the launch month costs</h2>
+<div class="tbl"><table>
+<thead><tr><th>Stage</th><th>OnPod (VAT incl.)</th><th>Equivalent global stack (Dec 2026)</th></tr></thead>
+<tbody>
+<tr><td class="n">Private prototype (sleeping app + free 10GB DB)</td><td><b>₩0</b> (no card)</td><td>Render free 512MB (spins down 15 min); free DB expires in 30 days</td></tr>
+<tr><td class="n">Small always-on app + free 10GB DB</td><td><b>₩14,175/mo</b> (Hobby, ≈$10.50)</td><td>Fly.io 512MB $3.69 + Postgres $4 = <b>$7.79</b>; Render $7 + $6 = $13.30; Railway ≈$17.90</td></tr>
+<tr><td class="n">Same + paid 50GB Postgres</td><td><b>₩41,175/mo</b> (≈$30.50)</td><td>Fly Basic Postgres $38 + app $3.69 ≈ $41.69</td></tr>
+<tr><td class="n">Bigger app (2GB RAM) + 50GB DB</td><td>₩42,525 + ₩27,000 = <b>₩69,525/mo</b></td><td>Render 1 CPU·2GB $25 + Postgres $40 = $65</td></tr>
+<tr><td class="n">10 GB user files (public CDN)</td><td>₩600/mo (free transfer)</td><td>R2 storage $18.50 (~₩25,000) + $0 egress</td></tr>
+<tr><td class="n">10 GB private files + 100 GB downloads</td><td>₩450 + ₩19,800 = ₩20,250</td><td>R2 $18.50 + $0 egress</td></tr>
+<tr><td class="n">Redis 1GB · public TCP/UDP port</td><td>₩23,625/mo · ₩2,700/mo + ₩198/GB out</td><td>Managed Redis plans vary · Fly dedicated IPv4 $2/mo</td></tr>
+</tbody></table></div>
+<p>For a Korean business needing a <b>tax invoice, won billing and Seoul residency</b>, OnPod lands close to Fly.io/Render while removing FX and VAT questions; for a free hobby project the global free tiers are hard to beat.</p>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Can I launch a vibe-coded app on OnPod for free?</summary><p>Yes. A free sleeping app (512MB, sleeps after 30 idle minutes, wakes in seconds) plus the free Dev Postgres (10GB, one per account) costs ₩0 with no card; static sites and a custom domain with auto HTTPS are free. A sleeping app cannot run background jobs or bots, and free apps cannot attach a persistent data disk.</p></details>
+  <details><summary>Why does my Node.js app fail with DEPTH_ZERO_SELF_SIGNED_CERT?</summary><p>OnPod Postgres uses self-signed TLS certificates. psql, Python, Go, Java and Prisma accept them, but Node.js's pg driver rejects the chain. Change <code>?sslmode=require</code> to <code>?sslmode=no-verify</code> (encryption stays on) or use verify-full with the CA from <code>onpod db ca</code>.</p></details>
+  <details><summary>What happens when I hit OnPod's spend cap?</summary><p>At the cap (default ₩500,000/month per app, ₩2,000,000/month per account) only cost-raising automation — replicas or machine upsizing — stops for the month; running services continue and you are emailed (warning at 80%). Raise it with <code>onpod spend-cap-account</code> if growth is real.</p></details>
+  <details><summary>How do I stop paying for an app I no longer use?</summary><p>Stopping ends runtime billing, but disk storage continues: a paused Hobby app's 2GB disk is about ₩400/month, a stopped pod's disk ₩200/GB-month, a data disk ₩236/GB-month. Delete the app, pod, disk and paid database to stop all charges.</p></details>
+  <details><summary>Do users' files survive a redeploy?</summary><p>Only if stored outside the container — in managed Postgres or object storage. Redeploying swaps the container; DB and uploads stay for single-instance apps, but container files reset, and a free app cannot attach a persistent disk.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://console.onpod.ai/docs/app" target="_blank" rel="noopener nofollow">OnPod — Deploy your app docs</a><span class="d">Four shapes; sleeping after 30 idle min; server-side Dockerfile build</span></li>
+  <li><a class="t" href="https://console.onpod.ai/docs/db" target="_blank" rel="noopener nofollow">OnPod — Managed Postgres docs</a><span class="d">Dev free 10GB; Basic/Pro/Business; standby 2×; connection limits 30→100 and 100</span></li>
+  <li><a class="t" href="https://console.onpod.ai/docs/billing" target="_blank" rel="noopener nofollow">OnPod — Billing basics</a><span class="d">VAT-included won pricing; stopped pod disk ₩200/GB-mo; data disk ₩236/GB-mo</span></li>
+  <li><a class="t" href="https://onpod.ai/updates" target="_blank" rel="noopener nofollow">OnPod — Updates (3 Nov 2026 price table; 3 Dec 2026 connection auto-growth)</a><span class="d">Hobby ₩14,175 · Standard ₩42,525 · Pro ₩103,950 · Business ₩207,900</span></li>
+  <li><a class="t" href="https://maldives7700-commits.github.io/guides/en-dockerfile-paas-korea-onpod-vs-railway-render-fly-io-2026.html" target="_blank" rel="noopener nofollow">Deploying from a Dockerfile with Korea Data Residency — OnPod vs Railway vs Render vs Fly.io vs Cloud Run (29 Dec 2026)</a><span class="d">Global comparison rates used in the cost table: Railway Hobby $5</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-dockerfile-paas-korea-onpod-vs-railway-render-fly-io-2026.html"><span class="gcat">웹 개발</span><span class="gt">Deploying from a Dockerfile with Korea Data Residency: OnPod vs Railway vs Render vs Fly.io vs Cloud Run (2026–2027)</span><span class="gd">OnPod has no base fee and VAT-included won pricing: Hobby ₩14,175/month (0.5 …</span></a>
+<a class="gcard" href="en-ai-app-builders-lovable-bolt-replit-v0-pricing-2026.html"><span class="gcat">AI·개발</span><span class="gt">Lovable vs Bolt vs Replit vs v0 in 2026: Credit, Token and Effort Pricing, Free-Tier Limits and Worked Monthly Bills</span><span class="gd">December 2026: Lovable Pro $25 for 100 credits + 5 build credits/day (0.50 cr…</span></a>
+<a class="gcard" href="en-small-ai-app-hosting-stack-monthly-cost-postgres-s3-2026.html"><span class="gcat">웹 개발</span><span class="gt">What a Small AI App Costs to Host in 2026–2027: Compute + Managed Postgres + S3 Storage + Egress, Five Stacks Compared</span><span class="gd">A side project (512MB API, 1GB Postgres, 5GB media) costs $7.75–$17.70/month …</span></a>
+<a class="gcard" href="en-managed-postgres-neon-supabase-aurora-serverless-v2-2026.html"><span class="gcat">웹 개발</span><span class="gt">Neon vs Supabase vs Aurora Serverless v2 vs Cloud SQL in 2026: Scale-to-Zero, Storage, Pooling and Real Monthly Cost</span><span class="gd">Dec 2026 rates: Neon Launch $0.106/CU-hr, Scale $0.222/CU-hr, storage $0.35/G…</span></a>
+<a class="gcard" href="en-remote-mcp-server-hosting-platform-comparison-2026.html"><span class="gcat">웹 개발</span><span class="gt">Where to Host a Remote MCP Server in 2026–2027: Cloudflare Workers, Vercel, Railway, Render, Fly.io, Cloud Run and OnPod Compared</span><span class="gd">MCP revision 2026-07-28 removed transport sessions and the standalone GET str…</span></a>
+<a class="gcard" href="en-s3-compatible-object-storage-ai-apps-pricing-2026.html"><span class="gcat">웹 개발</span><span class="gt">S3-Compatible Object Storage for AI Apps (2026–2027): R2 vs B2 vs S3 vs Wasabi vs OnPod vs Supabase Storage</span><span class="gd">For 100GB stored and 50GB egress, Backblaze B2 costs $0.70, Cloudflare R2 (20…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 729편과 생활 가이드 2091편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language production-launch checklist compiled on 2026-12-29 (KST). Platform limits and prices change; verify current terms in the provider console before launch. This is generic engineering guidance, not legal advice — have a Korean accountant confirm tax-invoice and VAT treatment for your business.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-29 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

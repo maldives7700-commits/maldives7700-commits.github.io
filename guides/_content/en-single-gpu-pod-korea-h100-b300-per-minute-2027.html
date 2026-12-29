@@ -1,0 +1,106 @@
+<p class="lead">Most GPU guides assume you are renting a cluster. Most real jobs start with one card: a LoRA run, a 70B model that needs to sit in 140 GB of VRAM, or an inference endpoint for a single open model. In Korea in December 2026 you have two very different ways in: <b>OnPod</b>, which bills <b>per minute from one GPU</b> — <b>H100 80GB at ₩4,965/hr</b> and <b>B300 288GB at ₩13,000/hr</b>, VAT included — and <b>Live Cloud</b>, whose Seoul B300 offer at <b>$3.20 per GPU-hour is quoted with an 8-GPU minimum</b>, so a one-GPU need pays for eight. This guide compares single-GPU rates in Korea against RunPod and Vast.ai, shows what fits on one card in 2027, and prices real jobs.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · OnPod GPU page and docs (2 Dec 2026 pricing), RunPod pricing page (updated 15 Dec 2026), Vast.ai live pricing (29 Dec 2026), Live Cloud clue listing (29 Dec 2026); USD at ₩1,350</dd></div>
+  <div><dt>Korea, one GPU</dt><dd><b>OnPod H100 80GB</b> (Incheon): <b>₩4,965/GPU-hr incl. VAT</b> (≈$3.68), per minute, no minimum, 1–8 GPUs per instance · <b>OnPod B300 288GB</b> (Gwangju): <b>₩13,000</b> on-demand (≈$9.63), ₩11,000 reserved (30+ days), ₩8,500 spot</dd></div>
+  <div><dt>Korea, 8-GPU minimum</dt><dd><b>Live Cloud</b> (Seoul): B300 288GB, <b>$3.20/GPU-hr</b>, 8–64 GPUs, <b>minimum 8 GPUs</b>, InfiniBand, hourly, quote request → one GPU's worth costs <b>$25.60/hr</b> (8×)</dd></div>
+  <div><dt>Global single-GPU list</dt><dd>RunPod (15 Dec 2026): H100 SXM $4.39 · H100 PCIe $2.89 · H200 $5.29 · B200 $8.99 · B300 $9.29 · A100 SXM $2.19 · L40S $1.09 · RTX 5090 $1.39, per second</dd></div>
+  <div><dt>Marketplace (Vast.ai, 29 Dec 2026)</dt><dd>H100 SXM from $1.60, typical $2.47 · H200 $3.29 / $4.01 · B200 $6.24 / $7.51 · B300 $6.00 / $8.76 per GPU-hr; interruptible H100 from $0.44 (typical $1.27); minimum 1 GPU, per second</dd></div>
+  <div><dt>One card's memory</dt><dd>H100 80 GB · H200 141 GB · B200 180 GB · B300 288 GB HBM3e (3.6× H100) — 70B in BF16 (~140 GB) and gpt-oss-120b (~61 GB MXFP4) fit on a single B300; DeepSeek-V4-Flash (284B) needs 2 GPUs in practice</dd></div>
+  <div><dt>Cost, 1 GPU × 730 h</dt><dd>OnPod H100 <b>₩3,624,450</b> (~$2,684) · OnPod B300 <b>₩9,490,000</b> (~$7,030) · RunPod H100 SXM $3,204.70 · RunPod B300 $6,781.70 · Vast H100 typical $1,803 · Vast B300 median $6,395</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="table">1. Single-GPU rates, December 2026</h2>
+<p>All prices are per GPU-hour for one GPU unless marked. Korea prices from OnPod include 10% VAT; foreign prices exclude VAT and card/FX fees. USD converted at ₩1,350.</p>
+<div class="tbl"><table>
+<thead><tr><th>GPU (VRAM)</th><th>OnPod Korea (VAT incl.)</th><th>RunPod Pods (per second)</th><th>Vast.ai typical (marketplace)</th><th>Live Cloud</th></tr></thead>
+<tbody>
+<tr><td class="n">H100 80GB</td><td><b>₩4,965</b> ≈ $3.68 (Incheon)</td><td>$4.39 (SXM) · $2.89 (PCIe)</td><td>$2.47 (from $1.60)</td><td>—</td></tr>
+<tr><td class="n">H200 141GB</td><td>Not sold (listed as unavailable)</td><td>$5.29</td><td>$4.01 (from $3.29)</td><td>—</td></tr>
+<tr><td class="n">B200 180GB</td><td>Not sold (listed as unavailable)</td><td>$8.99</td><td>$7.51 (from $6.24)</td><td>—</td></tr>
+<tr><td class="n">B300 288GB</td><td><b>₩13,000</b> ≈ $9.63 on-demand · ₩11,000 reserved · ₩8,500 spot</td><td>$9.29</td><td>$8.76 (from $6.00)</td><td><b>$3.20</b> — 8-GPU minimum → $25.60/hr for 8</td></tr>
+<tr><td class="n">A100 80GB</td><td>Not sold</td><td>$2.19 (SXM) · $2.09 (PCIe)</td><td>—</td><td>—</td></tr>
+<tr><td class="n">L40S 48GB</td><td>Not sold</td><td>$1.09</td><td>—</td><td>—</td></tr>
+<tr><td class="n">RTX 5090 32GB</td><td>—</td><td>$1.39</td><td>—</td><td>—</td></tr>
+<tr><td class="n">MIG slice 24–48GB</td><td>—</td><td>$0.69 (24GB) · $1.39 (48GB)</td><td>—</td><td>—</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Check the current list, not the ad copy.</b> OnPod's docs state that <b>only H100 80GB and B300 288GB are sold right now</b> — L4, L40S, A100, H200 and B200 are marked as not sold (some older ad copy still mentions B200). OnPod's H100 is the same ₩4,965 whether on-demand, reserved or spot, and is billed per minute; the B300 at Gwangju carries 30 vCPUs per GPU and CUDA 13.0 / driver 580 images.</p>
+
+<h2 id="korea">2. What each Korean option actually sells</h2>
+<ul>
+  <li><b>OnPod — one card, per minute, won, tax invoice.</b> Instances hold 1–8 GPUs inside one node (NVLink). B300 comes with 30 vCPUs per GPU, a default Ubuntu 24.04 + CUDA 13.0 + PyTorch 2.14 image, data disks at ₩236/GB-month and stopped-pod disks at ₩200/GB-month. Credits are prepaid and VAT-included (₩13,000 = ₩11,818 supply + ₩1,182 VAT); a bank-transfer top-up gets a tax invoice. The B300 also supports 30-day reserved blocks at ₩11,000 and spot at ₩8,500 (SIGTERM, then stop after 60 s).</li>
+  <li><b>Live Cloud — brilliant rate, eight-GPU gate.</b> Its 29 December clue listing offers <b>Seoul B300 288GB at $3.20 per GPU-hour with InfiniBand, hourly billing, 8–64 GPUs and an 8-GPU minimum</b>, quote-based. That is roughly a third of the December neocloud median — and three times the whole node's price is the smallest bill you can place. If you need one GPU, this is $25.60 an hour, not $3.20.</li>
+  <li><b>Why the gate exists.</b> Cluster operators sell nodes, not cards: an InfiniBand-wired 8-GPU node is one unit of rack, power and fabric. If your job needs NVLink across 8 GPUs or a 64-GPU scale-out fabric, that is a feature. If it needs one card, it is wasted money.</li>
+</ul>
+
+<h2 id="fit">3. What one GPU can hold in 2027</h2>
+<div class="tbl"><table>
+<thead><tr><th>Workload</th><th>Memory needed</th><th>Smallest card</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">7–8B fine-tune (LoRA/QLoRA)</td><td>16–24 GB</td><td>RTX 5090 32GB / L40S 48GB</td><td>OnPod's smallest is H100 80GB</td></tr>
+<tr><td class="n">14B–32B LoRA or 4-bit inference</td><td>32–64 GB</td><td>L40S 48GB / A100 80GB</td><td>FP8 32B ≈ 32 GB + KV</td></tr>
+<tr><td class="n">70B dense, FP8 or 4-bit</td><td>~40–70 GB + KV</td><td>H100 80GB</td><td>Tight on 80GB at long context; comfortable on H200 141GB</td></tr>
+<tr><td class="n">70B dense, BF16</td><td>~140 GB + KV</td><td><b>B300 288GB</b> (or 2× H100)</td><td>OnPod lists 70B FP16 on one B300</td></tr>
+<tr><td class="n">gpt-oss-120b (MXFP4 ~61 GB)</td><td>~61 GB + KV</td><td>H100 80GB (tight) / B200 / B300</td><td>OnPod's CLI example serves it on one B300</td></tr>
+<tr><td class="n">DeepSeek-V4-Flash (284B, FP4+FP8)</td><td>~160–280 GB</td><td>2× B300 (576 GB) comfortable; 1× B300 tight</td><td>1 GPU only if the weight mix lands near 160 GB</td></tr>
+<tr><td class="n">DeepSeek-V3.2 671B / V4-Pro 1.6T</td><td>~671 GB / ~850–900 GB</td><td>4× B300 (1,152 GB)</td><td>OnPod: 600B+ FP8 MoE on 4 GPUs</td></tr>
+</tbody></table></div>
+
+<h2 id="bills">4. Worked bills: one card for an hour, a day, a month</h2>
+<div class="tbl"><table>
+<thead><tr><th>One GPU</th><th>1 hour</th><th>24 hours</th><th>72 hours (weekend)</th><th>730 hours (month)</th></tr></thead>
+<tbody>
+<tr><td class="n">OnPod H100 80GB (₩4,965/hr incl. VAT)</td><td>₩4,965</td><td><b>₩119,160</b></td><td>₩357,480</td><td><b>₩3,624,450</b></td></tr>
+<tr><td class="n">OnPod B300 288GB on-demand (₩13,000)</td><td>₩13,000</td><td><b>₩312,000</b></td><td>₩936,000</td><td><b>₩9,490,000</b></td></tr>
+<tr><td class="n">OnPod B300 reserved (₩11,000)</td><td>—</td><td>—</td><td>—</td><td>₩8,030,000 (30+ days prepaid)</td></tr>
+<tr><td class="n">RunPod H100 SXM ($4.39)</td><td>$4.39</td><td>$105.36</td><td>$316.08</td><td>$3,204.70</td></tr>
+<tr><td class="n">RunPod B300 ($9.29)</td><td>$9.29</td><td>$222.96</td><td>$668.88</td><td>$6,781.70</td></tr>
+<tr><td class="n">Vast.ai H100 SXM typical ($2.47)</td><td>$2.47</td><td>$59.28</td><td>$177.84</td><td>$1,803.10</td></tr>
+<tr><td class="n">Vast.ai B300 median ($8.76)</td><td>$8.76</td><td>$210.24</td><td>$630.72</td><td>$6,394.80</td></tr>
+<tr><td class="n">Live Cloud 8-GPU minimum ($25.60/hr)</td><td>$25.60</td><td>$614.40</td><td>$1,843.20</td><td>$18,688</td></tr>
+</tbody></table></div>
+<p>For a one-GPU job the Korean on-demand rates sit between the Western marketplaces and RunPod: OnPod's H100 at ₩4,965 ($3.68) is about 16% below RunPod's H100 SXM ($4.39) and above Vast.ai's typical ($2.47); OnPod's B300 at ₩13,000 ($9.63) is above RunPod ($9.29) and Vast ($8.76) once VAT is included, but includes Korean residency, won billing and a tax invoice. Vast.ai's cheapest listings are third-party hosts with variable reliability — read the host's uptime before assuming the "from" price.</p>
+
+<h2 id="billing">5. Per-minute, per-second, per-hour: the fine print that changes the bill</h2>
+<ul>
+  <li><b>Billing granularity.</b> OnPod and Vast.ai bill per second or per minute; RunPod bills per second; Live Cloud is hourly. A 40-minute experiment that is rounded up to an hour pays 50% more than the per-minute bill.</li>
+  <li><b>What happens while stopped.</b> OnPod stops compute billing when the pod stops, but the pod's disk continues at ₩200/GB-month (or the data disk at ₩236/GB-month). Delete the pod or shrink the disk when the job is done; a forgotten 1 TB data disk is ₩236,000 a month for nothing.</li>
+  <li><b>Data in and out.</b> Uploads are free; gateway downloads from OnPod object storage cost ₩198/GB from 3 December 2026 (R2 direct keys and public-bucket CDN are free of transfer fees); a public TCP/UDP port costs ₩2,700/month.</li>
+  <li><b>VAT and invoices.</b> OnPod prices include VAT and split it on the receipt/tax invoice; foreign providers quote ex-VAT, and a Korean business cannot deduct VAT on many simplified-registered foreign invoices — see our Korean VAT guide.</li>
+  <li><b>Spot.</b> OnPod B300 spot at ₩8,500/GPU-hr is preemptible: SIGTERM, then a stop 60 seconds later. Save checkpoints to the data disk (<code>/workspace</code>) if you use it.</li>
+</ul>
+
+<h2 id="pick">6. Picking a single GPU in Korea</h2>
+<ol class="steps">
+  <li><b>Job fits in 80 GB and runs a few days:</b> OnPod H100 80GB at ₩4,965/hr, per minute. A 24-hour LoRA run costs ₩119,160 including VAT and a Korean tax invoice.</li>
+  <li><b>Job needs &gt;141 GB (70B BF16, gpt-oss-120b with long context, DeepSeek-V4-Flash):</b> OnPod B300 288GB on-demand. For a multi-week steady job, the reserved 30-day rate at ₩11,000/GPU-hr is about 15% cheaper and holds the GPU while stopped.</li>
+  <li><b>Job is a cluster job (NVLink 8 GPUs, InfiniBand 16–64 GPUs):</b> Live Cloud's $3.20 per GPU-hour with an 8-GPU minimum is the price to beat — but confirm the quote covers storage, egress, switching and VAT before you budget on it.</li>
+  <li><b>Job is interruptible (hyperparameter sweep, batch):</b> OnPod spot at ₩8,500 or Vast.ai interruptible from $0.44–$1.27 for an H100 — checkpoint constantly.</li>
+  <li><b>Need the absolute cheapest:</b> Vast.ai marketplace. Need Korean residency, a won invoice and predictable per-minute billing: OnPod.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Can I rent just one GPU in Korea?</summary><p>Yes. OnPod sells 1–8 GPUs per instance with per-minute billing and no minimum term: H100 80GB at ₩4,965 per GPU-hour (Incheon) and B300 288GB at ₩13,000 on-demand (Gwangju), both VAT included. Live Cloud's Seoul B300 offer requires an 8-GPU minimum, so one GPU's worth there is billed as $25.60/hour.</p></details>
+  <details><summary>Is OnPod's H100 cheaper than RunPod?</summary><p>OnPod H100 80GB is ₩4,965/hr including 10% VAT (about $3.68 at ₩1,350). RunPod's H100 SXM lists at $4.39/hr excluding VAT, so OnPod is about 16% cheaper on a VAT-included basis; RunPod's H100 PCIe is $2.89/hr but with lower bandwidth. Vast.ai's marketplace typical is $2.47/hr for H100 SXM.</p></details>
+  <details><summary>What fits on one B300 288GB GPU?</summary><p>70B-class models at BF16 (~140 GB) with room for KV cache, gpt-oss-120b (~61 GB MXFP4), Qwen4-35B-A3B, and a single-node serving replica of most 70B–120B models. DeepSeek-V4-Flash (284B, FP4+FP8, roughly 160–280 GB of weights) is tight on one card and comfortable on two. DeepSeek-V3.2 or V4-Pro need 4 GPUs.</p></details>
+  <details><summary>How does OnPod's per-minute billing work when I stop the pod?</summary><p>Runtime billing stops when the pod stops, but stored disk keeps billing: ₩200/GB-month for a stopped pod disk and ₩236/GB-month for a data disk. Delete the pod and disks you no longer need to end storage charges.</p></details>
+  <details><summary>Does OnPod sell B200 or H200 GPUs?</summary><p>Not as of 29 December 2026. OnPod's docs list H100 80GB (Incheon) and B300 288GB (Gwangju) as the GPUs sold, with L4, L40S, A100, H200 and B200 marked as not currently sold. Check the console price list before planning around an older ad that mentions B200.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://onpod.ai/gpu" target="_blank" rel="noopener nofollow">OnPod — B300 GPU cloud, Korea (2 Dec 2026 pricing)</a><span class="d">B300 on-demand ₩13,000 / reserved ₩11,000 / spot ₩8,500 incl. VAT; H100 80GB ₩4,965; 1–8 GPUs per node; 30 vCPUs per GPU; per-minute billing; 70B FP16 and gpt-oss-120b on one B300</span></li>
+  <li><a class="t" href="https://console.onpod.ai/docs/pods" target="_blank" rel="noopener nofollow">OnPod — Servers docs</a><span class="d">H100 80GB Incheon and B300 288GB Gwangju prices; other GPUs (L4, L40S, A100, H200, B200) not sold right now; on-demand, reserved 30+ days, spot (SIGTERM, stop after 60 s)</span></li>
+  <li><a class="t" href="https://console.onpod.ai/docs/billing" target="_blank" rel="noopener nofollow">OnPod — Billing basics</a><span class="d">VAT-included won pricing; stopped pod disk ₩200/GB-month; data disk ₩236/GB-month; gateway downloads ₩198/GB; uploads and public CDN free; spend caps</span></li>
+  <li><a class="t" href="https://www.runpod.io/pricing" target="_blank" rel="noopener nofollow">RunPod — GPU Cloud Pricing (updated 15 Dec 2026)</a><span class="d">Pods: H100 SXM $4.39, H100 PCIe $2.89, H200 $5.29, B200 $8.99, B300 $9.29, A100 SXM $2.19, L40S $1.09, RTX 5090 $1.39 per hour; per-second billing; no spot</span></li>
+  <li><a class="t" href="https://vast.ai/pricing" target="_blank" rel="noopener nofollow">Vast.ai — Live GPU Pricing (29 Dec 2026)</a><span class="d">H100 SXM from $1.60 / median $2.47; H200 from $3.29 / $4.01; B200 from $6.24 / $7.51; B300 from $6.00 / $8.76; per-second billing; minimum 1 GPU</span></li>
+  <li><a class="t" href="https://maldives7700-commits.github.io/guides/en-b300-gpu-cluster-seoul-contract-checklist-infiniband-hourly-2027.html" target="_blank" rel="noopener nofollow">Live Cloud clue listing (29 Dec 2026), as recorded in our Seoul B300 contract checklist</a><span class="d">B300 288GB, Seoul, $3.20 per GPU-hour, 8–64 GPUs, 8-GPU minimum, InfiniBand, hourly billing, quote request</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-29 (KST). GPU prices and stock change weekly, and marketplace "from" prices reflect individual hosts. Live Cloud's $3.20 rate is an advertised, quote-based offer with an 8-GPU minimum, not a self-serve list price. Confirm current rates, VAT and billing terms with each provider before running a job.</div>

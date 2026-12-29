@@ -1,0 +1,95 @@
+<p class="lead">Inside one B300 server, eight GPUs talk over <b>NVLink 5 at 1.8 TB/s per GPU</b> (900 GB/s each direction, 14.4 TB/s aggregate). Between servers, the same GPUs talk over <b>InfiniBand NDR (400 Gb/s) or XDR (800 Gb/s)</b> — or RoCE 400G — at <b>50–100 GB/s per GPU</b>, a tenth of the intra-node bandwidth. That ratio, not the marketing number, decides how many GPUs your job scales to. This guide lays out the two fabrics, the NCCL all-reduce formula <code>t = (S/B)·2(n−1)/n</code>, worked times for 8, 16 and 64 GPUs, and what a Korean B300 quote actually includes.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · NVIDIA HGX B300 reference architecture, DGX SuperPOD B300-XDR reference architecture, NVIDIA nccl-tests PERFORMANCE.md, arXiv 2507.04786 (NCCL protocols), CCLInsight (HPDC 2026), OnPod GPU page, Live Cloud clue listing</dd></div>
+  <div><dt>Inside a node (HGX B300)</dt><dd>8× B300 SXM · <b>NVLink 5</b> 5th-gen NVSwitch · <b>1.8 TB/s bidirectional per GPU</b> (900 GB/s each direction) · <b>14.4 TB/s aggregate</b> · 18 NVLink links per GPU</dd></div>
+  <div><dt>Scale-out NICs</dt><dd>8× ConnectX-8 SuperNICs integrated on the HGX B300 baseboard, up to <b>800 Gb/s per GPU</b> (1.6 TB/s per node); NVIDIA recommends 400 GB/s per GPU minimum (8×400G) and 800 GB/s recommended (16×400G breakout)</dd></div>
+  <div><dt>InfiniBand in the reference cluster</dt><dd>DGX B300 SuperPOD: <b>XDR 800 Gb/s per direction</b> on Quantum-X800 Q3400-RA, <b>rail-optimised, non-blocking, twin-plane fat tree</b>; NDR 400G for the storage fabric; SHARP in-network reduction</dd></div>
+  <div><dt>NCCL all-reduce time</dt><dd><b>t = (S/B) × 2(n−1)/n</b> · busbw = algbw × 2(n−1)/n · 1 GB message: <b>1.94 ms</b> on 8 GPUs at 900 GB/s; <b>19.7 ms</b> on 64 GPUs at 100 GB/s per GPU; <b>39.4 ms</b> at 50 GB/s per GPU</dd></div>
+  <div><dt>Korea B300 offers</dt><dd>Live Cloud (clue listing, 29 Dec 2026): B300 288GB, <b>Seoul</b>, <b>$3.20/GPU-hr</b>, 8–64 GPUs, 8-GPU minimum, <b>InfiniBand</b>, hourly · OnPod: B300 288GB, Gwangju, ₩13,000/GPU-hr incl. VAT, <b>RoCE 400 Gb/s ×16 per node</b> (6.4 Tb/s), <b>+₩500/GPU-hr</b> for the RDMA interconnect mode</dd></div>
+  <div><dt>Tuning effect</dt><dd>CCLInsight (2026), 64× H200 with 3,200 Gb/s per node: tuning channel count + chunk size gave up to <b>2.02×</b> (GPT-3 all-reduce) and <b>2.27×</b> (LLaMA2) speed-up over default NCCL</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="domains">1. Two fabrics, one server: NVLink domain vs scale-out domain</h2>
+<p>Every multi-GPU job crosses two networks: inside the server, an NVLink/NVSwitch domain of 8 GPUs where every GPU reaches every other; between servers, InfiniBand or RoCE, where traffic is organised into <b>rails</b> — GPU 0 of every node on rail 0, GPU 1 on rail 1 — each an independent fat tree.</p>
+<div class="tbl"><table>
+<thead><tr><th>Path</th><th>Hardware</th><th>Bandwidth per GPU</th><th>Latency</th><th>What uses it</th></tr></thead>
+<tbody>
+<tr><td class="n">Intra-node</td><td>NVLink 5 + NVSwitch (HGX B300)</td><td><b>1.8 TB/s bidirectional</b> (900 GB/s one-way)</td><td>Sub-microsecond hops</td><td>Tensor parallel (TP8), expert parallel inside a node, NVLink SHARP reductions</td></tr>
+<tr><td class="n">Inter-node — InfiniBand XDR</td><td>Quantum-X800, 800 Gb/s per port</td><td><b>100 GB/s</b> per port per direction</td><td>Very low, RDMA</td><td>Scale-out prefill/decode, 8–64+ GPU training, KV transfer (P/D disaggregation)</td></tr>
+<tr><td class="n">Inter-node — InfiniBand NDR</td><td>Quantum-2, 400 Gb/s per port</td><td><b>50 GB/s</b> per port per direction</td><td>Very low, RDMA</td><td>Older clusters, storage fabric, 400G scale-out</td></tr>
+<tr><td class="n">Inter-node — RoCE 400G</td><td>ConnectX-8/Spectrum-X class, 400 Gb/s per port</td><td><b>50 GB/s</b> per port per direction</td><td>Low (needs PFC/ECN tuning)</td><td>Cost-sensitive clusters; OnPod gives 16×400G per node</td></tr>
+</tbody></table></div>
+<p>On HGX B300 the scale-out NICs are integrated: eight ConnectX-8 SuperNICs, one per GPU, up to 800 Gb/s each. NVIDIA's reference architecture calls 400 GB/s per GPU the minimum for multi-node deployments and 800 GB/s the recommendation — so a "900 GB/s" NVLink figure should never be compared with a single 400G port; compare it with however many ports your provider actually wires per GPU.</p>
+
+<h2 id="math">2. The NCCL all-reduce formula — and worked numbers</h2>
+<p>NCCL's own performance documentation defines the minimum time for a ring all-reduce of size <b>S</b> across <b>n</b> GPUs, each with <b>B</b> of send bandwidth:</p>
+<div class="notebox"><b>t = (S / B) × 2(n − 1) / n</b> &nbsp;·&nbsp; bus bandwidth = algorithm bandwidth × 2(n − 1) / n. The factor 2(n−1)/n approaches 2 as n grows, so per-GPU bandwidth is the dominant term — an all-reduce at 64 GPUs takes about 2× the time of a single GPU sending the message once at the same per-GPU bandwidth.</div>
+<div class="tbl"><table>
+<thead><tr><th>Message S</th><th>n GPUs</th><th>Per-GPU B</th><th>Factor 2(n−1)/n</th><th>All-reduce time</th><th>Case</th></tr></thead>
+<tbody>
+<tr><td class="n">1 GB</td><td>8</td><td>900 GB/s</td><td>1.75</td><td><b>1.94 ms</b></td><td>Intra-node NVLink 5 (one-way spec)</td></tr>
+<tr><td class="n">1 GB</td><td>8</td><td>450 GB/s</td><td>1.75</td><td>3.89 ms</td><td>Same, conservative half-rate</td></tr>
+<tr><td class="n">1 GB</td><td>8</td><td>100 GB/s</td><td>1.75</td><td>17.5 ms</td><td>One 800G port per GPU (XDR)</td></tr>
+<tr><td class="n">1 GB</td><td>16</td><td>100 GB/s</td><td>1.875</td><td>18.75 ms</td><td>2 nodes of 8, 800G per GPU</td></tr>
+<tr><td class="n">1 GB</td><td>64</td><td>100 GB/s</td><td>1.969</td><td><b>19.7 ms</b></td><td>8 nodes, XDR 800G per GPU</td></tr>
+<tr><td class="n">1 GB</td><td>64</td><td>50 GB/s</td><td>1.969</td><td>39.4 ms</td><td>8 nodes, NDR 400G per GPU</td></tr>
+<tr><td class="n">1 GB</td><td>64</td><td>12.5 GB/s</td><td>1.969</td><td>157.5 ms</td><td>1× 100G per GPU (too thin for training)</td></tr>
+</tbody></table></div>
+<p>Scale that to a real gradient tensor: a 70B-parameter model in BF16 has <b>140 GB</b> of gradients, so one gradient all-reduce per step takes <b>0.27 s</b> on 8 GPUs over NVLink (900 GB/s), <b>2.76 s</b> on 64 GPUs at 100 GB/s per GPU, or <b>5.51 s</b> at 50 GB/s. That is why tensor parallelism stays inside the 8-GPU NVLink domain and why multi-node training uses data/expert parallelism with <b>gradient accumulation and communication–compute overlap</b>: if a step's compute is longer than the comm time, the all-reduce hides behind it.</p>
+
+<h2 id="protocols">3. Ring vs tree, LL vs LL128 vs Simple — why default NCCL is not the ceiling</h2>
+<ul>
+  <li><b>Ring for large messages, tree for small.</b> NVIDIA's NCCL study (arXiv 2507.04786) measured both algorithms on a 16-node Grace Hopper cluster: Ring wins for large buffers, Tree for small ones. Latency-sensitive small collectives (e.g., per-layer synchronisation in small models) favour tree; bandwidth-bound gradient tensors favour ring.</li>
+  <li><b>Three protocols.</b> <b>LL</b> (low-latency) suits small messages; <b>LL128</b> is near-optimal over NVLink inside a node; <b>Simple</b> wins for large inter-node transfers because its coarse synchronisation does not choke on RDMA latency. NCCL autotuning usually picks correctly; forcing LL across an InfiniBand fabric for gigabyte messages is a common self-inflicted slowdown.</li>
+  <li><b>Channel count matters on thin per-GPU links.</b> CCLInsight (2026) ran 64 H200 GPUs at 3,200 Gb/s per node and found the largest gain came from increasing NCCL channels: up to <b>2.02×</b> faster all-reduce on GPT-3 and <b>2.27×</b> on LLaMA2 versus default settings, and 1.31× on 32 GPUs. Ask your provider whether their image sets <code>NCCL_CHANNELS</code> / <code>NCCL_NCHANNELS_PER_NET_PEER</code> for their rail layout.</li>
+  <li><b>SHARP.</b> InfiniBand's in-network reduction performs part of the all-reduce inside the switches, cutting data that crosses the fabric — a reason a well-configured XDR fabric can beat raw bandwidth arithmetic.</li>
+</ul>
+
+<h2 id="rail">4. What a Korean B300 quote actually wires — check five lines</h2>
+<p>Two Korean B300 offers advertise very different fabrics. Live Cloud's clue listing (29 Dec 2026) says <b>InfiniBand, 8–64 GPUs, $3.20 per GPU-hour, hourly billing, 8-GPU minimum, Seoul</b>. OnPod's published page (2 Dec 2026 pricing) says <b>RoCE 400 Gb/s ×16 per node — 6.4 Tb/s per node — with an <code>--interconnect</code> mode that adds ₩500 per GPU-hour</b>; its container RDMA runs at 380 Gb/s per port and inter-node KV-cache reads measured 105–112 GiB/s across 8 ports. OnPod also notes B300 nodes use NVLink inside the node and GPFS shared storage across nodes.</p>
+<div class="tbl"><table>
+<thead><tr><th>Question for the provider</th><th>Good answer</th><th>Why it matters</th></tr></thead>
+<tbody>
+<tr><td class="n">Fabric type and generation</td><td>InfiniBand XDR 800G, NDR 400G, or RoCEv2 400G</td><td>Determines SHARP availability, PFC tuning burden and effective per-GPU bandwidth</td></tr>
+<tr><td class="n">NICs / ports per GPU</td><td>1× 800G, 2× 400G, or 1× 400G per GPU</td><td>Your B in the NCCL formula — 100 vs 50 vs 12.5 GB/s</td></tr>
+<tr><td class="n">Oversubscription</td><td>Non-blocking (1:1) within the pod</td><td>A 3:1 oversubscribed fabric cuts effective bandwidth to a third at peak</td></tr>
+<tr><td class="n">Rail-optimised topology</td><td>GPU i on rail i, twin-plane fat tree</td><td>NCCL maps ranks to rails; mismatched topology loses 20–50%</td></tr>
+<tr><td class="n">Switching, optics, RDMA mode included?</td><td>Priced in, or a stated per-GPU-hour add-on</td><td>OnPod: +₩500/GPU-hr; some quotes exclude optics entirely</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Do the math on interconnect add-ons before dismissing them.</b> OnPod's +₩500/GPU-hr adds ₩4,000/hr to an 8-GPU node — about ₩2.9M a month on top of the ₩70.1M list (₩96,000/hr × 730 h). It is roughly 4% of the node bill, and it is the difference between 16×400G RoCE and no RDMA at all for multi-node training.</p>
+
+<h2 id="workload">5. Match the fabric to the job</h2>
+<ol class="steps">
+  <li><b>Inference on one 8-GPU node.</b> Tensor parallel stays on NVLink — the interconnect mode is irrelevant. A single B300 node with FP8/NVFP4 weights serves a 70B–600B model without touching scale-out networking.</li>
+  <li><b>Two-node prefill/decode disaggregation or wide EP (16–64 GPUs).</b> This is where scale-out bandwidth shows up directly: KV-cache transfer and expert all-to-all cross the fabric every token. Target ≥100 GB/s per GPU (800G XDR or 2×400G) if your budget allows; 50 GB/s per GPU (NDR 400G) is workable but raises decode latency under load.</li>
+  <li><b>Fine-tuning 8B–70B with LoRA/QLoRA.</b> Usually one 8-GPU node with NVLink is enough — don't pay for a 64-GPU fabric you won't saturate.</li>
+  <li><b>Pretraining or full fine-tuning beyond 8 GPUs.</b> Insist on rail-optimised, non-blocking InfiniBand XDR or RoCE with per-GPU NICs, SHARP if available, and a benchmark run (nccl-tests <code>all_reduce_perf</code>) on the actual nodes before the term starts.</li>
+</ol>
+<p>Live Cloud's $3.20 per GPU-hour for an InfiniBand-connected 8–64 GPU Seoul cluster is about a third of the December neocloud median; OnPod lists ₩13,000/GPU-hr on-demand (₩11,000 reserved) with RoCE instead of InfiniBand. Fabric generation is one difference behind the price gap.</p>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is NVLink faster than InfiniBand?</summary><p>Yes, by roughly an order of magnitude in bandwidth: 1.8 TB/s bidirectional (900 GB/s one-way) per GPU on NVLink 5 inside an HGX B300 node, versus 50 GB/s per GPU for a 400G InfiniBand port or 100 GB/s for an 800G XDR port. NVLink only spans the 8 GPUs in the node; anything beyond that crosses InfiniBand or RoCE.</p></details>
+  <details><summary>How long does a 1 GB all-reduce take on 64 B300 GPUs?</summary><p>Using t = (S/B) × 2(n−1)/n: at 100 GB/s per GPU (800G XDR) about 19.7 ms; at 50 GB/s per GPU (400G NDR) about 39.4 ms; on 8 GPUs over NVLink at 900 GB/s about 1.94 ms. Real NCCL runs add latency and protocol overhead, and channel tuning can change the result by up to 2×.</p></details>
+  <details><summary>What is 2(n−1)/n in NCCL?</summary><p>It is the bus-bandwidth correction factor for all-reduce. NCCL reports algorithm bandwidth (size ÷ time) and bus bandwidth (algbw × 2(n−1)/n) so numbers can be compared to hardware peak regardless of GPU count. The factor tends to 2 as n grows.</p></details>
+  <details><summary>Do I need InfiniBand for 8 GPUs?</summary><p>No. Eight GPUs inside one HGX B300 server communicate over NVLink and NVSwitch; scale-out networking only matters when a job spans more than one node. For 16–64 GPUs, look for rail-optimised non-blocking InfiniBand XDR/NDR or RoCE 400G with at least 400 GB/s per GPU.</p></details>
+  <details><summary>What does OnPod's ₩500 per GPU-hour interconnect add-on buy?</summary><p>It puts the node on host networking with RDMA devices for cross-node NCCL/torchrun training and distributed KV-cache inference. OnPod's B300 nodes have 16×400 Gb/s RoCE ports (6.4 Tb/s per node) and GPFS shared storage; the add-on is about 4% of the on-demand node rate.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://docs.nvidia.com/reference-architectures/hgx-ai-factory/components" target="_blank" rel="noopener nofollow">NVIDIA Reference Architectures — Components (HGX B300 baseboard)</a><span class="d">8× B300 288GB; NVLink 5 1.8 TB/s GPU-to-GPU, 14.4 TB/s aggregate; 8× ConnectX-8 SuperNICs up to 800 Gb/s per GPU; 400 GB/s minimum / 800 GB/s recommended scale-out bandwidth per GPU</span></li>
+  <li><a class="t" href="https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-b300-xdr/latest/dgx-superpod-components.html" target="_blank" rel="noopener nofollow">NVIDIA DGX SuperPOD with DGX B300 Systems — Components (2026)</a><span class="d">InfiniBand XDR 800 Gb/s per direction; Quantum-X800 Q3400-RA; rail-optimised, non-blocking twin-plane fat tree; NDR 400G storage fabric; SHARP in-network reduction</span></li>
+  <li><a class="t" href="https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md" target="_blank" rel="noopener nofollow">NVIDIA nccl-tests — PERFORMANCE.md</a><span class="d">All-reduce minimum time t = (S/B)·2(n−1)/n; bus bandwidth = algbw × 2(n−1)/n; factors for ReduceScatter, AllGather, Broadcast, AlltoAll</span></li>
+  <li><a class="t" href="https://arxiv.org/html/2507.04786" target="_blank" rel="noopener nofollow">Demystifying NCCL: An In-depth Analysis of GPU Communication Protocols and Algorithms (arXiv 2507.04786, Mar 2026)</a><span class="d">LL / LL128 / Simple protocols; Ring for large messages, Tree for small; intra- vs inter-node behaviour on 16 GH200 nodes</span></li>
+  <li><a class="t" href="https://doi.org/10.1145/3744916.3773105" target="_blank" rel="noopener nofollow">CCLInsight: Unveiling Insights in GPU Collective Communication Libraries (HPDC 2026)</a><span class="d">64× H200 at 3,200 Gb/s per node; channel-count and chunk-size tuning up to 2.02× (GPT-3) and 2.27× (LLaMA2) all-reduce speed-up; 1.31× on 32 GPUs</span></li>
+  <li><a class="t" href="https://onpod.ai/gpu" target="_blank" rel="noopener nofollow">OnPod — B300 GPU cloud, Korea (Dec 2026)</a><span class="d">NVLink 18 links/GPU 1.8 TB/s; RoCE 400 Gb/s ×16 per node (6.4 Tb/s); container RDMA 380 Gb/s per port; 105–112 GiB/s inter-node KV cache reads; interconnect +₩500/GPU-hour; GPFS shared storage</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). All-reduce times use NCCL's theoretical ring formula and exclude latency, protocol overhead and contention; real benchmarks (nccl-tests all_reduce_perf) should be run on the actual nodes. Vendor prices and fabric configurations change; confirm with the provider before contracting.</div>

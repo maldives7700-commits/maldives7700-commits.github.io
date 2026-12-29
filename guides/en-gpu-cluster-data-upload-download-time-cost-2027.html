@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting 10 TB Into and Out of a Seoul GPU Cluster in 2027: Upload Time by Link Speed (1–100 Gbps), Object Storage, ₩198/GB Egress and Checkpoint Math</title>
+<meta name="description" content="10 TB takes 22.2 hours over 1 Gbps, 2.2 hours over 10 Gbps and 13.3 minutes over 100 Gbps — and at $3.20/GPU-hr, 22 hours of idle 8× B300 time is $569. This guide tables upload time by link speed, egress costs at 1, 10 and 30 TB (OnPod gateway ₩198/GB, OnPod R2 direct ₩0, public CDN bucket, AWS Seoul $0.126/GB, Cloudflare R2 $0), data-disk vs object vs checkpoint storage prices, and the staging checklist that avoids paying GPUs while uploading.">
+<meta name="keywords" content="upload 10 TB to GPU cluster, 1 Gbps 10 TB time, GPU cluster egress cost, OnPod egress 198 per GB, AWS Seoul data transfer 0.126, Cloudflare R2 egress free, data disk vs object storage GPU, checkpoint storage cost, GPU cluster upload speed 2027">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="Getting 10 TB Into and Out of a Seoul GPU Cluster in 2027: Upload Time by Link Speed (1–100 Gbps), Object Storage, ₩198/GB Egress and Checkpoint Math">
+<meta property="og:description" content="10 TB takes 22.2 hours over 1 Gbps, 2.2 hours over 10 Gbps and 13.3 minutes over 100 Gbps — and at $3.20/GPU-hr, 22 hours of idle 8× B300 time is $569. This guide tables upload time by link speed, egress costs at 1, 10 and 30 TB (OnPod gateway ₩198/GB, OnPod R2 direct ₩0, public CDN bucket, AWS Seoul $0.126/GB, Cloudflare R2 $0), data-disk vs object vs checkpoint storage prices, and the staging checklist that avoids paying GPUs while uploading.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-gpu-cluster-data-upload-download-time-cost-2027.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-gpu-cluster-data-upload-download-time-cost-2027.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Getting 10 TB Into and Out of a Seoul GPU Cluster in 2027: Upload Time by Link Speed (1–100 Gbps), Object Storage, ₩198/GB Egress and Checkpoint Math","item":"https://maldives7700-commits.github.io/guides/en-gpu-cluster-data-upload-download-time-cost-2027.html"}]},{"@type":"Article","headline":"Getting 10 TB Into and Out of a Seoul GPU Cluster in 2027: Upload Time by Link Speed (1–100 Gbps), Object Storage, ₩198/GB Egress and Checkpoint Math","description":"10 TB takes 22.2 hours over 1 Gbps, 2.2 hours over 10 Gbps and 13.3 minutes over 100 Gbps — and at $3.20/GPU-hr, 22 hours of idle 8× B300 time is $569. This guide tables upload time by link speed, egress costs at 1, 10 and 30 TB (OnPod gateway ₩198/GB, OnPod R2 direct ₩0, public CDN bucket, AWS Seoul $0.126/GB, Cloudflare R2 $0), data-disk vs object vs checkpoint storage prices, and the staging checklist that avoids paying GPUs while uploading.","url":"https://maldives7700-commits.github.io/guides/en-gpu-cluster-data-upload-download-time-cost-2027.html","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-gpu-cluster-data-upload-download-time-cost-2027.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How long does it take to upload 10 TB to a GPU cluster?","acceptedAnswer":{"@type":"Answer","text":"About 22.2 hours over 1 Gbps (24.7 hours at 90% efficiency), 2.2 hours over 10 Gbps, 13.3 minutes over 100 Gbps, and about 3.3 minutes over a 400 Gbps InfiniBand/RoCE port. A 16×400G RoCE node can theoretically take 10 TB in 12.5 seconds from shared storage, but your upload path from outside sets the real time."}},{"@type":"Question","name":"How much does downloading 10 TB from a Korean cluster cost?","acceptedAnswer":{"@type":"Answer","text":"On OnPod's S3 gateway, ₩198/GB → ₩1,980,000. Via an R2 direct key, ₩0 transfer. Through a public bucket (CDN), transfer is free but storage is ₩60/GB-month (₩600,000 a month for 10 TB). On AWS Seoul, internet egress is $0.126/GB for the first 10 TB after the 100 GB free allowance → about $1,247."}},{"@type":"Question","name":"Is uploading data to a GPU cloud free?","acceptedAnswer":{"@type":"Answer","text":"Yes at all providers compared here — OnPod, AWS, and Cloudflare R2 all charge nothing for inbound data transfer. You pay only for stored capacity (data disk ₩236/GB-month, object storage ₩45/GB-month on OnPod)."}},{"@type":"Question","name":"Why does upload speed matter for the GPU bill?","acceptedAnswer":{"@type":"Answer","text":"GPU nodes bill from boot. An 8-GPU B300 node at $3.20 per GPU-hour costs $25.60/hour, so 24.7 hours of uploading at 1 Gbps equals about $632 in rented but idle GPUs. Stage data into object or shared storage before starting the GPU, or upload over at least 10 Gbps."}},{"@type":"Question","name":"What is OnPod's R2 direct key?","acceptedAnswer":{"@type":"Answer","text":"A temporary read-only key that lets a standard aws-cli or rclone read a bucket directly from Cloudflare R2 instead of through OnPod's gateway, avoiding the ₩198/GB download fee. OnPod documents it for large files (tens of GB and up); the key lasts one hour by default, up to 24 hours."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">GPU CLUSTER DATA TRANSFER · 10 TB · EGRESS ₩198/GB VS $0.126/GB · 2027</p>
+<h1>Getting 10 TB Into and Out of a Seoul GPU Cluster in 2027: Upload Time by Link Speed (1–100 Gbps), Object Storage, ₩198/GB Egress and Checkpoint Math</h1>
+<p class="postmeta"><b>2026-12-29 확인</b> · 읽는 시간 약 25분 · 공식 출처 6곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">A GPU cluster bill starts the moment the node boots — including the hours you spend uploading the dataset. Moving <b>10 TB over a 1 Gbps office line takes about 22 hours</b> (24.7 h at 90% efficiency); over 10 Gbps, 2.2–2.5 hours; over a 400 Gbps InfiniBand/RoCE port, about 4 minutes. On an 8× B300 node rented at $3.20 per GPU-hour ($25.60/hr), 22 hours of idle upload is <b>$569 of GPU time</b>. And when results have to leave the cluster, egress is priced everywhere differently: <b>₩198/GB on OnPod's S3 gateway, $0.126/GB from AWS Seoul, and ₩0 on Cloudflare R2 or a public CDN bucket</b>. Here is the arithmetic, with tables for 1, 10 and 30 TB.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · OnPod docs (billing, storage, object storage), AWS Data Transfer price list ap-northeast-2 (published 16 Dec 2026), Cloudflare R2 pricing docs (Dec 2026), OnPod GPU page; USD at ₩1,350</dd></div>
+  <div><dt>Link-speed math</dt><dd>1 Gbps = 125 MB/s = <b>450 GB/h</b> theoretical (~405 GB/h at 90%) · 10 Gbps = 4.5 TB/h · 100 Gbps = 45 TB/h · 400 Gbps = 180 TB/h · 16×400G = 6.4 Tb/s = 800 GB/s per node</dd></div>
+  <div><dt>10 TB transfer time</dt><dd>1 Gbps <b>22.2 h</b> (24.7 h at 90%) · 10 Gbps <b>2.2 h</b> · 25 Gbps 53 min · 100 Gbps <b>13.3 min</b> · 400 Gbps 3.3 min · 16×400G 12.5 s</dd></div>
+  <div><dt>Egress, 10 TB</dt><dd>OnPod S3 gateway <b>₩1,980,000</b> (₩198/GB) · OnPod public bucket <b>₩0 transfer</b> + ₩60/GB-mo storage (₩600,000) · R2 direct <b>₩0 transfer</b> · AWS Seoul <b>$1,247.40</b> (~₩1.68M, $0.126/GB after 100 GB free)</dd></div>
+  <div><dt>Storage in-cluster (10 TB)</dt><dd>OnPod data disk ₩236/GB-mo = <b>₩2,360,000</b> · object storage ₩45/GB-mo = <b>₩450,000</b> · checkpoint backup ₩76/GB-mo = <b>₩760,000</b> · stopped pod disk ₩200/GB-mo = ₩2,000,000</dd></div>
+  <div><dt>GPU time while uploading</dt><dd>8× B300 at $3.20/GPU-hr = <b>$25.60/hr</b> (₩104,000/hr incl. VAT on OnPod) · 10 TB at 1 Gbps costs 24.7 h → <b>~$632</b> of GPU rent; at 10 Gbps → ~$63; at 100 Gbps → ~$6</dd></div>
+  <div><dt>Korea cluster fabric</dt><dd>OnPod B300 node: RoCE 400 Gb/s ×16 (6.4 Tb/s per node), 380 Gb/s per container RDMA port, 105–112 GiB/s measured inter-node KV reads, GPFS shared storage across nodes · Live Cloud: InfiniBand, 8–64 GPUs, $3.20/GPU-hr</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#speed">1. How long 10 TB takes at each link speed</a></li>
+<li><a href="#egress">2. What getting the data out costs — 1, 10 and 30 TB</a></li>
+<li><a href="#storage">3. Where the data lives during the job</a></li>
+<li><a href="#gpuclock">4. Upload time is GPU-hour money</a></li>
+<li><a href="#howto">5. The upload and exit checklist</a></li>
+<li><a href="#korea">6. Korea cluster specifics worth knowing</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="speed">1. How long 10 TB takes at each link speed</h2>
+<p>Network speeds are quoted in bits per second; file sizes in bytes. Divide by 8 to get bytes per second, then allow ~10% for TCP/RDMA overhead, protocol headers and disk. The table below uses 10 TB = 10,000 GB.</p>
+<div class="tbl"><table>
+<thead><tr><th>Link</th><th>Bytes per second</th><th>Throughput (theoretical)</th><th>10 TB, theoretical</th><th>10 TB, 90% efficiency</th><th>Where you see it</th></tr></thead>
+<tbody>
+<tr><td class="n">100 Mbps</td><td>12.5 MB/s</td><td>45 GB/h</td><td>222 h</td><td>247 h</td><td>Office Wi-Fi / small-business line</td></tr>
+<tr><td class="n">1 Gbps</td><td>125 MB/s</td><td>450 GB/h</td><td><b>22.2 h</b></td><td><b>24.7 h</b></td><td>Typical office or home fibre</td></tr>
+<tr><td class="n">10 Gbps</td><td>1.25 GB/s</td><td>4.5 TB/h</td><td><b>2.22 h</b></td><td>2.47 h</td><td>Data-centre / colo cross-connect</td></tr>
+<tr><td class="n">25 Gbps</td><td>3.125 GB/s</td><td>11.25 TB/h</td><td>53.3 min</td><td>59.3 min</td><td>Server NIC, cloud VPN</td></tr>
+<tr><td class="n">100 Gbps</td><td>12.5 GB/s</td><td>45 TB/h</td><td><b>13.3 min</b></td><td>14.8 min</td><td>InfiniBand/RoCE port (100G)</td></tr>
+<tr><td class="n">400 Gbps</td><td>50 GB/s</td><td>180 TB/h</td><td>3.33 min</td><td>3.7 min</td><td>One NDR/RoCE 400G port</td></tr>
+<tr><td class="n">6.4 Tb/s</td><td>800 GB/s</td><td>2.88 PB/h</td><td>3.5 s</td><td>3.9 s</td><td>16×400G RoCE per B300 node (OnPod)</td></tr>
+</tbody></table></div>
+<p>In practice your upload is limited by the slowest hop between your data and the cluster's storage — usually your office line or the path across the internet. The 400G ports matter between cluster nodes (dataset sharing over GPFS, checkpoint writes, KV-cache transfer), not for pulling data from Seoul over the public internet.</p>
+
+<h2 id="egress">2. What getting the data out costs — 1, 10 and 30 TB</h2>
+<p>Inbound traffic (upload) is free at every provider below. Outbound (egress, download) is where the bills differ by more than an order of magnitude.</p>
+<div class="tbl"><table>
+<thead><tr><th>Exit route</th><th>Rate</th><th>1 TB</th><th>10 TB</th><th>30 TB</th></tr></thead>
+<tbody>
+<tr><td class="n">OnPod S3 gateway (api.onpod.ai/s3)</td><td>₩198/GB</td><td>₩198,000</td><td><b>₩1,980,000</b></td><td>₩5,940,000</td></tr>
+<tr><td class="n">OnPod private bucket via R2 direct key</td><td>₩0 transfer</td><td>₩0</td><td><b>₩0</b></td><td>₩0 (R2 storage: $185/mo at 10 TB)</td></tr>
+<tr><td class="n">OnPod public bucket (CDN, pub.onpod.ai)</td><td>₩0 transfer; storage ₩60/GB-mo</td><td>₩60,000/mo</td><td>₩600,000/mo</td><td>₩1,800,000/mo</td></tr>
+<tr><td class="n">AWS Seoul (ap-northeast-2) internet out</td><td>$0.126/GB first 10 TB (100 GB free)</td><td>$113.40 ≈ ₩153,090</td><td><b>$1,247.40</b> ≈ ₩1.68M</td><td>$3,687.40 ≈ ₩4.98M</td></tr>
+<tr><td class="n">Cloudflare R2 Standard</td><td>$0 egress; $0.0185/GB-mo storage (from 1 Jan 2027)</td><td>$18.50 storage</td><td>$185 storage</td><td>$555 storage</td></tr>
+</tbody></table></div>
+<p>Reading the table: for downloading checkpoints or evaluation outputs of tens to hundreds of GB, OnPod's gateway at ₩198/GB is convenient and modest (500 GB = ₩99,000). For <b>tens of TB</b>, OnPod's own docs recommend the temporary read-only R2 direct key (<code>onpod bucket direct</code>) which bypasses the gateway and has no transfer fee, or a public bucket, which serves files through a CDN with unlimited free transfer while storing at ₩60/GB-month. AWS Seoul's egress at $0.126/GB is the most expensive column — pulling 30 TB out of AWS costs about $3,687, while the same 30 TB in R2 is free to transfer and $555 a month to store.</p>
+<p class="notebox"><b>Wait — 100 GB free, and tiers.</b> AWS's global 100 GB/month free egress applies to internet transfer out; after that Seoul's first tier is $0.126/GB for the first 10 TB, $0.122/GB for the next 40 TB. Cloudflare R2 keeps $0.015/GB-month for subscriptions started before 1 January 2027 until 15 March 2027, then moves to $0.0185/GB-month; egress remains free.</p>
+
+<h2 id="storage">3. Where the data lives during the job</h2>
+<p>Storage is billed by provisioned size, whether or not the server is running. OnPod's four tiers for 10 TB:</p>
+<div class="tbl"><table>
+<thead><tr><th>OnPod storage tier</th><th>Rate</th><th>1 TB / month</th><th>10 TB / month</th><th>Use it for</th></tr></thead>
+<tbody>
+<tr><td class="n">Data disk (<code>/workspace</code>, one pod)</td><td>₩236/GB-mo</td><td>₩236,000</td><td><b>₩2,360,000</b></td><td>Dataset + checkpoints for a running job; auto-grows at 90% up to your cap</td></tr>
+<tr><td class="n">Shared disk (mounted by many pods)</td><td>₩236/GB-mo</td><td>₩236,000</td><td>₩2,360,000</td><td>One upload shared by all 8-GPU nodes (GPFS)</td></tr>
+<tr><td class="n">Object storage (S3-compatible, private)</td><td>₩45/GB-mo</td><td>₩45,000</td><td><b>₩450,000</b></td><td>Cold datasets, artifacts, backups; gateway download ₩198/GB</td></tr>
+<tr><td class="n">Checkpoint backup</td><td>₩76/GB-mo</td><td>₩76,000</td><td>₩760,000</td><td>Copies of the checkpoint folder within 60 s</td></tr>
+<tr><td class="n">Stopped pod disk</td><td>₩200/GB-mo</td><td>₩200,000</td><td>₩2,000,000</td><td>Kept files while a pod is stopped</td></tr>
+</tbody></table></div>
+<p>The cheapest pattern for a multi-week project is: keep the working dataset on a data disk only while the GPU runs, push finished checkpoints to object storage (₩45/GB-month, about one-fifth the disk rate), and delete the disk when the job ends. A 500 GB checkpoint set in backup storage is ₩38,000 a month; the same 500 GB left on a data disk is ₩118,000.</p>
+
+<h2 id="gpuclock">4. Upload time is GPU-hour money</h2>
+<p>GPUs are billed from boot, so every hour of upload or download on a running node is paid at the full GPU rate. At Live Cloud's $3.20 per GPU-hour, an 8-GPU node costs $25.60/hr; OnPod's on-demand B300 node is ₩104,000/hr including VAT.</p>
+<div class="tbl"><table>
+<thead><tr><th>Uploading 10 TB at…</th><th>Time (90% eff.)</th><th>8× B300 at $25.60/hr</th><th>8× B300 OnPod ₩104,000/hr</th></tr></thead>
+<tbody>
+<tr><td class="n">1 Gbps</td><td>24.7 h</td><td><b>$632</b></td><td>₩2,568,800</td></tr>
+<tr><td class="n">10 Gbps</td><td>2.47 h</td><td>$63</td><td>₩256,880</td></tr>
+<tr><td class="n">100 Gbps</td><td>14.8 min</td><td>$6.30</td><td>₩25,700</td></tr>
+<tr><td class="n">400 Gbps</td><td>3.7 min</td><td>$1.58</td><td>₩6,420</td></tr>
+</tbody></table></div>
+<p>Upgrading the upload path from 1 Gbps to 10 Gbps saves about 22 hours of 8-GPU time — roughly $569 on Live Cloud, ₩2.3M on OnPod on-demand. The better answer is to <b>not upload while the GPU is billing</b>: upload to object storage (free ingress) or the shared disk first, then start the pod and copy from shared storage at memory speed. OnPod's GPFS shared disk is visible to every node in the cluster, so an 8-node job uploads the dataset once instead of eight times.</p>
+
+<h2 id="howto">5. The upload and exit checklist</h2>
+<ol class="steps">
+  <li><b>Stage before you boot.</b> Upload to object storage or a shared disk first; start the GPU only when the dataset is in place. OnPod uploads to object storage are free and don't require a running pod.</li>
+  <li><b>Use parallel, resumable transfer tools.</b> <code>rclone copy --transfers 16 --checkers 32</code> or <code>aws s3 cp</code> multipart; for 100+ GB, a single TCP stream will not fill a 10 Gbps link. Resume after drops rather than restarting.</li>
+  <li><b>Compress before you send.</b> JSONL/text datasets compress 3–5×; tokens saved on the wire are hours saved.</li>
+  <li><b>Checksum on arrival.</b> Record SHA-256 before upload and verify on the data disk; a corrupted shard discovered after training starts costs GPU-hours.</li>
+  <li><b>Put checkpoints in backup storage.</b> Checkpoint backup at ₩76/GB-month copies within 60 s; a lost node restarts from the last checkpoint instead of from zero.</li>
+  <li><b>Plan the exit.</b> Download only what you need through the gateway (₩198/GB); for tens of TB, use an R2 direct read-only key (free transfer) or a public bucket. Delete data disks when finished — storage bills while stopped.</li>
+</ol>
+
+<h2 id="korea">6. Korea cluster specifics worth knowing</h2>
+<ul>
+  <li><b>OnPod (Gwangju):</b> each B300 node has 16×400 Gb/s RoCE ports (6.4 Tb/s per node); <code>--interconnect</code> adds host networking and RDMA devices for cross-node NCCL/torchrun and distributed KV-cache inference for <b>₩500 per GPU-hour</b>; shared GPFS storage is mounted across nodes; measured inter-node KV-cache reads run at 105–112 GiB/s. Gwangju is about 270 km from Seoul.</li>
+  <li><b>Live Cloud (Seoul):</b> InfiniBand-connected B300 cluster, 8–64 GPUs, $3.20 per GPU-hour, hourly, quote-based — confirm storage and egress prices in the quote, since the clue listing only states the GPU rate and fabric.</li>
+  <li><b>Data residency:</b> if the dataset contains Korean personal data, keeping storage and compute in Korea avoids a cross-border transfer analysis under PIPA. Uploading from a foreign office to a Korean cluster is still a transfer into Korea — usually the easy direction to document.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How long does it take to upload 10 TB to a GPU cluster?</summary><p>About 22.2 hours over 1 Gbps (24.7 hours at 90% efficiency), 2.2 hours over 10 Gbps, 13.3 minutes over 100 Gbps, and about 3.3 minutes over a 400 Gbps InfiniBand/RoCE port. A 16×400G RoCE node can theoretically take 10 TB in 12.5 seconds from shared storage, but your upload path from outside sets the real time.</p></details>
+  <details><summary>How much does downloading 10 TB from a Korean cluster cost?</summary><p>On OnPod's S3 gateway, ₩198/GB → ₩1,980,000. Via an R2 direct key, ₩0 transfer. Through a public bucket (CDN), transfer is free but storage is ₩60/GB-month (₩600,000 a month for 10 TB). On AWS Seoul, internet egress is $0.126/GB for the first 10 TB after the 100 GB free allowance → about $1,247.</p></details>
+  <details><summary>Is uploading data to a GPU cloud free?</summary><p>Yes at all providers compared here — OnPod, AWS, and Cloudflare R2 all charge nothing for inbound data transfer. You pay only for stored capacity (data disk ₩236/GB-month, object storage ₩45/GB-month on OnPod).</p></details>
+  <details><summary>Why does upload speed matter for the GPU bill?</summary><p>GPU nodes bill from boot. An 8-GPU B300 node at $3.20 per GPU-hour costs $25.60/hour, so 24.7 hours of uploading at 1 Gbps equals about $632 in rented but idle GPUs. Stage data into object or shared storage before starting the GPU, or upload over at least 10 Gbps.</p></details>
+  <details><summary>What is OnPod's R2 direct key?</summary><p>A temporary read-only key that lets a standard aws-cli or rclone read a bucket directly from Cloudflare R2 instead of through OnPod's gateway, avoiding the ₩198/GB download fee. OnPod documents it for large files (tens of GB and up); the key lasts one hour by default, up to 24 hours.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://console.onpod.ai/docs/billing" target="_blank" rel="noopener nofollow">OnPod — Billing basics</a><span class="d">Gateway downloads ₩198/GB (from 3 Dec 2026); object storage ₩45/GB-mo (₩60 public); uploads free; public ports ₩2,700/mo + ₩198/GB; stopped pod disk ₩200/GB-mo; data disk ₩236/GB-mo; backups ₩76/GB-mo</span></li>
+  <li><a class="t" href="https://console.onpod.ai/docs/storage-object" target="_blank" rel="noopener nofollow">OnPod — Object storage (S3-compatible)</a><span class="d">Gateway egress ₩198/GB; R2 direct key with free egress for tens of GB+; public buckets at ₩60/GB-mo with unlimited free CDN transfer; endpoint api.onpod.ai/s3, path-style</span></li>
+  <li><a class="t" href="https://console.onpod.ai/docs/storage" target="_blank" rel="noopener nofollow">OnPod — Storage types</a><span class="d">Pod disk ₩200/GB-mo stopped; data disk / shared disk ₩236/GB-mo; auto-grow at 90% up to your cap; default cap 4× initial size; /workspace is the persistent path</span></li>
+  <li><a class="t" href="https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSDataTransfer/current/ap-northeast-2/index.csv" target="_blank" rel="noopener nofollow">AWS Data Transfer price list — Asia Pacific (Seoul), published 16 Dec 2026</a><span class="d">$0.126/GB first 10 TB/month internet out; $0.122/GB next 40 TB; inter-region out $0.08/GB</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/r2/pricing/" target="_blank" rel="noopener nofollow">Cloudflare R2 — Pricing docs</a><span class="d">Egress free for all storage classes; Standard storage $0.0185/GB-mo from 1 Jan 2027 (existing subscriptions $0.015 until 15 Mar 2027); 10 GB free; Class A $4.50/M, Class B $0.36/M</span></li>
+  <li><a class="t" href="https://onpod.ai/gpu" target="_blank" rel="noopener nofollow">OnPod — B300 GPU page (2 Dec 2026 pricing)</a><span class="d">RoCE 400 Gb/s ×16 per node (6.4 Tb/s); 380 Gb/s container RDMA per port; 105–112 GiB/s inter-node KV cache reads; GPFS shared storage; ₩500/GPU-hour interconnect add-on; Gwangju ~270 km from Seoul</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-gpu-cluster-networking-storage-cost-infiniband-roce-lustre-weka-2026.html"><span class="gcat">AI·개발</span><span class="gt">GPU Cluster Networking and Storage Cost in 2027: InfiniBand vs Spectrum-X vs RoCE, and Lustre, WEKA, VAST or JuiceFS for 64–1,024 GPUs</span><span class="gd">A 1,024-GPU back-end fabric lists at $5.6M–$7.0M in InfiniBand NDR switches, …</span></a>
+<a class="gcard" href="en-s3-compatible-object-storage-ai-apps-pricing-2026.html"><span class="gcat">웹 개발</span><span class="gt">S3-Compatible Object Storage for AI Apps (2026–2027): R2 vs B2 vs S3 vs Wasabi vs OnPod vs Supabase Storage</span><span class="gd">For 100GB stored and 50GB egress, Backblaze B2 costs $0.70, Cloudflare R2 (20…</span></a>
+<a class="gcard" href="en-cloud-egress-cost-ai-apps-aws-gcp-azure-cloudflare-r2-2026.html"><span class="gcat">웹 개발</span><span class="gt">Cloud Egress Cost for AI Apps in 2027: AWS vs Google Cloud vs Azure vs Cloudflare R2 at 1, 10, 30 and 100 TB per Month</span><span class="gd">Hyperscaler internet egress is $0.08–$0.12 per GB after a 100 GB free allowan…</span></a>
+<a class="gcard" href="en-small-ai-app-hosting-stack-monthly-cost-postgres-s3-2026.html"><span class="gcat">웹 개발</span><span class="gt">What a Small AI App Costs to Host in 2026–2027: Compute + Managed Postgres + S3 Storage + Egress, Five Stacks Compared</span><span class="gd">A side project (512MB API, 1GB Postgres, 5GB media) costs $7.75–$17.70/month …</span></a>
+<a class="gcard" href="en-b300-gpu-cluster-seoul-contract-checklist-infiniband-hourly-2027.html"><span class="gcat">AI·개발</span><span class="gt">Renting a B300 GPU Cluster in Seoul: 2027 Contract Checklist for Hourly Billing, InfiniBand, VAT, Storage and SLA</span><span class="gd">A Seoul B300 quote of $3.20 per GPU-hour with InfiniBand and hourly billing i…</span></a>
+<a class="gcard" href="en-multi-node-gpu-cluster-8-to-64-b300-h100-monthly-cost-2026.html"><span class="gcat">AI·개발</span><span class="gt">8, 16, 32 or 64 GPUs: What a B300 or H100 Cluster Costs per Hour, Day and Month (Dec 2026–2027)</span><span class="gd">An 8-GPU B300 node costs $84.56/hr, $2,029/day and $61,729/month at the Dec 2…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 729편과 생활 가이드 2091편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language data-transfer costing reference compiled on 2026-12-29 (KST). Transfer times assume 90% link efficiency and 10 TB = 10,000 GB; real throughput depends on your path, disk and protocol. Egress and storage rates change — verify current pricing with each provider before moving large datasets.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-29 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

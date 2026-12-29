@@ -1,0 +1,108 @@
+<p class="lead">A GPU cluster bill starts the moment the node boots — including the hours you spend uploading the dataset. Moving <b>10 TB over a 1 Gbps office line takes about 22 hours</b> (24.7 h at 90% efficiency); over 10 Gbps, 2.2–2.5 hours; over a 400 Gbps InfiniBand/RoCE port, about 4 minutes. On an 8× B300 node rented at $3.20 per GPU-hour ($25.60/hr), 22 hours of idle upload is <b>$569 of GPU time</b>. And when results have to leave the cluster, egress is priced everywhere differently: <b>₩198/GB on OnPod's S3 gateway, $0.126/GB from AWS Seoul, and ₩0 on Cloudflare R2 or a public CDN bucket</b>. Here is the arithmetic, with tables for 1, 10 and 30 TB.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · OnPod docs (billing, storage, object storage), AWS Data Transfer price list ap-northeast-2 (published 16 Dec 2026), Cloudflare R2 pricing docs (Dec 2026), OnPod GPU page; USD at ₩1,350</dd></div>
+  <div><dt>Link-speed math</dt><dd>1 Gbps = 125 MB/s = <b>450 GB/h</b> theoretical (~405 GB/h at 90%) · 10 Gbps = 4.5 TB/h · 100 Gbps = 45 TB/h · 400 Gbps = 180 TB/h · 16×400G = 6.4 Tb/s = 800 GB/s per node</dd></div>
+  <div><dt>10 TB transfer time</dt><dd>1 Gbps <b>22.2 h</b> (24.7 h at 90%) · 10 Gbps <b>2.2 h</b> · 25 Gbps 53 min · 100 Gbps <b>13.3 min</b> · 400 Gbps 3.3 min · 16×400G 12.5 s</dd></div>
+  <div><dt>Egress, 10 TB</dt><dd>OnPod S3 gateway <b>₩1,980,000</b> (₩198/GB) · OnPod public bucket <b>₩0 transfer</b> + ₩60/GB-mo storage (₩600,000) · R2 direct <b>₩0 transfer</b> · AWS Seoul <b>$1,247.40</b> (~₩1.68M, $0.126/GB after 100 GB free)</dd></div>
+  <div><dt>Storage in-cluster (10 TB)</dt><dd>OnPod data disk ₩236/GB-mo = <b>₩2,360,000</b> · object storage ₩45/GB-mo = <b>₩450,000</b> · checkpoint backup ₩76/GB-mo = <b>₩760,000</b> · stopped pod disk ₩200/GB-mo = ₩2,000,000</dd></div>
+  <div><dt>GPU time while uploading</dt><dd>8× B300 at $3.20/GPU-hr = <b>$25.60/hr</b> (₩104,000/hr incl. VAT on OnPod) · 10 TB at 1 Gbps costs 24.7 h → <b>~$632</b> of GPU rent; at 10 Gbps → ~$63; at 100 Gbps → ~$6</dd></div>
+  <div><dt>Korea cluster fabric</dt><dd>OnPod B300 node: RoCE 400 Gb/s ×16 (6.4 Tb/s per node), 380 Gb/s per container RDMA port, 105–112 GiB/s measured inter-node KV reads, GPFS shared storage across nodes · Live Cloud: InfiniBand, 8–64 GPUs, $3.20/GPU-hr</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="speed">1. How long 10 TB takes at each link speed</h2>
+<p>Network speeds are quoted in bits per second; file sizes in bytes. Divide by 8 to get bytes per second, then allow ~10% for TCP/RDMA overhead, protocol headers and disk. The table below uses 10 TB = 10,000 GB.</p>
+<div class="tbl"><table>
+<thead><tr><th>Link</th><th>Bytes per second</th><th>Throughput (theoretical)</th><th>10 TB, theoretical</th><th>10 TB, 90% efficiency</th><th>Where you see it</th></tr></thead>
+<tbody>
+<tr><td class="n">100 Mbps</td><td>12.5 MB/s</td><td>45 GB/h</td><td>222 h</td><td>247 h</td><td>Office Wi-Fi / small-business line</td></tr>
+<tr><td class="n">1 Gbps</td><td>125 MB/s</td><td>450 GB/h</td><td><b>22.2 h</b></td><td><b>24.7 h</b></td><td>Typical office or home fibre</td></tr>
+<tr><td class="n">10 Gbps</td><td>1.25 GB/s</td><td>4.5 TB/h</td><td><b>2.22 h</b></td><td>2.47 h</td><td>Data-centre / colo cross-connect</td></tr>
+<tr><td class="n">25 Gbps</td><td>3.125 GB/s</td><td>11.25 TB/h</td><td>53.3 min</td><td>59.3 min</td><td>Server NIC, cloud VPN</td></tr>
+<tr><td class="n">100 Gbps</td><td>12.5 GB/s</td><td>45 TB/h</td><td><b>13.3 min</b></td><td>14.8 min</td><td>InfiniBand/RoCE port (100G)</td></tr>
+<tr><td class="n">400 Gbps</td><td>50 GB/s</td><td>180 TB/h</td><td>3.33 min</td><td>3.7 min</td><td>One NDR/RoCE 400G port</td></tr>
+<tr><td class="n">6.4 Tb/s</td><td>800 GB/s</td><td>2.88 PB/h</td><td>3.5 s</td><td>3.9 s</td><td>16×400G RoCE per B300 node (OnPod)</td></tr>
+</tbody></table></div>
+<p>In practice your upload is limited by the slowest hop between your data and the cluster's storage — usually your office line or the path across the internet. The 400G ports matter between cluster nodes (dataset sharing over GPFS, checkpoint writes, KV-cache transfer), not for pulling data from Seoul over the public internet.</p>
+
+<h2 id="egress">2. What getting the data out costs — 1, 10 and 30 TB</h2>
+<p>Inbound traffic (upload) is free at every provider below. Outbound (egress, download) is where the bills differ by more than an order of magnitude.</p>
+<div class="tbl"><table>
+<thead><tr><th>Exit route</th><th>Rate</th><th>1 TB</th><th>10 TB</th><th>30 TB</th></tr></thead>
+<tbody>
+<tr><td class="n">OnPod S3 gateway (api.onpod.ai/s3)</td><td>₩198/GB</td><td>₩198,000</td><td><b>₩1,980,000</b></td><td>₩5,940,000</td></tr>
+<tr><td class="n">OnPod private bucket via R2 direct key</td><td>₩0 transfer</td><td>₩0</td><td><b>₩0</b></td><td>₩0 (R2 storage: $185/mo at 10 TB)</td></tr>
+<tr><td class="n">OnPod public bucket (CDN, pub.onpod.ai)</td><td>₩0 transfer; storage ₩60/GB-mo</td><td>₩60,000/mo</td><td>₩600,000/mo</td><td>₩1,800,000/mo</td></tr>
+<tr><td class="n">AWS Seoul (ap-northeast-2) internet out</td><td>$0.126/GB first 10 TB (100 GB free)</td><td>$113.40 ≈ ₩153,090</td><td><b>$1,247.40</b> ≈ ₩1.68M</td><td>$3,687.40 ≈ ₩4.98M</td></tr>
+<tr><td class="n">Cloudflare R2 Standard</td><td>$0 egress; $0.0185/GB-mo storage (from 1 Jan 2027)</td><td>$18.50 storage</td><td>$185 storage</td><td>$555 storage</td></tr>
+</tbody></table></div>
+<p>Reading the table: for downloading checkpoints or evaluation outputs of tens to hundreds of GB, OnPod's gateway at ₩198/GB is convenient and modest (500 GB = ₩99,000). For <b>tens of TB</b>, OnPod's own docs recommend the temporary read-only R2 direct key (<code>onpod bucket direct</code>) which bypasses the gateway and has no transfer fee, or a public bucket, which serves files through a CDN with unlimited free transfer while storing at ₩60/GB-month. AWS Seoul's egress at $0.126/GB is the most expensive column — pulling 30 TB out of AWS costs about $3,687, while the same 30 TB in R2 is free to transfer and $555 a month to store.</p>
+<p class="notebox"><b>Wait — 100 GB free, and tiers.</b> AWS's global 100 GB/month free egress applies to internet transfer out; after that Seoul's first tier is $0.126/GB for the first 10 TB, $0.122/GB for the next 40 TB. Cloudflare R2 keeps $0.015/GB-month for subscriptions started before 1 January 2027 until 15 March 2027, then moves to $0.0185/GB-month; egress remains free.</p>
+
+<h2 id="storage">3. Where the data lives during the job</h2>
+<p>Storage is billed by provisioned size, whether or not the server is running. OnPod's four tiers for 10 TB:</p>
+<div class="tbl"><table>
+<thead><tr><th>OnPod storage tier</th><th>Rate</th><th>1 TB / month</th><th>10 TB / month</th><th>Use it for</th></tr></thead>
+<tbody>
+<tr><td class="n">Data disk (<code>/workspace</code>, one pod)</td><td>₩236/GB-mo</td><td>₩236,000</td><td><b>₩2,360,000</b></td><td>Dataset + checkpoints for a running job; auto-grows at 90% up to your cap</td></tr>
+<tr><td class="n">Shared disk (mounted by many pods)</td><td>₩236/GB-mo</td><td>₩236,000</td><td>₩2,360,000</td><td>One upload shared by all 8-GPU nodes (GPFS)</td></tr>
+<tr><td class="n">Object storage (S3-compatible, private)</td><td>₩45/GB-mo</td><td>₩45,000</td><td><b>₩450,000</b></td><td>Cold datasets, artifacts, backups; gateway download ₩198/GB</td></tr>
+<tr><td class="n">Checkpoint backup</td><td>₩76/GB-mo</td><td>₩76,000</td><td>₩760,000</td><td>Copies of the checkpoint folder within 60 s</td></tr>
+<tr><td class="n">Stopped pod disk</td><td>₩200/GB-mo</td><td>₩200,000</td><td>₩2,000,000</td><td>Kept files while a pod is stopped</td></tr>
+</tbody></table></div>
+<p>The cheapest pattern for a multi-week project is: keep the working dataset on a data disk only while the GPU runs, push finished checkpoints to object storage (₩45/GB-month, about one-fifth the disk rate), and delete the disk when the job ends. A 500 GB checkpoint set in backup storage is ₩38,000 a month; the same 500 GB left on a data disk is ₩118,000.</p>
+
+<h2 id="gpuclock">4. Upload time is GPU-hour money</h2>
+<p>GPUs are billed from boot, so every hour of upload or download on a running node is paid at the full GPU rate. At Live Cloud's $3.20 per GPU-hour, an 8-GPU node costs $25.60/hr; OnPod's on-demand B300 node is ₩104,000/hr including VAT.</p>
+<div class="tbl"><table>
+<thead><tr><th>Uploading 10 TB at…</th><th>Time (90% eff.)</th><th>8× B300 at $25.60/hr</th><th>8× B300 OnPod ₩104,000/hr</th></tr></thead>
+<tbody>
+<tr><td class="n">1 Gbps</td><td>24.7 h</td><td><b>$632</b></td><td>₩2,568,800</td></tr>
+<tr><td class="n">10 Gbps</td><td>2.47 h</td><td>$63</td><td>₩256,880</td></tr>
+<tr><td class="n">100 Gbps</td><td>14.8 min</td><td>$6.30</td><td>₩25,700</td></tr>
+<tr><td class="n">400 Gbps</td><td>3.7 min</td><td>$1.58</td><td>₩6,420</td></tr>
+</tbody></table></div>
+<p>Upgrading the upload path from 1 Gbps to 10 Gbps saves about 22 hours of 8-GPU time — roughly $569 on Live Cloud, ₩2.3M on OnPod on-demand. The better answer is to <b>not upload while the GPU is billing</b>: upload to object storage (free ingress) or the shared disk first, then start the pod and copy from shared storage at memory speed. OnPod's GPFS shared disk is visible to every node in the cluster, so an 8-node job uploads the dataset once instead of eight times.</p>
+
+<h2 id="howto">5. The upload and exit checklist</h2>
+<ol class="steps">
+  <li><b>Stage before you boot.</b> Upload to object storage or a shared disk first; start the GPU only when the dataset is in place. OnPod uploads to object storage are free and don't require a running pod.</li>
+  <li><b>Use parallel, resumable transfer tools.</b> <code>rclone copy --transfers 16 --checkers 32</code> or <code>aws s3 cp</code> multipart; for 100+ GB, a single TCP stream will not fill a 10 Gbps link. Resume after drops rather than restarting.</li>
+  <li><b>Compress before you send.</b> JSONL/text datasets compress 3–5×; tokens saved on the wire are hours saved.</li>
+  <li><b>Checksum on arrival.</b> Record SHA-256 before upload and verify on the data disk; a corrupted shard discovered after training starts costs GPU-hours.</li>
+  <li><b>Put checkpoints in backup storage.</b> Checkpoint backup at ₩76/GB-month copies within 60 s; a lost node restarts from the last checkpoint instead of from zero.</li>
+  <li><b>Plan the exit.</b> Download only what you need through the gateway (₩198/GB); for tens of TB, use an R2 direct read-only key (free transfer) or a public bucket. Delete data disks when finished — storage bills while stopped.</li>
+</ol>
+
+<h2 id="korea">6. Korea cluster specifics worth knowing</h2>
+<ul>
+  <li><b>OnPod (Gwangju):</b> each B300 node has 16×400 Gb/s RoCE ports (6.4 Tb/s per node); <code>--interconnect</code> adds host networking and RDMA devices for cross-node NCCL/torchrun and distributed KV-cache inference for <b>₩500 per GPU-hour</b>; shared GPFS storage is mounted across nodes; measured inter-node KV-cache reads run at 105–112 GiB/s. Gwangju is about 270 km from Seoul.</li>
+  <li><b>Live Cloud (Seoul):</b> InfiniBand-connected B300 cluster, 8–64 GPUs, $3.20 per GPU-hour, hourly, quote-based — confirm storage and egress prices in the quote, since the clue listing only states the GPU rate and fabric.</li>
+  <li><b>Data residency:</b> if the dataset contains Korean personal data, keeping storage and compute in Korea avoids a cross-border transfer analysis under PIPA. Uploading from a foreign office to a Korean cluster is still a transfer into Korea — usually the easy direction to document.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How long does it take to upload 10 TB to a GPU cluster?</summary><p>About 22.2 hours over 1 Gbps (24.7 hours at 90% efficiency), 2.2 hours over 10 Gbps, 13.3 minutes over 100 Gbps, and about 3.3 minutes over a 400 Gbps InfiniBand/RoCE port. A 16×400G RoCE node can theoretically take 10 TB in 12.5 seconds from shared storage, but your upload path from outside sets the real time.</p></details>
+  <details><summary>How much does downloading 10 TB from a Korean cluster cost?</summary><p>On OnPod's S3 gateway, ₩198/GB → ₩1,980,000. Via an R2 direct key, ₩0 transfer. Through a public bucket (CDN), transfer is free but storage is ₩60/GB-month (₩600,000 a month for 10 TB). On AWS Seoul, internet egress is $0.126/GB for the first 10 TB after the 100 GB free allowance → about $1,247.</p></details>
+  <details><summary>Is uploading data to a GPU cloud free?</summary><p>Yes at all providers compared here — OnPod, AWS, and Cloudflare R2 all charge nothing for inbound data transfer. You pay only for stored capacity (data disk ₩236/GB-month, object storage ₩45/GB-month on OnPod).</p></details>
+  <details><summary>Why does upload speed matter for the GPU bill?</summary><p>GPU nodes bill from boot. An 8-GPU B300 node at $3.20 per GPU-hour costs $25.60/hour, so 24.7 hours of uploading at 1 Gbps equals about $632 in rented but idle GPUs. Stage data into object or shared storage before starting the GPU, or upload over at least 10 Gbps.</p></details>
+  <details><summary>What is OnPod's R2 direct key?</summary><p>A temporary read-only key that lets a standard aws-cli or rclone read a bucket directly from Cloudflare R2 instead of through OnPod's gateway, avoiding the ₩198/GB download fee. OnPod documents it for large files (tens of GB and up); the key lasts one hour by default, up to 24 hours.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://console.onpod.ai/docs/billing" target="_blank" rel="noopener nofollow">OnPod — Billing basics</a><span class="d">Gateway downloads ₩198/GB (from 3 Dec 2026); object storage ₩45/GB-mo (₩60 public); uploads free; public ports ₩2,700/mo + ₩198/GB; stopped pod disk ₩200/GB-mo; data disk ₩236/GB-mo; backups ₩76/GB-mo</span></li>
+  <li><a class="t" href="https://console.onpod.ai/docs/storage-object" target="_blank" rel="noopener nofollow">OnPod — Object storage (S3-compatible)</a><span class="d">Gateway egress ₩198/GB; R2 direct key with free egress for tens of GB+; public buckets at ₩60/GB-mo with unlimited free CDN transfer; endpoint api.onpod.ai/s3, path-style</span></li>
+  <li><a class="t" href="https://console.onpod.ai/docs/storage" target="_blank" rel="noopener nofollow">OnPod — Storage types</a><span class="d">Pod disk ₩200/GB-mo stopped; data disk / shared disk ₩236/GB-mo; auto-grow at 90% up to your cap; default cap 4× initial size; /workspace is the persistent path</span></li>
+  <li><a class="t" href="https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSDataTransfer/current/ap-northeast-2/index.csv" target="_blank" rel="noopener nofollow">AWS Data Transfer price list — Asia Pacific (Seoul), published 16 Dec 2026</a><span class="d">$0.126/GB first 10 TB/month internet out; $0.122/GB next 40 TB; inter-region out $0.08/GB</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/r2/pricing/" target="_blank" rel="noopener nofollow">Cloudflare R2 — Pricing docs</a><span class="d">Egress free for all storage classes; Standard storage $0.0185/GB-mo from 1 Jan 2027 (existing subscriptions $0.015 until 15 Mar 2027); 10 GB free; Class A $4.50/M, Class B $0.36/M</span></li>
+  <li><a class="t" href="https://onpod.ai/gpu" target="_blank" rel="noopener nofollow">OnPod — B300 GPU page (2 Dec 2026 pricing)</a><span class="d">RoCE 400 Gb/s ×16 per node (6.4 Tb/s); 380 Gb/s container RDMA per port; 105–112 GiB/s inter-node KV cache reads; GPFS shared storage; ₩500/GPU-hour interconnect add-on; Gwangju ~270 km from Seoul</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language data-transfer costing reference compiled on 2026-12-29 (KST). Transfer times assume 90% link efficiency and 10 TB = 10,000 GB; real throughput depends on your path, disk and protocol. Egress and storage rates change — verify current pricing with each provider before moving large datasets.</div>

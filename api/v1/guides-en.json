@@ -43,7 +43,7 @@
     }
   },
   "language": "en",
-  "count": 1086,
+  "count": 1096,
   "guides": [
     {
       "slug": "en-korea-gpu-cloud-seoul-h100-b300-pricing-2026",
@@ -23820,6 +23820,237 @@
         "Sources checked"
       ],
       "nsrc": 6
+    },
+    {
+      "slug": "en-nvlink-vs-infiniband-b300-cluster-nccl-allreduce-2027",
+      "title": "NVLink 5 vs InfiniBand NDR/XDR for B300 Clusters in 2027: Bandwidth, NVSwitch Domains, NCCL All-Reduce Math and Where Scaling Breaks",
+      "desc": "Inside an HGX B300 node, 8 GPUs talk over NVLink 5 at 1.8 TB/s per GPU (900 GB/s one-way); between nodes, InfiniBand XDR 800G or NDR 400G gives 100 or 50 GB/s per GPU. This guide applies NCCL's all-reduce formula t=(S/B)·2(n−1)/n: a 1 GB all-reduce takes 1.94 ms on 8 GPUs, 19.7 ms on 64 at 100 GB/s, 39.4 ms at 50 GB/s — and covers rail-optimised topology, SHARP, channel tuning (up to 2.02×) and what Korean B300 quotes (Live Cloud InfiniBand, OnPod RoCE 16×400G) actually wire.",
+      "category": "AI·개발",
+      "lang": "en",
+      "url": "https://maldives7700-commits.github.io/guides/en-nvlink-vs-infiniband-b300-cluster-nccl-allreduce-2027.html",
+      "updated": "2026-12-29",
+      "readmin": 26,
+      "key": "B300 CLUSTER FABRIC · NVLINK 5 VS INFINIBAND · NCCL ALL-REDUCE · 2027",
+      "keywords": "NVLink 5 vs InfiniBand, B300 NVLink bandwidth, NCCL all-reduce formula, 2(n-1)/n bus bandwidth, InfiniBand XDR 800G, NDR 400G, RoCE 400G B300, rail-optimized topology, NCCL channels tuning, B300 cluster fabric 2027",
+      "sections": [
+        "1. Two fabrics, one server: NVLink domain vs scale-out domain",
+        "2. The NCCL all-reduce formula — and worked numbers",
+        "3. Ring vs tree, LL vs LL128 vs Simple — why default NCCL is not the ceiling",
+        "4. What a Korean B300 quote actually wires — check five lines",
+        "5. Match the fabric to the job",
+        "Frequently asked questions",
+        "Sources checked"
+      ],
+      "nsrc": 6
+    },
+    {
+      "slug": "en-8xb300-288gb-hbm-model-fit-concurrency-2027",
+      "title": "What Fits on One 8× B300 Server in 2027: 2,304 GB HBM, DeepSeek V4, Kimi K3.1 and 70B Fit, KV Cache Math and Max Concurrent Users",
+      "desc": "One 8× B300 node has 2,304 GB of HBM3e (2,074 GB usable at 90%). At FP4+FP8, DeepSeek-V4-Pro (1.6T/49B) needs about 4 GPUs, GLM-5.4 (754B) fits on 4 at FP8, Kimi K3.1 Pro (2.8T) needs 16 GPUs at FP8 or 8 at FP4, and a 70B model leaves 2 TB for KV cache. This guide computes weight memory model by model, the 320 KiB/token KV math (1,600 sequences of 8K context, ~100 of 128K on a 70B), concurrency and the hourly bill on OnPod and Live Cloud.",
+      "category": "AI·개발",
+      "lang": "en",
+      "url": "https://maldives7700-commits.github.io/guides/en-8xb300-288gb-hbm-model-fit-concurrency-2027.html",
+      "updated": "2026-12-29",
+      "readmin": 25,
+      "key": "8× B300 · 2,304 GB HBM · MODEL FIT & CONCURRENCY · 2027",
+      "keywords": "8x B300 2304GB HBM, what fits on B300 288GB, DeepSeek V4 Pro memory, Kimi K3.1 Pro FP8 FP4, GLM-5.4 754B, KV cache per token 70B, B300 concurrent users, 8 GPU B300 capacity planning, B300 server model fit 2027",
+      "sections": [
+        "1. The 2,304 GB budget: weights first, KV second",
+        "2. Model-by-model fit on one 8× B300 node",
+        "3. KV cache per token: the other half of the budget",
+        "4. From headroom to concurrent users",
+        "5. Which of the 2027 flagships can you actually self-host?",
+        "6. What the node costs while it holds the model",
+        "Frequently asked questions",
+        "Sources checked"
+      ],
+      "nsrc": 6
+    },
+    {
+      "slug": "en-single-gpu-pod-korea-h100-b300-per-minute-2027",
+      "title": "Just One GPU in Korea in 2027: H100 at ₩4,965/hr and B300 at ₩13,000/hr, Per-Minute Billing and When the 8-GPU Minimum Blocks You",
+      "desc": "OnPod rents a single H100 80GB (Incheon) at ₩4,965 per GPU-hour and a B300 288GB (Gwangju) at ₩13,000 on-demand, VAT included, billed per minute from one GPU. Live Cloud's Seoul B300 at $3.20/GPU-hr carries an 8-GPU minimum — a one-GPU job pays $25.60/hr. This guide compares single-GPU rates in Korea with RunPod (H100 SXM $4.39, B300 $9.29) and Vast.ai ($2.47, $8.76), shows what fits on one card in 2027 and prices jobs from 24 hours to a month.",
+      "category": "AI·개발",
+      "lang": "en",
+      "url": "https://maldives7700-commits.github.io/guides/en-single-gpu-pod-korea-h100-b300-per-minute-2027.html",
+      "updated": "2026-12-29",
+      "readmin": 24,
+      "key": "ONE GPU IN KOREA · ONPOD H100 ₩4,965 · B300 ₩13,000 · 2027",
+      "keywords": "single GPU Korea, rent one GPU Korea, OnPod H100 price, OnPod B300 price, per-minute GPU billing, Live Cloud 8 GPU minimum, RunPod H100 B300 price, Vast.ai H100 B300, 70B one GPU, B300 288GB single GPU 2027",
+      "sections": [
+        "1. Single-GPU rates, December 2026",
+        "2. What each Korean option actually sells",
+        "3. What one GPU can hold in 2027",
+        "4. Worked bills: one card for an hour, a day, a month",
+        "5. Per-minute, per-second, per-hour: the fine print that changes the bill",
+        "6. Picking a single GPU in Korea",
+        "Frequently asked questions",
+        "Sources checked"
+      ],
+      "nsrc": 6
+    },
+    {
+      "slug": "en-gpu-cluster-data-upload-download-time-cost-2027",
+      "title": "Getting 10 TB Into and Out of a Seoul GPU Cluster in 2027: Upload Time by Link Speed (1–100 Gbps), Object Storage, ₩198/GB Egress and Checkpoint Math",
+      "desc": "10 TB takes 22.2 hours over 1 Gbps, 2.2 hours over 10 Gbps and 13.3 minutes over 100 Gbps — and at $3.20/GPU-hr, 22 hours of idle 8× B300 time is $569. This guide tables upload time by link speed, egress costs at 1, 10 and 30 TB (OnPod gateway ₩198/GB, OnPod R2 direct ₩0, public CDN bucket, AWS Seoul $0.126/GB, Cloudflare R2 $0), data-disk vs object vs checkpoint storage prices, and the staging checklist that avoids paying GPUs while uploading.",
+      "category": "AI·개발",
+      "lang": "en",
+      "url": "https://maldives7700-commits.github.io/guides/en-gpu-cluster-data-upload-download-time-cost-2027.html",
+      "updated": "2026-12-29",
+      "readmin": 25,
+      "key": "GPU CLUSTER DATA TRANSFER · 10 TB · EGRESS ₩198/GB VS $0.126/GB · 2027",
+      "keywords": "upload 10 TB to GPU cluster, 1 Gbps 10 TB time, GPU cluster egress cost, OnPod egress 198 per GB, AWS Seoul data transfer 0.126, Cloudflare R2 egress free, data disk vs object storage GPU, checkpoint storage cost, GPU cluster upload speed 2027",
+      "sections": [
+        "1. How long 10 TB takes at each link speed",
+        "2. What getting the data out costs — 1, 10 and 30 TB",
+        "3. Where the data lives during the job",
+        "4. Upload time is GPU-hour money",
+        "5. The upload and exit checklist",
+        "6. Korea cluster specifics worth knowing",
+        "Frequently asked questions",
+        "Sources checked"
+      ],
+      "nsrc": 6
+    },
+    {
+      "slug": "en-robots-txt-ai-crawlers-gptbot-claudebot-perplexitybot-2027",
+      "title": "robots.txt for AI Crawlers in 2027: GPTBot, ClaudeBot, PerplexityBot, Google-Extended and CCBot — Rules, Crawl-to-Referral Ratios and Bandwidth Cost",
+      "desc": "Training bots (GPTBot, ClaudeBot), search bots (OAI-SearchBot, Claude-SearchBot, PerplexityBot), user-triggered fetchers and Googlebot all obey different rules. Cloudflare measured Perplexity at ~3,700 crawls per referral, Anthropic 500.9 and OpenAI 210.6 in the week to 1 Oct 2026. This guide lists each token, three copy-paste robots.txt recipes (allow AI search, block training; full opt-out; allow all), the Content Signals policy, Anthropic's Oct 2026 aipref signal and Google's early-2027 plan, plus what 1M AI page fetches cost in bandwidth.",
+      "category": "AI·개발",
+      "lang": "en",
+      "url": "https://maldives7700-commits.github.io/guides/en-robots-txt-ai-crawlers-gptbot-claudebot-perplexitybot-2027.html",
+      "updated": "2026-12-29",
+      "readmin": 25,
+      "key": "AI CRAWLERS · ROBOTS.TXT · GPTBOT · CLAUDEBOT · PERPLEXITYBOT · 2027",
+      "keywords": "robots.txt AI crawlers, GPTBot robots.txt, ClaudeBot Claude-SearchBot, PerplexityBot robots.txt, Google-Extended, CCBot, crawl-to-refer ratio, Cloudflare AI Crawl Control, Content Signals policy, usage_ai-training, block AI training 2027",
+      "sections": [
+        "1. Four buckets: know which bot you are blocking",
+        "2. What robots.txt controls per operator",
+        "3. Three copy-paste robots.txt recipes",
+        "4. 2027: one shared training signal arrives",
+        "5. Crawl-to-referral in 2026",
+        "6. What AI crawling costs in bandwidth",
+        "7. Verify in the logs",
+        "Frequently asked questions",
+        "Sources checked"
+      ],
+      "nsrc": 6
+    },
+    {
+      "slug": "en-vibe-coded-app-production-launch-checklist-2027",
+      "title": "From Vibe-Coded Prototype to Production in 2027: The 14-Point Launch Checklist (Auth, Secrets, Backups, Domain, Spend Caps) and Monthly Cost",
+      "desc": "A coding agent builds the app; what breaks at launch is secrets, auth, ephemeral disks, missing backups, open endpoints and an uncapped autoscale bill. This 14-point checklist covers env vars and key scoping, auth, managed Postgres and the Node sslmode=no-verify trap, connection-limit math (pool × replicas ≤ 30/100), tested 7-day point-in-time restore, custom domain plus HTTPS, spend caps (defaults ₩500k/app, ₩2M/account), sleep vs always-on, object storage for uploads, rollback and cleanup — on OnPod from ₩0 (sleeping app + free 10GB Dev Postgres) to ₩14,175/mo always-on, with global comparisons.",
+      "category": "AI·개발",
+      "lang": "en",
+      "url": "https://maldives7700-commits.github.io/guides/en-vibe-coded-app-production-launch-checklist-2027.html",
+      "updated": "2026-12-29",
+      "readmin": 25,
+      "key": "VIBE-CODED APP → PRODUCTION · 14-POINT CHECKLIST · 2027",
+      "keywords": "vibe coded app production checklist, deploy lovable cursor app, OnPod production checklist, free Dev Postgres, spend cap paas, sslmode no-verify, custom domain HTTPS, PITR 7 days, always-on vs sleeping, vibe coding launch cost 2027",
+      "sections": [
+        "1. The 14-point production checklist",
+        "2. Pick the right deployment shape",
+        "3. Secrets, API keys and rollback",
+        "4. Database: TLS, connections and the limit math",
+        "5. Spend caps, sleep and the runaway bill",
+        "6. What the launch month costs",
+        "Frequently asked questions",
+        "Sources checked"
+      ],
+      "nsrc": 6
+    },
+    {
+      "slug": "en-korea-cloud-llm-bill-vat-tax-invoice-deduction-2027",
+      "title": "VAT and Tax Invoices on Cloud and LLM API Bills in Korea (2027): Domestic Invoice vs Foreign Invoice, Input VAT Deduction and Worked Examples",
+      "desc": "A domestic Korean vendor (OnPod, BizRouter, AWS Korea LLC) issues a tax invoice whose 10% VAT you recover. A simplified-registered foreign e-service vendor charges 10% VAT on an invoice that cannot support input deduction (NTS rulings) — unless you give your business number, which removes the VAT under Art 53-2(1). An unregistered foreign vendor bills no Korean VAT, and the Art 52 reverse charge applies only to exempt or non-deductible uses. Includes the 1 Jul 2027 '공급 연월일' change and six worked bills.",
+      "category": "AI·개발",
+      "lang": "en",
+      "url": "https://maldives7700-commits.github.io/guides/en-korea-cloud-llm-bill-vat-tax-invoice-deduction-2027.html",
+      "updated": "2026-12-29",
+      "readmin": 27,
+      "key": "KOREA VAT · TAX INVOICE · CLOUD & LLM BILLS · 2027",
+      "keywords": "Korea VAT cloud bill, tax invoice cloud Korea, foreign SaaS VAT deduction, simplified registered foreign vendor, VAT Act 53-2, reverse charge VAT Act 52, AWS Korea tax invoice, business registration number cloud, 공급 연월일 2027, Korean VAT input deduction 2027",
+      "sections": [
+        "1. Three kinds of cloud supplier — what document you get",
+        "2. Domestic tax invoices: timing and the 2027 field change",
+        "3. The business-number step: remove the VAT instead of trying to deduct it",
+        "4. Input VAT deduction: the evidence you need",
+        "5. Foreign vendors and the reverse charge",
+        "6. Worked bills",
+        "7. Month-end checklist",
+        "Frequently asked questions",
+        "Sources checked"
+      ],
+      "nsrc": 6
+    },
+    {
+      "slug": "en-managed-postgres-korea-tax-invoice-pricing-2027",
+      "title": "Managed Postgres With a Korean Tax Invoice in 2027: OnPod vs Neon, Supabase, Aurora and Cloud SQL — Storage, Connections, PITR and Monthly Bills",
+      "desc": "OnPod gives a Korean-tax-invoice managed Postgres: free Dev 10GB, Basic ₩27,000/mo (50GB), Pro ₩378,000, Business ₩708,750, with per-minute backups, 7-day point-in-time restore and connections auto-growing from 30 to 100. Against it: Neon Launch $14.16 for a small app (scale-to-zero after 5 min), Supabase $26.50–$86.50, Aurora Serverless v2 $18.20–$185.20, Cloud SQL $28.95–$118.18. Three worked bills, connection-pooling math, the Node sslmode=no-verify trap, standby and PIPA data residency.",
+      "category": "AI·개발",
+      "lang": "en",
+      "url": "https://maldives7700-commits.github.io/guides/en-managed-postgres-korea-tax-invoice-pricing-2027.html",
+      "updated": "2026-12-29",
+      "readmin": 24,
+      "key": "MANAGED POSTGRES · KRW TAX INVOICE · ONPOD VS NEON/SUPABASE/RDS · 2027",
+      "keywords": "managed Postgres Korea, OnPod Postgres pricing, Neon vs Supabase vs Aurora pricing, Korean tax invoice database, PIPA data residency Postgres, PostgreSQL connection limit pooling, point in time restore 7 days, Cloud SQL Seoul pricing, pgvector managed Postgres 2027",
+      "sections": [
+        "1. OnPod Postgres — the Korean-invoice option",
+        "2. Rate cards compared (December 2026)",
+        "3. Three worked monthly bills",
+        "4. Connections, pooling, TLS and PITR — the details that bite",
+        "5. Won billing, tax invoice and PIPA residency",
+        "6. Pick by scenario",
+        "Frequently asked questions",
+        "Sources checked"
+      ],
+      "nsrc": 6
+    },
+    {
+      "slug": "en-always-on-ai-agent-hosting-cost-paas-2027",
+      "title": "What an Always-On AI Agent Costs to Host in 2027: 24/7 Worker, Browser RAM, Queue and Postgres — Monthly Bills at 1 and 10 Concurrent Users",
+      "desc": "An always-on AI agent is four bills: worker, browser, state and tokens. On OnPod an always-on 0.5 vCPU/512MB worker is ₩14,175/mo (VAT incl.), a sleeping webhook bot ₩0; a self-hosted Chromium session (~330–360 MB) pushes you to 2GB at ₩42,525/mo or a cloud browser at $0.05–$0.12/hour. This guide prices workers, browser sessions (1, 4, 10, 12 concurrent), database/Redis, and 30M input + 3M output tokens on each model, with five worked stacks from a daily digest bot to a 10-session browser fleet.",
+      "category": "AI·개발",
+      "lang": "en",
+      "url": "https://maldives7700-commits.github.io/guides/en-always-on-ai-agent-hosting-cost-paas-2027.html",
+      "updated": "2026-12-29",
+      "readmin": 25,
+      "key": "ALWAYS-ON AI AGENT HOSTING · WORKER + BROWSER + TOKENS · 2027",
+      "keywords": "always-on AI agent cost, AI agent hosting cost, browser agent memory per session, Chromium RAM per session, cloud browser pricing, OnPod bot hosting, AI agent tokens monthly cost, 24/7 AI worker cost, Playwright memory, agent PaaS 2027",
+      "sections": [
+        "1. The four layers of an always-on agent",
+        "2. Worker compute: always-on vs sleeping",
+        "3. If the agent drives a browser: 330–360 MB per session",
+        "4. The model bill: 30M input / 3M output a month",
+        "5. Four worked monthly stacks",
+        "6. Sleep, cold starts, WebSockets and spend caps",
+        "Frequently asked questions",
+        "Sources checked"
+      ],
+      "nsrc": 7
+    },
+    {
+      "slug": "en-llm-spend-caps-prepaid-credits-runaway-bill-2027",
+      "title": "Hard Spend Caps and Prepaid Credits for LLM APIs in 2027: OpenAI, Anthropic, Gemini, OpenRouter and Korean Resellers — Where the Cap Actually Stops",
+      "desc": "Prepaid is not a cap: OpenAI turns auto-reload on by default and its reload limit is not a usage limit; balance exhaustion leaves a negative balance. This guide maps each hard stop — OpenAI org/project/key limits (429 spend-limit codes; tiers $500/$5,000/$200,000), Anthropic own limit (400) vs tier cap $500/$1,000/$200,000 (429 enforced_spend_limit_reached), Gemini tier caps $250/$2,000/$20,000+ and experimental project caps, Google Cloud spend cap budgets — plus OpenRouter vs BizRouter fees, runaway-bill math ($144/hr) and eight guardrails.",
+      "category": "AI·개발",
+      "lang": "en",
+      "url": "https://maldives7700-commits.github.io/guides/en-llm-spend-caps-prepaid-credits-runaway-bill-2027.html",
+      "updated": "2026-12-29",
+      "readmin": 27,
+      "key": "LLM SPEND CAPS · PREPAID CREDITS · RUNAWAY BILL · 2027",
+      "keywords": "LLM API spend limit, OpenAI hard spend limit, Anthropic spend limit 429, Gemini API spend cap 250, prepaid credits auto-reload, Google Cloud spend cap budget, OpenRouter top-up fee, BizRouter VAT, runaway LLM bill, enforced_spend_limit_reached 2027",
+      "sections": [
+        "1. Why “prepaid” is not a hard stop",
+        "2. Where the cap lives — provider by provider",
+        "3. What hitting the cap looks like in your code",
+        "4. Gemini and Google Cloud: tier cap, project cap, and a budget that is not a cap",
+        "5. OpenRouter and Korean resellers",
+        "6. Runaway-bill math and the eight guardrails",
+        "Frequently asked questions",
+        "Sources checked"
+      ],
+      "nsrc": 7
     }
   ]
 }

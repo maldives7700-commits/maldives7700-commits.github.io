@@ -1,0 +1,106 @@
+<p class="lead">One HGX B300 server carries <b>8× 288 GB = 2,304 GB of HBM3e</b> (2.3 TB) and 8 TB/s per GPU. At a normal serving budget of 90% (2,074 GB), what actually fits in 2027? A <b>70B dense model in BF16</b> leaves 1.9 TB for KV cache; <b>DeepSeek-V4-Pro (1.6T total, 49B active, FP4+FP8)</b> needs about 4 GPUs; <b>GLM-5.4 (754B)</b> fits on 4 at FP8; and <b>Kimi K3.1 Pro (2.8T, 104B active)</b> does not fit at FP8 on a single 8-GPU node — it needs NVFP4/FP4 weights or a second node. This guide does the weights-plus-KV arithmetic model by model, then converts it into concurrent users and the hourly bill.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · NVIDIA HGX B300 reference architecture, DeepSeek-V4 arXiv 2606.19348 &amp; Hugging Face model card (24 Apr 2026), Moonshot/Z.ai/MiniMax model data (Dec 2026), Llama-3.3-70B model card, OnPod B300 page (Dec 2, 2026 pricing)</dd></div>
+  <div><dt>One 8× B300 node</dt><dd>8× 288 GB HBM3e = <b>2,304 GB</b> · up to 8 TB/s per GPU (64 TB/s aggregate) · NVLink 5 1.8 TB/s per GPU · up to <b>144 PFLOPS FP4 / 72 PFLOPS FP8</b> · 30 vCPUs per GPU on OnPod</dd></div>
+  <div><dt>Serving budget</dt><dd>At vLLM <code>gpu_memory_utilization=0.90</code>: <b>2,074 GB</b> usable — weights + KV cache + activations. We compute headroom as 2,074 GB minus weights</dd></div>
+  <div><dt>Weight bytes per parameter</dt><dd>BF16/FP16 <b>2 B</b> · FP8 <b>1 B</b> · NVFP4/FP4 <b>0.5 B</b> · DeepSeek-V4 instruct checkpoints use <b>FP4 experts + FP8 everything else</b></dd></div>
+  <div><dt>2027 frontier shapes</dt><dd>DeepSeek-V4-Pro <b>1.6T / 49B</b> · DeepSeek-V4-Flash <b>284B / 13B</b> · Kimi K3.1 Pro <b>2.8T / 104B</b> · MiniMax M4 <b>2.74T / 66B</b> · GLM-5.4 <b>754B</b> (active not stated) · Qwen4-Max 2.4T / 71B (closed) · Qwen4-35B-A3B 35B / 3.8B · DeepSeek-V3.2 671B / 37B</dd></div>
+  <div><dt>KV cache, 70B dense class</dt><dd>80 layers × 8 KV heads × 128 head dim → <b>320 KiB/token BF16</b> or <b>160 KiB/token FP8</b> · 8K context = 1.25 GiB (FP8) · 128K = 20 GiB (FP8) per sequence</dd></div>
+  <div><dt>Node price</dt><dd>OnPod B300 Gwangju: ₩13,000/GPU-hr incl. VAT → <b>₩104,000/hr · ₩75.92M/month</b> (730 h) · reserved ₩11,000 → ₩88,000/hr · spot ₩8,500 → ₩68,000/hr · Live Cloud Seoul: $3.20/GPU-hr → <b>$25.60/hr · $18,688/month</b> (8-GPU minimum)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="memory">1. The 2,304 GB budget: weights first, KV second</h2>
+<p>An 8-GPU B300 node has 2.25 TiB (2,304 GB) of HBM3e. Serving engines reserve a slice for activations, CUDA graphs and workspace: with vLLM's default <code>gpu_memory_utilization=0.90</code> you have about <b>2,074 GB</b> for weights and KV cache. Everything else in this guide flows from two operations:</p>
+<ol class="steps">
+  <li><b>Weights memory = parameters × bytes per parameter</b> (plus ~1–2 GB of embeddings/head overhead). A 70B BF16 model is 140 GB; an FP8 70B is 70 GB; a mixed FP4+FP8 MoE is between 0.5 and 1 byte per parameter depending on how much of the model is expert weights.</li>
+  <li><b>KV headroom = 2,074 GB − weights − per-GPU activation reserve (~10–20 GB)</b>. That headroom is divided by the KV bytes per token of your context length to get concurrent sequences.</li>
+</ol>
+<p class="notebox"><b>MoE models are mostly weights, barely compute.</b> DeepSeek-V4-Pro activates only 49B of its 1.6T parameters per token, but all 1.6T have to sit in HBM (or be streamed from disk). That is why an 8× B300 node is sized by total parameters, not active ones — and why FP4 expert weights from the maker matter so much.</p>
+
+<h2 id="fit">2. Model-by-model fit on one 8× B300 node</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model (total / active)</th><th>Weights precision</th><th>Weight memory (est.)</th><th>GPUs on B300</th><th>KV headroom on 8 GPUs (2,074 GB)</th></tr></thead>
+<tbody>
+<tr><td class="n">70B dense (Llama-3.3-70B class)</td><td>BF16</td><td>~140 GB</td><td><b>1</b> (288 GB)</td><td>~1,934 GB</td></tr>
+<tr><td class="n">70B dense</td><td>FP8</td><td>~70 GB</td><td><b>1</b></td><td>~2,004 GB</td></tr>
+<tr><td class="n">gpt-oss-120b (117B MoE)</td><td>MXFP4 native</td><td>~60–65 GB</td><td><b>1</b> (OnPod lists it on one B300)</td><td>~2,009 GB</td></tr>
+<tr><td class="n">Qwen4-35B-A3B</td><td>BF16 / FP8</td><td>~70 / 35 GB</td><td><b>1</b> (several replicas)</td><td>~1,934–2,039 GB</td></tr>
+<tr><td class="n">DeepSeek-V4-Flash (284B / 13B)</td><td>FP4 experts + FP8</td><td>~160–280 GB</td><td><b>1–2</b></td><td>~1,794–1,914 GB</td></tr>
+<tr><td class="n">DeepSeek-V3.2 (671B / 37B)</td><td>FP8</td><td>~671 GB</td><td><b>4</b> (1,152 GB)</td><td>~1,403 GB</td></tr>
+<tr><td class="n">GLM-5.4 (754B)</td><td>FP8 (HF ~780 GB) / BF16</td><td>~754–780 GB / ~1,508 GB</td><td><b>4</b> (FP8) / <b>8</b> (BF16)</td><td>~1,294 GB / ~566 GB</td></tr>
+<tr><td class="n">DeepSeek-V4-Pro (1.6T / 49B)</td><td>FP4 experts + FP8</td><td>~850–900 GB</td><td><b>4</b> (1,152 GB) · <b>8</b> comfortable</td><td>~1,174–1,224 GB</td></tr>
+<tr><td class="n">Kimi K3.1 Pro (2.8T / 104B)</td><td>FP8 (2.8 TB) / FP4 (~1.4 TB)</td><td>~2,800 GB / ~1,400 GB</td><td><b>16</b> (FP8) · <b>8</b> (FP4 only)</td><td>none at FP8 on one node · ~674 GB at FP4</td></tr>
+<tr><td class="n">MiniMax M4 (2.74T / 66B)</td><td>FP4 (~1.37 TB)</td><td>weights not yet published (checked 24 Dec 2026)</td><td><b>8</b> if FP4 weights ship</td><td>~704 GB</td></tr>
+<tr><td class="n">Qwen4-Max (2.4T / 71B)</td><td>closed — API only</td><td>—</td><td>Not self-hostable</td><td>—</td></tr>
+</tbody></table></div>
+<p>Two cautions on the table. First, weight-memory figures for the newest Chinese flagships are estimates from parameter counts and the maker's stated precision split — DeepSeek-V4's own card is explicit (FP4 MoE experts, FP8 rest), while Kimi K3.1 Pro and GLM-5.4 weight sizes are taken from the published repositories (GLM-5.4 standard version ~780 GB; Amazon Ergo MXFP4 626 GB for comparison). Second, "fits on 4 GPUs" means weights fit; the KV cache and compute margins need checking against your context length and throughput target.</p>
+
+<h2 id="kv">3. KV cache per token: the other half of the budget</h2>
+<p>For a conventional grouped-query dense model, KV bytes per token = <b>2 (K and V) × layers × KV heads × head dimension × bytes per element</b>. A Llama-3.3-70B-class model has 80 layers, 64 attention heads, 8 KV heads and a 128-dim head — 80 × 8 × 128 × 2 = 163,840 elements per token:</p>
+<div class="tbl"><table>
+<thead><tr><th>KV precision</th><th>Bytes per token</th><th>8K context / sequence</th><th>32K context / sequence</th><th>128K context / sequence</th></tr></thead>
+<tbody>
+<tr><td class="n">BF16 / FP16</td><td>320 KiB</td><td>2.5 GiB</td><td>10 GiB</td><td>40 GiB</td></tr>
+<tr><td class="n">FP8</td><td>160 KiB</td><td>1.25 GiB</td><td>5 GiB</td><td>20 GiB</td></tr>
+<tr><td class="n">NVFP4</td><td>80 KiB</td><td>0.625 GiB</td><td>2.5 GiB</td><td>10 GiB</td></tr>
+</tbody></table></div>
+<p>Prefix caching changes the effective number: shared system prompts and long documents are stored once and reused. MoE flagships with compressed attention (DeepSeek-V4's CSA/HCA hybrid) cut KV per token by a large multiple relative to conventional GQA — that is their headline claim for serving 1M-token contexts efficiently — so KV headroom goes further than the table above.</p>
+
+<h2 id="concurrency">4. From headroom to concurrent users</h2>
+<p>Divide KV headroom by per-sequence KV to get the number of sequences that can be resident at once. Theoretical numbers for a 70B model on one 8-GPU node (weights FP8 70 GB, headroom 2,004 GB):</p>
+<div class="tbl"><table>
+<thead><tr><th>Context per request</th><th>KV per sequence (FP8)</th><th>Theoretical resident sequences</th><th>Realistic (70% of theoretical, block fragmentation + activation)</th></tr></thead>
+<tbody>
+<tr><td class="n">2K</td><td>320 MiB</td><td>6,400</td><td>~4,500</td></tr>
+<tr><td class="n">8K</td><td>1.25 GiB</td><td><b>1,600</b></td><td>~1,100</td></tr>
+<tr><td class="n">32K</td><td>5 GiB</td><td>400</td><td>~280</td></tr>
+<tr><td class="n">128K</td><td>20 GiB</td><td><b>100</b></td><td>~70</td></tr>
+</tbody></table></div>
+<p>These are capacity ceilings, not throughput. Decode is memory-bandwidth bound: each token reads the active weights from HBM and the sequence's KV cache, so at long context the KV read dominates. In practice the limit hits first when time-per-output-token (TPOT) grows with batch size. Size the node against both: KV headroom for the context length, and measured tokens/s at your TPOT target for the concurrency.</p>
+<p class="notebox"><b>Nodes scale in 8s.</b> OnPod sells instances of 1–8 GPUs (one node, NVLink) and multi-node clusters beyond that; Live Cloud sells 8–64 GPUs with an 8-GPU minimum. A model that needs 9 GPUs costs 16.</p>
+
+<h2 id="model_choice">5. Which of the 2027 flagships can you actually self-host?</h2>
+<ul>
+  <li><b>Open and downloadable:</b> DeepSeek-V4-Pro and V4-Flash (MIT, per the V4.1-Flash card), Kimi K3.1 Pro (custom licence), GLM-5.4 (weights released 23 Dec 2026 under the GLM-5.4 licence, with a security-review threshold lowered to US$1B group revenue), Qwen4-35B-A3B (Apache 2.0), DeepSeek-V3.2. MiniMax M4 was still API-only on 24 December 2026; Qwen4-Max has never been released.</li>
+  <li><b>Single-node sweet spot (8× B300):</b> DeepSeek-V4-Pro, GLM-5.4 at BF16, DeepSeek-V3.2, or several replicas of V4-Flash / 70B / gpt-oss-120b.</li>
+  <li><b>Needs two nodes (16 GPUs):</b> Kimi K3.1 Pro at FP8 (2.8 TB) — or one node if you serve it in NVFP4 and accept the quality trade-off.</li>
+  <li><b>API-only:</b> Qwen4-Max, and (as of 24 Dec 2026) MiniMax M4 weights.</li>
+</ul>
+
+<h2 id="cost">6. What the node costs while it holds the model</h2>
+<div class="tbl"><table>
+<thead><tr><th>One 8× B300 node (730 h/month)</th><th>Per hour</th><th>Per month</th><th>Per GPU-hour</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td class="n">Live Cloud Seoul (quote)</td><td>$25.60</td><td><b>$18,688</b></td><td>$3.20</td><td>Clue listing, 8-GPU minimum, InfiniBand, hourly</td></tr>
+<tr><td class="n">OnPod on-demand (VAT incl.)</td><td>₩104,000</td><td>₩75,920,000</td><td>₩13,000</td><td>Gwangju National AI DC, per minute</td></tr>
+<tr><td class="n">OnPod reserved 30+ days</td><td>₩88,000</td><td>₩64,240,000</td><td>₩11,000</td><td>Prepaid, GPUs held while stopped</td></tr>
+<tr><td class="n">OnPod spot</td><td>₩68,000</td><td>₩49,640,000</td><td>₩8,500</td><td>Preemptible, SIGTERM + 60 s</td></tr>
+</tbody></table></div>
+<p>Per token, the arithmetic is simple once the node is full: monthly cost ÷ tokens served in the month. At OnPod on-demand (₩75.92M) and a 70B model running 20M output tokens a day (600M/month), the fixed bill is about ₩126 per 1,000 output tokens before you add nothing else — utilisation, not model choice, decides whether self-hosting beats an API. For the price-per-GPU-hour comparison against AWS and neoclouds, see our cluster-cost guide.</p>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much HBM does one B300 GPU have?</summary><p>288 GB of HBM3e per B300, so an 8-GPU HGX B300 node has 2,304 GB (2.3 TB) and up to 8 TB/s of memory bandwidth per GPU. That is about 3.6× the 80 GB of an H100.</p></details>
+  <details><summary>Can one 8× B300 node run DeepSeek-V4-Pro?</summary><p>Yes. DeepSeek-V4-Pro has 1.6T total parameters with 49B active and is published with FP4 MoE expert weights and FP8 elsewhere — roughly 850–900 GB of weights, which fits on 4 GPUs (1,152 GB) and leaves about 1.2 TB of headroom on 8 GPUs for KV cache and concurrency.</p></details>
+  <details><summary>Does Kimi K3.1 Pro fit on an 8× B300 node?</summary><p>Not at FP8: 2.8T parameters at 1 byte each is 2.8 TB, above the node's 2,304 GB. It fits at FP4/NVFP4 (~1.4 TB) on one node, or at FP8 across two nodes (16 GPUs, ~4.1 TB usable at 90%).</p></details>
+  <details><summary>How many concurrent users can an 8× B300 serve for a 70B model?</summary><p>With FP8 weights and FP8 KV cache, KV headroom of about 2 TB holds roughly 1,600 sequences of 8K context or about 100 sequences of 128K context theoretically (about 70% of that after fragmentation). Throughput, not memory, usually caps concurrency first at long context.</p></details>
+  <details><summary>Why do MoE models need so much memory when few parameters are active?</summary><p>Every token routes to a few experts, but any expert can be chosen, so all expert weights must be in HBM. DeepSeek-V4-Pro activates 49B of 1.6T parameters per token, yet all 1.6T (about 850–900 GB in its FP4+FP8 format) occupy the node.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://docs.nvidia.com/reference-architectures/hgx-ai-factory/components" target="_blank" rel="noopener nofollow">NVIDIA Reference Architectures — HGX B300 components</a><span class="d">288 GB HBM3e per GPU; 2.30 TB per node; up to 8 TB/s per GPU (64 TB/s aggregate); NVLink 5 1.8 TB/s per GPU; up to 144 PFLOPS FP4 / 72 PFLOPS FP8</span></li>
+  <li><a class="t" href="https://huggingface.co/blog/deepseekv4" target="_blank" rel="noopener nofollow">DeepSeek-V4 on Hugging Face (24 Apr 2026) — DeepSeek-V4-Pro 1.6T/49B, V4-Flash 284B/13B, FP4 experts + FP8 rest</a><span class="d">1M context; CSA/HCA hybrid attention; instruct checkpoints use FP4 for MoE expert weights and FP8 for everything else; base FP8</span></li>
+  <li><a class="t" href="https://arxiv.org/html/2606.19348" target="_blank" rel="noopener nofollow">DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence (arXiv 2606.19348, Apr 2026)</a><span class="d">Architecture and parameter counts: V4-Pro 61 layers, 384 routed experts; V4-Flash 43 layers, 256 experts; 6 experts activated per token; 1M context</span></li>
+  <li><a class="t" href="https://www.digitalapplied.com/blog/minimax-m4-vs-kimi-k3-1-pro-vs-amazon-ergo-vs-glm-5-4" target="_blank" rel="noopener nofollow">Digital Applied — MiniMax M4 vs Kimi K3.1 Pro vs GLM-5.4 (updated 24 Dec 2026)</a><span class="d">Parameter counts: MiniMax M4 2.74T/66B, Kimi K3.1 Pro 2.8T/104B, GLM-5.4 754B (active not stated); GLM-5.4 weights ~780 GB; MiniMax M4 weights not published on 24 Dec 2026</span></li>
+  <li><a class="t" href="https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct" target="_blank" rel="noopener nofollow">Meta Llama-3.3-70B-Instruct model card</a><span class="d">70B dense, 80 layers, 64 attention heads, 8 KV heads, 128 head dimension — basis for the 320 KiB/token BF16 KV calculation</span></li>
+  <li><a class="t" href="https://onpod.ai/gpu" target="_blank" rel="noopener nofollow">OnPod — B300 GPU cloud, Korea (2 Dec 2026 pricing)</a><span class="d">₩13,000 on-demand / ₩11,000 reserved / ₩8,500 spot per GPU-hour incl. VAT; 1–8 GPUs per node (8 GPUs = 2,304 GB); 30 vCPUs per GPU; 70B FP16 and gpt-oss-120b on a single B300; 600B+ FP8 MoE on 4 GPUs</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language capacity-planning reference compiled on 2026-12-29 (KST). Weight-memory estimates for models without published byte counts are calculated from parameter counts and precision; KV-cache figures assume conventional 70B-class GQA architecture. Measure your own model in vLLM or SGLang on the target node before sizing a contract.</div>

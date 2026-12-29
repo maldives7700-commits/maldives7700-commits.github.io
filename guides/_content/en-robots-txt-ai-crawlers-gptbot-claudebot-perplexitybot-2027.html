@@ -1,0 +1,153 @@
+<p class="lead">AI crawling in 2026 is four jobs with different rules: <b>training</b> (GPTBot, ClaudeBot), <b>search indexing</b> (OAI-SearchBot, Claude-SearchBot, PerplexityBot), <b>user-triggered fetches</b> (ChatGPT-User, Perplexity-User) and <b>mixed crawlers</b> like Googlebot. Block the wrong one and you vanish from AI search; block none and training crawlers pull tens of thousands of pages per referral — Cloudflare measured <b>Perplexity ~3,700 crawls per referral, Anthropic 500.9, OpenAI 210.6</b> in the week to 1 October 2026. Here are the tokens, three robots.txt recipes, the 2027 shared training signal and the bandwidth cost.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · OpenAI crawler docs, Anthropic crawler help (4 Nov 2026), Perplexity crawler docs, Google-Extended docs (24 Nov 2026), Cloudflare AI Crawl Control bot reference, Cloudflare Radar AI Insights (week to 1 Oct 2026), contentsignals.org</dd></div>
+  <div><dt>Training bots</dt><dd><b>GPTBot</b> · <b>ClaudeBot</b> · <b>Google-Extended</b> (token, not a crawler) · <b>CCBot</b> (Common Crawl)</dd></div>
+  <div><dt>Search bots</dt><dd><b>OAI-SearchBot</b> · <b>Claude-SearchBot</b> · <b>PerplexityBot</b> · mixed <b>Googlebot</b> (AI grounding controlled separately in Search Console)</dd></div>
+  <div><dt>User-triggered</dt><dd><b>ChatGPT-User</b> (robots.txt “may not apply”) · <b>Claude-User</b> · <b>Perplexity-User</b> (“generally ignores robots.txt”)</dd></div>
+  <div><dt>Crawl-to-referral (Radar, wk to 1 Oct 2026)</dt><dd>Perplexity <b>~3,700 : 1</b> · Anthropic <b>500.9 : 1</b> · OpenAI <b>210.6 : 1</b> · Microsoft 42.5 : 1 · Google 5.4 : 1 · DuckDuckGo 4.9 : 1</dd></div>
+  <div><dt>Traffic and next signal</dt><dd>Top AI bots: Googlebot 25.7%, ClaudeBot 12.2% · 59.5% of AI-bot requests got 200, 16.1% 403 · 344 of 4,242 top-10k robots.txt disallow GPTBot (27 Sep 2026) · Anthropic honours an IETF aipref no-training signal since <b>30 Oct 2026</b>; Google plans <code>__usage_ai-training</code> in <b>early 2027</b></dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="bots">1. Four buckets: know which bot you are blocking</h2>
+<div class="tbl"><table>
+<thead><tr><th>Bot token</th><th>Operator</th><th>Purpose</th><th>Obeys robots.txt?</th><th>What blocking it costs you</th></tr></thead>
+<tbody>
+<tr><td class="n">GPTBot</td><td>OpenAI</td><td>Model training</td><td>Yes</td><td>Excluded from future OpenAI training data</td></tr>
+<tr><td class="n">OAI-SearchBot</td><td>OpenAI</td><td>ChatGPT search index</td><td>Yes</td><td>Not shown in ChatGPT search answers (may still appear as navigational links)</td></tr>
+<tr><td class="n">ClaudeBot</td><td>Anthropic</td><td>Model training</td><td>Yes (honours Crawl-delay)</td><td>Excluded from Anthropic training data</td></tr>
+<tr><td class="n">Claude-SearchBot</td><td>Anthropic</td><td>Claude search index</td><td>Yes</td><td>Reduced visibility and accuracy in Claude search results</td></tr>
+<tr><td class="n">PerplexityBot</td><td>Perplexity</td><td>Search index</td><td>Yes</td><td>Site not surfaced in Perplexity results</td></tr>
+<tr><td class="n">Perplexity-User</td><td>Perplexity</td><td>User-triggered fetch</td><td>Generally ignores</td><td>Can't block via robots.txt effectively</td></tr>
+<tr><td class="n">Googlebot</td><td>Google</td><td>Search + AI grounding</td><td>Yes</td><td>Removes you from Google Search — never block it to stop AI features</td></tr>
+<tr><td class="n">Google-Extended</td><td>Google</td><td>Gemini training/grounding token</td><td>Yes (recorded on Googlebot crawls)</td><td>Does not affect Google Search inclusion or ranking</td></tr>
+<tr><td class="n">CCBot</td><td>Common Crawl</td><td>Open crawl dataset used by many models</td><td>Yes</td><td>Excluded from Common Crawl's next crawl</td></tr>
+</tbody></table></div>
+<p>User-triggered fetchers (<b>ChatGPT-User</b>, <b>Claude-User</b>, <b>Perplexity-User</b>) fetch a page because a person asked for it; OpenAI and Perplexity say robots.txt may not apply to theirs. Internal shares explain the ratios: in the four weeks to 27 October 2026 <b>ClaudeBot made 84.5%</b> of Anthropic's requests, <b>GPTBot 69.7%</b> of OpenAI's and <b>PerplexityBot 92.3%</b> of Perplexity's — training crawlers fetch most and refer nothing back by design.</p>
+
+<h2 id="controls">2. What robots.txt controls per operator</h2>
+<ul>
+  <li><b>Most-specific group wins.</b> A crawler obeys the group naming it and ignores <code>User-agent: *</code>. If you add a <code>GPTBot</code> group, repeat general <code>Disallow</code> rules (e.g., <code>/admin/</code>) inside it.</li>
+  <li><b>OpenAI:</b> separate <code>GPTBot</code> and <code>OAI-SearchBot</code> tokens; changes take ~24 hours; published IP lists (gptbot.json, searchbot.json, chatgpt-user.json).</li>
+  <li><b>Anthropic:</b> three robots, all honour robots.txt; supports <code>Crawl-delay</code> (e.g., <code>Crawl-delay: 1</code>); IP blocking may not work persistently — edit robots.txt on every subdomain.</li>
+  <li><b>Perplexity:</b> <code>PerplexityBot</code> obeys robots.txt; <code>Perplexity-User</code> generally ignores it; ~24 hours to apply.</li>
+  <li><b>Google:</b> <code>Google-Extended</code> is a token recorded when Googlebot or GoogleOther crawls. AI Overviews/AI Mode grounding is a separate Search Console control; disallowing Google-Extended limits Gemini training/non-Search grounding. Neither affects Search ranking.</li>
+</ul>
+
+<h2 id="recipes">3. Three copy-paste robots.txt recipes</h2>
+<h3>Recipe A — visible in AI search, opted out of training (common for B2B and publishers)</h3>
+<pre style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:12.5px;line-height:1.55;margin:10px 0 14px"><code># Training crawlers: no
+User-agent: GPTBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Disallow: /
+
+User-agent: ClaudeBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+# AI search crawlers: yes
+User-agent: OAI-SearchBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+User-agent: Claude-SearchBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+User-agent: PerplexityBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+# Everyone else
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /admin/
+Sitemap: https://example.com/sitemap.xml</code></pre>
+<h3>Recipe B — full opt-out of AI</h3>
+<pre style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:12.5px;line-height:1.55;margin:10px 0 14px"><code>User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: CCBot
+Disallow: /</code></pre>
+<p class="warnbox"><b>What full opt-out does not do.</b> User-triggered fetchers (ChatGPT-User, Perplexity-User) may still reach pages when a person asks them to. Googlebot is not blocked, so Google Search and AI Overviews keep working unless you also use the Search generative AI control. robots.txt is a request, not a lock — enforcement needs a WAF or bot-management layer.</p>
+<h3>Recipe C — allow everything, state terms with Content Signals</h3>
+<pre style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:12.5px;line-height:1.55;margin:10px 0 14px"><code>User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Sitemap: https://example.com/sitemap.xml</code></pre>
+<p>Content Signals (contentsignals.org) states what bots may do with content <i>after</i> fetching: <code>search</code> (index and link back), <code>ai-input</code> (grounding) and <code>ai-train</code> (training), each <code>yes</code> or <code>no</code>. It blocks nothing and obliges no one.</p>
+
+<h2 id="signals">4. 2027: one shared training signal arrives</h2>
+<ul>
+  <li><b>Anthropic (30 Oct 2026):</b> recognises a machine-readable “no AI training” signal based on an IETF <code>aipref</code> draft. Rules naming <code>ClaudeBot</code> directly in robots.txt take priority; if ClaudeBot isn't named, the general setting applies.</li>
+  <li><b>Google (early 2027):</b> intends to support the shared signal with <code>user-agent: __usage_ai-training</code>. Until then, Google-Extended and the Search Console control are the two levers.</li>
+  <li><b>Cloudflare:</b> in July 2026 split AI access control by purpose into <b>Search, Agent and Training</b> on all plans including free. AI Crawl Control is open to all since Aug 2025; customers send over a billion HTTP 402 responses a day to AI crawlers. <b>Pay Per Crawl</b> charges for access; <b>Pay Per Use</b> (beta, 30 Sep 2026) pays for a specific use after access.</li>
+</ul>
+
+<h2 id="ratios">5. Crawl-to-referral in 2026</h2>
+<div class="tbl"><table>
+<thead><tr><th>Platform</th><th>Crawls per referral (wk to 1 Oct 2026)</th><th>4 wks to 27 Oct 2026</th><th>July 2025 reference</th></tr></thead>
+<tbody>
+<tr><td class="n">Perplexity</td><td>~3,700 : 1</td><td>~4,000 : 1</td><td>194.8 : 1</td></tr>
+<tr><td class="n">Anthropic</td><td>500.9 : 1</td><td>487 : 1</td><td>38,065.7 : 1</td></tr>
+<tr><td class="n">OpenAI</td><td>210.6 : 1</td><td>882 : 1</td><td>1,091.4 : 1</td></tr>
+<tr><td class="n">Microsoft</td><td>42.5 : 1</td><td>—</td><td>—</td></tr>
+<tr><td class="n">Google / DuckDuckGo</td><td>5.4 : 1 / 4.9 : 1</td><td>4.7 : 1 / 4.1 : 1</td><td>—</td></tr>
+</tbody></table></div>
+<p>Cloudflare divides HTML crawl requests by referred HTML visits. App referrals often lack a Referer header, so AI ratios are overstated; treat one week as a snapshot and compare it to your own logs.</p>
+
+<h2 id="cost">6. What AI crawling costs in bandwidth</h2>
+<p>At 50 KB of compressed HTML per page fetch:</p>
+<div class="tbl"><table>
+<thead><tr><th>AI bot page fetches / month</th><th>Bandwidth</th><th>OnPod gateway ₩198/GB</th><th>AWS Seoul $0.126/GB</th><th>CDN / R2 egress</th><th>Example scale</th></tr></thead>
+<tbody>
+<tr><td class="n">10,000</td><td>0.5 GB</td><td>₩99</td><td>$0.06</td><td>$0</td><td>1,000-page site crawled 10 times</td></tr>
+<tr><td class="n">100,000</td><td>5 GB</td><td>₩990</td><td>$0.63</td><td>$0</td><td>1,000 pages crawled 100 times</td></tr>
+<tr><td class="n">1,000,000</td><td>50 GB</td><td>₩9,900</td><td>$6.30</td><td>$0</td><td>Daily crawl of 33,000 pages</td></tr>
+</tbody></table></div>
+<p>AI bots made only <b>5.9% of HTML page requests</b> network-wide (humans 35.6%, non-AI bots 54.5%). Serve public pages from a CDN or public bucket (OnPod: unlimited free CDN transfer at ₩60/GB-month storage), keep the origin for API calls, and enforce policy at the bot layer rather than through bandwidth.</p>
+
+<h2 id="verify">7. Verify in the logs</h2>
+<ol class="steps">
+  <li><b>Filter by verified operator IP lists</b>, not just the user-agent string: OpenAI gptbot.json / searchbot.json / chatgpt-user.json, Perplexity perplexitybot.json / perplexity-user.json, Anthropic bots.json, Cloudflare's verified bots directory. User agents can be spoofed.</li>
+  <li><b>Count per bot per week</b>: requests, distinct URLs, bytes, 200 vs 403, and compare with referrals (Referer, UTM, GA4 AI traffic) to compute your own crawl-to-refer ratio.</li>
+  <li><b>Measure origin load</b> before and after a rule change; block on the CDN/WAF layer and re-check after ~24 hours — named groups override <code>*</code>.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Which robots.txt token blocks ChatGPT from using my site?</summary><p>Use <code>GPTBot</code> to opt out of OpenAI model training and <code>OAI-SearchBot</code> to opt out of ChatGPT search indexing. Blocking GPTBot alone keeps you eligible for ChatGPT search; blocking OAI-SearchBot removes you from search answers. <code>ChatGPT-User</code> is user-triggered and may not follow robots.txt.</p></details>
+  <details><summary>Does blocking Google-Extended hurt my Google rankings?</summary><p>No. Google states Google-Extended is not a ranking signal and doesn't affect Search inclusion; it limits training and non-Search grounding in Google generative AI products. For AI Overviews/AI Mode grounding use the Search Console Search generative AI control.</p></details>
+  <details><summary>How much bandwidth does AI crawling cost?</summary><p>At 50 KB per HTML page, 1 million AI-bot page fetches a month is about 50 GB — ₩9,900 at OnPod's ₩198/GB gateway rate or $6.30 on AWS Seoul, and $0 on a CDN or R2. For most sites bandwidth is minor; origin compute and content-use terms are the bigger issues.</p></details>
+  <details><summary>What is the new AI training preference signal?</summary><p>An IETF aipref-based machine-readable signal that lets a site state “no AI training”. Anthropic began honouring it on 30 October 2026 (ClaudeBot rules in robots.txt take priority), and Google intends to support <code>user-agent: __usage_ai-training</code> in early 2027. Cloudflare's Content Signals Policy (search, ai-input, ai-train) is a separate, already-deployed way to state terms inside robots.txt.</p></details>
+  <details><summary>What is the difference between ClaudeBot and Claude-SearchBot?</summary><p>ClaudeBot collects content for Anthropic model training; Claude-SearchBot indexes content for Claude search; Claude-User fetches a page for a user's question. You can allow Claude-SearchBot while disallowing ClaudeBot.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://developers.openai.com/api/docs/bots" target="_blank" rel="noopener nofollow">OpenAI — Overview of OpenAI Crawlers</a><span class="d">GPTBot, OAI-SearchBot, ChatGPT-User; independent settings; ~24 h; published IP JSON files</span></li>
+  <li><a class="t" href="https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler" target="_blank" rel="noopener nofollow">Anthropic — Crawler help centre (4 Nov 2026)</a><span class="d">ClaudeBot, Claude-SearchBot, Claude-User; Crawl-delay; per-subdomain robots.txt</span></li>
+  <li><a class="t" href="https://docs.perplexity.ai/docs/resources/perplexity-crawlers" target="_blank" rel="noopener nofollow">Perplexity — Perplexity Crawlers</a><span class="d">PerplexityBot (obeys robots.txt), Perplexity-User (generally ignores); ~24 h; IP lists</span></li>
+  <li><a class="t" href="https://developers.google.com/crawling/docs/google-extended" target="_blank" rel="noopener nofollow">Google for Developers — Google-Extended token (24 Nov 2026)</a><span class="d">Token recorded on Googlebot/GoogleOther crawls; no Search effect</span></li>
+  <li><a class="t" href="https://rankbox.xyz/blog/cloudflare-ai-bots" target="_blank" rel="noopener nofollow">Cloudflare Radar AI Insights summary (Rankbox, 6 Nov 2026)</a><span class="d">Week to 1 Oct 2026: crawl-to-refer ratios, top bots, purposes, 200/403 responses</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language AI-crawler reference compiled on 2026-12-29 (KST). Crawler user agents and operator policies change frequently, and robots.txt is a voluntary standard that user-triggered fetchers may not follow. Cloudflare Radar ratios are network-wide snapshots, not measurements of your site. Verify current operator documentation before relying on any block rule.</div>

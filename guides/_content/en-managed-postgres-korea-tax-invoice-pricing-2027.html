@@ -1,0 +1,98 @@
+<p class="lead">A managed Postgres bill looks small until finance asks for a Korean tax invoice and the data has to stay in Seoul. <b>OnPod</b> runs managed Postgres next to your app in Korea with won, VAT-included pricing: <b>free Dev 10 GB</b>, <b>Basic ₩27,000/month (50 GB)</b>, Pro ₩378,000 and Business ₩708,750, with a backup every minute, 7-day point-in-time restore and connections that auto-grow from 30 to 100. Against that, <b>Neon</b> bills $0.106 per CU-hour and scales to zero after 5 minutes (<b>$14.16/month</b> for a small 20 GB app), <b>Supabase</b> starts at $25 Pro plus compute, and <b>Aurora Serverless v2</b> and <b>Cloud SQL</b> need a Seoul region choice. Here are the rate cards, three worked bills and the connection/TLS details that decide the pick.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · OnPod managed Postgres docs, OnPod updates (3 Nov 2026, 3 Dec 2026), Neon FAQs, Supabase pricing and compute/disk docs (updated 18 Dec 2026), Google Cloud SQL pricing, Prisma serverless Postgres comparison (16 Dec 2026); USD at ₩1,350</dd></div>
+  <div><dt>OnPod plans (VAT incl.)</dt><dd>Dev <b>free</b> (10 GB, 1 per account, pauses after 30 days unused) · Basic <b>₩27,000/mo</b> (50 GB) · Pro ₩378,000 (dedicated, up to 500 GB) · Business ₩708,750 (up to 1,000 GB) · standby for Pro+ at 2× (Pro ₩1,036/hr total)</dd></div>
+  <div><dt>OnPod connections &amp; backups</dt><dd>Dev/Basic: <b>30 guaranteed, auto-grows to 100</b> under load · Pro/Business: 100 · pooling via <code>onpod db pool</code> · backup every minute + daily snapshots, restore any point in <b>7 days</b> (restore creates a new DB, 10–40 min)</dd></div>
+  <div><dt>OnPod extras</dt><dd>pgvector, PostGIS, pgcrypto, pg_trgm enabled at creation · self-signed TLS (<code>sslmode=no-verify</code> for Node.js pg) · disk autoscaling at 80% · DB placed in the same region as the app (Seoul default) · Redis Dev 256MB free / Basic 1GB ₩23,625 / Pro 2GB ₩42,525 / Business 4GB ₩80,325</dd></div>
+  <div><dt>Neon</dt><dd>Launch <b>$0.106/CU-hour</b> · Scale $0.222 · storage <b>$0.35/GB-mo</b> · 1 CU ≈ 4 GB RAM · scales to zero after <b>5 min</b> · Free: 100 CU-h + 1 GB per project, 20 GB total</dd></div>
+  <div><dt>Supabase</dt><dd>Pro <b>$25/mo</b> incl. $10 compute credit · Micro $10 (1 GB) → Small $15 (2 GB) → Medium $60 (4 GB) → Large $110 (2 vCPU/8 GB) → XL $210 → 2XL $410 · disk over 8 GB $0.125/GB · 250 GB egress · paid projects never pause · Free 500 MB pauses after 1 week idle</dd></div>
+  <div><dt>Aurora Serverless v2 / Cloud SQL</dt><dd>Aurora <b>$0.12/ACU-hour</b> (1 ACU ≈ 2 GB RAM), storage $0.10/GB-mo, scale-to-zero only at min 0 ACU (resume ~15 s) · Cloud SQL Enterprise $0.0413/vCPU-h + $0.007/GiB-h, SSD ~$0.17/GiB-mo, HA 2×, no scale-to-zero</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="onpod">1. OnPod Postgres — the Korean-invoice option</h2>
+<p>OnPod's managed Postgres is created in 1–2 minutes from the console or by an agent, attaches to an app with <code>DATABASE_URL</code> injected automatically, and runs in the same region as the app — Seoul by default, so Korean user data does not leave the country.</p>
+<div class="tbl"><table>
+<thead><tr><th>Plan</th><th>Price (VAT incl.)</th><th>Storage</th><th>Connections</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">Dev</td><td><b>₩0</b></td><td>10 GB</td><td>30 guaranteed → auto-grow to 100</td><td>1 per account; pauses after 30 days unused; shared cluster; good for small apps and dev</td></tr>
+<tr><td class="n">Basic</td><td><b>₩27,000/mo</b></td><td>50 GB</td><td>30 guaranteed → auto-grow to 100</td><td>Always on, billed hourly; live upgrade from Dev with no downtime</td></tr>
+<tr><td class="n">Pro</td><td>₩378,000/mo</td><td>up to 500 GB</td><td>100</td><td>Dedicated server; optional standby (20–30 s failover, 2× price); auto plan upgrade optional</td></tr>
+<tr><td class="n">Business</td><td>₩708,750/mo</td><td>up to 1,000 GB</td><td>100</td><td>Dedicated; standby 2× (₩1,942/hr total)</td></tr>
+</tbody></table></div>
+<p>Every plan includes backup every minute plus daily snapshots, 7-day point-in-time restore, 7-day recovery of deleted databases, disk autoscaling at 80%, pgvector/PostGIS/pgcrypto/pg_trgm enabled at creation and a per-DB connection counter. Note the 3 November 2026 price rise: an older ad's ₩21,900 Basic is now <b>₩27,000</b>.</p>
+
+<h2 id="rates">2. Rate cards compared (December 2026)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Meter</th><th>Price</th><th>Scale to zero?</th><th>Seoul region / Korean tax invoice</th></tr></thead>
+<tbody>
+<tr><td class="n">OnPod (Korea)</td><td>Flat plan + storage included</td><td>₩0 Dev · ₩27,000 Basic · ₩378,000 Pro · ₩708,750 Business</td><td>Dev pauses after 30 days unused; paid always on</td><td><b>Yes — Seoul, KRW, tax invoice, VAT included</b></td></tr>
+<tr><td class="n">Neon</td><td>CU-hours + storage</td><td>$0.106/CU-h (Launch; 1 CU ≈ 4 GB) · $0.222 (Scale) · $0.35/GB-mo storage</td><td><b>Yes</b>, after 5 min idle (configurable on Scale)</td><td>AWS regions; no Korean tax invoice</td></tr>
+<tr><td class="n">Supabase</td><td>Plan + compute add-on + disk</td><td>$25 Pro incl. $10 compute · Micro $10 (1 GB) … Large $110 (2 vCPU/8 GB), 2XL $410</td><td>No on paid; Free pauses after 1 week</td><td>Has a Seoul region on paid plans; USD only</td></tr>
+<tr><td class="n">Aurora Serverless v2</td><td>ACU-hours + storage + I/O</td><td>$0.12/ACU-h (1 ACU ≈ 2 GB) · $0.10/GB-mo · scale-to-zero only at min 0 ACU</td><td>Only with min 0 ACU, resume ~15 s</td><td>AWS ap-northeast-2 (Seoul) available; USD</td></tr>
+<tr><td class="n">Cloud SQL Enterprise</td><td>vCPU-h + GiB-h + storage</td><td>$0.0413/vCPU-h + $0.007/GiB-h · SSD ~$0.17/GiB-mo · HA 2× · backups ~$0.08/GiB-mo</td><td>No (stop = downtime)</td><td>asia-northeast3 (Seoul) available; USD</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Compare on the same tax basis.</b> OnPod prices include 10% VAT and a Korean tax invoice, so a VAT-registered business recovers the 10% (Basic ₩27,000 = ₩24,545 supply + ₩2,455 VAT). Foreign providers quote ex-VAT USD: ₩24,545 (~$18.18) vs $14.16 for Neon Launch's small app — Neon cheaper on that workload, OnPod includes the invoice, Korean region and no FX.</p>
+
+<h2 id="bills">3. Three worked monthly bills</h2>
+<div class="tbl"><table>
+<thead><tr><th>Workload</th><th>OnPod</th><th>Neon</th><th>Supabase</th><th>Cloud SQL</th><th>Aurora Serverless v2</th></tr></thead>
+<tbody>
+<tr><td class="n"><b>Small app:</b> ~1 GB RAM, 20 GB storage, 9 h/day<br><span style="font-size:12px;color:var(--ink-3)">0.25 CU · 270 h</span></td><td>Basic <b>₩27,000</b> ≈ $20.00 (50 GB, always on)</td><td><b>$14.16</b> ($7.16 compute + $7.00 storage)</td><td>$26.50 (Pro + Micro, 12 GB over 8 GB)</td><td>$28.95 (db-g1-small 1.7 GB, always on)</td><td>$18.20 with 0-ACU pause ($16.20 + $2.00)</td></tr>
+<tr><td class="n"><b>Steady app:</b> 4 GB RAM, 100 GB, 24/7, 2 vCPU</td><td>Pro <b>₩378,000</b> ≈ $280 (up to 500 GB, dedicated)</td><td><b>$112.38</b> (1 CU × 730 h + 100 GB)</td><td><b>$86.50</b> (Pro + Medium − $10 credit + 92 GB disk)</td><td>$118.18 (2 vCPU/8 GB + 100 GB, US price)</td><td>$185.20 (2 ACU × 730 h + 100 GB)</td></tr>
+<tr><td class="n"><b>Storage-heavy:</b> 500 GB, modest RAM</td><td>Pro ₩378,000 (500 GB included)</td><td>$77.38 compute (1 CU) + <b>$175</b> storage = $252.38</td><td>Medium $60 + 492 GB × $0.125 = $61.50 + Pro $25 − credit $10 = $136.50</td><td>$101.18 compute + $85 storage = $186.18</td><td>$175.20 + $50 = $225.20</td></tr>
+</tbody></table></div>
+<p>Reading it honestly: OnPod is not the cheapest metered database for low-traffic apps — Neon's scale-to-zero and Supabase's bundled plans are cheaper ex-VAT. OnPod wins where the requirement is a <b>Korean tax invoice, won payment without FX, Seoul residency and a simple flat bill</b>, and it is competitive at the 4 GB steady tier once VAT recovery (₩343,636 supply on Pro) is counted against ex-VAT USD prices plus card FX fees.</p>
+
+<h2 id="limits">4. Connections, pooling, TLS and PITR — the details that bite</h2>
+<ul>
+  <li><b>The connection formula.</b> Idle connections count: <b>pool size per replica × max replicas (+1 during deploys) ≤ limit</b>. Limit 30 with 2 replicas → at most 8 per replica. Dev/Basic guarantee 30 and auto-grow to 100 while the shared server has room; beyond that enable pooling (<code>onpod db pool</code>) or move to Pro/Business (100, dedicated).</li>
+  <li><b>Pooling and direct connections.</b> Pooling gives a pooled URL and sets <code>DATABASE_URL_DIRECT</code> for LISTEN/NOTIFY and session locks.</li>
+  <li><b>Node.js TLS gotcha.</b> OnPod DBs use self-signed certificates: encrypted, but not CA-signed. <code>psql</code>, Python, Go, Java and Prisma accept them; Node.js <code>pg</code> fails with <code>DEPTH_ZERO_SELF_SIGNED_CERT</code>. Use <code>?sslmode=no-verify</code> (or <code>DB_SSL__REJECT_UNAUTHORIZED=false</code> for Directus) or configure <code>verify-full</code> with the CA from <code>onpod db ca</code>.</li>
+  <li><b>Restores create a new database</b> (any point in 7 days, 10–40 minutes; original untouched). Deleted DBs are recoverable for 7 days. Test one restore before launch.</li>
+  <li><b>Standby for Pro and above.</b> A real-time standby makes plan changes and failures fail over in 20–30 seconds (writes pause briefly, no URL change) at 2× the price (Pro ₩1,036/hr total); failover is manual.</li>
+  <li><b>External access is blocked by default.</b> Allow your IP first for DBeaver or psql; the password lives only in the app's DB URL — don't rotate it to run SQL or every attached app disconnects.</li>
+</ul>
+
+<h2 id="invoice">5. Won billing, tax invoice and PIPA residency</h2>
+<ul>
+  <li><b>Tax invoice.</b> OnPod prices include 10% VAT and every payment becomes credit in full; receipts and tax invoices split supply value and VAT. A bank-transfer top-up gets a tax invoice; cards get a card sales slip; monthly postpaid billing is available under contract. For a VAT-registered Korean company the 10% is recoverable (see our Korean VAT guide).</li>
+  <li><b>No FX or card fee.</b> USD providers add 2–3% in card FX and overseas-transaction fees plus exchange-rate movement; OnPod bills in won at VAT-included prices.</li>
+  <li><b>Data residency.</b> The DB sits in the same data centre as the app — Seoul by default (OnPod's B300 GPUs are in Gwangju; apps, managed DBs and shared disks are Seoul). Keeping Korean personal data in Korea avoids the cross-border transfer notice/consent analysis under PIPA.</li>
+  <li><b>Redis (optional).</b> Internal-only: Dev 256MB free, Basic 1GB ₩23,625/mo, Pro 2GB ₩42,525, Business 4GB ₩80,325. Persists on disk (AOF) but has no automatic backup — keep critical data in Postgres.</li>
+</ul>
+
+<h2 id="pick">6. Pick by scenario</h2>
+<ol class="steps">
+  <li><b>Small Korean app that needs a tax invoice:</b> start on Dev (free, 10 GB), move to Basic ₩27,000 when storage exceeds 10 GB or it needs to be always on. That is the whole bill — one line, in won.</li>
+  <li><b>US/global audience, low and spiky traffic:</b> Neon Launch (scale-to-zero) at about $14 for the small-app workload; Supabase Pro if you also want auth, storage and realtime in the $25 plan.</li>
+  <li><b>Steady 4 GB production DB with a Korean entity:</b> compare OnPod Pro ₩378,000 (VAT recoverable → ₩343,636 net) against Supabase Pro + Medium ($86.50 ex-VAT plus FX) — Supabase is cheaper if you don't need the invoice or Korean residency.</li>
+  <li><b>Already on AWS or GCP in Seoul:</b> Aurora Serverless v2 with min 0 ACU or Cloud SQL if you need IAM/VPC integration; expect provisioning-style pricing with no scale-to-zero on Cloud SQL and a 15 s resume on Aurora.</li>
+  <li><b>Need HA on OnPod:</b> Pro or Business plus standby (2×); plan change and failure failover take 20–30 seconds instead of minutes.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does OnPod's managed Postgres cost?</summary><p>Dev is free (10 GB, one per account, pauses after 30 days unused). Basic is ₩27,000/month (50 GB), Pro ₩378,000 (dedicated, up to 500 GB) and Business ₩708,750 (up to 1,000 GB), all VAT included. The older ₩21,900 Basic price was raised on 3 November 2026.</p></details>
+  <details><summary>How many connections does OnPod Postgres allow?</summary><p>Dev and Basic guarantee 30 connections and auto-grow to 100 under load while the shared server has room; Pro and Business have 100. Idle connections count, so keep pool size per replica × max replicas (+1 for deploys) under the limit, or enable pooling with <code>onpod db pool</code>.</p></details>
+  <details><summary>Why does Node.js fail to connect with DEPTH_ZERO_SELF_SIGNED_CERT?</summary><p>OnPod DBs use self-signed TLS certificates. psql, Python, Go, Java and Prisma accept them, but Node.js's pg driver rejects the chain. Change <code>?sslmode=require</code> to <code>?sslmode=no-verify</code> (encryption stays on), or use <code>verify-full</code> with the CA file from <code>onpod db ca</code>.</p></details>
+  <details><summary>What backups and point-in-time restore are included?</summary><p>Backups run every minute plus daily snapshots, and you can restore to any point in the last 7 days. A restore creates a new database (10–40 minutes) without touching the original; deleted databases are recoverable for 7 days. Pro and Business can add a real-time standby (2× price) for failover in 20–30 seconds.</p></details>
+  <details><summary>Is OnPod Postgres cheaper than Neon or Supabase?</summary><p>Not always. For a 20 GB app running 9 h a day, Neon Launch is ~$14.16 and Supabase $26.50 ex-VAT, versus OnPod Basic ₩27,000 (~$20) including VAT and a Korean tax invoice. OnPod's edge is won billing, a recoverable invoice, Seoul residency and flat pricing; Neon wins on spiky low-traffic workloads.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://console.onpod.ai/docs/db" target="_blank" rel="noopener nofollow">OnPod — Managed Postgres docs</a><span class="d">Dev free 10 GB; Basic/Pro/Business; standby 2× price with 20–30 s failover</span></li>
+  <li><a class="t" href="https://onpod.ai/updates" target="_blank" rel="noopener nofollow">OnPod — Updates (3 Nov 2026 price table; 3 Dec 2026 connection auto-growth)</a><span class="d">Postgres Basic ₩27,000 · Pro ₩378,000 · Business ₩708,750; Redis 1GB ₩23,625</span></li>
+  <li><a class="t" href="https://www.prisma.io/blog/serverless-postgres" target="_blank" rel="noopener nofollow">Prisma — Serverless Postgres comparison (updated 16 Dec 2026)</a><span class="d">Neon Launch $0.106/CU-h, Scale $0.222, storage $0.35/GB-mo, 5-minute scale-to-zero</span></li>
+  <li><a class="t" href="https://neon.com/faqs/serverless-database-services-postgres-charge-per-second" target="_blank" rel="noopener nofollow">Neon — Serverless Postgres pricing FAQs</a><span class="d">1 CU ≈ 4 GB RAM; scale-to-zero after 5 minutes</span></li>
+  <li><a class="t" href="https://supabase.com/pricing" target="_blank" rel="noopener nofollow">Supabase — Pricing and compute/disk docs</a><span class="d">Pro $25/mo including $10 compute credit; Micro $10 (1 GB) to 2XL $410 (8 vCPU/32 GB)</span></li>
+  <li><a class="t" href="https://cloud.google.com/sql/pricing" target="_blank" rel="noopener nofollow">Google Cloud — Cloud SQL pricing</a><span class="d">Enterprise vCPU $0.0413/hr, memory $0.007/GiB-hr, SSD ~$0.17/GiB-mo, HA 2×</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-29 (KST). Cloud database prices change often and can vary by region; USD amounts are converted at ₩1,350 for comparison and exclude VAT, card FX fees and overseas-transaction charges. Confirm current plans, regions and tax-invoice terms with each provider before choosing.</div>

@@ -1,0 +1,109 @@
+<p class="lead">An “always-on AI agent” is four bills stacked: a <b>worker</b> that stays running, a <b>browser</b> if it clicks through websites, a <b>database or queue</b> for state, and the <b>model tokens</b> it burns. On a Korean PaaS the worker is the cheap part — an always-on 0.5 vCPU / 512 MB worker costs <b>₩14,175/month</b> (≈$10.50, VAT incl.) and a sleeping webhook bot can run at <b>₩0</b>. The same agent driving one Chromium session needs about <b>330–360 MB per browser</b> and jumps to a 2 GB plan (<b>₩42,525/month</b>) or a cloud browser at <b>$0.06–$0.12 per browser-hour</b>. Here are each layer's price and four worked stacks.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · OnPod docs (app, billing) and home pricing examples, OnPod updates (3 Nov 2026), Iron Mind containerized-Chrome benchmark (7 Dec 2026), Hivenet Playwright memory measurement (12 Nov 2026), cloud browser pricing survey (23–28 Dec 2026); USD at ₩1,350</dd></div>
+  <div><dt>Worker, always on</dt><dd>OnPod bots &amp; workers: no port, no sleep, auto-restart · Hobby <b>₩14,175/mo</b> (0.5 vCPU · 512MB · 2GB disk, ≈₩19.42/hr) · Standard 2GB <b>₩42,525</b> · CPU pod 2 vCPU·4GB ₩147,825 · 4 vCPU·8GB ₩275,940</dd></div>
+  <div><dt>Sleeping</dt><dd>Free app 512MB sleeps after 30 idle min, wakes in seconds · webhook bots can sleep with the webhook buffer · autoscaled app <code>--min 0</code> sleeps to zero but takes 1–2 min to start; SSE/WebSocket may drop → use <code>--min 1</code>+</dd></div>
+  <div><dt>Browser memory</dt><dd>One containerized Chrome 151 + agent: <b>323–360 MB</b> per session (login page 323–326 MB; heavy 4,000-node page 359–360 MB) · 12 sessions on a 4 vCPU / 8 GB host · idle container 85 MB · Playwright 1.64: 214 / 269 / 353 MiB at 1 / 2 / 4 workers</dd></div>
+  <div><dt>Cloud browser price</dt><dd>Browser Use $0.06/h · Anchor $0.05/h · Steel $0.10/h · Hyperbrowser $0.10/h · Browserbase $0.12/h · Cloudflare $0.09/h after 10 h · proxy traffic $5–$12/GB if routed through the vendor</dd></div>
+  <div><dt>Token example</dt><dd>30M input + 3M output per month: Claude Haiku 5.5 or GPT-6 Luna <b>$4.50</b> · DeepSeek V4.1 Flash $12.60 · Gemini 3.8 Flash $67.50 (from 1 Jan 2027) · GPT-6.2 Sol / Claude Sonnet 5.5 <b>$90</b> · Gemini 4 Carbon $180</dd></div>
+  <div><dt>Safety rails</dt><dd>OnPod default caps ₩500,000/month per app and ₩2,000,000/month per account, warning at 80% · free Dev Postgres 10GB (pauses after 30 days unused) · Redis Dev 256MB free, Basic 1GB ₩23,625/mo</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="anatomy">1. The four layers of an always-on agent</h2>
+<div class="tbl"><table>
+<thead><tr><th>Layer</th><th>What it does</th><th>Typical size</th><th>Monthly cost driver</th></tr></thead>
+<tbody>
+<tr><td class="n">Worker</td><td>Runs the loop: polls sources, calls tools, schedules jobs</td><td>0.5 vCPU · 512MB (API-only agent)</td><td>Always-on hours × plan rate; ₩14,175–₩42,525 on OnPod</td></tr>
+<tr><td class="n">Browser</td><td>Drives Chromium for logins, forms, scraping</td><td>330–360 MB per session, bursts to 2 GB on 8K renders</td><td>RAM plan tier or cloud browser $0.05–$0.12/hour + proxy $5–$12/GB</td></tr>
+<tr><td class="n">State</td><td>Memory, task queue, dedupe, logs</td><td>1–10 GB Postgres; 256MB Redis</td><td>OnPod Dev Postgres free; Basic ₩27,000; Redis Dev free / 1GB ₩23,625</td></tr>
+<tr><td class="n">Model tokens</td><td>Reading pages, planning, writing output</td><td>5K–100K input tokens per run</td><td>Runs/month × (input × price + output × price)</td></tr>
+</tbody></table></div>
+<p>Which layer dominates depends on runtime: a 24/7 cloud-browser agent can outspend Haiku tokens, while an API-only agent running 100 times a day spends more on tokens than on the worker. Price all four first.</p>
+
+<h2 id="worker">2. Worker compute: always-on vs sleeping</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option (0.5 vCPU · 512MB unless stated)</th><th>Monthly</th><th>Sleep / wake</th><th>Fits an always-on bot?</th></tr></thead>
+<tbody>
+<tr><td class="n">OnPod Hobby (0.5 vCPU · 512MB, VAT incl.)</td><td><b>₩14,175</b> ≈ $10.50</td><td>Always on; billed hourly while running (~₩19.42/hr)</td><td><b>Yes</b> — bots/workers shape: no port, no sleep, auto-restart</td></tr>
+<tr><td class="n">OnPod free sleeping app (512MB)</td><td><b>₩0</b></td><td>Sleeps after 30 idle min; wakes in seconds</td><td>Only webhook bots with the webhook buffer (holds messages during sleep); not polling bots</td></tr>
+<tr><td class="n">OnPod Standard (2GB RAM)</td><td>₩42,525 ≈ $31.50</td><td>Always on</td><td>Yes — needed for a self-hosted Chromium</td></tr>
+<tr><td class="n">OnPod CPU pod 2 vCPU·4GB / 4 vCPU·8GB</td><td>₩147,825 / ₩275,940</td><td>Always on</td><td>Yes — for 4–12 concurrent browser sessions or local model workers</td></tr>
+<tr><td class="n">Fly.io 512MB machine</td><td>$3.69 (~₩4,980)</td><td>Billed per second while running</td><td>Yes (no Korea region — nearest Tokyo/Singapore)</td></tr>
+<tr><td class="n">Render Starter 0.5 CPU · 512MB</td><td>$7 (~₩9,450)</td><td>Always on (free tier spins down after 15 min)</td><td>Yes</td></tr>
+<tr><td class="n">Railway Hobby (usage: $20/vCPU-mo, $10/GB RAM-mo)</td><td>≈$15 compute + small Postgres ≈ $17.90</td><td>Free plan sleeps; Hobby $5 includes $5 usage</td><td>Yes</td></tr>
+<tr><td class="n">Google Cloud Run (Seoul, Tier 2, instance-based)</td><td>≈$31.50 for 1 always-on 0.5 vCPU/512MB</td><td>Scales to zero; 180k vCPU-s / 360k GiB-s free monthly</td><td>Yes, pricier for 24/7</td></tr>
+</tbody></table></div>
+<p>OnPod Hobby at ₩14,175 including VAT is within a few thousand won of Fly.io and cheaper than Render on a VAT-inclusive basis, keeps the bot in Seoul and issues a tax invoice; hourly billing makes a 72-hour demo about ₩1,400.</p>
+
+<h2 id="browser">3. If the agent drives a browser: 330–360 MB per session</h2>
+<p>Chromium is the memory hog. In the December 2026 Iron Mind benchmark, one containerized Chrome 151 session plus a Node agent used <b>323–326 MB</b> on real login pages and <b>359–360 MB</b> on a heavy 4,000-node page; at 12 concurrent sessions the average was 370–376 MB, worst 449 MB; the idle container without Chrome was 85 MB. Hivenet's Playwright 1.64 measurement was lower on synthetic pages (214 / 269 / 353 MiB at 1 / 2 / 4 workers), and a heavy single-page render can approach 2 GB — treat 330–360 MB as a planning number with headroom.</p>
+<div class="tbl"><table>
+<thead><tr><th>Concurrent browser sessions</th><th>Memory (at ~350 MB each + app)</th><th>OnPod hosting</th><th>Cloud browser (per hour)</th></tr></thead>
+<tbody>
+<tr><td class="n">1</td><td>~0.4–0.6 GB</td><td>Standard 2GB <b>₩42,525/mo</b></td><td>Browser Use $0.06 → $43.80/mo (~₩59,130) · Browserbase $0.12 → $87.60</td></tr>
+<tr><td class="n">4</td><td>~1.5–1.8 GB</td><td>Standard 2GB (tight) or 2 vCPU·4GB CPU pod ₩147,825</td><td>$175–$350/mo</td></tr>
+<tr><td class="n">10</td><td>~3.5–4 GB</td><td>2 vCPU·4GB CPU pod <b>₩147,825/mo</b></td><td>$438–$876/mo (~₩591k–₩1.18M)</td></tr>
+<tr><td class="n">12 (4 vCPU / 8 GB host)</td><td>~4.5 GB (measured 4,526 MB)</td><td>4 vCPU·8GB CPU pod <b>₩275,940/mo</b></td><td>$525–$1,051/mo</td></tr>
+</tbody></table></div>
+<p>Two rules follow. If the browser is needed only occasionally, use an on-demand <b>cloud browser</b>: 60 h a month at $0.06 is $3.60 — cheaper than buying RAM you don't use. If it runs hours every day, <b>self-hosting on a bigger Korean container</b> is cheaper from roughly 4–5 browser-hours a day upward, provided you avoid vendor proxy fees ($5–$12/GB, which dwarf the browser fee). Sharing one browser across contexts also saves memory: about 100 MB per context versus 270 MB per separate Chromium.</p>
+
+<h2 id="tokens">4. The model bill: 30M input / 3M output a month</h2>
+<p>A typical monitoring or support agent sends 100 runs a day with 10K input tokens (system prompt, page text, tool results) and 1K output tokens → <b>30M input and 3M output tokens a month</b>. List prices from December 2026:</p>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Input / output per 1M</th><th>30M in + 3M out / month</th><th>With 80% prompt-cache hits on input</th></tr></thead>
+<tbody>
+<tr><td class="n">Qwen4 35B-A3B</td><td>$0.06 / $0.36</td><td>$2.88</td><td>≈$1.0</td></tr>
+<tr><td class="n">Claude Haiku 5.5 / GPT-6 Luna</td><td>$0.10 / $0.50</td><td><b>$4.50</b></td><td>≈$1.7</td></tr>
+<tr><td class="n">DeepSeek V4.1 Flash</td><td>$0.30 / $1.20 (half off-peak)</td><td>$12.60</td><td>≈$1.4 (cache $0.006)</td></tr>
+<tr><td class="n">Gemini 3.8 Flash (from 1 Jan 2027)</td><td>$1.50 / $7.50</td><td>$67.50</td><td>≈$40+</td></tr>
+<tr><td class="n">GPT-6.2 Sol / Claude Sonnet 5.5</td><td>$2.00 / $10.00</td><td><b>$90.00</b></td><td>≈$50–60</td></tr>
+<tr><td class="n">Gemini 4 Carbon</td><td>$4.00 / $20.00</td><td>$180.00</td><td>≈$100+</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Model choice moves the bill more than hosting.</b> Moving 30M/3M from Sonnet 5.5 to Haiku 5.5 drops tokens from $90 to $4.50 — $85.50 saved, worth six Hobby workers. Cache the stable system prompt and tool definitions (DeepSeek cache is 2% of miss price) and watch reasoning tokens, which bill as output.</p>
+
+<h2 id="worked">5. Four worked monthly stacks</h2>
+<div class="tbl"><table>
+<thead><tr><th>Stack</th><th>Worker</th><th>Browser</th><th>DB / state</th><th>Tokens</th><th>Total / month</th></tr></thead>
+<tbody>
+<tr><td class="n"><b>A. Daily digest bot</b> (API only, 100 runs/day, Haiku)</td><td>OnPod Hobby ₩14,175</td><td>—</td><td>Dev Postgres ₩0</td><td>$4.50 ≈ ₩6,075</td><td><b>₩20,250</b> (~$15)</td></tr>
+<tr><td class="n"><b>B. Webhook support bot</b> (sleeps between messages, Haiku)</td><td>Free sleeping app + webhook buffer ₩0</td><td>—</td><td>Dev Postgres ₩0</td><td>~$1.50 ≈ ₩2,025</td><td><b>≈₩2,025</b></td></tr>
+<tr><td class="n"><b>C. Browser agent, 2 h/day</b> (60 h/month, Haiku)</td><td>OnPod Hobby ₩14,175</td><td>Browser Use $3.60 ≈ ₩4,860</td><td>Dev Postgres ₩0</td><td>$3 ≈ ₩4,050</td><td><b>₩23,085</b> (~$17)</td></tr>
+<tr><td class="n"><b>D. Always-on browser, 1 session</b> (self-hosted Chromium, Sonnet)</td><td>OnPod Standard 2GB ₩42,525</td><td>included (Chromium ~350 MB)</td><td>Dev Postgres ₩0</td><td>$90 ≈ ₩121,500</td><td><b>₩164,025</b> (~$121.50) — or with Haiku ₩46,575</td></tr>
+<tr><td class="n"><b>E. 10-session browser fleet</b> (self-hosted)</td><td>OnPod 2 vCPU·4GB pod ₩147,825</td><td>included (10 × ~350 MB)</td><td>Basic Postgres ₩27,000</td><td>$90 (Sonnet) ≈ ₩121,500</td><td><b>₩296,325</b> (~$219)</td></tr>
+</tbody></table></div>
+<p>Infrastructure is small next to mid-tier model tokens: stack D spends ₩121,500 on Sonnet and ₩42,525 on hosting. The fastest saving is routing routine steps to a small model and caching the static prompt, then matching worker size to measured concurrency.</p>
+
+<h2 id="rails">6. Sleep, cold starts, WebSockets and spend caps</h2>
+<ul>
+  <li><b>Sleeping saves money, but not for polling bots.</b> A sleeping free app misses messages; OnPod's bot/worker shape is always on with no port and auto-restart. Webhook bots (Slack Events, Telegram webhooks) can use the sleeping app with the webhook buffer on.</li>
+  <li><b>Autoscale sleep has a visible cost.</b> <code>--min 0</code> takes 1–2 minutes to wake (visitors see “app is starting”); SSE and WebSockets are not counted as activity, so streaming chat and live dashboards need <code>--min 1</code>+.</li>
+  <li><b>Spend caps are on by default.</b> OnPod caps automation at ₩500,000/month per app and ₩2,000,000/month per account (email at 80%). For a looping agent, also cap the model provider's spend — a retry loop is a model-side bill.</li>
+  <li><b>Hourly billing.</b> OnPod bills running time hourly with prorated credits (72 h ≈ ₩1,400, 198 h ≈ ₩3,800, 730 h ₩14,175 for Hobby); a paused Hobby app's 2 GB disk is about ₩400/month.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does it cost to run an AI agent 24/7?</summary><p>An API-only worker on OnPod Hobby is ₩14,175/month incl. VAT (0.5 vCPU, 512MB, always on) plus tokens — $4.50/month for 30M input + 3M output on Claude Haiku 5.5. A self-hosted browser agent steps up to Standard 2GB at ₩42,525/month (~330–360MB per Chromium session).</p></details>
+  <details><summary>How much RAM does one browser session need for an agent?</summary><p>Measured containerized Chrome sessions used 323–326 MB on real login pages and 359–360 MB on a heavy page, with 12 sessions on a 4 vCPU / 8 GB host. Plan ~350 MB per session plus your app and headroom for heavy pages.</p></details>
+  <details><summary>Is a cloud browser cheaper than hosting Chromium yourself?</summary><p>For occasional use, yes: 60 browser-hours at $0.06/hr is $3.60. Above roughly 4–5 browser-hours a day, self-hosting in a Korean container (Standard ₩42,525 or a 2 vCPU·4GB pod at ₩147,825) is cheaper — unless you need the vendor's proxies at $5–$12/GB.</p></details>
+  <details><summary>Can a free sleeping app run a Slack or Telegram bot?</summary><p>Polling bots cannot — they miss messages while asleep; use the bot/worker shape (always on, from Hobby ₩14,175). Webhook bots can use a free sleeping app with the webhook buffer enabled: it holds webhooks during sleep and delivers them on wake.</p></details>
+  <details><summary>How do I stop an agent from running up an unlimited bill?</summary><p>Set a lower OnPod app spend cap (default ₩500,000/month per app, ₩2,000,000 per account) and a hard spend limit at the model provider; limit max output tokens, retries and timeouts in the loop, and route routine steps to a cheap model.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://console.onpod.ai/docs/app" target="_blank" rel="noopener nofollow">OnPod — Deploy your app docs (shapes, bots &amp; workers, autoscaling)</a><span class="d">Bots &amp; workers always on, no port, auto-restart; Hobby ₩14,175/mo; webhook buffer</span></li>
+  <li><a class="t" href="https://console.onpod.ai/docs/billing" target="_blank" rel="noopener nofollow">OnPod — Billing basics</a><span class="d">Runtime billed hourly while running; stopped pod disk ₩200/GB-mo</span></li>
+  <li><a class="t" href="https://onpod.ai/updates" target="_blank" rel="noopener nofollow">OnPod — Updates (3 Nov 2026 price table)</a><span class="d">Hobby ₩14,175 · Standard 2GB ₩42,525 · Pro ₩103,950 · Business ₩207,900</span></li>
+  <li><a class="t" href="https://iron-mind.ai/blog/chrome-sessions-per-vps-container-memory-benchmark" target="_blank" rel="noopener nofollow">Iron Mind — How many Chrome sessions fit on one VPS? Containerized browser memory benchmark (7 Dec 2026)</a><span class="d">One Chrome 151 session + Node agent: 359–360 MB heavy page, 323–326 MB real login page</span></li>
+  <li><a class="t" href="https://www.hivenet.com/post/playwright-memory-usage" target="_blank" rel="noopener nofollow">Hivenet — Playwright memory usage: measure browser concurrency (12 Nov 2026)</a><span class="d">Playwright 1.64 / Chromium 156: peak USS 214.3 / 268.7 / 352.9 MiB at 1 / 2 / 4 concurren</span></li>
+  <li><a class="t" href="https://maldives7700-commits.github.io/guides/en-browser-agent-infrastructure-pricing-browserbase-steel-browser-use-hyperbrowser-2026.html" target="_blank" rel="noopener nofollow">Cloud Browser Infrastructure for AI Agents — pricing survey (23–28 Dec 2026)</a><span class="d">Browser Use $0.06/h · Anchor $0.05 · Steel $0.10 · Hyperbrowser $0.10</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language hosting-cost reference compiled on 2026-12-29 (KST). Browser memory usage varies widely by page and version — measure your own workload before sizing a plan. Platform prices and token list prices change; confirm current rates with the provider and model maker before budgeting.</div>
