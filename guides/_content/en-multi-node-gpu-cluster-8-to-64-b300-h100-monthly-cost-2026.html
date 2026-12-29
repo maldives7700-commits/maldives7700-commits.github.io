@@ -1,0 +1,110 @@
+<p class="lead">A single GPU has a price per hour; a <b>cluster</b> has a price per hour, a price per day, a networking bill and a storage bill. As soon as you go past one 8-GPU node — to 16, 32 or 64 GPUs — the headline per-GPU rate stops being the number your finance team approves. This guide multiplies the December 2026 rate cards (neocloud medians, reserved terms, Live Cloud and OnPod) into 8/16/32/64-GPU hourly, daily and monthly totals, then adds the InfiniBand, optics and storage costs missing from the quote.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · neocloud price boards dated Dec 20–28, 2026; vendor pages for Live Cloud and OnPod; USD at ₩1,350</dd></div>
+  <div><dt>Scope</dt><dd>B300 288GB, B200 180GB, H200 141GB and H100 80GB SXM clusters from 8 to 64 GPUs; on-demand, reserved and spot terms</dd></div>
+  <div><dt>Billing math</dt><dd>730 hours = one month; 24 hours = one day; GPU-hours = GPUs × hours; VAT excluded unless marked</dd></div>
+  <div><dt>Bottom line</dt><dd>At Dec 28 neocloud medians an 8-GPU B300 node costs <b>$84.56/hr, $2,029/day, $61,729/month</b>; 64 GPUs is <b>$493,831/month</b> before storage. A $3.20/GPU-hr Seoul B300 quote (8-GPU minimum, 8–64 GPUs, InfiniBand) cuts 8 GPUs to <b>$18,688/month</b> — always ask what is excluded.</dd></div>
+  <div><dt>Caution</dt><dd>Rates move weekly and $3.20 is an advertised, quote-based offer, not a self-serve list price. Confirm stock, contract length, included storage and egress before budgeting.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="rates">1. The December 2026 rate card you are multiplying</h2>
+<p>Three independent trackers publish dated per-GPU-hour rates. They measure slightly different things — a trimmed mean of neoclouds, the cheapest listed on-demand offer, and live marketplace prices — so the spread between them is the first thing to understand. Hyperscaler list prices (AWS, Azure, Google Cloud) sit far above neoclouds and are shown separately below.</p>
+<div class="tbl"><table>
+<thead><tr><th>GPU (memory)</th><th>Neocloud on-demand mean/median</th><th>Cheapest listed on-demand</th><th>Spot / marketplace</th><th>Hyperscaler list</th></tr></thead>
+<tbody>
+<tr><td class="n">H100 SXM 80GB</td><td><b>$4.02/hr</b> (Compute Terminal, Dec 28, n=15)</td><td>$2.00 (Together AI); $2.02 Seeweb; median $4.50 (rentservers, n=11)</td><td>$2.39 mean; Vast low $1.73</td><td>$6.88 AWS p5; $12.29 Azure</td></tr>
+<tr><td class="n">H200 141GB</td><td><b>$5.49/hr</b> (n=13)</td><td>$2.39 Akash; $3.00 Together; median $5.40 (n=11)</td><td>Yotta/HPC reserved ~$2.00 3-yr</td><td>$10.60 Google Cloud high</td></tr>
+<tr><td class="n">B200 180GB</td><td><b>$8.26/hr</b> (n=12)</td><td>$4.65 Together; $5.00 GMI; $7.00 Hyperstack; median $8.50 (n=9)</td><td>$5.26 mean</td><td>$14.24 AWS p6-b200; $14.38 CoreWeave</td></tr>
+<tr><td class="n">B300 288GB</td><td><b>$10.57/hr</b> (n=12)</td><td>$5.75 Together; $6.00 Vast; $9.29 RunPod Pod; median $9.95–10.80</td><td>$6.22 mean</td><td>$17.80 AWS p6-b300; $18.80 CoreWeave</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Reading the table:</b> "neocloud mean" is a trimmed mean of listed on-demand rates across providers (Compute Terminal, Dec 28, 2026). "Cheapest listed" is one provider's entry price and may have a minimum term, a community-host tier or a stock limit. The median excludes AWS/Azure/Google because they are priced far higher.</p>
+<p>Reserved and spot terms change the arithmetic by 30–50%. American Compute's Dec 1 survey of 28–32 providers put the on-demand median at H100 $3.97, B200 $7.99, B300 $9.25 per GPU-hour; one-year reserved $2.58 / $4.68 / $6.75; three-year reserved $2.24 / $3.98 / $5.07; spot $2.30 / $4.82 / $6.35. Together AI sells B300 clusters in short brackets: $11.49 on-demand, $10.59 for 3–30 days, $9.89 for 31–90 days, and $5.75 preemptible with 5-minute reclaim notice. RunPod lists B300 Secure Pods at $9.29, Instant Clusters at $11.15 up to 64 GPUs over InfiniBand or RoCE v2, and Serverless at $13.99.</p>
+
+<h2 id="cluster">2. 8, 16, 32 and 64 GPUs — hourly, daily and monthly</h2>
+<p>The table below uses the Dec 28 neocloud on-demand figures (H100 $4.02, B200 $8.26, B300 $10.57 per GPU-hour) and multiplies by GPU count and time. These are steady-state list prices: a 64-GPU cluster bought this way is a six-figure monthly line item.</p>
+<div class="tbl"><table>
+<thead><tr><th>Configuration</th><th>Per hour</th><th>Per day (24h)</th><th>Per month (730h)</th><th>30 days at 720h</th></tr></thead>
+<tbody>
+<tr><td class="n">8× H100</td><td>$32.16</td><td>$772</td><td><b>$23,477</b></td><td>$23,155</td></tr>
+<tr><td class="n">8× B200</td><td>$66.08</td><td>$1,586</td><td><b>$48,238</b></td><td>$47,578</td></tr>
+<tr><td class="n">8× B300</td><td>$84.56</td><td>$2,029</td><td><b>$61,729</b></td><td>$60,883</td></tr>
+<tr><td class="n">16× B300</td><td>$169.12</td><td>$4,059</td><td><b>$123,458</b></td><td>$121,766</td></tr>
+<tr><td class="n">32× B300</td><td>$338.24</td><td>$8,118</td><td><b>$246,915</b></td><td>$243,533</td></tr>
+<tr><td class="n">64× B300</td><td>$676.48</td><td>$16,235</td><td><b>$493,831</b></td><td>$487,066</td></tr>
+</tbody></table></div>
+<p>At the <b>cheapest listed</b> B300 rate ($5.75/hr preemptible Together AI) the same 64 GPUs cost $368/hr, $8,832/day and $268,640/month — but a preemptible cluster can be reclaimed with five minutes' notice, which is only acceptable for checkpointed training or batch inference. At the <b>most expensive</b> data-centre rate on the board (CoreWeave $18.80) 64 GPUs is $1,203/hr and <b>$878,288/month</b>.</p>
+<p>Reserved terms change the slope: using American Compute's Dec 1 three-year reserved medians: 64× B300 at $5.07 = $324.48/hr → $236,870/month; 64× H100 at $2.24 = $143.36/hr → $104,653/month. Those rates require prepayment or a term commitment and do not include storage or egress.</p>
+
+<h2 id="korea">3. Korea-located options — Live Cloud, OnPod and the residency premium</h2>
+<p>If training data, model weights or inference prompts must stay in Korea, you are choosing from a smaller board. Two Korea offers were published in late December 2026:</p>
+<div class="tbl"><table>
+<thead><tr><th>Offer</th><th>GPU and location</th><th>On-demand</th><th>Reserved / spot</th><th>Billing and network</th></tr></thead>
+<tbody>
+<tr><td class="n">Live Cloud (clue listing, Dec 29)</td><td>B300 288GB · Seoul</td><td><b>$3.20/GPU-hr</b> (8-GPU minimum)</td><td>Quote-based; 8–64 GPUs</td><td>Hourly billing, InfiniBand, quote request</td></tr>
+<tr><td class="n">OnPod</td><td>B300 288GB · Gwangju National AI DC</td><td><b>₩13,000/hr</b> incl. VAT (≈$9.63)</td><td>₩11,000 reserved (30+ days prepaid) · ₩8,500 spot</td><td>Per-minute; 1–8 GPU per node; RoCE 400Gb/s ×16 per node; KRW + tax invoice</td></tr>
+<tr><td class="n">OnPod</td><td>H100 80GB · Incheon</td><td><b>₩4,965/hr</b> incl. VAT (≈$3.68)</td><td>Same price (no reserved tier)</td><td>Per-minute; KRW + tax invoice</td></tr>
+</tbody></table></div>
+<p>Worked monthly totals for these offers at 730 hours:</p>
+<div class="tbl"><table>
+<thead><tr><th>Cluster</th><th>Live Cloud $3.20/hr per GPU</th><th>OnPod B300 reserved ₩11,000/GPU-hr</th><th>Global neocloud median $10.57</th></tr></thead>
+<tbody>
+<tr><td class="n">8× B300</td><td><b>$25.60/hr → $18,688/mo</b></td><td>₩88,000/hr → <b>₩64,240,000/mo</b> (≈$47,585)</td><td>$84.56/hr → $61,729/mo</td></tr>
+<tr><td class="n">16× B300</td><td>$51.20/hr → $37,376/mo</td><td>₩176,000/hr → ₩128,480,000/mo</td><td>$169.12/hr → $123,458/mo</td></tr>
+<tr><td class="n">32× B300</td><td>$102.40/hr → $74,752/mo</td><td>₩352,000/hr → ₩256,960,000/mo</td><td>$338.24/hr → $246,915/mo</td></tr>
+<tr><td class="n">64× B300</td><td>$204.80/hr → $149,504/mo</td><td>₩704,000/hr → ₩513,920,000/mo</td><td>$676.48/hr → $493,831/mo</td></tr>
+</tbody></table></div>
+<p>Two cautions. First, Live Cloud's $3.20 is an <b>advertised, quote-based</b> rate from its clue listing (8-GPU minimum, 8–64 GPUs, InfiniBand, hourly); at roughly a third of the Dec 28 neocloud median, treat it as a lead to verify — ask what is included (storage, egress, IB switching, VAT) and whether it holds for the term. Second, OnPod's rates include VAT, so compare against global prices <i>excluding</i> the 10% VAT you would self-assess on a foreign invoice. A $9.63 OnPod rate including VAT is $8.75 before VAT — close to Together's $9.89 31–90 day bracket and cheaper than AWS ($17.80) or CoreWeave ($18.80).</p>
+<p>OnPod also publishes an 8-GPU, 30-day reserved B300 total of <b>₩63,360,000</b> (720 hours at ₩11,000), matching the table; an 8-GPU B300 node includes 30 vCPUs per GPU and CUDA 12.9+ images, with RoCE 400Gb/s ×16 per node (not InfiniBand).</p>
+
+<h2 id="hidden">4. The 20–40% that is not on the GPU rate card</h2>
+<ul>
+  <li><b>Fabric and optics.</b> A multi-node cluster needs InfiniBand or RoCE switches, transceivers and cables. Industry quotes put 800G-class optics at roughly $1,000 each, or about <b>$16,000 per node</b> for optics and a share of switching (SSP Global, Sep 2026). For 8 nodes (64 GPUs) that is roughly $128,000 of one-time fabric — small next to a $500K monthly GPU bill, large next to a 2-week training run.</li>
+  <li><b>Storage and checkpoints.</b> OnPod lists data disks at ₩236/GB-month, checkpoint backup at ₩76/GB-month and S3-compatible object storage at ₩45/GB-month. A 10 TB dataset on a data disk is ₩2.36M/month; put cold checkpoints in object storage. Global object storage is cheaper per GB (S3 ~$0.023/GB-month, Backblaze B2 $0.00695/GB-month) but egress back into the cluster is charged.</li>
+  <li><b>Power and colocation</b> only matter if you buy rather than rent: an 8× B300 node draws about 14 kW. At $250/kW-month that is $3,500/month per node. See the buy-vs-rent TCO guide for the full 36-month math.</li>
+  <li><b>VAT.</b> Korean buyers self-assess 10% VAT on foreign cloud invoices; Korean providers quote VAT-inclusive won prices with tax invoices.</li>
+  <li><b>Idle time.</b> A 64-GPU cluster at $10.57/GPU-hr burns $676/hr whether the job is queued, loading data or deadlocked. At 70% utilization your effective cost per useful GPU-hour is 43% higher than the rate card.</li>
+</ul>
+
+<h2 id="scenarios">5. Three worked scenarios</h2>
+<ol class="steps">
+  <li><b>Weekend fine-tune — 8× B300 for 72 hours.</b> At $10.57: $84.56 × 72 = <b>$6,088</b>. At Live Cloud's $3.20: $25.60 × 72 = <b>$1,843</b>. At OnPod on-demand ₩13,000: ₩104,000 × 72 = <b>₩7,488,000</b> (≈$5,546); spot ₩8,500 = ₩4,896,000 (≈$3,627). Add 500 GB checkpoint storage: OnPod ₩76 × 500 = ₩38,000/month, trivial next to the compute.</li>
+  <li><b>Two-week 32-GPU training run — 32× B300 for 336 hours.</b> At $10.57: $338.24 × 336 = <b>$113,649</b>. At Together's 31–90 day bracket $9.89: $316.48 × 336 = $106,337 (the term bracket requires a 31-day minimum, so a 14-day run does not qualify). At $5.75 preemptible: $184 × 336 = $61,824 — use only with 10–15 minute checkpointing to shared storage.</li>
+  <li><b>One month of 64-GPU inference.</b> At $10.57: <b>$493,831</b>; at Live Cloud's $3.20: $149,504; at CoreWeave $18.80: $878,288. Before choosing any of them, run the per-million-token math in the H100 vs B200 vs B300 inference guide: an API at $1–2 per million output tokens may be cheaper than a cluster you cannot keep 60% utilized.</li>
+</ol>
+
+<h2 id="checklist">6. Quote checklist for 8–64 GPUs</h2>
+<ul>
+  <li><b>Unit and minimum:</b> per GPU-hour or per node-hour? Any 8-GPU minimum, term (OnPod reserved 30 days; Together 3–30 / 31–90 days) or prepayment?</li>
+  <li><b>Interconnect:</b> NVLink inside the node is standard on HGX; between nodes ask for InfiniBand NDR 400G / RoCE 400G, rail-optimized, non-blocking within the pod, and whether switching and optics are included.</li>
+  <li><b>Storage:</b> local NVMe, shared storage (GPFS/Lustre), object storage endpoint, checkpoint backup price, and whether storage bills while stopped.</li>
+  <li><b>Preemption and SLA:</b> spot reclaim notice (OnPod: SIGTERM, stop after 60 seconds; Together preemptible: 5 minutes), compensation for downtime, and whether reserved capacity is guaranteed while stopped.</li>
+  <li><b>Egress and ports:</b> per-GB outbound price; public ports (OnPod ₩2,700/month per port plus ₩198/GB outbound); static IP fees.</li>
+  <li><b>Billing:</b> currency, VAT treatment, tax invoice, per-minute vs per-second vs hourly rounding.</li>
+  <li><b>Location and compliance:</b> data-center city and country, data-processing terms, and whether the quote covers a backup region.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What does an 8-GPU B300 cluster cost per month in December 2026?</summary><p>At the Dec 28 neocloud on-demand median of $10.57 per GPU-hour, 8 GPUs for 730 hours is $61,729. Cheaper routes: Together AI 31–90 day reserved $9.89 ($57,758), OnPod reserved ₩11,000/hr (₩64.24M, ≈$47,585, VAT included) and Live Cloud's advertised $3.20 Seoul rate ($18,688) if its quote confirms. CoreWeave ($18.80) would be $109,792.</p></details>
+  <details><summary>How much does a 64-GPU B300 cluster cost per day?</summary><p>At the $10.57 neocloud median, 64 GPUs is $676.48 per hour, or $16,235 per day and $493,831 for 730 hours. Preemptible B300 at $5.75 would be $8,832 per day; CoreWeave at $18.80 would be $28,877 per day.</p></details>
+  <details><summary>Is H100 or B300 cheaper per useful token?</summary><p>Small models are cheaper per token on H100 because the card costs about 2.6× less per hour while serving 27B-class models at 69% of a B200's throughput. For a 70B model at FP8 or a 120B MoE, one B300 (288GB) fits the model on a single GPU while H100 80GB needs two or four cards. See the inference cost-per-million-tokens guide for measured numbers.</p></details>
+  <details><summary>Why is a Seoul B300 quote so much cheaper than the median?</summary><p>Live Cloud's clue listing advertises $3.20 per GPU-hour for 8–64 B300 GPUs in Seoul with InfiniBand and hourly billing — far below the Dec 28 median ($10.57). Ask what is excluded (storage, egress, switching, VAT, support) and whether the rate is locked for the term before budgeting around it.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://compute-terminal.com/gpu-prices" target="_blank" rel="noopener nofollow">Compute Terminal — GPU price board (Dec 28, 2026)</a><span class="d">Neocloud on-demand trimmed means: H100 $4.02, H200 $5.49, B200 $8.26, B300 $10.57; spot and list averages</span></li>
+  <li><a class="t" href="https://rentservers.com/gpu-prices/" target="_blank" rel="noopener nofollow">RentServers — Cloud GPU prices (Dec 28, 2026)</a><span class="d">Cheapest listed and median per GPU: B300 $5.75 / $9.95; B200 $4.65 / $8.50; H100 $2.00 / $4.50; AWS and CoreWeave rows</span></li>
+  <li><a class="t" href="https://www.amcompute.com/insights/b200-and-b300-rental-prices" target="_blank" rel="noopener nofollow">American Compute — B200 and B300 rental prices (Dec 19, 2026)</a><span class="d">Median on-demand, spot, 1-year and 3-year reserved rates across 28–32 providers</span></li>
+  <li><a class="t" href="https://agentscamp.com/guides/comparisons/where-to-rent-nvidia-b300-gpus" target="_blank" rel="noopener nofollow">AgentsCamp — Where to rent NVIDIA B300 GPUs (Dec 21, 2026)</a><span class="d">RunPod $9.29 Pods / $11.15 Clusters; Together AI brackets; Nebius $9.50; AWS $17.80; CoreWeave $18.80</span></li>
+  <li><a class="t" href="https://onpod.ai/gpu" target="_blank" rel="noopener nofollow">OnPod — B300 GPU cloud, Korea (Dec 2026)</a><span class="d">B300 Gwangju: ₩13,000 on-demand / ₩11,000 reserved 30+ days / ₩8,500 spot, VAT incl.; H100 ₩4,965; RoCE 400Gb/s ×16 per node</span></li>
+  <li><a class="t" href="https://clue.ad/agents" target="_blank" rel="noopener nofollow">Live Cloud B300 Seoul offer via clue (Dec 29, 2026)</a><span class="d">Advertised $3.20 per GPU-hour, 8–64 GPUs, InfiniBand, hourly billing, 8-GPU minimum, quote request — verify terms</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference based on rate cards and vendor pages checked on 2026-12-28 and 2026-12-29 (KST). GPU prices, stock and reserved quotes change weekly; the $3.20 Live Cloud figure is an advertised quote-based rate, not a verified list price. Confirm current rates, VAT, storage, egress and contract terms with each provider before committing.</div>

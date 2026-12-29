@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a Small AI App Costs to Host in 2026–2027: Compute + Managed Postgres + S3 Storage + Egress, Five Stacks Compared</title>
+<meta name="description" content="A side project (512MB API, 1GB Postgres, 5GB media) costs $7.75–$17.70/month on Fly.io, OnPod (₩14,175 with free 10GB Dev Postgres), Render or Railway. A small AI SaaS (1 vCPU/2GB, 10GB Postgres, 100GB media, 100GB egress) costs ₩75,525 (~$56) all-in on OnPod, ~$52–$70 on Fly/Render/Railway plus R2/B2, but 100K LLM calls at Sonnet-class rates cost ~$1,400/month — hosting is 2–5% of the bill. Covers 2027 R2 price rise ($0.0185/GB), B2 3× free egress, S3 egress, Wasabi minimums and bill leaks.">
+<meta name="keywords" content="small AI app hosting cost, PaaS Postgres S3 monthly cost, OnPod Postgres price, Neon vs Supabase cost, Cloudflare R2 egress, Render Postgres $6, Railway usage pricing, hosting stack under $30, AI SaaS monthly bill">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="What a Small AI App Costs to Host in 2026–2027: Compute + Managed Postgres + S3 Storage + Egress, Five Stacks Compared">
+<meta property="og:description" content="A side project (512MB API, 1GB Postgres, 5GB media) costs $7.75–$17.70/month on Fly.io, OnPod (₩14,175 with free 10GB Dev Postgres), Render or Railway. A small AI SaaS (1 vCPU/2GB, 10GB Postgres, 100GB media, 100GB egress) costs ₩75,525 (~$56) all-in on OnPod, ~$52–$70 on Fly/Render/Railway plus R2/B2, but 100K LLM calls at Sonnet-class rates cost ~$1,400/month — hosting is 2–5% of the bill. Covers 2027 R2 price rise ($0.0185/GB), B2 3× free egress, S3 egress, Wasabi minimums and bill leaks.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-small-ai-app-hosting-stack-monthly-cost-postgres-s3-2026.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-small-ai-app-hosting-stack-monthly-cost-postgres-s3-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"What a Small AI App Costs to Host in 2026–2027: Compute + Managed Postgres + S3 Storage + Egress, Five Stacks Compared","item":"https://maldives7700-commits.github.io/guides/en-small-ai-app-hosting-stack-monthly-cost-postgres-s3-2026.html"}]},{"@type":"Article","headline":"What a Small AI App Costs to Host in 2026–2027: Compute + Managed Postgres + S3 Storage + Egress, Five Stacks Compared","description":"A side project (512MB API, 1GB Postgres, 5GB media) costs $7.75–$17.70/month on Fly.io, OnPod (₩14,175 with free 10GB Dev Postgres), Render or Railway. A small AI SaaS (1 vCPU/2GB, 10GB Postgres, 100GB media, 100GB egress) costs ₩75,525 (~$56) all-in on OnPod, ~$52–$70 on Fly/Render/Railway plus R2/B2, but 100K LLM calls at Sonnet-class rates cost ~$1,400/month — hosting is 2–5% of the bill. Covers 2027 R2 price rise ($0.0185/GB), B2 3× free egress, S3 egress, Wasabi minimums and bill leaks.","url":"https://maldives7700-commits.github.io/guides/en-small-ai-app-hosting-stack-monthly-cost-postgres-s3-2026.html","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","isAccessibleForFree":true,"articleSection":"웹 개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-small-ai-app-hosting-stack-monthly-cost-postgres-s3-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much does it cost to host a small AI app in 2026–2027?","acceptedAnswer":{"@type":"Answer","text":"A side project (always-on 512MB API, 1GB Postgres, 5GB media) costs about $8–$14/month on Fly.io, OnPod (₩14,175 ≈ $10.50) or Render. A small SaaS with 1 vCPU/2GB, 10GB Postgres, 100GB media and 100GB egress costs about ₩75,525 (~$56) all-in on OnPod, or roughly $52–$70 on Fly/Render/Railway plus storage. LLM API costs are usually far larger."}},{"@type":"Question","name":"Is Cloudflare R2 still free for egress after the 2027 price change?","acceptedAnswer":{"@type":"Answer","text":"Yes. R2 Standard storage rises from $0.015 to $0.0185/GB-month on Jan 1, 2027 for new subscriptions (existing subscriptions keep $0.015 until Mar 15, 2027), but egress stays free and request prices are unchanged. Infrequent Access stays $0.01/GB-month."}},{"@type":"Question","name":"What is the cheapest storage for AI-generated images and PDFs?","acceptedAnswer":{"@type":"Answer","text":"If downloads are modest, Backblaze B2 at $6.95/TB-month with free egress up to 3× stored is cheapest. For large public downloads, Cloudflare R2 (free egress) or OnPod's public bucket (₩60/GB-month with unlimited CDN) are better. Avoid S3 for heavy egress: $0.09/GB after 100GB."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/web-dev/">웹 개발</a></nav>
+<header class="post">
+<p class="kicker">Side project $8–$14/mo (Fly · OnPod ₩14,175 · Render) · small SaaS ₩75,525 (~$56) on OnPod · hosting is 2–5% of LLM bill · R2 $0.0185/GB 2027</p>
+<h1>What a Small AI App Costs to Host in 2026–2027: Compute + Managed Postgres + S3 Storage + Egress, Five Stacks Compared</h1>
+<p class="postmeta"><b>2026-12-29 확인</b> · 읽는 시간 약 10분 · 공식 출처 8곳 대조</p>
+<p class="postmeta">웹 개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">Hosting an AI app is not one bill. It is a <b>compute bill</b>, a <b>managed Postgres bill</b>, an <b>object storage bill</b>, an <b>egress bill</b> — and then the LLM API bill that usually dwarfs all four. This guide prices five small-app stacks (OnPod, Fly.io, Render, Railway and Cloud Run + Neon/R2) at three sizes: a weekend demo, a side project and a small AI SaaS — and shows where bills leak.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · OnPod docs/pricing (Nov–Dec 2026); Railway/Render/Fly.io pricing; Cloudflare R2, B2, S3, Supabase Storage, Neon rate cards (Dec 2026); USD at ₩1,350</dd></div>
+  <div><dt>Stack components</dt><dd>App compute (PaaS) + managed Postgres + S3-compatible storage + egress + optional LLM API</dd></div>
+  <div><dt>Three sizes</dt><dd>Demo: free/sleeping; Side project: 0.5 vCPU/512MB + 1GB DB + 5GB; Small SaaS: 1 vCPU/2GB + 10GB DB + 100GB media + 100GB egress</dd></div>
+  <div><dt>Bottom line</dt><dd>A side project fits under <b>$8–$14/month</b> (Fly.io, OnPod, Render). A small AI SaaS runs <b>₩75,525 (~$56)</b> on OnPod all-in, or ~$70–$106 on Fly/Render with S3/R2 added — still usually <b>under 5%</b> of the LLM API bill for 100K requests a month.</dd></div>
+  <div><dt>Caution</dt><dd>All prices exclude tax unless noted; LLM token prices are estimates at Dec 2026 list rates and depend on your model and traffic mix.</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#lines">1. The five line items</a></li>
+<li><a href="#rates">2. Rate cards used in this guide</a></li>
+<li><a href="#stacks">3. Three worked stacks</a></li>
+<li><a href="#egress">4. Storage and egress math — where AI apps bleed</a></li>
+<li><a href="#leaks">5. Where small-app bills leak</a></li>
+<li><a href="#checklist">6. Hosting-stack checklist</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="lines">1. The five line items</h2>
+<div class="tbl"><table>
+<thead><tr><th>Line item</th><th>Where it comes from</th><th>Typical small-app range</th><th>Common trap</th></tr></thead>
+<tbody>
+<tr><td class="n">App compute</td><td>PaaS plan or usage (vCPU + RAM)</td><td>₩0–₩42,525/mo ($0–$32) or $2.19–$25/mo</td><td>Paying for idle hours; sleeping vs always-on</td></tr>
+<tr><td class="n">Managed Postgres</td><td>DB plan by RAM/storage or usage</td><td>Free (Dev 10GB) to ₩27,000/mo (50GB); $4–$40/mo</td><td>Free tiers expiring (Render 30 days) or pausing (OnPod Dev after 30 idle days)</td></tr>
+<tr><td class="n">Object storage</td><td>Per GB-month stored; request fees</td><td>₩45–₩60/GB-mo (OnPod) · $0.007–$0.023/GB-mo (B2, R2, S3)</td><td>Request fees (R2 Class A/B), minimums (Wasabi 1TB), retrieval fees</td></tr>
+<tr><td class="n">Egress</td><td>Per GB downloaded to internet</td><td>Free (R2, OnPod public CDN) to $0.09/GB (S3) — or ₩198/GB (OnPod gateway)</td><td>Private buckets behind a gateway; serving media from S3 directly</td></tr>
+<tr><td class="n">LLM API</td><td>Tokens in/out, caching, batch</td><td>$0.70–$56 per 1,000 calls at list prices (see guide)</td><td>Long-context tiers (272K doubling, Haiku 5.5 100K 5×)</td></tr>
+</tbody></table></div>
+
+<h2 id="rates">2. Rate cards used in this guide</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Compute</th><th>Managed Postgres</th><th>Object storage</th><th>Egress</th></tr></thead>
+<tbody>
+<tr><td class="n">OnPod (Korea)</td><td>Free sleeping app (512MB); Hobby ₩14,175/mo (0.5 vCPU·512MB); Standard ₩42,525 (2GB); Pro ₩103,950; Business ₩207,900 — VAT incl.</td><td>Dev free (10GB, 1/account); Basic ₩27,000/mo (50GB); Pro ₩378,000; Business ₩708,750</td><td>S3-compatible: ₩45/GB-mo private; ₩60/GB-mo public (unlimited CDN); uploads free</td><td>Public CDN free; gateway downloads ₩198/GB; direct R2 free; public ports ₩2,700/mo + ₩198/GB outbound</td></tr>
+<tr><td class="n">Railway</td><td>Free $5 usage/mo; Hobby $5/mo incl. $5 usage; Pro $20; $20/vCPU-mo, $10/GB RAM-mo</td><td>Postgres template as usage (~$10/GB RAM-mo + $0.15/GB volume)</td><td>None (use external)</td><td>$0.05/GB</td></tr>
+<tr><td class="n">Render</td><td>Free 512MB spins down 15 min; $7/mo 512MB; $25/mo 1CPU·2GB</td><td>Free 256MB expires 30 days; $6/mo 256MB; $40/mo 1CPU·2GB; $0.30/GB storage</td><td>None (disks $0.25/GB-mo)</td><td>5GB included Hobby / 25GB Pro; $0.15/GB overage</td></tr>
+<tr><td class="n">Fly.io</td><td>$2.19/mo 256MB; $3.69 512MB; $6.70 1GB; $13.39 2GB (shared-cpu-2x)</td><td>Developer $4/mo (256MB); Basic $38; Starter $72</td><td>None (Tigris separate)</td><td>$0.02/GB NA·EU; $0.04/GB APAC</td></tr>
+<tr><td class="n">Cloud Run (Seoul, Tier 2)</td><td>Free 180K vCPU-s / 360K GiB-s / 2M req per billing account; Tier 2 request-based ~$0.121/vCPU-hr, $0.0126/GiB-hr, $0.40/1M req</td><td>Cloud SQL separate (Neon/Supabase from $0–$19/mo)</td><td>Cloud Storage / R2 / B2 separate</td><td>GCS egress ~$0.12/GB; R2 free</td></tr>
+<tr><td class="n">Cloudflare R2</td><td>—</td><td>—</td><td>$0.015/GB-mo until 2026; <b>$0.0185/GB-mo from Jan 1, 2027</b> (new subs; existing from Mar 15, 2027); IA $0.01</td><td>Free; Class A $4.50/1M, Class B $0.36/1M; free 10GB + 1M A + 10M B</td></tr>
+<tr><td class="n">Backblaze B2</td><td>—</td><td>—</td><td>$6.95/TB-mo ($0.00695/GB-mo); first 10GB free</td><td>Free up to 3× stored; then $0.01/GB</td></tr>
+<tr><td class="n">AWS S3 Standard</td><td>—</td><td>—</td><td>$0.023/GB-mo (first 50TB, us-east-1)</td><td>First 100GB/mo free, then $0.09/GB; PUT $0.005/1K, GET $0.0004/1K</td></tr>
+</tbody></table></div>
+
+<h2 id="stacks">3. Three worked stacks</h2>
+<h3>Stack A — weekend demo (static site + tiny API + 0 users)</h3>
+<p>Static pages: free on OnPod (up to 10 sites), Cloudflare Pages or GitHub Pages. Tiny API: OnPod free sleeping app (512MB) + free Dev Postgres (10GB), or Cloud Run within free tier, or Vercel/Render free with cold starts. Object storage: R2 free 10GB or B2 free 10GB. Domain: ₩15,000–₩25,000/year (about ₩1,250–₩2,100/month).</p>
+<p class="notebox"><b>Total: ₩0–₩2,100/month</b> (domain only). The main cost is cold start: OnPod wakes in seconds, Render Free takes about a minute, Cloud Run starts a container per request burst.</p>
+
+<h3>Stack B — side project (50–500 users; always-on API + 1GB Postgres + media)</h3>
+<div class="tbl"><table>
+<thead><tr><th>Stack</th><th>Compute</th><th>Postgres</th><th>Object storage / egress</th><th>Monthly total</th></tr></thead>
+<tbody>
+<tr><td class="n">OnPod Hobby + Dev 10GB + 5GB private storage</td><td>₩14,175</td><td>₩0</td><td>5GB × ₩45 = ₩225 + 5GB gateway × ₩198 = ₩990</td><td><b>₩15,390 ≈ $11.40</b> (or ₩14,400 if public bucket)</td></tr>
+<tr><td class="n">Fly.io 512MB + Postgres Developer + B2</td><td>$3.69</td><td>$4.00</td><td>B2 5GB ≈ $0.04, egress free</td><td><b>≈$7.75</b></td></tr>
+<tr><td class="n">Render Starter + Postgres 256MB + R2</td><td>$7.00</td><td>$6.30</td><td>R2 5GB $0.09 (or free tier)</td><td><b>≈$13.40</b></td></tr>
+<tr><td class="n">Railway Hobby (0.5 vCPU, 512MB, 1GB PG) + R2</td><td>$15.00 usage (incl. $5 credit)</td><td>$2.65</td><td>R2 free tier</td><td><b>≈$17.70</b></td></tr>
+<tr><td class="n">Cloud Run + Neon free + R2 free</td><td>$0 in free tier for light traffic; ~$40+ always-on 1 vCPU·2GB</td><td>$0 (Neon free)</td><td>$0 (R2 10GB free)</td><td><b>$0–$40</b></td></tr>
+</tbody></table></div>
+
+<h3>Stack C — small AI SaaS (1 vCPU/2GB app, 10GB Postgres, 100GB media, 100GB egress)</h3>
+<div class="tbl"><table>
+<thead><tr><th>Stack</th><th>Compute</th><th>Postgres</th><th>Storage + egress</th><th>Hosting total</th><th>With 100K LLM calls*</th></tr></thead>
+<tbody>
+<tr><td class="n">OnPod Standard + Basic 50GB + 100GB public bucket</td><td>₩42,525</td><td>₩27,000</td><td>₩6,000 (₩60 × 100GB) + CDN egress ₩0</td><td><b>₩75,525 ≈ $55.94</b></td><td>₩75,525 + API</td></tr>
+<tr><td class="n">OnPod Standard + Basic + 100GB private + gateway egress</td><td>₩42,525</td><td>₩27,000</td><td>₩4,500 + ₩19,800 (100GB × ₩198)</td><td><b>₩93,825 ≈ $69.50</b></td><td>₩93,825 + API</td></tr>
+<tr><td class="n">Fly.io 2GB + Postgres Basic $38 + B2 100GB</td><td>$13.39</td><td>$38.00</td><td>B2 $0.70; egress 100GB free (≤3× stored)</td><td><b>≈$52.09</b></td><td>$52 + API</td></tr>
+<tr><td class="n">Render 1CPU·2GB + Postgres 1CPU·2GB $40 + R2 100GB</td><td>$25.00</td><td>$40.00 + 10GB×$0.30 = $43.00</td><td>R2 $1.85 (2027) + egress free</td><td><b>≈$69.85</b></td><td>$70 + API</td></tr>
+<tr><td class="n">Railway (1 vCPU, 2GB, 1GB PG) + R2</td><td>$40.00 usage</td><td>$10.00 + volume $1.50</td><td>R2 $1.85</td><td><b>≈$53.35</b></td><td>$53 + API</td></tr>
+<tr><td class="n">Cloud Run 1 vCPU·2GB always-on + Neon Launch + R2</td><td>≈$69–$107 before free allowance</td><td>~$15–$25</td><td>R2 $1.85</td><td><b>≈$86–$134</b></td><td>$86+ API</td></tr>
+</tbody></table></div>
+<p class="notebox">*100K LLM calls at 3,000 input + 800 output tokens per call = 300M input + 80M output tokens. At Dec 2026 list prices: Claude Sonnet 5.5 / gpt-6.2-sol ($2/$10 per million) = $600 + $800 = <b>$1,400</b>; Gemini 4 Carbon / Claude Opus 5.5 ($4/$20) = <b>$2,800</b>; Claude Haiku 5.5 / gpt-6-luna ($0.10/$0.50) = <b>$70</b>. Hosting is 2–5% of the Sonnet-class bill — get the model choice right first.</p>
+
+<h2 id="egress">4. Storage and egress math — where AI apps bleed</h2>
+<p>AI apps store images, audio, PDFs and model outputs — and then serve them back. The effective cost is <b>storage + egress + requests</b>, not the headline $/GB.</p>
+<div class="tbl"><table>
+<thead><tr><th>Workload</th><th>R2 (2027 rate)</th><th>Backblaze B2</th><th>AWS S3</th><th>Wasabi</th><th>Supabase Storage Pro</th><th>OnPod (Korea)</th></tr></thead>
+<tbody>
+<tr><td class="n">100GB stored, 50GB egress, 2M GET, 100K PUT</td><td>$1.85 + $0.45 PUT + $0.72 GET = <b>$3.02</b></td><td><b>$0.70</b> (egress free ≤300GB; requests free)</td><td>$2.30 + $0 egress (100GB free) + $0.50 + $0.80 = <b>$3.60</b></td><td>$7.99 (1TB min)</td><td>$25 Pro (100GB + 250GB egress incl.)</td><td>Public: ₩6,000 (~$4.44); private + gateway: ₩4,500 + ₩9,900 = ₩14,400 (~$10.67)</td></tr>
+<tr><td class="n">1TB stored, 2TB egress</td><td><b>$18.50</b> + requests</td><td><b>$6.95</b> (2TB ≤ 3TB free)</td><td>$23 + ~$171 egress = <b>$194</b></td><td>$7.99 — but egress &gt; stored (not a good fit; risk of limits)</td><td>~$25 + $19.70 storage overage + egress ~$37.50 = ~$82</td><td>Public bucket: ₩60,000 (~$44.44) with unlimited CDN</td></tr>
+<tr><td class="n">10TB backup, rare reads</td><td>IA: 10TB × $0.01 = $100 + $0.01/GB retrieval</td><td><b>$69.50</b></td><td>Glacier IR: $40 + retrieval $0.03/GB</td><td>$79.90</td><td>—</td><td>₩450,000 (~$333) — not for cold backup</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>R2 price change:</b> Standard storage goes from $0.015 to <b>$0.0185/GB-month</b> on Jan 1, 2027 for new subscriptions (existing subscriptions keep $0.015 until Mar 15, 2027). Egress stays free. Other rates unchanged.</li>
+  <li><b>B2's 3× rule:</b> egress is free up to three times your average stored data. 1TB stored → 3TB free egress; beyond that $0.01/GB. Requests (Class A/B/C) are free.</li>
+  <li><b>S3 egress:</b> the first 100GB/month free, then about $0.09/GB. Pulling 2TB out of S3 costs more than storing 1TB for a year.</li>
+  <li><b>Wasabi's fine print:</b> $7.99/TB-month but a 1TB minimum, 90-day minimum storage, and fair-use egress ≤ active storage — not for public download sites.</li>
+  <li><b>OnPod:</b> private buckets ₩45/GB-month with gateway downloads at ₩198/GB (~$0.147/GB) — dearer than S3 egress unless you use the public bucket (₩60/GB-month, unlimited CDN) or direct R2. For user-facing media, use the public bucket or front it with R2.</li>
+  <li><b>Free-tier traps:</b> R2's free 10GB is forever but r2.dev public URLs are non-production; B2's first 10GB free; Supabase Free 1GB/5GB; Render's free Postgres expires after 30 days.</li>
+</ul>
+
+<h2 id="leaks">5. Where small-app bills leak</h2>
+<ol class="steps">
+  <li><b>Stopped pods and paused apps.</b> OnPod stops compute when a pod stops but still bills disk: ₩200/GB-month for a stopped pod disk, ₩236/GB-month for a data disk, about ₩400/month for a paused Hobby app. Delete what you will not reuse.</li>
+  <li><b>Snapshots and backups.</b> OnPod checkpoint backups are ₩76/GB-month; R2/S3 versioning and noncurrent versions add up silently. Set lifecycle expiry.</li>
+  <li><b>Egress through a gateway or public IP.</b> OnPod gateway downloads ₩198/GB and public ports add ₩2,700/month + ₩198/GB outbound. Put media on a public bucket or CDN instead.</li>
+  <li><b>Cold starts vs minimum instances.</b> Cloud Run with a minimum instance and Fly.io without auto-stop both turn "scale to zero" into 24/7 billing. Check the idle pattern before choosing.</li>
+  <li><b>Per-request fees.</b> R2 charges $4.50/million uploads and $0.36/million reads — an API writing a tiny object per request can spend more on requests than storage.</li>
+  <li><b>LLM long-context tiers.</b> A 272K-token request on GPT-6 doubles the rate for the whole request; Haiku 5.5 above 100K input jumps 5×. Trim prompts before scaling servers.</li>
+</ol>
+
+<h2 id="checklist">6. Hosting-stack checklist</h2>
+<ul>
+  <li>Write down all five line items and a 12-month estimate, including domain and TLS (free on most platforms).</li>
+  <li>Decide if data must stay in Korea. If yes, use OnPod or Cloud Run asia-northeast3, and verify where object storage and backups live.</li>
+  <li>Pick a storage tier by egress pattern: public media → R2 or OnPod public bucket; backups → B2 or S3 Glacier IR; mixed → R2 Standard.</li>
+  <li>Set a spending cap or budget alert on every account (OnPod: ₩500K/app, ₩2M/account default).</li>
+  <li>Check free-tier expiry: Render free Postgres 30 days; OnPod Dev Postgres pauses after 30 days unused; Railway free $5 usage; Fly $5 monthly credit with card.</li>
+  <li>Measure before optimising — hosting is usually 2–5% of an LLM-heavy AI app's bill; the model tier is the bigger lever.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does it cost to host a small AI app in 2026–2027?</summary><p>A side project (always-on 512MB API, 1GB Postgres, 5GB media) costs about $8–$14/month on Fly.io, OnPod (₩14,175 ≈ $10.50) or Render. A small SaaS with 1 vCPU/2GB, 10GB Postgres, 100GB media and 100GB egress costs about ₩75,525 (~$56) all-in on OnPod, or roughly $52–$70 on Fly/Render/Railway plus storage. LLM API costs are usually far larger.</p></details>
+  <details><summary>Is Cloudflare R2 still free for egress after the 2027 price change?</summary><p>Yes. R2 Standard storage rises from $0.015 to $0.0185/GB-month on Jan 1, 2027 for new subscriptions (existing subscriptions keep $0.015 until Mar 15, 2027), but egress stays free and request prices are unchanged. Infrequent Access stays $0.01/GB-month.</p></details>
+  <details><summary>What is the cheapest storage for AI-generated images and PDFs?</summary><p>If downloads are modest, Backblaze B2 at $6.95/TB-month with free egress up to 3× stored is cheapest. For large public downloads, Cloudflare R2 (free egress) or OnPod's public bucket (₩60/GB-month with unlimited CDN) are better. Avoid S3 for heavy egress: $0.09/GB after 100GB.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://onpod.ai/" target="_blank" rel="noopener nofollow">OnPod — pricing and product page (Dec 2026)</a><span class="d">App plans Hobby ₩14,175 / Standard ₩42,525 / Pro ₩103,950 / Business ₩207,900; Dev Postgres free 10GB, Basic ₩27,000; S3 ₩45/₩60 per GB-month; public CDN unlimited</span></li>
+  <li><a class="t" href="https://console.onpod.ai/docs/billing" target="_blank" rel="noopener nofollow">OnPod — Billing basics</a><span class="d">Stopped pod disk ₩200/GB-month, data disk ₩236/GB-month, backups ₩76/GB-month, gateway downloads ₩198/GB, public ports ₩2,700/month</span></li>
+  <li><a class="t" href="https://deplane.io/research/paas-pricing-small-app" target="_blank" rel="noopener nofollow">Deplane — PaaS entry plans compared (Dec 7, 2026)</a><span class="d">Railway usage rates and $5/$20 plans; Fly.io Machines and Managed Postgres; Render entry plans</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/" target="_blank" rel="noopener nofollow">Cloudflare — Updates to R2 pricing in 2027 (Dec 8, 2026)</a><span class="d">$0.015 → $0.0185/GB-month Jan 1, 2027 (new), Mar 15, 2027 (existing); egress free; request rates unchanged</span></li>
+  <li><a class="t" href="https://upstash.com/kb/object-storage-pricing-comparison" target="_blank" rel="noopener nofollow">Upstash — Object storage pricing compared (Dec 9, 2026)</a><span class="d">R2, B2, S3, Wasabi, Supabase Storage, Upstash Blob rates and free tiers</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-dockerfile-paas-korea-onpod-vs-railway-render-fly-io-2026.html"><span class="gcat">웹 개발</span><span class="gt">Deploying from a Dockerfile with Korea Data Residency: OnPod vs Railway vs Render vs Fly.io vs Cloud Run (2026–2027)</span><span class="gd">OnPod has no base fee and VAT-included won pricing: Hobby ₩14,175/month (0.5 …</span></a>
+<a class="gcard" href="en-managed-postgres-neon-supabase-aurora-serverless-v2-2026.html"><span class="gcat">웹 개발</span><span class="gt">Neon vs Supabase vs Aurora Serverless v2 vs Cloud SQL in 2026: Scale-to-Zero, Storage, Pooling and Real Monthly Cost</span><span class="gd">Dec 2026 rates: Neon Launch $0.106/CU-hr, Scale $0.222/CU-hr, storage $0.35/G…</span></a>
+<a class="gcard" href="en-s3-compatible-object-storage-ai-apps-pricing-2026.html"><span class="gcat">웹 개발</span><span class="gt">S3-Compatible Object Storage for AI Apps (2026–2027): R2 vs B2 vs S3 vs Wasabi vs OnPod vs Supabase Storage</span><span class="gd">For 100GB stored and 50GB egress, Backblaze B2 costs $0.70, Cloudflare R2 (20…</span></a>
+<a class="gcard" href="en-remote-mcp-server-hosting-platform-comparison-2026.html"><span class="gcat">웹 개발</span><span class="gt">Where to Host a Remote MCP Server in 2026–2027: Cloudflare Workers, Vercel, Railway, Render, Fly.io, Cloud Run and OnPod Compared</span><span class="gd">MCP revision 2026-07-28 removed transport sessions and the standalone GET str…</span></a>
+<a class="gcard" href="en-cloudflare-workers-vs-vercel-vs-lambda-edge-2026.html"><span class="gcat">웹 개발</span><span class="gt">Cloudflare Workers vs Vercel Functions vs AWS Lambda &amp; CloudFront Functions (2026): Cold Starts, CPU-Time Billing and Real Costs</span><span class="gd">Workers Paid $5/mo (10M req + 30M CPU-ms), $0.30/M req, $0.02/M CPU-ms, activ…</span></a>
+<a class="gcard" href="en-temporal-vs-inngest-vs-trigger-dev-durable-execution-2026.html"><span class="gcat">웹 개발</span><span class="gt">Temporal vs Inngest vs Trigger.dev in 2026: Billing Units, Timeouts, Retries and Monthly Cost for Long-Running AI Agents</span><span class="gd">Dec 2026: Temporal Cloud $50/M Actions + storage, $5 monthly credit from 15 D…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 648편과 생활 가이드 2022편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language cost model based on vendor pricing checked on 2026-12-28 and 2026-12-29 (KST). Cloud prices, free tiers and LLM token rates change frequently; USD conversions at ₩1,350 are approximate. Run the numbers with your own traffic, storage and token mix before committing.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-29 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<p class="lead">The top API tiers of Anthropic, OpenAI and Google now sit in the same band: <b>$4–$8 per million input tokens and $20–$40 per million output tokens</b>. The sticker prices look alike; the actual monthly invoice can differ by 3× or more because of context-length thresholds, cache write/read multipliers, batch discounts, thinking tokens and tokenizers that split the same Korean or English text into 30% more tokens. This guide puts the December 2026 official rates side by side and works a monthly bill for the same workload across every tier.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · Claude, OpenAI and Gemini official pricing pages checked Dec 18, 2026; open-weight rates from provider pages and third-party leaderboards</dd></div>
+  <div><dt>Unit</dt><dd>USD per million tokens (MTok), input / output, before tax; ₩1,350 = $1</dd></div>
+  <div><dt>Models covered</dt><dd>Claude Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5 · gpt-6.3-astra, gpt-6.2-sol, gpt-6.1-terra, gpt-6-luna · Gemini 4 Carbon, Neon, Hydrogen · open-weight Kimi K3.1 Pro, GLM-5.3, Qwen3.8 27B, MiMo V2.6 Pro</dd></div>
+  <div><dt>Bottom line</dt><dd>Top tier is $8/$40 (Claude Fable 5.2, gpt-6.3-astra) or $4/$20 (Gemini 4 Carbon); mid tier $1–$4/$5–$20; light tier $0.10/$0.50. The same 1,000-call workload costs <b>$56</b> on Fable/Astra, <b>$28</b> on Opus/Carbon, <b>$14</b> on Sonnet/sol and <b>$0.70</b> on Haiku/luna.</dd></div>
+  <div><dt>Caution</dt><dd>Rates and model names change; promotions end on set dates (OpenAI Fast mode Feb 28, 2027; Gemini cache billing Jan 12, 2027). Confirm on each provider's pricing page before committing.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">1. Price per million tokens — three tiers side by side</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Top tier (input / output)</th><th>Mid tier</th><th>Light tier</th><th>Free API tier</th></tr></thead>
+<tbody>
+<tr><td class="n">Anthropic</td><td>Claude Fable 5.2<br><b>$8 / $40</b></td><td>Claude Opus 5.5 <b>$4 / $20</b><br>Claude Sonnet 5.5 <b>$2 / $10</b></td><td>Claude Haiku 5.5<br><b>$0.10 / $0.50</b></td><td>None (API)</td></tr>
+<tr><td class="n">OpenAI</td><td>gpt-6.3-astra<br><b>$8 / $40</b></td><td>gpt-6.2-sol <b>$2 / $10</b><br>gpt-6.1-terra <b>$1 / $5</b></td><td>gpt-6-luna<br><b>$0.10 / $0.50</b></td><td>Some models free tier</td></tr>
+<tr><td class="n">Google</td><td>Gemini 4 Carbon<br><b>$4 / $20</b></td><td>Gemini 4 Neon<br><b>$3 / $15</b></td><td>Gemini 4 Hydrogen<br><b>$1.50 / $7.50</b></td><td><b>Hydrogen free</b> (input and output $0)</td></tr>
+<tr><td class="n">Open weights</td><td>Kimi K3.1 Pro <b>$2 / $10</b></td><td>GLM-5.3 <b>$1.40 / $4.40</b>, Qwen3.8 27B <b>$0.50 / $3.00</b></td><td>MiMo V2.6 Pro <b>$0.43 / $0.87</b>, DeepSeek V4.1 Flash ~$0.86 per task</td><td>Self-host</td></tr>
+</tbody></table></div>
+<p>Read the tiers carefully. Google's top model (Carbon) is half the input price of Fable 5.2 and gpt-6.3-astra ($4 vs $8) with the same $20 output price; light models from all three vendors converge at $0.10/$0.50. Only Google offers an API-level free tier (Gemini 4 Hydrogen) — its free-tier data may be used to improve products and reviewed by humans, so do not put sensitive data through it.</p>
+
+<h2 id="claude">2. Claude — cache write/read pricing and a 5× threshold on Haiku</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Input</th><th>Output</th><th>Cache write 5 min</th><th>Cache write 1 hour</th><th>Cache hit</th></tr></thead>
+<tbody>
+<tr><td class="n">Claude Fable 5.2</td><td>$8</td><td>$40</td><td>$10</td><td>$16</td><td>$0.20</td></tr>
+<tr><td class="n">Claude Opus 5.5</td><td>$4</td><td>$20</td><td>$5</td><td>$8</td><td>$0.20</td></tr>
+<tr><td class="n">Claude Sonnet 5.5</td><td>$2</td><td>$10</td><td>$2.50</td><td>$4</td><td>$0.10</td></tr>
+<tr><td class="n">Claude Haiku 5.5 (prompt ≤100K)</td><td>$0.10</td><td>$0.50</td><td>$0.125</td><td>$0.20</td><td>$0.01</td></tr>
+<tr><td class="n">Claude Haiku 5.5 (prompt &gt;100K)</td><td>$0.50</td><td>$2.50</td><td>$0.625</td><td>$1</td><td>$0.05</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Cache hits are 1/10 of input price.</b> Sonnet 5.5 $2 → $0.10; Fable 5.2 $8 → $0.20. Any app that re-sends the same system prompt or document pays for itself in cache design.</li>
+  <li><b>Haiku 5.5 jumps 5× above 100K tokens of prompt</b> ($0.10 → $0.50 input; $0.50 → $2.50 output). Long-document summarisation on Haiku loses its cost advantage once it crosses that line.</li>
+  <li><b>Tokenizer change:</b> Claude 4.7 and later models tokenize the same text into about 30% more tokens. The rate is the same, but cost per character can be higher than older-generation models.</li>
+</ul>
+
+<h2 id="openai">3. GPT-6 family — long-context doubling at 272K, batch 50% off</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Standard input / output</th><th>Long (&gt;272K) input / output</th><th>Batch (−50%)</th><th>Fast mode</th></tr></thead>
+<tbody>
+<tr><td class="n">gpt-6.3-astra</td><td>$8 / $40</td><td>$16 / $80</td><td>$4 / $20</td><td>—</td></tr>
+<tr><td class="n">gpt-6.2-sol</td><td>$2 / $10</td><td>$4 / $20</td><td>$1 / $5</td><td>$6 / $30</td></tr>
+<tr><td class="n">gpt-6.1-terra</td><td>$1 / $5</td><td>$2 / $10</td><td>$0.50 / $2.50</td><td>—</td></tr>
+<tr><td class="n">gpt-6-luna</td><td>$0.10 / $0.50</td><td>$0.20 / $1</td><td>$0.05 / $0.25</td><td>—</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>272K threshold:</b> if a request's input exceeds 272,000 tokens, <i>every</i> input and output token in that request is billed at the Long rate — a 269K-token request costs standard rates, a 273K one costs double. Chunk long documents.</li>
+  <li><b>Batch API is exactly 50% off</b> for non-urgent work (classification, summarisation, translation) — the most reliable saving.</li>
+  <li><b>Background requests</b> get 30% off (2-hour window) and 40% off (8-hour window) on eligible models.</li>
+  <li><b>Fast mode</b> (formerly Priority processing) is 3× Standard; the promotional price for GPT-6.2 Astra/Sol runs until <b>February 28, 2027</b>, after which it becomes 6× Standard.</li>
+  <li><b>Web search tool</b> costs $10 per 1,000 calls, plus the fetched page tokens at model rates.</li>
+</ul>
+
+<h2 id="gemini">4. Gemini 4 — the free tier and a cache billing change on January 12, 2027</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Free tier</th><th>Paid input</th><th>Paid output</th><th>Context cache</th></tr></thead>
+<tbody>
+<tr><td class="n">Gemini 4 Carbon</td><td>None</td><td>$4</td><td>$20</td><td>$0.20 (implicit cache only)</td></tr>
+<tr><td class="n">Gemini 4 Neon</td><td>None</td><td>$3</td><td>$15</td><td>$0.15 (implicit cache only)</td></tr>
+<tr><td class="n">Gemini 4 Hydrogen</td><td><b>Free</b></td><td>$1.50</td><td>$7.50</td><td>$0.075 (implicit cache only)</td></tr>
+<tr><td class="n">Gemini Live 1 (real-time voice/video)</td><td>Free</td><td>text $0.75 · audio $3.00</td><td>text $4.50 · audio $12.00</td><td>text $0.0375</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Thinking tokens are billed</b> on Gemini 4. The output price looks low, but long reasoning raises the bill; set an explicit reasoning budget.</li>
+  <li><b>January 12, 2027 change:</b> for all Gemini 4 models, cache writes are billed at <b>1.25×</b> the tier input price, the default TTL is fixed at 5 minutes, and cache reads get a 95% discount (0.05×). You can opt out of cache writes in advance. Split any 2027 budget at January 12.</li>
+  <li><b>Google Search grounding:</b> 5,000 requests/month free on Gemini 3 and later, then $14 per 1,000 (daily cap 1,500).</li>
+</ul>
+
+<h2 id="open">5. Open-weight APIs — roughly a quarter of frontier prices</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Size (total / active)</th><th>Input / output per MTok</th><th>License</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td class="n">Kimi K3.1 Pro (Moonshot)</td><td>Open weights</td><td>$2.00 / $10.00</td><td>Kimi license</td><td>Separate agreement above $20M API service revenue</td></tr>
+<tr><td class="n">GLM-5.3 (Z.ai)</td><td>753B</td><td>$1.40 / $4.40</td><td>GLM-5.3 license</td><td>Large MaaS operators subject to security review</td></tr>
+<tr><td class="n">DeepSeek V4.1 Flash</td><td>552B / 16B</td><td>~$0.86 per task</td><td>MIT</td><td>1M context, image input</td></tr>
+<tr><td class="n">Qwen3.8 27B</td><td>27B dense</td><td>$0.50 / $3.00</td><td>Apache 2.0</td><td>Fits a single GPU</td></tr>
+<tr><td class="n">MiMo V2.6 Pro (Xiaomi)</td><td>1.24T</td><td>$0.43 / $0.87</td><td>MIT</td><td>High intelligence-per-dollar</td></tr>
+<tr><td class="n">K-EXAONE 2.0 (LG) · A.X K2 (SK Telecom)</td><td>750B/37B · 688B/33B</td><td>—</td><td>Apache 2.0</td><td>262K context, Korean</td></tr>
+</tbody></table></div>
+<p>Open weights are not "free": you still pay for GPUs and the license can restrict resale. Qwen3.8-Max requires a separate license above $50M combined group revenue when you resell API access or build coding/office AI assistants; Kimi K3's threshold is $20M; GLM-5.3's is $10B. Internal business use is usually exempt.</p>
+
+<h2 id="calc">6. Same workload, every model — monthly bill</h2>
+<p>Assumption: 1,000 calls per month, 3,000 input tokens and 800 output tokens per call → 3M input and 0.8M output tokens per month. Standard rates, no cache or batch.</p>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Input cost</th><th>Output cost</th><th>Monthly total</th><th>KRW (approx.)</th></tr></thead>
+<tbody>
+<tr><td class="n">Claude Fable 5.2</td><td>$24</td><td>$32</td><td><b>$56</b></td><td>₩75,600</td></tr>
+<tr><td class="n">gpt-6.3-astra</td><td>$24</td><td>$32</td><td><b>$56</b></td><td>₩75,600</td></tr>
+<tr><td class="n">Claude Opus 5.5 / Gemini 4 Carbon</td><td>$12</td><td>$16</td><td><b>$28</b></td><td>₩37,800</td></tr>
+<tr><td class="n">Gemini 4 Neon</td><td>$9</td><td>$12</td><td><b>$21</b></td><td>₩28,350</td></tr>
+<tr><td class="n">Claude Sonnet 5.5 / gpt-6.2-sol</td><td>$6</td><td>$8</td><td><b>$14</b></td><td>₩18,900</td></tr>
+<tr><td class="n">Gemini 4 Hydrogen</td><td>$4.50</td><td>$6</td><td><b>$10.50</b></td><td>₩14,175</td></tr>
+<tr><td class="n">Claude Haiku 5.5 / gpt-6-luna</td><td>$0.30</td><td>$0.40</td><td><b>$0.70</b></td><td>₩945</td></tr>
+</tbody></table></div>
+<p>At 100,000 calls a month (300M input + 80M output tokens): Fable/Astra $2,400 + $3,200 = <b>$5,600</b>; Opus/Carbon $1,200 + $1,600 = <b>$2,800</b>; Sonnet/sol $600 + $800 = <b>$1,400</b>; Haiku/luna $30 + $40 = <b>$70</b>. The spread between the top tier and the light tier is 80× for the same token counts — model routing is the largest single cost lever.</p>
+
+<h2 id="save">7. Six ways to cut the bill, in order of impact</h2>
+<ol class="steps">
+  <li><b>Design for prompt caching.</b> Put the repeated system prompt and documents first at a fixed prefix; cache reads are 1/10 of input price on Claude ($0.10–$0.20/MTok) and 0.05× on Gemini after Jan 12, 2027.</li>
+  <li><b>Move non-urgent work to batch.</b> OpenAI batch is 50% off; Gemini batch API is also 50% off. Nightly summarisation, translation and tagging belong there.</li>
+  <li><b>Route by difficulty.</b> Try the light model first and escalate to a mid or top model only when confidence is low. This is where the 80× spread pays off.</li>
+  <li><b>Cap output length.</b> Output is 5–10× the input price. Set <code>max_tokens</code> and JSON schemas to constrain verbosity — a bigger effect than trimming input.</li>
+  <li><b>Watch the context thresholds.</b> OpenAI doubles the whole request above 272K tokens; Claude Haiku 5.5 jumps 5× above 100K. Chunk documents to stay under the line.</li>
+</ol>
+<p class="notebox"><b>Buying through a router or reseller:</b> multi-LLM gateways (OpenRouter, LiteLLM, Portkey) add a platform fee — OpenRouter's is 5.5% Standard / 8% Business — on top of the provider's tokens. A router is worth it for one key, failover and unified billing across providers; it is not the cheapest path for steady traffic you can negotiate directly.</p>
+
+<h2 id="pick">8. Which tier for which job</h2>
+<div class="tbl"><table>
+<thead><tr><th>Use case</th><th>Recommended tier</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">Coding agents, long multi-step tasks</td><td>Top / upper-mid (Fable 5.2, Opus 5.5, Sonnet 5.5)</td><td>One failed rework costs more than the per-token difference</td></tr>
+<tr><td class="n">High-volume classification, extraction, tagging</td><td>Light (Haiku 5.5, gpt-6-luna, Hydrogen)</td><td>Fixed-answer tasks need no top-tier model; 80× cheaper</td></tr>
+<tr><td class="n">Korean document summarisation, customer support</td><td>Mid (Sonnet 5.5, gpt-6.2-sol, Neon)</td><td>Balance of Korean quality and price</td></tr>
+<tr><td class="n">Public-sector / security-sensitive projects</td><td>Self-hosted open weights (K-EXAONE 2.0, A.X K2 — Apache 2.0)</td><td>Data does not leave; license permits internal deployment</td></tr>
+<tr><td class="n">Prototypes, personal experiments</td><td>Gemini free tier (Hydrogen)</td><td>No card; free-tier data may be used to improve products</td></tr>
+</tbody></table></div>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Which top-tier model is cheapest per million tokens?</summary><p>Gemini 4 Carbon at $4 input / $20 output, half the input price of Claude Fable 5.2 and gpt-6.3-astra ($8 / $40). Its output price is the same $20, and thinking tokens are billed, so the advantage shrinks for long reasoning tasks.</p></details>
+  <details><summary>How much does Claude Haiku 5.5 cost above 100K tokens?</summary><p>Haiku 5.5 is $0.10/$0.50 per million tokens up to 100K tokens of prompt; above 100K it becomes $0.50/$2.50 — 5× — with cache write $0.625 and cache hit $0.05. Keep long-document jobs on Sonnet 5.5 or chunk them.</p></details>
+  <details><summary>What changes in OpenAI GPT-6 long-context pricing?</summary><p>If the input exceeds 272,000 tokens, every input and output token in that request is billed at the Long rate — double the Standard price (e.g. gpt-6.3-astra $16/$80 instead of $8/$40). Requests at 272K or below stay at Standard.</p></details>
+  <details><summary>What changes for Gemini on January 12, 2027?</summary><p>Cache writes on all Gemini 4 models become 1.25× the tier input price, the default cache TTL is fixed at 5 minutes and cache reads get a 95% discount (0.05×). You can opt out of cache writes — budget 2027 separately before and after January 12.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener nofollow">Anthropic — Claude Platform pricing</a><span class="d">Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5 rates; cache write 5-min/1-hour and hit rates; Haiku 100K threshold; tokenizer change (checked 2026-12-18)</span></li>
+  <li><a class="t" href="https://platform.openai.com/docs/pricing" target="_blank" rel="noopener nofollow">OpenAI — API pricing</a><span class="d">gpt-6.3-astra / 6.2-sol / 6.1-terra / 6-luna; 272K Long rate; batch −50%; background windows; Fast mode and Feb 28, 2027 promotion end; web search $10/1K (checked 2026-12-18)</span></li>
+  <li><a class="t" href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener nofollow">Google — Gemini Developer API pricing</a><span class="d">Gemini 4 Carbon/Neon/Hydrogen rates; Hydrogen free tier; Gemini Live 1; Jan 12, 2027 cache billing change; search grounding (checked 2026-12-18)</span></li>
+  <li><a class="t" href="https://artificialanalysis.ai/leaderboards/models" target="_blank" rel="noopener nofollow">Artificial Analysis — model leaderboard (secondary)</a><span class="d">Intelligence index and cost-per-task comparisons for frontier and open models</span></li>
+  <li><a class="t" href="https://compute-terminal.com/gpu-prices" target="_blank" rel="noopener nofollow">Compute Terminal — GPU price board (Dec 28, 2026)</a><span class="d">H100 $4.02/GPU-hr neocloud mean used in the self-hosting FAQ</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference based on provider pricing pages checked on 2026-12-18 and 2026-12-29 (KST). API prices, promotions and model names change frequently; token counts differ by tokenizer. Verify current rates on each provider's pricing page before budgeting.</div>

@@ -1,0 +1,119 @@
+<p class="lead">Renting a B300 by the hour looks expensive until you price a server you own. A new 8× B300 HGX node costs <b>$400,000–$591,000</b> before racks, InfiniBand switching and power; at 14 kW and $250 per kW-month of colocation it adds another $126,000 over three years, plus setup, management and cooling. Do the full 36-month math and ownership lands around <b>$2.22–$3.21 per GPU-hour at 85% utilization</b> (after resale) — cheaper than on-demand rental, but only if you can keep the GPUs busy. This guide lays out the December 2026 numbers, the break-even formula and the utilization line where renting wins.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · hardware marks (Stoa Nov 2026, American Compute Oct 2026), live rental rates Dec 28, 2026, colo/power benchmarks 2025–2026</dd></div>
+  <div><dt>Basis</dt><dd>One standalone 8-GPU SXM node, 36 months, 26,280 hours per GPU (210,240 GPU-hours per node), USD ex-tax</dd></div>
+  <div><dt>Model</dt><dd>Net ownership = server CapEx + setup/shipping + (kW × colo $/kW-month × months) + ops − resale; owned $/GPU-hr = net cost ÷ (GPUs × paid hours × utilization)</dd></div>
+  <div><dt>Bottom line</dt><dd>Buy when you will keep <b>8+ GPUs above roughly 65–75% utilization for 24–36+ months</b> and already have data-centre capacity and ops staff. Rent when utilization is lower, the horizon is under 18–24 months, or demand is bursty.</dd></div>
+  <div><dt>Caution</dt><dd>Hardware quotes are dealer estimates, not signed quotes; resale values are models, not bids. Get two live dealer quotes and one colo quote for your exact configuration before deciding.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="capex">1. What the server costs in late 2026</h2>
+<p>Two independent hardware indices publish dated 8-GPU server marks. The gap between them (for B300, $590,780 vs $400,000–$450,000) is the difference between a single-unit list price and volume-order bands, so use the range for budgeting and a dealer quote for a decision.</p>
+<div class="tbl"><table>
+<thead><tr><th>8-GPU server</th><th>Stoa Hardware Index (Nov 2026)</th><th>American Compute (Oct 2026)</th><th>Live on-demand low (Dec 28)</th><th>8-GPU node median (Dec 28)</th></tr></thead>
+<tbody>
+<tr><td class="n">8× H100 SXM</td><td>$213,000 (used)</td><td>$195,000 (used FMV)</td><td>$1.73/GPU-hr (Vast)</td><td>$5.90/GPU-hr</td></tr>
+<tr><td class="n">8× H200 SXM</td><td>$307,281 (used)</td><td>$348,500 (used, limited)</td><td>$2.39 (Akash)</td><td>$5.52/GPU-hr</td></tr>
+<tr><td class="n">8× B200 SXM</td><td>$490,787 (new)</td><td>$360,000–470,000 (new)</td><td>$5.00 (GMI)</td><td>$8.99/GPU-hr</td></tr>
+<tr><td class="n">8× B300 SXM</td><td>$590,780 (new)</td><td>$400,000–450,000 (new; single unit $490–520K)</td><td>$6.00 (Vast)</td><td>$11.49/GPU-hr</td></tr>
+</tbody></table></div>
+<p>Bare prices include CPUs, host RAM, local NVMe and node NICs. They exclude InfiniBand switches, transceivers, cables, racks, power, installation, support, financing and sales tax. For B300, Stoa's November index reflects newer executed trades — new B200 and B300 prices rose 15% and 14% in Q3 2026 — while American Compute's per-model pages still show October's issue. A new B300 single-unit purchase in December 2026 is therefore closer to <b>$490,000–$591,000</b> than to $400,000; volume orders of dozens of nodes reach the lower band.</p>
+
+<h2 id="opex">2. The running costs buyers underestimate</h2>
+<ul>
+  <li><b>Power and colocation.</b> NVIDIA's DGX specs put an 8× H100/H200 node at 10.2 kW max and an 8× B200/B300 node at about 14–14.3 kW. At $250 per kW-month, a 14 kW B300 node is <b>$3,500/month, or $126,000 over 36 months</b>; a 10.2 kW H100 node is $2,550/month ($91,800 over 36 months). North American wholesale colo averaged about $196 per kW-month in H2 2025, which puts a 14 kW node at $2,744/month ($98,784 over 3 years) — the $250 figure adds a margin for power and cooling.</li>
+  <li><b>Setup, shipping and management.</b> American Compute models <b>$25,000 setup, $2,500 shipping and $1,000/month management</b> for one standalone B300 server. Multi-node training adds InfiniBand switches and optics on top — roughly <b>$16,000 per node</b> for 800G-class optics (~$1,000 each) and a share of switching.</li>
+  <li><b>Financing.</b> Rillor's B200 model uses a 5-year life, 9.0% financing, 1.54 PUE, electricity at 9.64¢/kWh and $196.25/kW-month colo. Its ownership floor is <b>$1.68 capital + $0.27 power + $0.48 colo = $2.43 per GPU-hour</b> at full use; add NVIDIA AI Enterprise ($18,000 per GPU over 5 years, $0.41/hr) and it becomes $2.84.</li>
+  <li><b>Staff and spares.</b> SRE time, spare GPUs/NICs, firmware maintenance and a failed node sitting idle are not in the server price; the $1,000/month management figure is a placeholder for a single node, not a cluster team.</li>
+  <li><b>Resale.</b> A used 8× H100 sells for about $18,000 in American Compute's mid-band (H100 SXM trades at $10,000–$14,000 per GPU). For B300 the models assume 35% residual after 3 years ($148,750–$206,773); faster model generations shorten useful life, so treat resale as a range.</li>
+</ul>
+
+<h2 id="tco">3. 36-month TCO — three worked cases</h2>
+<div class="tbl"><table>
+<thead><tr><th>Line item (36 months, one 8-GPU node)</th><th>Used 8× H100 ($213K)</th><th>New 8× B300 (Stoa $591K)</th><th>New 8× B300 (AmCompute $425K mid)</th></tr></thead>
+<tbody>
+<tr><td class="n">Server purchase</td><td>$213,000</td><td>$590,780</td><td>$425,000</td></tr>
+<tr><td class="n">Setup &amp; shipping (illustrative)</td><td>$15,000</td><td>$27,500</td><td>$27,500</td></tr>
+<tr><td class="n">Colo &amp; power ($250/kW-mo × 36)</td><td>$91,800 (10.2 kW)</td><td>$126,000 (14 kW)</td><td>$126,000 (14 kW)</td></tr>
+<tr><td class="n">Management &amp; ops ($1,000/mo)</td><td>$36,000</td><td>$36,000</td><td>$36,000</td></tr>
+<tr><td class="n">Gross 36-month cost</td><td>$355,800</td><td>$780,280</td><td>$614,500</td></tr>
+<tr><td class="n">Illustrative 3-year resale</td><td>$18,000</td><td>$206,773</td><td>$148,750</td></tr>
+<tr><td class="n">Net 36-month cost</td><td><b>$337,800</b></td><td><b>$573,507</b></td><td><b>$465,750</b></td></tr>
+<tr><td class="n">Owned $/GPU-hr — 100% utilization (gross / net)</td><td>$1.69 / $1.61</td><td>$3.71 / $2.73</td><td>$2.92 / $2.22</td></tr>
+<tr><td class="n">Owned $/GPU-hr — 85%</td><td>$1.99 / $1.89</td><td>$4.37 / $3.21</td><td>$3.44 / $2.61</td></tr>
+<tr><td class="n">Owned $/GPU-hr — 70%</td><td>$2.42 / $2.30</td><td>$5.30 / $3.90</td><td>$4.18 / $3.16</td></tr>
+<tr><td class="n">Owned $/GPU-hr — 50%</td><td>$3.38 / $3.21</td><td>$7.42 / $5.46</td><td>$5.85 / $4.43</td></tr>
+</tbody></table></div>
+<p>Compare with renting the same 8-GPU node at December 2026 rates:</p>
+<div class="tbl"><table>
+<thead><tr><th>8-GPU node</th><th>On-demand median (24/7, 730h/month)</th><th>Reserved median (monthly)</th><th>Owned (net, 85% utilization)</th></tr></thead>
+<tbody>
+<tr><td class="n">8× H100 SXM</td><td>~$34,456/mo ($5.90/GPU-hr)</td><td>$18,746/mo</td><td>~$9,379/mo (10.2 kW; $1.89/GPU-hr at 85%)</td></tr>
+<tr><td class="n">8× B300</td><td>~$67,102/mo ($11.49/GPU-hr)</td><td>$40,588/mo</td><td>~$15,935/mo (Stoa $591K, $3.21/GPU-hr) · ~$12,960/mo (AmCompute $425K, $2.61)</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Cross-check with vendor math.</b> Lenovo's analysis of an 8-GPU B300 system running continuously for five years put total on-premises cost at $1,505,678 versus $6,252,450 on AWS on-demand — a 76% reduction. DeepInfra cites that figure. The same logic holds for Korea, where OnPod's reserved B300 is ₩11,000 per GPU-hour (≈$8.15) and the neocloud median is $10.57 — both above the $2.22–$3.21 owned cost at high utilization.</p>
+
+<h2 id="breakeven">4. Break-even and the utilization line</h2>
+<p>Payback months before resale = (server CapEx + setup + fabric) ÷ [(GPUs × 730 × utilization × rental $/GPU-hr) − monthly colo & ops]. With the numbers above, the payback against <b>on-demand</b> rental is quick if utilization is high — Rentservers' October model put payback at 8–14 months for 8-GPU nodes rented on demand around the clock — but the comparison that matters is against <b>reserved</b> rental, not list on-demand.</p>
+<ul>
+  <li><b>Against reserved median $40,588/month for 8× B300:</b> a $465,750 net 36-month cost (AmCompute mid) breaks even at about 11.5 months at constant reserved pricing; a $573,507 net cost (Stoa) at about 14 months — if you can really keep the node purchased and paid for, and renting is flat $40,588/month for the whole 36 months.</li>
+  <li><b>At 50% utilization:</b> owned cost jumps to $4.43–$5.46/GPU-hr (net) — still below $9.89–$11.49 on-demand, but above Together's $5.75 preemptible and close to reserved brackets. At 30% utilization, owning is worse than almost any rental.</li>
+  <li><b>QuoteGPU's rule of thumb (Dec 20, 2026):</b> rent when utilization sits below roughly 65–75%, your horizon is under 18–24 months, demand is bursty, or you do not want to manage colocation, power, InfiniBand fabric and resale risk. Buy when you will keep 8+ GPUs near full capacity for 24–36+ months and already have data-centre capacity, capital and ops staff.</li>
+  <li><b>Break-even use vs on-demand (Rentservers, Oct 28):</b> 37% for 8× H100, 45% for H200, 30% for B200, 28% for B300 — the newer and more expensive the node, the lower the utilization you need to justify owning <i>versus on-demand list</i>. This understates the case for renting because reserved prices are 40–60% below on-demand.</li>
+</ul>
+
+<h2 id="hidden">5. What the spreadsheet still misses</h2>
+<ol class="steps">
+  <li><b>Depreciation risk from the next generation.</b> B300 was new in 2026; a 3-year-old H100 has already lost most of its value. If a B400/Rubin-class part ships in 2027–2028, the B300 residual could fall below the 35% assumption. Shorter true useful life raises owned $/GPU-hr materially.</li>
+  <li><b>Multi-node fabric.</b> One node needs no cluster network. Two or more nodes for 16–64 GPUs add InfiniBand switches, 800G optics (~$1,000 each), rail-optimized cabling and a network engineer. The cluster guide shows why 64-GPU quotes can be 20–40% higher than GPUs × rate.</li>
+  <li><b>Power price and PUE.</b> Rillor's model uses 9.64¢/kWh U.S. industrial and PUE 1.54. Korean industrial electricity and local colocation terms differ; if power is passed through, a 14 kW node running 24/7 consumes ~122,640 kWh/year.</li>
+  <li><b>Utilization is not 100%.</b> Queuing, data loading, failed jobs and holidays all consume calendar hours. Teams routinely measure 50–70% effective utilization in the first year.</li>
+  <li><b>Support and compliance.</b> Enterprise support contracts, security audits, data-centre certifications and backup storage are separate line items; NVIDIA AI Enterprise alone is $18,000 per GPU over five years on Rillor's list.</li>
+</ol>
+
+<h2 id="decision">6. Decision rules</h2>
+<div class="tbl"><table>
+<thead><tr><th>Situation</th><th>Decision</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td class="n">Steady 24/7 inference or training, 16+ GPUs, 3+ years, own ops team</td><td><b>Buy</b></td><td>Net owned $2.22–$3.21/GPU-hr vs $9.89–$11.49 on-demand; colo and financing fixed</td></tr>
+<tr><td class="n">Steady workload for 12–24 months, no data-centre space</td><td><b>Rent reserved</b> (1-yr $6.75 B300 or 30+ day ₩11,000 OnPod)</td><td>Avoids CapEx and resale risk; discount is 25–30% off on-demand</td></tr>
+<tr><td class="n">Bursty projects, demos, fine-tunes of days or weeks</td><td><b>Rent on-demand or spot</b></td><td>Idle owned GPUs still pay colo and power; spot $5.75–$6.35 B300 cuts 40–50%</td></tr>
+<tr><td class="n">Korea data residency required, small team</td><td><b>Rent Korean-located</b> (OnPod reserved ₩11,000/hr VAT incl.; Live Cloud Seoul quote)</td><td>No colo in Korea, VAT invoice and won billing; owning needs a Korean data-centre contract</td></tr>
+<tr><td class="n">Short-term spike (product launch, 2 weeks at 64 GPUs)</td><td><b>Rent cluster</b></td><td>Buying 64 GPUs for a 2-week spike is indefensible; pay the hourly bill</td></tr>
+<tr><td class="n">Regulated data, air-gapped requirement</td><td><b>Buy</b> (on-prem)</td><td>Cloud rental may not satisfy residency or isolation obligations</td></tr>
+</tbody></table></div>
+
+<h2 id="checklist">7. Before you buy: checklist</h2>
+<ul>
+  <li>Get <b>two live dealer quotes</b> for the same configuration and delivery date (GPU, CPU, RAM, NVMe, NICs, warranty) — Stoa and American Compute differ by 20–40%.</li>
+  <li>Get a <b>colocation quote</b> per kW-month including PUE, cooling, remote hands, cross-connects and power redundancy; confirm whether elevated power cost is passed through.</li>
+  <li>Price the <b>fabric separately</b>: InfiniBand switches, 800G optics (~$1,000 each), cables, rack PDUs and installation.</li>
+  <li>Model <b>three utilization levels</b> (50 / 70 / 85%) and three resale scenarios (20 / 35 / 50% of purchase price).</li>
+  <li>Add <b>financing cost</b> (9% is a reasonable non-investment-grade rate), software (NVIDIA AI Enterprise $18,000/GPU/5yr), spares and staff.</li>
+  <li>Compare against <b>reserved rental</b>, not on-demand: Together AI $9.89 (31–90 days) or OnPod ₩11,000/GPU-hr are the real alternatives.</li>
+  <li>Ask about <b>delivery lead time</b> (B300 clusters have quoted 8–10 weeks after signing in some markets) and warranty terms.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>At what utilization does buying beat renting?</summary><p>Against a three-year reserved rate of about $5.07 per B300 GPU-hour, break-even is roughly 44% utilization for a node bought at the $425K mid band and 54% at the Stoa $591K mark. Against $9.89 short-term reserved, it is about 22–28%. QuoteGPU's practical rule of 65–75% adds margin for ops load, lost hours and resale risk — at 85% utilization ownership is clearly cheaper; at 30% it rarely is.</p></details>
+  <details><summary>How much does an 8× B300 server cost to buy in December 2026?</summary><p>Stoa's November 2026 index shows $590,780 for a new 8× B300 SXM server; American Compute's October benchmark shows $400,000–$450,000 for volume orders and $490,000–$520,000 for a single unit. Excludes racks, InfiniBand switching, power, installation and tax.</p></details>
+  <details><summary>What is the real monthly cost of owning a B300 node?</summary><p>Purchase price over 36 months (e.g. $425,000 → ~$11,806/mo) + ~$3,500/mo colo and power at 14 kW and $250/kW-month + ~$1,000/mo management ≈ $16,300/month before resale credit, or ~$13,000/month net of 35% resale. Renting the same node on demand at $11.49/GPU-hr is ~$67,100/month; reserved quotes ~$40,000/month.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://quotegpu.com/compare/rent-vs-buy-gpu" target="_blank" rel="noopener nofollow">QuoteGPU — Rent vs buy GPUs: H100, H200, B200 &amp; B300 break-even (Dec 20, 2026)</a><span class="d">36-month TCO table (used H100, new B300 at Stoa and AmCompute marks), colo $250/kW-month, setup $15K–$27.5K, resale bands, utilization rules</span></li>
+  <li><a class="t" href="https://rentservers.com/guides/rent-vs-buy-gpus/" target="_blank" rel="noopener nofollow">RentServers — Rent vs buy GPUs in 2026 (Oct 28, 2026)</a><span class="d">Owned vs reserved vs on-demand monthly cost by 8-GPU node; break-even utilization and payback months</span></li>
+  <li><a class="t" href="https://rillor.com/insights/rent-or-buy-gpus-break-even" target="_blank" rel="noopener nofollow">Rillor — Rent or buy GPUs: a break-even method from public inputs (Nov 7, 2026)</a><span class="d">B200 per-GPU-hour ownership floor $2.43 (capital $1.68, power $0.27, colo $0.48); 5-year life, 9.0% financing, PUE 1.54</span></li>
+  <li><a class="t" href="https://www.amcompute.com/gpu-prices" target="_blank" rel="noopener nofollow">American Compute — GPU prices 2026: new and used</a><span class="d">B300 $400,000–450,000 (volume) / $490,000–520,000 single unit; B200 $360,000–470,000; H100 used $10,000–14,000 per GPU</span></li>
+  <li><a class="t" href="https://onpod.ai/gpu" target="_blank" rel="noopener nofollow">OnPod — B300 GPU cloud, Korea</a><span class="d">Reserved B300 ₩11,000/GPU-hr (30+ days, prepaid, VAT incl.) as a Korean rental comparator</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language total-cost-of-ownership model based on public indices and benchmarks checked on 2026-12-28 and 2026-12-29 (KST). Server prices are dealer estimates, resale values are assumptions, and colocation and power prices vary by site. Obtain current dealer, colocation and financing quotes before committing capital.</div>

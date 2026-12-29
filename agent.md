@@ -2720,6 +2720,26 @@
 | 2648 | 지원금·혜택 | 2027 어린이집 입소 대기 — 3월 신학기 일정, 우선순위 점수(맞벌이 200점), 확정 후 절차 (2026~2027) | https://maldives7700-commits.github.io/guides/daycare-admission-waiting-2027-guide.html |
 | 2649 | 소비·절약 | 2027년 1월 제철 과일 가격 — 딸기 500g 13,098원, 한라봉·천혜향·감귤·사과 시세와 고르는 법 (2026~2027) | https://maldives7700-commits.github.io/guides/winter-2027-seasonal-fruit-price-guide.html |
 | 2650 | 여행·레저 | 2027 겨울방학 캠프 비용 — 국립중앙과학관 22만 원, 제천간디 37만 원, 스키캠프 60만 원 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/winter-vacation-2027-camp-experience-cost-guide.html |
+| 2651 | AI·개발 | 8, 16, 32 or 64 GPUs: What a B300 or H100 Cluster Costs per Hour, Day and Month (Dec 2026–2027) | https://maldives7700-commits.github.io/guides/en-multi-node-gpu-cluster-8-to-64-b300-h100-monthly-cost-2026.html |
+| 2652 | AI·개발 | H100 vs B200 vs B300 for LLM Inference: Measured tok/s, VRAM Fit and Cost per Million Output Tokens (Dec 2026) | https://maldives7700-commits.github.io/guides/en-h100-vs-b200-vs-b300-llm-inference-cost-per-million-tokens-2026.html |
+| 2653 | AI·개발 | Buy or Rent a GPU Server? 36-Month TCO for 8× H100, H200, B200 and B300 (2026–2029) | https://maldives7700-commits.github.io/guides/en-buy-vs-rent-gpu-server-h100-b300-3-year-tco-2026.html |
+| 2654 | 웹 개발 | Deploying from a Dockerfile with Korea Data Residency: OnPod vs Railway vs Render vs Fly.io vs Cloud Run (2026–2027) | https://maldives7700-commits.github.io/guides/en-dockerfile-paas-korea-onpod-vs-railway-render-fly-io-2026.html |
+| 2655 | 웹 개발 | What a Small AI App Costs to Host in 2026–2027: Compute + Managed Postgres + S3 Storage + Egress, Five Stacks Compared | https://maldives7700-commits.github.io/guides/en-small-ai-app-hosting-stack-monthly-cost-postgres-s3-2026.html |
+| 2656 | 웹 개발 | Where to Host a Remote MCP Server in 2026–2027: Cloudflare Workers, Vercel, Railway, Render, Fly.io, Cloud Run and OnPod Compared | https://maldives7700-commits.github.io/guides/en-remote-mcp-server-hosting-platform-comparison-2026.html |
+| 2657 | 업무·생산성 | AI-Readable Knowledge Bases in 2026–2027: Wisdombase vs GitBook vs Mintlify vs ReadMe vs Notion — MCP, llms.txt and Real Pricing | https://maldives7700-commits.github.io/guides/en-ai-readable-knowledge-base-llms-txt-mcp-wisdombase-gitbook-mintlify-2026.html |
+| 2658 | 웹 개발 | S3-Compatible Object Storage for AI Apps (2026–2027): R2 vs B2 vs S3 vs Wasabi vs OnPod vs Supabase Storage | https://maldives7700-commits.github.io/guides/en-s3-compatible-object-storage-ai-apps-pricing-2026.html |
+| 2659 | AI·개발 | Claude vs GPT vs Gemini API Price per Million Tokens (Dec 2026–2027): Input, Output, Cache, Batch and Long-Context Tiers | https://maldives7700-commits.github.io/guides/en-claude-vs-gpt-vs-gemini-api-price-per-million-tokens-2026.html |
+| 2660 | AI·개발 | Embedding & Rerank API Pricing in 2026–2027: OpenAI vs Cohere vs Voyage AI vs Jina vs Gemini — Cost per Million Tokens and per Search | https://maldives7700-commits.github.io/guides/en-embedding-rerank-api-pricing-cost-per-million-tokens-2026.html |
+| 2661 | 소비·절약 | 2027 설 명절 감사 선물·답례품 — 은사·거래처·이웃·경비원 예산별 차·커피·김 선물세트 (2026~2027) | https://maldives7700-commits.github.io/guides/seollal-2027-gratitude-gift-set-tea-dripbag-gim-guide.html |
+| 2662 | 소비·절약 | 2027 집들이 선물·답례품 — 실용 선물 5종(화장지·생수·드립백·꽃차·김)과 방문 예절·비용 (2026~2027) | https://maldives7700-commits.github.io/guides/housewarming-2027-gift-practical-home-gift-etiquette-guide.html |
+| 2663 | 소비·절약 | 2027 신학기 대학생 노트북·모니터·키보드 세트 — 100·150·200만 원 예산별 구성 (2026~2027) | https://maldives7700-commits.github.io/guides/new-semester-2027-laptop-monitor-keyboard-set-budget-guide.html |
+| 2664 | 소비·절약 | 2027 한파 대비 방 하나 난방 — 난방텐트 + 탄소매트·전기요 조합 월 전기요금과 안전 (2026~2027) | https://maldives7700-commits.github.io/guides/cold-wave-2027-heating-tent-electric-mat-room-heating-guide.html |
+| 2665 | 소비·절약 | 2027 설 연휴 에어프라이어 요리 — 4.5L·5L·9.2L 용량별 손님 메뉴와 조리 시간 (2026~2027) | https://maldives7700-commits.github.io/guides/seollal-2027-air-fryer-holiday-cooking-capacity-guide.html |
+| 2666 | 소비·절약 | 2027 설 연휴 홈카페 — 캡슐커피머신 3종·드립백 선물세트로 손님 대접과 비용 (2026~2027) | https://maldives7700-commits.github.io/guides/seollal-2027-homecafe-coffee-machine-dripbag-guest-guide.html |
+| 2667 | 소비·절약 | 2027 겨울방학·설 연휴 가족 게임 — 스위치2 vs PS5 게임 타이틀·온라인 멤버십 연간 비용 (2026~2027) | https://maldives7700-commits.github.io/guides/winter-vacation-2027-family-console-game-membership-cost-guide.html |
+| 2668 | 건강·생활 | 2027 설 연휴 부모님 댁 영유아 안전 점검 — 안전문·서랍 잠금·문 손끼임·화상 10가지 (2026~2027) | https://maldives7700-commits.github.io/guides/seollal-2027-grandparents-house-toddler-safety-checklist-guide.html |
+| 2669 | 여행·레저 | 2027 새해 해맞이 일출 — 독도 07:26·간절곶 07:31·호미곶 07:32·정동진 07:39·서울 07:47 (2026~2027) | https://maldives7700-commits.github.io/guides/new-year-2027-sunrise-time-jeongdongjin-homigot-ganjeolgot-guide.html |
+| 2670 | 겨울·축제 | 2027 정월대보름 — 2월 21일(일), 오곡밥은 2월 20일 저녁·부럼은 당일 아침, 풍습과 행사 (2026~2027) | https://maldives7700-commits.github.io/guides/jeongwol-daeboreum-2027-february-21-ogokbap-bureom-custom-guide.html |
 
 ## 전체 목록 (마감 임박순)
 

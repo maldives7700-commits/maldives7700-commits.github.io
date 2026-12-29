@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H100 vs B200 vs B300 for LLM Inference: Measured tok/s, VRAM Fit and Cost per Million Output Tokens (Dec 2026)</title>
+<meta name="description" content="For 27B models H100 wins per token ($0.61 vs B200 $0.86) because it costs 2.6× less per hour and delivers 69% of B200&#x27;s throughput. For 70B FP8, one 288GB B300 fits weights plus long KV cache and reaches $0.76 per million output tokens versus $1.14 on B200 and $1.08–$1.40 on H200. For 120B-class MoE, gpt-oss-120b on one B300 hits 9,012 tok/s at 128 concurrent requests — $0.33 per million output tokens at the $10.57 median, ~$0.30 on OnPod&#x27;s ₩13,000 rate. Includes memory-fit table and a benchmark checklist.">
+<meta name="keywords" content="H100 vs B200 vs B300, B300 tokens per second, LLM inference cost per million tokens, GPU inference benchmark 2026, gpt-oss-120b B300, Llama 3.3 70B B200, Blackwell Ultra inference, GPU rental cost per token, Qwen3.8 27B H100">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="H100 vs B200 vs B300 for LLM Inference: Measured tok/s, VRAM Fit and Cost per Million Output Tokens (Dec 2026)">
+<meta property="og:description" content="For 27B models H100 wins per token ($0.61 vs B200 $0.86) because it costs 2.6× less per hour and delivers 69% of B200&#x27;s throughput. For 70B FP8, one 288GB B300 fits weights plus long KV cache and reaches $0.76 per million output tokens versus $1.14 on B200 and $1.08–$1.40 on H200. For 120B-class MoE, gpt-oss-120b on one B300 hits 9,012 tok/s at 128 concurrent requests — $0.33 per million output tokens at the $10.57 median, ~$0.30 on OnPod&#x27;s ₩13,000 rate. Includes memory-fit table and a benchmark checklist.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-h100-vs-b200-vs-b300-llm-inference-cost-per-million-tokens-2026.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-h100-vs-b200-vs-b300-llm-inference-cost-per-million-tokens-2026.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"H100 vs B200 vs B300 for LLM Inference: Measured tok/s, VRAM Fit and Cost per Million Output Tokens (Dec 2026)","item":"https://maldives7700-commits.github.io/guides/en-h100-vs-b200-vs-b300-llm-inference-cost-per-million-tokens-2026.html"}]},{"@type":"Article","headline":"H100 vs B200 vs B300 for LLM Inference: Measured tok/s, VRAM Fit and Cost per Million Output Tokens (Dec 2026)","description":"For 27B models H100 wins per token ($0.61 vs B200 $0.86) because it costs 2.6× less per hour and delivers 69% of B200's throughput. For 70B FP8, one 288GB B300 fits weights plus long KV cache and reaches $0.76 per million output tokens versus $1.14 on B200 and $1.08–$1.40 on H200. For 120B-class MoE, gpt-oss-120b on one B300 hits 9,012 tok/s at 128 concurrent requests — $0.33 per million output tokens at the $10.57 median, ~$0.30 on OnPod's ₩13,000 rate. Includes memory-fit table and a benchmark checklist.","url":"https://maldives7700-commits.github.io/guides/en-h100-vs-b200-vs-b300-llm-inference-cost-per-million-tokens-2026.html","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-h100-vs-b200-vs-b300-llm-inference-cost-per-million-tokens-2026.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is B300 faster than B200 for LLM inference?","acceptedAnswer":{"@type":"Answer","text":"For BF16/FP8 inference on 7B–27B models, roughly the same: both have 8 TB/s bandwidth and the same dense FP8/FP16 throughput, so benchmarks land within about ±5–10%. B300 wins where 288GB (vs 180GB) lets a larger model or longer context fit on one card, and where dense FP4 (15 vs 10 PFLOPS) applies."}},{"@type":"Question","name":"What is the cheapest GPU per million output tokens?","acceptedAnswer":{"@type":"Answer","text":"Among the measured setups, small dense models on H100 reach $0.21–$0.25 per million output tokens (Qwen3.6 35B A3B at 5,433 tok/s; Llama 3.1 8B at 4,536 tok/s). For 70B-class and 120B MoE models, B300 is cheapest at $0.76 and $0.33 respectively; B200 on a 70B model is $1.14."}},{"@type":"Question","name":"Can one H100 run a 70B model?","acceptedAnswer":{"@type":"Answer","text":"Yes, but only with heavy quantization (AWQ/GPTQ INT4 or FP8 with short context). At FP8 the weights are about 70GB, leaving almost no KV-cache room on an 80GB card, so throughput collapses at batched serving. For 70B production inference, H200 (141GB), B200 (180GB) or B300 (288GB) is the practical single-GPU choice."}},{"@type":"Question","name":"How many GPUs do I need for a 600B+ MoE model?","acceptedAnswer":{"@type":"Answer","text":"About 600GB of FP8 weights requires at least 4× B300 (1,152GB) or 8× H200 (1,128GB) to leave room for KV cache, with tensor parallelism over NVLink inside the node and InfiniBand or RoCE between nodes."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">Llama 3.3 70B FP8: B200 2,004 vs H200 1,093 tok/s · B300 gpt-oss-120b 9,012 tok/s @128 · $0.21–$1.14 per 1M output tokens</p>
+<h1>H100 vs B200 vs B300 for LLM Inference: Measured tok/s, VRAM Fit and Cost per Million Output Tokens (Dec 2026)</h1>
+<p class="postmeta"><b>2026-12-29 확인</b> · 읽는 시간 약 11분 · 공식 출처 7곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">H100, H200, B200 and B300 are not interchangeable by the hour — they are interchangeable <b>by the model you need to serve</b>. A 27B dense model runs on one H100 at about half the monthly cost of one B200; a 70B model at FP8 or a 120B mixture-of-experts model that fits one 288GB B300 can cost <b>less per million output tokens</b> on B300 than on two H100s. This guide puts December 2026 rental rates next to measured vLLM throughput, shows the memory math for which models fit on one card, and converts both into cost per million output tokens.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · rental rates from Dec 28 price boards; benchmarks published Nov–Dec 2026 (Spheron, EverXCloud, RunPod)</dd></div>
+  <div><dt>Rate basis</dt><dd>Neocloud on-demand mean/median: H100 $4.02, H200 $5.49, B200 $8.26, B300 $10.57 per GPU-hour (Compute Terminal, Dec 28, 2026); 3,600 seconds per hour</dd></div>
+  <div><dt>Models measured</dt><dd>Llama 3.1 8B, Qwen3.8 27B, Qwen3.6 35B A3B, Llama 3.3 70B FP8, gpt-oss-120b MXFP4, DeepSeek V4 Flash 284B</dd></div>
+  <div><dt>Bottom line</dt><dd>Cost per million output tokens in the measured setups runs from <b>$0.21–$0.25</b> (small dense models on H100) to <b>$0.33</b> (gpt-120b on B300 at 128 concurrency), <b>$0.76</b> (70B FP8 on B300) and <b>$1.14</b> (70B FP8 on B200). Single-GPU VRAM decides which row applies to you.</dd></div>
+  <div><dt>Caution</dt><dd>Throughput is one GPU, one engine version, one workload. Real traffic mixes prompt lengths, caching and sampling settings. Treat these as planning numbers and benchmark your own workload.</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#specs">1. What each GPU actually has</a></li>
+<li><a href="#bench">2. Measured throughput per GPU (vLLM / SGLang, Nov–Dec 2026)</a></li>
+<li><a href="#cost">3. Cost per million output tokens — the calculation</a></li>
+<li><a href="#vram">4. Will the model even fit? Single-GPU memory math</a></li>
+<li><a href="#pick">5. Which GPU for which job</a></li>
+<li><a href="#checklist">6. Benchmark checklist before you rent</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="specs">1. What each GPU actually has</h2>
+<div class="tbl"><table>
+<thead><tr><th>GPU</th><th>Memory</th><th>Memory bandwidth</th><th>Dense FP8 / FP16 (NVIDIA spec)</th><th>Board power</th><th>Practical single-GPU fit</th></tr></thead>
+<tbody>
+<tr><td class="n">H100 SXM</td><td>80GB HBM3</td><td>3.35 TB/s</td><td>~0.99 / 0.99 PFLOPS dense (1.98/1.98 with sparsity)</td><td>700W</td><td>8B–27B dense; 70B needs INT4/AWQ or 2 GPUs</td></tr>
+<tr><td class="n">H200 SXM</td><td>141GB HBM3e</td><td>4.8 TB/s</td><td>Same class as H100</td><td>700W</td><td>70B FP8 fits; ~35B–70B with KV cache</td></tr>
+<tr><td class="n">B200 SXM</td><td>180GB HBM3e</td><td>8 TB/s</td><td>4.5 PFLOPS FP8 dense / 2.25 PFLOPS FP16 dense</td><td>1,000W</td><td>70B FP8 comfortably; 120B MXFP4 fits</td></tr>
+<tr><td class="n">B300 (Blackwell Ultra) SXM</td><td>288GB HBM3e</td><td>8 TB/s</td><td>FP8/FP16 parity with B200; dense FP4 15 PFLOPS (1.5× B200)</td><td>1,400W</td><td>70B FP16 (≈140GB weights) + KV; gpt-oss-120b long context; 600B+ FP8 MoE needs 4× B300</td></tr>
+</tbody></table></div>
+<p>The important surprise from the November–December 2026 benchmarks: <b>for 7B–27B models at BF16/FP8, B300 is about the same speed as B200</b>. RunPod's comparison notes both have 8 TB/s memory bandwidth and the same dense FP8/FP16 tensor throughput; B300's gains are 288GB instead of 180GB of memory, 1.5× dense FP4, and a 1,400W power envelope that can help on long-context attention. If your workload is a dense 27B model, paying a B300 premium over B200 buys memory, not throughput. If it is a 70B model or a 120B+ MoE, that memory is the whole reason to rent the card.</p>
+
+<h2 id="bench">2. Measured throughput per GPU (vLLM / SGLang, Nov–Dec 2026)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>GPU</th><th>Output tok/s (total)</th><th>Concurrency / workload</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td class="n">Llama 3.1 8B BF16</td><td>1× H100 SXM</td><td>4,536</td><td>32 concurrent, 220 in / 256 out, vLLM</td><td>Spheron, Nov 21</td></tr>
+<tr><td class="n">Qwen3.8 27B FP8</td><td>1× H100 / H200 / B200</td><td>1,831 / 2,246 / <b>2,660</b></td><td>32 concurrent, vLLM default</td><td>Spheron, Nov 21</td></tr>
+<tr><td class="n">gpt-oss-120b MXFP4</td><td>1× B300 288GB</td><td>347 (c=1) · 3,925 (c=32) · <b>9,012</b> (c=128)</td><td>1,024 in / 1,024 out, vLLM 0.34</td><td>EverXCloud, Nov 23</td></tr>
+<tr><td class="n">gpt-oss-120b, 120K prompt</td><td>1× B300</td><td>59 total; TTFT 3.5 s</td><td>1 request, 120,000 in / 256 out</td><td>EverXCloud, Nov 23</td></tr>
+<tr><td class="n">Llama 3.3 70B FP8</td><td>1× H200 / 1× B200 / 1× B300</td><td>1,093 (SGLang 1,412) / <b>2,004</b> / 3,887 (c=128)</td><td>32 concurrent (B300: 65 at c=1, 1,604 at c=32)</td><td>Spheron; EverXCloud</td></tr>
+<tr><td class="n">DeepSeek V4 Flash 284B</td><td>1× B300</td><td>3,652 (peak)</td><td>Spheron benchmark set</td><td>Spheron, Dec 28</td></tr>
+</tbody></table></div>
+<p>Note the difference between <b>single-stream speed</b> (what one user feels) and <b>aggregate throughput</b> (what your bill cares about): on B300, gpt-oss-120b delivers 347 tok/s to a single request and 9,012 tok/s across 128 concurrent requests — a 26× spread. RunPod's 8B comparison shows the same gap (H100 125 → 3,209 tok/s, B200 196 → 3,928 tok/s from batch 1 to batch 128). Serving interactive chat at low concurrency costs far more per token than batch summarisation on the same GPU.</p>
+
+<h2 id="cost">3. Cost per million output tokens — the calculation</h2>
+<p>Formula: <b>cost per 1M output tokens = (GPU $/hr ÷ (tok/s × 3,600)) × 1,000,000</b>. This ignores input processing, which is usually cheaper per token at high concurrency but not free; use it to rank GPUs for a given model and concurrency.</p>
+<div class="tbl"><table>
+<thead><tr><th>Model on GPU</th><th>GPU $/hr (Dec 28 mean)</th><th>Measured tok/s</th><th>Tokens per hour</th><th>Cost per 1M output tokens</th></tr></thead>
+<tbody>
+<tr><td class="n">Llama 3.1 8B on H100</td><td>$4.02</td><td>4,536</td><td>16.33M</td><td><b>$0.25</b></td></tr>
+<tr><td class="n">Qwen3.6 35B A3B on H100</td><td>$4.02</td><td>5,433</td><td>19.56M</td><td><b>$0.21</b></td></tr>
+<tr><td class="n">Qwen3.8 27B FP8 on H100</td><td>$4.02</td><td>1,831</td><td>6.59M</td><td><b>$0.61</b></td></tr>
+<tr><td class="n">Qwen3.8 27B FP8 on B200</td><td>$8.26</td><td>2,660</td><td>9.58M</td><td><b>$0.86</b></td></tr>
+<tr><td class="n">Llama 3.3 70B FP8 on H200 (vLLM)</td><td>$5.49</td><td>1,093</td><td>3.93M</td><td><b>$1.40</b></td></tr>
+<tr><td class="n">Llama 3.3 70B FP8 on H200 (SGLang)</td><td>$5.49</td><td>1,412</td><td>5.08M</td><td><b>$1.08</b></td></tr>
+<tr><td class="n">Llama 3.3 70B FP8 on B200</td><td>$8.26</td><td>2,004</td><td>7.21M</td><td><b>$1.14</b></td></tr>
+<tr><td class="n">Llama 3.3 70B FP8 on B300</td><td>$10.57</td><td>3,887</td><td>13.99M</td><td><b>$0.76</b></td></tr>
+<tr><td class="n">gpt-oss-120b on B300</td><td>$10.57</td><td>9,012</td><td>32.44M</td><td><b>$0.33</b></td></tr>
+<tr><td class="n">gpt-oss-120b on B300 (OnPod, ₩13,000 ≈ $9.63)</td><td>$9.63</td><td>9,012</td><td>32.44M</td><td><b>$0.30</b></td></tr>
+<tr><td class="n">gpt-oss-120b on B300 (Live Cloud $3.20 quote)</td><td>$3.20</td><td>9,012</td><td>32.44M</td><td><b>$0.10</b></td></tr>
+<tr><td class="n">DeepSeek V4 Flash 284B on B300</td><td>$10.57</td><td>3,652</td><td>13.15M</td><td><b>$0.80</b></td></tr>
+</tbody></table></div>
+<p>Three conclusions follow from the table: <b>small dense models are H100 territory</b> (H100 delivers 69% of B200's throughput on Qwen3.8 27B at 49% of the hourly price: $0.61 vs $0.86 per million); <b>70B at FP8 flips to B300</b> (one 288GB card holds weights plus KV cache at 3,887 tok/s → $0.76 vs B200 $1.14 and H200 $1.08–$1.40, while H100 80GB leaves no KV room and needs two cards); and <b>120B-class MoE is where B300 shines</b> — gpt-oss-120b at MXFP4 fits one card with a 131K context and reaches 9,012 tok/s at 128 concurrent requests, $0.33 per million output tokens at the median or about $0.30 on OnPod's ₩13,000 rate.</p>
+<p class="notebox"><b>Compare against APIs, not against intuition.</b> A hosted API at $1–$3 per million output tokens is competitive with a single B300 at low utilization; at 30% utilization your effective $/million triples. The break-even between self-hosting and a per-token API depends on utilization — run that calculation before renting a card.</p>
+
+<h2 id="vram">4. Will the model even fit? Single-GPU memory math</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model size</th><th>Precision</th><th>Weights only</th><th>Fits on</th><th>KV-cache headroom</th></tr></thead>
+<tbody>
+<tr><td class="n">7B–8B dense</td><td>BF16</td><td>14–16GB</td><td>Any card (H100 80GB is generous)</td><td>Large; batch 128+</td></tr>
+<tr><td class="n">27B–35B dense</td><td>FP8</td><td>27–35GB</td><td>H100 80GB, H200, B200, B300</td><td>Plenty on 80GB (32K context); comfortable at 256 concurrency on B200</td></tr>
+<tr><td class="n">70B dense</td><td>FP8</td><td>≈70GB</td><td>H200 141GB, B200 180GB, B300 288GB</td><td>H100 80GB: almost none — needs 2 cards</td></tr>
+<tr><td class="n">70B dense</td><td>FP16/BF16</td><td>≈140GB</td><td>B200 180GB (short context), B300 288GB</td><td>B300 leaves ≈140GB for KV — long context OK</td></tr>
+<tr><td class="n">120B MoE (gpt-oss-120b)</td><td>MXFP4</td><td>≈60–65GB</td><td>H100 80GB (short context), B200, B300</td><td>B300: full 131K context demonstrated</td></tr>
+<tr><td class="n">284B–600B+ MoE</td><td>FP8</td><td>≈284–600GB</td><td>4× B300 (1,152GB) or 8× H200</td><td>Multi-GPU tensor parallel required</td></tr>
+</tbody></table></div>
+<p>Weights are only half the story. KV cache scales with context length × concurrent requests × model layers. A rough rule for a 70B-class model at FP8: each 4K tokens of context per concurrent request costs on the order of 0.5–1GB of KV cache depending on architecture. That is why a 70B model that "fits" on an 80GB H100 fits only at small batch and short context, while the same model on 288GB runs 128 concurrent requests at 3,887 tok/s.</p>
+
+<h2 id="pick">5. Which GPU for which job</h2>
+<div class="tbl"><table>
+<thead><tr><th>Workload</th><th>Best value (Dec 2026)</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">7B–27B dense inference at high concurrency</td><td>H100 SXM ($4.02/hr)</td><td>Lowest $/million output tokens ($0.21–$0.61); 27B fits 80GB</td></tr>
+<tr><td class="n">70B FP8 chat, long context</td><td>B300 288GB (or H200 for lowest entry price)</td><td>One card fits weights + KV; B300 $0.76/1M vs B200 $1.14</td></tr>
+<tr><td class="n">120B MoE (gpt-oss-120b) single-GPU service</td><td>B300 288GB</td><td>131K context on one card, 9,012 tok/s at c=128; $0.30–0.33/1M</td></tr>
+<tr><td class="n">284B+ MoE / FP16 70B</td><td>4× B300 or 8× H200 cluster</td><td>Memory capacity forces multi-GPU; see cluster cost guide</td></tr>
+<tr><td class="n">Fine-tuning / LoRA experiments</td><td>H100 or B300 by GPU-hours</td><td>Training is compute-bound; H100 $4.02/hr is the cheapest 80GB option; B300 for 70B+ full fine-tunes</td></tr>
+<tr><td class="n">Bursty demo, under ~20% utilization</td><td>Per-token API or serverless GPU</td><td>Idle dedicated GPU costs more than metered tokens</td></tr>
+</tbody></table></div>
+<p>Korea-located prices for the same comparison: OnPod H100 80GB in Incheon at ₩4,965/hr (≈$3.68, VAT included) is slightly cheaper than the $4.02 neocloud mean and includes VAT; OnPod B300 288GB in Gwangju at ₩13,000 (≈$9.63, VAT included) sits between the neocloud mean ($10.57) and Together's 31–90-day bracket ($9.89). Live Cloud's advertised Seoul B300 offer at $3.20/GPU-hour (8-GPU minimum, 8–64 GPUs, InfiniBand, quote-based) would make B300 cheaper than an H100 if the quote holds — ask what is included before counting on it.</p>
+
+<h2 id="checklist">6. Benchmark checklist before you rent</h2>
+<ol class="steps">
+  <li><b>Pick the model and precision first.</b> FP8 on B200/B300, MXFP4 for gpt-oss, AWQ INT4 on H100. Precision changes both memory and throughput.</li>
+  <li><b>Measure at your real concurrency.</b> Single-stream tok/s (user experience) and aggregate tok/s (cost) diverge by 20×+. Use vllm bench serve with 1, 32 and 128 concurrent requests.</li>
+  <li><b>Include prompt processing.</b> Long prompts (100K+) add time to first token: 3.5 s for gpt-oss-120b on B300 at 120K tokens, 22.5 s for Llama 70B FP8.</li>
+  <li><b>Check engine version.</b> vLLM, SGLang and TensorRT-LLM differ by 10–40% on the same GPU; the numbers above are vLLM defaults unless noted.</li>
+  <li><b>Add storage, egress and VAT.</b> Model weights are 15–300GB; egress and tax invoices change the monthly bill by 10–25%.</li>
+  <li><b>Divide by utilization.</b> At 40% utilization, multiply your $/1M by 2.5 — that is the true cost of a dedicated card you cannot keep busy.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is B300 faster than B200 for LLM inference?</summary><p>For BF16/FP8 inference on 7B–27B models, roughly the same: both have 8 TB/s bandwidth and the same dense FP8/FP16 throughput, so benchmarks land within about ±5–10%. B300 wins where 288GB (vs 180GB) lets a larger model or longer context fit on one card, and where dense FP4 (15 vs 10 PFLOPS) applies.</p></details>
+  <details><summary>What is the cheapest GPU per million output tokens?</summary><p>Among the measured setups, small dense models on H100 reach $0.21–$0.25 per million output tokens (Qwen3.6 35B A3B at 5,433 tok/s; Llama 3.1 8B at 4,536 tok/s). For 70B-class and 120B MoE models, B300 is cheapest at $0.76 and $0.33 respectively; B200 on a 70B model is $1.14.</p></details>
+  <details><summary>Can one H100 run a 70B model?</summary><p>Yes, but only with heavy quantization (AWQ/GPTQ INT4 or FP8 with short context). At FP8 the weights are about 70GB, leaving almost no KV-cache room on an 80GB card, so throughput collapses at batched serving. For 70B production inference, H200 (141GB), B200 (180GB) or B300 (288GB) is the practical single-GPU choice.</p></details>
+  <details><summary>How many GPUs do I need for a 600B+ MoE model?</summary><p>About 600GB of FP8 weights requires at least 4× B300 (1,152GB) or 8× H200 (1,128GB) to leave room for KV cache, with tensor parallelism over NVLink inside the node and InfiniBand or RoCE between nodes.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.spheron.network/tools/llm-benchmarks/" target="_blank" rel="noopener nofollow">Spheron — LLM inference benchmarks by model and GPU (updated Dec 28, 2026)</a><span class="d">Qwen3.8 27B FP8: H100 1,831 / H200 2,246 / B200 2,660 tok/s; Llama 3.3 70B FP8 B200 2,004; Llama 3.1 8B H100 4,536; DeepSeek V4 Flash B300 3,652</span></li>
+  <li><a class="t" href="https://dev.to/everxcloud/vllm-on-one-nvidia-b300-gpt-oss-120b-and-llama-33-70b-140b" target="_blank" rel="noopener nofollow">EverXCloud — vLLM on one NVIDIA B300: gpt-oss-120b and Llama 3.3 70B (Dec 11, 2026)</a><span class="d">gpt-oss-120b 347 / 3,925 / 9,012 tok/s at 1/32/128 concurrency; Llama 70B FP8 65 / 1,604 / 3,887; 120K prompt TTFT 3.5 s and 22.5 s</span></li>
+  <li><a class="t" href="https://www.runpod.io/gpu-compare/b300-vs-h100-sxm" target="_blank" rel="noopener nofollow">RunPod — B300 vs H100 SXM benchmarks and estimates</a><span class="d">H100 vs B200 measured 8B numbers; B300 parity with B200 on BF16/FP8, 288GB, 1.5× FP4</span></li>
+  <li><a class="t" href="https://compute-terminal.com/gpu-prices" target="_blank" rel="noopener nofollow">Compute Terminal — neocloud price board (Dec 28, 2026)</a><span class="d">H100 $4.02, H200 $5.49, B200 $8.26, B300 $10.57 per GPU-hour</span></li>
+  <li><a class="t" href="https://onpod.ai/gpu" target="_blank" rel="noopener nofollow">OnPod — B300 and H100 GPU pricing, Korea</a><span class="d">B300 ₩13,000 on-demand (VAT incl.), H100 80GB ₩4,965; 288GB HBM3e, 30 vCPU per GPU</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-vllm-sglang-tensorrt-llm-serving-latency-throughput-2026.html"><span class="gcat">AI·개발</span><span class="gt">vLLM vs SGLang vs TensorRT-LLM in 2026: TTFT, ITL, Throughput per GPU and Memory Efficiency Benchmarks</span><span class="gd">vLLM v0.34.0 (16 Nov 2026), SGLang v1.0.0 (4 Dec), TensorRT-LLM v1.3.0 (20 No…</span></a>
+<a class="gcard" href="en-serverless-inference-vs-dedicated-gpu-break-even-2026.html"><span class="gcat">AI·개발</span><span class="gt">Serverless GPU &amp; Per-Token APIs vs Dedicated GPU Clusters: LLM Inference Break-even Calculator (2026–2027)</span><span class="gd">Break-even math for LLM inference on Dec 2026 rates: Modal H100 $4.29/hr (≈$4…</span></a>
+<a class="gcard" href="en-gpu-vram-sizing-llm-inference-weights-kv-cache-quantization-2026.html"><span class="gcat">AI·개발</span><span class="gt">GPU VRAM Sizing for LLM Inference: Weights, KV Cache, Quantization &amp; vLLM gpu_memory_utilization (2026)</span><span class="gd">Checked 2026-12-20. Weights = params x bytes: Llama 3.1 70B (70,553,706,496 p…</span></a>
+<a class="gcard" href="en-korea-gpu-cloud-seoul-h100-b300-pricing-2026.html"><span class="gcat">AI·개발</span><span class="gt">Korea GPU Cloud Pricing (Seoul Regions) — B300 &amp; H100 Hourly Cost, Latency and Minimum Purchase Units (Dec 2026)</span><span class="gd">Seoul-region GPU pricing verified Dec 18, 2026: Ellis AI Cloud H100 from ₩5,5…</span></a>
+<a class="gcard" href="en-multi-node-gpu-cluster-8-to-64-b300-h100-monthly-cost-2026.html"><span class="gcat">AI·개발</span><span class="gt">8, 16, 32 or 64 GPUs: What a B300 or H100 Cluster Costs per Hour, Day and Month (Dec 2026–2027)</span><span class="gd">An 8-GPU B300 node costs $84.56/hr, $2,029/day and $61,729/month at the Dec 2…</span></a>
+<a class="gcard" href="en-vllm-sglang-kubernetes-production-gpu-sharing-autoscaling-2026.html"><span class="gcat">AI·개발</span><span class="gt">Running vLLM &amp; SGLang on Kubernetes in Production: GPU Sharing (MIG/MPS), KV-Cache Routing &amp; Autoscaling (2026–2027)</span><span class="gd">Production stack for vLLM v0.34 and SGLang v1.0: vLLM Router (Rust; round_rob…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 648편과 생활 가이드 2022편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language planning reference. Throughput figures come from published benchmarks run on specific software versions and workloads and will differ from your own; rental prices change weekly. Confirm rates, quantization support, licenses and memory requirements before committing to a GPU type.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-29 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

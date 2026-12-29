@@ -1,0 +1,126 @@
+<p class="lead">Embedding and rerank APIs look cheap per million tokens — until you multiply by the number of documents and rerank candidates in a real RAG pipeline. Indexing is a one-time cost; queries and reranking recur every month; and <b>dimensions</b> decide how much vector storage you pay for afterwards. This guide compares OpenAI, Google Gemini, Cohere, Voyage AI and Jina AI at December 2026 list prices, converts everything to "cost per million tokens" and "cost per 100K documents", and untangles rerank pricing, where some vendors bill per token and others per search.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · provider pricing pages (Dec 2026); third-party cross-checks dated Nov–Dec 2026</dd></div>
+  <div><dt>Providers</dt><dd>OpenAI, Google Gemini, Cohere, Voyage AI (MongoDB), Jina AI</dd></div>
+  <div><dt>Comparison basis</dt><dd>Price per 1 million tokens; default and reducible dimensions; max input; free token allowances; reranker billing unit</dd></div>
+  <div><dt>Bottom line</dt><dd>Cheapest indexing tier is <b>$0.02/1M tokens</b> (OpenAI 3-small, Voyage-4-lite, Jina nano; Gemini Embedding 001 batch is $0.075). For quality or long inputs, Cohere Embed 4, Voyage-4-large and OpenAI 3-large are $0.12–$0.13; Gemini Embedding 2 is $0.20. Rerankers run about $0.02–$0.05 per million tokens — roughly <b>$20–$50 per 100K searches</b> with 100 candidate documents each.</dd></div>
+  <div><dt>Caution</dt><dd>Free token allowances carry commercial-use conditions (Jina's is non-commercial); check account dashboards before relying on them in production.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="summary">1. At-a-glance — embedding models</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider / model</th><th>Price per 1M tokens</th><th>Default dims (range)</th><th>Max input</th><th>Free / notes</th></tr></thead>
+<tbody>
+<tr><td class="n">OpenAI text-embedding-3-small</td><td><b>$0.02</b> (batch $0.01)</td><td>1,536 (reducible via <code>dimensions</code>)</td><td>8,192 tokens</td><td>Batch −50%; array up to 2,048 inputs, 300K tokens/request</td></tr>
+<tr><td class="n">OpenAI text-embedding-3-large</td><td><b>$0.13</b> (batch $0.065)</td><td>3,072 (reducible to 256+)</td><td>8,192</td><td>At 256 dims OpenAI says it still beats ada-002 at 1,536</td></tr>
+<tr><td class="n">Google gemini-embedding-2</td><td><b>$0.20</b> (batch $0.10)</td><td>3,072 recommended 768/1,536/3,072 (128–3,072)</td><td>8,192</td><td>Multimodal: text $0.20, image $0.45, audio $6.50, video $12 per 1M tokens; free tier available (data used to improve products)</td></tr>
+<tr><td class="n">Google gemini-embedding-001</td><td>$0.15 (batch $0.075)</td><td>768/1,536/3,072 (128–3,072)</td><td>2,048</td><td>Text only; free tier</td></tr>
+<tr><td class="n">Cohere Embed 4</td><td><b>$0.12</b></td><td>1,536</td><td><b>128K</b></td><td>Image input $0.47/1M image tokens (secondary); v3 $0.10 at 512 tokens</td></tr>
+<tr><td class="n">Voyage voyage-4-large</td><td><b>$0.12</b></td><td>1,024 (256/512/2,048)</td><td>32,000</td><td>200M tokens free per account; int8/binary quantization</td></tr>
+<tr><td class="n">Voyage voyage-4</td><td>$0.06</td><td>1,024 (256–2,048)</td><td>32,000</td><td>Same embedding space as 4-large/4-lite</td></tr>
+<tr><td class="n">Voyage voyage-4-lite</td><td><b>$0.02</b></td><td>1,024 (256–2,048)</td><td>32,000</td><td>200M tokens free; asymmetric query/document embedding possible</td></tr>
+<tr><td class="n">Jina v5-text-small</td><td><b>$0.05</b></td><td>1,024 (32–1,024)</td><td>32,768</td><td>119 languages; new keys get 10M free tokens (non-commercial)</td></tr>
+<tr><td class="n">Jina v5-text-nano</td><td><b>$0.02</b></td><td>768 (32–768)</td><td>8,192</td><td>239M-parameter lightweight model; same free terms</td></tr>
+</tbody></table></div>
+
+<h2 id="openai">2. OpenAI — the reference price ($0.02 and $0.13)</h2>
+<ul>
+  <li><b>text-embedding-3-small:</b> 1,536 dims, 8,192-token input, $0.02 per million tokens, $0.01 with the Batch API. At ~800 tokens per page, $1 embeds about 62,500 pages.</li>
+  <li><b>text-embedding-3-large:</b> 3,072 dims, $0.13 per million tokens ($0.065 batch); about 9,615 pages per dollar. MTEB-style secondary scores put 3-large ahead of 3-small (64.6 vs 62.3).</li>
+  <li><b>Dimension reduction:</b> both 3-generation models accept a <code>dimensions</code> parameter (e.g. 256, 1,024). Cutting 3,072 → 1,024 dims reduces vector storage to one third.</li>
+  <li><b>Cost example:</b> indexing 10,000 documents at 800 tokens (8M tokens) costs $0.16 with 3-small ($0.08 batch) or $1.04 with 3-large ($0.52 batch). Documents are embedded once; afterwards only new documents and short queries are billed.</li>
+</ul>
+
+<h2 id="gemini">3. Google Gemini Embedding — multimodal, $0.15–$0.20 per million tokens</h2>
+<ul>
+  <li><b>gemini-embedding-2:</b> $0.20 per million text tokens ($0.10 batch), up to 8,192 input tokens, flexible output 128–3,072 dimensions (recommended 768, 1,536 or 3,072). Multimodal input prices: image $0.45, audio $6.50, video $12 per million tokens (about $0.00012 per image, $0.00016 per second of audio, $0.00079 per video frame). Free tier available; free-tier data is used to improve Google's products, paid tier is not.</li>
+  <li><b>gemini-embedding-001:</b> $0.15 per million tokens ($0.075 batch), text only, 2,048-token input, same dimension range — the cheaper choice for text-only RAG with short chunks.</li>
+  <li>Good when you already use Gemini for generation and want one billing account; it is not the cheapest per token.</li>
+</ul>
+
+<h2 id="cohere">4. Cohere — Embed 4 at 128K input; rerank priced two ways</h2>
+<ul>
+  <li><b>Embed 4:</b> $0.12 per million tokens, 1,536 dims, <b>128K-token input</b> — the longest single-call context in this comparison. Previous v3 models cost $0.10 but top out at 512 tokens, which forces chunking. Image input is billed separately (secondary sources cite $0.47 per million image tokens).</li>
+  <li><b>Rerank 5 (Fast / Pro):</b> secondary sources in December 2026 cite <b>$0.02 / $0.05 per million tokens</b> for Cohere's API. Hosted versions on Bedrock/Azure are often priced per search: Rerank 3.5 at $2.00 per 1,000 searches and Rerank 4 Pro at $2.50 per 1,000 searches. A "search" is defined as one query plus up to 100 documents, with documents over 500 tokens split into additional searches.</li>
+  <li>Cohere's trial API key is free but rate-limited and not for production; production keys require approval.</li>
+</ul>
+
+<h2 id="voyage">5. Voyage AI — 200M free tokens and asymmetric embedding</h2>
+<ul>
+  <li><b>Prices:</b> voyage-4-large $0.12, voyage-4 $0.06, voyage-4-lite $0.02 per million tokens; domain models (code/finance/law-2) $0.12. Most models include <b>200 million free tokens per account</b>; specialized models 50 million.</li>
+  <li><b>Shared embedding space:</b> voyage-4-large, 4, 4-lite and 4-nano are interchangeable. You can embed documents once with voyage-4-large and embed queries with voyage-4-lite to cut query cost — a real advantage for high query volume.</li>
+  <li><b>Context:</b> 32,000 tokens; default 1,024 dims with 256/512/2,048 options; int8 and binary quantization supported.</li>
+  <li><b>Rerank:</b> rerank-3 $0.05 and rerank-3-lite $0.02 per million tokens, with 200M free tokens on the latest reranker. Billed tokens = (query tokens × number of documents) + all document tokens. Example: 20-token query, 100 docs of 100 tokens = 12,000 tokens → $0.0006 per search with rerank-3 (~$0.60 per 1,000 searches), $0.00024 with rerank-3-lite (~$0.24 per 1,000).</li>
+</ul>
+
+<h2 id="jina">6. Jina AI — $0.05 small, $0.02 nano, 10M free tokens</h2>
+<ul>
+  <li><b>Embeddings v5:</b> text-small $0.05 per million tokens (1,024 dims, 32,768-token input, 119 languages); text-nano $0.02 (768 dims, 8,192 tokens). Omni variants add image, audio, video and PDF input at the same prices.</li>
+  <li><b>Reranker:</b> jina-reranker-v3.5 at $0.05 per million input tokens, 131,072-token context; m0 for text and visual documents; v3 at $0.05.</li>
+  <li><b>Free and packaging:</b> new API keys get 10 million shared free tokens, but the terms are <b>non-commercial (CC-BY-NC)</b>; a prepaid package of $50 buys 1 billion tokens ($0.05 per million) shared across the Jina API. The open model weights are CC BY-NC 4.0, so commercial self-hosting needs a separate license.</li>
+</ul>
+
+<h2 id="rerank">7. Rerank pricing — don't mix "per search" and "per token"</h2>
+<p>The same "1,000 searches" costs very different amounts depending on candidate count and length. Assuming a 20-token query and 100 candidate documents of 100 tokens (10,020 tokens per search):</p>
+<div class="tbl"><table>
+<thead><tr><th>Reranker</th><th>Billing unit</th><th>List price</th><th>Cost per 1,000 searches</th><th>Cost per 100K searches</th></tr></thead>
+<tbody>
+<tr><td class="n">Cohere Rerank 5 Fast</td><td>Per token</td><td>$0.02 / 1M tokens</td><td>≈$0.20</td><td><b>≈$20</b></td></tr>
+<tr><td class="n">Cohere Rerank 5 Pro</td><td>Per token</td><td>$0.05 / 1M tokens</td><td>≈$0.50</td><td><b>≈$50</b></td></tr>
+<tr><td class="n">Voyage rerank-3</td><td>Per token</td><td>$0.05 / 1M tokens</td><td>≈$0.60</td><td><b>≈$60</b> (first 200M tokens free)</td></tr>
+<tr><td class="n">Voyage rerank-3-lite</td><td>Per token</td><td>$0.02 / 1M tokens</td><td>≈$0.24</td><td><b>≈$24</b></td></tr>
+<tr><td class="n">Jina reranker v3.5</td><td>Per token</td><td>$0.05 / 1M tokens</td><td>≈$0.50</td><td><b>≈$50</b></td></tr>
+<tr><td class="n">Cohere Rerank 3.5 (hosted, per search)</td><td>Per 1,000 searches</td><td>$2.00 / 1K searches</td><td>$2.00</td><td>$200</td></tr>
+<tr><td class="n">Cohere Rerank 4 Pro (hosted, per search)</td><td>Per 1,000 searches</td><td>$2.50 / 1K searches</td><td>$2.50</td><td>$250</td></tr>
+</tbody></table></div>
+<p>Token-based reranking is roughly <b>4–10× cheaper</b> per search than per-search hosted pricing at this candidate count; at 200+ documents or long documents, token costs double or triple.</p>
+
+<h2 id="workload">8. Worked pipeline: 100K documents indexed once, then 1M queries/month</h2>
+<p>Assume 100,000 documents × 800 tokens = <b>80M tokens</b> to index, and 1,000,000 queries/month × 50 tokens = <b>50M tokens/month</b> for queries. Rerank top-100 candidates per query only if needed (100K reranked queries assumed, not all 1M).</p>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>One-time indexing (80M tokens)</th><th>Monthly queries (50M tokens)</th><th>100K rerank searches (10K tokens each)</th><th>First-year total</th></tr></thead>
+<tbody>
+<tr><td class="n">OpenAI 3-small ($0.02)</td><td>$1.60 (batch $0.80)</td><td>$1.00</td><td>—</td><td><b>≈$13.60</b></td></tr>
+<tr><td class="n">OpenAI 3-large ($0.13)</td><td>$10.40 (batch $5.20)</td><td>$6.50</td><td>—</td><td><b>≈$88</b></td></tr>
+<tr><td class="n">Voyage-4-lite ($0.02, 200M free) + rerank-3-lite</td><td>$0 (covered by 200M free)</td><td>$0 for ~2.7 months, then $1.00/mo</td><td>≈$20 (first 200M rerank tokens free)</td><td><b>≈$30</b> paid year-1 (680M embed tokens − 200M free = 480M × $0.02 = $9.60 + rerank)</td></tr>
+<tr><td class="n">Voyage-4-large ($0.12, 200M free) + rerank-3</td><td>$0 (covered by 200M free)</td><td>$0 for ~2.7 months, then $6.00/mo</td><td>≈$40 (after 200M free rerank tokens)</td><td><b>≈$98</b> paid year-1 (480M × $0.12 = $57.60 + rerank)</td></tr>
+<tr><td class="n">Gemini Embedding 2 ($0.20)</td><td>$16.00 (batch $8)</td><td>$10.00</td><td>—</td><td><b>≈$136</b></td></tr>
+<tr><td class="n">Gemini Embedding 001 ($0.15)</td><td>$12.00 (batch $6)</td><td>$7.50</td><td>—</td><td><b>≈$102</b></td></tr>
+<tr><td class="n">Cohere Embed 4 ($0.12)</td><td>$9.60</td><td>$6.00</td><td>Rerank 5 Fast ≈$20</td><td><b>≈$96</b></td></tr>
+<tr><td class="n">Jina v5-text-small ($0.05) + reranker</td><td>$4.00</td><td>$2.50</td><td>≈$50</td><td><b>≈$106.50</b></td></tr>
+<tr><td class="n">Jina v5-text-nano ($0.02)</td><td>$1.60</td><td>$1.00</td><td>—</td><td><b>≈$13.60</b></td></tr>
+</tbody></table></div>
+<p><b>The big finding:</b> at this scale, embedding bills are tiny — the real cost is <b>vector storage and reranking at query time</b>. Voyage's 200M free tokens cover indexing plus roughly 2.7 months of queries; after that voyage-4-lite costs about $1.00/month for 50M tokens. Choose on <b>retrieval quality, language support and dimension</b> first.</p>
+
+<h2 id="checklist">9. Checklist before choosing an embedding and rerank stack</h2>
+<ol class="steps">
+  <li><b>Language and domain.</b> Test Korean/English retrieval on a sample of your own queries; Voyage, Jina and Cohere publish multilingual models; OpenAI 3-small is the price benchmark.</li>
+  <li><b>Input length.</b> If documents are long (contracts, manuals), Cohere Embed 4 (128K) or Voyage/Jina (32K) avoid chunking; OpenAI and Gemini models take 8K or less.</li>
+  <li><b>Dimensions vs storage.</b> 1M vectors at 1,536 dims is 6.14GB raw float32 (≈8–12GB with HNSW); at 768 dims 3.07GB; at 3,072 dims 12.3GB. Choose the smallest dimension that keeps recall; halving dims halves storage and often speeds search.</li>
+  <li><b>Query/document asymmetry.</b> Voyage 4-series lets you embed documents with a large model and queries with a lite model in the same space.</li>
+  <li><b>Rerank candidate count.</b> Token-billed rerankers (Cohere Rerank 5, Voyage, Jina) beat per-search pricing at 100 candidates; recalculate at 200+ or with long documents.</li>
+  <li><b>Free tiers and licenses.</b> Voyage's 200M free tokens; Jina's 10M free is non-commercial; Gemini free tier data may be used to improve products.</li>
+  <li><b>Batch discount.</b> OpenAI and Gemini cut embedding prices 50% through batch — use it for initial indexing.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What is the cheapest embedding API per million tokens?</summary><p>OpenAI text-embedding-3-small, Voyage voyage-4-lite and Jina v5-text-nano are all $0.02 per million tokens (batch $0.01 for OpenAI). Gemini embedding-001 at $0.15 and Embedding 2 at $0.20 are 7–10× more expensive, while Cohere Embed 4 and Voyage-4-large are $0.12 and OpenAI 3-large is $0.13.</p></details>
+  <details><summary>Why do rerank prices look so different between vendors?</summary><p>Some vendors bill per token (Cohere Rerank 5 at $0.02–$0.05 per million tokens; Voyage rerank-3 $0.05; Jina $0.05) and others per search (Cohere hosted Rerank 3.5 at $2.00 per 1,000 searches, Rerank 4 Pro $2.50). At 100 documents of 100 tokens each, token billing is about $0.20–$0.50 per 1,000 searches versus $2.00–$2.50 — four to ten times cheaper.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://platform.openai.com/docs/pricing" target="_blank" rel="noopener nofollow">OpenAI — API pricing (embeddings)</a><span class="d">text-embedding-3-small $0.02 (batch $0.01), 3-large $0.13 (batch $0.065), ada-002 $0.10; dimension parameter; 8,192 input (checked 2026-12-18)</span></li>
+  <li><a class="t" href="https://aistudio.google.com/docs/models/gemini-embedding-2" target="_blank" rel="noopener nofollow">Google AI Studio — Gemini Embedding 2 model card and pricing</a><span class="d">Text $0.20, image $0.45, audio $6.50, video $12 per 1M tokens; batch $0.10; 8,192 input; 128–3,072 dims; free tier (Dec 2026)</span></li>
+  <li><a class="t" href="https://cohere.com/pricing" target="_blank" rel="noopener nofollow">Cohere — Pricing</a><span class="d">Embed 4 $0.12, 1,536 dims, 128K input; Embed v3 $0.10, 512 tokens; rerank per-search definition (2026-12)</span></li>
+  <li><a class="t" href="https://docs.voyageai.com/docs/pricing" target="_blank" rel="noopener nofollow">Voyage AI — Pricing (MongoDB Atlas)</a><span class="d">voyage-4-large $0.12, voyage-4-lite $0.02; 200M free tokens; rerank-3 $0.05 / rerank-3-lite $0.02</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference based on provider pricing pages and model cards checked on 2026-12-18 and 2026-12-29 (KST). Embedding and rerank prices, free-token terms and model versions change; some rerank and image-input figures come from third-party summaries and are marked as such. Confirm current rates and commercial terms on each provider's pricing page.</div>

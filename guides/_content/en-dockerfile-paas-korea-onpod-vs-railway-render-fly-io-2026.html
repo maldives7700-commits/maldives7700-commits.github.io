@@ -1,0 +1,93 @@
+<p class="lead">If you have a <code>Dockerfile</code> and a small app — a Next.js site, a FastAPI backend, an MCP server — the decision is not which platform is "best"; it is whether your data must stay in Korea, whether you want won billing and a tax invoice, and how much idle time you are willing to pay for. This guide compares <b>OnPod</b> (Korea-local, VAT-included won pricing, free sleeping apps) with <b>Railway, Render, Fly.io and Google Cloud Run</b>, using their December 2026 rate cards. It finishes with a worked bill for one 512MB app, 1GB database and 5GB of traffic.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · OnPod pricing and docs (Nov–Dec 2026), Railway/Render/Fly/Cloud Run official pricing pages and Dec 2026 surveys; USD at ₩1,350</dd></div>
+  <div><dt>Compared</dt><dd>OnPod, Railway, Render, Fly.io, Google Cloud Run (Seoul, Tier 2)</dd></div>
+  <div><dt>Worked app</dt><dd>512MB app · 0.5 vCPU · always on · 1GB managed Postgres · 5GB traffic · 100K requests/month · 10 deploys</dd></div>
+  <div><dt>Bottom line</dt><dd>Cheapest small always-on app: Fly.io (~$7.79 with 1GB DB) and Render ($13.30); OnPod is ₩14,175/month (≈$10.50) with a free 10GB Dev Postgres and Korean residency; Railway lands around $18 by usage; Cloud Run's free tier covers light traffic but Seoul is priced at Tier 2.</dd></div>
+  <div><dt>Caution</dt><dd>Pricing changes often (Railway raised its free allowance on Dec 4, 2026; Fly.io introduced a Free plan on Nov 23, 2026). Verify on each vendor's page before choosing.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="table">1. One-page comparison (Dec 2026)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Platform</th><th>Free tier</th><th>Smallest always-on app</th><th>Managed Postgres</th><th>S3-compatible storage</th><th>Korea region / won invoice</th><th>Dockerfile deploy</th></tr></thead>
+<tbody>
+<tr><td class="n">OnPod</td><td>Sleeping app (512MB, sleeps after 30 idle min, no card); static sites; free Dev Postgres (10GB)</td><td><b>₩14,175/mo</b> (Hobby 0.5 vCPU·512MB, VAT incl., ≈$10.50); Standard 2GB ₩42,525</td><td>Dev free (10GB); Basic ₩27,000/mo (50GB); Pro ₩378,000; Business ₩708,750</td><td>Yes — ₩45/GB-mo private, ₩60/GB-mo public + unlimited CDN, uploads free, gateway egress ₩198/GB</td><td><b>Yes</b> — Seoul/Incheon/Gwangju, KRW, tax invoice, VAT incl.</td><td>Server-side build from Dockerfile or image; also from an image URL</td></tr>
+<tr><td class="n">Railway</td><td>Free $5 usage/mo (since Dec 4, 2026), 1 project, ≤3 services, ≤1 vCPU/0.5GB, sleeps, no custom domain/cron</td><td>Hobby <b>$5/mo</b> incl. $5 usage; usage $20/vCPU-mo, $10/GB RAM-mo, $0.15/GB volume, $0.05/GB egress</td><td>Postgres template billed as usage (~$2.50/mo for 256MB + volume)</td><td>No native object storage; use an S3 provider</td><td>No Korea region listed</td><td>Yes (repo or Dockerfile)</td></tr>
+<tr><td class="n">Render</td><td>Free web service 512MB, spins down after 15 min, 750 instance hours/mo; free Postgres expires in 30 days</td><td><b>$7/mo</b> (0.5 CPU, 512MB); 1 CPU·2GB $25/mo; Pro workspace $25/mo (unlimited seats)</td><td>$6/mo 256MB 100 connections + $0.30/GB storage; 1 CPU·2GB $40/mo</td><td>No native object storage (static/disk only)</td><td>No Korea region listed</td><td>Yes (Docker service)</td></tr>
+<tr><td class="n">Fly.io</td><td>Free plan (Nov 23, 2026): $1 credit once without card, $5/mo usage with card, 1 member, ≤3 machines</td><td><b>$2.19/mo</b> shared-cpu-1x 256MB; 512MB $3.69; 1GB $6.70; billed per second while running</td><td>Developer $4/mo (256MB, no PITR); Basic $38; Starter $72</td><td>No native object storage (Tigris available separately)</td><td>No Korea region listed (nearest Tokyo/Singapore)</td><td>Yes (Docker image)</td></tr>
+<tr><td class="n">Google Cloud Run</td><td>Per billing account: 180K vCPU-s, 360K GiB-s, 2M requests/mo (Tier 1 rates); scales to zero</td><td>Seoul is Tier 2: request-based ~$0.121/vCPU-hr, $0.0126/GiB-hr, $0.40/1M req; instance-based $0.07776/vCPU-hr, $0.00864/GiB-hr. 1 vCPU·2GiB 24/7 ≈ $107/mo (request) or $69 (instance) before free allowance</td><td>Cloud SQL / AlloyDB separate</td><td>Cloud Storage separate</td><td><b>Yes</b> — asia-northeast3 (Seoul) at Tier 2 pricing</td><td>Yes (container image)</td></tr>
+</tbody></table></div>
+<p>Sources: OnPod pricing/home page and billing docs (VAT-included won rates effective Nov 3, 2026), Railway and Deplane (Dec 7, 2026), Render and Fly.io pricing pages (Dec 2026), Google Cloud Run free-tier and Tier 2 rates.</p>
+
+<h2 id="onpod">2. OnPod — pay only while the server runs, in won</h2>
+<p>OnPod is a Korean PaaS built around coding agents (Claude Code, Cursor, Codex) and a CLI. Its pricing model is different from the monthly-plan platforms: there is <b>no base fee, minimum or cancellation fee</b>; credits are prepaid and <b>all prices include 10% VAT</b>. A Korean tax invoice splits the amount into supply value and VAT.</p>
+<ul>
+  <li><b>App plans:</b> Hobby ₩14,175/mo (0.5 vCPU·512MB, always on), Standard ₩42,525 (2GB), Pro ₩103,950, Business ₩207,900 — these are the price if kept running 730 hours. A free app (512MB) sleeps after 30 idle minutes and wakes in seconds, with no card required.</li>
+  <li><b>Postgres:</b> free Dev plan (10GB, one per account, pauses after 30 days unused); Basic ₩27,000/mo (50GB); Pro ₩378,000; Business ₩708,750. Note the ₩21,900 figure still seen in older ads: the Nov 3, 2026 price table raised Basic to ₩27,000.</li>
+  <li><b>Dockerfile:</b> the image is built on OnPod's server — <code>onpod app deploy --build &lt;folder&gt;</code> builds and deploys in one step; no local Docker needed. Secrets like <code>.env</code>, <code>*.pem</code> and <code>*.key</code> are skipped automatically.</li>
+  <li><b>Storage:</b> S3-compatible at ₩45/GB-month (private) or ₩60/GB-month (public, unlimited CDN via pub.onpod.ai); uploads free; gateway downloads ₩198/GB; stopped pods bill ₩200/GB-month (pod disk) or ₩236/GB-month (data disk); backups ₩76/GB-month.</li>
+  <li><b>Extras:</b> custom domain + HTTPS, 1–N autoscaling, static outbound IP, outbound firewall, public UDP/TCP ports (₩2,700/month per port), and automatic <code>llms.txt</code>, JSON-LD, sitemap and robots files.</li>
+  <li><b>Location:</b> Seoul/Incheon (apps, DBs, H100) and Gwangju National AI DC (B300); KRW card or bank transfer, tax invoice for companies; CPU-only servers also in US East or Frankfurt.</li>
+</ul>
+<p>OnPod's own comparison (Dec 16, 2026) argues that fixed-fee platforms charge whether or not you use them (Railway Hobby $5, Vercel Pro $20/developer, Netlify Pro $20, Render Pro $25). OnPod's counter-model is $0 fixed fee with usage credits — cheaper if your app sleeps most of the month, less predictable if it is busy.</p>
+
+<h2 id="railway">3. Railway — usage-based, $5 Hobby minimum</h2>
+<p>Railway bills by resource usage: <b>$20 per vCPU-month, $10 per GB RAM-month, $0.15 per GB-month of volume and $0.05 per GB egress</b>. The Free plan (since Dec 4, 2026) includes $5 of usage a month with no card, one project, up to three services of at most 1 vCPU / 0.5GB each, one 0.5GB volume, sleep on idle, and no custom domains or cron jobs. Hobby is $5/month and includes $5 of usage; Pro is $20/workspace with $20 of usage and unlimited seats. Postgres is a Railway-maintained template deployed as a service, so it is billed at the same usage rates — about $2.50/month for a 256MB instance plus volume.</p>
+<p>Railway is the most flexible for multi-service apps (API + worker + DB + Redis) and deploys straight from GitHub or a Dockerfile, but a 512MB always-on app with a 1GB Postgres bill lands around $18/month, and its free plan is a usage credit, not a permanent free tier. No Korea region is listed on its pricing pages.</p>
+
+<h2 id="render">4. Render — predictable fixed prices</h2>
+<p>Render charges a fixed monthly price per instance type. The cheapest paid web service is <b>$7/month</b> (0.5 CPU, 512MB); the smallest paid Postgres is <b>$6/month</b> (256MB, 100 connections) plus $0.30/GB storage. The Hobby workspace is $0 plus compute; free web services get 512MB and spin down after 15 minutes without inbound traffic (750 free instance hours per workspace per month), and free Postgres databases expire 30 days after creation with no backups. Pro workspace is $25/month with unlimited members; included bandwidth is 5GB on Hobby (25GB on Pro) with $0.15/GB overage. No Korea region is listed.</p>
+
+<h2 id="fly">5. Fly.io — cheapest tiny always-on machine</h2>
+<p>Fly.io runs Docker images on micro-VMs billed per second while running. The smallest <code>shared-cpu-1x</code> machine with 256MB is <b>$2.19/month</b>; 512MB is $3.69; 1GB $6.70; <code>shared-cpu-2x</code> 2GB $13.39. Managed Postgres starts at <b>$4/month</b> (Developer, 256MB, storage included, no point-in-time restore); the next tier is $38/month. Outbound traffic is $0.02/GB in North America and Europe and $0.04/GB in Asia-Pacific. A stopped or suspended machine costs $0.15/GB-month for its root filesystem; the Free plan introduced Nov 23, 2026 gives $1 credit once without a card and $5 of monthly usage with a card, for one member and up to three machines. No Korea region is listed; the nearest are Tokyo and Singapore.</p>
+
+<h2 id="cloudrun">6. Google Cloud Run — generous free tier, Seoul is Tier 2</h2>
+<p>Cloud Run's free tier is the most generous: per billing account, <b>180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests per month</b>, and instances scale to zero when there is no traffic. Beyond that, Google applies Tier 2 pricing in <code>asia-northeast3</code> (Seoul): request-based vCPU around $0.121 per vCPU-hour, memory $0.0126 per GiB-hour and $0.40 per million requests; instance-based vCPU $0.07776 per vCPU-hour and memory $0.00864 per GiB-hour. A 1 vCPU / 2GiB service busy 730 hours works out to roughly $107/month (request-based) or $69/month (instance-based) before the free allowance. Cloud Run has no managed Postgres or object storage of its own — you add Cloud SQL and Cloud Storage, which makes the small-app stack heavier than the other four options.</p>
+
+<h2 id="worked">7. Worked bill — one 512MB app, 1GB Postgres, 5GB traffic</h2>
+<div class="tbl"><table>
+<thead><tr><th>Platform and plan</th><th>Compute</th><th>Database</th><th>Storage / traffic</th><th>Monthly total</th></tr></thead>
+<tbody>
+<tr><td class="n">OnPod Hobby + Dev Postgres</td><td>₩14,175 (0.5 vCPU·512MB, VAT incl.)</td><td>₩0 (Dev, 10GB)</td><td>Included (5GB traffic)</td><td><b>₩14,175 ≈ $10.50</b></td></tr>
+<tr><td class="n">OnPod Hobby + Basic Postgres</td><td>₩14,175</td><td>₩27,000 (50GB)</td><td>Included</td><td><b>₩41,175 ≈ $30.50</b></td></tr>
+<tr><td class="n">Fly.io 512MB + Managed Postgres Developer</td><td>$3.69</td><td>$4.00 (256MB, storage incl.)</td><td>$0.10 (5GB × $0.02)</td><td><b>$7.79</b></td></tr>
+<tr><td class="n">Render Starter + Postgres 256MB</td><td>$7.00</td><td>$6.00 + $0.30 (1GB storage)</td><td>Included (5GB)</td><td><b>$13.30</b></td></tr>
+<tr><td class="n">Railway Hobby (usage)</td><td>$10.00 (0.5 vCPU×$20) + $5.00 (0.5GB×$10)</td><td>$2.65 (0.25GB×$10 + 1GB×$0.15)</td><td>$0.25 (5GB×$0.05)</td><td><b>≈$17.90</b> (includes $5 credit)</td></tr>
+<tr><td class="n">Google Cloud Run (no DB/storage)</td><td>Free tier if under 180K vCPU-s / 2M req; always-on Seoul ≈ $40+</td><td>Cloud SQL extra</td><td>Cloud Storage extra</td><td><b>$0–$40+</b> before DB</td></tr>
+</tbody></table></div>
+<p>The standouts are Fly.io for price and OnPod for Korean residency with a free 10GB database. Render's fixed price is easy to budget; Railway is the most expensive for a single tiny app but the most flexible for multi-service projects. Hidden line items: OnPod's Dev Postgres pauses after 30 days of no use and is one per account; Render's free Postgres expires after 30 days; Railway's Hobby includes $5 of usage.</p>
+
+<h2 id="checklist">8. Choosing checklist</h2>
+<ol class="steps">
+  <li><b>Data residency.</b> If data must stay in Korea, use OnPod (Seoul/Incheon/Gwangju) or Cloud Run asia-northeast3; Railway, Render and Fly.io list no Korea region.</li>
+  <li><b>Billing currency and tax invoice.</b> Korean businesses need a tax invoice and won payment. OnPod issues VAT-split tax invoices in won; foreign platforms bill in USD and the Korean buyer self-assesses VAT.</li>
+  <li><b>Idle pattern.</b> Apps used a few hours a week suit OnPod's free sleeping app, Cloud Run scale-to-zero or Fly.io auto-stop; always-on bots should compare Hobby/Starter prices.</li>
+  <li><b>Database size.</b> OnPod's free Dev Postgres includes 10GB (Render free 1GB expires in 30 days); Fly's Developer plan is $4 with no point-in-time restore.</li>
+  <li><b>Object storage.</b> Only OnPod bundles S3-compatible storage (₩45/GB-month private, ₩60 public with unlimited CDN) — the others require Cloudflare R2, Backblaze B2 or S3 as a separate bill.</li>
+  <li><b>Dockerfile build.</b> All five accept a Dockerfile, but OnPod can build on its server without local Docker; Render and Railway build from Git automatically.</li>
+  <li><b>Spend cap.</b> Set a monthly spending limit — OnPod defaults to ₩500,000/month per app and ₩2,000,000 per account; Railway requires you to set one.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What is the cheapest way to host a small Docker app with a Postgres database in Korea?</summary><p>OnPod's Hobby plan at ₩14,175/month (0.5 vCPU, 512MB, VAT included) with the free Dev Postgres (10GB) is the cheapest Korean-located option in this comparison — about $10.50/month. If residency does not matter, Fly.io at $7.79/month (512MB + $4 Managed Postgres) is slightly cheaper.</p></details>
+  <details><summary>Does OnPod really have no monthly base fee?</summary><p>Yes — OnPod states there is no base fee, minimum or cancellation fee; you prepay credits and are charged only while a server runs (per hour or per minute). Stopped pods still bill disk storage (₩200/GB-month for a stopped pod disk; about ₩400/month for a paused Hobby app), and paid Postgres plans keep billing until deleted.</p></details>
+  <details><summary>Is Google Cloud Run free for a small app?</summary><p>Light traffic usually stays inside the free tier: 180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests per month per billing account. An always-on 1 vCPU/2GiB service in Seoul (Tier 2) costs roughly $69–$107/month before the free allowance.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://onpod.ai/" target="_blank" rel="noopener nofollow">OnPod — 바이브코딩 앱 배포 (home and pricing)</a><span class="d">No fixed monthly fee; Hobby ₩14,175/mo (0.5 vCPU·512MB, VAT incl.), Standard ₩42,525, Pro ₩103,950, Business ₩207,900; free Dev Postgres 10GB; Basic ₩27,000; S3 ₩45/₩60 per GB-month; 2026-12-16 comparison table</span></li>
+  <li><a class="t" href="https://console.onpod.ai/docs/billing" target="_blank" rel="noopener nofollow">OnPod — Billing basics (docs)</a><span class="d">Prepaid credits, VAT included, stopped disk ₩200/GB-month, data disk ₩236/GB-month, backups ₩76/GB-month, public ports ₩2,700/month + ₩198/GB, spend caps</span></li>
+  <li><a class="t" href="https://render.com/pricing" target="_blank" rel="noopener nofollow">Render — Pricing (Dec 2026)</a><span class="d">Web service $7/$25/$85; Postgres $6/$19/$40; free web 512MB spins down 15 min, free Postgres expires in 30 days; Pro workspace $25</span></li>
+  <li><a class="t" href="https://deplane.io/research/paas-pricing-small-app" target="_blank" rel="noopener nofollow">Deplane — PaaS entry plans compared (Dec 7, 2026)</a><span class="d">Railway free $5 usage (Dec 4), Hobby $5, Pro $20, $20/vCPU-month, $10/GB-mo, $0.05/GB egress; Fly.io Free plan (Nov 23) and $2.19 machine</span></li>
+  <li><a class="t" href="https://www.prisma.io/blog/app-hosting-platforms-with-managed-postgres-2026" target="_blank" rel="noopener nofollow">Prisma — App hosting platforms with managed Postgres (Sep 30, 2026)</a><span class="d">Railway, Render, Fly.io pricing and database terms</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing comparison checked on 2026-12-29 (KST). Prices, free-tier limits and regional availability change frequently; USD amounts are converted at ₩1,350 for comparison only. Confirm current rates, VAT and contract terms with each provider before deploying.</div>

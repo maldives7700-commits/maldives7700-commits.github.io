@@ -1,0 +1,116 @@
+<p class="lead">For AI apps, object storage is where bills hide: a photo, an audio clip or a generated PDF costs pennies to store and dollars to serve. The headline $/GB-month tells you little without the <b>egress price</b>, <b>request fees</b>, <b>minimums</b> and <b>region</b>. This guide compares six S3-compatible options — Cloudflare R2 (whose storage price rises on Jan 1, 2027), Backblaze B2, AWS S3, Wasabi, Supabase Storage and OnPod's Korea-local S3 — and prices three real workloads: a small media bucket, a 2TB-egress download site and a 10TB backup.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>Dec 29, 2026 (KST) · Cloudflare changelog (Dec 8, 2026), Upstash comparison (Dec 9, 2026), Lizard (Dec 13, 2026), wati.dev (Dec 22, 2026), OnPod docs (Dec 2026)</dd></div>
+  <div><dt>Compared</dt><dd>Cloudflare R2, Backblaze B2, AWS S3 Standard, Wasabi, Supabase Storage (Pro), OnPod S3-compatible</dd></div>
+  <div><dt>Billing units</dt><dd>Storage per GB-month (1TB = 1,000GB), egress per GB to the internet, Class A (write/list) and Class B (read) per million requests</dd></div>
+  <div><dt>Bottom line</dt><dd>Cheapest storage is B2 ($6.95/TB) and Wasabi ($7.99/TB, 1TB min); cheapest egress is R2 and OnPod's public CDN bucket. For a 100GB bucket with 50GB egress, B2 costs <b>$0.70</b> and R2 (2027) <b>$3.02</b>, versus S3's <b>$3.60</b> and a 1TB-minimum Wasabi at $7.99.</dd></div>
+  <div><dt>Caution</dt><dd>Prices are for US East / regional equivalents unless marked. Wasabi's and B2's free egress have fair-use conditions; check them against your traffic pattern.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="table">1. At-a-glance rate card (December 2026 → 2027)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Storage / GB-month</th><th>Egress to internet</th><th>Requests</th><th>Free tier / minimum</th><th>Korea-local</th></tr></thead>
+<tbody>
+<tr><td class="n">Cloudflare R2 Standard</td><td>$0.015 → <b>$0.0185</b> from Jan 1, 2027 (new subs); existing PAYG until Mar 15, 2027; IA $0.01</td><td><b>Free</b></td><td>Class A $4.50/1M; Class B $0.36/1M; IA $9.00 / $0.90</td><td>Free 10GB, 1M Class A, 10M Class B/month; no minimum</td><td>No (global edge)</td></tr>
+<tr><td class="n">Backblaze B2</td><td><b>$6.95/TB</b> ($0.00695/GB)</td><td>Free up to 3× average stored, then $0.01/GB; free via CDN partners</td><td>Class A/B/C free; Class D $0.004/10K (first 2,500/day free)</td><td>First 10GB free; no minimum</td><td>No</td></tr>
+<tr><td class="n">AWS S3 Standard (us-east-1)</td><td><b>$0.023</b> (first 50TB); IA $0.0125; Glacier Instant $0.004</td><td>First 100GB/mo free, then ~<b>$0.09/GB</b></td><td>PUT $0.005/1K; GET $0.0004/1K</td><td>No standalone free tier beyond 100GB egress; no minimum</td><td>Yes — Seoul region available (higher $/GB)</td></tr>
+<tr><td class="n">Wasabi</td><td><b>$7.99/TB</b> ($0.00799/GB)</td><td>Free while monthly egress ≤ active storage (fair use)</td><td>Free</td><td><b>1TB minimum</b>; 90-day minimum storage</td><td>No</td></tr>
+<tr><td class="n">Supabase Storage (Pro)</td><td>100GB included, then <b>$0.0213/GB</b></td><td>250GB + 250GB cached included; then $0.09/GB ($0.03 cached)</td><td>Not listed separately</td><td>Free: 1GB stored, 5GB egress; Pro from $25/mo</td><td>No</td></tr>
+<tr><td class="n">OnPod S3-compatible (Korea)</td><td><b>₩45/GB</b> private (~$0.033) · <b>₩60/GB</b> public (~$0.044) with unlimited CDN; uploads free</td><td>Public CDN <b>free/unlimited</b>; gateway downloads ₩198/GB (~$0.147); direct R2 free</td><td>Free</td><td>No free storage tier; KRW, VAT included</td><td><b>Yes</b> — Seoul/Gwangju, KRW, tax invoice</td></tr>
+</tbody></table></div>
+<p>USD conversion at ₩1,350. AWS S3's price table did not display in some checks; the $0.023/GB us-east-1 rate is AWS's long-standing list price and should be confirmed in the AWS calculator for your region. Supabase's egress assumes cached downloads; uncached egress is billed at $0.09/GB.</p>
+
+<h2 id="r2">2. Cloudflare R2 — free egress, storage price rises in January 2027</h2>
+<ul>
+  <li><b>What changes:</b> R2 Standard storage goes from $0.015 to <b>$0.0185 per GB-month</b>. Subscriptions started or renewed on or after <b>January 1, 2027</b> pay the new rate from the start; existing pay-as-you-go subscriptions keep $0.015 until <b>March 15, 2027</b>; contract customers keep contract rates until renewal.</li>
+  <li><b>What does not change:</b> egress stays free at any volume; Class A $4.50/million and Class B $0.36/million requests; Infrequent Access $0.01/GB-month plus $0.01/GB retrieval; free 10GB, 1M Class A and 10M Class B per month.</li>
+  <li><b>Fine print:</b> each read is a Class B operation; public <code>r2.dev</code> URLs are for non-production use, so production traffic should go through a custom domain; usage rounds up to the next unit.</li>
+  <li><b>Who wins:</b> apps that serve large files to users (images, audio, video, model outputs) — storage is a few cents per GB and egress never bills. Apps with huge request counts should watch Class A/B fees.</li>
+</ul>
+
+<h2 id="b2">3. Backblaze B2 — cheapest per TB, 3× free egress</h2>
+<ul>
+  <li>$6.95 per TB-month ($0.00695/GB), billed per 30 days; first 10GB free; no minimum file size or storage duration.</li>
+  <li>Egress is free up to <b>three times your average stored data</b> per month; beyond that $0.01/GB. A 100GB bucket serves 300GB/month free; a 1TB bucket serves 3TB.</li>
+  <li>Class A, B and C API calls are free on pay-as-you-go; Class D calls cost $0.004 per 10,000, first 2,500 a day free. Traffic through Cloudflare, Fastly, bunny.net and other CDN partners is free.</li>
+  <li><b>Who wins:</b> storage-heavy, read-moderate workloads — backups, user uploads, document archives, AI datasets — where egress stays under 3× storage.</li>
+</ul>
+
+<h2 id="s3">4. AWS S3 — the default, with the most expensive egress</h2>
+<ul>
+  <li>Standard storage $0.023/GB-month for the first 50TB (us-east-1); Standard-IA $0.0125/GB (30-day minimum, retrieval $0.01/GB); Glacier Instant Retrieval $0.004/GB (90-day minimum, $0.03/GB retrieval); Intelligent-Tiering moves objects down after 30/90 days unread.</li>
+  <li>Internet egress: first 100GB/month free across the AWS account, then about $0.09/GB for the next 10TB, tapering to $0.05/GB above 150TB. Transfer to CloudFront is free.</li>
+  <li>Requests: $5 per million PUT/LIST, $0.40 per million GET in this calculator's units (about $0.005 and $0.0004 per 1,000).</li>
+  <li><b>Who wins:</b> teams already deep in AWS (IAM, VPC, CloudFront, S3 Tables, Bedrock) and workloads where egress is small or served through CloudFront. Serving 1TB directly to the internet costs about $81 in egress alone.</li>
+</ul>
+
+<h2 id="wasabi">5. Wasabi — flat $7.99/TB with conditions</h2>
+<ul>
+  <li>$7.99 per TB-month ($0.00799/GB) pay-as-you-go, billed per GB per day; no egress or request fees while monthly egress is ≤ active storage.</li>
+  <li><b>Three conditions:</b> 1TB minimum charge per account (a 50GB bucket still pays for 1TB), 90-day minimum storage duration (deleting an object after 10 days bills the remaining 80), and a fair-use egress policy — use cases whose egress regularly exceeds stored data may be limited or suspended.</li>
+  <li>Reserved capacity starts at 25TB blocks with a 30-day minimum.</li>
+  <li><b>Who wins:</b> backups and internal archives above 1TB with light downloads. <b>Who loses:</b> public download sites and small buckets.</li>
+</ul>
+
+<h2 id="supabase">6. Supabase Storage — bundled with the database</h2>
+<ul>
+  <li>Free plan: 1GB stored, 5GB egress. Pro from $25/month includes 100GB storage, 250GB egress plus 250GB cached egress; beyond that $0.0213/GB storage and $0.09/GB egress ($0.03/GB cached).</li>
+  <li>Best when you already pay for Supabase Pro for the Postgres database and auth, and your media is under 100GB with modest egress — storage becomes one line on the same bill.</li>
+  <li>For heavy media, a dedicated object store (R2/B2) attached to the same app is usually cheaper.</li>
+</ul>
+
+<h2 id="onpod">7. OnPod S3-compatible — Korea-local, two very different egress paths</h2>
+<ul>
+  <li><b>Works with existing S3 tools:</b> change the endpoint and keep using <code>aws-cli</code> or <code>boto3</code>; uploads are free; no per-request fees.</li>
+  <li><b>Private bucket:</b> ₩45/GB-month (~$0.033/GB) to store; downloads through the gateway (<code>api.onpod.ai/s3</code>) cost <b>₩198/GB (~$0.147/GB)</b>, which is higher than S3's $0.09/GB. Connecting R2 directly has free egress.</li>
+  <li><b>Public bucket:</b> ₩60/GB-month (~$0.044/GB) with unlimited, free delivery through OnPod's CDN (<code>pub.onpod.ai</code>) — the right choice for user-facing images, video and generated files that can be public.</li>
+  <li><b>Why pay more per GB?</b> Data stays in Korea (Seoul/Gwangju), billed in won with VAT included and a tax invoice — a requirement for many Korean public-sector and enterprise workloads.</li>
+</ul>
+
+<h2 id="workloads">8. Three workloads costed</h2>
+<div class="tbl"><table>
+<thead><tr><th>Workload</th><th>R2 (2027)</th><th>B2</th><th>S3</th><th>Wasabi</th><th>Supabase Pro</th><th>OnPod (Korea)</th></tr></thead>
+<tbody>
+<tr><td class="n">A. 100GB stored, 50GB egress, 2M GET, 100K PUT</td><td>$1.85 + $0.45 + $0.72 = <b>$3.02</b></td><td><b>$0.70</b></td><td>$2.30 + $0 ($100GB egress free) + $0.50 + $0.80 = <b>$3.60</b></td><td>$7.99 (1TB min)</td><td>$25 (Pro, 100GB + egress incl.)</td><td>Public ₩6,000 (~$4.44); private + gateway ₩14,400 (~$10.67)</td></tr>
+<tr><td class="n">B. 1TB stored, 2TB egress, 10M GET, 1M PUT</td><td>$18.50 + $4.50 + $3.60 = <b>$26.60</b></td><td><b>$6.95</b> (2TB ≤ 3TB free; requests free)</td><td>$23 + ~$171 egress + $5 + $4 = <b>≈$203</b></td><td>$7.99 — egress 2TB &gt; stored 1TB (not a good fit)</td><td>~$25 + $19.68 storage + egress ~$37.50 = <b>≈$82</b></td><td>Public ₩60,000 (~$44.44), CDN unlimited; private ₩45,000 + ₩396,000 gateway = ₩441,000 (~$327)</td></tr>
+<tr><td class="n">C. 10TB backup, 200GB restore/month</td><td>Standard $185 + egress $0; IA $100 + $20 retrieval = <b>$120</b></td><td><b>$69.50</b> (egress ≤30TB free)</td><td>S3 Standard $230 + egress ~$9 = $239; Glacier IR $40 + $6 retrieval = <b>$46</b></td><td>$79.90</td><td>—</td><td>₩450,000 (~$333) storage + gateway ₩39,600</td></tr>
+</tbody></table></div>
+<p>Read the three rows together: <b>B2 wins storage-heavy workloads (A, C); R2 wins request-heavy public serving (B); S3 only makes sense inside AWS or with Glacier for cold data; Wasabi's 1TB minimum kills small buckets; OnPod is the residency choice, best used with public buckets for delivery.</b></p>
+
+<h2 id="checklist">9. Checklist before you pick a bucket</h2>
+<ol class="steps">
+  <li><b>Estimate the egress ratio</b> (monthly downloads ÷ stored data). Above 1× → R2, B2 (up to 3×) or OnPod public CDN. Below 0.3× → B2, Wasabi or S3 Glacier.</li>
+  <li><b>Count requests.</b> AI apps that write one object per request pay more in Class A fees on R2 than in storage. Batch or aggregate small files.</li>
+  <li><b>Check minimums.</b> Wasabi: 1TB and 90 days. R2: none. B2: none.</li>
+  <li><b>Check lifecycle and versions.</b> Noncurrent versions and incomplete multipart uploads accumulate; set expiry rules.</li>
+  <li><b>Check residency and invoicing.</b> Korea-local storage is OnPod (₩, VAT incl., tax invoice) or AWS Seoul (higher price); others are US/EU/global.</li>
+  <li><b>Check the 2027 R2 change.</b> Budget $0.0185/GB-month for new R2 subscriptions from Jan 1, 2027 ($0.015 until Mar 15, 2027 for existing ones).</li>
+  <li><b>Test restore speed.</b> Glacier IR and R2 IA charge retrieval and have minimum durations; verify restore time meets your RTO.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is Cloudflare R2 increasing its price in 2027?</summary><p>Yes. R2 Standard storage rises from $0.015 to $0.0185 per GB-month. New or renewed pay-as-you-go subscriptions pay the new rate from January 1, 2027; existing subscriptions keep $0.015 until March 15, 2027. Egress stays free, request prices are unchanged, and Infrequent Access remains $0.01/GB-month.</p></details>
+  <details><summary>Which S3-compatible storage is cheapest for a 100GB bucket?</summary><p>Backblaze B2: $0.70/month with 50GB egress free under its 3× rule. Cloudflare R2 (2027 rate) is about $3.02 including request fees; AWS S3 is about $3.60. Wasabi charges a 1TB minimum ($7.99/month), and Supabase Storage requires the $25 Pro plan.</p></details>
+  <details><summary>Why does Wasabi say "free egress" but may not fit public downloads?</summary><p>Wasabi's pricing FAQ says a use case fits when monthly egress is no more than the active storage volume; cases that regularly exceed that may be limited or suspended. A site storing 1TB and serving 2TB a month is outside the fair-use guideline — use R2, B2 or OnPod's public CDN bucket instead.</p></details>
+  <details><summary>How does OnPod's S3-compatible storage bill?</summary><p>₩45/GB-month for a private bucket, ₩60/GB-month for a public bucket with unlimited CDN delivery; uploads free; gateway downloads from a private bucket ₩198/GB; direct R2 egress free. Prices include VAT and are billed in won with a tax invoice. It is the option for Korea-resident data.</p></details>
+  <details><summary>Can I move between providers later?</summary><p>All of these speak the S3 API (change the endpoint and keys), and most charge little or nothing for data upload, so migration is mostly time. Check egress cost for the move itself: R2 charges $0, B2 gives 3× free, S3 charges about $0.09/GB, and OnPod's gateway charges ₩198/GB.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/" target="_blank" rel="noopener nofollow">Cloudflare — Updates to R2 pricing in 2027 (Dec 8, 2026)</a><span class="d">$0.015 → $0.0185/GB-month; Jan 1, 2027 new subscriptions, Mar 15, 2027 existing; IA $0.01; Class A $4.50/1M, Class B $0.36/1M; egress free</span></li>
+  <li><a class="t" href="https://upstash.com/kb/object-storage-pricing-comparison" target="_blank" rel="noopener nofollow">Upstash — Object storage pricing compared (Dec 9, 2026)</a><span class="d">B2 $6.95/TB, 3× free egress; S3 $0.023 + $0.09/GB; Wasabi $7.99/TB, 1TB min, 90-day; Supabase Pro $0.0213/GB, $0.09/$0.03 egress; free tiers</span></li>
+  <li><a class="t" href="https://lizard.build/blog/s3-compatible-storage" target="_blank" rel="noopener nofollow">Lizard — Best S3-compatible storage 2026 (Dec 13, 2026)</a><span class="d">1TB stored + 2TB egress + 10M GET + 1M PUT: B2 $6.88, R2 $14.85–18.32, Wasabi $7.99 with conditions</span></li>
+  <li><a class="t" href="https://wati.dev/object-storage-cost-calculator/" target="_blank" rel="noopener nofollow">wati.dev — S3 vs R2 vs B2 vs Wasabi cost calculator (Dec 22, 2026)</a><span class="d">Request prices, Glacier/IA tiers, R2 2027 switch date, Wasabi fair-use</span></li>
+  <li><a class="t" href="https://onpod.ai/" target="_blank" rel="noopener nofollow">OnPod — product page and S3-compatible storage (Dec 2026)</a><span class="d">₩45/GB-month private, ₩60/GB-month public + unlimited CDN, uploads free, gateway ₩198/GB, direct R2 free, KRW/VAT incl./tax invoice</span></li>
+  <li><a class="t" href="https://console.onpod.ai/docs/billing" target="_blank" rel="noopener nofollow">OnPod — Billing basics</a><span class="d">Object storage rates and gateway download pricing</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing comparison checked on 2026-12-28 and 2026-12-29 (KST). Cloud storage prices, request rates and minimums change; USD conversions at ₩1,350 are approximate. Confirm current rates, fair-use policies and regional availability with each provider before moving production data.</div>
