@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TTFT and TPOT SLOs for LLM APIs in 2027: p95 Budgets, Error Budgets and Token-Aware Autoscaling That Cuts Violations From 63.5% to 3.7%</title>
+<meta name="description" content="New LLM replicas take 2–10 minutes to start, so reactive autoscaling is structurally late. In a Kubernetes test, reactive KEDA scaling hit 63.5% TTFT SLO violations (p95 24.0 s) while a delay-aware predictive controller started 45 seconds earlier and cut violations to 3.7% (p95 1.6 s). This guide sets TTFT/TPOT p95 budgets by use case, converts 99.5% SLOs into a 3 h 36 min monthly error budget, lists the metrics to export from vLLM/SGLang, and covers SLO-qualified goodput and the cost of over-provisioning.">
+<meta name="keywords" content="TTFT SLO, TPOT SLO, LLM autoscaling, predictive autoscaling LLM, KEDA vLLM, error budget SLO, p95 TTFT, token-aware demand, SLO-qualified goodput, LLM serving SLA 2027">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="TTFT and TPOT SLOs for LLM APIs in 2027: p95 Budgets, Error Budgets and Token-Aware Autoscaling That Cuts Violations From 63.5% to 3.7%">
+<meta property="og:description" content="New LLM replicas take 2–10 minutes to start, so reactive autoscaling is structurally late. In a Kubernetes test, reactive KEDA scaling hit 63.5% TTFT SLO violations (p95 24.0 s) while a delay-aware predictive controller started 45 seconds earlier and cut violations to 3.7% (p95 1.6 s). This guide sets TTFT/TPOT p95 budgets by use case, converts 99.5% SLOs into a 3 h 36 min monthly error budget, lists the metrics to export from vLLM/SGLang, and covers SLO-qualified goodput and the cost of over-provisioning.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-ttft-tpot-slo-error-budget-autoscaling-llm-2027.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-ttft-tpot-slo-error-budget-autoscaling-llm-2027.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"TTFT and TPOT SLOs for LLM APIs in 2027: p95 Budgets, Error Budgets and Token-Aware Autoscaling That Cuts Violations From 63.5% to 3.7%","item":"https://maldives7700-commits.github.io/guides/en-ttft-tpot-slo-error-budget-autoscaling-llm-2027.html"}]},{"@type":"Article","headline":"TTFT and TPOT SLOs for LLM APIs in 2027: p95 Budgets, Error Budgets and Token-Aware Autoscaling That Cuts Violations From 63.5% to 3.7%","description":"New LLM replicas take 2–10 minutes to start, so reactive autoscaling is structurally late. In a Kubernetes test, reactive KEDA scaling hit 63.5% TTFT SLO violations (p95 24.0 s) while a delay-aware predictive controller started 45 seconds earlier and cut violations to 3.7% (p95 1.6 s). This guide sets TTFT/TPOT p95 budgets by use case, converts 99.5% SLOs into a 3 h 36 min monthly error budget, lists the metrics to export from vLLM/SGLang, and covers SLO-qualified goodput and the cost of over-provisioning.","url":"https://maldives7700-commits.github.io/guides/en-ttft-tpot-slo-error-budget-autoscaling-llm-2027.html","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-ttft-tpot-slo-error-budget-autoscaling-llm-2027.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What TTFT and TPOT should I target?","acceptedAnswer":{"@type":"Answer","text":"For streaming chat, TTFT p95 of 1–2 s and TPOT p95 of 30–50 ms (20–33 tok/s); for RAG with long context, TTFT p95 up to 3 s; for voice agents, TTFT under 500 ms and TPOT ≤ 30 ms; for batch jobs, latency is not constrained but TPOT ≤ 100 ms is a reasonable cap. Always measure p95, not mean."}},{"@type":"Question","name":"Why do reactive autoscalers miss LLM SLOs?","acceptedAnswer":{"@type":"Answer","text":"New replicas need 2–10 minutes to load model weights, so by the time a queue forms it is already too late. In a Kubernetes test, reactive KEDA scaling detected the burst at 90 s and capacity arrived at 150 s, producing 63.5% TTFT violations; a lookahead controller started at 45 s and cut violations to 3.7%."}},{"@type":"Question","name":"What signal predicts a TTFT breach best?","acceptedAnswer":{"@type":"Answer","text":"Token-aware active demand (running + waiting requests weighted by tokens) combined with KV-cache utilization and a lookahead equal to replica startup time. Context length through KV pressure degrades TTFT far more than request rate at the same throughput."}},{"@type":"Question","name":"How is an error budget calculated for a 99.5% SLO?","acceptedAnswer":{"@type":"Answer","text":"In a 30-day month, 0.5% of the time is 3 hours 36 minutes. A 99.9% SLO allows 43 min 12 s and a 99.0% SLO 7 h 12 min. Track request-level good ratio and 5-minute p95 breach flags, and freeze latency-affecting deploys when half the budget is spent in a week."}},{"@type":"Question","name":"What is SLO-qualified goodput?","acceptedAnswer":{"@type":"Answer","text":"Valid output tokens per second at the highest load that still satisfies p95 TTFT, p95 TPOT, p95 end-to-end latency and success rate. It prevents comparing peak throughput numbers that violate latency targets, and pairs with a quality check against a low-load reference."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">LLM SERVING SLO · TTFT / TPOT · AUTOSCALING · 2027</p>
+<h1>TTFT and TPOT SLOs for LLM APIs in 2027: p95 Budgets, Error Budgets and Token-Aware Autoscaling That Cuts Violations From 63.5% to 3.7%</h1>
+<p class="postmeta"><b>2026-12-29 확인</b> · 읽는 시간 약 26분 · 공식 출처 4곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">An LLM serving SLO is two numbers, not one: <b>TTFT</b> (time to first token — queue + prefill + KV transfer) and <b>TPOT</b> (time per output token — decode speed). A new replica takes <b>2 to 10 minutes</b> to start, so reactive autoscaling that waits for a queue is structurally late. In one 2026 Kubernetes experiment, reactive KEDA scaling hit <b>63.5% TTFT SLO violations (p95 24.0 s)</b>; a delay-aware predictive controller started scaling 45 seconds earlier and cut violations to <b>3.7% (p95 1.6 s)</b>. This guide sets the p95 budgets, the error-budget math, and the signals that actually predict a breach.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · arXiv 2609.20874 (1 Oct 2026, predictive K8s autoscaling), arXiv 2609.20957 (17 Sep 2026, queueing-model autoscaling), OpenDC-Infer-LC (EMNLP 2026 industry track), arXiv 2603.04716 (SLO-aware PD allocation)</dd></div>
+  <div><dt>Why reactive fails</dt><dd>New LLM replicas need <b>2–10 minutes</b> to load multi-gigabyte weights; queue-based autoscaling reacts after the queue has formed</dd></div>
+  <div><dt>Measured: reactive vs predictive</dt><dd>Kubernetes, Qwen2.5-7B, A100 40 GB, vLLM, 1–4 replicas, 60 s startup delay, 5→15→5 QPS over 5 min: KEDA-Queue <b>63.5%</b> TTFT violations, p95 24.0 s, detects t≈90 s, capacity ready t≈150 s; predictive lookahead <b>3.7%</b>, p95 1.6 s, detects t≈45 s, ready t≈105 s</dd></div>
+  <div><dt>Simulation across 5 seeds</dt><dd>EWMA (α = 0.3) + delay-aware lookahead + UCB margin cut TTFT violations from 53% (reactive QPS-based) to <b>0.5%</b>; lookahead alone is the largest factor (14× reduction); Kalman filter variants do not consistently improve the cost–SLO tradeoff</dd></div>
+  <div><dt>Queueing-model controller</dt><dd>Predicts ITL within ~5% (Llama-3.1-8B) and 8% (Qwen2.5-14B), TTFT within 14–16% on H100; on an OpenShift H100 cluster tracking a 4× ramp it missed <b>1 of 127</b> control cycles; a decode-throughput-only autoscaler missed 27 of 128 cycles</dd></div>
+  <div><dt>SLO-qualified goodput</dt><dd>OpenDC-Infer-LC ranks a deployment only if p95 TTFT, p95 TPOT, p95 end-to-end latency and success rate all meet the SLO profile — raw tokens/s that violate latency are not counted</dd></div>
+  <div><dt>Error-budget math (30 days)</dt><dd>99.9% = 43 min 12 s · 99.5% = 3 h 36 min · 99% = 7 h 12 min of allowed SLO breach per month</dd></div>
+  <div><dt>Typical SLO profiles</dt><dd>Streaming chat: TTFT p95 ≤ 1–2 s, TPOT ≤ 30–50 ms (20–33 tok/s) · RAG / long context: TTFT p95 ≤ 3 s, TPOT ≤ 50 ms · Voice agent: TTFT ≤ 500 ms, TPOT ≤ 30 ms · Batch: TTFT unconstrained, TPOT ≤ 100 ms</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#define">1. Define the SLO on the right percentile and boundary</a></li>
+<li><a href="#budget">2. Turn SLOs into an error budget</a></li>
+<li><a href="#signals">3. The four signals a predictive autoscaler needs</a></li>
+<li><a href="#metrics">4. Metrics to export from vLLM / SGLang</a></li>
+<li><a href="#cost">5. The cost side: over-provisioning vs violations</a></li>
+<li><a href="#slo_infer">6. Measuring SLO-qualified goodput</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="define">1. Define the SLO on the right percentile and boundary</h2>
+<p>TTFT and TPOT are measured per request, but the SLO is on a percentile over a window — usually p95 over 5 or 15 minutes. Three details decide whether the number means anything:</p>
+<ul>
+  <li><b>Where TTFT ends:</b> include queue wait, tokenisation, prefill and (if disaggregated) KV transfer. Exclude network time from client to edge only if the client measures; otherwise add it.</li>
+  <li><b>TPOT definition:</b> (end-to-end latency − TTFT) ÷ (output tokens − 1). Report p95; p50 TPOT hides queueing spikes.</li>
+  <li><b>Window:</b> 5-minute windows catch spikes; monthly aggregates hide them. Keep both a monthly error budget and a 5-minute alarm.</li>
+</ul>
+<div class="tbl"><table>
+<thead><tr><th>Use case</th><th>TTFT p95</th><th>TPOT p95</th><th>Why</th><th>Main lever</th></tr></thead>
+<tbody>
+<tr><td>Streaming chat UI</td><td>1–2 s</td><td>30–50 ms</td><td>First token appears fast; sustained 20–33 tok/s reads naturally</td><td>Prefix cache, queue admission, chunked prefill</td></tr>
+<tr><td>RAG with 8–32K context</td><td>2–3 s</td><td>50 ms</td><td>Prefill dominates TTFT; long prompts vary 10×</td><td>Prefill–decode disaggregation, prompt compression</td></tr>
+<tr><td>Voice agent</td><td>&lt; 500 ms</td><td>≤ 30 ms</td><td>Conversational turn-taking; humans notice &gt; 700 ms silence</td><td>Small model, warm replicas, region proximity</td></tr>
+<tr><td>Agent with tool loops</td><td>2–5 s per step</td><td>30–50 ms</td><td>Many short calls; step latency multiplies</td><td>Batch/caching, router to small model</td></tr>
+<tr><td>Batch / offline evaluation</td><td>None</td><td>≤ 100 ms</td><td>Throughput matters, not latency</td><td>Batch API, lower-cost hardware</td></tr>
+</tbody></table></div>
+
+<h2 id="budget">2. Turn SLOs into an error budget</h2>
+<p>An SLO of 99.5% per month allows <b>3 hours 36 minutes</b> of breach. Define "breach" precisely: the fraction of requests in a 5-minute window whose TTFT p95 exceeds the target, or the fraction of individual requests above target? Most teams track both: a request-level ratio (good requests ÷ total) and a window-level p95 breach flag.</p>
+<div class="tbl"><table>
+<thead><tr><th>Monthly SLO</th><th>Allowed bad time</th><th>Equivalent per week</th><th>What uses it up</th></tr></thead>
+<tbody>
+<tr><td>99.9%</td><td>43 min 12 s</td><td>≈10 min 5 s</td><td>One bad deploy or cold-start storm</td></tr>
+<tr><td>99.5%</td><td>3 h 36 min</td><td>≈50 min 24 s</td><td>Two or three traffic spikes with late scale-up</td></tr>
+<tr><td>99.0%</td><td>7 h 12 min</td><td>≈1 h 41 min</td><td>Regular peak-hour breaches — a sign to fix capacity</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Error budget policy.</b> If more than half the budget is spent in a week, freeze latency-affecting deploys for that model and put capacity work first. This is how SLOs change behavior instead of becoming a dashboard nobody reads.</p>
+
+<h2 id="signals">3. The four signals a predictive autoscaler needs</h2>
+<p>The October 2026 study decomposed predictive autoscaling into four factors and measured each in isolation. The practical version:</p>
+<ol class="steps">
+  <li><b>Token-aware demand, not QPS.</b> Track active demand = running + waiting requests weighted by tokens processed so far. Context length drives KV pressure and TTFT far more than request rate at matched throughput. A 2× context-length jump is a 2×+ capacity signal even at the same QPS.</li>
+  <li><b>Startup-delay lookahead.</b> Predict demand at <code>t + Δ</code>, where Δ is your measured replica start time (2–10 minutes). Scaling on today's demand is already too late.</li>
+  <li><b>Bounded uncertainty margin (UCB).</b> Add a margin to the predicted demand so noise does not trigger thrash; the study used a small EWMA (α = 0.3) plus a UCB margin rather than a complex model.</li>
+  <li><b>Plant-state observation.</b> Know how many replicas are actually ready vs starting. Pod creation that takes minutes but shows as "1/1" too early will mislead the controller.</li>
+</ol>
+<p>The single largest factor was lookahead — 14× fewer violations by itself in simulation. Kalman filters and heavier models did not consistently beat the simple EWMA + lookahead + margin approach. The hardware result on Qwen2.5-7B/A100/vLLM: the controller saw the rising slope at t≈45 s, scaled 1→2 replicas, the new replica was ready at t≈105 s as the burst started, while KEDA saw the queue at t≈90 s and capacity arrived at t≈150 s — 45 seconds into overload. That 45 seconds was the difference between 3.7% and 63.5% violations.</p>
+
+<h2 id="metrics">4. Metrics to export from vLLM / SGLang</h2>
+<ul>
+  <li><b>Queue depth and waiting time</b> (per model, per replica) — the earliest direct sign of saturation.</li>
+  <li><b>Running and waiting requests, KV cache utilization</b> (vLLM <code>gpu_cache_usage_perc</code>, <code>num_requests_running</code>, <code>num_requests_waiting</code>) — KV pressure precedes TTFT collapse.</li>
+  <li><b>Prompt and generation token counts</b> per request — for token-aware demand and cost attribution.</li>
+  <li><b>TTFT and ITL/TPOT histograms</b> from client or gateway, not just server — the SLO is user-observed.</li>
+  <li><b>Prefix cache hit rate</b> — a drop raises prefill time and shifts the whole curve.</li>
+  <li><b>Replica ready time (startup duration)</b> — Δ for the lookahead; measure weekly.</li>
+</ul>
+
+<h2 id="cost">5. The cost side: over-provisioning vs violations</h2>
+<p>Autoscaling trades GPU-hours for SLO. Make the trade explicit: for a given peak workload, compare (a) fixed capacity at peak, (b) reactive scaling, (c) predictive scaling.</p>
+<div class="tbl"><table>
+<thead><tr><th>Strategy (1-GPU A100-class replica at $2/hr — illustrative)</th><th>Replicas 24/7</th><th>Monthly GPU cost</th><th>TTFT violations</th></tr></thead>
+<tbody>
+<tr><td>Fixed at peak</td><td>4</td><td>$5,840</td><td>≈0% (except failures)</td></tr>
+<tr><td>Reactive queue scaling</td><td>avg 2.5</td><td>$3,650</td><td>High (63.5% in the 5-min burst test)</td></tr>
+<tr><td>Predictive lookahead</td><td>avg 2.7</td><td>$3,942</td><td>Low (3.7% in the test)</td></tr>
+</tbody></table></div>
+<p>The numbers are illustrative, but the pattern matches the study: the predictive controller gained almost the same error reduction as keeping the peak replica running, at a small fraction of the cost. For an 8× B300 node at $18,688/month, one avoided always-on replica is worth far more than the controller engineering.</p>
+
+<h2 id="slo_infer">6. Measuring SLO-qualified goodput</h2>
+<p>OpenDC-Infer-LC (EMNLP 2026 industry track) proposes ranking serving systems by <b>SLO-qualified, quality-preserving goodput</b>: valid output tokens per second at the highest load that still meets p95 TTFT, p95 TPOT, p95 end-to-end latency and success-rate targets, while a quality guardrail checks that the model still produces correct answers relative to a low-load reference. Two lessons for operators:</p>
+<ul>
+  <li><b>Report throughput at the SLO point, not the peak.</b> "10,000 tok/s" at 5× the TPOT target is not a comparable number; state the concurrency and SLO where it was achieved.</li>
+  <li><b>Quality drops silently under aggressive batching or quantisation.</b> Keep a small quality eval against a low-load baseline when you raise batch size or quantise KV cache.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What TTFT and TPOT should I target?</summary><p>For streaming chat, TTFT p95 of 1–2 s and TPOT p95 of 30–50 ms (20–33 tok/s); for RAG with long context, TTFT p95 up to 3 s; for voice agents, TTFT under 500 ms and TPOT ≤ 30 ms; for batch jobs, latency is not constrained but TPOT ≤ 100 ms is a reasonable cap. Always measure p95, not mean.</p></details>
+  <details><summary>Why do reactive autoscalers miss LLM SLOs?</summary><p>New replicas need 2–10 minutes to load model weights, so by the time a queue forms it is already too late. In a Kubernetes test, reactive KEDA scaling detected the burst at 90 s and capacity arrived at 150 s, producing 63.5% TTFT violations; a lookahead controller started at 45 s and cut violations to 3.7%.</p></details>
+  <details><summary>What signal predicts a TTFT breach best?</summary><p>Token-aware active demand (running + waiting requests weighted by tokens) combined with KV-cache utilization and a lookahead equal to replica startup time. Context length through KV pressure degrades TTFT far more than request rate at the same throughput.</p></details>
+  <details><summary>How is an error budget calculated for a 99.5% SLO?</summary><p>In a 30-day month, 0.5% of the time is 3 hours 36 minutes. A 99.9% SLO allows 43 min 12 s and a 99.0% SLO 7 h 12 min. Track request-level good ratio and 5-minute p95 breach flags, and freeze latency-affecting deploys when half the budget is spent in a week.</p></details>
+  <details><summary>What is SLO-qualified goodput?</summary><p>Valid output tokens per second at the highest load that still satisfies p95 TTFT, p95 TPOT, p95 end-to-end latency and success rate. It prevents comparing peak throughput numbers that violate latency targets, and pairs with a quality check against a low-load reference.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://arxiv.org/abs/2609.20874" target="_blank" rel="noopener nofollow">Liu &amp; Hu — Decomposing Predictive Kubernetes Autoscaling for Large Language Model Serving Under Long Startup Delays (arXiv 2609.20874, 1 Oct 2026)</a><span class="d">2–10 min startup; 53% → 0.5% violations across 5 seeds; lookahead 14× reduction; real cluster 63.5% → 3.7%, p95 24.0 s → 1.6 s; EWMA α=0.3, UCB margin; KEDA vs predictive timeline</span></li>
+  <li><a class="t" href="https://arxiv.org/html/2609.20957" target="_blank" rel="noopener nofollow">An Approximate Queueing Model of LLM Inference Serving for SLO-Driven Autoscaling (arXiv 2609.20957, 17 Sep 2026)</a><span class="d">Three-parameter model, ITL/TTFT prediction error, OpenShift H100 4× ramp, 1 of 127 cycles missed vs 27 of 128 for decode-throughput-only</span></li>
+  <li><a class="t" href="https://aclanthology.org/2026.emnlp-industry.64.pdf" target="_blank" rel="noopener nofollow">OpenDC-Infer-LC: Benchmarking Production-Valid Long-Context and RAG LLM Serving (EMNLP 2026 Industry)</a><span class="d">SLO-qualified, quality-preserving goodput definition; p95 TTFT, TPOT, E2E and success-rate gates; MI355X and B200 pilot results</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2603.04716" target="_blank" rel="noopener nofollow">Li et al. — SLO-Aware Compute Resource Allocation for Prefill-Decode Disaggregated LLM Inference (arXiv 2603.04716, 5 Mar 2026)</a><span class="d">TTFT 2 s / TPOT 20 ms SLO example on H200, 28,300 prefill tok/s, 1,700 decode tok/s, P:D 0.82:1</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-vllm-production-tuning-prefix-cache-chunked-prefill-cost-2027.html"><span class="gcat">AI·개발</span><span class="gt">vLLM Production Tuning in 2027: Prefix Caching, Chunked Prefill and Concurrency — Measured TTFT, ITL and Cost per Million Tokens</span><span class="gd">A 3,200-token shared prefix dropped time to first token from 174.7 ms cold to…</span></a>
+<a class="gcard" href="en-llm-gateway-latency-overhead-benchmark-2026.html"><span class="gcat">AI·개발</span><span class="gt">LLM Gateway Latency Overhead Benchmark 2027: Cloudflare AI Gateway vs OpenRouter vs Kong vs LiteLLM — What 16,344 Measurements Show</span><span class="gd">In the largest public test of LLM gateway latency (Edgee, 5–6 August 2026, 16…</span></a>
+<a class="gcard" href="en-korea-llm-inference-latency-seoul-tokyo-us-region-2026.html"><span class="gcat">AI·개발</span><span class="gt">Korea LLM Inference Latency in 2027: Seoul vs Tokyo vs US West — RTT, TTFT and Where Korean Apps Should Host</span><span class="gd">Measured median RTT from a Korean VPS to OpenAI, Anthropic and Google was 43,…</span></a>
+<a class="gcard" href="en-vllm-sglang-kubernetes-production-gpu-sharing-autoscaling-2026.html"><span class="gcat">AI·개발</span><span class="gt">Running vLLM &amp; SGLang on Kubernetes in Production: GPU Sharing (MIG/MPS), KV-Cache Routing &amp; Autoscaling (2026–2027)</span><span class="gd">Production stack for vLLM v0.34 and SGLang v1.0: vLLM Router (Rust; round_rob…</span></a>
+<a class="gcard" href="en-serverless-gpu-cold-start-latency-keep-warm-cost-modal-runpod-baseten-2026.html"><span class="gcat">AI·개발</span><span class="gt">Serverless GPU Cold Start in 2027: Latency by Provider (Modal, RunPod, Baseten, Beam, Cloud Run) and the Keep-Warm Cost Math</span><span class="gd">Cold-start latency decides whether a serverless GPU fits your app: Beam 2–3 s…</span></a>
+<a class="gcard" href="en-prefill-decode-disaggregation-vllm-dynamo-mooncake-cost-2027.html"><span class="gcat">AI·개발</span><span class="gt">Prefill–Decode Disaggregation in 2027: KV Transfer Overhead, P:D Ratios and Cost per Million Tokens (vLLM, Dynamo, Mooncake)</span><span class="gd">Prefill is compute-bound and decode is memory-bandwidth-bound, so serving eng…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 719편과 생활 가이드 2091편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language SRE reference compiled on 2026-12-29 (KST). Benchmark figures come from the cited studies on specific models and hardware; cost rows are hypothetical illustrations. Set SLOs from your own traffic and measure with client-observed metrics.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-29 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<p class="lead">A Mixture-of-Experts model activates only a fraction of its parameters per token — DeepSeek R1 has 671B total but 37B active — yet it costs <b>2–3× more to serve than a FLOP-equivalent dense model</b>, and cloud providers charge <b>2.5–10× more</b> for MoE inference at the same active parameter count. Measurement shows the "MoE tax" is not one thing: it is a prefill imbalance, a decode routing overhead and an all-to-all communication bill that changes with batch size and parallelism. This guide separates the three, shows how expert parallelism (EP) and wide EP change the bill on 8× B300 and H200, and gives the cost-per-token arithmetic.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · MLSys 2026 paper "Demystifying the Mixture of Experts Serving Tax", SemiAnalysis InferenceX v2 (16 Feb 2026), arXiv 2612.13720 (LigerMoE), DeepSeek-R1 / Qwen3-MoE architecture notes</dd></div>
+  <div><dt>The MoE tax</dt><dd>MoE models run <b>2–3× slower</b> than FLOP-equivalent dense models; cloud inference prices for MoE are <b>2.5–10×</b> those of dense models activating the same 32–37B parameters per token</dd></div>
+  <div><dt>Measured decode tax (MLSys 2026)</dt><dd>Batch 32: Mixtral-8x7B <b>2.08×</b>, Qwen2-MoE <b>2.57×</b>; DeepSeek-V3 peaks near <b>3×</b> at batch 128; at batch 1 as low as <b>1.05×</b> — the decode tax is bell-shaped</dd></div>
+  <div><dt>Model shapes</dt><dd>Mixtral-8x7B 47B total / 13B active · Qwen2-MoE 57B / 14B · DeepSeek-V3 &amp; R1 671B / 37B, 256 routed experts + 1 shared, top-8 per token · Qwen3-30B-A3B 30B / 3B active</dd></div>
+  <div><dt>Expert parallelism (EP8)</dt><dd>DeepSeek R1 on one 8-GPU node: 256 ÷ 8 = 32 experts per layer per GPU, non-expert weights (&lt;30B) replicated; each token activates ≤8 of its 32 local experts, so ~75% of expert weights sit cold in HBM</dd></div>
+  <div><dt>Wide EP (64 GPUs, DP64/EP64)</dt><dd>4 experts per layer per GPU; 8× more tokens per expert, higher arithmetic intensity, more HBM freed for KV cache; all-to-all across nodes</dd></div>
+  <div><dt>Kernel speed-up (LigerMoE, 2026)</dt><dd>Qwen3-30B-A3B fused expert kernel: <b>+49% throughput on 8× H200</b> and <b>+143% on 8× B300</b> vs strongest baselines</dd></div>
+  <div><dt>InferenceX v2 economics (35 tok/s/user, DeepSeek R1 FP8)</dt><dd>A provider selling at $1.35/M input and $5.40/M output implied serving cost ≤ $0.226/M input and $2.955/M output (83% / 45% gross margin, with depreciation in COGS) — for a well-utilised wide-EP, disaggregated, MTP deployment</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="tax">1. What the MoE tax is made of</h2>
+<p>A dense 37B model and a 671B MoE with 37B active parameters do the same number of multiply-adds per token. Why is the MoE slower? The MLSys 2026 study decomposes the gap by phase:</p>
+<ul>
+  <li><b>Decode routing and memory:</b> each token is routed to k of E experts, so every decode step gathers weights from many experts across GPUs. Weight reads per token are spread across a larger memory footprint than a dense model of the active size.</li>
+  <li><b>All-to-all communication:</b> when experts live on different GPUs, tokens must be dispatched to the owning GPU and results combined — two all-to-all collectives per MoE layer.</li>
+  <li><b>Load imbalance:</b> if one expert receives more tokens than another, its GPU becomes the bottleneck. Counter-intuitively, the study finds imbalance hurts prefill but can <em>help</em> decode by making each active expert process more tokens (higher arithmetic intensity per weight read).</li>
+  <li><b>Kernel launch overhead:</b> fine-grained expert kernels launch many small operations; specialised kernels (DeepGEMM, DeepEP, LigerMoE-class fused kernels) recover a large share of this.</li>
+</ul>
+<p>The practical consequence: <b>batch size changes the tax</b>. At batch 1 the decode tax is only about 1.05×; at batch 32 it is 2.1–2.6×; at batch 128 on DeepSeek-V3 it approaches 3×. A low-traffic deployment suffers the tax less than a high-throughput API.</p>
+
+<h2 id="ep">2. TP vs EP vs wide EP on 8 GPUs</h2>
+<div class="tbl"><table>
+<thead><tr><th>Parallelism</th><th>How weights are split</th><th>Communication per layer</th><th>Where it wins</th><th>Where it loses</th></tr></thead>
+<tbody>
+<tr><td>Tensor parallel (TP8)</td><td>Every weight matrix sharded across 8 GPUs, including each expert</td><td>All-reduce every layer</td><td>Dense models; small MoE on one node</td><td>Treats sparse MoE as dense, pays cross-GPU cost for experts not used</td></tr>
+<tr><td>Expert parallel (EP8, 1 node)</td><td>32 experts per layer on each GPU; attention/embedding replicated (DP8)</td><td>All-to-all inside NVLink domain</td><td>8-GPU MoE serving; simple to deploy</td><td>75% of local expert weights are cold per token; each GPU holds 1/8 of 671B</td></tr>
+<tr><td>Wide EP (EP64, 8 nodes)</td><td>4 experts per layer per GPU; 64 DP ranks</td><td>All-to-all across InfiniBand/RoCE</td><td>Highest throughput per GPU; frees HBM for KV cache</td><td>Needs fast fabric (IB/RoCE 400G+), careful routing and load balancing</td></tr>
+<tr><td>Replication (N × EP8)</td><td>N independent 8-GPU copies</td><td>None between nodes</td><td>Simple linear scale-out</td><td>Higher cost per token — expert weights cold in every copy</td></tr>
+</tbody></table></div>
+<p>Wide EP's three compounding benefits, per SemiAnalysis: expert footprint per GPU falls from 32 to 4 experts/layer (more HBM for KV cache and batch), 64 ranks funnel tokens through fewer experts per GPU (8× tokens per expert, higher arithmetic intensity), and aggregate HBM bandwidth scales with the GPU count. That is why frontier serving stacks pair wide EP with prefill–decode disaggregation and multi-token prediction.</p>
+
+<h2 id="vram">3. Will it fit? VRAM math on 8× B300 and 8× H200</h2>
+<p>An 8× B300 node has <b>2.3 TB</b> of HBM3E (8 × 288 GB); an 8× H200 node has 1.13 TB (8 × 141 GB). Model weights at FP8 take roughly 1 byte per parameter, and at FP4 about 0.5 bytes plus scales.</p>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Total params</th><th>Weights FP8 (approx.)</th><th>Weights FP4 (approx.)</th><th>Fits on 8× H200 (1.13 TB)?</th><th>Fits on 8× B300 (2.3 TB)?</th></tr></thead>
+<tbody>
+<tr><td>Qwen3-30B-A3B</td><td>30B</td><td>30 GB</td><td>15 GB</td><td>Easily — many replicas</td><td>Easily — many replicas</td></tr>
+<tr><td>Qwen2-MoE / Mixtral</td><td>47–57B</td><td>47–57 GB</td><td>24–29 GB</td><td>Yes, large KV space</td><td>Yes</td></tr>
+<tr><td>DeepSeek-V3 / R1 class</td><td>671B</td><td>≈671 GB</td><td>≈336 GB + scales</td><td>Yes, but ~460 GB left for KV + activations</td><td>Yes, ~1.6 TB left for KV + activations</td></tr>
+<tr><td>1T+ next-gen MoE</td><td>1,000B+</td><td>1,000 GB+</td><td>500 GB+</td><td>Very tight</td><td>Comfortable</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>VRAM is not the whole story.</b> Fit is necessary but not sufficient — at EP8 a serving engine holds the whole model but only uses a slice of experts per token. That is why 8× H200 can technically host DeepSeek R1 at FP8 while wide EP on 64 GPUs is used for the throughput that makes the economics work.</p>
+
+<h2 id="cost">4. Cost per million tokens — the arithmetic</h2>
+<p>Cost per million output tokens = hourly node cost ÷ (sustained output tokens per second × 3,600). Use measured throughput, not peak spec numbers.</p>
+<div class="tbl"><table>
+<thead><tr><th>Scenario (illustrative)</th><th>Sustained output tok/s</th><th>Tokens per hour</th><th>Node cost per hour</th><th>Cost per 1M output tokens</th></tr></thead>
+<tbody>
+<tr><td>8× B300 at $3.20/GPU-hr, small MoE (Qwen3-30B-A3B), optimised kernel</td><td>6,000</td><td>21.6M</td><td>$25.60</td><td><b>$1.19</b></td></tr>
+<tr><td>Same node, large MoE (DeepSeek-R1 class), EP8, 2.5× tax</td><td>1,200</td><td>4.32M</td><td>$25.60</td><td>$5.93</td></tr>
+<tr><td>Same, with 2× kernel improvement (LigerMoE-type)</td><td>2,400</td><td>8.64M</td><td>$25.60</td><td>$2.96</td></tr>
+<tr><td>8× H200 at $2.50/GPU-hr, wide EP across 8 nodes (64 GPUs) — per node</td><td>3,000</td><td>10.8M</td><td>$20.00</td><td>$1.85</td></tr>
+<tr><td>Provider economics from InferenceX (35 tok/s/user, DeepSeek R1)</td><td colspan="2">Implied cost ≤ $0.226/M input, $2.955/M output at $1.35 / $5.40 list</td><td>—</td><td>45% gross margin on output</td></tr>
+</tbody></table></div>
+<p>These rows are arithmetic illustrations with hypothetical sustained throughput; they show the shape of the answer — a 2.5× MoE tax doubles the cost per token, and a kernel or wide-EP improvement that doubles throughput halves it. Compare against a dense 32B API at $0.10/$0.30 per million tokens: the MoE only pays off if you need MoE-level quality or own the GPUs at high utilisation.</p>
+
+<h2 id="tuning">5. Five levers that reduce the tax</h2>
+<ol class="steps">
+  <li><b>Use expert parallelism, not tensor parallelism,</b> for any MoE that fits on one node. TP shards every expert across all GPUs and pays all-reduce even for inactive experts.</li>
+  <li><b>Scale EP across nodes (wide EP)</b> once you have fast fabric. Going from EP8 to EP64 reduces experts per GPU from 32 to 4 and raises tokens per expert 8×.</li>
+  <li><b>Deploy fused expert kernels.</b> LigerMoE measured +49% on 8× H200 and +143% on 8× B300 for Qwen3-30B-A3B vs the strongest baselines; DeepSeek's DeepGEMM/DeepEP are the same idea.</li>
+  <li><b>Quantise weights and KV cache to FP8 / FP4 NVFP4</b> where accuracy allows — halves weight bytes (see our quantization guide), freeing HBM for KV cache and batch.</li>
+  <li><b>Separate prefill and decode, and enable multi-token prediction.</b> InferenceX notes that frontier providers combine MTP, disaggregation and wide EP; each changes the tax's balance between prefill and decode.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Why is a Mixture-of-Experts model slower than a dense model with the same active parameters?</summary><p>Because sparse activation creates routing and communication overhead: each token is dispatched to k of many experts across GPUs, weights are read from a much larger footprint, and two all-to-all collectives run per MoE layer. The MLSys 2026 study measures MoE models running 2–3× slower than FLOP-equivalent dense models, and cloud prices 2.5–10× higher.</p></details>
+  <details><summary>Does the MoE tax depend on batch size?</summary><p>Yes. Decode tax is bell-shaped: about 1.05× at batch 1, 2.08× (Mixtral) and 2.57× (Qwen2-MoE) at batch 32, and nearly 3× for DeepSeek-V3 at batch 128. Low-traffic single-user serving is penalised much less than a high-throughput API.</p></details>
+  <details><summary>How many experts fit on one 8× B300 node?</summary><p>For DeepSeek R1 with 256 routed experts per layer, EP8 puts 32 experts per layer on each GPU and replicates the non-expert weights (under 30B parameters). At FP8 the 671B weights take about 671 GB of the node's 2.3 TB, leaving roughly 1.6 TB for KV cache and activations.</p></details>
+  <details><summary>What is wide EP and when do I need it?</summary><p>Wide expert parallelism spreads experts across many GPUs (e.g. 64 GPUs = 4 experts per layer per GPU). It raises tokens per expert and frees HBM for KV cache, but requires a fast InfiniBand or RoCE fabric for the all-to-all traffic. Use it when serving a 671B+ MoE at high throughput.</p></details>
+  <details><summary>How do I calculate cost per million tokens for my MoE?</summary><p>Divide the hourly node cost by sustained output tokens per second × 3,600. Example: an 8× B300 node at $25.60/hour sustaining 1,200 output tokens/s costs $25.60 ÷ 4.32M = $5.93 per million output tokens. Measure throughput under your own prompt mix and batch.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://proceedings.mlsys.org/paper_files/paper/2026/file/42a452cbafa9dd64e9ba4aa95cc1ef21-Paper-Conference.pdf" target="_blank" rel="noopener nofollow">Patel et al. — Demystifying the Mixture of Experts Serving Tax (MLSys 2026)</a><span class="d">2–3× tax vs FLOP-equivalent dense, 2.5–10× cloud price gap, decode tax by batch (Mixtral 2.08×, Qwen 2.57×, DeepSeek ~3× at batch 128), model shapes, imbalance effects</span></li>
+  <li><a class="t" href="https://newsletter.semianalysis.com/p/inferencex-v2-nvidia-blackwell-vs" target="_blank" rel="noopener nofollow">SemiAnalysis — InferenceX v2: NVIDIA Blackwell vs AMD vs Hopper (16 Feb 2026)</a><span class="d">EP8 vs wide EP (64 GPUs, 4 experts/layer/GPU), DeepSeek R1 671B/37B, 256 routed experts top-8, provider cost and margin at 35 tok/s/user</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2612.13720" target="_blank" rel="noopener nofollow">LigerMoE: Efficient Expert Parallelism via Warp-Specialized Communication-Compute Fusion (arXiv 2612.13720)</a><span class="d">Qwen3-30B-A3B fused kernel: +49% throughput on 8× H200, +143% on 8× B300</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2605.00254" target="_blank" rel="noopener nofollow">Rethinking Network Topologies for Cost-Effective Mixture-of-Experts LLM Serving (arXiv 2605.00254, 30 Apr 2026)</a><span class="d">Communication share of MoE serving runtime and scale-up/scale-out topology trade-offs</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). Benchmark figures come from the cited papers on specific models, hardware and software versions; cost-per-token rows are illustrative arithmetic with hypothetical throughput. Measure on your own stack before budgeting.</div>

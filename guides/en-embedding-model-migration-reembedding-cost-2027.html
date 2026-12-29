@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embedding Model Migration in 2027: Re-Embedding 10 Million Chunks for $80–$650, Dual Indexes and the Threshold Re-Tuning Cost</title>
+<meta name="description" content="Re-embedding a 10-million-chunk corpus costs $80–$650 at December 2026 list prices ($100 on text-embedding-3-small or voyage-4-lite, $650 on text-embedding-3-large at 500 tokens per chunk) — less than an engineer-day. The real cost is the dual index, the 2–4 week overlap, the dimension schema change and re-tuning similarity thresholds fitted to the old vector space. This guide prices 10M chunks, covers throughput limits and a dual-index cutover playbook, and compares Voyage 4, OpenAI 3-large, Gemini embedding and Qwen3-Embedding.">
+<meta name="keywords" content="embedding model migration, re-embedding cost, reindex vector database, embedding model comparison 2027, dual index migration, vector dimensions storage, voyage-4, text-embedding-3-large, Qwen3-Embedding, embedding threshold tuning">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="Embedding Model Migration in 2027: Re-Embedding 10 Million Chunks for $80–$650, Dual Indexes and the Threshold Re-Tuning Cost">
+<meta property="og:description" content="Re-embedding a 10-million-chunk corpus costs $80–$650 at December 2026 list prices ($100 on text-embedding-3-small or voyage-4-lite, $650 on text-embedding-3-large at 500 tokens per chunk) — less than an engineer-day. The real cost is the dual index, the 2–4 week overlap, the dimension schema change and re-tuning similarity thresholds fitted to the old vector space. This guide prices 10M chunks, covers throughput limits and a dual-index cutover playbook, and compares Voyage 4, OpenAI 3-large, Gemini embedding and Qwen3-Embedding.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-embedding-model-migration-reembedding-cost-2027.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-embedding-model-migration-reembedding-cost-2027.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Embedding Model Migration in 2027: Re-Embedding 10 Million Chunks for $80–$650, Dual Indexes and the Threshold Re-Tuning Cost","item":"https://maldives7700-commits.github.io/guides/en-embedding-model-migration-reembedding-cost-2027.html"}]},{"@type":"Article","headline":"Embedding Model Migration in 2027: Re-Embedding 10 Million Chunks for $80–$650, Dual Indexes and the Threshold Re-Tuning Cost","description":"Re-embedding a 10-million-chunk corpus costs $80–$650 at December 2026 list prices ($100 on text-embedding-3-small or voyage-4-lite, $650 on text-embedding-3-large at 500 tokens per chunk) — less than an engineer-day. The real cost is the dual index, the 2–4 week overlap, the dimension schema change and re-tuning similarity thresholds fitted to the old vector space. This guide prices 10M chunks, covers throughput limits and a dual-index cutover playbook, and compares Voyage 4, OpenAI 3-large, Gemini embedding and Qwen3-Embedding.","url":"https://maldives7700-commits.github.io/guides/en-embedding-model-migration-reembedding-cost-2027.html","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-embedding-model-migration-reembedding-cost-2027.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much does it cost to re-embed 10 million chunks?","acceptedAnswer":{"@type":"Answer","text":"At December 2026 list prices and 500 tokens per chunk (5 billion tokens): $100 on text-embedding-3-small or voyage-4-lite ($0.02/M) and $650 on text-embedding-3-large ($0.13/M); batch pricing roughly halves it. At 400 tokens per chunk, voyage-4-large costs $480 and voyage-4 $240."}},{"@type":"Question","name":"Why is embedding model migration considered risky if the bill is small?","acceptedAnswer":{"@type":"Answer","text":"Because thresholds, reranker cut-offs and hybrid search weights are fitted to the old vector space. After switching you must re-baseline them on a labelled eval set, and a dimension change requires a new column and index. Both indexes live side by side during the overlap period, roughly doubling storage for weeks."}},{"@type":"Question","name":"Do I need to re-embed everything if I change only the query model?","acceptedAnswer":{"@type":"Answer","text":"Yes, unless the model family is embedding-compatible. Voyage states that all four voyage-4 models produce interchangeable embeddings, so query embeddings from voyage-4-lite can search documents embedded with voyage-4-large. For other families, changing the query model means re-indexing the corpus."}},{"@type":"Question","name":"How long does a 10-million-chunk backfill take?","acceptedAnswer":{"@type":"Answer","text":"On text-embedding-3-large at the Build tier (1M tokens/minute), 5 billion tokens take about 3.5 days at full speed; at the Launch tier (5M/min) under 17 hours. Batch jobs add file management overhead: a 50,000-input batch cap means hundreds of files if every document is split into multiple chunks."}},{"@type":"Question","name":"Can I reduce vector storage without changing the embedding price?","acceptedAnswer":{"@type":"Answer","text":"Yes. The dimensions parameter on text-embedding-3-large returns shorter vectors (for example 1,024 or 256) at the same token price. For 10M vectors, 3,072 dims is about 123 GB raw float32; 1,024 dims is about 41 GB. Test quality on your own queries before choosing."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">EMBEDDING MODEL MIGRATION · RE-EMBEDDING COST · 2027</p>
+<h1>Embedding Model Migration in 2027: Re-Embedding 10 Million Chunks for $80–$650, Dual Indexes and the Threshold Re-Tuning Cost</h1>
+<p class="postmeta"><b>2026-12-29 확인</b> · 읽는 시간 약 26분 · 공식 출처 5곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">Re-embedding a 10-million-chunk corpus costs <b>$80 to $650</b> at December 2026 list prices — less than one engineer-day — yet teams treat the embedding model as a one-way door. The invoice is not the switching cost. What actually costs money and time is the <b>dual index</b> (old and new vectors side by side), the <b>threshold and reranker re-tuning</b> because similarity scores are not comparable across models, and the <b>schema change</b> when the vector dimension differs. This guide prices the backfill for 10M chunks, walks the dual-index cutover, and shows how to migrate without breaking search.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · Startup Fortune (29 Dec 2026), Zan Digital (4 Dec 2026), Adroit Consulting (26 Oct 2026), THE D*AI*LY BRIEF (20 Sep 2026), Asya research (30 Nov 2026), OpenAI embeddings guide (prices and dimensions)</dd></div>
+  <div><dt>Token bill — 10M chunks × 500 tokens (5B tokens)</dt><dd>text-embedding-3-small $0.02/M → <b>$100</b> · text-embedding-3-large $0.13/M → <b>$650</b> · batch roughly half ($50 / $325)</dd></div>
+  <div><dt>Token bill — 10M chunks × 400 tokens (4B tokens)</dt><dd>voyage-4-lite $0.02 → $80 · voyage-4 $0.06 → $240 · voyage-4-large $0.12 → $480 · text-embedding-3-large $0.13 → $520 (first 200M tokens free on Voyage)</dd></div>
+  <div><dt>Token bill — 10M documents × 1,000 tokens (10B tokens)</dt><dd>3-small batch $0.01 → $100 · 3-small $0.02 → $200 · voyage-4 batch $0.0402 → $402 · voyage-4 $0.06 → $600 · 3-large $0.13 → $1,300 · gemini-embedding-2 batch $0.10 → $1,000 · gemini-embedding-001 $0.15 → $1,500 · gemini-embedding-2 $0.20 → $2,000</dd></div>
+  <div><dt>Throughput ceiling</dt><dd>3-large Build tier 1M tokens/min → 5B tokens takes ≈3.5 days; Launch tier 5M/min → under 17 hours; OpenAI batch caps 50,000 inputs per batch and 20M tokens queued per model (250 refills for 5B tokens)</dd></div>
+  <div><dt>Vector storage (raw float32, 4 bytes/dim)</dt><dd>10M × 3,072 dims ≈ <b>123 GB</b> before index graph, metadata or replicas; 2M chunks: 3-small 1,536 = 12.3 GB · 3-large 3,072 = 24.6 GB · 3-large 1,024 = 8.2 GB · 256 = 2.0 GB</dd></div>
+  <div><dt>Dual-index cost</dt><dd>Pinecone at $0.33/GB/month → keeping 123 GB of 3,072-dim vectors for a 21-day overlap adds ≈$28; on self-hosted Postgres the change from 1,536 to 3,072 dims may need a bigger instance</dd></div>
+  <div><dt>What does not transfer</dt><dd>Similarity thresholds ("&gt; 0.78"), reranker cut-offs, "no confident answer" guards, hybrid weights — all fitted to the old vector space and recalibrated only against a labelled eval set</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#invoice">1. The invoice: 10 million chunks at list prices</a></li>
+<li><a href="#throughput">2. The real constraint is throughput and bookkeeping</a></li>
+<li><a href="#hidden">3. The hidden cost: thresholds, reranker and dimensions</a></li>
+<li><a href="#playbook">4. Dual-index migration playbook</a></li>
+<li><a href="#choose">5. Which model to migrate to in 2027</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="invoice">1. The invoice: 10 million chunks at list prices</h2>
+<p>Token cost is pure arithmetic: chunks × average tokens per chunk × price per million tokens. Count tokens from your real chunks — including overlap and any heading you prepend — not from raw document length.</p>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Price / 1M tokens</th><th>10M × 400 tok (4B)</th><th>10M × 500 tok (5B)</th><th>10M × 1,000 tok (10B)</th><th>Default dims</th></tr></thead>
+<tbody>
+<tr><td>OpenAI text-embedding-3-small</td><td>$0.02 ($0.01 batch)</td><td>$80</td><td>$100</td><td>$200</td><td>1,536</td></tr>
+<tr><td>Voyage voyage-4-lite</td><td>$0.02</td><td>$80</td><td>$100</td><td>$200</td><td>1,024</td></tr>
+<tr><td>Voyage voyage-4</td><td>$0.06 ($0.0402 batch)</td><td>$240</td><td>$300</td><td>$600</td><td>1,024</td></tr>
+<tr><td>Voyage voyage-4-large</td><td>$0.12</td><td>$480</td><td>$600</td><td>$1,200</td><td>1,024</td></tr>
+<tr><td>OpenAI text-embedding-3-large</td><td>$0.13</td><td>$520</td><td>$650</td><td>$1,300</td><td>3,072</td></tr>
+<tr><td>Gemini gemini-embedding-001</td><td>$0.15</td><td>$600</td><td>$750</td><td>$1,500</td><td>3,072</td></tr>
+<tr><td>Gemini gemini-embedding-2</td><td>$0.20 ($0.10 batch)</td><td>$800</td><td>$1,000</td><td>$2,000</td><td>3,072</td></tr>
+<tr><td>Qwen3-Embedding-8B (self-hosted)</td><td>GPU cost only</td><td>—</td><td>—</td><td>—</td><td>4,096 (32–4,096)</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>One decision is worth more than the whole backfill.</b> Going from 3,072 to 1,024 dimensions on text-embedding-3-large cuts raw vector storage by two-thirds (123 GB → 41 GB for 10M vectors) while the embedding cost stays the same — you pay per input token, not per dimension. Test that choice for quality before the backfill; changing your mind afterwards means rewriting every vector.</p>
+
+<h2 id="throughput">2. The real constraint is throughput and bookkeeping</h2>
+<p>APIs bill by tokens, but the migration clock runs on rate limits. At the Build tier (1M tokens per minute on text-embedding-3-large) 5 billion tokens take about <b>3.5 days</b> if nothing else uses the quota; the Launch tier's 5M/min brings it under 17 hours. A batch job adds bookkeeping: 50,000 inputs per batch means a 10M-chunk corpus split into 2 chunks each = 20M inputs = at least 400 batch files to submit, track and reconcile. The money is trivial; the orchestration is not.</p>
+<ul>
+  <li><b>Use batch where available.</b> OpenAI and Google list embeddings at roughly half price in batch; a re-index is the ideal batch workload because nothing is latency-sensitive.</li>
+  <li><b>Shard by document ID range</b> and record progress per shard so a failed run resumes without re-embedding everything.</li>
+  <li><b>Validate a 1% sample</b> for dimension, normalisation and NaN before running the other 99%.</li>
+  <li><b>Keep the old vectors</b> until the new index passes evaluation and the rollback window closes.</li>
+</ul>
+
+<h2 id="hidden">3. The hidden cost: thresholds, reranker and dimensions</h2>
+<p>Every threshold in a retrieval system — the similarity floor, the reranker cut-off, the "no confident answer" guard, the hybrid BM25/vector weights — is calibrated to one model's score distribution. Swap the model and those numbers are wrong even when recall looks fine.</p>
+<div class="tbl"><table>
+<thead><tr><th>Component</th><th>Changes on migration</th><th>What it costs</th></tr></thead>
+<tbody>
+<tr><td>Similarity threshold</td><td>Score distribution shifts completely between models</td><td>Re-baseline on 300–500 labelled queries; 1–3 days of evaluation</td></tr>
+<tr><td>Reranker cut-off</td><td>Top-k inputs differ when the embedding model changes</td><td>Re-tune; measure answer accuracy, not just recall</td></tr>
+<tr><td>Vector dimension</td><td>e.g. 1,536 → 3,072 needs a new column/index</td><td>Schema migration; two indexes live during cutover; storage roughly doubles for the overlap</td></tr>
+<tr><td>Hybrid weights (BM25 vs vector)</td><td>Relative strength of semantic search changes</td><td>Re-tune RRF/weight parameters on the eval set</td></tr>
+<tr><td>Query-side model</td><td>Query embeddings must come from the same vector space</td><td>A compatible family (e.g. voyage-4-lite queries searching voyage-4-large docs) avoids a second index</td></tr>
+</tbody></table></div>
+<p>One genuine differentiator: Voyage's January 2026 release notes state that all four voyage-4 models produce compatible embeddings — query with voyage-4-lite against documents embedded by voyage-4-large, and change the query model later without re-indexing. For other families, a query model change means re-embedding either queries or the entire corpus.</p>
+
+<h2 id="playbook">4. Dual-index migration playbook</h2>
+<ol class="steps">
+  <li><b>Build a labelled eval set first.</b> 300–500 real queries with relevance judgments. Pool judgments so they can be reused across candidate models — this is the highest-leverage step before you pick a model.</li>
+  <li><b>Count real tokens.</b> Script the chunker over the corpus, multiply by candidate prices, and add 10–20% for retries and overlap.</li>
+  <li><b>Create the new collection/index</b> sized for the new dimension (or use a dimension-reduced output such as 1,024 for 3-large).</li>
+  <li><b>Dual-write new and updated documents</b> to both indexes from day one — otherwise the new index falls behind during the backfill.</li>
+  <li><b>Backfill historical chunks</b> through the batch endpoint in shards; log progress and failures.</li>
+  <li><b>Evaluate on the labelled set</b> under a shadow traffic mode (route read-only copies of live queries to the new index).</li>
+  <li><b>Re-tune thresholds and reranker</b> on the new score distribution, then cut over a percentage of traffic (1% → 10% → 50% → 100%).</li>
+  <li><b>Keep the old index for 2–4 weeks</b> as rollback; then delete it and record the storage saving.</li>
+</ol>
+
+<h2 id="choose">5. Which model to migrate to in 2027</h2>
+<div class="tbl"><table>
+<thead><tr><th>Need</th><th>Candidate</th><th>Why</th><th>Watch out for</th></tr></thead>
+<tbody>
+<tr><td>Lowest cost at good quality</td><td>text-embedding-3-small ($0.02) or voyage-4-lite ($0.02)</td><td>$100 for 5B tokens</td><td>1,536/1,024 dims; test recall on domain jargon</td></tr>
+<tr><td>Long documents and images</td><td>Cohere Embed 4 (128k context, 1,536 dims)</td><td>Very long context, multilingual</td><td>Dedicated-instance pricing — ask for a quote</td></tr>
+<tr><td>Best quality at API price</td><td>voyage-4-large ($0.12) / voyage-4 ($0.06)</td><td>Compatible family with voyage-4-lite for queries</td><td>Confirm current pricing; free 200M tokens</td></tr>
+<tr><td>Data residency and self-hosting</td><td>Qwen3-Embedding-8B or 0.6B (Apache-2.0)</td><td>Run on your own GPUs; 32k context; configurable dimension</td><td>GPU cost and ops; benchmark quality on your data</td></tr>
+<tr><td>Already on OpenAI</td><td>text-embedding-3-large ($0.13)</td><td>No new vendor, dimensions parameter cuts storage</td><td>3-large shipped Jan 2024 with no successor on the pricing page (Dec 2026)</td></tr>
+</tbody></table></div>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does it cost to re-embed 10 million chunks?</summary><p>At December 2026 list prices and 500 tokens per chunk (5 billion tokens): $100 on text-embedding-3-small or voyage-4-lite ($0.02/M) and $650 on text-embedding-3-large ($0.13/M); batch pricing roughly halves it. At 400 tokens per chunk, voyage-4-large costs $480 and voyage-4 $240.</p></details>
+  <details><summary>Why is embedding model migration considered risky if the bill is small?</summary><p>Because thresholds, reranker cut-offs and hybrid search weights are fitted to the old vector space. After switching you must re-baseline them on a labelled eval set, and a dimension change requires a new column and index. Both indexes live side by side during the overlap period, roughly doubling storage for weeks.</p></details>
+  <details><summary>Do I need to re-embed everything if I change only the query model?</summary><p>Yes, unless the model family is embedding-compatible. Voyage states that all four voyage-4 models produce interchangeable embeddings, so query embeddings from voyage-4-lite can search documents embedded with voyage-4-large. For other families, changing the query model means re-indexing the corpus.</p></details>
+  <details><summary>How long does a 10-million-chunk backfill take?</summary><p>On text-embedding-3-large at the Build tier (1M tokens/minute), 5 billion tokens take about 3.5 days at full speed; at the Launch tier (5M/min) under 17 hours. Batch jobs add file management overhead: a 50,000-input batch cap means hundreds of files if every document is split into multiple chunks.</p></details>
+  <details><summary>Can I reduce vector storage without changing the embedding price?</summary><p>Yes. The dimensions parameter on text-embedding-3-large returns shorter vectors (for example 1,024 or 256) at the same token price. For 10M vectors, 3,072 dims is about 123 GB raw float32; 1,024 dims is about 41 GB. Test quality on your own queries before choosing.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://startupfortune.com/how-to-migrate-to-a-new-embedding-model-without-downtime-or-broken-search/" target="_blank" rel="noopener nofollow">Startup Fortune — How to Migrate to a New Embedding Model Without Downtime or Broken Search (29 Dec 2026)</a><span class="d">10M × 500 tokens cost ($650 / $100), Build-tier 1M/min ≈3.5 days, batch 50,000-input cap, 123 GB storage, dimensions reduction</span></li>
+  <li><a class="t" href="https://zandigital.in/embedding-deprecation-reindex-cost" target="_blank" rel="noopener nofollow">Zan Digital — Embedding Model Deprecation: Re-Index 1M Docs for $10–$200 (4 Dec 2026)</a><span class="d">Re-index table at 1,000 tokens/document for 100K/1M/10M docs, batch pricing, 20× spread, dual-write backfill</span></li>
+  <li><a class="t" href="https://adroit.io/field-notes/embedding-migration-dual-index-2026" target="_blank" rel="noopener nofollow">Adroit Consulting — You Cannot Mix Two Vector Spaces: The Re-Embed Playbook (26 Oct 2026)</a><span class="d">Dual-index migration, thresholds calibrated to one model, labelled eval set pooling</span></li>
+  <li><a class="t" href="https://www.beri.net/article/openai-vs-cohere-vs-qwen3-embedding-models-enterprise-rag-2026" target="_blank" rel="noopener nofollow">THE D*AI*LY BRIEF — OpenAI vs Cohere vs Qwen3: Re-Embedding 10M Chunks Costs $520 (20 Sep 2026)</a><span class="d">4B-token comparison, voyage-4 compatibility (Jan 2026 release notes), Qwen3-Embedding-8B/0.6B Apache-2.0, Pinecone $0.33/GB-month</span></li>
+  <li><a class="t" href="https://www.asyaofficial.com/research/embedding-model-migration" target="_blank" rel="noopener nofollow">Asya — Embedding Model Migration: Cost, Index and Cutover (30 Nov 2026 update)</a><span class="d">Vector size by dimension (12.3 / 24.6 / 8.2 / 2.0 GB for 2M chunks), dimensions parameter, parallel index storage</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-embedding-rerank-api-pricing-cost-per-million-tokens-2026.html"><span class="gcat">AI·개발</span><span class="gt">Embedding &amp; Rerank API Pricing in 2026–2027: OpenAI vs Cohere vs Voyage AI vs Jina vs Gemini — Cost per Million Tokens and per Search</span><span class="gd">Cheapest embedding tier is $0.02 per million tokens (OpenAI text-embedding-3-…</span></a>
+<a class="gcard" href="en-enterprise-rag-total-cost-ownership-1m-documents-2026.html"><span class="gcat">AI·개발</span><span class="gt">Enterprise RAG Total Cost of Ownership in 2027: 1 Million Documents and 1 Million Queries a Month — Parsing, Embedding, Vector DB, Rerank and LLM</span><span class="gd">For an enterprise RAG system over 1 million documents and 1 million queries a…</span></a>
+<a class="gcard" href="en-vector-db-pgvector-vs-qdrant-vs-turbopuffer-cost-2026.html"><span class="gcat">AI·개발</span><span class="gt">pgvector vs Qdrant vs turbopuffer in 2026: What 1M–1B Vectors Actually Cost (Storage, Queries and Writes)</span><span class="gd">Cost comparison of pgvector (Supabase/Neon/RDS), Qdrant Cloud and turbopuffer…</span></a>
+<a class="gcard" href="en-rag-hybrid-search-bm25-reranker-pgvector-qdrant-2026.html"><span class="gcat">AI·개발</span><span class="gt">Hybrid RAG Search in 2026: BM25 + RRF, pgvector HNSW/DiskANN vs Qdrant vs Pinecone, and Cross-Encoder Reranker Latency &amp; Cost</span><span class="gd">Adding a BM25 arm with RRF lifts nDCG@10 by +0.030 to +0.067 across engines (…</span></a>
+<a class="gcard" href="en-semantic-cache-llm-api-redis-langcache-gptcache-cost-2027.html"><span class="gcat">AI·개발</span><span class="gt">Semantic Caching for LLM APIs in 2027: Redis LangCache, GPTCache and Vector Thresholds — Hit Rates, False Positives and Cost per Month</span><span class="gd">A seven-week simulation of 700 million tokens showed semantic caching cutting…</span></a>
+<a class="gcard" href="en-prompt-compression-context-pruning-cost-2027.html"><span class="gcat">AI·개발</span><span class="gt">Prompt Compression and Context Pruning for RAG in 2027: LLMLingua, LongLLMLingua, HLLC — Savings and the Citation-Grounding Trade-off</span><span class="gd">LLMLingua reports up to 20× prompt compression with little performance loss, …</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 719편과 생활 가이드 2091편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language migration reference compiled on 2026-12-29 (KST). Prices are list rates on the cited dates before negotiated discounts or free allowances; cost figures are arithmetic on hypothetical corpora. Confirm current pricing, rate limits and dimensions on each provider's official page.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-29 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

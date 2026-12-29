@@ -2860,6 +2860,26 @@
 | 2788 | 건강·생활 | 2027 겨울 전기장판·전기난로 화재·저온화상 예방 — 5년 2,354건 통계, 안전 수칙, 응급처치, 구매 체크리스트 (2026~2027) | https://maldives7700-commits.github.io/guides/winter-2027-electric-mat-heater-fire-burn-safety-guide.html |
 | 2789 | 소비·절약 | 2027 설 가족사진 가격 비교 — 헬독스·오드필름·우트·더라임 촬영 방식별 비용, 대가족·셀프사진관, 예약 시기 (2026~2027) | https://maldives7700-commits.github.io/guides/seollal-2027-family-photo-studio-cost-guide.html |
 | 2790 | 건강·생활 | 2027 겨울 계절성 우울장애 광치료 — 10,000럭스 30분·2주 프로토콜, 부작용, 비용, 병원 진료 기준 (2026~2027) | https://maldives7700-commits.github.io/guides/winter-2027-seasonal-depression-light-therapy-guide.html |
+| 2791 | AI·개발 | BizRouter vs OpenRouter for Korean Teams in 2027: 5.5% Top-Up Fee vs 0%, KRW Tax Invoices and Enterprise Controls | https://maldives7700-commits.github.io/guides/en-bizrouter-vs-openrouter-korea-llm-router-krw-tax-invoice-2027.html |
+| 2792 | AI·개발 | Renting a B300 GPU Cluster in Seoul: 2027 Contract Checklist for Hourly Billing, InfiniBand, VAT, Storage and SLA | https://maldives7700-commits.github.io/guides/en-b300-gpu-cluster-seoul-contract-checklist-infiniband-hourly-2027.html |
+| 2793 | AI·개발 | Migrating Company Docs to an AI-Readable Knowledge Base in 2027: MCP, llms.txt and Markdown — Steps, Token Budgets and Cost | https://maldives7700-commits.github.io/guides/en-ai-readable-docs-mcp-llms-txt-migration-playbook-2027.html |
+| 2794 | AI·개발 | LLM-as-Judge Evaluation Cost in 2027: $0.15 to $66 per 1,000 Judgments — Judge Choice, Reasoning Tokens and a Weekly Suite | https://maldives7700-commits.github.io/guides/en-llm-as-judge-evaluation-cost-per-1000-runs-2027.html |
+| 2795 | AI·개발 | Prefill–Decode Disaggregation in 2027: KV Transfer Overhead, P:D Ratios and Cost per Million Tokens (vLLM, Dynamo, Mooncake) | https://maldives7700-commits.github.io/guides/en-prefill-decode-disaggregation-vllm-dynamo-mooncake-cost-2027.html |
+| 2796 | AI·개발 | Mixture-of-Experts Inference in 2027: The 2–3× MoE Tax, Expert Parallelism and Cost per Token on 8× B300 and H200 | https://maldives7700-commits.github.io/guides/en-moe-inference-expert-parallelism-8xb300-h200-cost-2027.html |
+| 2797 | AI·개발 | Embedding Model Migration in 2027: Re-Embedding 10 Million Chunks for $80–$650, Dual Indexes and the Threshold Re-Tuning Cost | https://maldives7700-commits.github.io/guides/en-embedding-model-migration-reembedding-cost-2027.html |
+| 2798 | AI·개발 | GPU Idle Time Is the Bill: Cluster Utilization Benchmarks and Slurm vs Kubernetes (Kueue) Scheduling in 2027 | https://maldives7700-commits.github.io/guides/en-gpu-cluster-idle-utilization-scheduling-slurm-kueue-2027.html |
+| 2799 | AI·개발 | TTFT and TPOT SLOs for LLM APIs in 2027: p95 Budgets, Error Budgets and Token-Aware Autoscaling That Cuts Violations From 63.5% to 3.7% | https://maldives7700-commits.github.io/guides/en-ttft-tpot-slo-error-budget-autoscaling-llm-2027.html |
+| 2800 | AI·개발 | PII Masking and Prompt-Injection Guardrails at the LLM Gateway in 2027: Added Latency (µs to 320 ms), False Positives and Cost | https://maldives7700-commits.github.io/guides/en-llm-gateway-pii-masking-prompt-injection-latency-cost-2027.html |
+| 2801 | 지원금·혜택 | 2027 청년 생애 첫 국민연금 보험료 지원 — 2009년생 18세 41,000원 1개월, 신청 기간·방법·제외 대상 | https://maldives7700-commits.github.io/guides/youth-first-national-pension-premium-support-2027-guide.html |
+| 2802 | 지원금·혜택 | 2027년 1월 21일 복지급여 신청주의 개선 6법 — 아동수당·부모급여·첫만남이용권 자동지급과 1월 1~20일 출생 예외 | https://maldives7700-commits.github.io/guides/welfare-benefit-auto-application-six-laws-january-21-2027-guide.html |
+| 2803 | 지원금·혜택 | 2027년 1학기 국가근로장학금 1차 신청 — 1월 7일 18시 마감, 교내 10,320원·교외 12,790원·월 80시간·자격 정리 | https://maldives7700-commits.github.io/guides/national-work-study-scholarship-2027-first-semester-january-7-guide.html |
+| 2804 | 금융·안전 | 2027 설 연휴 카드결제·자동이체·대출 만기 — 2월 6~9일 출금일은 2월 10일로, 연체이자 없이 미뤄지는 돈 정리 | https://maldives7700-commits.github.io/guides/seollal-2027-card-payment-auto-transfer-loan-maturity-guide.html |
+| 2805 | 건강·생활 | 2027 겨울·신학기 백일해·홍역·수두·유행성이하선염 — 국가예방접종 일정·무료 범위·등교 중지 기간 정리 | https://maldives7700-commits.github.io/guides/winter-2027-pertussis-measles-varicella-school-vaccination-guide.html |
+| 2806 | 제도·변화 | 2027학년도 편입생 1월 일정 — 등록금 납부·학점인정·국가장학금 1차 신청·수강신청·기숙사 정리 | https://maldives7700-commits.github.io/guides/2027-university-transfer-registration-credit-recognition-guide.html |
+| 2807 | 금융·안전 | 2027년 1월 전세대출 보증비율 70%·비거주 1주택자 제한·DSR 소득 산정 — 내 대출 줄어드는 경우와 예외 | https://maldives7700-commits.github.io/guides/2027-one-homeowner-jeonse-loan-guarantee-ratio-dsr-guide.html |
+| 2808 | 제도·변화 | 2027년 1월 아파트 종이팩 분리배출 의무 — 우유팩·두유팩 헹궈 납작하게, 말리지 않아도 되는 이유와 과태료 오해 | https://maldives7700-commits.github.io/guides/apartment-paper-pack-separate-recycling-2027-guide.html |
+| 2809 | 세금·절세 | 2027년 프리랜서 원천징수 3.3%→2.2% — 1월 지급분부터, 실수령액·5월 환급·3.3% 남는 4종 정리 | https://maldives7700-commits.github.io/guides/freelancer-withholding-tax-22-percent-2027-guide.html |
+| 2810 | 제도·변화 | 2027 예비 고1 겨울방학·고입 일정 — 배정 발표·반배치고사·고교학점제 192학점·과목별 준비와 교과서 | https://maldives7700-commits.github.io/guides/2027-pre-high1-winter-vacation-high-school-admission-guide.html |
 
 ## 전체 목록 (마감 임박순)
 

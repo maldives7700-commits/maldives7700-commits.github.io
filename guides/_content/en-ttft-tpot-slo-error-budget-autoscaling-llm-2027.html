@@ -1,0 +1,102 @@
+<p class="lead">An LLM serving SLO is two numbers, not one: <b>TTFT</b> (time to first token — queue + prefill + KV transfer) and <b>TPOT</b> (time per output token — decode speed). A new replica takes <b>2 to 10 minutes</b> to start, so reactive autoscaling that waits for a queue is structurally late. In one 2026 Kubernetes experiment, reactive KEDA scaling hit <b>63.5% TTFT SLO violations (p95 24.0 s)</b>; a delay-aware predictive controller started scaling 45 seconds earlier and cut violations to <b>3.7% (p95 1.6 s)</b>. This guide sets the p95 budgets, the error-budget math, and the signals that actually predict a breach.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · arXiv 2609.20874 (1 Oct 2026, predictive K8s autoscaling), arXiv 2609.20957 (17 Sep 2026, queueing-model autoscaling), OpenDC-Infer-LC (EMNLP 2026 industry track), arXiv 2603.04716 (SLO-aware PD allocation)</dd></div>
+  <div><dt>Why reactive fails</dt><dd>New LLM replicas need <b>2–10 minutes</b> to load multi-gigabyte weights; queue-based autoscaling reacts after the queue has formed</dd></div>
+  <div><dt>Measured: reactive vs predictive</dt><dd>Kubernetes, Qwen2.5-7B, A100 40 GB, vLLM, 1–4 replicas, 60 s startup delay, 5→15→5 QPS over 5 min: KEDA-Queue <b>63.5%</b> TTFT violations, p95 24.0 s, detects t≈90 s, capacity ready t≈150 s; predictive lookahead <b>3.7%</b>, p95 1.6 s, detects t≈45 s, ready t≈105 s</dd></div>
+  <div><dt>Simulation across 5 seeds</dt><dd>EWMA (α = 0.3) + delay-aware lookahead + UCB margin cut TTFT violations from 53% (reactive QPS-based) to <b>0.5%</b>; lookahead alone is the largest factor (14× reduction); Kalman filter variants do not consistently improve the cost–SLO tradeoff</dd></div>
+  <div><dt>Queueing-model controller</dt><dd>Predicts ITL within ~5% (Llama-3.1-8B) and 8% (Qwen2.5-14B), TTFT within 14–16% on H100; on an OpenShift H100 cluster tracking a 4× ramp it missed <b>1 of 127</b> control cycles; a decode-throughput-only autoscaler missed 27 of 128 cycles</dd></div>
+  <div><dt>SLO-qualified goodput</dt><dd>OpenDC-Infer-LC ranks a deployment only if p95 TTFT, p95 TPOT, p95 end-to-end latency and success rate all meet the SLO profile — raw tokens/s that violate latency are not counted</dd></div>
+  <div><dt>Error-budget math (30 days)</dt><dd>99.9% = 43 min 12 s · 99.5% = 3 h 36 min · 99% = 7 h 12 min of allowed SLO breach per month</dd></div>
+  <div><dt>Typical SLO profiles</dt><dd>Streaming chat: TTFT p95 ≤ 1–2 s, TPOT ≤ 30–50 ms (20–33 tok/s) · RAG / long context: TTFT p95 ≤ 3 s, TPOT ≤ 50 ms · Voice agent: TTFT ≤ 500 ms, TPOT ≤ 30 ms · Batch: TTFT unconstrained, TPOT ≤ 100 ms</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="define">1. Define the SLO on the right percentile and boundary</h2>
+<p>TTFT and TPOT are measured per request, but the SLO is on a percentile over a window — usually p95 over 5 or 15 minutes. Three details decide whether the number means anything:</p>
+<ul>
+  <li><b>Where TTFT ends:</b> include queue wait, tokenisation, prefill and (if disaggregated) KV transfer. Exclude network time from client to edge only if the client measures; otherwise add it.</li>
+  <li><b>TPOT definition:</b> (end-to-end latency − TTFT) ÷ (output tokens − 1). Report p95; p50 TPOT hides queueing spikes.</li>
+  <li><b>Window:</b> 5-minute windows catch spikes; monthly aggregates hide them. Keep both a monthly error budget and a 5-minute alarm.</li>
+</ul>
+<div class="tbl"><table>
+<thead><tr><th>Use case</th><th>TTFT p95</th><th>TPOT p95</th><th>Why</th><th>Main lever</th></tr></thead>
+<tbody>
+<tr><td>Streaming chat UI</td><td>1–2 s</td><td>30–50 ms</td><td>First token appears fast; sustained 20–33 tok/s reads naturally</td><td>Prefix cache, queue admission, chunked prefill</td></tr>
+<tr><td>RAG with 8–32K context</td><td>2–3 s</td><td>50 ms</td><td>Prefill dominates TTFT; long prompts vary 10×</td><td>Prefill–decode disaggregation, prompt compression</td></tr>
+<tr><td>Voice agent</td><td>&lt; 500 ms</td><td>≤ 30 ms</td><td>Conversational turn-taking; humans notice &gt; 700 ms silence</td><td>Small model, warm replicas, region proximity</td></tr>
+<tr><td>Agent with tool loops</td><td>2–5 s per step</td><td>30–50 ms</td><td>Many short calls; step latency multiplies</td><td>Batch/caching, router to small model</td></tr>
+<tr><td>Batch / offline evaluation</td><td>None</td><td>≤ 100 ms</td><td>Throughput matters, not latency</td><td>Batch API, lower-cost hardware</td></tr>
+</tbody></table></div>
+
+<h2 id="budget">2. Turn SLOs into an error budget</h2>
+<p>An SLO of 99.5% per month allows <b>3 hours 36 minutes</b> of breach. Define "breach" precisely: the fraction of requests in a 5-minute window whose TTFT p95 exceeds the target, or the fraction of individual requests above target? Most teams track both: a request-level ratio (good requests ÷ total) and a window-level p95 breach flag.</p>
+<div class="tbl"><table>
+<thead><tr><th>Monthly SLO</th><th>Allowed bad time</th><th>Equivalent per week</th><th>What uses it up</th></tr></thead>
+<tbody>
+<tr><td>99.9%</td><td>43 min 12 s</td><td>≈10 min 5 s</td><td>One bad deploy or cold-start storm</td></tr>
+<tr><td>99.5%</td><td>3 h 36 min</td><td>≈50 min 24 s</td><td>Two or three traffic spikes with late scale-up</td></tr>
+<tr><td>99.0%</td><td>7 h 12 min</td><td>≈1 h 41 min</td><td>Regular peak-hour breaches — a sign to fix capacity</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Error budget policy.</b> If more than half the budget is spent in a week, freeze latency-affecting deploys for that model and put capacity work first. This is how SLOs change behavior instead of becoming a dashboard nobody reads.</p>
+
+<h2 id="signals">3. The four signals a predictive autoscaler needs</h2>
+<p>The October 2026 study decomposed predictive autoscaling into four factors and measured each in isolation. The practical version:</p>
+<ol class="steps">
+  <li><b>Token-aware demand, not QPS.</b> Track active demand = running + waiting requests weighted by tokens processed so far. Context length drives KV pressure and TTFT far more than request rate at matched throughput. A 2× context-length jump is a 2×+ capacity signal even at the same QPS.</li>
+  <li><b>Startup-delay lookahead.</b> Predict demand at <code>t + Δ</code>, where Δ is your measured replica start time (2–10 minutes). Scaling on today's demand is already too late.</li>
+  <li><b>Bounded uncertainty margin (UCB).</b> Add a margin to the predicted demand so noise does not trigger thrash; the study used a small EWMA (α = 0.3) plus a UCB margin rather than a complex model.</li>
+  <li><b>Plant-state observation.</b> Know how many replicas are actually ready vs starting. Pod creation that takes minutes but shows as "1/1" too early will mislead the controller.</li>
+</ol>
+<p>The single largest factor was lookahead — 14× fewer violations by itself in simulation. Kalman filters and heavier models did not consistently beat the simple EWMA + lookahead + margin approach. The hardware result on Qwen2.5-7B/A100/vLLM: the controller saw the rising slope at t≈45 s, scaled 1→2 replicas, the new replica was ready at t≈105 s as the burst started, while KEDA saw the queue at t≈90 s and capacity arrived at t≈150 s — 45 seconds into overload. That 45 seconds was the difference between 3.7% and 63.5% violations.</p>
+
+<h2 id="metrics">4. Metrics to export from vLLM / SGLang</h2>
+<ul>
+  <li><b>Queue depth and waiting time</b> (per model, per replica) — the earliest direct sign of saturation.</li>
+  <li><b>Running and waiting requests, KV cache utilization</b> (vLLM <code>gpu_cache_usage_perc</code>, <code>num_requests_running</code>, <code>num_requests_waiting</code>) — KV pressure precedes TTFT collapse.</li>
+  <li><b>Prompt and generation token counts</b> per request — for token-aware demand and cost attribution.</li>
+  <li><b>TTFT and ITL/TPOT histograms</b> from client or gateway, not just server — the SLO is user-observed.</li>
+  <li><b>Prefix cache hit rate</b> — a drop raises prefill time and shifts the whole curve.</li>
+  <li><b>Replica ready time (startup duration)</b> — Δ for the lookahead; measure weekly.</li>
+</ul>
+
+<h2 id="cost">5. The cost side: over-provisioning vs violations</h2>
+<p>Autoscaling trades GPU-hours for SLO. Make the trade explicit: for a given peak workload, compare (a) fixed capacity at peak, (b) reactive scaling, (c) predictive scaling.</p>
+<div class="tbl"><table>
+<thead><tr><th>Strategy (1-GPU A100-class replica at $2/hr — illustrative)</th><th>Replicas 24/7</th><th>Monthly GPU cost</th><th>TTFT violations</th></tr></thead>
+<tbody>
+<tr><td>Fixed at peak</td><td>4</td><td>$5,840</td><td>≈0% (except failures)</td></tr>
+<tr><td>Reactive queue scaling</td><td>avg 2.5</td><td>$3,650</td><td>High (63.5% in the 5-min burst test)</td></tr>
+<tr><td>Predictive lookahead</td><td>avg 2.7</td><td>$3,942</td><td>Low (3.7% in the test)</td></tr>
+</tbody></table></div>
+<p>The numbers are illustrative, but the pattern matches the study: the predictive controller gained almost the same error reduction as keeping the peak replica running, at a small fraction of the cost. For an 8× B300 node at $18,688/month, one avoided always-on replica is worth far more than the controller engineering.</p>
+
+<h2 id="slo_infer">6. Measuring SLO-qualified goodput</h2>
+<p>OpenDC-Infer-LC (EMNLP 2026 industry track) proposes ranking serving systems by <b>SLO-qualified, quality-preserving goodput</b>: valid output tokens per second at the highest load that still meets p95 TTFT, p95 TPOT, p95 end-to-end latency and success-rate targets, while a quality guardrail checks that the model still produces correct answers relative to a low-load reference. Two lessons for operators:</p>
+<ul>
+  <li><b>Report throughput at the SLO point, not the peak.</b> "10,000 tok/s" at 5× the TPOT target is not a comparable number; state the concurrency and SLO where it was achieved.</li>
+  <li><b>Quality drops silently under aggressive batching or quantisation.</b> Keep a small quality eval against a low-load baseline when you raise batch size or quantise KV cache.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What TTFT and TPOT should I target?</summary><p>For streaming chat, TTFT p95 of 1–2 s and TPOT p95 of 30–50 ms (20–33 tok/s); for RAG with long context, TTFT p95 up to 3 s; for voice agents, TTFT under 500 ms and TPOT ≤ 30 ms; for batch jobs, latency is not constrained but TPOT ≤ 100 ms is a reasonable cap. Always measure p95, not mean.</p></details>
+  <details><summary>Why do reactive autoscalers miss LLM SLOs?</summary><p>New replicas need 2–10 minutes to load model weights, so by the time a queue forms it is already too late. In a Kubernetes test, reactive KEDA scaling detected the burst at 90 s and capacity arrived at 150 s, producing 63.5% TTFT violations; a lookahead controller started at 45 s and cut violations to 3.7%.</p></details>
+  <details><summary>What signal predicts a TTFT breach best?</summary><p>Token-aware active demand (running + waiting requests weighted by tokens) combined with KV-cache utilization and a lookahead equal to replica startup time. Context length through KV pressure degrades TTFT far more than request rate at the same throughput.</p></details>
+  <details><summary>How is an error budget calculated for a 99.5% SLO?</summary><p>In a 30-day month, 0.5% of the time is 3 hours 36 minutes. A 99.9% SLO allows 43 min 12 s and a 99.0% SLO 7 h 12 min. Track request-level good ratio and 5-minute p95 breach flags, and freeze latency-affecting deploys when half the budget is spent in a week.</p></details>
+  <details><summary>What is SLO-qualified goodput?</summary><p>Valid output tokens per second at the highest load that still satisfies p95 TTFT, p95 TPOT, p95 end-to-end latency and success rate. It prevents comparing peak throughput numbers that violate latency targets, and pairs with a quality check against a low-load reference.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://arxiv.org/abs/2609.20874" target="_blank" rel="noopener nofollow">Liu &amp; Hu — Decomposing Predictive Kubernetes Autoscaling for Large Language Model Serving Under Long Startup Delays (arXiv 2609.20874, 1 Oct 2026)</a><span class="d">2–10 min startup; 53% → 0.5% violations across 5 seeds; lookahead 14× reduction; real cluster 63.5% → 3.7%, p95 24.0 s → 1.6 s; EWMA α=0.3, UCB margin; KEDA vs predictive timeline</span></li>
+  <li><a class="t" href="https://arxiv.org/html/2609.20957" target="_blank" rel="noopener nofollow">An Approximate Queueing Model of LLM Inference Serving for SLO-Driven Autoscaling (arXiv 2609.20957, 17 Sep 2026)</a><span class="d">Three-parameter model, ITL/TTFT prediction error, OpenShift H100 4× ramp, 1 of 127 cycles missed vs 27 of 128 for decode-throughput-only</span></li>
+  <li><a class="t" href="https://aclanthology.org/2026.emnlp-industry.64.pdf" target="_blank" rel="noopener nofollow">OpenDC-Infer-LC: Benchmarking Production-Valid Long-Context and RAG LLM Serving (EMNLP 2026 Industry)</a><span class="d">SLO-qualified, quality-preserving goodput definition; p95 TTFT, TPOT, E2E and success-rate gates; MI355X and B200 pilot results</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2603.04716" target="_blank" rel="noopener nofollow">Li et al. — SLO-Aware Compute Resource Allocation for Prefill-Decode Disaggregated LLM Inference (arXiv 2603.04716, 5 Mar 2026)</a><span class="d">TTFT 2 s / TPOT 20 ms SLO example on H200, 28,300 prefill tok/s, 1,700 decode tok/s, P:D 0.82:1</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language SRE reference compiled on 2026-12-29 (KST). Benchmark figures come from the cited studies on specific models and hardware; cost rows are hypothetical illustrations. Set SLOs from your own traffic and measure with client-observed metrics.</div>

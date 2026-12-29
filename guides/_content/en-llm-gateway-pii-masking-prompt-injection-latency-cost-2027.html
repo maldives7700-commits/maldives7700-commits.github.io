@@ -1,0 +1,96 @@
+<p class="lead">Put PII masking and prompt-injection guardrails in front of an LLM and you add latency. How much depends entirely on the detector: a tiered regex-plus-entropy screen runs in <b>5.9 microseconds</b> per prompt, a spaCy NER pass in <b>5.5 milliseconds</b>, a compact bidirectional privacy model in <b>14–45 ms</b>, and a full multi-layer firewall with embedding and judge calls in <b>~1,013 ms</b> — which is why one 2026 study missed its 300 ms target. This guide compares the measured latency, accuracy and cost of each layer, the false-positive traps (especially source code), and a gateway architecture that keeps p95 overhead in the tens of milliseconds.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · Phalak (Zenodo, 15 Aug 2026), Polaris-Mist (arXiv 2612.00074, 10 Dec 2026), ShieldFlow (SSRN 2026), Multi-layered LLM Firewall (SCITEPRESS 2026), guardrail-rs (Jul 2026), Gateway-centric moderation (IEEE 2026), BizRouter docs</dd></div>
+  <div><dt>Regex only</dt><dd>p50 <b>0.0028 ms</b> (2.8 µs), p99 0.0041 ms · regex + entropy: p50 5.9 µs, p99 0.0156 ms — about <b>930× faster</b> than a statistical NER layer</dd></div>
+  <div><dt>Statistical NER (spaCy)</dt><dd>p50 5.489 ms, p99 7.735 ms per short prompt; at 5,300 characters a statistical NER step can exceed <b>500 ms</b> while regex+entropy stays under ~0.59 ms</dd></div>
+  <div><dt>Compact privacy model (Polaris-Mist-1B, one A100)</dt><dd>2.2 GiB VRAM; <b>14 ms</b> batched (BS 8), 45 ms P50 / 54 ms P95 single request; 8B model: 14.7 GiB, 52 ms batched, 79 ms P50 / 98 ms P95</dd></div>
+  <div><dt>Polaris-Mist quality</dt><dd>Masks 99.2% of atomic PII/credentials and 86% of commercial clauses; code secret breach 13.4%; Dual-Val cuts clean-code false alarms from 308/374 to <b>81/374 (21.7%)</b> and beats Gitleaks on secret recall and false positives</dd></div>
+  <div><dt>ShieldFlow (CPU, Presidio + spaCy)</dt><dd>Precision 88.24%, recall 86.48%, F1 87.35%, false positives −78.6% vs uncoordinated dual engine; <b>44.8 ms</b> mean (P95 46.2 ms) for &lt;1 KB prompts, 754 ms at 10 KB, 10.5 s at 50 KB</dd></div>
+  <div><dt>Multi-layer firewall (2026)</dt><dd>Personal-data filter: precision 0.875, recall 0.933, F1 0.903, <b>15.9 ms</b>; recall 1.00 for email, phone, card, person, org; <b>API keys recall only 0.50</b>; full pipeline with API judge ≈1,013 ms</dd></div>
+  <div><dt>Gateway moderation (IEEE 2026)</dt><dd>Bidirectional moderation architecture: average added latency <b>320 ms</b> at 50 concurrent users</dd></div>
+  <div><dt>Prompt-injection scanner (guardrail-rs)</dt><dd>Regex injection scan well within its budget; PII redaction target &lt;20 µs per 4 KB met at small inputs but missed by 2.5–5× at 3–6 KB with dense PII; fail-open reverse proxy design</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="layers">1. The latency ladder: what each detection layer costs</h2>
+<div class="tbl"><table>
+<thead><tr><th>Layer</th><th>What it catches</th><th>Latency (measured)</th><th>Where to run it</th><th>Failure mode</th></tr></thead>
+<tbody>
+<tr><td>Deterministic regex / DFA</td><td>Emails, phone numbers, card numbers, resident IDs, account formats</td><td>2.8 µs p50; 5.9 µs with entropy</td><td>In-process at the gateway</td><td>Misses paraphrased names and context-dependent data</td></tr>
+<tr><td>Entropy / secret patterns</td><td>API keys, tokens, passwords in code and logs</td><td>Same µs range; regex recall often low on keys</td><td>Gateway, before the prompt is built</td><td>API-key recall 0.50 in one firewall study — add code-secret model or Gitleaks-class scanner</td></tr>
+<tr><td>Statistical NER (spaCy/Presidio)</td><td>Person, organisation, address, location</td><td>5.5 ms p50 short text; 44.8 ms mean for &lt;1 KB including coordination; &gt;500 ms at 5 KB</td><td>Local CPU service or GPU batch</td><td>English-centric models miss Korean names; scales badly with prompt size</td></tr>
+<tr><td>Compact neural privacy model (Polaris-Mist-1B)</td><td>Multi-sentence clauses, mixed identifiers, Korean/multilingual text</td><td>14 ms batched, 45–54 ms single request (A100)</td><td>Local GPU sidecar</td><td>21.7% false alarms on clean code unless tuned</td></tr>
+<tr><td>Embedding or LLM judge</td><td>Paraphrased injection, nuanced policy violations</td><td>Hundreds of ms to ~1 s (API call)</td><td>Only on ambiguous or high-risk requests</td><td>Cost and p95 blow-up — the firewall study hit ~1,013 ms end-to-end</td></tr>
+<tr><td>Bidirectional content moderation gateway</td><td>Both input and output moderation</td><td>≈320 ms at 50 concurrent users</td><td>Dedicated moderation service</td><td>Fine for chat; too slow for voice or code completion</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>The 930× lesson.</b> A tiered design runs deterministic checks first (microseconds), statistical or neural models second (milliseconds), and LLM judges last (seconds) only on the small share of prompts that actually need them. The Zenodo study measured 5.9 µs for regex+entropy vs 5.49 ms for spaCy — a 930× gap for the first layer. Most enterprise data leaks that matter are formats (cards, IDs, keys) that regex catches.</p>
+
+<h2 id="arch">2. A gateway architecture that stays under 50 ms p95</h2>
+<ol class="steps">
+  <li><b>Normalise in a copy.</b> Create a detection copy of the text (Unicode look-alikes, ligatures, zero-width characters) without altering the user's original — Polaris-Mist's approach — so injected characters do not evade regex.</li>
+  <li><b>Tier 1: regex + entropy.</b> Emails, phones, resident registration numbers, cards, bank accounts, API-key-like strings. Replace with typed placeholders (<code>[EMAIL_1]</code>, <code>[PHONE_2]</code>) and keep a session-keyed mapping.</li>
+  <li><b>Tier 2: neural or NER layer</b> only when the prompt contains free text likely to hold names or addresses (HR, legal, medical, customer support). Run it on a local GPU sidecar or CPU pool with batching; 14–45 ms is achievable with a 1B-class model.</li>
+  <li><b>Tier 3: prompt-injection scan.</b> Look for instruction-like patterns ("ignore previous…", system-prompt extraction, tool-call injection) and external-content provenance (web pages, emails, documents). Tag retrieved content as untrusted before the model reads it.</li>
+  <li><b>Send the redacted prompt to the model,</b> then <b>restore placeholders</b> in the response from the same session mapping. A response that contains the placeholder text is a sign of leakage; log it.</li>
+  <li><b>Fail-open or fail-closed by route:</b> public chat may fail open with a warning; routes that handle customer records should fail closed if the masking service is unavailable.</li>
+  <li><b>Measure p95 overhead per layer</b> at the gateway, not end-to-end only. A 45 ms mask is acceptable; a 1 s judge on every request is not.</li>
+</ol>
+
+<h2 id="fp">3. False positives: the cost nobody puts in the latency table</h2>
+<p>A masker that flags a phone number in a price ("₩1,000,000,000") or a clean code file creates support tickets and re-run costs. Polaris-Mist reports that its prose-tuned 8B model flagged <b>308 of 374 look-alike clean code files</b>; adding a separate score offset for code secrets cut false alarms nearly fourfold to 81/374 while keeping secret breach low and adding 0.0 ms. Design choices:</p>
+<ul>
+  <li><b>Separate policies for code vs prose.</b> Code prompts contain tokens that look like secrets but are identifiers or hashes; tune offsets or use a code-aware scanner.</li>
+  <li><b>Entity-level allow lists.</b> Company names, product names, public officials are often safe; an allow list avoids placeholder churn.</li>
+  <li><b>Restore errors are worse than over-masking.</b> Over-masking hurts answer quality slightly; a wrong restore can put a customer's phone number in someone else's answer. Test restore under multi-turn conversations.</li>
+  <li><b>Korean-specific patterns.</b> 주민등록번호 format, 010 phone numbers, 사업자등록번호 (10 digits), 계좌번호 formats and Korean names — English-centric NER misses these; regex or a Korean-capable model is required.</li>
+</ul>
+
+<h2 id="cost">4. Cost per million prompts (illustrative)</h2>
+<p>Tier 1 costs essentially zero CPU time. The bill arrives when you use a GPU model or an API judge.</p>
+<div class="tbl"><table>
+<thead><tr><th>Layer on 1,000,000 prompts (~1 KB each)</th><th>Throughput per GPU/API</th><th>GPU-hours</th><th>Cost at $2/GPU-hr</th></tr></thead>
+<tbody>
+<tr><td>Regex + entropy</td><td>Millions/s per core</td><td>≈0</td><td>≈$0</td></tr>
+<tr><td>spaCy NER at 44.8 ms (single CPU core, batch 8)</td><td>≈22 prompts/s per core</td><td>n/a (CPU)</td><td>≈CPU minutes; ~6–12 h per million if 8 cores</td></tr>
+<tr><td>Polaris-Mist-1B at 14 ms batched (A100)</td><td>≈71 prompts/s</td><td>≈3.9 GPU-h</td><td>≈$7.80</td></tr>
+<tr><td>Polaris-Mist-8B at 52 ms batched (A100)</td><td>≈19 prompts/s</td><td>≈14.6 GPU-h</td><td>≈$29.20</td></tr>
+<tr><td>API LLM judge at 500 ms</td><td>Depends on API; plus 500M tokens if each prompt is 500 tokens → $50–$500 at $0.10–$1/M</td><td>n/a</td><td>Latency is the real cost</td></tr>
+</tbody></table></div>
+<p>The arithmetic is illustrative — the point is that a 1B-class local masking model runs 1 million prompts for single-digit dollars of GPU time, while a per-request API judge adds a half-second p95 to every call.</p>
+
+<h2 id="vendor">5. What a Korean gateway already offers (BizRouter example)</h2>
+<p>Gateway vendors package these layers. BizRouter's product page describes: <b>Veil</b> (placeholder-based substitution and restore of PII), <b>Guard</b> (prompt-injection defence), banned-word filtering, model block lists, organisation policy, console IP access control with 2FA, SAML·SCIM and audit logs. For a Korean company that must comply with PIPA (개인정보 보호법), the useful checks are:</p>
+<ul>
+  <li>Is masking done <b>before</b> the request leaves for the foreign model provider, and is the mapping stored only inside the gateway (not by the provider)?</li>
+  <li>Which entity types are masked (주민등록번호, phone, card, account, name, address, API keys)? Is there a Korean-specific recogniser?</li>
+  <li>Can you attach a per-department policy (HR prompts more restrictive than engineering)?</li>
+  <li>Does audit logging record which prompt was masked and who sent it? What is the retention period?</li>
+  <li>What happens when the guardrail service is down — fail open or blocked?</li>
+  <li>What is the added p95 latency, measured on your traffic?</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much latency does PII masking add to an LLM gateway?</summary><p>It depends on the layer: regex or entropy detection runs in about 5.9 microseconds per prompt, spaCy NER in about 5.5 ms, a compact neural model in 14–45 ms on a GPU, and a full multi-layer firewall with API judge calls was measured at about 1,013 ms. A tiered design keeps the typical overhead in the tens of milliseconds.</p></details>
+  <details><summary>Why did a multi-layer firewall exceed its 300 ms target?</summary><p>Its embedding and judge layers called an external API, and the full pipeline mean latency reached ~1,013 ms. Its own reported limitation is the operational dependency on remote API calls and an English-centric NER model that may miss personal data in other languages.</p></details>
+  <details><summary>What should a prompt-injection guardrail check?</summary><p>Instruction-like patterns in untrusted content (web pages, emails, documents), system-prompt extraction requests, and tool-call manipulation. Tag retrieved content as untrusted before the model sees it, and re-check proposed tool calls against policy rather than relying on the model to resist.</p></details>
+  <details><summary>Why are API keys hard for regex?</summary><p>Key formats vary widely across providers and can look like ordinary identifiers. One 2026 firewall measured recall of 1.00 for email, phone and card numbers but only 0.50 for API keys. Pair regex with entropy checks or a code-secret model; Polaris-Mist reports better secret recall and fewer false positives than Gitleaks.</p></details>
+  <details><summary>How much does it cost to mask one million prompts?</summary><p>Regex is effectively free. A 1B-class privacy model at 14 ms batched on an A100 is about 3.9 GPU-hours per million prompts — roughly $8 at $2 per GPU-hour — while an 8B model at 52 ms is about 14.6 GPU-hours (~$29). An external LLM judge adds hundreds of milliseconds and API token cost.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://doi.org/10.5281/zenodo.21955769" target="_blank" rel="noopener nofollow">Phalak — Quantifying Latency and Token Overhead in Real-Time LLM Stream Sanitization: A Tiered Detection Approach (Zenodo, 15 Aug 2026)</a><span class="d">Regex 2.8 µs p50 / 4.1 µs p99; regex+entropy 5.9 µs / 15.6 µs; spaCy NER 5.49 ms / 7.73 ms — 930× penalty; 5,300-character scaling estimate</span></li>
+  <li><a class="t" href="https://arxiv.org/html/2612.00074" target="_blank" rel="noopener nofollow">Liu — Polaris-Mist: Fast Reversible Privacy Gateways for Enterprise Cloud LLM and Agent Workflows (arXiv 2612.00074, 10 Dec 2026)</a><span class="d">1B/8B models, 2.2 / 14.7 GiB VRAM, 14–45 ms and 52–79 ms latencies on A100, 99.2% atomic PII masking, 21.7% code false alarms vs 308/374, Gitleaks comparison</span></li>
+  <li><a class="t" href="https://www.scitepress.org/Papers/2026/153511/153511.pdf" target="_blank" rel="noopener nofollow">A Multi-Layered Large Language Model Firewall: Defense-in-Depth against Prompt Injection (SCITEPRESS 2026)</a><span class="d">Personal-data filter precision 0.875 / recall 0.933 / F1 0.903 / 15.9 ms; API-key recall 0.50; full pipeline ~1,013 ms; limitations</span></li>
+  <li><a class="t" href="https://doi.org/10.2139/ssrn.7728740" target="_blank" rel="noopener nofollow">Kumar et al. — ShieldFlow: A Context-Preserving, Local-First PII Protection Framework (SSRN 2026)</a><span class="d">Precision 88.24%, recall 86.48%, F1 87.35%, false positives −78.6%; 44.80 ms mean for &lt;1 KB, 754 ms at 10 KB, 10.48 s at 50 KB on CPU</span></li>
+  <li><a class="t" href="https://doi.org/10.1109/eespe68405.2026.11649278" target="_blank" rel="noopener nofollow">Zhi et al. — A Gateway-Centric Architecture for Bidirectional Content Moderation in Large Language Models (IEEE 2026)</a><span class="d">Average added latency 320 ms under 50 concurrent users</span></li>
+  <li><a class="t" href="https://bizrouter.ai/llm-router" target="_blank" rel="noopener nofollow">BizRouter Docs — LLM gateway controls (Veil, Guard, policy, audit)</a><span class="d">PII masking placeholder and restore, prompt-injection Guard, banned words, model block, IP access control, SAML·SCIM, audit logs (vendor description)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language security-engineering reference compiled on 2026-12-29 (KST). Latency and accuracy figures come from the cited studies on specific datasets, models and hardware; cost rows are illustrative arithmetic. Validate on your own traffic, languages and prompt lengths before setting gateway budgets.</div>

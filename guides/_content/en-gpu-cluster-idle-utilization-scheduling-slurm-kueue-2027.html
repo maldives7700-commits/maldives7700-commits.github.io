@@ -1,0 +1,97 @@
+<p class="lead">A rented 8× B300 node at $3.20 per GPU-hour costs <b>$25.60 an hour whether it is computing or waiting</b> — $18,688 a month. If a third of that time is idle, $6,229 a month is burning. The fix is not only a cheaper GPU: a 2026 university survey found nine institutions auto-cancelling zero- or low-utilisation Slurm jobs, one saving <b>6% of all GPU-hours</b>, and GPU fractionalisation (MIG) lifting effective GPU count by <b>15%</b>. This guide covers the utilization metrics that matter, the measured differences between Slurm and Kubernetes/Kueue scheduling, and the policies that recover idle time.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · Halverson et al. (PEARC/ACM 2026), "Slurm or Kubernetes for GPU Clusters?" (31 Aug 2026), "Bringing GPU Resource Recommenders into Job Scheduling" (8 Dec 2026), Suika (EuroSys 2026), MLSys 2026 MoE study; GPU price $3.20/GPU-hr (Live Cloud clue offer, 29 Dec 2026) used for arithmetic</dd></div>
+  <div><dt>Idle-cost arithmetic (8× B300 @ $3.20)</dt><dd>$25.60/hr · $614.40/day · $18,688/month (730 h); 30% idle = $5,606/month wasted; a 6% GPU-hour saving = $1,121/month per node</dd></div>
+  <div><dt>Auto-cancel result</dt><dd>Nine universities cancel zero-/low-utilisation Slurm jobs automatically; one saved <b>6% of all GPU-hours</b>; MIG fractionalisation increased effective GPUs by <b>15%</b> in one example</dd></div>
+  <div><dt>Slurm vs Kubernetes (same host, 40-job trace)</dt><dd>Total makespan within <b>2%</b>; Slurm backfill median wait 707 s (1-GPU) vs 729 s (2-GPU gang), reorders only 6.3%; Kubernetes default scheduler lets narrow jobs jump ahead 40% of the time, 1-GPU finishes 189 s faster but 2-GPU gang jobs starve (1,182 s)</dd></div>
+  <div><dt>Kueue admission</dt><dd>All-or-nothing admission moves Kubernetes back toward Slurm-like fairness: backfill 16.5%, gang wait 1,081 s, at no throughput cost</dd></div>
+  <div><dt>Preemption</dt><dd>Slurm requeue completes all 40 jobs and gives high-priority work a 14× speedup; Kubernetes default priority preemption kills and restarts pods, exhausts retry budgets and fails <b>36 of 40 jobs</b> on the same trace</dd></div>
+  <div><dt>Resource recommender (Kueue, LLM fine-tuning)</dt><dd>Users over- or under-provision GPUs; a Min-GPU recommender changed a job request from 8 GPUs to 2. With an OOM fallback: <b>−49.6% average job execution time, −26.4% GPU-hours</b> across 15 production jobs on 16× A100</dd></div>
+  <div><dt>Elastic rescheduling (Suika)</dt><dd>1.29–1.31× lower average job completion time than state-of-the-art schedulers; vs a default non-elastic scheduler 1.67× JCT, 1.47× weighted JCT, <b>+59.5% cluster utilization</b> (64-GPU cluster, 1,024-GPU simulation)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="metrics">1. "Allocated" is not "utilised"</h2>
+<p>Most clusters report GPU-hours allocated, not GPU-hours doing work. A job can hold 8 GPUs while it waits on a data download, runs a single-threaded preprocessing step, or crashes and hangs. The survey recommends measuring four things per job:</p>
+<ul>
+  <li><b>SM utilisation:</b> how much of each SM's issue slots are active.</li>
+  <li><b>Tensor Core utilisation:</b> whether the job is actually feeding matrix units (low SM + low TC on an LLM job usually means data or communication stalls).</li>
+  <li><b>Memory bandwidth and NVLink transfer rates:</b> distinguishing compute-bound from communication-bound jobs; codes that look efficient by SM% can be bottlenecked on NVLink.</li>
+  <li><b>Zero/low-utilisation duration:</b> continuous time under a threshold (for example &lt;5% SM for 30 minutes) — the trigger for auto-cancel or notification.</li>
+</ul>
+<p>NVIDIA DCGM (or vendor equivalents) exports these as Prometheus metrics; the auto-cancel logic is a rule on top of the metric stream.</p>
+
+<h2 id="auto">2. Auto-cancel and notification policies</h2>
+<p>The survey's nine universities use slightly different policies, but the common structure is: a per-job GPU utilization time series, a threshold, a grace window, and an action (warn → kill → hold).</p>
+<div class="tbl"><table>
+<thead><tr><th>Policy</th><th>Rule example</th><th>Risk</th><th>Mitigation</th></tr></thead>
+<tbody>
+<tr><td>Warn on low utilization</td><td>SM &lt; 5% for 15 min → email/Slack</td><td>Missed during nights/weekends</td><td>Route to on-call channel</td></tr>
+<tr><td>Auto-cancel zero-util jobs</td><td>GPU util 0% for 60 min after a 10-min start grace</td><td>Kills a job waiting on a collective or slow data load</td><td>Whitelist data-prep phases; check process state, not just util</td></tr>
+<tr><td>Suspend long idle jobs</td><td>SM &lt; 10% for 2 h → checkpoint and requeue</td><td>Loses progress if checkpoint missing</td><td>Require periodic checkpoint hooks</td></tr>
+<tr><td>Cap by job class</td><td>Interactive/debug jobs max 2 GPUs or 4 h</td><td>Users bypass with new accounts</td><td>Quotas per project (Kueue Queue / Slurm account)</td></tr>
+<tr><td>Right-size requests</td><td>Recommender sets GPU count from job spec</td><td>Under-provision can cause OOM or 7× longer jobs</td><td>OOM fallback: resubmit with original request</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>What a 6% saving means.</b> On a 64-GPU cluster at $3.20 per GPU-hour (730 h/month = $149,504), 6% of GPU-hours is about <b>$8,970 a month</b>; on one 8-GPU node about $1,121. That is recovered by policy, not by negotiating a lower price.</p>
+
+<h2 id="sched">3. Slurm vs Kubernetes: measured differences</h2>
+<p>The "Slurm or Kubernetes" study put both schedulers on the same host with the same 40-job trace (mixed 1- and 2-GPU jobs, Poisson arrivals) so that only scheduling policy differed.</p>
+<div class="tbl"><table>
+<thead><tr><th>Metric</th><th>Slurm (conservative backfill)</th><th>Kubernetes default scheduler</th><th>Kubernetes + Kueue (all-or-nothing)</th></tr></thead>
+<tbody>
+<tr><td>Makespan</td><td>baseline</td><td>within 2%</td><td>within 2%</td></tr>
+<tr><td>1-GPU median wait</td><td>707 s</td><td>189 s (narrow jobs jump ahead 40%)</td><td>Slurm-like fairness</td></tr>
+<tr><td>2-GPU gang median wait</td><td>729 s</td><td>1,182 s (starved)</td><td>1,081 s</td></tr>
+<tr><td>Reordering</td><td>6.3%</td><td>greedy, 40% jump-ahead</td><td>backfill 16.5%</td></tr>
+<tr><td>Preemption outcome</td><td>all 40 jobs complete; high-priority 14× faster</td><td><b>36 of 40 fail</b> (pods killed/restarted, retry budget exhausted)</td><td>depends on JobManagedBy / retry config</td></tr>
+</tbody></table></div>
+<p><b>The practical takeaway:</b> total throughput was indistinguishable; the difference is who waits and what happens under preemption. If your workloads include multi-GPU gang jobs (distributed training), the default Kubernetes scheduler starves them and kills them under preemption. Add Kueue for all-or-nothing admission and quota, and check how your training jobs handle pod restarts (checkpoints, retries, JobManagedBy).</p>
+
+<h2 id="kueue">4. Kueue + resource recommendations: the biggest GPU-hour saver</h2>
+<p>The production LLM fine-tuning service in the December 2026 study ran on Kubernetes with Kueue for job admission and quota. Users fill a YAML template with the GPU count — so they systematically over-provision (making jobs queue longer) or under-provision (OOM). A controller gated Kueue admission and set the GPU count from the job spec using an ML recommender.</p>
+<ul>
+  <li><b>Min-GPU recommender</b> picks the smallest GPU count that should not OOM (e.g. 8 → 2 GPUs). Consequence: some jobs run slower (up to 7× for large-sequence jobs), so pair it with a projected-duration limit.</li>
+  <li><b>Throughput recommender</b> also increases per-device batch size when safe; average GPU-hours fell 26.4% and job execution time 49.6% with an OOM fallback that resubmits with the original configuration.</li>
+  <li><b>Quota and queueing:</b> Kueue's Queue/ResourceFlavor gives each team a budget, so a job that asks for 32 GPUs waits in its own queue instead of blocking the cluster.</li>
+</ul>
+<p>If you run Kueue, enable job-level metrics (queue wait, admitted GPUs, runtime per GPU) and feed them into the same dashboard as DCGM utilization. Without admission control, Kubernetes' default scheduler is the wrong choice for gang-scheduled LLM training.</p>
+
+<h2 id="resched">5. Elastic rescheduling and MIG fractionalisation</h2>
+<ul>
+  <li><b>Elastic rescheduling (Suika):</b> shared clusters have idle fragments; rescheduling 3D-parallel LLM training jobs onto idle resources reduced average JCT by 1.29–1.31× vs state-of-the-art schedulers and raised cluster utilization by 59.5% vs a non-elastic default. The cost is online profiling and redeployment overhead.</li>
+  <li><b>MIG fractionalisation:</b> slicing a GPU into smaller instances (1g.5gb etc.) lets small jobs share a GPU; the survey measured a 15% increase in effective GPUs in one case. Not all kernels work well at 1/7 of a GPU — benchmark the models you run.</li>
+  <li><b>Time-slicing / MPS:</b> for inference or notebooks, multiple processes sharing a GPU with memory limits; good for dev clusters, poor for latency-sensitive serving.</li>
+</ul>
+
+<h2 id="checklist">6. A 30-day idle-reduction plan</h2>
+<ol class="steps">
+  <li><b>Day 1–3: instrument.</b> DCGM GPU utilization, Tensor Core utilization, NVLink throughput, memory use per job; join with scheduler records (Slurm account/user, Kueue queue).</li>
+  <li><b>Week 1: baseline.</b> Calculate allocated GPU-hours vs jobs with SM &gt; 20%; list the top 20 jobs by wasted GPU-hours.</li>
+  <li><b>Week 2: policy.</b> Turn on warning rules, then auto-cancel for zero-utilization after a grace period; whitelist data-prep phases.</li>
+  <li><b>Week 3: queue and quota.</b> If on Kubernetes, add Kueue admission/quota; require checkpoints for jobs &gt; 4 h; set preemption-safe restart policies.</li>
+  <li><b>Week 4: right-sizing and packing.</b> Enable a GPU-count recommender with OOM fallback; test MIG for small jobs; report saved GPU-hours and dollars.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much do I lose to idle GPUs?</summary><p>Price it directly: an 8× B300 node at $3.20 per GPU-hour costs $25.60/hour or $18,688/month at 730 hours. At 30% idle, that is $5,606 a month. A 64-GPU cluster at the same rate costs $149,504/month and loses about $8,970 for every 6% of idle GPU-hours.</p></details>
+  <details><summary>Should I use Slurm or Kubernetes for GPU clusters?</summary><p>In a same-host, same-trace test, total makespan differed by under 2%. Slurm's conservative backfill spreads waiting evenly and requeues preempted jobs; Kubernetes' default scheduler lets small jobs jump ahead and its priority preemption caused 36 of 40 jobs to fail. On Kubernetes, add Kueue all-or-nothing admission and fix retry/checkpoint behavior.</p></details>
+  <details><summary>Does auto-cancelling low-utilization jobs actually help?</summary><p>Yes — one university in a 2026 survey saved 6% of all GPU-hours by auto-cancelling zero- or low-utilization Slurm jobs, and nine institutions were doing it. Use a grace period and process-state checks to avoid killing jobs that are loading data.</p></details>
+  <details><summary>What is MIG fractionalisation?</summary><p>Multi-Instance GPU divides one physical GPU into isolated slices so several small jobs can run on it. One case study measured a 15% increase in effective GPUs on a cluster. Test your kernels at slice size — some models and libraries lose throughput.</p></details>
+  <details><summary>How much do GPU resource recommenders save?</summary><p>In a production LLM fine-tuning service using Kueue, a Min-GPU recommender changed requests like 8 GPUs to 2, and with an OOM-resubmit fallback the throughput recommender cut average GPU-hours by 26.4% and job execution time by 49.6% across 15 jobs.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://doi.org/10.1145/3785462.3815871" target="_blank" rel="noopener nofollow">Halverson et al. — Getting the Most Out of Your GPUs: Automatic Cancellation of Low Efficiency Jobs, GPU Fractionalization, Detailed Metrics, and GPU Sharing (ACM 2026)</a><span class="d">Nine universities auto-cancelling low-utilization jobs, 6% GPU-hour saving, MIG +15% effective GPUs, SM/Tensor Core/NVLink metrics</span></li>
+  <li><a class="t" href="https://doi.org/10.5281/zenodo.22181761" target="_blank" rel="noopener nofollow">Chowdary — Slurm or Kubernetes for GPU Clusters? A Same-Host, Same-Trace Measurement of Scheduling Behavior (31 Aug 2026)</a><span class="d">40-job trace, makespan within 2%, wait times 707/729 s vs 189/1,182 s, Kueue gang wait 1,081 s, preemption 36 of 40 failures</span></li>
+  <li><a class="t" href="https://doi.org/10.1145/3801920.3861034" target="_blank" rel="noopener nofollow">Vassiliadis et al. — Bringing GPU Resource Recommenders into Job Scheduling: A Case Study of LLM Fine-tuning (8 Dec 2026)</a><span class="d">Kueue-based fine-tuning service, 8→2 GPU example, Min-GPU vs Throughput recommender, OOM fallback: −49.6% JET, −26.4% GPU-hours</span></li>
+  <li><a class="t" href="https://doi.org/10.1145/3767295.3803623" target="_blank" rel="noopener nofollow">Wang et al. — Suika: Efficient and High-quality Re-scheduling of 3D-parallelized LLM Training Jobs in Shared Clusters (EuroSys 2026)</a><span class="d">1.29–1.31× JCT reduction; vs non-elastic default 1.67× JCT, 1.47× W.JCT, +59.5% cluster utilization</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language operations reference compiled on 2026-12-29 (KST). Measurements come from the cited studies on specific hardware and traces; dollar figures use a December 2026 quote-based GPU price and are arithmetic illustrations. Measure your own cluster's utilization before budgeting savings.</div>

@@ -1,0 +1,114 @@
+<p class="lead">Your team already has a manual — a few hundred pages of policies, product docs and SOPs. The migration question in 2027 is not "what site should we build" but "what will ChatGPT, Claude and Gemini read when an employee asks a question from our docs". An AI-ready knowledge base publishes the same content in <b>nine surfaces</b>: an MCP server, hybrid search, an outline-and-section reading path, per-page Markdown, llms.txt, llms-full.txt, freshness dates, adaptive chunks and member-level keys. This guide is the migration playbook — what to move, how to structure it, how many tokens it costs to read, and what it costs per month.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · Wisdombase pricing and product pages (2026), Wisdombase Help (updated 12 Dec 2026), GitBook public pricing as compared by Wisdombase (2 Sep 2026)</dd></div>
+  <div><dt>AI surfaces</dt><dd>MCP server at <code>/mcp</code> (search_docs, list_pages, read_outline, read_page, resources) · hybrid semantic + full-text search fused with RRF · progressive reading (outline → section summary → section) · per-page <code>.md</code> · <code>/llms.txt</code> · <code>/llms-full.txt</code> · last-modified freshness · adaptive chunking · permissioned access keys</dd></div>
+  <div><dt>Import formats</dt><dd>19 file types including <b>HWP</b>, PDF, Word and scanned-document OCR; free full export as a Markdown ZIP on every plan</dd></div>
+  <div><dt>Wisdombase pricing (USD list)</dt><dd>Free $0 · Pro $20/mo ($16.67/mo billed yearly) · Team $35/mo ($29.17 yearly) · Enterprise by contract (on-prem, SSO, custom SLA)</dd></div>
+  <div><dt>Won billing (checked Nov 2026)</dt><dd>Pro ₩29,000/mo · Team ₩49,000/mo, VAT included (≈ USD list at ₩1,400)</dd></div>
+  <div><dt>Plan limits</dt><dd>Free: 10 public brains, 1 member, 1 GB/brain, 300 chatbot answers/mo · Pro: private brains, 5 members, 2 GB/brain, 3,000 answers · Team: 20 members, 10 GB/brain, 20,000 answers, audit log, org memory</dd></div>
+  <div><dt>GitBook comparison</dt><dd>Free (1 user, no AI search, no MCP) · Premium $65/site/mo · Ultimate $249/site/mo (MCP on Ultimate only); no HWP/OCR, no Korea-hosted servers on any plan</dd></div>
+  <div><dt>Token math reference</dt><dd>500-page manual at ~700 tokens/page ≈ 350k tokens; reading it whole at $0.10/M input costs $0.035, at $2/M $0.70, at $8/M $2.80 — progressive reading avoids most of this</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="why">1. Why "AI-readable" is a separate surface, not a nicer website</h2>
+<p>A normal docs site is built for a browser: HTML, navigation menus, JavaScript widgets. An AI agent calling the same site either scrapes noisy HTML or fails to follow the menu. The AI-readable layer gives it structured entry points: a machine index (<code>llms.txt</code>), the full text in one file (<code>llms-full.txt</code>), clean Markdown per page, and an MCP server with tools that search and read. In a Korean company, the extra complication is file formats — decades of <b>HWP</b> manuals, scanned PDFs and Word attachments. Platforms that import HWP and run OCR without a separate conversion project remove the largest step.</p>
+<ul>
+  <li><b>MCP server:</b> paste one URL into a ChatGPT, Claude or Gemini connector; the AI gets <code>search_docs</code>, <code>list_pages</code>, <code>read_outline</code> and <code>read_page</code> tools plus a resource list.</li>
+  <li><b>Hybrid search:</b> semantic search (meaning) and full-text search (exact model numbers, clause codes) run together and rankings are fused with reciprocal rank fusion, so a missed exact match in one is caught by the other.</li>
+  <li><b>Per-page Markdown:</b> append <code>.md</code> to any page URL; links between pages are rewritten as full URLs so the AI can follow them.</li>
+  <li><b>llms.txt and llms-full.txt:</b> the outline plus per-page summaries versus the whole documentation in one Markdown file — use the outline for Q&amp;A and the full file when you want to load everything into a long-context model.</li>
+  <li><b>Freshness:</b> every page carries a last-modified date in the source, search results and sitemap so the AI can cite the date or filter stale pages.</li>
+</ul>
+
+<h2 id="inventory">2. Step 1 — inventory and decide what should be readable</h2>
+<p>Before touching a platform, list the sources. Most Korean teams find three piles: a public product manual, an internal policy wiki, and scattered department files (HWP/Excel/PDF). Decide for each whether it should be <b>public</b> (anyone with the URL) or <b>private</b> (requires a member access key). Do not publish HR, legal or customer data by default.</p>
+<div class="tbl"><table>
+<thead><tr><th>Source</th><th>Typical volume</th><th>Surface to aim for</th><th>Access</th></tr></thead>
+<tbody>
+<tr><td>Product manual / API guide</td><td>50–500 pages</td><td>Public site + llms.txt + .md + MCP</td><td>Public</td></tr>
+<tr><td>HR, leave, expense policy</td><td>20–100 pages</td><td>Private brain + MCP with member keys</td><td>Private</td></tr>
+<tr><td>SOP and scanned attachments</td><td>100–1,000 files</td><td>OCR import → structured sections</td><td>Private</td></tr>
+<tr><td>Legacy HWP manuals</td><td>10–200 files</td><td>Import directly (HWP supported) → export .md backup</td><td>Usually private</td></tr>
+</tbody></table></div>
+
+<h2 id="structure">3. Step 2 — structure pages for progressive reading</h2>
+<p>The biggest token saver is not a cheaper model; it is letting the AI read <b>only the section it needs</b>. That requires a structure: a clear page title, an outline, short section summaries, and sections that are specific enough that one section answers one question. Clause-based documents such as policies and FAQs are chunked finely; narrative documents are chunked coarsely.</p>
+<ol class="steps">
+  <li><b>One topic per page.</b> "Leave policy" rather than "HR handbook" as a 100-page monolith. Page-level summaries in llms.txt work best at this size.</li>
+  <li><b>Heading hierarchy that matches questions.</b> Use <code>## Annual leave</code>, <code>## Parental leave</code> — the outline is the AI's first map.</li>
+  <li><b>Front-load the answer.</b> Put the number or rule in the first sentence of each section, then the explanation. AI answers quote that sentence and cite the page date.</li>
+  <li><b>Use full URLs in cross-links</b> (the platform rewrites .md links automatically) so an AI reading Markdown can follow to the related page.</li>
+  <li><b>Record an owner and review date</b> for each page; stale pages should be archived rather than left to be retrieved as current.</li>
+</ol>
+
+<h2 id="migrate">4. Step 3 — migration sequence that avoids broken links and downtime</h2>
+<div class="tbl"><table>
+<thead><tr><th>Week</th><th>Task</th><th>Deliverable</th><th>Trap</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Inventory, dedupe, classify public/private</td><td>Spreadsheet of source → target page → owner</td><td>Importing an old handbook as one page; duplicates with different numbers</td></tr>
+<tr><td>2</td><td>Import files (HWP, PDF, Word, OCR) into brains</td><td>Brains with page trees and summaries</td><td>Scanned PDFs without OCR; leaving orphan images</td></tr>
+<tr><td>3</td><td>Restructure pages and headings; write summaries</td><td>Outline that reads like a question list</td><td>Sections that mix two policies</td></tr>
+<tr><td>4</td><td>URL map and redirects from the old site</td><td>301 map for 100% of public URLs</td><td>Losing search rankings by changing slugs without redirects</td></tr>
+<tr><td>5</td><td>Permissioned keys and connector test</td><td>Access key per member; MCP URL tested in ChatGPT and Claude</td><td>Sharing a keyed MCP URL in a public channel</td></tr>
+<tr><td>6</td><td>20-question evaluation and token-budget test</td><td>Pass/fail list and fixes</td><td>Testing only with questions whose answers you wrote recently</td></tr>
+</tbody></table></div>
+
+<h2 id="tokens">5. Token budgets: what "AI reads the docs" actually costs</h2>
+<p>Token cost depends entirely on how much of the documentation the AI reads per question. Use this arithmetic with your own page count and model price:</p>
+<div class="tbl"><table>
+<thead><tr><th>Reading pattern</th><th>Tokens per question</th><th>10,000 questions at $0.10/M</th><th>At $2/M</th><th>At $8/M</th></tr></thead>
+<tbody>
+<tr><td>Full manual in one prompt (500 pages ≈ 350k tokens)</td><td>350,000</td><td>$350</td><td>$7,000</td><td>$28,000</td></tr>
+<tr><td>Retrieved page, 3,000 tokens</td><td>3,000</td><td>$3</td><td>$60</td><td>$240</td></tr>
+<tr><td>Progressive: outline 200 + summary 300 + section 1,000</td><td>1,500</td><td>$1.50</td><td>$30</td><td>$120</td></tr>
+<tr><td>llms-full.txt once a day (cached for many questions)</td><td>350,000/day</td><td>$0.035/day input</td><td>$0.70/day</td><td>$2.80/day</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Why progressive reading wins.</b> A full manual read is 100–230× the tokens of a progressive read. Most enterprise Q&amp;A needs one section; the outline → summary → section path lets the agent find that section before pulling text. The same design also improves answer quality because the model sees less irrelevant text. Prices above are arithmetic at listed input rates, not a vendor quote — plug in your model and real traffic.</p>
+
+<h2 id="price">6. What it costs per month — Wisdombase vs GitBook</h2>
+<div class="tbl"><table>
+<thead><tr><th>Plan</th><th>Price (annual-billing monthly equivalent)</th><th>Members</th><th>MCP</th><th>Private</th><th>HWP / OCR</th><th>Korea-hosted</th></tr></thead>
+<tbody>
+<tr><td>Wisdombase Free</td><td>$0</td><td>1</td><td>Yes</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Wisdombase Pro</td><td>$16.67 ($20 monthly)</td><td>5</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Wisdombase Team</td><td>$29.17 ($35 monthly)</td><td>20</td><td>Yes</td><td>Yes + audit log</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>GitBook Free</td><td>$0</td><td>1</td><td>No</td><td>No</td><td>No</td><td>No</td></tr>
+<tr><td>GitBook Premium</td><td>$65 per site</td><td>+$12/user</td><td>No</td><td>Yes</td><td>No</td><td>No</td></tr>
+<tr><td>GitBook Ultimate</td><td>$249 per site</td><td>+$12/user</td><td>Yes</td><td>Yes</td><td>No</td><td>No</td></tr>
+</tbody></table></div>
+<p>For a 5-person team with private policies, Wisdombase Pro at $20/month (₩29,000 VAT included on local billing) includes MCP, llms.txt, private brains and custom domain. GitBook Premium at $65/site/month does not include MCP; MCP starts on Ultimate at $249/site/month. For a public-only product manual, both free tiers work — Wisdombase Free includes MCP and AI search, GitBook Free does not. Note the local-billing list: Pro ₩29,000 and Team ₩49,000 per month, VAT included (checked 25 Nov 2026).</p>
+
+<h2 id="security">7. Permissions, keys and audit</h2>
+<ul>
+  <li><b>Private stays private.</b> Every surface — MCP, .md, llms.txt, llms-full.txt — is locked for a private brain; the AI needs a member's own access key. Downgrading or cancelling never makes a private brain public.</li>
+  <li><b>Per-member keys.</b> Each member has their own key, so usage is attributable and a departing member's key is revoked on its own. "Regenerate" invalidates the old key immediately.</li>
+  <li><b>Treat the keyed MCP URL as a secret.</b> Never paste it in public chat or documentation; store it in the AI tool's connector settings.</li>
+  <li><b>Audit log (Team+):</b> organisation security and AI policy, including records of deleted docs. Useful for regulated industries and internal audits.</li>
+  <li><b>Export always available:</b> download the whole brain as a Markdown ZIP on any plan — keep this as your exit plan and an offline backup.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Can I just put my docs behind ChatGPT and skip llms.txt or MCP?</summary><p>You can upload files to a chat, but then each employee copies documents into a private chat and answers diverge from the current version. An AI-readable layer (MCP + llms.txt + per-page .md) gives every AI tool the same current, permissioned source with a last-modified date.</p></details>
+  <details><summary>Does Wisdombase handle Korean HWP files?</summary><p>Yes — Wisdombase lists 19 import formats including HWP, PDF, Word and scanned-document OCR. GitBook's documented imports are Markdown, PDF and Word, without HWP or OCR. For Korean teams with HWP manuals this is the most practical difference.</p></details>
+  <details><summary>How much does the AI actually read if I use llms-full.txt?</summary><p>A 500-page manual at roughly 700 tokens per page is about 350,000 tokens. Reading it once as input costs $0.035 at $0.10/M, $0.70 at $2/M or $2.80 at $8/M. Progressive reading (outline + summary + one section) needs about 1,500 tokens per question, roughly 1/230th as much.</p></details>
+  <details><summary>Is my private documentation safe with an AI connector?</summary><p>On Wisdombase, private brains lock every AI surface behind a member access key, each member has a separate key that can be revoked, and the company states it does not train models on customer documents and operates its own storage, search and embedding servers in Korea.</p></details>
+  <details><summary>What does it cost for a 20-person company?</summary><p>Wisdombase Team at $35/month ($29.17 annual) covers 20 members, 10 GB per brain, 20,000 chatbot answers a month, audit logs and org memory; won billing lists Team at ₩49,000/month VAT included. Enterprise adds SSO, on-premises and a contract/SLA.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://wisdombase.ai/pricing" target="_blank" rel="noopener nofollow">Wisdombase — Pricing</a><span class="d">Free/Pro/Team/Enterprise prices, members, storage, chatbot answers, HWP and OCR import, Korea-hosted servers, 14-day Pro trial, export policy</span></li>
+  <li><a class="t" href="https://wisdombase.ai/ai-ready" target="_blank" rel="noopener nofollow">Wisdombase — Build a site, get an AI-readable layer with it (27 Aug 2026)</a><span class="d">Nine surfaces: MCP tools, hybrid RRF search, progressive reading, per-page .md, llms.txt, llms-full.txt, freshness, adaptive chunking, permissions</span></li>
+  <li><a class="t" href="https://wisdombase.ai/@help/features/ai" target="_blank" rel="noopener nofollow">Wisdombase Help — AI 연결(MCP), 이렇게 써요 (12 Dec 2026)</a><span class="d">Connecting MCP URL in Claude and ChatGPT, per-brain MCP address, per-member access keys, .md / llms.txt / llms-full.txt, revoking keys</span></li>
+  <li><a class="t" href="https://wisdombase.ai/" target="_blank" rel="noopener nofollow">Wisdombase — Document management for the AI era</a><span class="d">MCP URL, hybrid search, Markdown source, llms.txt, llms-full.txt surfaces</span></li>
+  <li><a class="t" href="https://www.gitbook.com/pricing" target="_blank" rel="noopener nofollow">GitBook — Pricing (comparison basis; 2 Sep 2026 in Wisdombase table)</a><span class="d">Free/Premium $65/Ultimate $249 per site and user, MCP only on Ultimate, no HWP/OCR</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language migration reference compiled on 2026-12-29 (KST). Prices and plan features change; token-cost figures are illustrative arithmetic at published input prices, not vendor quotes. Confirm current plans and data-processing terms on each vendor's official page before purchasing.</div>

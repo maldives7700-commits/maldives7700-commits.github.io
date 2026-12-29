@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prefill–Decode Disaggregation in 2027: KV Transfer Overhead, P:D Ratios and Cost per Million Tokens (vLLM, Dynamo, Mooncake)</title>
+<meta name="description" content="Prefill is compute-bound and decode is memory-bandwidth-bound, so serving engines split them onto separate GPUs and ship the KV cache. Mooncake&#x27;s vLLM connector moved a 32,768-token prompt&#x27;s 4.50 GB KV cache in 31.65 ms at 142.25 GB/s — 4.2% of TTFT — and an SLO-driven 3P4D DeepSeek deployment hit 4.8M tokens per minute vs 3.6M for 3P3D. This guide covers KV size by prompt length, P:D ratio math, RDMA vs TCP transfer, vLLM/SGLang/Dynamo/Mooncake connectors and cost per million tokens.">
+<meta name="keywords" content="prefill decode disaggregation, PD disaggregation vLLM, Mooncake KV cache, NVIDIA Dynamo NIXL, SGLang PD serving, KV transfer latency, prefill decode ratio, TTFT disaggregation, LLM serving cost per million tokens, disaggregated inference 2027">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="Prefill–Decode Disaggregation in 2027: KV Transfer Overhead, P:D Ratios and Cost per Million Tokens (vLLM, Dynamo, Mooncake)">
+<meta property="og:description" content="Prefill is compute-bound and decode is memory-bandwidth-bound, so serving engines split them onto separate GPUs and ship the KV cache. Mooncake&#x27;s vLLM connector moved a 32,768-token prompt&#x27;s 4.50 GB KV cache in 31.65 ms at 142.25 GB/s — 4.2% of TTFT — and an SLO-driven 3P4D DeepSeek deployment hit 4.8M tokens per minute vs 3.6M for 3P3D. This guide covers KV size by prompt length, P:D ratio math, RDMA vs TCP transfer, vLLM/SGLang/Dynamo/Mooncake connectors and cost per million tokens.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-prefill-decode-disaggregation-vllm-dynamo-mooncake-cost-2027.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-prefill-decode-disaggregation-vllm-dynamo-mooncake-cost-2027.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Prefill–Decode Disaggregation in 2027: KV Transfer Overhead, P:D Ratios and Cost per Million Tokens (vLLM, Dynamo, Mooncake)","item":"https://maldives7700-commits.github.io/guides/en-prefill-decode-disaggregation-vllm-dynamo-mooncake-cost-2027.html"}]},{"@type":"Article","headline":"Prefill–Decode Disaggregation in 2027: KV Transfer Overhead, P:D Ratios and Cost per Million Tokens (vLLM, Dynamo, Mooncake)","description":"Prefill is compute-bound and decode is memory-bandwidth-bound, so serving engines split them onto separate GPUs and ship the KV cache. Mooncake's vLLM connector moved a 32,768-token prompt's 4.50 GB KV cache in 31.65 ms at 142.25 GB/s — 4.2% of TTFT — and an SLO-driven 3P4D DeepSeek deployment hit 4.8M tokens per minute vs 3.6M for 3P3D. This guide covers KV size by prompt length, P:D ratio math, RDMA vs TCP transfer, vLLM/SGLang/Dynamo/Mooncake connectors and cost per million tokens.","url":"https://maldives7700-commits.github.io/guides/en-prefill-decode-disaggregation-vllm-dynamo-mooncake-cost-2027.html","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-prefill-decode-disaggregation-vllm-dynamo-mooncake-cost-2027.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is prefill–decode disaggregation?","acceptedAnswer":{"@type":"Answer","text":"It runs the prefill phase (processing the prompt and building the KV cache) and the decode phase (generating one token at a time) on separate GPUs or nodes. The KV cache is transferred from the prefill node to the decode node. It lets each phase scale, batch and pick hardware independently, at the cost of moving the KV cache."}},{"@type":"Question","name":"How much latency does the KV cache transfer add?","acceptedAnswer":{"@type":"Answer","text":"With RDMA, Mooncake measured 31.65 ms to transfer 4.50 GB for a 32,768-token Qwen3-8B prompt — 4.2% of the 749.62 ms TTFT — at 142.25 GB/s. Over TCP, a 332 MB multimodal payload took 479 ms to read versus 80 ms over RDMA, so non-RDMA fabrics change the answer."}},{"@type":"Question","name":"What P:D ratio should I use?","acceptedAnswer":{"@type":"Answer","text":"Calculate it from measured prefill tokens/s and decode tokens/s at your SLO. In one H200/DeepSeek study with TTFT ≤ 2 s and TPOT ≤ 20 ms at 5M TPM, the ratio was 0.82:1 (3 prefill to 4 decode). 3P4D reached 4.8M TPM while 3P3D stalled at 3.6M TPM."}},{"@type":"Question","name":"How much more throughput does disaggregation give?","acceptedAnswer":{"@type":"Answer","text":"In that study, 15% more throughput per node (0.69M vs 0.60M TPM). Mooncake reports 59–498% higher effective request capacity in production traces, and a cross-datacentre prefill study measured +54% throughput and 64% lower P90 TTFT versus a homogeneous PD baseline."}},{"@type":"Question","name":"Is disaggregation worth it for a single 8-GPU node?","acceptedAnswer":{"@type":"Answer","text":"Usually not for short prompts. Within one node, prefill and decode already share fast NVLink and operators can chunk prefill. Disaggregation pays off across nodes or clusters when long prompts, strict TTFT/TPOT SLOs or heterogeneous hardware make the phases compete."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">PREFILL-DECODE DISAGGREGATION · KV TRANSFER · COST · 2027</p>
+<h1>Prefill–Decode Disaggregation in 2027: KV Transfer Overhead, P:D Ratios and Cost per Million Tokens (vLLM, Dynamo, Mooncake)</h1>
+<p class="postmeta"><b>2026-12-29 확인</b> · 읽는 시간 약 28분 · 공식 출처 5곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">Prefill and decode want different hardware. Prefill is compute-bound and scales with prompt length; decode is memory-bandwidth-bound and scales with batch size and KV-cache reads. <b>Prefill–decode (PD) disaggregation</b> puts them on separate GPUs and ships the KV cache between them. When it works, Mooncake's vLLM connector moved a 32,768-token prompt's 4.50 GB KV cache in <b>31.65 ms — 4.2% of TTFT</b> at 142.25 GB/s — and an SLO-driven 3P4D DeepSeek deployment hit <b>4.8M tokens per minute</b> versus 3.6M for the same nodes split 3P3D. When it fails, it is because the KV transfer or the P:D ratio is wrong. Here is the math and the deployment rules.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · Mooncake vLLM PD benchmark (H800, vLLM 0.11.2), Mooncake FAST'25 paper, arXiv 2603.04716 (SLO-aware P/D allocation), arXiv 2604.15039 (Prefill-as-a-Service), arXiv 2612.15515 (Dynamo multimodal E/PD), Dynamo/NIXL documentation</dd></div>
+  <div><dt>KV transfer speed (Mooncake, 1P1D, Qwen3-8B)</dt><dd>8× H800 (81 GB) per node, 8× ConnectX-7 RoCE; 32,768-token prompt = <b>4.50 GB</b> transferred in <b>31.65 ms</b> at <b>142.25 GB/s</b> (71.1% of ~200 GB/s); 128 tokens = 20 MB in 0.54 ms</dd></div>
+  <div><dt>KV size by prompt</dt><dd>1K: 146 MB · 4K: 578 MB · 8K: 1.13 GB · 16K: 2.25 GB · 32K: 4.50 GB (Qwen3-8B, FP16-class KV)</dd></div>
+  <div><dt>Mooncake production (Kimi)</dt><dd>Thousands of nodes, over <b>100 billion tokens/day</b>; effective request capacity +59% to +498% vs baselines under SLOs; +115% requests on A800, +107% on H800</dd></div>
+  <div><dt>SLO-driven 3P4D (arXiv 2603.04716)</dt><dd>DeepSeek-V3.1-Terminus on H200, SGLang 0.5.8, TTFT ≤ 2 s, TPOT ≤ 20 ms, mean 6,144 in / 512 out, 5M TPM target; max prefill 28,300 tok/s (25,000 effective after 100 ms KV transfer), decode ≈1,700 tok/s, <b>P:D ratio 0.82:1</b>; 3P4D meets SLO at 4.8M TPM, 3P3D at 3.6M</dd></div>
+  <div><dt>Per-node efficiency</dt><dd>3P4D: 0.69M TPM per node vs 0.60M for 3P3D — 15% more throughput from the same node count</dd></div>
+  <div><dt>Cross-datacentre prefill (PrfaaS, 1T hybrid model)</dt><dd>32× H200 prefill cluster + 64× H20 decode cluster vs 96× H20 homogeneous: <b>+54% throughput</b>, mean TTFT −50%, P90 TTFT −64%, +15% throughput at equal cost; 49.6% of requests offloaded at a 19.4K-token threshold using ~13 Gbps of a 100 Gbps link</dd></div>
+  <div><dt>Multimodal transfer (Dynamo, 332 MB payload)</dt><dd>TCP NIXL read 479 ms (0.7 GB/s) / write 323 ms (1 GB/s); <b>RDMA read 80 ms (4 GB/s) / write 22 ms (15 GB/s)</b></dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#why">1. Why split prefill and decode</a></li>
+<li><a href="#transfer">2. The KV transfer: how big, how fast, how much of TTFT</a></li>
+<li><a href="#ratio">3. Choosing the P:D ratio — the number that decides cost</a></li>
+<li><a href="#cost">4. Cost per million tokens — disaggregated vs combined (illustrative)</a></li>
+<li><a href="#dynamo">5. Engines and connectors: vLLM, SGLang, Dynamo and Mooncake</a></li>
+<li><a href="#checklist">6. When to disaggregate — and what to measure first</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="why">1. Why split prefill and decode</h2>
+<p>In a combined engine, a long-prompt request and a streaming decode request share the same GPU. The prompt's prefill takes tens or hundreds of milliseconds of compute; during that time streaming users see inter-token latency spike. Splitting the phases solves three problems at once:</p>
+<ul>
+  <li><b>Independent scaling:</b> add prefill GPUs for long-context workloads, decode GPUs for concurrent streams; the ratio follows traffic, not a single number.</li>
+  <li><b>Batching efficiency:</b> prefill likes large matrix multiplications (compute-bound); decode likes large batches at low batch latency (bandwidth-bound). Each gets its own optimal batch size.</li>
+  <li><b>Hardware fit:</b> prefill can run on compute-dense GPUs (H200/B300), decode on cheaper high-bandwidth-memory GPUs (H20, L40S), as the PrfaaS paper shows with H200 prefill + H20 decode.</li>
+</ul>
+<p>The cost is explicit: every request's KV cache must travel from the prefill node to the decode node, then be held in decode GPU memory for the life of the stream.</p>
+
+<h2 id="transfer">2. The KV transfer: how big, how fast, how much of TTFT</h2>
+<p>KV cache size grows linearly with prompt length and depends on the model's layers, KV heads and head dimension. For Qwen3-8B with Mooncake's connector, a 32K-token prompt produces 4.50 GB — and over RoCE RDMA at 142.25 GB/s it crosses in 31.65 ms. Compare that to the 749.62 ms total TTFT in the same benchmark: the transfer is 4.2%.</p>
+<div class="tbl"><table>
+<thead><tr><th>Prompt length</th><th>KV size</th><th>Transfer time (Mooncake)</th><th>Bandwidth</th><th>Utilisation of ~200 GB/s</th><th>Mean TTFT</th></tr></thead>
+<tbody>
+<tr><td>128 tokens</td><td>20 MB</td><td>0.54 ms</td><td>36.5 GB/s</td><td>18.3%</td><td>46.09 ms</td></tr>
+<tr><td>1,024</td><td>146 MB</td><td>1.50 ms</td><td>95.2 GB/s</td><td>47.6%</td><td>67.29 ms</td></tr>
+<tr><td>4,096</td><td>578 MB</td><td>4.75 ms</td><td>119.0 GB/s</td><td>59.5%</td><td>124.42 ms</td></tr>
+<tr><td>8,192</td><td>1.13 GB</td><td>8.84 ms</td><td>127.6 GB/s</td><td>63.8%</td><td>212.05 ms</td></tr>
+<tr><td>16,384</td><td>2.25 GB</td><td>16.43 ms</td><td>137.1 GB/s</td><td>68.5%</td><td>387.52 ms</td></tr>
+<tr><td>32,768</td><td>4.50 GB</td><td>31.65 ms</td><td>142.25 GB/s</td><td>71.1%</td><td>749.62 ms</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Rule of thumb:</b> with RDMA the transfer is 4–7% of TTFT at long context and negligible at short context. With TCP it is not. The Dynamo multimodal measurement shows the gap: 332 MB took 479 ms over TCP NIXL read but 80 ms over RDMA read, and 22 ms over RDMA write. If your fabric is Ethernet without RDMA, budget for the transfer to dominate.</p>
+
+<h2 id="ratio">3. Choosing the P:D ratio — the number that decides cost</h2>
+<p>The right ratio is not 1:1. It follows from two measured throughputs: how many prefill tokens/s a prefill instance sustains at your prompt length, and how many decode tokens/s a decode instance sustains at your TPOT target.</p>
+<div class="tbl"><table>
+<thead><tr><th>Input</th><th>Value in the SLO example (arXiv 2603.04716)</th></tr></thead>
+<tbody>
+<tr><td>Model / engine</td><td>DeepSeek-V3.1-Terminus · SGLang 0.5.8 · H200 · MTP enabled</td></tr>
+<tr><td>SLO</td><td>TTFT ≤ 2 s · TPOT ≤ 20 ms</td></tr>
+<tr><td>Sequence</td><td>mean 6,144 input / 512 output</td></tr>
+<tr><td>Prefill throughput</td><td>28,300 tokens/s max; ≈25,000 effective after ≈100 ms KV transfer overhead</td></tr>
+<tr><td>Decode throughput at TPOT 20 ms</td><td>≈1,700 tokens/s per decode instance</td></tr>
+<tr><td>Demand</td><td>5M tokens per minute (≈83,333 tokens/s)</td></tr>
+<tr><td>Computed ratio</td><td><b>P:D = 0.82 : 1</b> → 3 prefill + 4 decode instances</td></tr>
+<tr><td>Result</td><td>3P4D meets both SLOs at ≈4.8M TPM; 3P3D only ≈3.6M TPM (TPOT-limited)</td></tr>
+</tbody></table></div>
+<ol class="steps">
+  <li><b>Measure prefill throughput</b> at your real prompt-length distribution (mean and p95), not at 512 tokens.</li>
+  <li><b>Measure decode throughput per instance</b> at the batch that still meets your TPOT (20 ms TPOT ≈ 50 tok/s per stream).</li>
+  <li><b>Compute tokens/min per instance:</b> decode output tokens/s × 60; prefill input tokens/s × 60 ÷ (input/output ratio per request).</li>
+  <li><b>Set P:D</b> so the two finish at the same time; re-check monthly as prompt mix changes.</li>
+  <li><b>Add headroom for burstiness</b> — poisson arrivals and long-tail prompts fill queues before average throughput looks high.</li>
+</ol>
+
+<h2 id="cost">4. Cost per million tokens — disaggregated vs combined (illustrative)</h2>
+<p>Use the measured per-node throughput from the SLO example and your own node price. If a node-hour costs $25.60 (8× B300 at $3.20 per GPU-hour, including the InfiniBand fabric implied by the quote), the arithmetic is:</p>
+<div class="tbl"><table>
+<thead><tr><th>Deployment</th><th>Throughput per node</th><th>Tokens per node-hour</th><th>Node cost/hour</th><th>Cost per 1M tokens</th></tr></thead>
+<tbody>
+<tr><td>3P4D disaggregated (7 nodes)</td><td>0.69M TPM</td><td>41.4M</td><td>$25.60</td><td><b>$0.618</b></td></tr>
+<tr><td>3P3D combined (6 nodes)</td><td>0.60M TPM</td><td>36.0M</td><td>$25.60</td><td>$0.711</td></tr>
+<tr><td>Combined, SLO missed above 3.6M TPM</td><td>3.6M TPM across 6 nodes</td><td>36.0M</td><td>$153.60 total</td><td>$0.711 plus SLO breach</td></tr>
+<tr><td>Prefill add-on, 100 ms KV transfer overhead</td><td>25,000 vs 28,300 tok/s effective</td><td>−11.6% prefill capacity</td><td>—</td><td>Roughly +$0.05–0.08/M at these rates</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Read this as a model, not a quote.</b> The throughput numbers are from an H200/SGLang study of one model; the $25.60 node price is a December 2026 quote-based B300 figure. Substitute your own model, hardware and price — the structure (throughput per node × node price) is what transfers. The extra 100 ms transfer overhead costs about 11.6% of prefill capacity, which is why fast RDMA fabric pays for itself.</p>
+
+<h2 id="dynamo">5. Engines and connectors: vLLM, SGLang, Dynamo and Mooncake</h2>
+<div class="tbl"><table>
+<thead><tr><th>Stack</th><th>How PD works</th><th>What to check</th></tr></thead>
+<tbody>
+<tr><td>vLLM + MooncakeConnector</td><td>Mooncake builds a vLLM connector for v1 PD disaggregation with cross-node RDMA KV transfer (vLLM 0.11.2 benchmark)</td><td>Connector version matching your vLLM build; RoCE/IB setup; KV transfer metrics</td></tr>
+<tr><td>SGLang</td><td>Native PD disaggregation; used in the 3P4D SLO study with MTP enabled</td><td>MTP/speculative decoding support, chunked prefill size, DP/EP settings for decode</td></tr>
+<tr><td>NVIDIA Dynamo</td><td>KV-aware routing, disaggregated prefill/decode workers, NIXL for KV and multimodal embedding transfer</td><td>RDMA vs TCP transport (22–80 ms vs 323–479 ms for 332 MB), router overhead</td></tr>
+<tr><td>Mooncake (Kimi)</td><td>KVCache-centric global cache across CPU DRAM, SSD and NIC, plus scheduler; separates prefill and decode clusters</td><td>Cache pool sizing, SLO compliance, reuse across requests</td></tr>
+<tr><td>Prefill-as-a-Service (research)</td><td>Long-context prefill offloaded to compute-dense cluster across a VPC link; KV sent over commodity Ethernet</td><td>Only practical with hybrid-attention models whose KV is small; bursty traffic needs bandwidth-aware scheduling</td></tr>
+</tbody></table></div>
+
+<h2 id="checklist">6. When to disaggregate — and what to measure first</h2>
+<ol class="steps">
+  <li><b>Disaggregate if you see</b> streaming inter-token latency spikes during long prompts, or prompt lengths that vary 10× across requests.</li>
+  <li><b>Do not disaggregate</b> for a small single-node deployment with short prompts — the transfer overhead and operational complexity outweigh the gain.</li>
+  <li><b>Verify the fabric first.</b> RDMA (InfiniBand or RoCE) is required for sub-50 ms transfers at long context. Measure actual bandwidth between prefill and decode nodes.</li>
+  <li><b>Instrument TTFT and TPOT separately</b> (p50/p95) plus KV transfer time as its own metric; without that you cannot tune the P:D ratio.</li>
+  <li><b>Test 3P3D and 3P4D (or equivalents)</b> at your SLO and pick the smallest deployment that meets both TTFT and TPOT under peak load.</li>
+  <li><b>Model cost per million tokens</b> with real per-node throughput from your own load test, not vendor peak numbers.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What is prefill–decode disaggregation?</summary><p>It runs the prefill phase (processing the prompt and building the KV cache) and the decode phase (generating one token at a time) on separate GPUs or nodes. The KV cache is transferred from the prefill node to the decode node. It lets each phase scale, batch and pick hardware independently, at the cost of moving the KV cache.</p></details>
+  <details><summary>How much latency does the KV cache transfer add?</summary><p>With RDMA, Mooncake measured 31.65 ms to transfer 4.50 GB for a 32,768-token Qwen3-8B prompt — 4.2% of the 749.62 ms TTFT — at 142.25 GB/s. Over TCP, a 332 MB multimodal payload took 479 ms to read versus 80 ms over RDMA, so non-RDMA fabrics change the answer.</p></details>
+  <details><summary>What P:D ratio should I use?</summary><p>Calculate it from measured prefill tokens/s and decode tokens/s at your SLO. In one H200/DeepSeek study with TTFT ≤ 2 s and TPOT ≤ 20 ms at 5M TPM, the ratio was 0.82:1 (3 prefill to 4 decode). 3P4D reached 4.8M TPM while 3P3D stalled at 3.6M TPM.</p></details>
+  <details><summary>How much more throughput does disaggregation give?</summary><p>In that study, 15% more throughput per node (0.69M vs 0.60M TPM). Mooncake reports 59–498% higher effective request capacity in production traces, and a cross-datacentre prefill study measured +54% throughput and 64% lower P90 TTFT versus a homogeneous PD baseline.</p></details>
+  <details><summary>Is disaggregation worth it for a single 8-GPU node?</summary><p>Usually not for short prompts. Within one node, prefill and decode already share fast NVLink and operators can chunk prefill. Disaggregation pays off across nodes or clusters when long prompts, strict TTFT/TPOT SLOs or heterogeneous hardware make the phases compete.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://kvcache-ai.github.io/Mooncake/performance/vllm/vllm-v1-pd-performance.html" target="_blank" rel="noopener nofollow">Mooncake — vLLM PD Disaggregation Performance</a><span class="d">H800 ×16, RoCE, Qwen3-8B, 142.25 GB/s peak, 32K prompt 4.50 GB in 31.65 ms, TTFT and KV-size table</span></li>
+  <li><a class="t" href="https://www.usenix.org/system/files/fast25-qin.pdf" target="_blank" rel="noopener nofollow">Mooncake: A KVCache-centric Architecture for Serving LLM Chatbot (FAST'25)</a><span class="d">Kimi production: thousands of nodes, >100B tokens/day, 59–498% effective capacity gain, +115% A800 / +107% H800 requests</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2603.04716" target="_blank" rel="noopener nofollow">SLO-Aware Compute Resource Allocation for Prefill-Decode Disaggregated LLM Inference (arXiv 2603.04716, 5 Mar 2026)</a><span class="d">H200/SGLang DeepSeek-V3.1-Terminus study: TTFT 2 s, TPOT 20 ms, 28,300 prefill tok/s, 1,700 decode tok/s, P:D 0.82:1, 3P4D 4.8M vs 3P3D 3.6M TPM</span></li>
+  <li><a class="t" href="https://arxiv.org/html/2604.15039" target="_blank" rel="noopener nofollow">Prefill-as-a-Service: KVCache of Next-Generation Models Could Go Cross-Datacenter (arXiv 2604.15039, 22 Apr 2026)</a><span class="d">1T hybrid model, 32 H200 prefill + 64 H20 decode: +54% throughput, P90 TTFT −64%, +15% gain at equal cost, 13 Gbps cross-DC, KV size table</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2612.15515" target="_blank" rel="noopener nofollow">Workload-Dependent Latency Benefits of Heterogeneous E/PD Disaggregation in Dynamo (arXiv 2612.15515, 24 Aug 2026)</a><span class="d">332 MB embedding transfer: TCP NIXL read 479 ms / write 323 ms; RDMA read 80 ms / write 22 ms</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-vllm-sglang-tensorrt-llm-serving-latency-throughput-2026.html"><span class="gcat">AI·개발</span><span class="gt">vLLM vs SGLang vs TensorRT-LLM in 2026: TTFT, ITL, Throughput per GPU and Memory Efficiency Benchmarks</span><span class="gd">vLLM v0.34.0 (16 Nov 2026), SGLang v1.0.0 (4 Dec), TensorRT-LLM v1.3.0 (20 No…</span></a>
+<a class="gcard" href="en-kv-cache-offload-lmcache-mooncake-dynamo-cost-2026.html"><span class="gcat">AI·개발</span><span class="gt">KV Cache Offloading in 2027: LMCache vs Mooncake vs Tutti — DRAM and SSD Tiering Cost per Session</span><span class="gd">Offloading KV cache from GPU HBM to CPU DRAM and NVMe SSD lets one GPU hold f…</span></a>
+<a class="gcard" href="en-vllm-production-tuning-prefix-cache-chunked-prefill-cost-2027.html"><span class="gcat">AI·개발</span><span class="gt">vLLM Production Tuning in 2027: Prefix Caching, Chunked Prefill and Concurrency — Measured TTFT, ITL and Cost per Million Tokens</span><span class="gd">A 3,200-token shared prefix dropped time to first token from 174.7 ms cold to…</span></a>
+<a class="gcard" href="en-multi-lora-serving-vllm-sglang-lorax-cost-2027.html"><span class="gcat">AI·개발</span><span class="gt">Multi-LoRA Serving in 2027: vLLM vs SGLang vs LoRAX Cold Starts, Throughput and Cost per Adapter</span><span class="gd">Serving 64 fine-tuned adapters on one GPU is now routine, but engines differ:…</span></a>
+<a class="gcard" href="en-ttft-tpot-slo-error-budget-autoscaling-llm-2027.html"><span class="gcat">AI·개발</span><span class="gt">TTFT and TPOT SLOs for LLM APIs in 2027: p95 Budgets, Error Budgets and Token-Aware Autoscaling That Cuts Violations From 63.5% to 3.7%</span><span class="gd">New LLM replicas take 2–10 minutes to start, so reactive autoscaling is struc…</span></a>
+<a class="gcard" href="en-korea-gpu-cloud-seoul-h100-b300-pricing-2026.html"><span class="gcat">AI·개발</span><span class="gt">Korea GPU Cloud Pricing (Seoul Regions) — B300 &amp; H100 Hourly Cost, Latency and Minimum Purchase Units (Dec 2026)</span><span class="gd">Seoul-region GPU pricing verified Dec 18, 2026: Ellis AI Cloud H100 from ₩5,5…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 719편과 생활 가이드 2091편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). Benchmark numbers are from the cited papers and repositories on specific hardware and model versions; cost-per-token figures are illustrative arithmetic at a December 2026 quote-based node price. Measure on your own hardware before committing.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-29 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

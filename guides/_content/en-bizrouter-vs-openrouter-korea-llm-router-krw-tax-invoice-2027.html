@@ -1,0 +1,93 @@
+<p class="lead">For a Korean company, the difference between two LLM routers is not the token price — both bill at the model provider's list price. It is the <b>payment layer</b>: OpenRouter adds a <b>5.5% card top-up fee</b> (minimum $0.80) and settles in USD prepaid credit, while <b>BizRouter</b> charges <b>0%</b>, bills in won, and issues a Korean tax invoice on bank-transfer charges. On ₩10 million of annual model spend, the 5.5% alone is <b>₩550,000 a year</b>. This guide compares fees, VAT treatment, postpaid contracts, data-masking controls and model coverage so you can pick the right router before the first invoice.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · BizRouter site and docs (billing, credits FAQ, LLM router guide), OpenRouter fee FAQ as quoted by BizRouter (August 2026) — re-verify OpenRouter's live fee page before budgeting</dd></div>
+  <div><dt>OpenRouter fee</dt><dd>Card top-up: <b>5.5%</b> of the credit (minimum $0.80); crypto payment 5%; model tokens billed at provider list price; USD prepaid credit; no Korean tax invoice</dd></div>
+  <div><dt>BizRouter fee</dt><dd><b>0 won</b> above the model's official unit price; credit 1 = ₩1; VAT 10% added on charge (₩10,000 credits → ₩11,000); minimum charge ₩10,000 credits; bank transfer can issue a tax invoice, card gives a card sales slip instead</dd></div>
+  <div><dt>Worked example — ₩10,000,000 a year</dt><dd>OpenRouter card top-up: ₩10,000,000 of credit needs about ₩10,550,000 (5.5% fee), plus any card FX/overseas fee. BizRouter: ₩10,000,000 credits + ₩1,000,000 VAT = ₩11,000,000 cash, but a VAT-registered business deducts the ₩1,000,000 input VAT → net ₩10,000,000</dd></div>
+  <div><dt>Postpaid eligibility</dt><dd>BizRouter postpaid contract from <b>₩10bn annual revenue or 100+ employees</b>; signed via SignPen e-contract, paper, or the buyer's e-sign platform; monthly credit limit set per contract</dd></div>
+  <div><dt>Free start</dt><dd>New organisations get <b>500 credits</b> after account verification; a zero-priced model <code>z-ai/glm-4.7-flash</code> lets you test integration at no cost</dd></div>
+  <div><dt>Enterprise controls</dt><dd>PII masking (Veil placeholder-and-restore), banned-word filter, blocked models, Guard for prompt injection, org/project/key usage and limits, audit logs, SAML·SCIM, console IP access control (2FA), Korean-speaking support</dd></div>
+  <div><dt>Domestic inference</dt><dd>K-openweights served on own GPUs in Gwangju and Incheon data centres; provider list published; RouterArena #1 claim dated 29 October 2026 (vendor claim)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="fee">1. Where the 5.5% actually lands</h2>
+<p>Both routers pass through model tokens at the provider's list price. The bill separates at the moment you buy credit. OpenRouter's card top-up charges 5.5% (minimum $0.80) and crypto 5%, so the money you load buys less than you paid. BizRouter charges no fee on the credit — the only addition is <b>10% VAT</b>, the same tax you would pay on any domestic invoice.</p>
+<div class="tbl"><table>
+<thead><tr><th>Annual model spend</th><th>OpenRouter card top-up fee 5.5%</th><th>BizRouter fee</th><th>BizRouter VAT (recoverable if VAT-registered)</th></tr></thead>
+<tbody>
+<tr><td>₩1,200,000 (₩100k/mo)</td><td>₩66,000</td><td>₩0</td><td>₩120,000 input VAT, ₩1,320,000 cash</td></tr>
+<tr><td>₩3,000,000</td><td>₩165,000</td><td>₩0</td><td>₩300,000 input VAT</td></tr>
+<tr><td>₩10,000,000</td><td>₩550,000</td><td>₩0</td><td>₩1,000,000 input VAT</td></tr>
+<tr><td>₩30,000,000</td><td>₩1,650,000</td><td>₩0</td><td>₩3,000,000 input VAT</td></tr>
+<tr><td>₩100,000,000</td><td>₩5,500,000</td><td>₩0</td><td>₩10,000,000 input VAT</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>The VAT is not a fee if you can deduct it.</b> A VAT-registered Korean business that receives a proper tax invoice claims the 10% back (input VAT), so the net cost is the official model price. For a foreign-issued invoice with no Korean tax invoice, the Korean buyer may itself owe reverse-charge VAT (부가가치세법 제52조, 대리납부) and the recoverable amount depends on the invoice actually qualifying. For individuals and VAT-exempt organisations, VAT is a real 10% cost — which can reverse the comparison for small users.</p>
+
+<h2 id="billing">2. Billing, receipts and the month-end closing</h2>
+<ul>
+  <li><b>Currency:</b> BizRouter prices models in both USD and KRW in <code>/v1/models</code> (with an exchange-rate field); OpenRouter credits are USD prepaid.</li>
+  <li><b>Prepaid credit:</b> BizRouter credit 1 = ₩1, minimum charge ₩10,000 credits (₩11,000 with VAT); unused credit does not expire. When the balance hits zero new requests fail with <code>prepaid_credit_exhausted</code>; the last in-flight request can push the balance slightly negative.</li>
+  <li><b>Tax invoice:</b> choose bank transfer when topping up and enter business details — BizRouter issues a tax invoice (세금계산서). Card payment through Toss Payments yields a card sales slip (매출전표) instead, which is why finance teams usually choose bank transfer.</li>
+  <li><b>Department split:</b> one key per department or project; usage statements and detail spreadsheets (by date, key, department, project, model) download as PDF/Excel per cost centre; a tax invoice can be split by department.</li>
+  <li><b>Per-key budgets:</b> set a daily, monthly or all-time credit limit on each service API key; the key is rejected with <code>api_key_credit_limit_exceeded</code> at its cap, without stopping other keys.</li>
+  <li><b>What is not charged:</b> authentication errors, insufficient balance, blocked models and other requests BizRouter rejects are not billed. Failed provider requests with no generated tokens are not billed either — but streamed output that the client cuts off is still settled for tokens actually generated, and Corepin filter calls are charged even when the request is blocked.</li>
+</ul>
+
+<h2 id="postpaid">3. Postpaid contracts: who can skip the credit line</h2>
+<p>BizRouter's postpaid (월 정산) option is limited to organisations with <b>annual revenue of ₩10 billion or more</b>, or <b>100 or more employees</b>. Revenue and headcount are checked by an AI3 representative against the business registration number. Apply inside the console (Settings → Postpaid contract): enter revenue or headcount, company name, business number, CEO, address and the signer's email; SignPen sends an e-sign request; after AI3 signs, a monthly credit limit is set and the account switches to postpaid.</p>
+<div class="tbl"><table>
+<thead><tr><th>Team profile</th><th>Prepaid credit line</th><th>Postpaid contract</th><th>Practical choice</th></tr></thead>
+<tbody>
+<tr><td>1–5 person startup, individual</td><td>Yes (min ₩10,000)</td><td>No</td><td>Prepaid bank transfer for tax invoice, or card for simple receipt</td></tr>
+<tr><td>VAT-exempt school or association</td><td>Yes</td><td>No</td><td>Prepaid; VAT is a real cost, compare carefully</td></tr>
+<tr><td>Mid-size company (20–99 staff)</td><td>Yes</td><td>No</td><td>Monthly bank-transfer top-up with tax invoice; request a budget increase by limit form</td></tr>
+<tr><td>Large company (≥100 staff or ≥₩10bn revenue)</td><td>Yes</td><td>Yes, monthly credit limit</td><td>Postpaid; department split and audit log</td></tr>
+</tbody></table></div>
+
+<h2 id="security">4. What a Korean gateway adds on top of routing</h2>
+<p>The fee argument is the visible one. The second reason Korean enterprises pick a domestic gateway is the control layer that sits between the app and the model provider — controls a global router typically leaves to the developer.</p>
+<ul>
+  <li><b>PII masking and restore (Veil):</b> personal data in prompts is replaced with placeholders before it leaves for the model and restored in the response, so names, phone numbers and account numbers do not go to a foreign API in clear text.</li>
+  <li><b>Prompt-injection Guard:</b> screens inbound text (including retrieved web pages and documents) before the model acts on it.</li>
+  <li><b>Policy controls:</b> banned-word filters, model allow/block lists, per-organisation policy, console IP access control with 2FA, SAML·SCIM integration, and audit logs of who called which model when.</li>
+  <li><b>Domestic K-openweights:</b> open-weight models served on own GPUs in Gwangju and Incheon; useful when data residency or domestic latency matters, and the provider list is published.</li>
+</ul>
+<p>These features matter most in two situations: employees paste customer records (claims, HR, legal documents) into a chat interface, or an agent browses external pages and then calls tools with the user's permissions. If your use is a single developer calling a public model with synthetic data, the controls add little.</p>
+
+<h2 id="decision">5. A decision checklist before you commit</h2>
+<ol class="steps">
+  <li><b>List the models you actually call.</b> Check both catalogs for exact model IDs and versions; a router is only useful if it carries the model you need at list price.</li>
+  <li><b>Compute the 12-month fee.</b> OpenRouter card fee = annual spend × 5.5%; add your card's FX/overseas-use fee. BizRouter = 0 fee + recoverable VAT if VAT-registered.</li>
+  <li><b>Ask how the tax invoice arrives.</b> Bank-transfer top-up with business details, or postpaid if eligible; card payments only give a sales slip.</li>
+  <li><b>Test SDK compatibility.</b> BizRouter exposes OpenAI-compatible Chat Completions and Responses, Anthropic-compatible Messages, embeddings, reranking, decisions, image/video/voice/realtime and batch endpoints — try your own SDK with a base-URL and key swap.</li>
+  <li><b>Set per-key limits and department keys</b> before the first team onboards; it is easier to raise a limit than to explain an unbounded bill.</li>
+  <li><b>Run a small pilot on the free credit</b> (500 credits + zero-priced flash model), measure latency from Seoul, then load ₩10,000 credits to test the invoice flow end to end.</li>
+  <li><b>Review the contract terms</b> for refunds on unused credit, the postpaid credit limit, SLA/failover, and data-processing clauses.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is BizRouter really cheaper than OpenRouter?</summary><p>For identical models and tokens, BizRouter charges no fee above the provider's official unit price, while OpenRouter charges 5.5% on card top-ups (minimum $0.80) and 5% for crypto. On ₩10 million of annual spend the difference is ₩550,000. If you are VAT-exempt, BizRouter's 10% VAT is a real cost and the gap narrows, so compute with your own tax status.</p></details>
+  <details><summary>Does BizRouter give a tax invoice for card payments?</summary><p>No. Card payment through Toss Payments produces a card sales slip (매출전표), not a tax invoice. To receive a tax invoice, choose bank transfer when topping up and enter your business details — the invoice is issued to those details.</p></details>
+  <details><summary>Who can use postpaid billing?</summary><p>Organisations with annual revenue of ₩10 billion or more or 100 or more employees. The limit is verified from the business registration number and a monthly credit limit is set in the contract. Smaller organisations use prepaid credit.</p></details>
+  <details><summary>What happens when the prepaid balance runs out?</summary><p>New requests are rejected with <code>prepaid_credit_exhausted</code> until you top up; it does not auto-charge your card. Unused credit does not expire.</p></details>
+  <details><summary>Are failed requests billed?</summary><p>Requests BizRouter rejects (authentication, insufficient balance, blocked model) and provider failures that generate no tokens are not billed. Tokens already generated before a provider drops a response are billed, and a client that disconnects mid-stream is still settled for the tokens generated. Corepin filter calls are charged even when the request is blocked.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://bizrouter.ai/" target="_blank" rel="noopener nofollow">BizRouter — 기업용 LLM 라우터·AI 게이트웨이 (official site)</a><span class="d">0 won fee vs OpenRouter 5.5% card top-up, KRW tax invoice and postpaid, PII masking, IP access control, department usage statements, Korean support</span></li>
+  <li><a class="t" href="https://bizrouter.ai/docs/billing" target="_blank" rel="noopener nofollow">BizRouter Docs — 결제·정산 (billing)</a><span class="d">Prepaid credit by bank transfer with tax invoice, postpaid eligibility (₩10bn revenue or 100 employees), SignPen e-contract, department/project split and statements</span></li>
+  <li><a class="t" href="https://bizrouter.ai/docs/faq/credits" target="_blank" rel="noopener nofollow">BizRouter Docs — 요금·크레딧 FAQ</a><span class="d">Credit 1 = ₩1, VAT 10%, minimum ₩10,000 credits, 500 free credits, zero-priced model, cache billing, failed-request rules, per-key limits</span></li>
+  <li><a class="t" href="https://bizrouter.ai/llm-router" target="_blank" rel="noopener nofollow">BizRouter — LLM 라우터·게이트웨이 가이드 (21 Nov 2026)</a><span class="d">OpenAI·Anthropic·Gemini compatibility, smart routing, RouterArena #1 claim (29 Oct 2026), Veil, Guard, SAML·SCIM, K-openweights in Gwangju and Incheon</span></li>
+  <li><a class="t" href="https://bizrouter.ai/docs/models" target="_blank" rel="noopener nofollow">BizRouter Docs — 모델 목록 API</a><span class="d">/v1/models with USD and KRW prices, cache read/write prices, exchange_rate field, route and search model notes</span></li>
+  <li><a class="t" href="https://openrouter.ai/pricing" target="_blank" rel="noopener nofollow">OpenRouter — Pricing (official page; verify current fee)</a><span class="d">Fee schedule to re-check live before budgeting; card top-up 5.5% (min $0.80) and crypto 5% as quoted by BizRouter in August 2026</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language reference compiled on 2026-12-29 (KST). Fees, VAT rules and plan limits change; figures for OpenRouter come from BizRouter's published comparison dated August 2026 and should be checked on OpenRouter's own pricing page. This is not tax advice — confirm VAT recovery with your accountant.</div>

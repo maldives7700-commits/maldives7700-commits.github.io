@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixture-of-Experts Inference in 2027: The 2–3× MoE Tax, Expert Parallelism and Cost per Token on 8× B300 and H200</title>
+<meta name="description" content="DeepSeek R1 has 671B total but 37B active parameters, yet MoE models run 2–3× slower than FLOP-equivalent dense models and cloud providers charge 2.5–10× more. The decode tax is bell-shaped: 1.05× at batch 1, 2.08–2.57× at batch 32, nearly 3× at batch 128. This guide decomposes the tax, compares TP vs EP8 vs wide EP64, sizes VRAM on 8× B300 (2.3 TB) and H200 (1.13 TB), gives cost-per-million-token arithmetic and five levers including LigerMoE fused kernels (+49% H200, +143% B300).">
+<meta name="keywords" content="MoE inference cost, mixture of experts serving, MoE tax, expert parallelism, wide EP, DeepSeek R1 inference, Qwen3-30B-A3B, 8x B300 inference, GPU VRAM MoE, MoE cost per token 2027">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="Mixture-of-Experts Inference in 2027: The 2–3× MoE Tax, Expert Parallelism and Cost per Token on 8× B300 and H200">
+<meta property="og:description" content="DeepSeek R1 has 671B total but 37B active parameters, yet MoE models run 2–3× slower than FLOP-equivalent dense models and cloud providers charge 2.5–10× more. The decode tax is bell-shaped: 1.05× at batch 1, 2.08–2.57× at batch 32, nearly 3× at batch 128. This guide decomposes the tax, compares TP vs EP8 vs wide EP64, sizes VRAM on 8× B300 (2.3 TB) and H200 (1.13 TB), gives cost-per-million-token arithmetic and five levers including LigerMoE fused kernels (+49% H200, +143% B300).">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-moe-inference-expert-parallelism-8xb300-h200-cost-2027.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-moe-inference-expert-parallelism-8xb300-h200-cost-2027.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Mixture-of-Experts Inference in 2027: The 2–3× MoE Tax, Expert Parallelism and Cost per Token on 8× B300 and H200","item":"https://maldives7700-commits.github.io/guides/en-moe-inference-expert-parallelism-8xb300-h200-cost-2027.html"}]},{"@type":"Article","headline":"Mixture-of-Experts Inference in 2027: The 2–3× MoE Tax, Expert Parallelism and Cost per Token on 8× B300 and H200","description":"DeepSeek R1 has 671B total but 37B active parameters, yet MoE models run 2–3× slower than FLOP-equivalent dense models and cloud providers charge 2.5–10× more. The decode tax is bell-shaped: 1.05× at batch 1, 2.08–2.57× at batch 32, nearly 3× at batch 128. This guide decomposes the tax, compares TP vs EP8 vs wide EP64, sizes VRAM on 8× B300 (2.3 TB) and H200 (1.13 TB), gives cost-per-million-token arithmetic and five levers including LigerMoE fused kernels (+49% H200, +143% B300).","url":"https://maldives7700-commits.github.io/guides/en-moe-inference-expert-parallelism-8xb300-h200-cost-2027.html","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-moe-inference-expert-parallelism-8xb300-h200-cost-2027.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is a Mixture-of-Experts model slower than a dense model with the same active parameters?","acceptedAnswer":{"@type":"Answer","text":"Because sparse activation creates routing and communication overhead: each token is dispatched to k of many experts across GPUs, weights are read from a much larger footprint, and two all-to-all collectives run per MoE layer. The MLSys 2026 study measures MoE models running 2–3× slower than FLOP-equivalent dense models, and cloud prices 2.5–10× higher."}},{"@type":"Question","name":"Does the MoE tax depend on batch size?","acceptedAnswer":{"@type":"Answer","text":"Yes. Decode tax is bell-shaped: about 1.05× at batch 1, 2.08× (Mixtral) and 2.57× (Qwen2-MoE) at batch 32, and nearly 3× for DeepSeek-V3 at batch 128. Low-traffic single-user serving is penalised much less than a high-throughput API."}},{"@type":"Question","name":"How many experts fit on one 8× B300 node?","acceptedAnswer":{"@type":"Answer","text":"For DeepSeek R1 with 256 routed experts per layer, EP8 puts 32 experts per layer on each GPU and replicates the non-expert weights (under 30B parameters). At FP8 the 671B weights take about 671 GB of the node's 2.3 TB, leaving roughly 1.6 TB for KV cache and activations."}},{"@type":"Question","name":"What is wide EP and when do I need it?","acceptedAnswer":{"@type":"Answer","text":"Wide expert parallelism spreads experts across many GPUs (e.g. 64 GPUs = 4 experts per layer per GPU). It raises tokens per expert and frees HBM for KV cache, but requires a fast InfiniBand or RoCE fabric for the all-to-all traffic. Use it when serving a 671B+ MoE at high throughput."}},{"@type":"Question","name":"How do I calculate cost per million tokens for my MoE?","acceptedAnswer":{"@type":"Answer","text":"Divide the hourly node cost by sustained output tokens per second × 3,600. Example: an 8× B300 node at $25.60/hour sustaining 1,200 output tokens/s costs $25.60 ÷ 4.32M = $5.93 per million output tokens. Measure throughput under your own prompt mix and batch."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">MIXTURE-OF-EXPERTS INFERENCE · EXPERT PARALLELISM · COST · 2027</p>
+<h1>Mixture-of-Experts Inference in 2027: The 2–3× MoE Tax, Expert Parallelism and Cost per Token on 8× B300 and H200</h1>
+<p class="postmeta"><b>2026-12-29 확인</b> · 읽는 시간 약 25분 · 공식 출처 4곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">A Mixture-of-Experts model activates only a fraction of its parameters per token — DeepSeek R1 has 671B total but 37B active — yet it costs <b>2–3× more to serve than a FLOP-equivalent dense model</b>, and cloud providers charge <b>2.5–10× more</b> for MoE inference at the same active parameter count. Measurement shows the "MoE tax" is not one thing: it is a prefill imbalance, a decode routing overhead and an all-to-all communication bill that changes with batch size and parallelism. This guide separates the three, shows how expert parallelism (EP) and wide EP change the bill on 8× B300 and H200, and gives the cost-per-token arithmetic.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · MLSys 2026 paper "Demystifying the Mixture of Experts Serving Tax", SemiAnalysis InferenceX v2 (16 Feb 2026), arXiv 2612.13720 (LigerMoE), DeepSeek-R1 / Qwen3-MoE architecture notes</dd></div>
+  <div><dt>The MoE tax</dt><dd>MoE models run <b>2–3× slower</b> than FLOP-equivalent dense models; cloud inference prices for MoE are <b>2.5–10×</b> those of dense models activating the same 32–37B parameters per token</dd></div>
+  <div><dt>Measured decode tax (MLSys 2026)</dt><dd>Batch 32: Mixtral-8x7B <b>2.08×</b>, Qwen2-MoE <b>2.57×</b>; DeepSeek-V3 peaks near <b>3×</b> at batch 128; at batch 1 as low as <b>1.05×</b> — the decode tax is bell-shaped</dd></div>
+  <div><dt>Model shapes</dt><dd>Mixtral-8x7B 47B total / 13B active · Qwen2-MoE 57B / 14B · DeepSeek-V3 &amp; R1 671B / 37B, 256 routed experts + 1 shared, top-8 per token · Qwen3-30B-A3B 30B / 3B active</dd></div>
+  <div><dt>Expert parallelism (EP8)</dt><dd>DeepSeek R1 on one 8-GPU node: 256 ÷ 8 = 32 experts per layer per GPU, non-expert weights (&lt;30B) replicated; each token activates ≤8 of its 32 local experts, so ~75% of expert weights sit cold in HBM</dd></div>
+  <div><dt>Wide EP (64 GPUs, DP64/EP64)</dt><dd>4 experts per layer per GPU; 8× more tokens per expert, higher arithmetic intensity, more HBM freed for KV cache; all-to-all across nodes</dd></div>
+  <div><dt>Kernel speed-up (LigerMoE, 2026)</dt><dd>Qwen3-30B-A3B fused expert kernel: <b>+49% throughput on 8× H200</b> and <b>+143% on 8× B300</b> vs strongest baselines</dd></div>
+  <div><dt>InferenceX v2 economics (35 tok/s/user, DeepSeek R1 FP8)</dt><dd>A provider selling at $1.35/M input and $5.40/M output implied serving cost ≤ $0.226/M input and $2.955/M output (83% / 45% gross margin, with depreciation in COGS) — for a well-utilised wide-EP, disaggregated, MTP deployment</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#tax">1. What the MoE tax is made of</a></li>
+<li><a href="#ep">2. TP vs EP vs wide EP on 8 GPUs</a></li>
+<li><a href="#vram">3. Will it fit? VRAM math on 8× B300 and 8× H200</a></li>
+<li><a href="#cost">4. Cost per million tokens — the arithmetic</a></li>
+<li><a href="#tuning">5. Five levers that reduce the tax</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="tax">1. What the MoE tax is made of</h2>
+<p>A dense 37B model and a 671B MoE with 37B active parameters do the same number of multiply-adds per token. Why is the MoE slower? The MLSys 2026 study decomposes the gap by phase:</p>
+<ul>
+  <li><b>Decode routing and memory:</b> each token is routed to k of E experts, so every decode step gathers weights from many experts across GPUs. Weight reads per token are spread across a larger memory footprint than a dense model of the active size.</li>
+  <li><b>All-to-all communication:</b> when experts live on different GPUs, tokens must be dispatched to the owning GPU and results combined — two all-to-all collectives per MoE layer.</li>
+  <li><b>Load imbalance:</b> if one expert receives more tokens than another, its GPU becomes the bottleneck. Counter-intuitively, the study finds imbalance hurts prefill but can <em>help</em> decode by making each active expert process more tokens (higher arithmetic intensity per weight read).</li>
+  <li><b>Kernel launch overhead:</b> fine-grained expert kernels launch many small operations; specialised kernels (DeepGEMM, DeepEP, LigerMoE-class fused kernels) recover a large share of this.</li>
+</ul>
+<p>The practical consequence: <b>batch size changes the tax</b>. At batch 1 the decode tax is only about 1.05×; at batch 32 it is 2.1–2.6×; at batch 128 on DeepSeek-V3 it approaches 3×. A low-traffic deployment suffers the tax less than a high-throughput API.</p>
+
+<h2 id="ep">2. TP vs EP vs wide EP on 8 GPUs</h2>
+<div class="tbl"><table>
+<thead><tr><th>Parallelism</th><th>How weights are split</th><th>Communication per layer</th><th>Where it wins</th><th>Where it loses</th></tr></thead>
+<tbody>
+<tr><td>Tensor parallel (TP8)</td><td>Every weight matrix sharded across 8 GPUs, including each expert</td><td>All-reduce every layer</td><td>Dense models; small MoE on one node</td><td>Treats sparse MoE as dense, pays cross-GPU cost for experts not used</td></tr>
+<tr><td>Expert parallel (EP8, 1 node)</td><td>32 experts per layer on each GPU; attention/embedding replicated (DP8)</td><td>All-to-all inside NVLink domain</td><td>8-GPU MoE serving; simple to deploy</td><td>75% of local expert weights are cold per token; each GPU holds 1/8 of 671B</td></tr>
+<tr><td>Wide EP (EP64, 8 nodes)</td><td>4 experts per layer per GPU; 64 DP ranks</td><td>All-to-all across InfiniBand/RoCE</td><td>Highest throughput per GPU; frees HBM for KV cache</td><td>Needs fast fabric (IB/RoCE 400G+), careful routing and load balancing</td></tr>
+<tr><td>Replication (N × EP8)</td><td>N independent 8-GPU copies</td><td>None between nodes</td><td>Simple linear scale-out</td><td>Higher cost per token — expert weights cold in every copy</td></tr>
+</tbody></table></div>
+<p>Wide EP's three compounding benefits, per SemiAnalysis: expert footprint per GPU falls from 32 to 4 experts/layer (more HBM for KV cache and batch), 64 ranks funnel tokens through fewer experts per GPU (8× tokens per expert, higher arithmetic intensity), and aggregate HBM bandwidth scales with the GPU count. That is why frontier serving stacks pair wide EP with prefill–decode disaggregation and multi-token prediction.</p>
+
+<h2 id="vram">3. Will it fit? VRAM math on 8× B300 and 8× H200</h2>
+<p>An 8× B300 node has <b>2.3 TB</b> of HBM3E (8 × 288 GB); an 8× H200 node has 1.13 TB (8 × 141 GB). Model weights at FP8 take roughly 1 byte per parameter, and at FP4 about 0.5 bytes plus scales.</p>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Total params</th><th>Weights FP8 (approx.)</th><th>Weights FP4 (approx.)</th><th>Fits on 8× H200 (1.13 TB)?</th><th>Fits on 8× B300 (2.3 TB)?</th></tr></thead>
+<tbody>
+<tr><td>Qwen3-30B-A3B</td><td>30B</td><td>30 GB</td><td>15 GB</td><td>Easily — many replicas</td><td>Easily — many replicas</td></tr>
+<tr><td>Qwen2-MoE / Mixtral</td><td>47–57B</td><td>47–57 GB</td><td>24–29 GB</td><td>Yes, large KV space</td><td>Yes</td></tr>
+<tr><td>DeepSeek-V3 / R1 class</td><td>671B</td><td>≈671 GB</td><td>≈336 GB + scales</td><td>Yes, but ~460 GB left for KV + activations</td><td>Yes, ~1.6 TB left for KV + activations</td></tr>
+<tr><td>1T+ next-gen MoE</td><td>1,000B+</td><td>1,000 GB+</td><td>500 GB+</td><td>Very tight</td><td>Comfortable</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>VRAM is not the whole story.</b> Fit is necessary but not sufficient — at EP8 a serving engine holds the whole model but only uses a slice of experts per token. That is why 8× H200 can technically host DeepSeek R1 at FP8 while wide EP on 64 GPUs is used for the throughput that makes the economics work.</p>
+
+<h2 id="cost">4. Cost per million tokens — the arithmetic</h2>
+<p>Cost per million output tokens = hourly node cost ÷ (sustained output tokens per second × 3,600). Use measured throughput, not peak spec numbers.</p>
+<div class="tbl"><table>
+<thead><tr><th>Scenario (illustrative)</th><th>Sustained output tok/s</th><th>Tokens per hour</th><th>Node cost per hour</th><th>Cost per 1M output tokens</th></tr></thead>
+<tbody>
+<tr><td>8× B300 at $3.20/GPU-hr, small MoE (Qwen3-30B-A3B), optimised kernel</td><td>6,000</td><td>21.6M</td><td>$25.60</td><td><b>$1.19</b></td></tr>
+<tr><td>Same node, large MoE (DeepSeek-R1 class), EP8, 2.5× tax</td><td>1,200</td><td>4.32M</td><td>$25.60</td><td>$5.93</td></tr>
+<tr><td>Same, with 2× kernel improvement (LigerMoE-type)</td><td>2,400</td><td>8.64M</td><td>$25.60</td><td>$2.96</td></tr>
+<tr><td>8× H200 at $2.50/GPU-hr, wide EP across 8 nodes (64 GPUs) — per node</td><td>3,000</td><td>10.8M</td><td>$20.00</td><td>$1.85</td></tr>
+<tr><td>Provider economics from InferenceX (35 tok/s/user, DeepSeek R1)</td><td colspan="2">Implied cost ≤ $0.226/M input, $2.955/M output at $1.35 / $5.40 list</td><td>—</td><td>45% gross margin on output</td></tr>
+</tbody></table></div>
+<p>These rows are arithmetic illustrations with hypothetical sustained throughput; they show the shape of the answer — a 2.5× MoE tax doubles the cost per token, and a kernel or wide-EP improvement that doubles throughput halves it. Compare against a dense 32B API at $0.10/$0.30 per million tokens: the MoE only pays off if you need MoE-level quality or own the GPUs at high utilisation.</p>
+
+<h2 id="tuning">5. Five levers that reduce the tax</h2>
+<ol class="steps">
+  <li><b>Use expert parallelism, not tensor parallelism,</b> for any MoE that fits on one node. TP shards every expert across all GPUs and pays all-reduce even for inactive experts.</li>
+  <li><b>Scale EP across nodes (wide EP)</b> once you have fast fabric. Going from EP8 to EP64 reduces experts per GPU from 32 to 4 and raises tokens per expert 8×.</li>
+  <li><b>Deploy fused expert kernels.</b> LigerMoE measured +49% on 8× H200 and +143% on 8× B300 for Qwen3-30B-A3B vs the strongest baselines; DeepSeek's DeepGEMM/DeepEP are the same idea.</li>
+  <li><b>Quantise weights and KV cache to FP8 / FP4 NVFP4</b> where accuracy allows — halves weight bytes (see our quantization guide), freeing HBM for KV cache and batch.</li>
+  <li><b>Separate prefill and decode, and enable multi-token prediction.</b> InferenceX notes that frontier providers combine MTP, disaggregation and wide EP; each changes the tax's balance between prefill and decode.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Why is a Mixture-of-Experts model slower than a dense model with the same active parameters?</summary><p>Because sparse activation creates routing and communication overhead: each token is dispatched to k of many experts across GPUs, weights are read from a much larger footprint, and two all-to-all collectives run per MoE layer. The MLSys 2026 study measures MoE models running 2–3× slower than FLOP-equivalent dense models, and cloud prices 2.5–10× higher.</p></details>
+  <details><summary>Does the MoE tax depend on batch size?</summary><p>Yes. Decode tax is bell-shaped: about 1.05× at batch 1, 2.08× (Mixtral) and 2.57× (Qwen2-MoE) at batch 32, and nearly 3× for DeepSeek-V3 at batch 128. Low-traffic single-user serving is penalised much less than a high-throughput API.</p></details>
+  <details><summary>How many experts fit on one 8× B300 node?</summary><p>For DeepSeek R1 with 256 routed experts per layer, EP8 puts 32 experts per layer on each GPU and replicates the non-expert weights (under 30B parameters). At FP8 the 671B weights take about 671 GB of the node's 2.3 TB, leaving roughly 1.6 TB for KV cache and activations.</p></details>
+  <details><summary>What is wide EP and when do I need it?</summary><p>Wide expert parallelism spreads experts across many GPUs (e.g. 64 GPUs = 4 experts per layer per GPU). It raises tokens per expert and frees HBM for KV cache, but requires a fast InfiniBand or RoCE fabric for the all-to-all traffic. Use it when serving a 671B+ MoE at high throughput.</p></details>
+  <details><summary>How do I calculate cost per million tokens for my MoE?</summary><p>Divide the hourly node cost by sustained output tokens per second × 3,600. Example: an 8× B300 node at $25.60/hour sustaining 1,200 output tokens/s costs $25.60 ÷ 4.32M = $5.93 per million output tokens. Measure throughput under your own prompt mix and batch.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://proceedings.mlsys.org/paper_files/paper/2026/file/42a452cbafa9dd64e9ba4aa95cc1ef21-Paper-Conference.pdf" target="_blank" rel="noopener nofollow">Patel et al. — Demystifying the Mixture of Experts Serving Tax (MLSys 2026)</a><span class="d">2–3× tax vs FLOP-equivalent dense, 2.5–10× cloud price gap, decode tax by batch (Mixtral 2.08×, Qwen 2.57×, DeepSeek ~3× at batch 128), model shapes, imbalance effects</span></li>
+  <li><a class="t" href="https://newsletter.semianalysis.com/p/inferencex-v2-nvidia-blackwell-vs" target="_blank" rel="noopener nofollow">SemiAnalysis — InferenceX v2: NVIDIA Blackwell vs AMD vs Hopper (16 Feb 2026)</a><span class="d">EP8 vs wide EP (64 GPUs, 4 experts/layer/GPU), DeepSeek R1 671B/37B, 256 routed experts top-8, provider cost and margin at 35 tok/s/user</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2612.13720" target="_blank" rel="noopener nofollow">LigerMoE: Efficient Expert Parallelism via Warp-Specialized Communication-Compute Fusion (arXiv 2612.13720)</a><span class="d">Qwen3-30B-A3B fused kernel: +49% throughput on 8× H200, +143% on 8× B300</span></li>
+  <li><a class="t" href="https://arxiv.org/abs/2605.00254" target="_blank" rel="noopener nofollow">Rethinking Network Topologies for Cost-Effective Mixture-of-Experts LLM Serving (arXiv 2605.00254, 30 Apr 2026)</a><span class="d">Communication share of MoE serving runtime and scale-up/scale-out topology trade-offs</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-h100-vs-b200-vs-b300-llm-inference-cost-per-million-tokens-2026.html"><span class="gcat">AI·개발</span><span class="gt">H100 vs B200 vs B300 for LLM Inference: Measured tok/s, VRAM Fit and Cost per Million Output Tokens (Dec 2026)</span><span class="gd">For 27B models H100 wins per token ($0.61 vs B200 $0.86) because it costs 2.6…</span></a>
+<a class="gcard" href="en-weight-quantization-awq-gptq-fp8-int4-serving-cost-2027.html"><span class="gcat">AI·개발</span><span class="gt">Weight Quantization for LLM Serving in 2027: AWQ vs GPTQ vs FP8 vs INT4 — Accuracy, Throughput and Cost per Token</span><span class="gd">NVIDIA&#x27;s 2026 accuracy-validation guidance reports FP8 weight-and-activation …</span></a>
+<a class="gcard" href="en-gpu-vram-sizing-llm-inference-weights-kv-cache-quantization-2026.html"><span class="gcat">AI·개발</span><span class="gt">GPU VRAM Sizing for LLM Inference: Weights, KV Cache, Quantization &amp; vLLM gpu_memory_utilization (2026)</span><span class="gd">Checked 2026-12-20. Weights = params x bytes: Llama 3.1 70B (70,553,706,496 p…</span></a>
+<a class="gcard" href="en-vllm-sglang-tensorrt-llm-serving-latency-throughput-2026.html"><span class="gcat">AI·개발</span><span class="gt">vLLM vs SGLang vs TensorRT-LLM in 2026: TTFT, ITL, Throughput per GPU and Memory Efficiency Benchmarks</span><span class="gd">vLLM v0.34.0 (16 Nov 2026), SGLang v1.0.0 (4 Dec), TensorRT-LLM v1.3.0 (20 No…</span></a>
+<a class="gcard" href="en-speculative-decoding-mtp-eagle-throughput-cost-2026.html"><span class="gcat">AI·개발</span><span class="gt">Speculative Decoding in 2027: EAGLE-3 vs MTP vs n-gram Drafting — Batch-Size Speedup Curve and Cost per Million Tokens</span><span class="gd">On one H100, SGLang shows Llama-3.1-8B rising from 158 tok/s to 244 (EAGLE-2)…</span></a>
+<a class="gcard" href="en-amd-mi355x-vs-nvidia-b300-inference-cost-2027.html"><span class="gcat">AI·개발</span><span class="gt">AMD MI355X vs NVIDIA B300 for LLM Inference in 2027: Measured Throughput, Tokens/s/MW and Cost per Million Tokens</span><span class="gd">On March 16, 2026 InferenceX measured both chips serving moonshotai/Kimi-K3-v…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 719편과 생활 가이드 2091편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-29 (KST). Benchmark figures come from the cited papers on specific models, hardware and software versions; cost-per-token rows are illustrative arithmetic with hypothetical throughput. Measure on your own stack before budgeting.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-29 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PII Masking and Prompt-Injection Guardrails at the LLM Gateway in 2027: Added Latency (µs to 320 ms), False Positives and Cost</title>
+<meta name="description" content="PII masking and prompt-injection guardrails add latency — from 5.9 µs for regex+entropy, 5.5 ms for spaCy NER and 14–45 ms for a 1B-class privacy model to ~1,013 ms for a full multi-layer firewall with API judge calls that missed its 300 ms target. This guide compares the measured latency, accuracy and cost of each layer, explains false positives on clean code (308/374 → 81/374), Korean-specific patterns, a tiered gateway architecture and what to ask a Korean gateway vendor such as BizRouter (Veil, Guard, audit logs).">
+<meta name="keywords" content="PII masking LLM latency, prompt injection guardrail, LLM gateway guardrail, Presidio latency, Polaris-Mist, prompt injection detection, PII redaction cost, LLM firewall, Korean PII masking, gateway guardrail 2027">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="PII Masking and Prompt-Injection Guardrails at the LLM Gateway in 2027: Added Latency (µs to 320 ms), False Positives and Cost">
+<meta property="og:description" content="PII masking and prompt-injection guardrails add latency — from 5.9 µs for regex+entropy, 5.5 ms for spaCy NER and 14–45 ms for a 1B-class privacy model to ~1,013 ms for a full multi-layer firewall with API judge calls that missed its 300 ms target. This guide compares the measured latency, accuracy and cost of each layer, explains false positives on clean code (308/374 → 81/374), Korean-specific patterns, a tiered gateway architecture and what to ask a Korean gateway vendor such as BizRouter (Veil, Guard, audit logs).">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-llm-gateway-pii-masking-prompt-injection-latency-cost-2027.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-llm-gateway-pii-masking-prompt-injection-latency-cost-2027.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"PII Masking and Prompt-Injection Guardrails at the LLM Gateway in 2027: Added Latency (µs to 320 ms), False Positives and Cost","item":"https://maldives7700-commits.github.io/guides/en-llm-gateway-pii-masking-prompt-injection-latency-cost-2027.html"}]},{"@type":"Article","headline":"PII Masking and Prompt-Injection Guardrails at the LLM Gateway in 2027: Added Latency (µs to 320 ms), False Positives and Cost","description":"PII masking and prompt-injection guardrails add latency — from 5.9 µs for regex+entropy, 5.5 ms for spaCy NER and 14–45 ms for a 1B-class privacy model to ~1,013 ms for a full multi-layer firewall with API judge calls that missed its 300 ms target. This guide compares the measured latency, accuracy and cost of each layer, explains false positives on clean code (308/374 → 81/374), Korean-specific patterns, a tiered gateway architecture and what to ask a Korean gateway vendor such as BizRouter (Veil, Guard, audit logs).","url":"https://maldives7700-commits.github.io/guides/en-llm-gateway-pii-masking-prompt-injection-latency-cost-2027.html","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-llm-gateway-pii-masking-prompt-injection-latency-cost-2027.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much latency does PII masking add to an LLM gateway?","acceptedAnswer":{"@type":"Answer","text":"It depends on the layer: regex or entropy detection runs in about 5.9 microseconds per prompt, spaCy NER in about 5.5 ms, a compact neural model in 14–45 ms on a GPU, and a full multi-layer firewall with API judge calls was measured at about 1,013 ms. A tiered design keeps the typical overhead in the tens of milliseconds."}},{"@type":"Question","name":"Why did a multi-layer firewall exceed its 300 ms target?","acceptedAnswer":{"@type":"Answer","text":"Its embedding and judge layers called an external API, and the full pipeline mean latency reached ~1,013 ms. Its own reported limitation is the operational dependency on remote API calls and an English-centric NER model that may miss personal data in other languages."}},{"@type":"Question","name":"What should a prompt-injection guardrail check?","acceptedAnswer":{"@type":"Answer","text":"Instruction-like patterns in untrusted content (web pages, emails, documents), system-prompt extraction requests, and tool-call manipulation. Tag retrieved content as untrusted before the model sees it, and re-check proposed tool calls against policy rather than relying on the model to resist."}},{"@type":"Question","name":"Why are API keys hard for regex?","acceptedAnswer":{"@type":"Answer","text":"Key formats vary widely across providers and can look like ordinary identifiers. One 2026 firewall measured recall of 1.00 for email, phone and card numbers but only 0.50 for API keys. Pair regex with entropy checks or a code-secret model; Polaris-Mist reports better secret recall and fewer false positives than Gitleaks."}},{"@type":"Question","name":"How much does it cost to mask one million prompts?","acceptedAnswer":{"@type":"Answer","text":"Regex is effectively free. A 1B-class privacy model at 14 ms batched on an A100 is about 3.9 GPU-hours per million prompts — roughly $8 at $2 per GPU-hour — while an 8B model at 52 ms is about 14.6 GPU-hours (~$29). An external LLM judge adds hundreds of milliseconds and API token cost."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">LLM GATEWAY · PII MASKING · PROMPT-INJECTION GUARDRAILS · 2027</p>
+<h1>PII Masking and Prompt-Injection Guardrails at the LLM Gateway in 2027: Added Latency (µs to 320 ms), False Positives and Cost</h1>
+<p class="postmeta"><b>2026-12-29 확인</b> · 읽는 시간 약 29분 · 공식 출처 6곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">Put PII masking and prompt-injection guardrails in front of an LLM and you add latency. How much depends entirely on the detector: a tiered regex-plus-entropy screen runs in <b>5.9 microseconds</b> per prompt, a spaCy NER pass in <b>5.5 milliseconds</b>, a compact bidirectional privacy model in <b>14–45 ms</b>, and a full multi-layer firewall with embedding and judge calls in <b>~1,013 ms</b> — which is why one 2026 study missed its 300 ms target. This guide compares the measured latency, accuracy and cost of each layer, the false-positive traps (especially source code), and a gateway architecture that keeps p95 overhead in the tens of milliseconds.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · Phalak (Zenodo, 15 Aug 2026), Polaris-Mist (arXiv 2612.00074, 10 Dec 2026), ShieldFlow (SSRN 2026), Multi-layered LLM Firewall (SCITEPRESS 2026), guardrail-rs (Jul 2026), Gateway-centric moderation (IEEE 2026), BizRouter docs</dd></div>
+  <div><dt>Regex only</dt><dd>p50 <b>0.0028 ms</b> (2.8 µs), p99 0.0041 ms · regex + entropy: p50 5.9 µs, p99 0.0156 ms — about <b>930× faster</b> than a statistical NER layer</dd></div>
+  <div><dt>Statistical NER (spaCy)</dt><dd>p50 5.489 ms, p99 7.735 ms per short prompt; at 5,300 characters a statistical NER step can exceed <b>500 ms</b> while regex+entropy stays under ~0.59 ms</dd></div>
+  <div><dt>Compact privacy model (Polaris-Mist-1B, one A100)</dt><dd>2.2 GiB VRAM; <b>14 ms</b> batched (BS 8), 45 ms P50 / 54 ms P95 single request; 8B model: 14.7 GiB, 52 ms batched, 79 ms P50 / 98 ms P95</dd></div>
+  <div><dt>Polaris-Mist quality</dt><dd>Masks 99.2% of atomic PII/credentials and 86% of commercial clauses; code secret breach 13.4%; Dual-Val cuts clean-code false alarms from 308/374 to <b>81/374 (21.7%)</b> and beats Gitleaks on secret recall and false positives</dd></div>
+  <div><dt>ShieldFlow (CPU, Presidio + spaCy)</dt><dd>Precision 88.24%, recall 86.48%, F1 87.35%, false positives −78.6% vs uncoordinated dual engine; <b>44.8 ms</b> mean (P95 46.2 ms) for &lt;1 KB prompts, 754 ms at 10 KB, 10.5 s at 50 KB</dd></div>
+  <div><dt>Multi-layer firewall (2026)</dt><dd>Personal-data filter: precision 0.875, recall 0.933, F1 0.903, <b>15.9 ms</b>; recall 1.00 for email, phone, card, person, org; <b>API keys recall only 0.50</b>; full pipeline with API judge ≈1,013 ms</dd></div>
+  <div><dt>Gateway moderation (IEEE 2026)</dt><dd>Bidirectional moderation architecture: average added latency <b>320 ms</b> at 50 concurrent users</dd></div>
+  <div><dt>Prompt-injection scanner (guardrail-rs)</dt><dd>Regex injection scan well within its budget; PII redaction target &lt;20 µs per 4 KB met at small inputs but missed by 2.5–5× at 3–6 KB with dense PII; fail-open reverse proxy design</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#layers">1. The latency ladder: what each detection layer costs</a></li>
+<li><a href="#arch">2. A gateway architecture that stays under 50 ms p95</a></li>
+<li><a href="#fp">3. False positives: the cost nobody puts in the latency table</a></li>
+<li><a href="#cost">4. Cost per million prompts (illustrative)</a></li>
+<li><a href="#vendor">5. What a Korean gateway already offers (BizRouter example)</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="layers">1. The latency ladder: what each detection layer costs</h2>
+<div class="tbl"><table>
+<thead><tr><th>Layer</th><th>What it catches</th><th>Latency (measured)</th><th>Where to run it</th><th>Failure mode</th></tr></thead>
+<tbody>
+<tr><td>Deterministic regex / DFA</td><td>Emails, phone numbers, card numbers, resident IDs, account formats</td><td>2.8 µs p50; 5.9 µs with entropy</td><td>In-process at the gateway</td><td>Misses paraphrased names and context-dependent data</td></tr>
+<tr><td>Entropy / secret patterns</td><td>API keys, tokens, passwords in code and logs</td><td>Same µs range; regex recall often low on keys</td><td>Gateway, before the prompt is built</td><td>API-key recall 0.50 in one firewall study — add code-secret model or Gitleaks-class scanner</td></tr>
+<tr><td>Statistical NER (spaCy/Presidio)</td><td>Person, organisation, address, location</td><td>5.5 ms p50 short text; 44.8 ms mean for &lt;1 KB including coordination; &gt;500 ms at 5 KB</td><td>Local CPU service or GPU batch</td><td>English-centric models miss Korean names; scales badly with prompt size</td></tr>
+<tr><td>Compact neural privacy model (Polaris-Mist-1B)</td><td>Multi-sentence clauses, mixed identifiers, Korean/multilingual text</td><td>14 ms batched, 45–54 ms single request (A100)</td><td>Local GPU sidecar</td><td>21.7% false alarms on clean code unless tuned</td></tr>
+<tr><td>Embedding or LLM judge</td><td>Paraphrased injection, nuanced policy violations</td><td>Hundreds of ms to ~1 s (API call)</td><td>Only on ambiguous or high-risk requests</td><td>Cost and p95 blow-up — the firewall study hit ~1,013 ms end-to-end</td></tr>
+<tr><td>Bidirectional content moderation gateway</td><td>Both input and output moderation</td><td>≈320 ms at 50 concurrent users</td><td>Dedicated moderation service</td><td>Fine for chat; too slow for voice or code completion</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>The 930× lesson.</b> A tiered design runs deterministic checks first (microseconds), statistical or neural models second (milliseconds), and LLM judges last (seconds) only on the small share of prompts that actually need them. The Zenodo study measured 5.9 µs for regex+entropy vs 5.49 ms for spaCy — a 930× gap for the first layer. Most enterprise data leaks that matter are formats (cards, IDs, keys) that regex catches.</p>
+
+<h2 id="arch">2. A gateway architecture that stays under 50 ms p95</h2>
+<ol class="steps">
+  <li><b>Normalise in a copy.</b> Create a detection copy of the text (Unicode look-alikes, ligatures, zero-width characters) without altering the user's original — Polaris-Mist's approach — so injected characters do not evade regex.</li>
+  <li><b>Tier 1: regex + entropy.</b> Emails, phones, resident registration numbers, cards, bank accounts, API-key-like strings. Replace with typed placeholders (<code>[EMAIL_1]</code>, <code>[PHONE_2]</code>) and keep a session-keyed mapping.</li>
+  <li><b>Tier 2: neural or NER layer</b> only when the prompt contains free text likely to hold names or addresses (HR, legal, medical, customer support). Run it on a local GPU sidecar or CPU pool with batching; 14–45 ms is achievable with a 1B-class model.</li>
+  <li><b>Tier 3: prompt-injection scan.</b> Look for instruction-like patterns ("ignore previous…", system-prompt extraction, tool-call injection) and external-content provenance (web pages, emails, documents). Tag retrieved content as untrusted before the model reads it.</li>
+  <li><b>Send the redacted prompt to the model,</b> then <b>restore placeholders</b> in the response from the same session mapping. A response that contains the placeholder text is a sign of leakage; log it.</li>
+  <li><b>Fail-open or fail-closed by route:</b> public chat may fail open with a warning; routes that handle customer records should fail closed if the masking service is unavailable.</li>
+  <li><b>Measure p95 overhead per layer</b> at the gateway, not end-to-end only. A 45 ms mask is acceptable; a 1 s judge on every request is not.</li>
+</ol>
+
+<h2 id="fp">3. False positives: the cost nobody puts in the latency table</h2>
+<p>A masker that flags a phone number in a price ("₩1,000,000,000") or a clean code file creates support tickets and re-run costs. Polaris-Mist reports that its prose-tuned 8B model flagged <b>308 of 374 look-alike clean code files</b>; adding a separate score offset for code secrets cut false alarms nearly fourfold to 81/374 while keeping secret breach low and adding 0.0 ms. Design choices:</p>
+<ul>
+  <li><b>Separate policies for code vs prose.</b> Code prompts contain tokens that look like secrets but are identifiers or hashes; tune offsets or use a code-aware scanner.</li>
+  <li><b>Entity-level allow lists.</b> Company names, product names, public officials are often safe; an allow list avoids placeholder churn.</li>
+  <li><b>Restore errors are worse than over-masking.</b> Over-masking hurts answer quality slightly; a wrong restore can put a customer's phone number in someone else's answer. Test restore under multi-turn conversations.</li>
+  <li><b>Korean-specific patterns.</b> 주민등록번호 format, 010 phone numbers, 사업자등록번호 (10 digits), 계좌번호 formats and Korean names — English-centric NER misses these; regex or a Korean-capable model is required.</li>
+</ul>
+
+<h2 id="cost">4. Cost per million prompts (illustrative)</h2>
+<p>Tier 1 costs essentially zero CPU time. The bill arrives when you use a GPU model or an API judge.</p>
+<div class="tbl"><table>
+<thead><tr><th>Layer on 1,000,000 prompts (~1 KB each)</th><th>Throughput per GPU/API</th><th>GPU-hours</th><th>Cost at $2/GPU-hr</th></tr></thead>
+<tbody>
+<tr><td>Regex + entropy</td><td>Millions/s per core</td><td>≈0</td><td>≈$0</td></tr>
+<tr><td>spaCy NER at 44.8 ms (single CPU core, batch 8)</td><td>≈22 prompts/s per core</td><td>n/a (CPU)</td><td>≈CPU minutes; ~6–12 h per million if 8 cores</td></tr>
+<tr><td>Polaris-Mist-1B at 14 ms batched (A100)</td><td>≈71 prompts/s</td><td>≈3.9 GPU-h</td><td>≈$7.80</td></tr>
+<tr><td>Polaris-Mist-8B at 52 ms batched (A100)</td><td>≈19 prompts/s</td><td>≈14.6 GPU-h</td><td>≈$29.20</td></tr>
+<tr><td>API LLM judge at 500 ms</td><td>Depends on API; plus 500M tokens if each prompt is 500 tokens → $50–$500 at $0.10–$1/M</td><td>n/a</td><td>Latency is the real cost</td></tr>
+</tbody></table></div>
+<p>The arithmetic is illustrative — the point is that a 1B-class local masking model runs 1 million prompts for single-digit dollars of GPU time, while a per-request API judge adds a half-second p95 to every call.</p>
+
+<h2 id="vendor">5. What a Korean gateway already offers (BizRouter example)</h2>
+<p>Gateway vendors package these layers. BizRouter's product page describes: <b>Veil</b> (placeholder-based substitution and restore of PII), <b>Guard</b> (prompt-injection defence), banned-word filtering, model block lists, organisation policy, console IP access control with 2FA, SAML·SCIM and audit logs. For a Korean company that must comply with PIPA (개인정보 보호법), the useful checks are:</p>
+<ul>
+  <li>Is masking done <b>before</b> the request leaves for the foreign model provider, and is the mapping stored only inside the gateway (not by the provider)?</li>
+  <li>Which entity types are masked (주민등록번호, phone, card, account, name, address, API keys)? Is there a Korean-specific recogniser?</li>
+  <li>Can you attach a per-department policy (HR prompts more restrictive than engineering)?</li>
+  <li>Does audit logging record which prompt was masked and who sent it? What is the retention period?</li>
+  <li>What happens when the guardrail service is down — fail open or blocked?</li>
+  <li>What is the added p95 latency, measured on your traffic?</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much latency does PII masking add to an LLM gateway?</summary><p>It depends on the layer: regex or entropy detection runs in about 5.9 microseconds per prompt, spaCy NER in about 5.5 ms, a compact neural model in 14–45 ms on a GPU, and a full multi-layer firewall with API judge calls was measured at about 1,013 ms. A tiered design keeps the typical overhead in the tens of milliseconds.</p></details>
+  <details><summary>Why did a multi-layer firewall exceed its 300 ms target?</summary><p>Its embedding and judge layers called an external API, and the full pipeline mean latency reached ~1,013 ms. Its own reported limitation is the operational dependency on remote API calls and an English-centric NER model that may miss personal data in other languages.</p></details>
+  <details><summary>What should a prompt-injection guardrail check?</summary><p>Instruction-like patterns in untrusted content (web pages, emails, documents), system-prompt extraction requests, and tool-call manipulation. Tag retrieved content as untrusted before the model sees it, and re-check proposed tool calls against policy rather than relying on the model to resist.</p></details>
+  <details><summary>Why are API keys hard for regex?</summary><p>Key formats vary widely across providers and can look like ordinary identifiers. One 2026 firewall measured recall of 1.00 for email, phone and card numbers but only 0.50 for API keys. Pair regex with entropy checks or a code-secret model; Polaris-Mist reports better secret recall and fewer false positives than Gitleaks.</p></details>
+  <details><summary>How much does it cost to mask one million prompts?</summary><p>Regex is effectively free. A 1B-class privacy model at 14 ms batched on an A100 is about 3.9 GPU-hours per million prompts — roughly $8 at $2 per GPU-hour — while an 8B model at 52 ms is about 14.6 GPU-hours (~$29). An external LLM judge adds hundreds of milliseconds and API token cost.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://doi.org/10.5281/zenodo.21955769" target="_blank" rel="noopener nofollow">Phalak — Quantifying Latency and Token Overhead in Real-Time LLM Stream Sanitization: A Tiered Detection Approach (Zenodo, 15 Aug 2026)</a><span class="d">Regex 2.8 µs p50 / 4.1 µs p99; regex+entropy 5.9 µs / 15.6 µs; spaCy NER 5.49 ms / 7.73 ms — 930× penalty; 5,300-character scaling estimate</span></li>
+  <li><a class="t" href="https://arxiv.org/html/2612.00074" target="_blank" rel="noopener nofollow">Liu — Polaris-Mist: Fast Reversible Privacy Gateways for Enterprise Cloud LLM and Agent Workflows (arXiv 2612.00074, 10 Dec 2026)</a><span class="d">1B/8B models, 2.2 / 14.7 GiB VRAM, 14–45 ms and 52–79 ms latencies on A100, 99.2% atomic PII masking, 21.7% code false alarms vs 308/374, Gitleaks comparison</span></li>
+  <li><a class="t" href="https://www.scitepress.org/Papers/2026/153511/153511.pdf" target="_blank" rel="noopener nofollow">A Multi-Layered Large Language Model Firewall: Defense-in-Depth against Prompt Injection (SCITEPRESS 2026)</a><span class="d">Personal-data filter precision 0.875 / recall 0.933 / F1 0.903 / 15.9 ms; API-key recall 0.50; full pipeline ~1,013 ms; limitations</span></li>
+  <li><a class="t" href="https://doi.org/10.2139/ssrn.7728740" target="_blank" rel="noopener nofollow">Kumar et al. — ShieldFlow: A Context-Preserving, Local-First PII Protection Framework (SSRN 2026)</a><span class="d">Precision 88.24%, recall 86.48%, F1 87.35%, false positives −78.6%; 44.80 ms mean for &lt;1 KB, 754 ms at 10 KB, 10.48 s at 50 KB on CPU</span></li>
+  <li><a class="t" href="https://doi.org/10.1109/eespe68405.2026.11649278" target="_blank" rel="noopener nofollow">Zhi et al. — A Gateway-Centric Architecture for Bidirectional Content Moderation in Large Language Models (IEEE 2026)</a><span class="d">Average added latency 320 ms under 50 concurrent users</span></li>
+  <li><a class="t" href="https://bizrouter.ai/llm-router" target="_blank" rel="noopener nofollow">BizRouter Docs — LLM gateway controls (Veil, Guard, policy, audit)</a><span class="d">PII masking placeholder and restore, prompt-injection Guard, banned words, model block, IP access control, SAML·SCIM, audit logs (vendor description)</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="llm-guardrails-pii-masking-api-pricing-2026.html"><span class="gcat">AI·개발</span><span class="gt">LLM 가드레일·프롬프트 인젝션·PII 마스킹 API 비교 (2026년 12월) — AWS Bedrock Guardrails·Lakera Guard·Azure AI Content Safety·Presidio</span><span class="gd">AWS Bedrock Guardrails는 콘텐츠 필터·거부 주제 $0.15/1,000텍스트 단위, PII $0.10, 정규식·금칙어 무료…</span></a>
+<a class="gcard" href="en-ai-agent-observability-guardrails-eval-pricing-2026.html"><span class="gcat">AI·개발</span><span class="gt">AI Agent Observability, Guardrails &amp; Eval Platforms Pricing Comparison (2026–2027): Langfuse vs Braintrust vs Arize AX vs Datadog Agent Observability</span><span class="gd">December 2026 list prices for agent observability, evals and guardrails: Lang…</span></a>
+<a class="gcard" href="en-ai-red-teaming-llm-security-testing-tools-pricing-2026.html"><span class="gcat">AI·개발</span><span class="gt">AI Red Teaming and LLM Security Testing Tools Pricing in 2027: Lakera vs HiddenLayer vs Mindgard vs Promptfoo vs PyRIT</span><span class="gd">AI red-teaming prices run from $0 (Promptfoo Community, Microsoft PyRIT, Gisk…</span></a>
+<a class="gcard" href="en-korea-pipa-compliance-checklist-foreign-saas-2026.html"><span class="gcat">웹 개발</span><span class="gt">Korea PIPA Compliance Checklist for Foreign SaaS &amp; AI Agents (2026–2027): Local Representative, Cross-Border Transfer, Consent &amp; 72-Hour Breach Notice</span><span class="gd">Korea&#x27;s Personal Information Protection Act reaches foreign SaaS and AI agent…</span></a>
+<a class="gcard" href="en-enterprise-mcp-server-authentication-oauth-2-1-sso-gateway-2026.html"><span class="gcat">웹 개발</span><span class="gt">Enterprise MCP Server Authentication in 2027: OAuth 2.1, Resource Indicators (RFC 8707), Dynamic Client Registration Deprecation and the Gateway Pattern</span><span class="gd">The 2026-07-28 MCP authorization revision makes OAuth 2.1 mandatory for HTTP …</span></a>
+<a class="gcard" href="en-bizrouter-vs-openrouter-korea-llm-router-krw-tax-invoice-2027.html"><span class="gcat">AI·개발</span><span class="gt">BizRouter vs OpenRouter for Korean Teams in 2027: 5.5% Top-Up Fee vs 0%, KRW Tax Invoices and Enterprise Controls</span><span class="gd">Both routers bill tokens at the model provider&#x27;s list price, but OpenRouter a…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 719편과 생활 가이드 2091편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language security-engineering reference compiled on 2026-12-29 (KST). Latency and accuracy figures come from the cited studies on specific datasets, models and hardware; cost rows are illustrative arithmetic. Validate on your own traffic, languages and prompt lengths before setting gateway budgets.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-29 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<p class="lead">Re-embedding a 10-million-chunk corpus costs <b>$80 to $650</b> at December 2026 list prices — less than one engineer-day — yet teams treat the embedding model as a one-way door. The invoice is not the switching cost. What actually costs money and time is the <b>dual index</b> (old and new vectors side by side), the <b>threshold and reranker re-tuning</b> because similarity scores are not comparable across models, and the <b>schema change</b> when the vector dimension differs. This guide prices the backfill for 10M chunks, walks the dual-index cutover, and shows how to migrate without breaking search.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · Startup Fortune (29 Dec 2026), Zan Digital (4 Dec 2026), Adroit Consulting (26 Oct 2026), THE D*AI*LY BRIEF (20 Sep 2026), Asya research (30 Nov 2026), OpenAI embeddings guide (prices and dimensions)</dd></div>
+  <div><dt>Token bill — 10M chunks × 500 tokens (5B tokens)</dt><dd>text-embedding-3-small $0.02/M → <b>$100</b> · text-embedding-3-large $0.13/M → <b>$650</b> · batch roughly half ($50 / $325)</dd></div>
+  <div><dt>Token bill — 10M chunks × 400 tokens (4B tokens)</dt><dd>voyage-4-lite $0.02 → $80 · voyage-4 $0.06 → $240 · voyage-4-large $0.12 → $480 · text-embedding-3-large $0.13 → $520 (first 200M tokens free on Voyage)</dd></div>
+  <div><dt>Token bill — 10M documents × 1,000 tokens (10B tokens)</dt><dd>3-small batch $0.01 → $100 · 3-small $0.02 → $200 · voyage-4 batch $0.0402 → $402 · voyage-4 $0.06 → $600 · 3-large $0.13 → $1,300 · gemini-embedding-2 batch $0.10 → $1,000 · gemini-embedding-001 $0.15 → $1,500 · gemini-embedding-2 $0.20 → $2,000</dd></div>
+  <div><dt>Throughput ceiling</dt><dd>3-large Build tier 1M tokens/min → 5B tokens takes ≈3.5 days; Launch tier 5M/min → under 17 hours; OpenAI batch caps 50,000 inputs per batch and 20M tokens queued per model (250 refills for 5B tokens)</dd></div>
+  <div><dt>Vector storage (raw float32, 4 bytes/dim)</dt><dd>10M × 3,072 dims ≈ <b>123 GB</b> before index graph, metadata or replicas; 2M chunks: 3-small 1,536 = 12.3 GB · 3-large 3,072 = 24.6 GB · 3-large 1,024 = 8.2 GB · 256 = 2.0 GB</dd></div>
+  <div><dt>Dual-index cost</dt><dd>Pinecone at $0.33/GB/month → keeping 123 GB of 3,072-dim vectors for a 21-day overlap adds ≈$28; on self-hosted Postgres the change from 1,536 to 3,072 dims may need a bigger instance</dd></div>
+  <div><dt>What does not transfer</dt><dd>Similarity thresholds ("&gt; 0.78"), reranker cut-offs, "no confident answer" guards, hybrid weights — all fitted to the old vector space and recalibrated only against a labelled eval set</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="invoice">1. The invoice: 10 million chunks at list prices</h2>
+<p>Token cost is pure arithmetic: chunks × average tokens per chunk × price per million tokens. Count tokens from your real chunks — including overlap and any heading you prepend — not from raw document length.</p>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Price / 1M tokens</th><th>10M × 400 tok (4B)</th><th>10M × 500 tok (5B)</th><th>10M × 1,000 tok (10B)</th><th>Default dims</th></tr></thead>
+<tbody>
+<tr><td>OpenAI text-embedding-3-small</td><td>$0.02 ($0.01 batch)</td><td>$80</td><td>$100</td><td>$200</td><td>1,536</td></tr>
+<tr><td>Voyage voyage-4-lite</td><td>$0.02</td><td>$80</td><td>$100</td><td>$200</td><td>1,024</td></tr>
+<tr><td>Voyage voyage-4</td><td>$0.06 ($0.0402 batch)</td><td>$240</td><td>$300</td><td>$600</td><td>1,024</td></tr>
+<tr><td>Voyage voyage-4-large</td><td>$0.12</td><td>$480</td><td>$600</td><td>$1,200</td><td>1,024</td></tr>
+<tr><td>OpenAI text-embedding-3-large</td><td>$0.13</td><td>$520</td><td>$650</td><td>$1,300</td><td>3,072</td></tr>
+<tr><td>Gemini gemini-embedding-001</td><td>$0.15</td><td>$600</td><td>$750</td><td>$1,500</td><td>3,072</td></tr>
+<tr><td>Gemini gemini-embedding-2</td><td>$0.20 ($0.10 batch)</td><td>$800</td><td>$1,000</td><td>$2,000</td><td>3,072</td></tr>
+<tr><td>Qwen3-Embedding-8B (self-hosted)</td><td>GPU cost only</td><td>—</td><td>—</td><td>—</td><td>4,096 (32–4,096)</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>One decision is worth more than the whole backfill.</b> Going from 3,072 to 1,024 dimensions on text-embedding-3-large cuts raw vector storage by two-thirds (123 GB → 41 GB for 10M vectors) while the embedding cost stays the same — you pay per input token, not per dimension. Test that choice for quality before the backfill; changing your mind afterwards means rewriting every vector.</p>
+
+<h2 id="throughput">2. The real constraint is throughput and bookkeeping</h2>
+<p>APIs bill by tokens, but the migration clock runs on rate limits. At the Build tier (1M tokens per minute on text-embedding-3-large) 5 billion tokens take about <b>3.5 days</b> if nothing else uses the quota; the Launch tier's 5M/min brings it under 17 hours. A batch job adds bookkeeping: 50,000 inputs per batch means a 10M-chunk corpus split into 2 chunks each = 20M inputs = at least 400 batch files to submit, track and reconcile. The money is trivial; the orchestration is not.</p>
+<ul>
+  <li><b>Use batch where available.</b> OpenAI and Google list embeddings at roughly half price in batch; a re-index is the ideal batch workload because nothing is latency-sensitive.</li>
+  <li><b>Shard by document ID range</b> and record progress per shard so a failed run resumes without re-embedding everything.</li>
+  <li><b>Validate a 1% sample</b> for dimension, normalisation and NaN before running the other 99%.</li>
+  <li><b>Keep the old vectors</b> until the new index passes evaluation and the rollback window closes.</li>
+</ul>
+
+<h2 id="hidden">3. The hidden cost: thresholds, reranker and dimensions</h2>
+<p>Every threshold in a retrieval system — the similarity floor, the reranker cut-off, the "no confident answer" guard, the hybrid BM25/vector weights — is calibrated to one model's score distribution. Swap the model and those numbers are wrong even when recall looks fine.</p>
+<div class="tbl"><table>
+<thead><tr><th>Component</th><th>Changes on migration</th><th>What it costs</th></tr></thead>
+<tbody>
+<tr><td>Similarity threshold</td><td>Score distribution shifts completely between models</td><td>Re-baseline on 300–500 labelled queries; 1–3 days of evaluation</td></tr>
+<tr><td>Reranker cut-off</td><td>Top-k inputs differ when the embedding model changes</td><td>Re-tune; measure answer accuracy, not just recall</td></tr>
+<tr><td>Vector dimension</td><td>e.g. 1,536 → 3,072 needs a new column/index</td><td>Schema migration; two indexes live during cutover; storage roughly doubles for the overlap</td></tr>
+<tr><td>Hybrid weights (BM25 vs vector)</td><td>Relative strength of semantic search changes</td><td>Re-tune RRF/weight parameters on the eval set</td></tr>
+<tr><td>Query-side model</td><td>Query embeddings must come from the same vector space</td><td>A compatible family (e.g. voyage-4-lite queries searching voyage-4-large docs) avoids a second index</td></tr>
+</tbody></table></div>
+<p>One genuine differentiator: Voyage's January 2026 release notes state that all four voyage-4 models produce compatible embeddings — query with voyage-4-lite against documents embedded by voyage-4-large, and change the query model later without re-indexing. For other families, a query model change means re-embedding either queries or the entire corpus.</p>
+
+<h2 id="playbook">4. Dual-index migration playbook</h2>
+<ol class="steps">
+  <li><b>Build a labelled eval set first.</b> 300–500 real queries with relevance judgments. Pool judgments so they can be reused across candidate models — this is the highest-leverage step before you pick a model.</li>
+  <li><b>Count real tokens.</b> Script the chunker over the corpus, multiply by candidate prices, and add 10–20% for retries and overlap.</li>
+  <li><b>Create the new collection/index</b> sized for the new dimension (or use a dimension-reduced output such as 1,024 for 3-large).</li>
+  <li><b>Dual-write new and updated documents</b> to both indexes from day one — otherwise the new index falls behind during the backfill.</li>
+  <li><b>Backfill historical chunks</b> through the batch endpoint in shards; log progress and failures.</li>
+  <li><b>Evaluate on the labelled set</b> under a shadow traffic mode (route read-only copies of live queries to the new index).</li>
+  <li><b>Re-tune thresholds and reranker</b> on the new score distribution, then cut over a percentage of traffic (1% → 10% → 50% → 100%).</li>
+  <li><b>Keep the old index for 2–4 weeks</b> as rollback; then delete it and record the storage saving.</li>
+</ol>
+
+<h2 id="choose">5. Which model to migrate to in 2027</h2>
+<div class="tbl"><table>
+<thead><tr><th>Need</th><th>Candidate</th><th>Why</th><th>Watch out for</th></tr></thead>
+<tbody>
+<tr><td>Lowest cost at good quality</td><td>text-embedding-3-small ($0.02) or voyage-4-lite ($0.02)</td><td>$100 for 5B tokens</td><td>1,536/1,024 dims; test recall on domain jargon</td></tr>
+<tr><td>Long documents and images</td><td>Cohere Embed 4 (128k context, 1,536 dims)</td><td>Very long context, multilingual</td><td>Dedicated-instance pricing — ask for a quote</td></tr>
+<tr><td>Best quality at API price</td><td>voyage-4-large ($0.12) / voyage-4 ($0.06)</td><td>Compatible family with voyage-4-lite for queries</td><td>Confirm current pricing; free 200M tokens</td></tr>
+<tr><td>Data residency and self-hosting</td><td>Qwen3-Embedding-8B or 0.6B (Apache-2.0)</td><td>Run on your own GPUs; 32k context; configurable dimension</td><td>GPU cost and ops; benchmark quality on your data</td></tr>
+<tr><td>Already on OpenAI</td><td>text-embedding-3-large ($0.13)</td><td>No new vendor, dimensions parameter cuts storage</td><td>3-large shipped Jan 2024 with no successor on the pricing page (Dec 2026)</td></tr>
+</tbody></table></div>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does it cost to re-embed 10 million chunks?</summary><p>At December 2026 list prices and 500 tokens per chunk (5 billion tokens): $100 on text-embedding-3-small or voyage-4-lite ($0.02/M) and $650 on text-embedding-3-large ($0.13/M); batch pricing roughly halves it. At 400 tokens per chunk, voyage-4-large costs $480 and voyage-4 $240.</p></details>
+  <details><summary>Why is embedding model migration considered risky if the bill is small?</summary><p>Because thresholds, reranker cut-offs and hybrid search weights are fitted to the old vector space. After switching you must re-baseline them on a labelled eval set, and a dimension change requires a new column and index. Both indexes live side by side during the overlap period, roughly doubling storage for weeks.</p></details>
+  <details><summary>Do I need to re-embed everything if I change only the query model?</summary><p>Yes, unless the model family is embedding-compatible. Voyage states that all four voyage-4 models produce interchangeable embeddings, so query embeddings from voyage-4-lite can search documents embedded with voyage-4-large. For other families, changing the query model means re-indexing the corpus.</p></details>
+  <details><summary>How long does a 10-million-chunk backfill take?</summary><p>On text-embedding-3-large at the Build tier (1M tokens/minute), 5 billion tokens take about 3.5 days at full speed; at the Launch tier (5M/min) under 17 hours. Batch jobs add file management overhead: a 50,000-input batch cap means hundreds of files if every document is split into multiple chunks.</p></details>
+  <details><summary>Can I reduce vector storage without changing the embedding price?</summary><p>Yes. The dimensions parameter on text-embedding-3-large returns shorter vectors (for example 1,024 or 256) at the same token price. For 10M vectors, 3,072 dims is about 123 GB raw float32; 1,024 dims is about 41 GB. Test quality on your own queries before choosing.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://startupfortune.com/how-to-migrate-to-a-new-embedding-model-without-downtime-or-broken-search/" target="_blank" rel="noopener nofollow">Startup Fortune — How to Migrate to a New Embedding Model Without Downtime or Broken Search (29 Dec 2026)</a><span class="d">10M × 500 tokens cost ($650 / $100), Build-tier 1M/min ≈3.5 days, batch 50,000-input cap, 123 GB storage, dimensions reduction</span></li>
+  <li><a class="t" href="https://zandigital.in/embedding-deprecation-reindex-cost" target="_blank" rel="noopener nofollow">Zan Digital — Embedding Model Deprecation: Re-Index 1M Docs for $10–$200 (4 Dec 2026)</a><span class="d">Re-index table at 1,000 tokens/document for 100K/1M/10M docs, batch pricing, 20× spread, dual-write backfill</span></li>
+  <li><a class="t" href="https://adroit.io/field-notes/embedding-migration-dual-index-2026" target="_blank" rel="noopener nofollow">Adroit Consulting — You Cannot Mix Two Vector Spaces: The Re-Embed Playbook (26 Oct 2026)</a><span class="d">Dual-index migration, thresholds calibrated to one model, labelled eval set pooling</span></li>
+  <li><a class="t" href="https://www.beri.net/article/openai-vs-cohere-vs-qwen3-embedding-models-enterprise-rag-2026" target="_blank" rel="noopener nofollow">THE D*AI*LY BRIEF — OpenAI vs Cohere vs Qwen3: Re-Embedding 10M Chunks Costs $520 (20 Sep 2026)</a><span class="d">4B-token comparison, voyage-4 compatibility (Jan 2026 release notes), Qwen3-Embedding-8B/0.6B Apache-2.0, Pinecone $0.33/GB-month</span></li>
+  <li><a class="t" href="https://www.asyaofficial.com/research/embedding-model-migration" target="_blank" rel="noopener nofollow">Asya — Embedding Model Migration: Cost, Index and Cutover (30 Nov 2026 update)</a><span class="d">Vector size by dimension (12.3 / 24.6 / 8.2 / 2.0 GB for 2M chunks), dimensions parameter, parallel index storage</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language migration reference compiled on 2026-12-29 (KST). Prices are list rates on the cited dates before negotiated discounts or free allowances; cost figures are arithmetic on hypothetical corpora. Confirm current pricing, rate limits and dimensions on each provider's official page.</div>

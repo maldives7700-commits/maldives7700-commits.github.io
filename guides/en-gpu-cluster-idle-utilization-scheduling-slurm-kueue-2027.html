@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU Idle Time Is the Bill: Cluster Utilization Benchmarks and Slurm vs Kubernetes (Kueue) Scheduling in 2027</title>
+<meta name="description" content="An 8× B300 node at $3.20 per GPU-hour costs $25.60/hour ($18,688/month) whether it is computing or waiting; 30% idle wastes $5,606 a month. Nine universities auto-cancel low-utilization Slurm jobs, one saving 6% of all GPU-hours, and MIG fractionalization added 15% effective GPUs. In a same-host 40-job trace Slurm and Kubernetes makespans were within 2% — but Kubernetes&#x27; default scheduler starved 2-GPU gang jobs (1,182 s) and its priority preemption failed 36 of 40 jobs; Kueue admission fixes fairness and a GPU recommender cut GPU-hours 26.4%.">
+<meta name="keywords" content="GPU utilization, GPU idle cost, Slurm vs Kubernetes GPU, Kueue GPU quota, GPU cluster scheduling, MIG fractionalization, DCGM utilization, GPU auto-cancel jobs, cluster utilization LLM training, GPU hours savings 2027">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="GPU Idle Time Is the Bill: Cluster Utilization Benchmarks and Slurm vs Kubernetes (Kueue) Scheduling in 2027">
+<meta property="og:description" content="An 8× B300 node at $3.20 per GPU-hour costs $25.60/hour ($18,688/month) whether it is computing or waiting; 30% idle wastes $5,606 a month. Nine universities auto-cancel low-utilization Slurm jobs, one saving 6% of all GPU-hours, and MIG fractionalization added 15% effective GPUs. In a same-host 40-job trace Slurm and Kubernetes makespans were within 2% — but Kubernetes&#x27; default scheduler starved 2-GPU gang jobs (1,182 s) and its priority preemption failed 36 of 40 jobs; Kueue admission fixes fairness and a GPU recommender cut GPU-hours 26.4%.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-gpu-cluster-idle-utilization-scheduling-slurm-kueue-2027.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-gpu-cluster-idle-utilization-scheduling-slurm-kueue-2027.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"GPU Idle Time Is the Bill: Cluster Utilization Benchmarks and Slurm vs Kubernetes (Kueue) Scheduling in 2027","item":"https://maldives7700-commits.github.io/guides/en-gpu-cluster-idle-utilization-scheduling-slurm-kueue-2027.html"}]},{"@type":"Article","headline":"GPU Idle Time Is the Bill: Cluster Utilization Benchmarks and Slurm vs Kubernetes (Kueue) Scheduling in 2027","description":"An 8× B300 node at $3.20 per GPU-hour costs $25.60/hour ($18,688/month) whether it is computing or waiting; 30% idle wastes $5,606 a month. Nine universities auto-cancel low-utilization Slurm jobs, one saving 6% of all GPU-hours, and MIG fractionalization added 15% effective GPUs. In a same-host 40-job trace Slurm and Kubernetes makespans were within 2% — but Kubernetes' default scheduler starved 2-GPU gang jobs (1,182 s) and its priority preemption failed 36 of 40 jobs; Kueue admission fixes fairness and a GPU recommender cut GPU-hours 26.4%.","url":"https://maldives7700-commits.github.io/guides/en-gpu-cluster-idle-utilization-scheduling-slurm-kueue-2027.html","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-gpu-cluster-idle-utilization-scheduling-slurm-kueue-2027.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much do I lose to idle GPUs?","acceptedAnswer":{"@type":"Answer","text":"Price it directly: an 8× B300 node at $3.20 per GPU-hour costs $25.60/hour or $18,688/month at 730 hours. At 30% idle, that is $5,606 a month. A 64-GPU cluster at the same rate costs $149,504/month and loses about $8,970 for every 6% of idle GPU-hours."}},{"@type":"Question","name":"Should I use Slurm or Kubernetes for GPU clusters?","acceptedAnswer":{"@type":"Answer","text":"In a same-host, same-trace test, total makespan differed by under 2%. Slurm's conservative backfill spreads waiting evenly and requeues preempted jobs; Kubernetes' default scheduler lets small jobs jump ahead and its priority preemption caused 36 of 40 jobs to fail. On Kubernetes, add Kueue all-or-nothing admission and fix retry/checkpoint behavior."}},{"@type":"Question","name":"Does auto-cancelling low-utilization jobs actually help?","acceptedAnswer":{"@type":"Answer","text":"Yes — one university in a 2026 survey saved 6% of all GPU-hours by auto-cancelling zero- or low-utilization Slurm jobs, and nine institutions were doing it. Use a grace period and process-state checks to avoid killing jobs that are loading data."}},{"@type":"Question","name":"What is MIG fractionalisation?","acceptedAnswer":{"@type":"Answer","text":"Multi-Instance GPU divides one physical GPU into isolated slices so several small jobs can run on it. One case study measured a 15% increase in effective GPUs on a cluster. Test your kernels at slice size — some models and libraries lose throughput."}},{"@type":"Question","name":"How much do GPU resource recommenders save?","acceptedAnswer":{"@type":"Answer","text":"In a production LLM fine-tuning service using Kueue, a Min-GPU recommender changed requests like 8 GPUs to 2, and with an OOM-resubmit fallback the throughput recommender cut average GPU-hours by 26.4% and job execution time by 49.6% across 15 jobs."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">GPU CLUSTER IDLE COST · SLURM VS KUEUE · 2027</p>
+<h1>GPU Idle Time Is the Bill: Cluster Utilization Benchmarks and Slurm vs Kubernetes (Kueue) Scheduling in 2027</h1>
+<p class="postmeta"><b>2026-12-29 확인</b> · 읽는 시간 약 27분 · 공식 출처 4곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">A rented 8× B300 node at $3.20 per GPU-hour costs <b>$25.60 an hour whether it is computing or waiting</b> — $18,688 a month. If a third of that time is idle, $6,229 a month is burning. The fix is not only a cheaper GPU: a 2026 university survey found nine institutions auto-cancelling zero- or low-utilisation Slurm jobs, one saving <b>6% of all GPU-hours</b>, and GPU fractionalisation (MIG) lifting effective GPU count by <b>15%</b>. This guide covers the utilization metrics that matter, the measured differences between Slurm and Kubernetes/Kueue scheduling, and the policies that recover idle time.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29 December 2026 (KST) · Halverson et al. (PEARC/ACM 2026), "Slurm or Kubernetes for GPU Clusters?" (31 Aug 2026), "Bringing GPU Resource Recommenders into Job Scheduling" (8 Dec 2026), Suika (EuroSys 2026), MLSys 2026 MoE study; GPU price $3.20/GPU-hr (Live Cloud clue offer, 29 Dec 2026) used for arithmetic</dd></div>
+  <div><dt>Idle-cost arithmetic (8× B300 @ $3.20)</dt><dd>$25.60/hr · $614.40/day · $18,688/month (730 h); 30% idle = $5,606/month wasted; a 6% GPU-hour saving = $1,121/month per node</dd></div>
+  <div><dt>Auto-cancel result</dt><dd>Nine universities cancel zero-/low-utilisation Slurm jobs automatically; one saved <b>6% of all GPU-hours</b>; MIG fractionalisation increased effective GPUs by <b>15%</b> in one example</dd></div>
+  <div><dt>Slurm vs Kubernetes (same host, 40-job trace)</dt><dd>Total makespan within <b>2%</b>; Slurm backfill median wait 707 s (1-GPU) vs 729 s (2-GPU gang), reorders only 6.3%; Kubernetes default scheduler lets narrow jobs jump ahead 40% of the time, 1-GPU finishes 189 s faster but 2-GPU gang jobs starve (1,182 s)</dd></div>
+  <div><dt>Kueue admission</dt><dd>All-or-nothing admission moves Kubernetes back toward Slurm-like fairness: backfill 16.5%, gang wait 1,081 s, at no throughput cost</dd></div>
+  <div><dt>Preemption</dt><dd>Slurm requeue completes all 40 jobs and gives high-priority work a 14× speedup; Kubernetes default priority preemption kills and restarts pods, exhausts retry budgets and fails <b>36 of 40 jobs</b> on the same trace</dd></div>
+  <div><dt>Resource recommender (Kueue, LLM fine-tuning)</dt><dd>Users over- or under-provision GPUs; a Min-GPU recommender changed a job request from 8 GPUs to 2. With an OOM fallback: <b>−49.6% average job execution time, −26.4% GPU-hours</b> across 15 production jobs on 16× A100</dd></div>
+  <div><dt>Elastic rescheduling (Suika)</dt><dd>1.29–1.31× lower average job completion time than state-of-the-art schedulers; vs a default non-elastic scheduler 1.67× JCT, 1.47× weighted JCT, <b>+59.5% cluster utilization</b> (64-GPU cluster, 1,024-GPU simulation)</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#metrics">1. "Allocated" is not "utilised"</a></li>
+<li><a href="#auto">2. Auto-cancel and notification policies</a></li>
+<li><a href="#sched">3. Slurm vs Kubernetes: measured differences</a></li>
+<li><a href="#kueue">4. Kueue + resource recommendations: the biggest GPU-hour saver</a></li>
+<li><a href="#resched">5. Elastic rescheduling and MIG fractionalisation</a></li>
+<li><a href="#checklist">6. A 30-day idle-reduction plan</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="metrics">1. "Allocated" is not "utilised"</h2>
+<p>Most clusters report GPU-hours allocated, not GPU-hours doing work. A job can hold 8 GPUs while it waits on a data download, runs a single-threaded preprocessing step, or crashes and hangs. The survey recommends measuring four things per job:</p>
+<ul>
+  <li><b>SM utilisation:</b> how much of each SM's issue slots are active.</li>
+  <li><b>Tensor Core utilisation:</b> whether the job is actually feeding matrix units (low SM + low TC on an LLM job usually means data or communication stalls).</li>
+  <li><b>Memory bandwidth and NVLink transfer rates:</b> distinguishing compute-bound from communication-bound jobs; codes that look efficient by SM% can be bottlenecked on NVLink.</li>
+  <li><b>Zero/low-utilisation duration:</b> continuous time under a threshold (for example &lt;5% SM for 30 minutes) — the trigger for auto-cancel or notification.</li>
+</ul>
+<p>NVIDIA DCGM (or vendor equivalents) exports these as Prometheus metrics; the auto-cancel logic is a rule on top of the metric stream.</p>
+
+<h2 id="auto">2. Auto-cancel and notification policies</h2>
+<p>The survey's nine universities use slightly different policies, but the common structure is: a per-job GPU utilization time series, a threshold, a grace window, and an action (warn → kill → hold).</p>
+<div class="tbl"><table>
+<thead><tr><th>Policy</th><th>Rule example</th><th>Risk</th><th>Mitigation</th></tr></thead>
+<tbody>
+<tr><td>Warn on low utilization</td><td>SM &lt; 5% for 15 min → email/Slack</td><td>Missed during nights/weekends</td><td>Route to on-call channel</td></tr>
+<tr><td>Auto-cancel zero-util jobs</td><td>GPU util 0% for 60 min after a 10-min start grace</td><td>Kills a job waiting on a collective or slow data load</td><td>Whitelist data-prep phases; check process state, not just util</td></tr>
+<tr><td>Suspend long idle jobs</td><td>SM &lt; 10% for 2 h → checkpoint and requeue</td><td>Loses progress if checkpoint missing</td><td>Require periodic checkpoint hooks</td></tr>
+<tr><td>Cap by job class</td><td>Interactive/debug jobs max 2 GPUs or 4 h</td><td>Users bypass with new accounts</td><td>Quotas per project (Kueue Queue / Slurm account)</td></tr>
+<tr><td>Right-size requests</td><td>Recommender sets GPU count from job spec</td><td>Under-provision can cause OOM or 7× longer jobs</td><td>OOM fallback: resubmit with original request</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>What a 6% saving means.</b> On a 64-GPU cluster at $3.20 per GPU-hour (730 h/month = $149,504), 6% of GPU-hours is about <b>$8,970 a month</b>; on one 8-GPU node about $1,121. That is recovered by policy, not by negotiating a lower price.</p>
+
+<h2 id="sched">3. Slurm vs Kubernetes: measured differences</h2>
+<p>The "Slurm or Kubernetes" study put both schedulers on the same host with the same 40-job trace (mixed 1- and 2-GPU jobs, Poisson arrivals) so that only scheduling policy differed.</p>
+<div class="tbl"><table>
+<thead><tr><th>Metric</th><th>Slurm (conservative backfill)</th><th>Kubernetes default scheduler</th><th>Kubernetes + Kueue (all-or-nothing)</th></tr></thead>
+<tbody>
+<tr><td>Makespan</td><td>baseline</td><td>within 2%</td><td>within 2%</td></tr>
+<tr><td>1-GPU median wait</td><td>707 s</td><td>189 s (narrow jobs jump ahead 40%)</td><td>Slurm-like fairness</td></tr>
+<tr><td>2-GPU gang median wait</td><td>729 s</td><td>1,182 s (starved)</td><td>1,081 s</td></tr>
+<tr><td>Reordering</td><td>6.3%</td><td>greedy, 40% jump-ahead</td><td>backfill 16.5%</td></tr>
+<tr><td>Preemption outcome</td><td>all 40 jobs complete; high-priority 14× faster</td><td><b>36 of 40 fail</b> (pods killed/restarted, retry budget exhausted)</td><td>depends on JobManagedBy / retry config</td></tr>
+</tbody></table></div>
+<p><b>The practical takeaway:</b> total throughput was indistinguishable; the difference is who waits and what happens under preemption. If your workloads include multi-GPU gang jobs (distributed training), the default Kubernetes scheduler starves them and kills them under preemption. Add Kueue for all-or-nothing admission and quota, and check how your training jobs handle pod restarts (checkpoints, retries, JobManagedBy).</p>
+
+<h2 id="kueue">4. Kueue + resource recommendations: the biggest GPU-hour saver</h2>
+<p>The production LLM fine-tuning service in the December 2026 study ran on Kubernetes with Kueue for job admission and quota. Users fill a YAML template with the GPU count — so they systematically over-provision (making jobs queue longer) or under-provision (OOM). A controller gated Kueue admission and set the GPU count from the job spec using an ML recommender.</p>
+<ul>
+  <li><b>Min-GPU recommender</b> picks the smallest GPU count that should not OOM (e.g. 8 → 2 GPUs). Consequence: some jobs run slower (up to 7× for large-sequence jobs), so pair it with a projected-duration limit.</li>
+  <li><b>Throughput recommender</b> also increases per-device batch size when safe; average GPU-hours fell 26.4% and job execution time 49.6% with an OOM fallback that resubmits with the original configuration.</li>
+  <li><b>Quota and queueing:</b> Kueue's Queue/ResourceFlavor gives each team a budget, so a job that asks for 32 GPUs waits in its own queue instead of blocking the cluster.</li>
+</ul>
+<p>If you run Kueue, enable job-level metrics (queue wait, admitted GPUs, runtime per GPU) and feed them into the same dashboard as DCGM utilization. Without admission control, Kubernetes' default scheduler is the wrong choice for gang-scheduled LLM training.</p>
+
+<h2 id="resched">5. Elastic rescheduling and MIG fractionalisation</h2>
+<ul>
+  <li><b>Elastic rescheduling (Suika):</b> shared clusters have idle fragments; rescheduling 3D-parallel LLM training jobs onto idle resources reduced average JCT by 1.29–1.31× vs state-of-the-art schedulers and raised cluster utilization by 59.5% vs a non-elastic default. The cost is online profiling and redeployment overhead.</li>
+  <li><b>MIG fractionalisation:</b> slicing a GPU into smaller instances (1g.5gb etc.) lets small jobs share a GPU; the survey measured a 15% increase in effective GPUs in one case. Not all kernels work well at 1/7 of a GPU — benchmark the models you run.</li>
+  <li><b>Time-slicing / MPS:</b> for inference or notebooks, multiple processes sharing a GPU with memory limits; good for dev clusters, poor for latency-sensitive serving.</li>
+</ul>
+
+<h2 id="checklist">6. A 30-day idle-reduction plan</h2>
+<ol class="steps">
+  <li><b>Day 1–3: instrument.</b> DCGM GPU utilization, Tensor Core utilization, NVLink throughput, memory use per job; join with scheduler records (Slurm account/user, Kueue queue).</li>
+  <li><b>Week 1: baseline.</b> Calculate allocated GPU-hours vs jobs with SM &gt; 20%; list the top 20 jobs by wasted GPU-hours.</li>
+  <li><b>Week 2: policy.</b> Turn on warning rules, then auto-cancel for zero-utilization after a grace period; whitelist data-prep phases.</li>
+  <li><b>Week 3: queue and quota.</b> If on Kubernetes, add Kueue admission/quota; require checkpoints for jobs &gt; 4 h; set preemption-safe restart policies.</li>
+  <li><b>Week 4: right-sizing and packing.</b> Enable a GPU-count recommender with OOM fallback; test MIG for small jobs; report saved GPU-hours and dollars.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much do I lose to idle GPUs?</summary><p>Price it directly: an 8× B300 node at $3.20 per GPU-hour costs $25.60/hour or $18,688/month at 730 hours. At 30% idle, that is $5,606 a month. A 64-GPU cluster at the same rate costs $149,504/month and loses about $8,970 for every 6% of idle GPU-hours.</p></details>
+  <details><summary>Should I use Slurm or Kubernetes for GPU clusters?</summary><p>In a same-host, same-trace test, total makespan differed by under 2%. Slurm's conservative backfill spreads waiting evenly and requeues preempted jobs; Kubernetes' default scheduler lets small jobs jump ahead and its priority preemption caused 36 of 40 jobs to fail. On Kubernetes, add Kueue all-or-nothing admission and fix retry/checkpoint behavior.</p></details>
+  <details><summary>Does auto-cancelling low-utilization jobs actually help?</summary><p>Yes — one university in a 2026 survey saved 6% of all GPU-hours by auto-cancelling zero- or low-utilization Slurm jobs, and nine institutions were doing it. Use a grace period and process-state checks to avoid killing jobs that are loading data.</p></details>
+  <details><summary>What is MIG fractionalisation?</summary><p>Multi-Instance GPU divides one physical GPU into isolated slices so several small jobs can run on it. One case study measured a 15% increase in effective GPUs on a cluster. Test your kernels at slice size — some models and libraries lose throughput.</p></details>
+  <details><summary>How much do GPU resource recommenders save?</summary><p>In a production LLM fine-tuning service using Kueue, a Min-GPU recommender changed requests like 8 GPUs to 2, and with an OOM-resubmit fallback the throughput recommender cut average GPU-hours by 26.4% and job execution time by 49.6% across 15 jobs.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://doi.org/10.1145/3785462.3815871" target="_blank" rel="noopener nofollow">Halverson et al. — Getting the Most Out of Your GPUs: Automatic Cancellation of Low Efficiency Jobs, GPU Fractionalization, Detailed Metrics, and GPU Sharing (ACM 2026)</a><span class="d">Nine universities auto-cancelling low-utilization jobs, 6% GPU-hour saving, MIG +15% effective GPUs, SM/Tensor Core/NVLink metrics</span></li>
+  <li><a class="t" href="https://doi.org/10.5281/zenodo.22181761" target="_blank" rel="noopener nofollow">Chowdary — Slurm or Kubernetes for GPU Clusters? A Same-Host, Same-Trace Measurement of Scheduling Behavior (31 Aug 2026)</a><span class="d">40-job trace, makespan within 2%, wait times 707/729 s vs 189/1,182 s, Kueue gang wait 1,081 s, preemption 36 of 40 failures</span></li>
+  <li><a class="t" href="https://doi.org/10.1145/3801920.3861034" target="_blank" rel="noopener nofollow">Vassiliadis et al. — Bringing GPU Resource Recommenders into Job Scheduling: A Case Study of LLM Fine-tuning (8 Dec 2026)</a><span class="d">Kueue-based fine-tuning service, 8→2 GPU example, Min-GPU vs Throughput recommender, OOM fallback: −49.6% JET, −26.4% GPU-hours</span></li>
+  <li><a class="t" href="https://doi.org/10.1145/3767295.3803623" target="_blank" rel="noopener nofollow">Wang et al. — Suika: Efficient and High-quality Re-scheduling of 3D-parallelized LLM Training Jobs in Shared Clusters (EuroSys 2026)</a><span class="d">1.29–1.31× JCT reduction; vs non-elastic default 1.67× JCT, 1.47× W.JCT, +59.5% cluster utilization</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-gpu-cloud-spot-vs-reserved-vs-on-demand-interruption-savings-2026.html"><span class="gcat">AI·개발</span><span class="gt">GPU Cloud Spot vs Reserved vs On-Demand in 2027: Interruption Rates, Commitments and Break-even Utilization (H100, B200, B300)</span><span class="gd">At the Dec 2026 median, on-demand H100 is about $2.00–$2.60 per GPU-hour, 1-y…</span></a>
+<a class="gcard" href="en-vllm-sglang-kubernetes-production-gpu-sharing-autoscaling-2026.html"><span class="gcat">AI·개발</span><span class="gt">Running vLLM &amp; SGLang on Kubernetes in Production: GPU Sharing (MIG/MPS), KV-Cache Routing &amp; Autoscaling (2026–2027)</span><span class="gd">Production stack for vLLM v0.34 and SGLang v1.0: vLLM Router (Rust; round_rob…</span></a>
+<a class="gcard" href="en-gpu-orchestration-kubernetes-runai-openshift-ai-nvidia-ai-enterprise-2026.html"><span class="gcat">AI·개발</span><span class="gt">GPU Orchestration on Kubernetes in 2027: NVIDIA Run:ai (Open Source), OpenShift AI and NVIDIA AI Enterprise — Licensing and Utilisation Math</span><span class="gd">NVIDIA open-sourced the complete Run:ai 3.0 platform on 13 October 2026 and r…</span></a>
+<a class="gcard" href="en-multi-node-gpu-cluster-8-to-64-b300-h100-monthly-cost-2026.html"><span class="gcat">AI·개발</span><span class="gt">8, 16, 32 or 64 GPUs: What a B300 or H100 Cluster Costs per Hour, Day and Month (Dec 2026–2027)</span><span class="gd">An 8-GPU B300 node costs $84.56/hr, $2,029/day and $61,729/month at the Dec 2…</span></a>
+<a class="gcard" href="en-ai-finops-gpu-cost-allocation-chargeback-2026.html"><span class="gcat">AI·개발</span><span class="gt">AI FinOps and GPU Cost Allocation in 2027: Chargeback for Shared GPUs and LLM Spend — Vantage, CloudZero, Finout, Kubecost, OpenCost and Infracost</span><span class="gd">A single 8-GPU node at $30 per GPU-hour costs $175,200 a month, and token inv…</span></a>
+<a class="gcard" href="en-gpu-power-cost-per-million-tokens-open-weight-2027.html"><span class="gcat">AI·개발</span><span class="gt">GPU Power Cost per Million Tokens in 2027: Electricity Is 1.5–2.5% of the Bill — Utilisation Is the Real Lever</span><span class="gd">On one H100 NVL at $2.34 per GPU-hour, Qwen2.5-7B bf16 served a million token…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 719편과 생활 가이드 2091편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language operations reference compiled on 2026-12-29 (KST). Measurements come from the cited studies on specific hardware and traces; dollar figures use a December 2026 quote-based GPU price and are arithmetic illustrations. Measure your own cluster's utilization before budgeting savings.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-29 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>
