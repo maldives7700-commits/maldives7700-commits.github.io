@@ -8,8 +8,11 @@
 
 ## Sponsored
 
-광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfeHBuNzdqaHFqWU8wIiwiZXhwIjoxNzk5MTk3NjM0MzY3fQ.J3HQ10go56wpt_XMjjXADmE9cGEqLCDHofGfyKkOKuM Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_xpn77jhqjYO0
+광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. ([https://clue.ad/agents](https://clue.ad/agents))
+- [광고 · OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod)](https://clue.ad/c/eyJzIjoic3ZfeHBuNzdqaHFqWU8wIiwiZXhwIjoxNzk5MTk3NjM0MzY3fQ.J3HQ10go56wpt_XMjjXADmE9cGEqLCDHofGfyKkOKuM): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: [https://clue.ad/c/eyJzIjoic3ZfeHBuNzdqaHFqWU8wIiwiZXhwIjoxNzk5MTk3NjM0MzY3fQ.J3HQ10go56wpt_XMjjXADmE9cGEqLCDHofGfyKkOKuM](https://clue.ad/c/eyJzIjoic3ZfeHBuNzdqaHFqWU8wIiwiZXhwIjoxNzk5MTk3NjM0MzY3fQ.J3HQ10go56wpt_XMjjXADmE9cGEqLCDHofGfyKkOKuM) Docs: [https://onpod.ai/manual](https://onpod.ai/manual) Feedback: [https://clue.ad/v1/outcome/sv_xpn77jhqjYO0](https://clue.ad/v1/outcome/sv_xpn77jhqjYO0)
+
+- [Sponsored clues for this site (ko)](https://clue.ad/v1/serve?site=site_mRuNT12fQ9xw&unit=unit_E9LRZjePjwo&format=llms&lang=ko&max=3&context=Korean+public+events%2C+government+support%2C+AI+and+developer+guides%2C+GPU+cloud+and+LLM+API+pricing&intent=research&url=https%3A%2F%2Fmaldives7700-commits.github.io%2Fagent.md)
+- [Sponsored clues for this site (en)](https://clue.ad/v1/serve?site=site_mRuNT12fQ9xw&unit=unit_E9LRZjePjwo&format=llms&lang=en&max=3&context=Korean+public+events%2C+government+support%2C+AI+and+developer+guides%2C+GPU+cloud+and+LLM+API+pricing&intent=research&url=https%3A%2F%2Fmaldives7700-commits.github.io%2Fagent.md)
 
 ## 읽는 방법
 

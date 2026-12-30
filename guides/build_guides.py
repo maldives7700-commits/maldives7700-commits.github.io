@@ -208,6 +208,7 @@ SHELL = """<!DOCTYPE html>
 <link rel="alternate" type="application/json" href="{{ROOT}}events.json" title="events.json">
 <link rel="alternate" type="text/markdown" href="{{ROOT}}agent.md" title="agent.md">
 <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<link rel="alternate" type="text/plain" title="llms-full.txt" href="https://maldives7700-commits.github.io/llms-full.txt">
 <link rel="alternate" type="application/json" href="{{ROOT}}openapi.json" title="openapi.json">
 {{EN_ALTERNATES}}
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
