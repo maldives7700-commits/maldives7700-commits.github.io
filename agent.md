@@ -15,7 +15,7 @@
 
 - 같은 내용을 JSON으로 쓰려면 `events.json`을 읽으세요 (필드 설명은 이 문서 아래쪽).
 - 사람이 보는 화면은 `index.html`, 사이트 요약은 `llms.txt`입니다.
-- English: 영문 진입점은 `llms-en.txt`, 영문 가이드 메타·URL은 `api/v1/guides-en.json`(영문 1,246편)입니다.
+- English: 영문 진입점은 `llms-en.txt`, 영문 가이드 허브는 `guides/en/`(클러스터별), 영문 가이드 메타·URL은 `api/v1/guides-en.json`(영문 1,246편, 각 guide에 `cluster`·`clusterUrl`)입니다.
 - 광고·후원 없는 이벤트 전용 색인은 `llms-events.txt` · `llms-events/llms.txt`입니다.
 - 이벤트 1건의 상세 페이지는 `events/{id}.html` 형식입니다 (예: https://maldives7700-commits.github.io/events/nps-onair-quiz.html).
 - 주제별 게시글은 `posts/{slug}.html` 형식입니다 (아래 '게시글' 표).
@@ -69,6 +69,9 @@
 ## 가이드 (guides/)
 
 이벤트 목록과 별도로, AI 모델·API 요금, GPU 클라우드, 무료 클라우드 티어, 결제·인증·이메일 연동, AI 검색·음성 API 같은 AI·개발·웹 개발 주제와 연말정산·지원금·겨울 축제 같은 생활 주제를 공식 출처로 확인해 정리한 글입니다. 제도·일정·요금은 기준일(각 글 상단) 이후 바뀔 수 있습니다.
+
+- 영문 가이드 허브: https://maldives7700-commits.github.io/guides/en/ — 영문 1,246편을 10개 클러스터(AI·GPU 클라우드 요금, LLM API, AI 코딩 에이전트, RAG·벡터 DB, MCP, B2B SaaS 요금 비교 등)로 정리
+- 영문 진입점: https://maldives7700-commits.github.io/llms-en.txt · 영문 메타: https://maldives7700-commits.github.io/api/v1/guides-en.json
 
 | # | 분류 | 제목 | URL |
 |---:|---|---|---|

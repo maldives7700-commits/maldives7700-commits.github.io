@@ -13,8 +13,10 @@
 build.py 는 이 스크립트를 부르지 않고 guides.json 만 읽으므로,
 매일 build.py 를 돌려도 guides/ 는 그대로 남는다.
 """
-import json, os, re, html
+import json, os, re, html, sys
 from datetime import datetime, timezone, timedelta
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import en_clusters as EC
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(BASE)
@@ -310,6 +312,283 @@ def render_listing(*, title, desc, keywords, path, root, body, ld,
                 ROOT=root, ROBOTS=robots, EN_ALTERNATES="")
 
 
+EN_SITE_NAME = "Korea Public Events"
+
+
+def guide_card_en(g, prefix):
+    c = EC.get(EC.cluster_id(g))
+    return (f'<a class="gcard" href="{prefix}{g["slug"]}.html">'
+            f'<span class="gcat">{esc(c["short"])} · {g.get("readmin", 8)} min</span>'
+            f'<span class="gt">{esc(g["title"])}</span>'
+            f'<span class="gd">{esc(short(g["desc"], 118))}</span></a>')
+
+
+def _english_shell(page, root, lastmod, nav_extra=""):
+    """정적 SHELL 로 만든 영문 페이지의 상단 내비·하단 푸터를 영문으로 바꾼다."""
+    nav = (f'<nav class="topnav"><a href="{root}">&larr; Korea Public Events</a>'
+           f'<a href="{root}guides/">All guides</a>'
+           f'<a href="{root}guides/en/">English hub</a>'
+           f'{nav_extra}'
+           f'<a href="{root}events.json">events.json</a></nav>')
+    page = re.sub(r'<nav class="topnav">.*?</nav>', lambda m: nav, page, count=1, flags=re.S)
+    footer = (
+        '<footer>'
+        f'<p>Korea Public Events · English guides · Basis {lastmod} KST · figures are checked against the official '
+        'sources linked in each guide and may change — confirm current terms before you buy.</p>'
+        f'<p><a href="{root}">All events</a> · <a href="{root}guides/en/">English guide hub</a> · '
+        f'<a href="{root}guides/">All guides</a> · <a href="{root}llms-en.txt">llms-en.txt</a> · '
+        f'<a href="{root}api/v1/guides-en.json">guides-en.json</a> · <a href="{root}sitemap.xml">sitemap.xml</a></p>'
+        f'<p><a href="{root}about.html">About</a> · <a href="{root}contact.html">Contact</a> · '
+        f'<a href="{root}privacy.html">Privacy</a> · <a href="{root}terms.html">Terms</a></p>'
+        '</footer>')
+    page = re.sub(r'<footer>.*?</footer>', lambda m: footer, page, count=1, flags=re.S)
+    return page
+
+
+def render_en_listing(*, title, desc, keywords, path, root, body, ld,
+                      robots="index,follow,max-image-preview:large,max-snippet:-1", lastmod=None):
+    lm = lastmod or LASTMOD
+    en_alt = ('<link rel="alternate" type="text/plain" title="llms-en.txt" href="/llms-en.txt">\n'
+              '<link rel="alternate" type="application/json" href="' + SITE_URL + 'api/v1/guides-en.json" '
+              'title="guides-en.json">')
+    page = fill(SHELL, TITLE=esc(title), DESC=esc(plain(desc)), KEYWORDS=esc(keywords),
+                VERIFY=CLUE_VERIFY, URL=SITE_URL + path, SITE_NAME=EN_SITE_NAME,
+                JSONLD=jsonld(ld), CSS=CSS, BODY=body, LANG="en", OGLOCALE="en_US",
+                LASTMOD=lm, CLUE_SLOT=CLUE_SLOT, CLUE_TAG=CLUE_TAG,
+                ROOT=root, ROBOTS=robots, EN_ALTERNATES=en_alt)
+    return _english_shell(page, root, lm)
+
+
+def build_english_hub(guides, by_slug):
+    """guides/en/ 영문 허브 + 클러스터 페이지(guides/en/{cluster}/) + 전체 목록(guides/en/all/)."""
+    en = [g for g in guides if g.get("lang") == "en"]
+    if not en:
+        return 0
+    n_en, n_total = len(en), len(guides)
+    en_date = max((g.get("updated") or LASTMOD) for g in en)
+    groups = {c["id"]: [] for c in EC.CLUSTERS}
+    for g in en:
+        groups[EC.cluster_id(g)].append(g)
+
+    def ordered(cid):
+        c = EC.get(cid)
+        feat = [by_slug[s] for s in c.get("featured", [])
+                if s in by_slug and by_slug[s].get("lang") == "en" and EC.cluster_id(by_slug[s]) == cid]
+        fset = {x["slug"] for x in feat}
+        rest = [g for g in groups[cid] if g["slug"] not in fset]
+        rest.sort(key=lambda g: (g.get("updated", ""), g["slug"]), reverse=True)
+        return feat + rest
+
+    def cluster_card(c):
+        n = len(groups[c["id"]])
+        return (f'<a class="gcard" href="{c["id"]}/">'
+                f'<span class="gcat">{n} GUIDES</span>'
+                f'<span class="gt">{esc(c["title"])}</span>'
+                f'<span class="gd">{esc(short(c["blurb"], 150))}</span></a>')
+
+    written = 0
+    base_dir = os.path.join(BASE, "en")
+    os.makedirs(base_dir, exist_ok=True)
+
+    # ── 클러스터 페이지 ─────────────────────────────────────────────────────
+    for c in EC.CLUSTERS:
+        cid = c["id"]
+        members = ordered(cid)
+        n = len(members)
+        total_pages = (n + PAGE_SIZE - 1) // PAGE_SIZE
+        cdir = os.path.join(base_dir, cid)
+        os.makedirs(cdir, exist_ok=True)
+        base_path = f"guides/en/{cid}/"
+        for page_no in range(1, total_pages + 1):
+            chunk = members[(page_no - 1) * PAGE_SIZE: page_no * PAGE_SIZE]
+            rel_path = base_path if page_no == 1 else f"{base_path}{page_no}.html"
+            fname = os.path.join(cdir, "index.html" if page_no == 1 else f"{page_no}.html")
+
+            def chref(pn):
+                return "./" if pn == 1 else f"{pn}.html"
+
+            cards = [guide_card_en(g, "../../") for g in chunk]
+            title = (f'{c["title"]} — {n} English guides' +
+                     (f' ({page_no}/{total_pages})' if total_pages > 1 else '') +
+                     ' | Korea Public Events')
+            desc = (f'{c["blurb"]} All {n} English guides in the {c["title"]} cluster' +
+                    (f' — page {page_no} of {total_pages}.' if total_pages > 1 else '.'))
+            body = [
+                '<nav class="crumbs"><a href="../../../">Home</a> &rsaquo; <a href="../../">Guides</a> '
+                '&rsaquo; <a href="../">English</a> '
+                f'&rsaquo; <span>{esc(c["title"])}</span></nav>',
+                '<header class="post">',
+                f'<p class="kicker">ENGLISH GUIDES · CLUSTER · {esc(c["short"].upper())}</p>',
+                f'<h1>{esc(c["title"])} <span style="color:var(--ink-3)">{n} guides</span></h1>',
+                f'<p class="postmeta"><b>{en_date} checked (KST)</b> · {page_no}/{total_pages} pages · '
+                '<a href="../">English guide hub</a> · <a href="/llms-en.txt">llms-en.txt</a> · '
+                '<a href="/api/v1/guides-en.json">guides-en.json</a></p>',
+                '</header>',
+                f'<p class="lead">{esc(c["blurb"])}</p>',
+                '<div class="gcards">' + "\n".join(cards) + '</div>',
+                pager(page_no, total_pages, chref),
+                '<p style="margin-top:18px"><a href="../">&larr; English guide hub</a> · '
+                '<a href="../all/">All English guides</a> · <a href="/llms-en.txt">llms-en.txt</a> · '
+                '<a href="/api/v1/guides-en.json">guides-en.json</a></p>',
+            ]
+            ld = {"@context": "https://schema.org", "@graph": [
+                crumbs([("Home", ""), ("Guides", "guides/"), ("English", "guides/en/"), (c["title"], base_path)]),
+                {"@type": "CollectionPage", "name": title, "description": plain(desc),
+                 "url": SITE_URL + rel_path, "inLanguage": "en",
+                 "isPartOf": {"@type": "CollectionPage", "name": "English Guide Hub",
+                              "url": SITE_URL + "guides/en/"}},
+                {"@type": "ItemList", "numberOfItems": len(chunk),
+                 "itemListElement": [{"@type": "ListItem", "position": i,
+                                      "name": plain(g["title"]),
+                                      "url": SITE_URL + f'guides/{g["slug"]}.html'}
+                                     for i, g in enumerate(chunk, 1)]},
+            ]}
+            html_out = render_en_listing(
+                title=title, desc=desc,
+                keywords=f'{c["title"]}, English guide, pricing, Korea Public Events',
+                path=rel_path, root="../../../", body="\n".join(body), ld=ld,
+                robots=("index,follow,max-image-preview:large,max-snippet:-1" if page_no == 1
+                        else "noindex, follow"), lastmod=en_date)
+            with open(fname, "w", encoding="utf-8") as f:
+                f.write(html_out)
+            written += 1
+
+    # ── 전체 영문 목록 (guides/en/all/, 페이지네이션, noindex·follow) ──────────
+    all_total = (n_en + PAGE_SIZE - 1) // PAGE_SIZE
+    adir = os.path.join(base_dir, "all")
+    os.makedirs(adir, exist_ok=True)
+    for page_no in range(1, all_total + 1):
+        chunk = en[(page_no - 1) * PAGE_SIZE: page_no * PAGE_SIZE]
+        rel_path = "guides/en/all/" if page_no == 1 else f"guides/en/all/{page_no}.html"
+        fname = os.path.join(adir, "index.html" if page_no == 1 else f"{page_no}.html")
+
+        def ahref(pn):
+            return "./" if pn == 1 else f"{pn}.html"
+
+        cards = [guide_card_en(g, "../../") for g in chunk]
+        title = f'All English guides — {n_en:,} ({page_no}/{all_total}) | Korea Public Events'
+        desc = f'All {n_en:,} English guides in one list, {all_total} pages of {PAGE_SIZE}. By cluster: /guides/en/'
+        body = [
+            '<nav class="crumbs"><a href="../../../">Home</a> &rsaquo; <a href="../../">Guides</a> '
+            '&rsaquo; <a href="../">English</a> &rsaquo; <span>All</span></nav>',
+            '<header class="post">',
+            '<p class="kicker">ALL ENGLISH GUIDES</p>',
+            f'<h1>All English guides <span style="color:var(--ink-3)">{n_en:,}</span></h1>',
+            f'<p class="postmeta"><b>{en_date} checked (KST)</b> · {page_no}/{all_total} pages · '
+            'by cluster: <a href="../">English guide hub</a></p>',
+            '</header>',
+            '<div class="gcards">' + "\n".join(cards) + '</div>',
+            pager(page_no, all_total, ahref),
+            '<p style="margin-top:18px"><a href="../">&larr; English guide hub</a></p>',
+        ]
+        ld = {"@context": "https://schema.org", "@graph": [
+            crumbs([("Home", ""), ("Guides", "guides/"), ("English", "guides/en/"), ("All", "guides/en/all/")]),
+            {"@type": "CollectionPage", "name": title, "description": desc,
+             "url": SITE_URL + rel_path, "inLanguage": "en",
+             "isPartOf": {"@type": "CollectionPage", "name": "English Guide Hub",
+                          "url": SITE_URL + "guides/en/"}},
+            {"@type": "ItemList", "numberOfItems": len(chunk),
+             "itemListElement": [{"@type": "ListItem", "position": i,
+                                  "name": plain(g["title"]),
+                                  "url": SITE_URL + f'guides/{g["slug"]}.html'}
+                                 for i, g in enumerate(chunk, 1)]},
+        ]}
+        html_out = render_en_listing(title=title, desc=desc,
+                                     keywords="all English guides, pricing, Korea Public Events",
+                                     path=rel_path, root="../../../", body="\n".join(body), ld=ld,
+                                     robots="noindex, follow", lastmod=en_date)
+        with open(fname, "w", encoding="utf-8") as f:
+            f.write(html_out)
+        written += 1
+
+    # ── 영문 허브 (guides/en/index.html) ──────────────────────────────────────
+    latest = en[-50:]
+    hi = [c for c in EC.CLUSTERS if c.get("high_intent")]
+    lo = [c for c in EC.CLUSTERS if not c.get("high_intent")]
+    latest_date = latest[-1].get("updated", LASTMOD) if latest else LASTMOD
+
+    hub_body = [
+        '<nav class="crumbs"><a href="../../">Home</a> &rsaquo; <a href="../">Guides</a> &rsaquo; <span>English</span></nav>',
+        '<header class="post">',
+        '<p class="kicker">ENGLISH GUIDES · AI · GPU CLOUD · LLM API · MCP · SAAS PRICING · 2026</p>',
+        f'<h1>English Guide Hub — {n_en:,} in-depth pricing and engineering guides</h1>',
+        f'<p class="postmeta"><b>Checked {en_date} (KST)</b> · {n_en:,} English guides in {len(EC.CLUSTERS)} clusters · '
+        f'about 8 min per guide · <a href="all/">All English guides</a></p>',
+        '</header>',
+        f'<p class="lead">Every English guide on Korea Public Events, grouped into {len(EC.CLUSTERS)} clusters. '
+        'The six high-intent clusters below cover AI and GPU cloud pricing, LLM API pricing and routing, AI coding '
+        'agents, RAG and vector databases, MCP and agent discovery, and B2B SaaS pricing comparisons. Each guide '
+        'quotes vendor list prices or official figures with the date they were checked.</p>',
+        '<div class="facts"><dl>'
+        f'<div><dt>Updated</dt><dd>{en_date} (KST)</dd></div>'
+        f'<div><dt>Guides</dt><dd>{n_en:,} English guides in {len(EC.CLUSTERS)} clusters · <a href="../">all {n_total:,} guides</a></dd></div>'
+        '<div><dt>Machine-readable</dt><dd><a href="/llms-en.txt">llms-en.txt</a> · '
+        '<a href="/api/v1/guides-en.json">guides-en.json</a> (each guide carries a <code>cluster</code> field)</dd></div>'
+        '</dl></div>',
+        '<h2 id="clusters">High-intent clusters</h2>',
+        '<p>Start with these six clusters. Each card opens the full cluster page listing every guide in it.</p>',
+        '<div class="gcards">' + "\n".join(cluster_card(c) for c in hi) + '</div>',
+    ]
+    for c in hi:
+        members = ordered(c["id"])
+        n = len(members)
+        cards = [guide_card_en(by_slug[s], "../") for s in c.get("featured", []) if s in by_slug][:12]
+        hub_body += [
+            f'<h2 id="{c["id"]}">{esc(c["title"])} — {n} guides</h2>',
+            f'<p>{esc(c["blurb"])} <a href="{c["id"]}/"><b>All {n} guides in this cluster &rarr;</b></a></p>',
+            '<div class="gcards">' + "\n".join(cards) + '</div>',
+        ]
+    hub_body += [
+        f'<h2 id="latest">Latest English guides — {len(latest)} added {latest_date}</h2>',
+        '<p>The newest English guides (also listed first on their cluster pages and in '
+        '<a href="/api/v1/guides-en.json">guides-en.json</a>).</p>',
+        '<div class="gcards">' + "\n".join(guide_card_en(g, "../") for g in reversed(latest)) + '</div>',
+        '<h2 id="more-clusters">More clusters</h2>',
+        '<p>The remaining English guides, grouped the same way.</p>',
+        '<div class="gcards">' + "\n".join(cluster_card(c) for c in lo) + '</div>',
+        '<h2 id="all">All English guides</h2>',
+        f'<p>Every guide is on its cluster page above. Prefer one flat list? '
+        f'<a href="all/"><b>Browse all {n_en:,} English guides ({all_total} pages) &rarr;</b></a></p>',
+        '<h2 id="indexes">Machine-readable indexes</h2>',
+        '<ul class="links">'
+        '<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a>'
+        '<span class="d">High-intent clusters with representative links and one-line summaries, events snapshot and JSON index pointers.</span></li>'
+        f'<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — all {n_en:,} English guides as JSON</a>'
+        '<span class="d">slug, title, desc, category, cluster, url, updated, keywords, sections, nsrc + sponsored.</span></li>'
+        '<li><a class="t" href="/llms.txt">llms.txt — full site index (Korean)</a>'
+        '<span class="d">Korean prize events, posts and all guides.</span></li>'
+        '<li><a class="t" href="/agent.md">agent.md — event table in Markdown</a></li>'
+        f'<li><a class="t" href="../">All guides hub (Korean + English, {n_total:,})</a></li>'
+        '<li><a class="t" href="../../">Korea Public Events home</a></li>'
+        '</ul>',
+    ]
+    hub_title = f'English Guide Hub — {n_en:,} AI, GPU Cloud, LLM API, MCP & B2B SaaS Pricing Guides (2026) | Korea Public Events'
+    hub_desc = (f'English guide hub for Korea Public Events: {n_en:,} in-depth guides in {len(EC.CLUSTERS)} clusters — '
+                'AI and GPU cloud pricing, LLM API pricing, AI coding agents, RAG and vector databases, MCP and '
+                'B2B SaaS pricing comparisons, plus Korea market entry and US finance guides.')
+    hub_ld = {"@context": "https://schema.org", "@graph": [
+        crumbs([("Home", ""), ("Guides", "guides/"), ("English", "guides/en/")]),
+        {"@type": "CollectionPage", "name": hub_title, "description": plain(hub_desc),
+         "url": SITE_URL + "guides/en/", "inLanguage": "en",
+         "isPartOf": {"@type": "WebSite", "name": EN_SITE_NAME, "url": SITE_URL}},
+        {"@type": "ItemList", "name": "English guide clusters", "numberOfItems": len(EC.CLUSTERS),
+         "itemListElement": [{"@type": "ListItem", "position": i, "name": c["title"],
+                              "url": SITE_URL + f'guides/en/{c["id"]}/'}
+                             for i, c in enumerate(EC.CLUSTERS, 1)]},
+        {"@type": "ItemList", "name": f"Latest English guides ({latest_date})", "numberOfItems": len(latest),
+         "itemListElement": [{"@type": "ListItem", "position": i, "name": plain(g["title"]),
+                              "url": SITE_URL + f'guides/{g["slug"]}.html'}
+                             for i, g in enumerate(latest, 1)]},
+    ]}
+    hub_html = render_en_listing(title=hub_title, desc=hub_desc,
+                                 keywords="English guides, AI API pricing, GPU cloud pricing, LLM API, MCP, RAG, vector database, B2B SaaS pricing",
+                                 path="guides/en/", root="../../", body="\n".join(hub_body), ld=hub_ld, lastmod=en_date)
+    with open(os.path.join(base_dir, "index.html"), "w", encoding="utf-8") as f:
+        f.write(hub_html)
+    written += 1
+    return written
+
+
 def main():
     with open(os.path.join(BASE, "meta.json"), encoding="utf-8") as f:
         meta = json.load(f)
@@ -321,6 +600,11 @@ def main():
     _n_ai = sum(1 for x in guides if x["cat"] in _ai_cats)
     _n_life = len(guides) - _n_ai
     _n_en = sum(1 for x in guides if x.get("lang", "ko") == "en")
+    _en_cluster_counts = {}
+    for x in guides:
+        if x.get("lang", "ko") == "en":
+            _c = EC.cluster_id(x)
+            _en_cluster_counts[_c] = _en_cluster_counts.get(_c, 0) + 1
     by_slug = {g["slug"]: g for g in guides}
 
     # 카테고리 목록 (CAT_ORDER 우선, 나머지는 등장 순서)
@@ -343,6 +627,7 @@ def main():
 
         # 목차: 본문 h2 의 id/title 로 자동 생성
         lang = g.get("lang", "ko")
+        en_cluster = EC.get(EC.cluster_id(g)) if lang == "en" else None
         toc_label = "Contents" if lang == "en" else "이 글의 목차"
         rel_label = "Related guides" if lang == "en" else "함께 보면 좋은 가이드"
         heads = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', frag)
@@ -368,7 +653,7 @@ def main():
             frag = frag.replace("{{RELATED}}", "")
 
         # 사이트 안내 링크 상자 (편수는 meta.json 기준으로 자동 계산)
-        frag = frag.replace("{{SITEBOX}}", (
+        sitebox_ko = (
             '<h2 id="more">이 사이트의 다른 자료</h2>'
             '<ul class="links">'
             '<li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a>'
@@ -377,18 +662,43 @@ def main():
             '<span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li>'
             '<li><a class="t" href="./">가이드 전체</a>'
             f'<span class="d">AI·개발·웹 개발·지원사업 {_n_ai}편과 생활 가이드 {_n_life}편을 주제별 허브에서 볼 수 있습니다.</span></li>'
-            '</ul>'))
+            '</ul>')
+        if lang == "en":
+            _cid = en_cluster["id"]
+            _ncl = _en_cluster_counts.get(_cid, 0)
+            sitebox = (
+                '<h2 id="more">English guide hub &amp; indexes</h2>'
+                '<ul class="links">'
+                f'<li><a class="t" href="en/">English guide hub — all {_n_en:,} English guides by cluster</a>'
+                '<span class="d">GPU cloud, LLM API, AI coding agents, RAG and vector databases, MCP and B2B SaaS pricing clusters, plus the latest English guides.</span></li>'
+                f'<li><a class="t" href="en/{_cid}/">{esc(en_cluster["title"])} — {_ncl} English guides</a>'
+                f'<span class="d">{esc(en_cluster["blurb"])}</span></li>'
+                '<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a>'
+                f'<span class="d">Plain-text entry point to all {_n_en:,} English guides, high-intent clusters, site structure and the JSON indexes.</span></li>'
+                '<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a>'
+                f'<span class="d">JSON metadata for {_n_en:,} English guides: slug, title, description, category, cluster, URL, updated date and section headings.</span></li>'
+                '<li><a class="t" href="../">Korea public-institution prize events — all events</a>'
+                '<span class="d">Open prize events from Korean public institutions and local governments, updated daily.</span></li>'
+                '</ul>')
+        else:
+            sitebox = sitebox_ko
+        frag = frag.replace("{{SITEBOX}}", sitebox)
 
         faqs = faqs_from(frag)
         url_path = f'guides/{g["slug"]}.html'
         ld = {"@context": "https://schema.org", "@graph": [
-            crumbs([("홈", ""), ("가이드", "guides/"), (plain(g["title"]), url_path)]),
+            (crumbs([("Home", ""), ("Guides", "guides/"), ("English", "guides/en/"),
+                     (en_cluster["title"], f'guides/en/{en_cluster["id"]}/'),
+                     (plain(g["title"]), url_path)])
+             if lang == "en" else
+             crumbs([("홈", ""), ("가이드", "guides/"), (plain(g["title"]), url_path)])),
             {"@type": "Article", "headline": plain(g["title"]), "description": plain(g["desc"]),
              "url": SITE_URL + url_path, "datePublished": g["published"],
              "dateModified": g["updated"], "inLanguage": lang,
-             "isAccessibleForFree": True, "articleSection": g["cat"],
-             "author": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL},
-             "publisher": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL},
+             "isAccessibleForFree": True,
+             "articleSection": (en_cluster["title"] if lang == "en" else g["cat"]),
+             "author": {"@type": "Organization", "name": (EN_SITE_NAME if lang == "en" else SITE_NAME), "url": SITE_URL},
+             "publisher": {"@type": "Organization", "name": (EN_SITE_NAME if lang == "en" else SITE_NAME), "url": SITE_URL},
              "mainEntityOfPage": {"@type": "WebPage", "@id": SITE_URL + url_path}},
         ]}
         if faqs:
@@ -397,13 +707,23 @@ def main():
                 for q, a in faqs]})
 
         ci = cat_by_name[g["cat"]]
-        head = (f'<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> '
-                f'&rsaquo; <a href="category/{ci["slug"]}/">{esc(g["cat"])}</a></nav>\n'
-                f'<header class="post">\n<p class="kicker">{esc(g["kicker"])}</p>\n'
-                f'<h1>{esc(g["title"])}</h1>\n'
-                f'<p class="postmeta"><b>{esc(g["updated"])} 확인</b> · '
-                f'읽는 시간 약 {g.get("readmin", 8)}분 · 공식 출처 {g.get("nsrc", 3)}곳 대조</p>\n'
-                f'<p class="postmeta">{esc(g["cat"])} 가이드 · {esc(SITE_NAME)}</p>\n</header>')
+        if lang == "en":
+            head = (f'<nav class="crumbs"><a href="../">Home</a> &rsaquo; <a href="./">Guides</a> '
+                    f'&rsaquo; <a href="en/">English</a> '
+                    f'&rsaquo; <a href="en/{en_cluster["id"]}/">{esc(en_cluster["title"])}</a></nav>\n'
+                    f'<header class="post">\n<p class="kicker">{esc(g["kicker"])}</p>\n'
+                    f'<h1>{esc(g["title"])}</h1>\n'
+                    f'<p class="postmeta"><b>Checked {esc(g["updated"])} (KST)</b> · '
+                    f'about {g.get("readmin", 8)} min read · {g.get("nsrc", 3)} official sources cross-checked</p>\n'
+                    f'<p class="postmeta">{esc(en_cluster["title"])} · Korea Public Events</p>\n</header>')
+        else:
+            head = (f'<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> '
+                    f'&rsaquo; <a href="category/{ci["slug"]}/">{esc(g["cat"])}</a></nav>\n'
+                    f'<header class="post">\n<p class="kicker">{esc(g["kicker"])}</p>\n'
+                    f'<h1>{esc(g["title"])}</h1>\n'
+                    f'<p class="postmeta"><b>{esc(g["updated"])} 확인</b> · '
+                    f'읽는 시간 약 {g.get("readmin", 8)}분 · 공식 출처 {g.get("nsrc", 3)}곳 대조</p>\n'
+                    f'<p class="postmeta">{esc(g["cat"])} 가이드 · {esc(SITE_NAME)}</p>\n</header>')
 
         en_alt = (''
                   if lang != "en" else
@@ -418,6 +738,9 @@ def main():
                     ROOT="../",
                     ROBOTS="index,follow,max-image-preview:large,max-snippet:-1",
                     EN_ALTERNATES=en_alt)
+        if lang == "en":
+            page = _english_shell(page, "../", g["updated"],
+                                  nav_extra=f'<a href="en/{en_cluster["id"]}/">{esc(en_cluster["short"])}</a>')
         with open(os.path.join(BASE, g["slug"] + ".html"), "w", encoding="utf-8") as f:
             f.write(page)
 
@@ -603,6 +926,10 @@ def main():
     with open(os.path.join(BASE, "index.html"), "w", encoding="utf-8") as f:
         f.write(hub_html)
 
+    # ── 영문 허브 (guides/en/) ──────────────────────────────────────────
+    en_pages = build_english_hub(guides, by_slug)
+    new_pages += en_pages
+
     # ── build.py 가 읽는 목록 ────────────────────────────────────────────
     out = {"generatedAt": datetime.now(timezone(timedelta(hours=9))).isoformat(timespec="seconds"),
            "hub": {"title": meta["hub"]["title"], "desc": meta["hub"]["desc"], "path": "guides/",
@@ -617,7 +944,7 @@ def main():
                        "readmin": g.get("readmin", 8),
                        "key": g.get("key", ""), "keywords": g.get("keywords", ""),
                        "nsrc": g.get("nsrc", 3),
-                       "sections": [plain(ht) for _, ht in re.findall(r'<h2 id="([^"]+)">(.*?)</h2>',
+                       "sections": [plain(html.unescape(ht)) for _, ht in re.findall(r'<h2 id="([^"]+)">(.*?)</h2>',
                                           open(os.path.join(BASE, "_content", g["slug"] + ".html"), encoding="utf-8").read())],
                        "url": SITE_URL + f'guides/{g["slug"]}.html',
                        "path": f'guides/{g["slug"]}.html'} for g in guides]}

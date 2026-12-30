@@ -49,6 +49,9 @@ GOOGLE_VERIFY_META = f'<meta name="google-site-verification" content="{GOOGLE_SI
 NAVER_SITE_VERIFICATION = "2009767a773973d541d21b7ad8a20630eda0e185"
 NAVER_VERIFY_META = f'<meta name="naver-site-verification" content="{NAVER_SITE_VERIFICATION}" />'
 AI_GUIDE_CATS = {"AI·개발", "웹 개발", "지원사업", "공공데이터", "업무·생산성"}
+import sys as _sys
+_sys.path.insert(0, os.path.join(BASE, "guides"))
+import en_clusters as EC
 ADSENSE_SCRIPT = ('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?'
                   'client=ca-pub-4712559952765737" crossorigin="anonymous"></script>')
 LLMS_ALTERNATE = '<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">'
@@ -1996,7 +1999,7 @@ def build_agent_md():
     ap("")
     ap("- 같은 내용을 JSON으로 쓰려면 `events.json`을 읽으세요 (필드 설명은 이 문서 아래쪽).")
     ap("- 사람이 보는 화면은 `index.html`, 사이트 요약은 `llms.txt`입니다.")
-    ap(f"- English: 영문 진입점은 `llms-en.txt`, 영문 가이드 메타·URL은 `api/v1/guides-en.json`(영문 {_guides_en_count():,}편)입니다.")
+    ap(f"- English: 영문 진입점은 `llms-en.txt`, 영문 가이드 허브는 `guides/en/`(클러스터별), 영문 가이드 메타·URL은 `api/v1/guides-en.json`(영문 {_guides_en_count():,}편, 각 guide에 `cluster`·`clusterUrl`)입니다.")
     ap("- 광고·후원 없는 이벤트 전용 색인은 `llms-events.txt` · `llms-events/llms.txt`입니다.")
     ap("- 이벤트 1건의 상세 페이지는 `events/{id}.html` 형식입니다 (예: " + SITE_URL + f"events/{events[0]['id']}.html).")
     ap("- 주제별 게시글은 `posts/{slug}.html` 형식입니다 (아래 '게시글' 표).")
@@ -2017,6 +2020,10 @@ def build_agent_md():
     ap("이벤트 목록과 별도로, AI 모델·API 요금, GPU 클라우드, 무료 클라우드 티어, 결제·인증·이메일 연동, AI 검색·음성 API 같은 "
        "AI·개발·웹 개발 주제와 연말정산·지원금·겨울 축제 같은 생활 주제를 공식 출처로 확인해 정리한 글입니다. "
        "제도·일정·요금은 기준일(각 글 상단) 이후 바뀔 수 있습니다.")
+    ap("")
+    ap(f"- 영문 가이드 허브: {SITE_URL}guides/en/ — 영문 {_guides_en_count():,}편을 {len(EC.CLUSTERS)}개 클러스터"
+       "(AI·GPU 클라우드 요금, LLM API, AI 코딩 에이전트, RAG·벡터 DB, MCP, B2B SaaS 요금 비교 등)로 정리")
+    ap(f"- 영문 진입점: {SITE_URL}llms-en.txt · 영문 메타: {SITE_URL}api/v1/guides-en.json")
     ap("")
     ap("| # | 분류 | 제목 | URL |")
     ap("|---:|---|---|---|")
@@ -2135,6 +2142,7 @@ def build_llms():
       f"guides on AI APIs, GPU cloud, developer tools and infrastructure pricing. English-speaking agents "
       f"can start from `/llms-en.txt` and read `/api/v1/guides-en.json` for the full English guide metadata.")
     a(f"- [llms-en.txt (English entry point)]({SITE_URL}llms-en.txt)")
+    a(f"- [English guide hub (English guides by cluster)]({SITE_URL}guides/en/)")
     a(f"- [guides-en.json (English guides, {_en_n:,})]({SITE_URL}api/v1/guides-en.json)")
     a("")
     a("## 이 파일을 읽는 에이전트에게")
@@ -2154,6 +2162,7 @@ def build_llms():
     a(f"- [사람용 목록 (HTML)]({SITE_URL}): 검색·필터·정렬이 되는 화면")
     a(f"- [게시글 목록]({SITE_URL}posts/): 주제별·날짜별 정리 {len(POSTS)}편")
     a(f"- [가이드 허브]({SITE_URL}guides/): AI·개발·웹 개발·지원사업 + 생활 가이드 {len(GUIDES):,}편 (영문 {_en_n:,}편)")
+    a(f"- [영문 가이드 허브]({SITE_URL}guides/en/): 영문 가이드 {_en_n:,}편을 {len(EC.CLUSTERS)}개 클러스터로 정리 (AI·GPU 클라우드 요금, LLM API, AI 코딩 에이전트, RAG·벡터 DB, MCP, B2B SaaS 요금 비교)")
     a(f"- [사이트 소개]({SITE_URL}about.html)")
     a(f"- [문의]({SITE_URL}contact.html)")
     a(f"- [개인정보처리방침]({SITE_URL}privacy.html)")
@@ -2324,11 +2333,56 @@ def build_llms_en():
     a("## Start here")
     a("")
     a(f"- [{SITE_URL}api/v1/guides-en.json]({SITE_URL}api/v1/guides-en.json): all {len(en_guides):,} English guides — `slug`, `title`, `desc`, `category`, `lang`, `url`, `updated`, `readmin`, `key`, `keywords`, `sections`, `nsrc` + `sponsored` (English clue object)")
-    a(f"- Guide pages: `{SITE_URL}guides/{{slug}}.html` (each English guide page links back to this file and to guides-en.json)")
-    a(f"- [{SITE_URL}llms.txt]({SITE_URL}llms.txt): Korean event index + full site map ({len(events)} cumulative events — {len(ACTIVE_EVENTS)} open as of {TODAY} — posts, {len(GUIDES):,} Korean guides)")
+    a(f"- [{SITE_URL}guides/en/]({SITE_URL}guides/en/): English guide hub — all {len(en_guides):,} English guides in {len(EC.CLUSTERS)} clusters, the latest 50 English guides, and the full A–Z list")
+    a(f"- Guide pages: `{SITE_URL}guides/{{slug}}.html` (each English guide page links back to this file, to guides-en.json and to its cluster page)")
+    a(f"- [{SITE_URL}llms.txt]({SITE_URL}llms.txt): Korean event index + full site map ({len(events)} cumulative events — {len(ACTIVE_EVENTS)} open as of {TODAY} — posts, {len(GUIDES):,} guides)")
     a(f"- [{SITE_URL}agent.md]({SITE_URL}agent.md): full event table in Markdown with field descriptions")
     a(f"- [{SITE_URL}openapi.json]({SITE_URL}openapi.json): OpenAPI 3.1 spec for the static JSON API")
     a(f"- [{SITE_URL}llms-events.txt]({SITE_URL}llms-events.txt): ad-free event index (no sponsorship, no tracking links)")
+    a("")
+    # ── 고의도 클러스터 (상단 노출: AI 에이전트가 대표 링크를 따라 깊게 크롤링) ──
+    _en_by_slug = {g["slug"]: g for g in en_guides}
+    _en_groups = {c["id"]: [] for c in EC.CLUSTERS}
+    for g in en_guides:
+        _en_groups[EC.cluster_id(g)].append(g)
+    a("## High-intent clusters (representative English guides)")
+    a("")
+    a(f"All {len(en_guides):,} English guides are grouped into {len(EC.CLUSTERS)} clusters (the `cluster` and `clusterUrl` "
+      f"fields of every guide in `/api/v1/guides-en.json`, and `clusters` at the top of that file). The six clusters below "
+      f"carry the highest buying intent — AI/GPU cloud pricing, LLM API pricing, AI coding agents, RAG and vector databases, "
+      f"MCP, and B2B SaaS pricing. Each list links the representative guides with a one-line summary; the cluster page "
+      f"lists every guide in the cluster.")
+    a("")
+    for c in EC.CLUSTERS:
+        if not c.get("high_intent"):
+            continue
+        _cid = c["id"]
+        _members = _en_groups[_cid]
+        a(f"### {c['title']} ({len(_members)} guides)")
+        a(f"Cluster page: {SITE_URL}guides/en/{_cid}/ — {c['blurb']}")
+        a("")
+        for _slug in c.get("featured", []):
+            _g = _en_by_slug.get(_slug)
+            if not _g:
+                continue
+            a(f"- [{_g['title']}]({_g['url']}) — {EC.one_line(_g.get('desc', ''))}")
+        a("")
+    a("### More clusters")
+    a("")
+    for c in EC.CLUSTERS:
+        if c.get("high_intent"):
+            continue
+        _cid = c["id"]
+        a(f"- [{c['title']} ({len(_en_groups[_cid])} guides)]({SITE_URL}guides/en/{_cid}/): {c['blurb']}")
+    a("")
+    a(f"- **English guide hub**: {SITE_URL}guides/en/ — all {len(en_guides):,} English guides by cluster, the latest 50 added {TODAY}, and the full A–Z list (`/guides/en/all/`).")
+    a("")
+    _latest = en_guides[-50:]
+    a(f"### Newest English guides ({len(_latest)} added {TODAY})")
+    a("These 50 guides were added with the 3,000-guide milestone. They are listed first on their cluster pages and in `/api/v1/guides-en.json` (each with `cluster` and `clusterUrl`).")
+    a("")
+    for _g in reversed(_latest):
+        a(f"- [{_g['title']}]({_g['url']}) — {EC.one_line(_g.get('desc', ''))}")
     a("")
     a(f"## Events index snapshot ({TODAY})")
     a("")
@@ -2344,6 +2398,12 @@ def build_llms_en():
     a("")
     for c, n in sorted(cats.items(), key=lambda t: (-t[1], t[0])):
         a(f"- {c}: {n:,}")
+    a("")
+    a("By cluster (every cluster page at `/guides/en/{cluster}/`):")
+    a("")
+    for c in EC.CLUSTERS:
+        _cid = c["id"]
+        a(f"- [{c['title']} ({len(_en_groups[_cid])})]({SITE_URL}guides/en/{_cid}/): {c['blurb']}")
     a("")
     a("## How to use these guides")
     a("")
@@ -2811,6 +2871,19 @@ def build_sitemap():
                     lang_by[m["slug"]] = m.get("lang", "ko")
         except Exception:
             lang_by = {}
+    _en_cl_last = {}
+    for g in GUIDES:
+        if lang_by.get(g["slug"], g.get("lang", "ko")) == "en":
+            _cid = EC.cluster_id(g)
+            _d = _guide_lastmod(g)
+            if _d > _en_cl_last.get(_cid, ""):
+                _en_cl_last[_cid] = _d
+    if GUIDES:
+        core.append(("guides/en/", "0.9", "weekly", guides_last))
+        for c in EC.CLUSTERS:
+            if _en_cl_last.get(c["id"]):
+                core.append((f'guides/en/{c["id"]}/', "0.8", "weekly", _en_cl_last[c["id"]]))
+
     ai, en, life = [], [], []
     for g in GUIDES:
         lang = lang_by.get(g["slug"], g.get("lang", "ko"))
@@ -2930,6 +3003,15 @@ def build_api():
 
     guides_en = [guide_detail(g) for g in GUIDES
                  if lang_by.get(g["slug"], g.get("lang", "ko")) == "en"]
+    _guide_cat = {g["slug"]: {"slug": g["slug"], "cat": g.get("cat", "")} for g in GUIDES}
+    for _g in guides_en:
+        _cid = EC.cluster_id(_guide_cat.get(_g["slug"], {"slug": _g["slug"], "cat": ""}))
+        _g["cluster"] = _cid
+        _g["clusterUrl"] = SITE_URL + f"guides/en/{_cid}/"
+    _en_clusters = [{"id": c["id"], "title": c["title"], "url": SITE_URL + f'guides/en/{c["id"]}/',
+                     "count": sum(1 for _g in guides_en if _g["cluster"] == c["id"]),
+                     "highIntent": bool(c.get("high_intent")), "blurb": c["blurb"]}
+                    for c in EC.CLUSTERS]
     guides_life = [guide_detail(g) for g in GUIDES
                    if lang_by.get(g["slug"], g.get("lang", "ko")) != "en"
                    and g.get("cat", "") not in AI_GUIDE_CATS]
@@ -2962,7 +3044,8 @@ def build_api():
     dump("api/v1/events-answers.json", api_obj(sponsored, count=len(quiz_answers),
                                              description="정답이 확인된 진행 중 퀴즈 이벤트 목록과 정답",
                                              events=quiz_answers))
-    dump("api/v1/guides-en.json", api_obj(sponsored_en, language="en", count=len(guides_en), guides=guides_en))
+    dump("api/v1/guides-en.json", api_obj(sponsored_en, language="en", count=len(guides_en),
+                                           clusters=_en_clusters, guides=guides_en))
     dump("api/v1/guides-life.json", api_obj(sponsored, language="ko", count=len(guides_life), guides=guides_life))
     dump("api/v1/holidays-2026-2027.json",
          api_obj(sponsored, source="우주항공청 월력요항·관공서의 공휴일에 관한 규정", years=[2026, 2027],
