@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU Cloud Hidden Costs in 2027: Stopped Instances, Orphan Volumes, Egress, Checkpoints and What 45% of the Invoice Really Is</title>
+<meta name="description" content="Stopping a GPU instance halts the GPU meter but not storage: four forgotten 500 GB volumes (2 TB) cost $200–$400/month with nothing running. On a typical small-team GPU invoice, GPU hours are about 55% — block storage 12%, object storage 8%, egress 10%, snapshots 4%, networking 4%, CPU/support 7%. Covers AWS per-second billing after a 60-second minimum, EBS gp3 $0.08/GB-month, egress $0.09/GB after 100 GB free, Azure minute-level billing, RunPod per-second with no egress fees, idle notebooks, hourly checkpoints kept for days, 30 GB+ image pulls and cold-start GPU minutes.">
+<meta name="keywords" content="GPU cloud hidden costs, stopped GPU instance storage billing, orphaned EBS volumes cost, GPU cloud egress $0.09 per GB, checkpoint storage cost, idle notebook GPU cost, AWS EBS gp3 $0.08, gpu invoice breakdown, cloud gpu egress fees, gpu cloud cost traps 2027">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="GPU Cloud Hidden Costs in 2027: Stopped Instances, Orphan Volumes, Egress, Checkpoints and What 45% of the Invoice Really Is">
+<meta property="og:description" content="Stopping a GPU instance halts the GPU meter but not storage: four forgotten 500 GB volumes (2 TB) cost $200–$400/month with nothing running. On a typical small-team GPU invoice, GPU hours are about 55% — block storage 12%, object storage 8%, egress 10%, snapshots 4%, networking 4%, CPU/support 7%. Covers AWS per-second billing after a 60-second minimum, EBS gp3 $0.08/GB-month, egress $0.09/GB after 100 GB free, Azure minute-level billing, RunPod per-second with no egress fees, idle notebooks, hourly checkpoints kept for days, 30 GB+ image pulls and cold-start GPU minutes.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-gpu-cloud-hidden-costs-egress-storage-stopped-2027.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-gpu-cloud-hidden-costs-egress-storage-stopped-2027.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<link rel="alternate" type="application/json" href="../openapi.json" title="openapi.json">
+<link rel="alternate" type="application/json" href="../api/v1/guides-en.json" title="guides-en.json">
+<link rel="alternate" type="text/plain" title="llms-en.txt" href="/llms-en.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"GPU Cloud Hidden Costs in 2027: Stopped Instances, Orphan Volumes, Egress, Checkpoints and What 45% of the Invoice Really Is","item":"https://maldives7700-commits.github.io/guides/en-gpu-cloud-hidden-costs-egress-storage-stopped-2027.html"}]},{"@type":"Article","headline":"GPU Cloud Hidden Costs in 2027: Stopped Instances, Orphan Volumes, Egress, Checkpoints and What 45% of the Invoice Really Is","description":"Stopping a GPU instance halts the GPU meter but not storage: four forgotten 500 GB volumes (2 TB) cost $200–$400/month with nothing running. On a typical small-team GPU invoice, GPU hours are about 55% — block storage 12%, object storage 8%, egress 10%, snapshots 4%, networking 4%, CPU/support 7%. Covers AWS per-second billing after a 60-second minimum, EBS gp3 $0.08/GB-month, egress $0.09/GB after 100 GB free, Azure minute-level billing, RunPod per-second with no egress fees, idle notebooks, hourly checkpoints kept for days, 30 GB+ image pulls and cold-start GPU minutes.","url":"https://maldives7700-commits.github.io/guides/en-gpu-cloud-hidden-costs-egress-storage-stopped-2027.html","datePublished":"2026-12-30","dateModified":"2026-12-30","inLanguage":"en","isAccessibleForFree":true,"articleSection":"웹 개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-gpu-cloud-hidden-costs-egress-storage-stopped-2027.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why am I still being billed after stopping my GPU instance?","acceptedAnswer":{"@type":"Answer","text":"Stopping halts compute billing but attached disks, snapshots and reserved IP addresses keep billing until deleted. Many volumes are kept by default when an instance is deleted — four 500 GB volumes can cost $200–$400 a month with no GPU running."}},{"@type":"Question","name":"How is AWS EC2 GPU usage billed?","acceptedAnswer":{"@type":"Answer","text":"Per second after a 60-second minimum each time the instance starts (Linux). EBS gp3 is $0.08/GB-month and gp2 $0.10 in us-east-1; data transfer out is $0.09/GB after 100 GB free per month for the first 10 TB to the internet."}},{"@type":"Question","name":"Do specialist GPU clouds charge egress?","acceptedAnswer":{"@type":"Answer","text":"Many waive or discount outbound bandwidth (RunPod advertises no egress fees), unlike hyperscalers at around $0.09/GB. Check whether the waiver covers the exact product and destination, and whether separate storage or network services still charge."}},{"@type":"Question","name":"How do I reduce checkpoint storage costs?","acceptedAnswer":{"@type":"Answer","text":"Set a retention rule to keep the last two checkpoints and the best one, and expire intermediate files with an object-storage lifecycle policy. A job checkpointing hourly for three days writes 72 files."}},{"@type":"Question","name":"What share of a GPU cloud bill is not the GPU?","acceptedAnswer":{"@type":"Answer","text":"In a worked small-team invoice, GPU instance hours were about 55% of the total, with block storage ~12%, object storage ~8%, egress ~10%, snapshots ~4%, networking ~4% and CPU/support ~7%."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/web-dev/">웹 개발</a></nav>
+<header class="post">
+<p class="kicker">GPU CLOUD HIDDEN COSTS · STOPPED INSTANCES · EGRESS · STORAGE · 2027</p>
+<h1>GPU Cloud Hidden Costs in 2027: Stopped Instances, Orphan Volumes, Egress, Checkpoints and What 45% of the Invoice Really Is</h1>
+<p class="postmeta"><b>2026-12-30 확인</b> · 읽는 시간 약 10분 · 공식 출처 5곳 대조</p>
+<p class="postmeta">웹 개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">The GPU line is rarely the surprise on a cloud bill — the <b>stopped</b> GPU is. Pausing or stopping a cloud GPU pod halts the GPU meter but not the storage meter: four experimental 500 GB volumes (2 TB) left behind at $0.10–$0.20/GB-month quietly cost <b>$200–$400 a month with zero GPUs running</b>. On a typical small-team GPU invoice the GPU instance hours are only about <b>55%</b> of the total; block storage (12%), object storage (8%), egress (10%), snapshots (4%), networking (4%) and CPU/support (7%) make up the rest. This guide walks through every line beyond GPU-hours, with the documented billing rules of AWS, Azure, Google Cloud and specialist clouds, and a checklist to catch the leaks.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 · gpueconomy.com/fees (13 Oct 2026) · OpenTencor invoice guide (18 Oct 2026) · ComputeHunt (8 Dec 2026) · GeekChamp (30 Oct 2026)</dd></div>
+  <div><dt>Stopped ≠ terminated</dt><dd>A stopped instance stops billing compute but attached disks, snapshots and reserved IPs keep billing until deleted</dd></div>
+  <div><dt>AWS billing grain</dt><dd>Per second after a <b>60-second minimum</b> each time an instance starts (Linux) · stopped instance: no compute charge, EBS and Elastic IPs continue</dd></div>
+  <div><dt>AWS storage &amp; egress</dt><dd>EBS gp3 <b>$0.08/GB-month</b>, gp2 $0.10 (us-east-1) · egress 100 GB/month free then <b>$0.09/GB</b> for the first 10 TB to the internet</dd></div>
+  <div><dt>Other meters</dt><dd>Azure: minute-level partial-hour charging · RunPod: per-second pods, no egress fees, no minimums · Google Cloud: GPU is an additional charge to the machine type; Spot discounts 60–91%</dd></div>
+  <div><dt>Typical invoice mix</dt><dd>GPU hours 55% · block storage 12% · object storage 8% · egress 10% · snapshots 4% · networking 4% · CPU/support 7%</dd></div>
+  <div><dt>Classic leaks</dt><dd>Orphaned volumes · hourly checkpoints · idle notebooks · 30 GB+ images pulled on every cold start · reserved public IPs · cross-region or cross-cloud egress</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#invoice">1. What is on a GPU invoice besides GPU-hours</a></li>
+<li><a href="#stopped">2. Stopped vs terminated: the No.1 billing leak</a></li>
+<li><a href="#storage">3. Storage: block, object, snapshots and checkpoints</a></li>
+<li><a href="#egress">4. Egress, networking and cold-start pulls</a></li>
+<li><a href="#grain">5. Billing granularity: minutes versus seconds versus hours</a></li>
+<li><a href="#checklist">6. Invoice audit checklist</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+<li><a href="#related-index">Related guides &amp; machine-readable index</a></li>
+</ol></nav>
+
+<h2 id="invoice">1. What is on a GPU invoice besides GPU-hours</h2>
+<div class="tbl"><table>
+<thead><tr><th>Line item</th><th>Share of a typical bill</th><th>What drives it</th><th>How it leaks</th></tr></thead>
+<tbody>
+<tr><td class="n">GPU instance hours</td><td>~55%</td><td>Running instances, busy or idle</td><td>Idle notebooks, zombie jobs at 0% utilization</td></tr>
+<tr><td class="n">Block storage</td><td>~12%</td><td>Provisioned GB × hours the volume exists</td><td>Detached volumes left after instances are deleted</td></tr>
+<tr><td class="n">Object storage</td><td>~8%</td><td>Datasets, checkpoints, model files; sometimes per-request charges</td><td>Every hourly checkpoint kept for 3 days</td></tr>
+<tr><td class="n">Data egress</td><td>~10%</td><td>Bytes leaving the provider network</td><td>Downloading weights, cross-cloud copies, video renders</td></tr>
+<tr><td class="n">Snapshots &amp; images</td><td>~4%</td><td>Saved disk images nobody deleted</td><td>One snapshot per experiment</td></tr>
+<tr><td class="n">Networking</td><td>~4%</td><td>Reserved public IPs, load balancers, NAT gateways</td><td>Static IPs on stopped instances</td></tr>
+<tr><td class="n">CPU instances &amp; support</td><td>~7%</td><td>Helper machines, bastions, support tiers</td><td>A "small" always-on box for dashboards</td></tr>
+</tbody></table></div>
+<p>Proportions vary widely — specialist GPU clouds bill more simply than general clouds, which have more line items — but the point is that the non-GPU lines are not rounding errors.</p>
+
+<h2 id="stopped">2. Stopped vs terminated: the No.1 billing leak</h2>
+<ul>
+  <li><b>What happens when you stop.</b> On AWS, a stopped instance is not billed for compute, but its attached EBS volumes and any Elastic IPs keep billing. On many clouds a stopped or paused GPU instance bills at the same rate as running until it is <b>deleted</b>; some (e.g. OVHcloud "shelved") bill only the snapshot.</li>
+  <li><b>The orphan problem.</b> When an instance is deleted its volume is often kept by default. Orphaned volumes from last month's experiments are among the most common surprise charges.</li>
+  <li><b>Do the math.</b> Four 500 GB volumes = 2 TB. At $0.10–$0.20 per GB-month that is <b>$200–$400 per month</b> with no GPU running.</li>
+  <li><b>Block storage bills provisioned size, not data stored.</b> A 1 TB volume that is 10% full costs the same as a full one.</li>
+  <li><b>Capacity clouds.</b> On tight-capacity clouds, stopping a pod does not guarantee the same GPU is free when you resume — you may have to migrate or clone the volume anyway, so it is better to delete and keep checkpoints in object storage.</li>
+  <li><b>Specialist clouds differ.</b> RunPod states pods are billed by the second with no egress fees and no minimums; disk and deployment choices are separate meters.</li>
+</ul>
+
+<h2 id="storage">3. Storage: block, object, snapshots and checkpoints</h2>
+<div class="tbl"><table>
+<thead><tr><th>Storage type</th><th>Billed on</th><th>Typical trap</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td class="n">Block (EBS gp3, SSDs)</td><td>Provisioned GB-month, e.g. $0.08 (gp3) / $0.10 (gp2) per GB-month on AWS</td><td>Volumes left behind after deletion; over-provisioned sizes</td><td>Delete on termination; right-size; snapshot then delete</td></tr>
+<tr><td class="n">Object (S3 etc.)</td><td>GB stored + request and retrieval</td><td>Hourly checkpoints for days — dozens of multi-GB files</td><td>Keep last 2 + best; lifecycle rule to expire</td></tr>
+<tr><td class="n">Snapshots &amp; images</td><td>GB-month of snapshot data</td><td>One snapshot per experiment, never pruned</td><td>Audit quarterly; retention policy</td></tr>
+<tr><td class="n">Shared NVMe</td><td>Higher $/GB-month than object storage</td><td>Parking multiple FP16 checkpoints "for speed"</td><td>Keep top-2 checkpoints; move cold ones to object storage</td></tr>
+</tbody></table></div>
+<p>A training job that checkpoints every hour for three days writes 72 checkpoint files; at 10–140 GB each that is terabytes of object storage. Retention rules (keep the last two and the best) are the difference between dollars and hundreds of dollars.</p>
+
+<h2 id="egress">4. Egress, networking and cold-start pulls</h2>
+<ul>
+  <li><b>Ingress is usually free; egress is not.</b> AWS gives 100 GB/month free, then $0.09/GB for the first 10 TB/month to the internet in us-east-1. Specialist GPU clouds often waive or deeply discount egress — verify the exact product, because the waiver may not cover a separate storage or network service.</li>
+  <li><b>Weights are big.</b> Copying a 140 GB FP16 weight file from one cloud to another at $0.09/GB costs about $12.60; a frequent cross-cloud fine-tuning loop adds up fast.</li>
+  <li><b>Inter-region and cross-AZ traffic counts too</b> on general clouds, as do NAT gateways and load balancers (per-hour plus per-GB processing).</li>
+  <li><b>Cold-start pulls.</b> A frequent autoscaler with 30 GB+ custom images pays GPU time while the image pulls and the model loads. The GPU meter starts before the model is ready. Bake slim base images and cache weights in a regional volume.</li>
+  <li><b>Idle notebooks and zombie jobs.</b> A Jupyter/SSH pod left overnight bills at 100% for 0% utilization. Auto-stop watchdogs after 15–30 minutes idle are the cheapest fix on this list.</li>
+</ul>
+
+<h2 id="grain">5. Billing granularity: minutes versus seconds versus hours</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider / product</th><th>Published behavior</th><th>What it means for a 10-minute job</th></tr></thead>
+<tbody>
+<tr><td class="n">AWS EC2 On-Demand</td><td>Charges while running, 60-second minimum, then per-second (Linux)</td><td>Billed 10 minutes — stop promptly after the job</td></tr>
+<tr><td class="n">Azure VMs</td><td>Minute-level partial-hour charging documented</td><td>Billed per minute (check the size's rule)</td></tr>
+<tr><td class="n">Google Cloud GPUs</td><td>GPU is an additional charge to the machine type; Spot discounts 60–91% published</td><td>Billed per second; price the whole machine and interruption risk</td></tr>
+<tr><td class="n">RunPod Pods</td><td>Per-second billing, no egress fees, no minimums</td><td>Billed ~10 minutes; storage still separate</td></tr>
+<tr><td class="n">Hourly-billed clouds</td><td>Per-hour meter</td><td>A 10-minute job bills a full hour</td></tr>
+</tbody></table></div>
+<p>Billing granularity can dominate a short workload: a 61-second job and a 59-second job face different effective rates wherever a per-minute or hourly minimum applies. For every provider, ask whether image pull, health checks, endpoints or worker processes stay active after the visible job finishes — the billable state, not the log's last line, controls cost.</p>
+
+<h2 id="checklist">6. Invoice audit checklist</h2>
+<ol class="steps">
+  <li><b>List every volume and snapshot</b> with its attachment status; delete orphans, snapshot-then-delete cold data.</li>
+  <li><b>Check stopped instances for attached EBS and Elastic IPs</b> — those meters do not pause.</li>
+  <li><b>Set checkpoint retention</b> (last 2 + best) and an object-storage lifecycle rule.</li>
+  <li><b>Put an idle auto-stop on every notebook and dev pod</b> (15–30 minutes).</li>
+  <li><b>Shrink container images and cache model weights regionally</b> to cut cold-start GPU minutes.</li>
+  <li><b>Map every data path</b> — object storage to GPU, GPU to object storage, cross-zone, cross-region, public internet, NAT and load balancers — and mark which cross a billed boundary.</li>
+  <li><b>Separate subtotals:</b> resources during execution vs resources kept afterward; divide by productive GPU hours to get the true blended rate.</li>
+  <li><b>Compare provider toggles:</b> reserved public IPs, load balancers, monitoring and support tiers each have their own line.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Why am I still being billed after stopping my GPU instance?</summary><p>Stopping halts compute billing but attached disks, snapshots and reserved IP addresses keep billing until deleted. Many volumes are kept by default when an instance is deleted — four 500 GB volumes can cost $200–$400 a month with no GPU running.</p></details>
+  <details><summary>How is AWS EC2 GPU usage billed?</summary><p>Per second after a 60-second minimum each time the instance starts (Linux). EBS gp3 is $0.08/GB-month and gp2 $0.10 in us-east-1; data transfer out is $0.09/GB after 100 GB free per month for the first 10 TB to the internet.</p></details>
+  <details><summary>Do specialist GPU clouds charge egress?</summary><p>Many waive or discount outbound bandwidth (RunPod advertises no egress fees), unlike hyperscalers at around $0.09/GB. Check whether the waiver covers the exact product and destination, and whether separate storage or network services still charge.</p></details>
+  <details><summary>How do I reduce checkpoint storage costs?</summary><p>Set a retention rule to keep the last two checkpoints and the best one, and expire intermediate files with an object-storage lifecycle policy. A job checkpointing hourly for three days writes 72 files.</p></details>
+  <details><summary>What share of a GPU cloud bill is not the GPU?</summary><p>In a worked small-team invoice, GPU instance hours were about 55% of the total, with block storage ~12%, object storage ~8%, egress ~10%, snapshots ~4%, networking ~4% and CPU/support ~7%.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://gpueconomy.com/fees" target="_blank" rel="noopener nofollow">GPU Economy — GPU cloud fees beyond the hourly rate (13 Oct 2026)</a><span class="d">Provider-by-provider: egress, storage rates, stopped-VM behavior, billing step (AWS, Azure, RunPod, OVHcloud)</span></li>
+  <li><a class="t" href="https://computehunt.cloud/guides/cloud-gpu-hidden-costs-egress-storage" target="_blank" rel="noopener nofollow">ComputeHunt — Hidden Cloud GPU Costs: Storage, Egress &amp; Idle (8 Dec 2026)</a><span class="d">Stopped vs terminated 2 TB example, egress gap, idle notebooks, cold-start pulls</span></li>
+  <li><a class="t" href="https://opentencor.ai/guides/reading-a-gpu-cloud-invoice.html" target="_blank" rel="noopener nofollow">OpenTencor — Reading a GPU Cloud Invoice: Every Line Beyond GPU-Hours (18 Oct 2026)</a><span class="d">Invoice composition percentages, orphan volumes, checkpoint and snapshot traps</span></li>
+  <li><a class="t" href="https://geekchamp.com/how-to-work-out-the-all-in-cost-of-renting-gpus-in-the-cloud/" target="_blank" rel="noopener nofollow">GeekChamp — How to calculate the all-in cost of renting cloud GPUs (30 Oct 2026)</a><span class="d">Billing unit table (AWS per-second with 60 s minimum, Azure minutes, RunPod per second), storage and egress formula</span></li>
+  <li><a class="t" href="https://fastgpu.co/gpu-cloud-hidden-costs" target="_blank" rel="noopener nofollow">FastGPU — GPU cloud hidden costs: egress, billing increments and SLAs (29 Oct 2026)</a><span class="d">Per-hour vs per-second rounding; stopped machines keep billing disks</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-cloud-egress-cost-ai-apps-aws-gcp-azure-cloudflare-r2-2026.html"><span class="gcat">웹 개발</span><span class="gt">Cloud Egress Cost for AI Apps in 2027: AWS vs Google Cloud vs Azure vs Cloudflare R2 at 1, 10, 30 and 100 TB per Month</span><span class="gd">Hyperscaler internet egress is $0.08–$0.12 per GB after a 100 GB free allowan…</span></a>
+<a class="gcard" href="en-gpu-cloud-spot-vs-reserved-vs-on-demand-interruption-savings-2026.html"><span class="gcat">AI·개발</span><span class="gt">GPU Cloud Spot vs Reserved vs On-Demand in 2027: Interruption Rates, Commitments and Break-even Utilization (H100, B200, B300)</span><span class="gd">At the Dec 2026 median, on-demand H100 is about $2.00–$2.60 per GPU-hour, 1-y…</span></a>
+<a class="gcard" href="en-s3-compatible-object-storage-ai-apps-pricing-2026.html"><span class="gcat">웹 개발</span><span class="gt">S3-Compatible Object Storage for AI Apps (2026–2027): R2 vs B2 vs S3 vs Wasabi vs OnPod vs Supabase Storage</span><span class="gd">For 100GB stored and 50GB egress, Backblaze B2 costs $0.70, Cloudflare R2 (20…</span></a>
+<a class="gcard" href="en-gpu-cluster-data-upload-download-time-cost-2027.html"><span class="gcat">AI·개발</span><span class="gt">Getting 10 TB Into and Out of a Seoul GPU Cluster in 2027: Upload Time by Link Speed (1–100 Gbps), Object Storage, ₩198/GB Egress and Checkpoint Math</span><span class="gd">10 TB takes 22.2 hours over 1 Gbps, 2.2 hours over 10 Gbps and 13.3 minutes o…</span></a>
+</div>
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-ai-finops-gpu-cost-allocation-chargeback-2026.html">AI FinOps and GPU Cost Allocation in 2027: Chargeback for Shared GPUs and LLM Spend — Vantage, CloudZero, Finout, Kubecost, OpenCost and Infracost</a><span class="d">A single 8-GPU node at $30 per GPU-hour costs $175,200 a month, and token invoices from OpenAI, Anthropic and Cursor never appear in the cloud bill. Fi…</span></li>
+  <li><a class="t" href="en-gpu-cluster-idle-utilization-scheduling-slurm-kueue-2027.html">GPU Idle Time Is the Bill: Cluster Utilization Benchmarks and Slurm vs Kubernetes (Kueue) Scheduling in 2027</a><span class="d">An 8× B300 node at $3.20 per GPU-hour costs $25.60/hour ($18,688/month) whether it is computing or waiting; 30% idle wastes $5,606 a month. Nine univer…</span></li>
+  <li><a class="t" href="en-serverless-gpu-cold-start-latency-keep-warm-cost-modal-runpod-baseten-2026.html">Serverless GPU Cold Start in 2027: Latency by Provider (Modal, RunPod, Baseten, Beam, Cloud Run) and the Keep-Warm Cost Math</a><span class="d">Cold-start latency decides whether a serverless GPU fits your app: Beam 2–3 s, Modal and RunPod 5–12 s, Baseten 16–60 s, Cloud Run 20–30 s, Replicate o…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,146 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,146 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 779편과 생활 가이드 2121편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language cost reference compiled on 2026-12-30 (KST). Provider billing rules and rates change; examples use US list prices in USD and exclude Korean VAT. Check your own provider's billing page for the exact stop/shelve/terminate definitions and rates.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-30 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

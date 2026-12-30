@@ -1,0 +1,102 @@
+<p class="lead">Vercel's AI bill has two halves, and they are priced on opposite principles. <b>AI Gateway</b> charges <b>zero markup</b> on tokens — you pay the model provider's list price, with a $5 monthly free credit on the free tier and pay-as-you-go credits on the paid tier. <b>Fluid compute</b> charges for what your function actually uses: <b>Active CPU</b> only while code runs (not while waiting on the model), <b>Provisioned Memory</b> for the whole time an instance is alive, and <b>$0.60 per million</b> invocations on Pro. In Seoul (icn1), Active CPU is <b>$0.169/CPU-hour</b> and memory <b>$0.014/GB-hour</b>. This guide works through what a 1-million-request AI chat app costs on each half, and where the sneaky fees are (BYOK surcharges, no-fallback fee, region pinning, ZDR add-ons).</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 · Vercel AI Gateway pricing doc (16 Dec 2026) and Vercel Functions pricing with Fluid compute (16 Dec 2026)</dd></div>
+  <div><dt>AI Gateway markup</dt><dd><b>0%</b> on tokens — provider list price on both free and paid tiers, including BYOK · some models are priced below list · volume discounts negotiable</dd></div>
+  <div><dt>Free vs paid tier</dt><dd>Free: <b>$5/month</b> credit, free-tier-eligible models, lower rate limits, no BYOK · Paid: purchased credits, all models, custom limits, BYOK · no commitment</dd></div>
+  <div><dt>BYOK fee</dt><dd>$0 markup when fallback to Vercel keys is on (default) · turning on "No Fallback to Vercel Keys" adds <b>$0.20 per 1,000 BYOK requests</b> · private models without fallback same $0.20/1,000</dd></div>
+  <div><dt>Add-on surcharges</dt><dd>Provider/model restrictions, inference region pinning, regional hosting, ZDR / Audited ZDR — charged per request, apply to BYOK too, paid from credits</dd></div>
+  <div><dt>Fluid compute — Active CPU</dt><dd>$0.128/hr (iad1, pdx1, cle1) · <b>$0.169/hr (Seoul icn1)</b> · $0.16 (sin1) · $0.202 (Tokyo hnd1, Osaka kix1)</dd></div>
+  <div><dt>Fluid — Provisioned Memory</dt><dd>$0.0106/GB-hr (iad1) · <b>$0.014/GB-hr (icn1)</b> · $0.0167 (Tokyo) · $0.0183 (São Paulo)</dd></div>
+  <div><dt>Hobby allowance</dt><dd>4 CPU-hours · 360 GB-hours · 1,000,000 invocations per month · Pro on-demand invocations <b>$0.60 per million</b></dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="gateway">1. AI Gateway: how the zero-markup model works</h2>
+<ul>
+  <li><b>Token price = provider list price.</b> The Gateway charges no platform fee on tokens on either the free or the paid tier, and the same zero-markup rule applies to BYOK requests. Cache hits are billed at the provider's reduced cache-read rate.</li>
+  <li><b>Free tier: $5/month.</b> Free credits start when you make your first request, apply only to free-tier-eligible models and are rate-limited per model (a 429 with retry guidance when exceeded). Buying any credits moves the team to the paid tier and the monthly free credit no longer applies.</li>
+  <li><b>Paid tier: buy credits, pay as you go.</b> All models, higher or custom rate limits, BYOK available, budgets per team/project/API key/member. Budgets are checked before each request, so the request that crosses the limit can still finish.</li>
+  <li><b>BYOK — bring your own key.</b> With BYOK the Gateway adds no markup and you pay the provider directly. By default a failed BYOK request is retried with Vercel's provider keys (fallback), and that fallback usage is billed to your AI Gateway credits. Turn on "No Fallback to Vercel Keys" and Vercel charges <b>$0.20 per 1,000</b> BYOK requests — the same fee applies to private models with no Vercel-provided fallback.</li>
+  <li><b>Add-on surcharges.</b> Team-wide provider or model restrictions, inference region pinning, regional hosting, and ZDR or Audited ZDR are charged per request, apply to BYOK requests too, and are deducted from AI Gateway Credits (they count toward budgets even though BYOK token spend does not).</li>
+  <li><b>Enterprise.</b> Invoice billing (no payment processing fees) and custom volume discounts on token spend are available.</li>
+</ul>
+
+<h2 id="fluid">2. Fluid compute: three meters, and one of them pauses</h2>
+<div class="tbl"><table>
+<thead><tr><th>Meter</th><th>What it measures</th><th>Seoul (icn1)</th><th>US (iad1)</th><th>Tokyo (hnd1)</th></tr></thead>
+<tbody>
+<tr><td class="n">Active CPU</td><td>CPU time your code actually executes, in ms, billed per CPU-hour. Waiting on DB or model does <b>not</b> count</td><td><b>$0.169/hr</b></td><td>$0.128/hr</td><td>$0.202/hr</td></tr>
+<tr><td class="n">Provisioned Memory</td><td>Memory allocated to each instance until its last in-flight request finishes — includes I/O wait</td><td><b>$0.014/GB-hr</b></td><td>$0.0106/GB-hr</td><td>$0.0167/GB-hr</td></tr>
+<tr><td class="n">Invocations</td><td>Each incoming request, including failures</td><td colspan="3">Hobby: 1M/month included · Pro: $0.60 per million</td></tr>
+</tbody></table></div>
+<p>Vercel's own example: a 4 GB function in São Paulo with 4 seconds of active CPU inside a 10-second instance lifetime costs (4/3600)×$0.221 + (4×10/3600)×$0.0183 = $0.0002456 + $0.0002033 = <b>$0.0004489</b> per request. Multiple concurrent requests can share one instance, so memory is amortised across them.</p>
+
+<h2 id="worked">3. Worked example: 1M AI chat requests a month in Seoul</h2>
+<p>Assumptions: 1,000,000 requests · 0.5 s active CPU per request (prompt assembly, auth, post-processing) · instance alive 3 s (streaming from the model) · 1 GB memory · 2,000 input + 400 output tokens per request to Claude Sonnet 5.5 at $2/$10 per million.</p>
+<div class="tbl"><table>
+<thead><tr><th>Line</th><th>Calculation</th><th>Monthly cost</th></tr></thead>
+<tbody>
+<tr><td class="n">Active CPU</td><td>1M × 0.5 s = 138.9 CPU-hr × $0.169</td><td>$23.47</td></tr>
+<tr><td class="n">Provisioned Memory</td><td>1M × 3 s × 1 GB = 833.3 GB-hr × $0.014</td><td>$11.67</td></tr>
+<tr><td class="n">Invocations (Pro)</td><td>1M × $0.60/M</td><td>$0.60</td></tr>
+<tr><td class="n"><b>Vercel compute total</b></td><td></td><td><b>$35.74</b></td></tr>
+<tr><td class="n">LLM input tokens</td><td>2,000 × 1M = 2,000M × $2/M</td><td>$4,000</td></tr>
+<tr><td class="n">LLM output tokens</td><td>400 × 1M = 400M × $10/M</td><td>$4,000</td></tr>
+<tr><td class="n"><b>LLM total via AI Gateway</b></td><td>0% Gateway markup</td><td><b>$8,000</b></td></tr>
+<tr><td class="n"><b>All-in</b></td><td></td><td><b>$8,035.74</b></td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Compute is 0.44% of the bill here.</b> With a cheaper model ($0.15/$0.60 per million) the LLM line falls to $540 and compute becomes 6.2%. That is the right mental model: on Vercel, the model is the bill; Fluid compute matters most when your function does heavy work per request (PDF parsing, image processing) or holds big instances.</p>
+
+<h2 id="traps">4. Where the extra charges hide</h2>
+<ul>
+  <li><b>No-fallback BYOK fee.</b> $0.20 per 1,000 requests sounds tiny — on 10M requests a month that is $2,000, comparable to a mid-priced API bill.</li>
+  <li><b>ZDR and region pinning surcharges apply to BYOK.</b> Even when you pay the provider directly for tokens, these add-ons are billed from your Gateway credits and count toward budgets.</li>
+  <li><b>Region choice.</b> Seoul is mid-range ($0.169/CPU-hr) but Tokyo/Osaka are the most expensive listed ($0.202) and US regions the cheapest ($0.128). Region pinning to Korea for latency or residency has a real per-CPU-hour cost.</li>
+  <li><b>Memory keeps billing during I/O wait.</b> A function waiting 3 s on a rare slow model response burns 3 GB-seconds per GB; the CPU meter paused, the memory meter did not.</li>
+  <li><b>Failed requests still count as invocations.</b> Retry storms cost invocations and, for BYOK, the per-request fees.</li>
+  <li><b>Crossing a budget still finishes the request.</b> Budgets block future requests, not the one that crosses the limit.</li>
+</ul>
+
+<h2 id="checklist">5. Cost checklist</h2>
+<ol class="steps">
+  <li><b>Set budgets per API key and per project</b> at the Gateway before you connect production traffic.</li>
+  <li><b>Leave BYOK fallback on</b> unless compliance requires otherwise — it avoids the $0.20/1,000 fee and improves reliability.</li>
+  <li><b>Keep heavy CPU work out of the request path.</b> Move parsing or image work to a background job — Active CPU is $0.169/hr in Seoul, 10× the per-GB-hour memory rate.</li>
+  <li><b>Keep function memory small.</b> Provisioned Memory bills the whole time the instance is alive; a 4 GB function waiting on a model is 4× the cost of a 1 GB one.</li>
+  <li><b>Use prompt caching at the provider.</b> Gateway passes through the provider's cache-read rate, which is typically 10% of input.</li>
+  <li><b>Pick the cheapest region that meets your latency and residency</b> — US $0.128 vs Tokyo $0.202 per CPU-hour.</li>
+  <li><b>Enterprise: ask for invoice billing</b> to drop payment processing fees, and for volume discounts at high token spend.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Does Vercel AI Gateway mark up LLM prices?</summary><p>No. AI Gateway charges the provider's list price with zero markup on tokens, on both the free and paid tiers and on BYOK requests. Some models are priced below list and volume discounts are negotiable.</p></details>
+  <details><summary>What is the BYOK fee on Vercel AI Gateway?</summary><p>With fallback to Vercel's provider keys on (the default) there is no additional fee. Turning on "No Fallback to Vercel Keys" adds $0.20 per 1,000 BYOK requests; private models with no Vercel-provided fallback incur the same fee.</p></details>
+  <details><summary>How is Vercel Fluid compute priced?</summary><p>Active CPU per CPU-hour (starting at $0.128/hr, $0.169/hr in Seoul), Provisioned Memory per GB-hour (starting at $0.0106, $0.014/GB-hr in Seoul) and on Pro $0.60 per million invocations. Hobby includes 4 CPU-hours, 360 GB-hours and 1M invocations a month.</p></details>
+  <details><summary>Does Active CPU count time spent waiting for an AI model?</summary><p>No. Active CPU is only the time your code is executing; time waiting on a database or model response does not count. Provisioned Memory continues to bill while the instance is alive.</p></details>
+  <details><summary>What does AI Gateway cost on the free tier?</summary><p>Every team gets $5/month in AI Gateway credits, usable on free-tier-eligible models with lower per-model rate limits. Purchasing credits switches the team to the paid tier; the monthly free credit then no longer applies.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://vercel.com/docs/ai-gateway/pricing" target="_blank" rel="noopener nofollow">Vercel — AI Gateway Pricing (updated 16 Dec 2026)</a><span class="d">Zero markup, free vs paid tier, BYOK rule, no-fallback $0.20/1,000 fee, add-on surcharges, budgets</span></li>
+  <li><a class="t" href="https://vercel.com/docs/ai-gateway/faq" target="_blank" rel="noopener nofollow">Vercel — AI Gateway FAQ (13 Dec 2026)</a><span class="d">No markup confirmation, cache-read rates, volume discounts</span></li>
+  <li><a class="t" href="https://vercel.com/docs/functions/usage-and-pricing" target="_blank" rel="noopener nofollow">Vercel — Vercel Functions Pricing with Fluid compute (16 Dec 2026)</a><span class="d">Active CPU, Provisioned Memory, invocations; regional rate table incl. Seoul icn1</span></li>
+  <li><a class="t" href="https://vercel.com/pricing" target="_blank" rel="noopener nofollow">Vercel — Pricing</a><span class="d">Hobby allowances (4 CPU-hours, 360 GB-hrs), Pro on-demand rates</span></li>
+  <li><a class="t" href="https://vercel.com/blog/introducing-active-cpu-pricing-for-fluid-compute" target="_blank" rel="noopener nofollow">Vercel — Introducing Active CPU pricing for Fluid compute</a><span class="d">How the three meters were designed; memory priced under 10% of Active CPU</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-always-on-ai-agent-hosting-cost-paas-2027.html">What an Always-On AI Agent Costs to Host in 2027: 24/7 Worker, Browser RAM, Queue and Postgres — Monthly Bills at 1 and 10 Concurrent Users</a><span class="d">An always-on AI agent is four bills: worker, browser, state and tokens. On OnPod an always-on 0.5 vCPU/512MB worker is ₩14,175/mo (VAT incl.), a sleepi…</span></li>
+  <li><a class="t" href="en-paas-512mb-memory-oom-node-python-tuning-2027.html">Fitting Node.js, Next.js and Python in 512 MB on a Korean PaaS (OnPod Hobby): OOM Diagnosis, --max-old-space-size, Worker Count and Upgrade Math</a><span class="d">OnPod Hobby costs ₩14,175/month incl. VAT for 0.5 vCPU, 512 MB and 2 GB disk; Standard 2 GB is ₩42,525. In 512 MB, Node should run with NODE_OPTIONS=--…</span></li>
+  <li><a class="t" href="en-llm-gateway-latency-overhead-benchmark-2026.html">LLM Gateway Latency Overhead Benchmark 2027: Cloudflare AI Gateway vs OpenRouter vs Kong vs LiteLLM — What 16,344 Measurements Show</a><span class="d">In the largest public test of LLM gateway latency (Edgee, 5–6 August 2026, 16,344 measurements from 43 regions), median time to first token for GPT-5.4…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,146 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,146 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Vercel rates are USD list prices, differ by region and exclude Korean VAT and card fees; LLM token prices are provider list prices. Check the Vercel dashboard and provider pricing before budgeting.</div>

@@ -1,0 +1,109 @@
+<p class="lead">An image is not one price — it is a token count, and the three frontier labs count differently. A <b>1024×1024</b> screenshot becomes <b>1,229 tokens</b> on OpenAI's current patch-based models (ceil(1024/32)² × 1.2), <b>1,369 visual tokens</b> on Claude (ceil(1024/28)², capped at 1,568 on standard-tier models and 4,784 on Claude 4.7+), and <b>1,032 tokens</b> on Gemini (four 768-pixel tiles at 258 tokens). Feed the same 1,000 screenshots and the input bill is <b>$2.46</b> on GPT-6.2 Sol ($2/M), <b>$2.74</b> on Claude Sonnet 5.5 ($2/M) or <b>$0.77</b> on Gemini 3.8 Flash at its 2026 introductory price — which doubles to <b>$1.55</b> on 1 January 2027. This guide gives the formulas, worked examples for images, PDFs, audio and video, and the traps (resolution tiers, audio multipliers, prompt-length cliffs).</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 · provider vision / audio / video documentation as summarised by ScriptRun, DigitalApplied, gaodong.ai and LLM Data Hub (Aug–Dec 2026)</dd></div>
+  <div><dt>OpenAI images</dt><dd>gpt-5.2–5.6: <b>ceil(w/32) × ceil(h/32) patches × 1.2</b>, rounded up · older tile models: 85 + 170/tile (gpt-4o/4.1), 70 + 140/tile (gpt-5/5.1), 512px tiles · <code>detail: low</code> = base tokens only</dd></div>
+  <div><dt>Claude images</dt><dd>28×28-pixel patches: <b>ceil(w/28) × ceil(h/28)</b> · standard tier long edge 1,568px, cap 1,568 tokens · Claude 4.7+ high-res: long edge 2,576px, cap <b>4,784</b> tokens (~3×)</dd></div>
+  <div><dt>Gemini images</dt><dd>≤384px both sides: flat <b>258</b> tokens · larger: 768×768 tiles at 258 tokens each (crop unit floor(min/1.5)) · native PDF <b>258 tokens/page</b></dd></div>
+  <div><dt>Gemini audio / video</dt><dd>audio <b>32 tokens/second</b> · video default 1 fps: 258/frame + 32/s audio ≈ <b>290/s</b> (docs round to 300) · low media resolution 66 + 32 ≈ <b>98/s</b></dd></div>
+  <div><dt>OpenAI audio</dt><dd>Realtime audio billed separately · standalone transcription per minute (e.g. gpt-live-transcribe $0.017/min)</dd></div>
+  <div><dt>Claude audio/video</dt><dd>Messages API does not accept raw audio/video streams — transcribe or sample frames first</dd></div>
+  <div><dt>2027 price step</dt><dd>Gemini 3.6–3.8 Flash: $0.75/$3.75 introductory through 31 Dec 2026 → <b>$1.50/$7.50</b> from 1 Jan 2027, same token math</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="image">1. One image, three token counts</h2>
+<div class="tbl"><table>
+<thead><tr><th>Image</th><th>OpenAI (patch, gpt-5.2+ / 6.x)</th><th>Claude standard tier</th><th>Claude high-res (4.7+)</th><th>Gemini</th></tr></thead>
+<tbody>
+<tr><td class="n">512×512</td><td>256 → ×1.2 = 308</td><td>19×19 = 361</td><td>361</td><td>258 (≤384? no) → 4 tiles? ~1,032</td></tr>
+<tr><td class="n">1024×1024</td><td>1,024 ×1.2 = <b>1,229</b></td><td><b>1,369</b></td><td>1,369</td><td>2×2 tiles = <b>1,032</b></td></tr>
+<tr><td class="n">1365×768 (720p)</td><td>43×24 = 1,032 ×1.2 = 1,239</td><td>49×28 = 1,372</td><td>1,372</td><td>3×2 tiles = 1,548</td></tr>
+<tr><td class="n">1920×1080 (Full HD)</td><td>60×34 = 2,040 ×1.2 = 2,448</td><td>1,560 (downsized to 1456×819)</td><td><b>2,691</b></td><td>~6–8 tiles ≈ 1,548–2,064</td></tr>
+<tr><td class="n">3840×2160 (4K)</td><td>up to model patch cap (e.g. 2,500 ×1.2)</td><td>1,568 (cap)</td><td><b>4,784</b> (cap)</td><td>~16–24 tiles ≈ 4,128–6,192</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>OpenAI has two accounting regimes.</b> Older models (gpt-4o, 4.1, 5, 5.1) use 512-pixel tiles with a base token count — on a 1024×1024 image gpt-4o bills 85 + 4×170 = 765 tokens, gpt-5.1 bills 70 + 4×140 = 630. The gpt-5.2+ patch regime bills 1,229 tokens for the same image, roughly double. A model upgrade inside one vendor can move your image bill more than switching vendors.</li>
+  <li><b>Claude's resolution tier is a billing event.</b> Images on Claude 4.7 and later are kept at up to 2,576px on the long edge and capped at 4,784 visual tokens, with no beta header or opt-in. A 4K screenshot that cost 1,568 tokens on a standard-tier model costs 4,784 on a high-res model — about 3× more input tokens with no code change.</li>
+  <li><b>Gemini bills ≤384px at a flat 258 tokens</b>, so small thumbnails and icons are cheap; a 960×540 screenshot uses a 360px crop unit and 3×2 = 6 tiles (1,548 tokens).</li>
+  <li><b><code>detail: low</code> on OpenAI</b> still bills only the base tokens regardless of image size — the cheapest way to send many small images.</li>
+</ul>
+
+<h2 id="cost">2. Cost per 1,000 images (1024×1024, input only)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Input $/M</th><th>Tokens / image</th><th>Per 1,000 images</th></tr></thead>
+<tbody>
+<tr><td class="n">Claude Haiku 5.5</td><td>$0.10</td><td>1,369</td><td><b>$0.14</b></td></tr>
+<tr><td class="n">Gemini 3.8 Flash (2026 intro)</td><td>$0.75</td><td>1,032</td><td><b>$0.77</b></td></tr>
+<tr><td class="n">Gemini 3.8 Flash (from 1 Jan 2027)</td><td>$1.50</td><td>1,032</td><td><b>$1.55</b></td></tr>
+<tr><td class="n">GPT-6.2 Sol</td><td>$2.00</td><td>1,229</td><td><b>$2.46</b></td></tr>
+<tr><td class="n">Claude Sonnet 5.5</td><td>$2.00</td><td>1,369</td><td><b>$2.74</b></td></tr>
+<tr><td class="n">Gemini 4 Carbon</td><td>$4.00</td><td>1,032</td><td>$4.13</td></tr>
+<tr><td class="n">Claude Opus 5.5</td><td>$4.00</td><td>1,369</td><td>$5.48</td></tr>
+<tr><td class="n">GPT-6.2 Astra</td><td>$8.00</td><td>1,229</td><td>$9.83</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Downscale before you upload.</b> Claude's visual-token formula grows with the square of the image side, and Gemini's tiling adds a 258-token tile for every 768×768 block. Sending 1024px screenshots for a task that only needs 768px cuts OpenAI patch counts by 44% (576 × 1.2 = 692 tokens) — a bigger saving than any discount tier.</p>
+
+<h2 id="video">3. Video and audio: per-second meters</h2>
+<ul>
+  <li><b>Gemini is the only one of the three with a published per-second video meter.</b> At default media resolution, 1 frame per second at 258 tokens plus 32 tokens per second of audio is about <b>290 tokens per second</b> (17,400 tokens per minute). Low media resolution drops the frame cost to 66 tokens: <b>98 tokens per second</b> (5,880 per minute).</li>
+  <li><b>An hour of video</b> costs 1.04M tokens at default (1.04M × $1.50/M from 2027 = <b>$1.57/hour</b> on Gemini 3.8 Flash) or 353K tokens at low resolution ($0.53/hour). A 10-minute clip is ~174K tokens (~$0.26).</li>
+  <li><b>Audio tokens are 32 per second everywhere Google publishes them.</b> A 30-minute meeting recording is 57,600 tokens. On a model that bills audio at text rates ($0.30/M) that is $0.017; on older Gemini models where audio is billed 2–3× text (e.g. 2.5 Flash-Lite $0.10 text → $0.30 audio) it is the same $0.017, while Gemini 3.5 Flash-Lite and 3.6–3.8 Flash bill audio at the standard rate.</li>
+  <li><b>Watch the audio multipliers.</b> Gemini 3.1 Flash-Lite audio $0.50 vs $0.25 text, Gemini 3 Flash $1.00 vs $0.50, Gemini 2.5 Flash $1.00 vs $0.30 — a 2–3× premium that only some model generations carry.</li>
+  <li><b>Claude does not accept raw audio or video</b> in the Messages API — transcribe to text (STT) or sample frames as images, then count tokens with the image formulas.</li>
+  <li><b>OpenAI bills realtime audio separately</b> and standalone transcription per minute (reference: gpt-live-transcribe $0.017/min). Check current per-model audio rates.</li>
+</ul>
+
+<h2 id="pdf">4. PDFs and documents</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>How a PDF is billed</th><th>50-page PDF</th></tr></thead>
+<tbody>
+<tr><td class="n">Gemini (native)</td><td>Flat <b>258 tokens/page</b> (image-token rate) as a DOCUMENT modality</td><td>~12,900 tokens → $0.019 at $1.50/M</td></tr>
+<tr><td class="n">Claude</td><td>Dual pathway: extracted text (~1,500–3,000 tokens/page) + rasterised page image (up to 1,568 visual tokens/page)</td><td>~75K–230K tokens depending on text density</td></tr>
+<tr><td class="n">OpenAI</td><td>Rendered page images (~765 tokens/page high-detail for A4) + extracted text</td><td>~38K tokens on high detail</td></tr>
+</tbody></table></div>
+<p>For text-heavy documents, sending extracted text instead of page images is usually cheaper and more accurate. For scanned documents, 258 tokens per page (Gemini native) is the lowest published rate.</p>
+
+<h2 id="checklist">5. Cost checklist</h2>
+<ol class="steps">
+  <li><b>Resize images to what the task needs.</b> 768px on the long edge is plenty for OCR and screenshots; 1024px only when small text matters.</li>
+  <li><b>Use <code>detail: low</code></b> on OpenAI for images where fine detail is irrelevant — flat base tokens.</li>
+  <li><b>Downsample video to low media resolution</b> when you need scene-level, not frame-level, understanding: 98 vs 290 tokens per second.</li>
+  <li><b>Prefer text over pages</b> for digital PDFs; use native PDF tokens for scans.</li>
+  <li><b>Pick the model tier for the modality.</b> Haiku 5.5 at $0.10/M input is 40× cheaper than Opus 5.5 for the same image token count.</li>
+  <li><b>Remember the 1 January 2027 Gemini Flash price step</b> — budget $1.50/$7.50, not $0.75/$3.75.</li>
+  <li><b>Cap frames and pages per request.</b> Prompt-length cliffs (e.g. Haiku 5.5 above 100K) can multiply the whole request.</li>
+  <li><b>Count before you send.</b> Use <code>count_tokens</code> endpoints where available and log usage per modality.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How many tokens is a 1024×1024 image?</summary><p>On OpenAI's gpt-5.2+ patch models: ceil(1024/32)² × 1.2 = 1,229 tokens. On Claude: ceil(1024/28)² = 1,369 visual tokens (1,568 cap on standard tier, 4,784 on high-res tier). On Gemini: four 768-pixel tiles at 258 tokens = 1,032 tokens.</p></details>
+  <details><summary>How much does Claude's high-resolution vision cost?</summary><p>Claude 4.7 and later keep images at up to 2,576px on the long edge and cap at 4,784 visual tokens, about 3× the standard tier's 1,568. A 4K image costs ~3× more input tokens than on a standard-tier model, automatically, with no opt-in.</p></details>
+  <details><summary>How many tokens per second is Gemini video?</summary><p>Default media resolution: 1 frame per second at 258 tokens plus 32 tokens per second of audio ≈ 290 tokens per second. Low media resolution: 66 + 32 ≈ 98 tokens per second. An hour of video is about 1.04M tokens at default resolution.</p></details>
+  <details><summary>Why is my Gemini audio bill higher than the text price suggests?</summary><p>Several older Gemini models charge audio at 2–3× their text rate (e.g. 2.5 Flash-Lite $0.30 audio vs $0.10 text; 3.1 Flash-Lite $0.50 vs $0.25). Gemini 3.5 Flash-Lite and 3.6–3.8 Flash bill audio at the standard rate; check the modality column for your model.</p></details>
+  <details><summary>Does Claude accept audio or video directly?</summary><p>No — the Messages API does not accept raw audio/video streams. Transcribe audio to text or sample video frames as images and count those with the image formula.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.digitalapplied.com/blog/multimodal-input-billing-reference" target="_blank" rel="noopener nofollow">DigitalApplied — How Image and Video Input Actually Bills Across Vendors (26 Aug 2026)</a><span class="d">OpenAI tile vs patch regimes (×1.2), Claude 28×28 patches and high-res tier, Gemini 258-token tiles and video meter</span></li>
+  <li><a class="t" href="https://gaodong.ai/en/tools/multimodal-tokens" target="_blank" rel="noopener nofollow">gaodong.ai — Multimodal Token &amp; Cost Calculator</a><span class="d">Worked per-image token counts and costs for GPT-6.2, Claude 5.5, Gemini 3.5/4; 30-min audio example</span></li>
+  <li><a class="t" href="https://scriptrun.ai/blog/llm-vision-api-openai-claude-gemini" target="_blank" rel="noopener nofollow">ScriptRun — LLM Vision API: Images &amp; PDFs in OpenAI, Claude, Gemini (4 Dec 2026)</a><span class="d">Tiling, scaling caps and resolution tiers as of December 2026</span></li>
+  <li><a class="t" href="https://llm.okamomedia.tokyo/en/multimodal/" target="_blank" rel="noopener nofollow">LLM Data Hub — Multimodal LLMs: Image, Audio and Video In/Out, with Pricing (Dec 2026)</a><span class="d">Audio multipliers by Gemini model; Gemini 3.6–3.8 Flash price step on 1 Jan 2027</span></li>
+  <li><a class="t" href="https://cloud.google.com/vertex-ai/generative-ai/docs/multimodal/video-understanding" target="_blank" rel="noopener nofollow">Google Cloud — Video understanding (token rates)</a><span class="d">1 fps default sampling, 258 tokens/frame, 32 tokens/s audio, low media resolution 66 tokens/frame</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-ai-video-generation-api-pricing-veo-gemini-omni-kling-runway-seedance-2026.html">AI Video Generation API Pricing in 2027: Veo 3.1, Gemini Omni 1.2 Flash, Kling 4.0, Runway Gen-4.5, Seedance 2.5 and LTX-2.5 per Second</a><span class="d">After OpenAI shut the Sora API on 24 September 2026 and Google moved Veo 3.1 preview models off the Gemini API on 22 October, per-second video pricing…</span></li>
+  <li><a class="t" href="en-speech-to-text-tts-api-pricing-deepgram-assemblyai-elevenlabs-cartesia-2026.html">Speech-to-Text and Text-to-Speech API Pricing in 2027: Deepgram, AssemblyAI, ElevenLabs, Cartesia, Google and OpenAI per Hour and per Million Characters</a><span class="d">Batch speech-to-text runs $0.15 per audio hour (AssemblyAI Universal-2) to $0.36 (OpenAI Whisper), with Google Dynamic Batch $0.003/min and Deepgram No…</span></li>
+  <li><a class="t" href="en-long-context-1m-token-api-cost-comparison-2027.html">1M-Token Context API Pricing in 2027: Thresholds at 100K, 200K and 272K — What a 500K-Token Prompt Actually Costs</a><span class="d">As of 29 December 2026, Claude Sonnet/Opus/Fable 5.x, Gemini 4, DeepSeek V4.1 Flash and Kimi K3.1 Pro keep one price to 1M tokens, while OpenAI doubles…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,146 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,146 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language reference compiled on 2026-12-30 (KST). Token formulas and prices are set by each provider and change with model versions; examples are our arithmetic from published rules and list prices in USD, excluding Korean VAT. Verify the modality rules in each provider's documentation for the exact model you call.</div>

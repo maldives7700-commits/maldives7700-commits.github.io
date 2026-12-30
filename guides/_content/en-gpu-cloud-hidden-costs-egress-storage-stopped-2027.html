@@ -1,0 +1,112 @@
+<p class="lead">The GPU line is rarely the surprise on a cloud bill — the <b>stopped</b> GPU is. Pausing or stopping a cloud GPU pod halts the GPU meter but not the storage meter: four experimental 500 GB volumes (2 TB) left behind at $0.10–$0.20/GB-month quietly cost <b>$200–$400 a month with zero GPUs running</b>. On a typical small-team GPU invoice the GPU instance hours are only about <b>55%</b> of the total; block storage (12%), object storage (8%), egress (10%), snapshots (4%), networking (4%) and CPU/support (7%) make up the rest. This guide walks through every line beyond GPU-hours, with the documented billing rules of AWS, Azure, Google Cloud and specialist clouds, and a checklist to catch the leaks.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 · gpueconomy.com/fees (13 Oct 2026) · OpenTencor invoice guide (18 Oct 2026) · ComputeHunt (8 Dec 2026) · GeekChamp (30 Oct 2026)</dd></div>
+  <div><dt>Stopped ≠ terminated</dt><dd>A stopped instance stops billing compute but attached disks, snapshots and reserved IPs keep billing until deleted</dd></div>
+  <div><dt>AWS billing grain</dt><dd>Per second after a <b>60-second minimum</b> each time an instance starts (Linux) · stopped instance: no compute charge, EBS and Elastic IPs continue</dd></div>
+  <div><dt>AWS storage &amp; egress</dt><dd>EBS gp3 <b>$0.08/GB-month</b>, gp2 $0.10 (us-east-1) · egress 100 GB/month free then <b>$0.09/GB</b> for the first 10 TB to the internet</dd></div>
+  <div><dt>Other meters</dt><dd>Azure: minute-level partial-hour charging · RunPod: per-second pods, no egress fees, no minimums · Google Cloud: GPU is an additional charge to the machine type; Spot discounts 60–91%</dd></div>
+  <div><dt>Typical invoice mix</dt><dd>GPU hours 55% · block storage 12% · object storage 8% · egress 10% · snapshots 4% · networking 4% · CPU/support 7%</dd></div>
+  <div><dt>Classic leaks</dt><dd>Orphaned volumes · hourly checkpoints · idle notebooks · 30 GB+ images pulled on every cold start · reserved public IPs · cross-region or cross-cloud egress</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="invoice">1. What is on a GPU invoice besides GPU-hours</h2>
+<div class="tbl"><table>
+<thead><tr><th>Line item</th><th>Share of a typical bill</th><th>What drives it</th><th>How it leaks</th></tr></thead>
+<tbody>
+<tr><td class="n">GPU instance hours</td><td>~55%</td><td>Running instances, busy or idle</td><td>Idle notebooks, zombie jobs at 0% utilization</td></tr>
+<tr><td class="n">Block storage</td><td>~12%</td><td>Provisioned GB × hours the volume exists</td><td>Detached volumes left after instances are deleted</td></tr>
+<tr><td class="n">Object storage</td><td>~8%</td><td>Datasets, checkpoints, model files; sometimes per-request charges</td><td>Every hourly checkpoint kept for 3 days</td></tr>
+<tr><td class="n">Data egress</td><td>~10%</td><td>Bytes leaving the provider network</td><td>Downloading weights, cross-cloud copies, video renders</td></tr>
+<tr><td class="n">Snapshots &amp; images</td><td>~4%</td><td>Saved disk images nobody deleted</td><td>One snapshot per experiment</td></tr>
+<tr><td class="n">Networking</td><td>~4%</td><td>Reserved public IPs, load balancers, NAT gateways</td><td>Static IPs on stopped instances</td></tr>
+<tr><td class="n">CPU instances &amp; support</td><td>~7%</td><td>Helper machines, bastions, support tiers</td><td>A "small" always-on box for dashboards</td></tr>
+</tbody></table></div>
+<p>Proportions vary widely — specialist GPU clouds bill more simply than general clouds, which have more line items — but the point is that the non-GPU lines are not rounding errors.</p>
+
+<h2 id="stopped">2. Stopped vs terminated: the No.1 billing leak</h2>
+<ul>
+  <li><b>What happens when you stop.</b> On AWS, a stopped instance is not billed for compute, but its attached EBS volumes and any Elastic IPs keep billing. On many clouds a stopped or paused GPU instance bills at the same rate as running until it is <b>deleted</b>; some (e.g. OVHcloud "shelved") bill only the snapshot.</li>
+  <li><b>The orphan problem.</b> When an instance is deleted its volume is often kept by default. Orphaned volumes from last month's experiments are among the most common surprise charges.</li>
+  <li><b>Do the math.</b> Four 500 GB volumes = 2 TB. At $0.10–$0.20 per GB-month that is <b>$200–$400 per month</b> with no GPU running.</li>
+  <li><b>Block storage bills provisioned size, not data stored.</b> A 1 TB volume that is 10% full costs the same as a full one.</li>
+  <li><b>Capacity clouds.</b> On tight-capacity clouds, stopping a pod does not guarantee the same GPU is free when you resume — you may have to migrate or clone the volume anyway, so it is better to delete and keep checkpoints in object storage.</li>
+  <li><b>Specialist clouds differ.</b> RunPod states pods are billed by the second with no egress fees and no minimums; disk and deployment choices are separate meters.</li>
+</ul>
+
+<h2 id="storage">3. Storage: block, object, snapshots and checkpoints</h2>
+<div class="tbl"><table>
+<thead><tr><th>Storage type</th><th>Billed on</th><th>Typical trap</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td class="n">Block (EBS gp3, SSDs)</td><td>Provisioned GB-month, e.g. $0.08 (gp3) / $0.10 (gp2) per GB-month on AWS</td><td>Volumes left behind after deletion; over-provisioned sizes</td><td>Delete on termination; right-size; snapshot then delete</td></tr>
+<tr><td class="n">Object (S3 etc.)</td><td>GB stored + request and retrieval</td><td>Hourly checkpoints for days — dozens of multi-GB files</td><td>Keep last 2 + best; lifecycle rule to expire</td></tr>
+<tr><td class="n">Snapshots &amp; images</td><td>GB-month of snapshot data</td><td>One snapshot per experiment, never pruned</td><td>Audit quarterly; retention policy</td></tr>
+<tr><td class="n">Shared NVMe</td><td>Higher $/GB-month than object storage</td><td>Parking multiple FP16 checkpoints "for speed"</td><td>Keep top-2 checkpoints; move cold ones to object storage</td></tr>
+</tbody></table></div>
+<p>A training job that checkpoints every hour for three days writes 72 checkpoint files; at 10–140 GB each that is terabytes of object storage. Retention rules (keep the last two and the best) are the difference between dollars and hundreds of dollars.</p>
+
+<h2 id="egress">4. Egress, networking and cold-start pulls</h2>
+<ul>
+  <li><b>Ingress is usually free; egress is not.</b> AWS gives 100 GB/month free, then $0.09/GB for the first 10 TB/month to the internet in us-east-1. Specialist GPU clouds often waive or deeply discount egress — verify the exact product, because the waiver may not cover a separate storage or network service.</li>
+  <li><b>Weights are big.</b> Copying a 140 GB FP16 weight file from one cloud to another at $0.09/GB costs about $12.60; a frequent cross-cloud fine-tuning loop adds up fast.</li>
+  <li><b>Inter-region and cross-AZ traffic counts too</b> on general clouds, as do NAT gateways and load balancers (per-hour plus per-GB processing).</li>
+  <li><b>Cold-start pulls.</b> A frequent autoscaler with 30 GB+ custom images pays GPU time while the image pulls and the model loads. The GPU meter starts before the model is ready. Bake slim base images and cache weights in a regional volume.</li>
+  <li><b>Idle notebooks and zombie jobs.</b> A Jupyter/SSH pod left overnight bills at 100% for 0% utilization. Auto-stop watchdogs after 15–30 minutes idle are the cheapest fix on this list.</li>
+</ul>
+
+<h2 id="grain">5. Billing granularity: minutes versus seconds versus hours</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider / product</th><th>Published behavior</th><th>What it means for a 10-minute job</th></tr></thead>
+<tbody>
+<tr><td class="n">AWS EC2 On-Demand</td><td>Charges while running, 60-second minimum, then per-second (Linux)</td><td>Billed 10 minutes — stop promptly after the job</td></tr>
+<tr><td class="n">Azure VMs</td><td>Minute-level partial-hour charging documented</td><td>Billed per minute (check the size's rule)</td></tr>
+<tr><td class="n">Google Cloud GPUs</td><td>GPU is an additional charge to the machine type; Spot discounts 60–91% published</td><td>Billed per second; price the whole machine and interruption risk</td></tr>
+<tr><td class="n">RunPod Pods</td><td>Per-second billing, no egress fees, no minimums</td><td>Billed ~10 minutes; storage still separate</td></tr>
+<tr><td class="n">Hourly-billed clouds</td><td>Per-hour meter</td><td>A 10-minute job bills a full hour</td></tr>
+</tbody></table></div>
+<p>Billing granularity can dominate a short workload: a 61-second job and a 59-second job face different effective rates wherever a per-minute or hourly minimum applies. For every provider, ask whether image pull, health checks, endpoints or worker processes stay active after the visible job finishes — the billable state, not the log's last line, controls cost.</p>
+
+<h2 id="checklist">6. Invoice audit checklist</h2>
+<ol class="steps">
+  <li><b>List every volume and snapshot</b> with its attachment status; delete orphans, snapshot-then-delete cold data.</li>
+  <li><b>Check stopped instances for attached EBS and Elastic IPs</b> — those meters do not pause.</li>
+  <li><b>Set checkpoint retention</b> (last 2 + best) and an object-storage lifecycle rule.</li>
+  <li><b>Put an idle auto-stop on every notebook and dev pod</b> (15–30 minutes).</li>
+  <li><b>Shrink container images and cache model weights regionally</b> to cut cold-start GPU minutes.</li>
+  <li><b>Map every data path</b> — object storage to GPU, GPU to object storage, cross-zone, cross-region, public internet, NAT and load balancers — and mark which cross a billed boundary.</li>
+  <li><b>Separate subtotals:</b> resources during execution vs resources kept afterward; divide by productive GPU hours to get the true blended rate.</li>
+  <li><b>Compare provider toggles:</b> reserved public IPs, load balancers, monitoring and support tiers each have their own line.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Why am I still being billed after stopping my GPU instance?</summary><p>Stopping halts compute billing but attached disks, snapshots and reserved IP addresses keep billing until deleted. Many volumes are kept by default when an instance is deleted — four 500 GB volumes can cost $200–$400 a month with no GPU running.</p></details>
+  <details><summary>How is AWS EC2 GPU usage billed?</summary><p>Per second after a 60-second minimum each time the instance starts (Linux). EBS gp3 is $0.08/GB-month and gp2 $0.10 in us-east-1; data transfer out is $0.09/GB after 100 GB free per month for the first 10 TB to the internet.</p></details>
+  <details><summary>Do specialist GPU clouds charge egress?</summary><p>Many waive or discount outbound bandwidth (RunPod advertises no egress fees), unlike hyperscalers at around $0.09/GB. Check whether the waiver covers the exact product and destination, and whether separate storage or network services still charge.</p></details>
+  <details><summary>How do I reduce checkpoint storage costs?</summary><p>Set a retention rule to keep the last two checkpoints and the best one, and expire intermediate files with an object-storage lifecycle policy. A job checkpointing hourly for three days writes 72 files.</p></details>
+  <details><summary>What share of a GPU cloud bill is not the GPU?</summary><p>In a worked small-team invoice, GPU instance hours were about 55% of the total, with block storage ~12%, object storage ~8%, egress ~10%, snapshots ~4%, networking ~4% and CPU/support ~7%.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://gpueconomy.com/fees" target="_blank" rel="noopener nofollow">GPU Economy — GPU cloud fees beyond the hourly rate (13 Oct 2026)</a><span class="d">Provider-by-provider: egress, storage rates, stopped-VM behavior, billing step (AWS, Azure, RunPod, OVHcloud)</span></li>
+  <li><a class="t" href="https://computehunt.cloud/guides/cloud-gpu-hidden-costs-egress-storage" target="_blank" rel="noopener nofollow">ComputeHunt — Hidden Cloud GPU Costs: Storage, Egress &amp; Idle (8 Dec 2026)</a><span class="d">Stopped vs terminated 2 TB example, egress gap, idle notebooks, cold-start pulls</span></li>
+  <li><a class="t" href="https://opentencor.ai/guides/reading-a-gpu-cloud-invoice.html" target="_blank" rel="noopener nofollow">OpenTencor — Reading a GPU Cloud Invoice: Every Line Beyond GPU-Hours (18 Oct 2026)</a><span class="d">Invoice composition percentages, orphan volumes, checkpoint and snapshot traps</span></li>
+  <li><a class="t" href="https://geekchamp.com/how-to-work-out-the-all-in-cost-of-renting-gpus-in-the-cloud/" target="_blank" rel="noopener nofollow">GeekChamp — How to calculate the all-in cost of renting cloud GPUs (30 Oct 2026)</a><span class="d">Billing unit table (AWS per-second with 60 s minimum, Azure minutes, RunPod per second), storage and egress formula</span></li>
+  <li><a class="t" href="https://fastgpu.co/gpu-cloud-hidden-costs" target="_blank" rel="noopener nofollow">FastGPU — GPU cloud hidden costs: egress, billing increments and SLAs (29 Oct 2026)</a><span class="d">Per-hour vs per-second rounding; stopped machines keep billing disks</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-ai-finops-gpu-cost-allocation-chargeback-2026.html">AI FinOps and GPU Cost Allocation in 2027: Chargeback for Shared GPUs and LLM Spend — Vantage, CloudZero, Finout, Kubecost, OpenCost and Infracost</a><span class="d">A single 8-GPU node at $30 per GPU-hour costs $175,200 a month, and token invoices from OpenAI, Anthropic and Cursor never appear in the cloud bill. Fi…</span></li>
+  <li><a class="t" href="en-gpu-cluster-idle-utilization-scheduling-slurm-kueue-2027.html">GPU Idle Time Is the Bill: Cluster Utilization Benchmarks and Slurm vs Kubernetes (Kueue) Scheduling in 2027</a><span class="d">An 8× B300 node at $3.20 per GPU-hour costs $25.60/hour ($18,688/month) whether it is computing or waiting; 30% idle wastes $5,606 a month. Nine univer…</span></li>
+  <li><a class="t" href="en-serverless-gpu-cold-start-latency-keep-warm-cost-modal-runpod-baseten-2026.html">Serverless GPU Cold Start in 2027: Latency by Provider (Modal, RunPod, Baseten, Beam, Cloud Run) and the Keep-Warm Cost Math</a><span class="d">Cold-start latency decides whether a serverless GPU fits your app: Beam 2–3 s, Modal and RunPod 5–12 s, Baseten 16–60 s, Cloud Run 20–30 s, Replicate o…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,146 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,146 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language cost reference compiled on 2026-12-30 (KST). Provider billing rules and rates change; examples use US list prices in USD and exclude Korean VAT. Check your own provider's billing page for the exact stop/shelve/terminate definitions and rates.</div>

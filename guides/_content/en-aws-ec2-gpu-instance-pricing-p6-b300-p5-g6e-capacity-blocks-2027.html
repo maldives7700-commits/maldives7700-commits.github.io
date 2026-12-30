@@ -1,0 +1,123 @@
+<p class="lead">AWS sells GPU capacity four different ways, and on the same B300 chip the cheapest path is not on-demand. As of late December 2026, <b>p6-b300.48xlarge</b> (8× B300) lists <b>$142.416/hr</b> on-demand in us-east-1 — <b>$17.802 per GPU-hour</b> — while a <b>Capacity Block</b> reservation for the same instance lists <b>$129.168/hr</b> (<b>$16.146 per accelerator-hour</b>). The H100 generation tells the same story with a wider gap: p5.48xlarge is <b>$6.88/GPU-hr</b> on-demand versus <b>$5.970/GPU-hr</b> in a Capacity Block, and spot has traded near $20/hr for the whole 8-GPU node. This guide puts every current EC2 GPU list price, the Capacity Block schedule (including the <b>7 January 2027</b> update to P6-B200), and the break-even math in one place.</p>
+
+<div class="facts"><dl>
+  <div><dt>Prices checked</dt><dd>29–30 December 2026 (USD, Linux, shared tenancy, us-east-1 unless noted; AWS public price list and Capacity Blocks pricing page)</dd></div>
+  <div><dt>B300 (8 GPU)</dt><dd>p6-b300.48xlarge · on-demand <b>$142.416/hr</b> ($17.802/GPU-hr) · Capacity Block <b>$129.168/hr</b> ($16.146) · spot listed ~$64.43/hr</dd></div>
+  <div><dt>B200 (8 GPU)</dt><dd>p6-b200.48xlarge · on-demand <b>$113.9328/hr</b> ($14.2416/GPU-hr) · Capacity Block $14.208 → <b>$15.629 from 7 Jan 2027</b></dd></div>
+  <div><dt>H200 (8 GPU)</dt><dd>p5e.48xlarge / p5en.48xlarge · on-demand <b>$63.296/hr</b> ($7.912/GPU-hr) · Capacity Block $6.866 (p5e) / $7.895 (p5en) per accelerator-hr</dd></div>
+  <div><dt>H100 (8 or 1 GPU)</dt><dd>p5.48xlarge <b>$55.04/hr</b> ($6.88/GPU-hr) · p5.4xlarge $6.88/hr · Capacity Block $5.970/accelerator-hr · spot ~$20.00/hr for 8 GPUs</dd></div>
+  <div><dt>L40S (1–8 GPU)</dt><dd>g6e.xlarge <b>$1.861/hr</b> · g6e.48xlarge $30.131/hr (8 GPU, $3.77/GPU-hr) · spot from ~$1.18/hr (xlarge, varies)</dd></div>
+  <div><dt>Capacity Blocks</dt><dd>Up-front reservation fee + separate OS fee; charged at the rate in effect when you buy; 1–14 day (or longer) blocks; capacity is reserved for you</dd></div>
+  <div><dt>Billing grain</dt><dd>On-Demand: per second after a 60-second minimum each start (Linux) · storage (EBS), egress and other services billed separately</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="table">1. EC2 GPU on-demand list prices (us-east-1, Linux)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Instance</th><th>GPU (count)</th><th>vCPU / RAM</th><th>Per instance-hour</th><th>Per GPU-hour</th><th>Spot (observed)</th></tr></thead>
+<tbody>
+<tr><td class="n">p6-b300.48xlarge</td><td>8× B300 (288 GB)</td><td>192 / 4,096 GiB</td><td><b>$142.416</b></td><td><b>$17.802</b></td><td>~$64.43</td></tr>
+<tr><td class="n">p6-b200.48xlarge</td><td>8× B200 (180 GB)</td><td>192 / 4,096 GiB</td><td><b>$113.9328</b></td><td><b>$14.2416</b></td><td>—</td></tr>
+<tr><td class="n">p5en.48xlarge</td><td>8× H200 (141 GB)</td><td>192 / 2,048 GiB</td><td>$63.296</td><td>$7.912</td><td>~$38.57</td></tr>
+<tr><td class="n">p5e.48xlarge</td><td>8× H200 (141 GB)</td><td>192 / 2,048 GiB</td><td>$63.296</td><td>$7.912</td><td>~$38.37</td></tr>
+<tr><td class="n">p5.48xlarge</td><td>8× H100 (80 GB)</td><td>192 / 2,048 GiB</td><td><b>$55.04</b></td><td><b>$6.88</b></td><td>~$20.00</td></tr>
+<tr><td class="n">p5.4xlarge</td><td>1× H100 (80 GB)</td><td>16 / 256 GiB</td><td>$6.88</td><td>$6.88</td><td>~$5.37</td></tr>
+<tr><td class="n">g6e.xlarge</td><td>1× L40S (48 GB)</td><td>4 / 32 GiB</td><td>$1.861</td><td>$1.861</td><td>~$1.18</td></tr>
+<tr><td class="n">g6e.4xlarge</td><td>1× L40S</td><td>16 / 128 GiB</td><td>$3.004</td><td>$3.004</td><td>~$1.70</td></tr>
+<tr><td class="n">g6e.12xlarge</td><td>4× L40S</td><td>48 / 384 GiB</td><td>$10.493</td><td>$2.62</td><td>~$5.40</td></tr>
+<tr><td class="n">g6e.48xlarge</td><td>8× L40S</td><td>192 / 1,536 GiB</td><td>$30.131</td><td>$3.77</td><td>~$5.23</td></tr>
+</tbody></table></div>
+<p>Spot prices are not published as a rate card — they move with supply and demand and differ by Availability Zone — so treat the spot column as a snapshot of an aggregator's reading on 29 December 2026, not a quote. Two oddities in the on-demand table are worth knowing: p5e and p5en carry the same list price in us-east-1 ($63.296/hr), and a single-GPU p5.4xlarge costs the same per GPU-hour as the 8-GPU p5.48xlarge.</p>
+<p class="notebox"><b>Per-GPU-hour is our arithmetic.</b> AWS publishes an instance-hour price for the whole machine. Dividing by the GPU count spreads host vCPU, RAM, local NVMe and networking across the GPUs — the same method every price tracker uses, so the numbers compare cleanly with other clouds.</p>
+
+<h2 id="capacity-blocks">2. Capacity Blocks: the reserved-by-the-hour option</h2>
+<p>Capacity Blocks for ML let you reserve a specific instance for a contiguous block of hours (typically up to 14 days, starting at a future date). You pay a <b>reservation fee up front</b>, plus an <b>operating system fee</b> for the hours the instance runs. Prices are adjusted monthly based on supply and demand; the block is billed at the rate in effect when you purchase it, even if the block starts after the next price change.</p>
+<div class="tbl"><table>
+<thead><tr><th>Instance</th><th>Accelerator</th><th>Per accelerator-hour</th><th>Per instance-hour</th><th>Example regions (Dec 2026)</th></tr></thead>
+<tbody>
+<tr><td class="n">p6-b300.48xlarge</td><td>8× B300</td><td><b>$16.146</b> (GovCloud $16.819)</td><td>$129.168</td><td>N. Virginia, Oregon, Seoul, Tokyo, London, Jakarta</td></tr>
+<tr><td class="n">p6-b200.48xlarge</td><td>8× B200</td><td>$14.208 → <b>$15.629 from 7 Jan 2027</b></td><td>$113.666 → $125.032</td><td>N. Virginia, Ohio, Oregon, Mumbai, Stockholm, Paris…</td></tr>
+<tr><td class="n">p5en.48xlarge</td><td>8× H200</td><td><b>$7.895</b></td><td>$63.158</td><td>N. Virginia, Ohio, Oregon, Seoul, Tokyo, London…</td></tr>
+<tr><td class="n">p5e.48xlarge</td><td>8× H200</td><td>$6.866</td><td>$54.924</td><td>Ohio, Oregon, Tokyo, Sydney, London, Stockholm…</td></tr>
+<tr><td class="n">p5.48xlarge</td><td>8× H100</td><td>$5.970</td><td>$47.757</td><td>N. Virginia, Ohio, Oregon, Tokyo, Sydney, London…</td></tr>
+<tr><td class="n">p5.4xlarge</td><td>1× H100</td><td>$5.970</td><td>$5.970</td><td>N. Virginia, Ohio, Oregon, Tokyo, Sydney, London…</td></tr>
+<tr><td class="n">p4de.24xlarge</td><td>8× A100 80 GB</td><td>$2.546</td><td>$20.37</td><td>Standard AWS regions</td></tr>
+<tr><td class="n">u-p6e-gb200x72</td><td>72× B200 (GB200 NVL72)</td><td>$10.582</td><td>$761.904</td><td>Dallas Local Zone</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>7 January 2027 change.</b> AWS's Capacity Blocks pricing page states that hourly rates for <b>P6-B200</b> rise to <b>$15.629 per accelerator-hour</b> in every available region except Asia Pacific (Mumbai) and Asia Pacific (Hyderabad). All other Capacity Block prices — and fixed-price models such as On-Demand and Savings Plans — remain unchanged.</li>
+  <li><b>Capacity Blocks vs On-Demand.</b> For p6-b300 the block saves about <b>9.3%</b> per GPU-hour ($16.146 vs $17.802); for p5 the saving is <b>13.2%</b> ($5.970 vs $6.88); for p5en only <b>0.2%</b> ($7.895 vs $7.912). You buy convenience and guaranteed capacity more than a deep discount.</li>
+  <li><b>Supported families.</b> P4d, P4de, P5, P5e, P5en, P6-B200, P6-B300, P6e-GB200 and Trainium (Trn1, Trn2).</li>
+  <li><b>Seoul.</b> Capacity Blocks for p6-b300 and p5en are listed for Asia Pacific (Seoul) at the same USD rates as US regions.</li>
+</ul>
+
+<h2 id="savings-plans">3. Reserved Instances and Savings Plans</h2>
+<p>AWS does not publish a single headline discount for GPU Savings Plans, and the public trackers show why: for several P5 sizes there is no 1-year no-upfront reserved rate listed at all, while G6e does have one. The pattern to expect:</p>
+<div class="tbl"><table>
+<thead><tr><th>Instance</th><th>On-demand /hr</th><th>1-yr reserved (no upfront) /hr</th><th>Discount</th></tr></thead>
+<tbody>
+<tr><td class="n">g6e.xlarge</td><td>$1.861</td><td>$1.172</td><td>37%</td></tr>
+<tr><td class="n">g6e.2xlarge</td><td>$2.242</td><td>$1.413</td><td>37%</td></tr>
+<tr><td class="n">g6e.12xlarge</td><td>$10.493</td><td>$6.61</td><td>37%</td></tr>
+<tr><td class="n">g6e.48xlarge</td><td>$30.131</td><td>$18.983</td><td>37%</td></tr>
+<tr><td class="n">p5.48xlarge</td><td>$55.04</td><td>not listed in this snapshot</td><td>—</td></tr>
+<tr><td class="n">p6-b300.48xlarge</td><td>$142.416</td><td>not listed in this snapshot</td><td>—</td></tr>
+</tbody></table></div>
+<p>Compute Savings Plans apply across families and regions but cover only the compute portion up to your commitment; they are the flexible choice when workloads move between G6e and P5. Capacity Reservations (on-demand capacity reservations) and Reserved Instances tie you to a specific family and region. If your peak is 24/7 and predictable, 1-year no-upfront at ~37% off (G6e) beats spot in certainty; if it is bursty, spot or Capacity Blocks win.</p>
+
+<h2 id="monthly">4. Worked monthly bills (730 hours)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Workload</th><th>On-Demand</th><th>Capacity Block rate</th><th>Spot (snapshot)</th></tr></thead>
+<tbody>
+<tr><td class="n">1× p6-b300 node (8× B300), 730 h</td><td>$103,964</td><td><b>$94,293</b></td><td>$47,032</td></tr>
+<tr><td class="n">1× p5 node (8× H100), 730 h</td><td>$40,179</td><td><b>$34,863</b></td><td>$14,601</td></tr>
+<tr><td class="n">1× p5en node (8× H200), 730 h</td><td>$46,206</td><td><b>$46,105</b></td><td>$28,159</td></tr>
+<tr><td class="n">1× g6e.xlarge (1× L40S), 730 h</td><td>$1,359</td><td>—</td><td>$860</td></tr>
+<tr><td class="n">4× g6e.xlarge (4× L40S), 730 h</td><td>$5,434</td><td>—</td><td>~$3,440</td></tr>
+<tr><td class="n">100 h p6-b300 (fine-tune batch)</td><td>$14,242</td><td><b>$12,917</b></td><td>$6,443</td></tr>
+</tbody></table></div>
+<p>These figures are compute only. Add EBS (gp3 $0.08/GB-month), S3 storage, data transfer out ($0.09/GB after the 100 GB free tier to the internet), and any AWS Support plan. A 30 TB dataset pulled from S3 into a p6 node inside the same Region does not incur internet egress, but S3 GET requests and cross-AZ traffic can still appear on the bill.</p>
+
+<h2 id="checklist">5. Choosing the right purchase option</h2>
+<ol class="steps">
+  <li><b>Is the workload interruptible?</b> Fine-tuning with checkpointing, batch inference and rendering tolerate a 2-minute spot notice. Serving with strict latency SLAs usually does not, unless the service can drain and retry.</li>
+  <li><b>Can you plan 1–14 days ahead?</b> If yes, Capacity Blocks lock capacity at a small discount and remove the "insufficient capacity" risk that plagues on-demand GPU launches.</li>
+  <li><b>Is it steady 24/7 for a year?</b> G6e Savings Plans / Reserved Instances cut ~37%. For P5/P6 the discount exists in the console but is not always listed in public trackers — price it in the AWS Pricing Calculator.</li>
+  <li><b>Do you need one GPU or eight?</b> p5.4xlarge (1× H100) costs the same per GPU-hour as the 8-GPU node, so small workloads do not pay a penalty for buying one card.</li>
+  <li><b>Check the Region.</b> Capacity Block availability differs by Region (Seoul has p6-b300 and p5en but is not listed for p5e). On-demand prices also differ by Region — check the Seoul price file, not us-east-1.</li>
+  <li><b>Watch the January 2027 Capacity Block update.</b> If you are buying P6-B200 blocks, the rate rises to $15.629 per accelerator-hour on 7 January 2027; blocks bought before then keep the purchased rate.</li>
+  <li><b>Do not forget the OS fee</b> on Capacity Blocks, and remember that stopped instances still bill attached EBS volumes and Elastic IPs.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does an AWS B300 GPU cost per hour in 2027?</summary><p>On-demand, p6-b300.48xlarge lists $142.416 per instance-hour in us-east-1, which is $17.802 per GPU-hour for the 8-GPU node. A Capacity Block for the same instance is $16.146 per accelerator-hour ($129.168 per instance-hour). Spot has traded near $64/hr for the whole node.</p></details>
+  <details><summary>What changes in AWS Capacity Blocks pricing on 7 January 2027?</summary><p>Hourly rates for P6-B200 instances rise to $15.629 per accelerator-hour in all available Regions except Asia Pacific (Mumbai) and Asia Pacific (Hyderabad). All other Capacity Block prices and fixed-price models such as On-Demand and Savings Plans stay unchanged.</p></details>
+  <details><summary>Is a Capacity Block cheaper than on-demand EC2?</summary><p>Usually a little: about 9% for p6-b300 ($16.146 vs $17.802 per GPU-hour), 13% for p5 ($5.970 vs $6.88) and only 0.2% for p5en ($7.895 vs $7.912). Its bigger value is guaranteed capacity for a known window.</p></details>
+  <details><summary>How is EC2 GPU usage billed?</summary><p>On-Demand Linux instances bill per second after a 60-second minimum each time the instance starts; the instance price covers vCPU, RAM and local NVMe instance store. EBS, S3, data transfer and support are separate line items.</p></details>
+  <details><summary>Are there GPU Capacity Blocks in the Seoul Region?</summary><p>Yes — as of December 2026 AWS lists p6-b300.48xlarge and p5en.48xlarge Capacity Blocks for Asia Pacific (Seoul) at the same USD rates as US Regions. Availability changes; check the Capacity Blocks pricing page and the EC2 console before planning.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aws.amazon.com/ec2/pricing/on-demand/" target="_blank" rel="noopener nofollow">AWS — Amazon EC2 On-Demand Pricing</a><span class="d">Official on-demand rates; public price list files for us-east-1 (published 3 Dec 2026)</span></li>
+  <li><a class="t" href="https://aws.amazon.com/ec2/capacityblocks/pricing/" target="_blank" rel="noopener nofollow">AWS — Amazon EC2 Capacity Blocks for ML Pricing</a><span class="d">Per-accelerator and per-instance reservation rates; 7 Jan 2027 P6-B200 update; regional availability including Seoul</span></li>
+  <li><a class="t" href="https://awslabs.github.io/accelerated-compute-tutorials/ai-infra/capacity-blocks-guide/" target="_blank" rel="noopener nofollow">AWS Labs — Capacity Blocks for ML Practical Guide</a><span class="d">Supported instances (P4d–P6e-GB200, Trn1/Trn2), rate table, OS fee billed separately</span></li>
+  <li><a class="t" href="https://gpu.gl/provider/aws/" target="_blank" rel="noopener nofollow">gpu.gl — AWS GPU prices per GPU-hour</a><span class="d">Per-GPU-hour conversion from AWS price list files, fetched 29 Dec 2026</span></li>
+  <li><a class="t" href="https://instances.usage.ai/aws/ec2/category/gpu" target="_blank" rel="noopener nofollow">Usage AI — AWS EC2 GPU instance prices and specs</a><span class="d">On-demand, spot and 1-year reserved snapshot, updated 29 Dec 2026</span></li>
+  <li><a class="t" href="https://gpusmith.com/articles/en/aws-gpu-instance-pricing" target="_blank" rel="noopener nofollow">GPUSmith — AWS GPU Instance Pricing 2026</a><span class="d">Capacity Block rate history (July → October → December 2026)</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-cheapest-gpu-for-llm-inference-a100-l40s-h100-h200-mi300x-2026.html">Cheapest GPU for LLM Inference in 2027: A100, L40S, H100, H200 and MI300X Rentals, tok/s and Cost per Token (Dec 2026)</a><span class="d">A100 80GB rents from about $0.48/hr (community clouds) to $1.65/hr and remains the value pick for 7B–14B models; L40S ($0.69–$1.25) suits mid-size FP8…</span></li>
+  <li><a class="t" href="en-8xb300-288gb-hbm-model-fit-concurrency-2027.html">What Fits on One 8× B300 Server in 2027: 2,304 GB HBM, DeepSeek V4, Kimi K3.1 and 70B Fit, KV Cache Math and Max Concurrent Users</a><span class="d">One 8× B300 node has 2,304 GB of HBM3e (2,074 GB usable at 90%). At FP4+FP8, DeepSeek-V4-Pro (1.6T/49B) needs about 4 GPUs, GLM-5.4 (754B) fits on 4 at…</span></li>
+  <li><a class="t" href="en-h100-vs-b200-vs-b300-llm-inference-cost-per-million-tokens-2026.html">H100 vs B200 vs B300 for LLM Inference: Measured tok/s, VRAM Fit and Cost per Million Output Tokens (Dec 2026)</a><span class="d">For 27B models H100 wins per token ($0.61 vs B200 $0.86) because it costs 2.6× less per hour and delivers 69% of B200&#x27;s throughput. For 70B FP8, one 28…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,146 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,146 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language cost reference compiled on 2026-12-30 (KST). AWS list prices, spot prices and Capacity Block rates change; USD prices exclude Korean VAT and card fees. Instance-hour and per-GPU-hour figures for Regions outside us-east-1 differ — confirm in the AWS Pricing Calculator and the console for your Region before committing.</div>

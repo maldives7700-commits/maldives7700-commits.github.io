@@ -1,0 +1,95 @@
+<p class="lead">Managed vector databases do not bill per vector — they bill per <b>read unit</b> (Pinecone), per <b>compute unit</b> (Zilliz Cloud), per <b>vector dimension</b> (Weaviate) or per <b>vCPU-hour</b> (Qdrant). On the same 10-million-vector corpus (1,536 dimensions, about 61 GB of raw vectors) with one million reads a month, the bills range from roughly <b>$75/month</b> (Weaviate Flex) to <b>$982/month</b> (Pinecone Standard in a single namespace) — because Pinecone's query charge scales with <b>namespace size</b>: one query costs 1 read unit per GB of namespace, so stuffing all 10M vectors in one namespace makes every query 61 read units. This guide lays out each vendor's published rates, a worked 10M-vector bill and the sharding/quantisation levers that move it most.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 · Pinecone, Zilliz, Weaviate and Qdrant pricing pages as verified Nov–Dec 2026 (Platform Monkey 8 Nov, WorkflowStack 10 Nov, AICheap 3 Nov)</dd></div>
+  <div><dt>Pinecone</dt><dd>Starter free (2 GB, 1M RU, 2M WU) · Builder <b>$20/mo</b> flat (10 GB, 5M WU, 2M RU) · Standard <b>$50/mo min</b>: storage $0.33/GB-mo, writes $4–$4.50/M WU, reads $16–$18/M RU · Enterprise $500/mo min, 99.95% SLA</dd></div>
+  <div><dt>Zilliz Cloud (Milvus)</dt><dd>Free 5 GB + 2.5M vCUs/mo · Serverless <b>$4 per million vCUs</b> · Dedicated Standard from <b>$126/mo</b>, Enterprise from $197/mo · serving $0.273/CU-hr, storage $0.025/GB-mo</dd></div>
+  <div><dt>Weaviate Cloud</dt><dd>Free 100K objects · Flex from <b>$45/mo</b> minimum · <b>$0.00465 per 1M vector dimensions</b> + storage $0.12/GiB + backups $0.03036/GiB · Premium from $400/mo</dd></div>
+  <div><dt>Qdrant Cloud</dt><dd>Free single node (0.5 vCPU, 1 GB RAM, 4 GB disk) · Standard usage-based hourly (vCPU, memory, disk, backup) via calculator — <b>no public rate card</b> · serverless on waitlist</dd></div>
+  <div><dt>Billing quirks</dt><dd>Pinecone: 1 RU per 1 GB of namespace size, min 0.25 RU/query; upsert 1 WU per KB, min 5 WU/request · Weaviate: 1,536-d embeddings cost ~2× 768-d · Zilliz: reads scale with data scanned</dd></div>
+  <div><dt>Worked 10M × 1,536-d</dt><dd>~61 GB raw vectors · Weaviate Flex <b>~$78/mo</b> · Zilliz storage $1.54 + serverless queries · Pinecone storage $20 + reads <b>$982</b> in one namespace (or ~$98 in 1M-vector namespaces)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="table">1. Plans and published rates</h2>
+<div class="tbl"><table>
+<thead><tr><th>Vendor</th><th>Free tier</th><th>Paid entry</th><th>Billing unit</th><th>Published unit rates</th></tr></thead>
+<tbody>
+<tr><td class="n">Pinecone</td><td>Starter: 2 GB, 1M reads, 2M writes/mo, 1 GB egress, us-east-1 only</td><td>Builder $20/mo flat; Standard $50/mo minimum usage</td><td>Read units, write units, storage, egress</td><td>Storage $0.33/GB-mo · writes $4–$4.50/M · reads $16–$18/M · egress 100 GB then $0.10/GB · bulk import $0.25/GB</td></tr>
+<tr><td class="n">Zilliz Cloud</td><td>5 GB, 2.5M vCUs/mo, 5 collections</td><td>Serverless $4/M vCUs · Dedicated from $126/mo</td><td>vCUs (serverless) or CU-hours (dedicated)</td><td>Serving $0.273/CU-hr · tiered storage CU $0.41/CU-hr · storage $0.025/GB-mo · transfer first 100 GB free, then $0.09/GB (NA/EU) or $0.14/GB (Asia)</td></tr>
+<tr><td class="n">Weaviate</td><td>100K objects, 1 collection, 3 tenants, 1 GB / 10 GB</td><td>Flex from $45/mo minimum</td><td>Vector dimensions, storage GiB, backup GiB</td><td>$0.00465 per 1M dimensions · storage $0.12/GiB · backups $0.03036/GiB</td></tr>
+<tr><td class="n">Qdrant</td><td>Single node 0.5 vCPU / 1 GB / 4 GB disk</td><td>Usage-based hourly; Premium quote</td><td>vCPU, memory, disk, backups, inference tokens</td><td>No public rate card — use the calculator; Premium minimum unpublished</td></tr>
+</tbody></table></div>
+
+<h2 id="worked">2. Worked bill: 10M vectors × 1,536 dimensions, 1M reads/month</h2>
+<p>Raw vector data is 10,000,000 × 1,536 × 4 bytes = <b>61.44 GB</b> (about 57.2 GiB). Metadata adds more. One million top-10 queries a month.</p>
+<div class="tbl"><table>
+<thead><tr><th>Vendor configuration</th><th>Storage</th><th>Reads / queries</th><th>Approx. total / month</th></tr></thead>
+<tbody>
+<tr><td class="n">Weaviate Flex (dimension-billed)</td><td>$6.86 (57.2 GiB × $0.12) + backups</td><td>15,360 × $0.00465 = <b>$71.42</b> (dimension charge)</td><td><b>~$78</b></td></tr>
+<tr><td class="n">Zilliz Serverless</td><td>$1.54 (61.4 GB × $0.025)</td><td>~$300 per 1M reads on a 10M index (docs: 25M vCUs = $100 on 1M, $300 on 10M)</td><td><b>~$302</b></td></tr>
+<tr><td class="n">Pinecone Standard — one namespace</td><td>$20.26 (61.4 GB × $0.33)</td><td>61.4 RU/query × 1M = 61.4M RU × $16/M = <b>$982</b></td><td><b>~$1,002</b></td></tr>
+<tr><td class="n">Pinecone Standard — ten 1M namespaces</td><td>$20.26</td><td>6.14 RU/query × 1M = 6.14M RU × $16/M = <b>$98</b></td><td><b>~$118</b></td></tr>
+<tr><td class="n">Qdrant Cloud</td><td colspan="2">Calculator only; a dedicated cluster with memory to hold 61 GB of vectors plus replicas</td><td>quote</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Pinecone's namespace-size tax is the single biggest lever in this table.</b> Because a query costs 1 read unit per GB of the namespace being searched (minimum 0.25 RU), splitting a 10M-vector index into ten 1M-vector namespaces — one per tenant, product line or language — cuts the read bill by 10× provided each query knows which namespace to hit. A single global namespace pays for the whole corpus on every query.</p>
+
+<h2 id="writes">3. Don't forget writes and imports</h2>
+<ul>
+  <li><b>Pinecone writes:</b> an upsert uses 1 write unit per KB of the request with a minimum of 5 WU per request; overwriting a record also charges for the size of the record replaced. Loading 10M records of ~7 KB is ~70M WU — about <b>$280–$315</b> on Standard at $4–$4.50 per million, a one-time cost that exceeds a year of Weaviate's dimension charge.</li>
+  <li><b>Pinecone bulk import</b> bills $0.25 per GB (the former $250 bulk-import credit expired 1 November 2026).</li>
+  <li><b>Zilliz write vCUs:</b> 0.25 vCU per KB (1 KB = 1,024 bytes), so 70 GB of upserts is about 17.5M vCUs (~$70 at $4/M).</li>
+  <li><b>Weaviate backups</b> are billed on top: $0.03036 per GiB with 7-day retention on Flex and 30/45 days on Premium.</li>
+  <li><b>Egress:</b> Pinecone includes 100 GB/month on Standard then $0.10/GB; Zilliz gives 100 GB free then $0.09/GB (NA/EU) or $0.14/GB (Asia/Oceania), with private-endpoint traffic exempt.</li>
+</ul>
+
+<h2 id="valuation">4. Quantisation and tiering change the dimension bill</h2>
+<ul>
+  <li><b>Weaviate meters dimensions, so compression matters literally.</b> Its docs note vector-dimension pricing varies by index type and compression method; 1,536-d embeddings cost about 2× what 768-d costs before any quantisation.</li>
+  <li><b>Zilliz tiered storage</b> packs 40M vectors per CU ($5 per million vectors/month at 768-d) versus 2M per CU performance-optimised ($63 per million) — a 12× gap for cold data with 100–1,000 ms latency.</li>
+  <li><b>Pinecone Serverless</b> has no capacity planning and is the easiest to start, but volume discounts only come with Enterprise committed use ($6–$6.75/M WU, $24–$27/M RU).</li>
+  <li><b>Qdrant's open-source route:</b> Apache-2.0 engine; self-hosting on a Postgres-class VM or Neon/Supabase (pgvector at $0.35/GB-mo plus compute from $0.106/CU-hr) is often the cheapest option below a few million vectors.</li>
+</ul>
+
+<h2 id="checklist">5. Checklist before choosing</h2>
+<ol class="steps">
+  <li><b>Model your query rate × namespace size</b> for Pinecone; shard namespaces if one namespace would exceed a few GB.</li>
+  <li><b>Count the write load</b> — initial ingest and re-embedding after a model change are billed per KB.</li>
+  <li><b>Check the dimension charge</b> on Weaviate: 1,536-d is double 768-d; quantisation reduces it.</li>
+  <li><b>Estimate scans</b> on Zilliz Serverless with its calculator; reads scale with data scanned, not vectors stored.</li>
+  <li><b>Get a Qdrant calculator quote</b> for a realistic HA cluster (2 replicas) before comparing.</li>
+  <li><b>Do not ignore egress</b> — returning large payloads or syncing across regions adds per-GB charges.</li>
+  <li><b>For small corpora (&lt; a few million vectors)</b>, pgvector on managed Postgres is usually cheaper than any managed vector DB.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Why is Pinecone's bill so high for a large namespace?</summary><p>A Pinecone query uses 1 read unit per GB of namespace size (minimum 0.25 RU), so a 61 GB namespace costs 61 read units per query. One million queries at $16 per million read units is about $982. Splitting into ten ~6 GB namespaces cuts the read bill to about $98.</p></details>
+  <details><summary>How does Weaviate Cloud price vectors?</summary><p>Weaviate bills per vector dimension: from $0.00465 per million dimensions on Flex, plus storage from $0.12/GiB and backups from $0.03036/GiB, with a $45/month minimum. For 10M × 1,536 dimensions the dimension charge is about $71.42/month.</p></details>
+  <details><summary>How much does Zilliz Cloud serverless cost to query?</summary><p>$4 per million vCUs; reads scale with the data scanned. Zilliz's cost docs give about $100 for 1M reads over 1M 1,536-dim vectors and about $300 over 10M vectors.</p></details>
+  <details><summary>Does Qdrant Cloud publish its prices?</summary><p>Not as a rate card. Qdrant Cloud bills vCPU, memory, disk, backups and paid inference tokens hourly and asks you to size a cluster with its calculator; Premium has an unpublished minimum spend.</p></details>
+  <details><summary>What is the cheapest managed option for 10 million vectors?</summary><p>Among published prices in this comparison, Weaviate Flex at about $78/month for 10M × 1,536-d with 1M queries is the lowest; sharded Pinecone (~$118) is next; Zilliz Serverless (~$302) and single-namespace Pinecone (~$1,002) are higher. Self-hosted pgvector can be cheaper still.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://zilliz.com/pricing" target="_blank" rel="noopener nofollow">Zilliz Cloud Pricing</a><span class="d">Free tier, Serverless $4/M vCUs, Dedicated from $126/$197, per-million-vector rates by cluster type</span></li>
+  <li><a class="t" href="https://platform-monkey.com/guides/vector-databases-compared" target="_blank" rel="noopener nofollow">Platform Monkey — Vector Databases in 2026: Pinecone vs Milvus/Zilliz vs Qdrant vs Weaviate vs pgvector (8 Nov 2026)</a><span class="d">Plan tables, SKU list prices, billing units, free tiers</span></li>
+  <li><a class="t" href="https://workflowstackai.com/blog/pinecone-vs-weaviate-vs-qdrant-vs-milvus-vector-database-2026" target="_blank" rel="noopener nofollow">WorkflowStack AI — Pinecone vs Weaviate vs Qdrant vs Milvus: 2026 Costs (10 Nov 2026)</a><span class="d">Pinecone read/write unit rules, Weaviate dimension and storage rates, Zilliz serverless read examples</span></li>
+  <li><a class="t" href="https://www.ciopages.com/trackers/vendor-list-prices/vector-database" target="_blank" rel="noopener nofollow">CIOPages — Vector Database Vendor List Prices</a><span class="d">Published list prices per vendor with source reads</span></li>
+  <li><a class="t" href="https://aicheap.dev/en/c/vector-db/" target="_blank" rel="noopener nofollow">AICheap — Managed Vector Databases Pricing Comparison (3 Nov 2026)</a><span class="d">Weaviate plan specs and prices</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-amazon-s3-vectors-bedrock-knowledge-bases-pricing-2027.html">Amazon S3 Vectors and Bedrock Knowledge Bases Pricing in 2027: $0.06/GB Storage and $2.66–$82.09 per Million Queries by Index Size</a><span class="d">S3 Vectors stores embeddings at $0.06/GB-month (10M 1,024-dim vectors ≈ $2.99/mo) and writes at $0.20/GB (128 KB minimum per PUT). Queries cost $2.50 p…</span></li>
+  <li><a class="t" href="en-graphrag-knowledge-graph-database-pricing-neo4j-aura-memgraph-neptune-2027.html">GraphRAG Knowledge Graph Database Pricing in 2027: Neo4j AuraDB ($0.09–$0.20/GB-hr), FalkorDB ($73–$350/mo), Amazon Neptune ($0.348/hr + I/O $0.20/M) and Memgraph on a 10 GB Graph</a><span class="d">Neo4j AuraDB charges provisioned memory at $0.09/GB-hour (Professional, min 1 GB ≈ $65.70/mo) or $0.20/GB-hour (Business Critical, min 2 GB, 99.95% SLA…</span></li>
+  <li><a class="t" href="en-managed-postgres-korea-tax-invoice-pricing-2027.html">Managed Postgres With a Korean Tax Invoice in 2027: OnPod vs Neon, Supabase, Aurora and Cloud SQL — Storage, Connections, PITR and Monthly Bills</a><span class="d">OnPod gives a Korean-tax-invoice managed Postgres: free Dev 10GB, Basic ₩27,000/mo (50GB), Pro ₩378,000, Business ₩708,750, with per-minute backups, 7-…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,146 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,146 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Managed vector database pricing changes often and some vendors quote only through a calculator or sales; USD list prices exclude Korean VAT and card fees. Run the vendors' own calculators with your dimensions, metadata size and query rate before committing.</div>

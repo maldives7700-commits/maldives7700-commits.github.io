@@ -1,0 +1,102 @@
+<p class="lead">Amazon S3 Vectors is the cheapest place to park embeddings — <b>$0.06 per GB-month</b>, so ten million 1,024-dimension vectors cost about <b>$3 a month</b> — and the most surprising to query. Each query is billed for the <b>whole index it searches</b> (vector data, key and filterable metadata), not for what it returns. The rate falls as the index grows: <b>$0.004 per TB</b> for the first 100,000 vectors, $0.002 per TB up to 10 million, and <b>$0.0004 per TB</b> above 10 million after AWS's 16 June 2026 cut. With 1,024-dim vectors that works out to <b>$2.66 per million queries</b> on a 10K index, <b>$11.17</b> on a 1M index and <b>$82.09</b> on a 10M index. This guide prices S3 Vectors, its Bedrock Knowledge Bases integration, and the filterable/non-filterable metadata decision that moves the bill most.</p>
+
+<div class="facts"><dl>
+  <div><dt>Prices checked</dt><dd>30 December 2026 · US East (N. Virginia) list rates, Amazon S3 pricing page (Vectors tab) and AWS price list</dd></div>
+  <div><dt>Storage</dt><dd><b>$0.06 / GB-month</b> of logical size = vector data (4 bytes per dimension) + metadata + key</dd></div>
+  <div><dt>Writes (PUT)</dt><dd><b>$0.20 / GB</b> uploaded · each PutVectors call billed at a <b>128 KB minimum</b> · up to 500 vectors per call</dd></div>
+  <div><dt>Queries</dt><dd><b>$2.50 per million</b> QueryVectors requests + data processed: $0.004/TB (first 100K vectors), $0.002/TB (100K–10M), <b>$0.0004/TB</b> (&gt;10M, since 16 Jun 2026)</dd></div>
+  <div><dt>Data returned</dt><dd>$0.01 / GB · first <b>512 KB</b> of each query response free — a top-10 with text chunks almost never pays</dd></div>
+  <div><dt>What is scanned</dt><dd>Vector data + key + <b>filterable</b> metadata only · metadata marked <b>non-filterable</b> is stored and returned but never scanned</dd></div>
+  <div><dt>Bedrock Knowledge Bases</dt><dd>Choose an S3 vector bucket as the vector store · semantic search only (no hybrid) · 1 KB custom metadata, 35 keys per vector, float vectors only</dd></div>
+  <div><dt>Metadata filters</dt><dd>Since 30 September 2026 filters apply <b>before</b> the search at no extra cost — a selective filter no longer returns fewer results than top-K</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="meters">1. The four meters and what each one actually counts</h2>
+<div class="tbl"><table>
+<thead><tr><th>Meter</th><th>Rate (us-east-1)</th><th>Billed on</th><th>What usually surprises people</th></tr></thead>
+<tbody>
+<tr><td class="n">Storage</td><td>$0.06 / GB-month</td><td>Logical GB: vector + all metadata + key</td><td>An idle index costs nothing extra; storage is rarely the bill</td></tr>
+<tr><td class="n">PUT (writes)</td><td>$0.20 / GB, 128 KB minimum per request</td><td>Logical GB uploaded</td><td>Small single-vector puts billed at 128 KB — batch up to 500 vectors</td></tr>
+<tr><td class="n">Query requests</td><td>$2.50 / million</td><td>Each QueryVectors call</td><td>Flat, negligible next to data processed</td></tr>
+<tr><td class="n">Query data processed</td><td>$0.004 → $0.002 → $0.0004 per TB by index size</td><td>Whole index scanned per query (vector + key + filterable metadata)</td><td>Same cost for top-1 or top-100; grows with index size, not results</td></tr>
+<tr><td class="n">Data returned</td><td>$0.01 / GB after 512 KB free per query</td><td>Bytes returned</td><td>Only matters for very large top-K or large returned metadata</td></tr>
+</tbody></table></div>
+<p>Everything is billed on <b>logical size</b>. AWS counts a vector as 4 bytes per dimension (a 1,024-dimension embedding is 4 KB), plus whatever metadata you attach, plus 1 byte per character of the vector key. In this guide's examples each vector carries a 1,024-dimension embedding (4,096 B), a 36-byte key, 200 bytes of filterable metadata and 1 KB of non-filterable chunk text — 5,356 bytes stored, of which 4,332 bytes are scanned per query.</p>
+
+<h2 id="worked">2. Worked monthly bill: 10M vectors, 1M queries</h2>
+<div class="tbl"><table>
+<thead><tr><th>Line</th><th>Quantity</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td class="n">Storage</td><td>10M × 5,356 B = 49.9 GiB</td><td>$2.99</td></tr>
+<tr><td class="n">Rewrites (one-sixth of the corpus refreshed)</td><td>1.67M vectors = 8.3 GiB × $0.20</td><td>$1.66</td></tr>
+<tr><td class="n">Query requests</td><td>1M × $2.50/M</td><td>$2.50</td></tr>
+<tr><td class="n">Query data processed</td><td>1M × ($1.58e-6 first 100K + $7.80e-5 next 9.9M)</td><td>$79.59</td></tr>
+<tr><td class="n">Data returned</td><td>top-10 × ~1 KB = 10 KB &lt; 512 KB free</td><td>$0.00</td></tr>
+<tr><td class="n"><b>Total</b></td><td></td><td><b>~$86.74 / month</b></td></tr>
+</tbody></table></div>
+<p>Now cut the metadata bill the cheap way: move 800 bytes of the text chunk from filterable to <b>non-filterable</b> metadata and the scanned size drops from 4,332 to 3,532 bytes — about 18% off the dominant line. Move the whole 1 KB chunk to non-filterable (as in this example) and only 4,332 bytes are scanned instead of 5,332.</p>
+
+<h2 id="indexsize">3. Cost per million queries by index size</h2>
+<div class="tbl"><table>
+<thead><tr><th>Vectors in the index</th><th>Scanned per query</th><th>Data processed / query</th><th>Total per million queries</th></tr></thead>
+<tbody>
+<tr><td class="n">10,000</td><td>43 MB</td><td>$0.00000016</td><td><b>$2.66</b></td></tr>
+<tr><td class="n">100,000</td><td>433 MB</td><td>$0.00000158</td><td><b>$4.08</b></td></tr>
+<tr><td class="n">1,000,000</td><td>4.33 GB</td><td>$0.00000865</td><td><b>$11.17</b></td></tr>
+<tr><td class="n">10,000,000</td><td>43.3 GB</td><td>$0.0000796</td><td><b>$82.09</b></td></tr>
+<tr><td class="n">100,000,000</td><td>433 GB</td><td>$0.000224</td><td><b>~$226</b></td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Smaller indexes are dramatically cheaper to query.</b> Sharding one 10M index into ten 1M indexes (one per tenant, product line or language) drops the data-processed rate from $0.002/TB to the same tier but a tenth of the bytes per query — around $11 per million queries instead of $82 — provided each query can be routed to the right shard.</p>
+
+<h2 id="bedrock">4. S3 Vectors inside Bedrock Knowledge Bases</h2>
+<ul>
+  <li><b>How it fits.</b> In Amazon Bedrock Knowledge Bases you choose an S3 vector bucket as the vector store (or let Bedrock create one). Bedrock reads documents from S3, chunks them, computes embeddings and writes vectors and metadata into your index.</li>
+  <li><b>Hard limits.</b> Through Knowledge Bases you get <b>semantic search only</b> (no hybrid search), up to <b>1 KB of custom metadata and 35 metadata keys</b> per vector, and <b>float vectors only</b>. Hierarchical chunking with large chunks can overflow the metadata limit because parent-chunk context is stored as non-filterable metadata.</li>
+  <li><b>Raw API.</b> If you call S3 Vectors directly you get up to 50 metadata keys per vector, with up to 10 marked non-filterable. The OpenSearch integration is GA, so you can use S3 Vectors as the storage layer with OpenSearch for search and analytics.</li>
+  <li><b>Cost of the pipeline.</b> Bedrock Knowledge Bases adds its own ingestion and retrieval charges on top of S3 Vectors storage and queries; the S3 Vectors rates above cover only the vector store.</li>
+  <li><b>When to pick it.</b> Great for cost-sensitive, large-corpus, semantic-only RAG with infrequent queries. For high-QPS, hybrid or filtered search, a dedicated vector engine (or sharded S3 Vectors) is usually cheaper per query.</li>
+</ul>
+
+<h2 id="checklist">5. Cost checklist</h2>
+<ol class="steps">
+  <li><b>Mark chunk text non-filterable.</b> It is stored and returned but not scanned — the single biggest lever on query cost.</li>
+  <li><b>Batch writes up to 500 vectors</b> so every PutVectors call clears the 128 KB minimum.</li>
+  <li><b>Shard large indexes.</b> Route queries to the smallest index that can answer them; 1M-vector shards cost ~$11 per million queries versus ~$82 for one 10M index.</li>
+  <li><b>Use metadata filters deliberately.</b> Since 30 September 2026 filters apply before search at no extra cost — a selective filter shrinks what comes back but not what is scanned.</li>
+  <li><b>Cap top-K and returned metadata.</b> The first 512 KB of each response is free at $0.01/GB beyond that.</li>
+  <li><b>Watch the 10M tier.</b> The $0.0004/TB rate above 10 million vectors is the cheapest tier — a 100M index costs ~$226 per million queries, only ~2.7× a 10M index, not 10×.</li>
+  <li><b>Delete unused indexes.</b> Storage is cheap but not free, and stale vectors still sit in the logical size if you keep the index.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Amazon S3 Vectors cost in 2027?</summary><p>In us-east-1: $0.06 per GB-month of storage, $0.20 per GB uploaded (128 KB minimum per PUT), $2.50 per million query requests, data processed at $0.004/TB (first 100K vectors), $0.002/TB (100K–10M) and $0.0004/TB (above 10M), plus $0.01/GB returned after 512 KB free per query.</p></details>
+  <details><summary>Why does my query bill grow with index size?</summary><p>S3 Vectors bills each query for the data it processes — the vector data, key and filterable metadata of the whole index, not the rows returned. A query against a 10M-vector index costs the same whether you ask for 1 result or 100.</p></details>
+  <details><summary>What are the limits for S3 Vectors with Bedrock Knowledge Bases?</summary><p>Semantic search only (no hybrid), 1 KB of custom metadata and 35 metadata keys per vector, float vectors only. Through the S3 Vectors API directly you can store up to 50 metadata keys per vector, 10 of them non-filterable.</p></details>
+  <details><summary>Does moving metadata to non-filterable change what I get back?</summary><p>No. Non-filterable metadata is stored and returned; it just cannot be used in filters and is not counted in the data processed for queries. Moving large text chunks there cuts query cost without changing responses.</p></details>
+  <details><summary>When is S3 Vectors cheaper than OpenSearch or a managed vector database?</summary><p>When the corpus is large and query volume is moderate, and semantic-only search is acceptable. At very high query rates per index, a dedicated vector engine or sharded S3 Vectors is cheaper per query.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aws.amazon.com/blogs/aws/amazon-s3-vectors-now-generally-available-with-increased-scale-and-performance/" target="_blank" rel="noopener nofollow">AWS News Blog — Amazon S3 Vectors now generally available</a><span class="d">GA with Bedrock Knowledge Bases and OpenSearch integrations; pricing dimensions; 50 metadata keys, 10 non-filterable</span></li>
+  <li><a class="t" href="https://aws.amazon.com/s3/pricing/" target="_blank" rel="noopener nofollow">AWS — Amazon S3 Pricing (Vectors tab)</a><span class="d">Official rates: $0.06/GB-mo, $0.20/GB PUT, $2.50/M query requests, tiered data processed, $0.01/GB returned</span></li>
+  <li><a class="t" href="https://leanopstech.com/blog/s3-vectors-pricing/" target="_blank" rel="noopener nofollow">LeanOps — S3 Vectors Pricing: What 10M and 100M Vectors Cost (17 Jun 2026)</a><span class="d">Per-vector size math, 16 Jun 2026 >10M tier cut, worked query costs per index size</span></li>
+  <li><a class="t" href="https://tecyfy.com/blog/s3-vectors-vs-opensearch" target="_blank" rel="noopener nofollow">Tecyfy — S3 Vectors vs OpenSearch: pricing, limits and when each is cheaper (30 Oct 2026)</a><span class="d">Per-million-query table by index size; Bedrock Knowledge Bases limits</span></li>
+  <li><a class="t" href="https://cloudlesslabs.com/stack/aws-s3-vectors/" target="_blank" rel="noopener nofollow">Cloudless Labs — Amazon S3 Vectors pricing: a worked month (17 Oct 2026)</a><span class="d">Worked month with 2 KB metadata; non-filterable metadata saving; 30 Sep 2026 filter change</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-managed-vector-database-pricing-pinecone-zilliz-weaviate-qdrant-2027.html">Managed Vector Database Pricing in 2027: Pinecone Read Units, Zilliz vCUs, Weaviate Dimension Billing and Qdrant — 10M-Vector Bill</a><span class="d">On 10M × 1,536-dim vectors (61 GB) with 1M reads/month, Weaviate Flex costs about $78 (15,360 × $0.00465 per million dimensions), Zilliz Serverless abo…</span></li>
+  <li><a class="t" href="en-rag-hybrid-search-bm25-reranker-pgvector-qdrant-2026.html">Hybrid RAG Search in 2026: BM25 + RRF, pgvector HNSW/DiskANN vs Qdrant vs Pinecone, and Cross-Encoder Reranker Latency &amp; Cost</a><span class="d">Adding a BM25 arm with RRF lifts nDCG@10 by +0.030 to +0.067 across engines (2.25M vectors, bge-m3). SciFact 300 queries: dense 0.6484, BM25 0.6854, Po…</span></li>
+  <li><a class="t" href="en-embedding-rerank-api-pricing-cost-per-million-tokens-2026.html">Embedding &amp; Rerank API Pricing in 2026–2027: OpenAI vs Cohere vs Voyage AI vs Jina vs Gemini — Cost per Million Tokens and per Search</a><span class="d">Cheapest embedding tier is $0.02 per million tokens (OpenAI text-embedding-3-small, Voyage-4-lite, Jina v5-text-nano); premium options are $0.12–$0.20…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,146 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,146 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language AWS pricing reference compiled on 2026-12-30 (KST). Rates are US East (N. Virginia) list prices in USD and exclude Korean VAT and card fees; AWS has cut S3 Vectors query rates before and may again. Confirm current rates on the Amazon S3 pricing page before sizing a workload.</div>

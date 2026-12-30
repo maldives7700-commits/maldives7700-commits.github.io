@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karpenter GPU Autoscaling on EKS in 2027: NodePool Limits, Balanced vs WhenEmpty Consolidation and Spot Interruption Handling</title>
+<meta name="description" content="A GPU NodePool without spec.limits can launch dozens of 8-GPU p5 nodes; WhenEmpty consolidation never removes an idle GPU node that still runs a DaemonSet; and Spot GPU capacity is reclaimed with a 2-minute notice unless Karpenter&#x27;s interruption queue (SQS) is wired up. Covers the NodePool v1 + EC2NodeClass manifest with nvidia.com/gpu taint and limits, the WhenEmpty / Balanced / WhenEmptyOrUnderutilized policies, SpotToSpotConsolidation (15 instance-type minimum), price-capacity-optimized allocation, and what a forgotten p5.48xlarge costs ($55.04/hr vs ~$20/hr Spot).">
+<meta name="keywords" content="Karpenter GPU NodePool, Karpenter consolidation policy Balanced, karpenter.sh/v1 limits nvidia.com/gpu, EKS GPU autoscaling, Karpenter spot interruption queue, WhenEmptyOrUnderutilized, SpotToSpotConsolidation, EKS GPU cost 2027, Karpenter EC2NodeClass gpu">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="Karpenter GPU Autoscaling on EKS in 2027: NodePool Limits, Balanced vs WhenEmpty Consolidation and Spot Interruption Handling">
+<meta property="og:description" content="A GPU NodePool without spec.limits can launch dozens of 8-GPU p5 nodes; WhenEmpty consolidation never removes an idle GPU node that still runs a DaemonSet; and Spot GPU capacity is reclaimed with a 2-minute notice unless Karpenter&#x27;s interruption queue (SQS) is wired up. Covers the NodePool v1 + EC2NodeClass manifest with nvidia.com/gpu taint and limits, the WhenEmpty / Balanced / WhenEmptyOrUnderutilized policies, SpotToSpotConsolidation (15 instance-type minimum), price-capacity-optimized allocation, and what a forgotten p5.48xlarge costs ($55.04/hr vs ~$20/hr Spot).">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-karpenter-gpu-autoscaling-eks-nodepool-cost-2027.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-karpenter-gpu-autoscaling-eks-nodepool-cost-2027.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<link rel="alternate" type="application/json" href="../openapi.json" title="openapi.json">
+<link rel="alternate" type="application/json" href="../api/v1/guides-en.json" title="guides-en.json">
+<link rel="alternate" type="text/plain" title="llms-en.txt" href="/llms-en.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Karpenter GPU Autoscaling on EKS in 2027: NodePool Limits, Balanced vs WhenEmpty Consolidation and Spot Interruption Handling","item":"https://maldives7700-commits.github.io/guides/en-karpenter-gpu-autoscaling-eks-nodepool-cost-2027.html"}]},{"@type":"Article","headline":"Karpenter GPU Autoscaling on EKS in 2027: NodePool Limits, Balanced vs WhenEmpty Consolidation and Spot Interruption Handling","description":"A GPU NodePool without spec.limits can launch dozens of 8-GPU p5 nodes; WhenEmpty consolidation never removes an idle GPU node that still runs a DaemonSet; and Spot GPU capacity is reclaimed with a 2-minute notice unless Karpenter's interruption queue (SQS) is wired up. Covers the NodePool v1 + EC2NodeClass manifest with nvidia.com/gpu taint and limits, the WhenEmpty / Balanced / WhenEmptyOrUnderutilized policies, SpotToSpotConsolidation (15 instance-type minimum), price-capacity-optimized allocation, and what a forgotten p5.48xlarge costs ($55.04/hr vs ~$20/hr Spot).","url":"https://maldives7700-commits.github.io/guides/en-karpenter-gpu-autoscaling-eks-nodepool-cost-2027.html","datePublished":"2026-12-30","dateModified":"2026-12-30","inLanguage":"en","isAccessibleForFree":true,"articleSection":"웹 개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-karpenter-gpu-autoscaling-eks-nodepool-cost-2027.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the difference between Karpenter's WhenEmpty, Balanced and WhenEmptyOrUnderutilized consolidation?","acceptedAnswer":{"@type":"Answer","text":"WhenEmpty only removes nodes whose pods all have zero disruption cost. Balanced removes empty and clearly-underutilized nodes when the savings outweigh the disruption cost. WhenEmptyOrUnderutilized removes or replaces any node that can cut cost, accepting more pod disruption."}},{"@type":"Question","name":"Does Karpenter support Spot interruption handling for GPU nodes?","acceptedAnswer":{"@type":"Answer","text":"Yes. Configure --interruption-queue with an SQS queue; Karpenter watches Spot interruption warnings (2-minute notice), maintenance and termination events, taints and drains the node and starts a replacement in parallel. Do not run Node Termination Handler alongside it."}},{"@type":"Question","name":"How do I stop Karpenter from launching too many GPU nodes?","acceptedAnswer":{"@type":"Answer","text":"Put limits: nvidia.com/gpu: N in the NodePool spec. Karpenter will not provision beyond that limit regardless of pending pods."}},{"@type":"Question","name":"Why is my idle GPU node not being consolidated?","acceptedAnswer":{"@type":"Answer","text":"Usually because the policy is WhenEmpty and a DaemonSet or other non-disruptable pod is on the node, or consolidateAfter is Never. Switch to Balanced or WhenEmptyOrUnderutilized and set a short consolidateAfter."}},{"@type":"Question","name":"Can Karpenter buy Capacity Blocks or Reserved Instances for GPUs?","acceptedAnswer":{"@type":"Answer","text":"No. Karpenter provisions on-demand or Spot instances; Capacity Blocks, Reserved Instances and Savings Plans are purchased outside it. Capacity Reservations can be referenced through EC2NodeClass selectors so Karpenter launches into capacity you already own."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/web-dev/">웹 개발</a></nav>
+<header class="post">
+<p class="kicker">KARPENTER GPU AUTOSCALING · EKS NODEPOOL · CONSOLIDATION · SPOT · 2027</p>
+<h1>Karpenter GPU Autoscaling on EKS in 2027: NodePool Limits, Balanced vs WhenEmpty Consolidation and Spot Interruption Handling</h1>
+<p class="postmeta"><b>2026-12-30 확인</b> · 읽는 시간 약 11분 · 공식 출처 5곳 대조</p>
+<p class="postmeta">웹 개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">Karpenter is now the default way EKS teams add GPU nodes on demand — and the way many of them accidentally burn money. A GPU NodePool with no <code>limits</code> can launch dozens of 8-GPU p5 nodes in minutes; a consolidation policy set to <code>WhenEmpty</code> never removes an idle GPU node that still has a DaemonSet on it; and Spot GPU capacity will be reclaimed with a <b>2-minute</b> notice unless interruption handling is wired up. This guide walks through a production GPU NodePool, the three consolidation policies (including the newer <code>Balanced</code>), Spot flexibility rules, and how much the decisions actually cost on 2026 EC2 prices.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29–30 December 2026 · Karpenter docs (karpenter.sh, disruption concept page updated 29 Dec 2026) · Amazon EKS best-practices guide for Karpenter</dd></div>
+  <div><dt>NodePool API</dt><dd>karpenter.sh/v1 · EC2NodeClass karpenter.k8s.aws · requirements (instance-type, capacity-type, arch) · taints nvidia.com/gpu · <code>spec.limits</code> caps total GPUs</dd></div>
+  <div><dt>Consolidation policies</dt><dd><code>WhenEmpty</code> (only empty nodes) · <code>Balanced</code> (savings must outweigh disruption cost) · <code>WhenEmptyOrUnderutilized</code> (lowest cost, accepts churn)</dd></div>
+  <div><dt>Spot behaviour</dt><dd>price-capacity-optimized allocation · 2-minute interruption notice · Karpenter starts a replacement in parallel while draining · needs <code>--interruption-queue</code> (SQS)</dd></div>
+  <div><dt>Spot-to-spot consolidation</dt><dd>Off by default; requires the <code>SpotToSpotConsolidation</code> feature flag · needs ≥15 instance-type flexibility for single-node swaps</dd></div>
+  <div><dt>What a day costs</dt><dd>p5.48xlarge (8× H100) $55.04/hr on-demand vs ~$20.00/hr Spot · g6e.xlarge $1.861 vs ~$1.18 · a single forgotten 8-GPU node over a weekend is ~$2,640</dd></div>
+  <div><dt>Not handled by Karpenter</dt><dd>Capacity Blocks and Reserved Instances are bought outside Karpenter; reserved capacity appears to Karpenter only through EC2 Capacity Reservations / ODCR selectors</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#nodepool">1. A GPU NodePool that does not run away</a></li>
+<li><a href="#consolidation">2. The three consolidation policies — pick deliberately</a></li>
+<li><a href="#spot">3. Spot GPU nodes: flexibility, interruption, consolidation</a></li>
+<li><a href="#cost">4. What the policies are worth on 2026 prices</a></li>
+<li><a href="#checklist">5. Production checklist</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+<li><a href="#related-index">Related guides &amp; machine-readable index</a></li>
+</ol></nav>
+
+<h2 id="nodepool">1. A GPU NodePool that does not run away</h2>
+<p>The EKS best-practices guide's own GPU example uses a dedicated NodePool with a GPU taint so only GPU workloads land on it. In practice you add three more things: a GPU limit, a consolidation policy that fits the workload, and instance-type flexibility for Spot.</p>
+<pre><code>apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: gpu
+spec:
+  limits:
+    nvidia.com/gpu: 16          # hard cap: Karpenter will not launch beyond this
+  disruption:
+    consolidationPolicy: Balanced
+    consolidateAfter: 5m
+    expireAfter: Never
+  template:
+    spec:
+      nodeClassRef:
+        group: karpenter.k8s.aws
+        kind: EC2NodeClass
+        name: gpu
+      requirements:
+        - key: node.kubernetes.io/instance-type
+          operator: In
+          values: [g6e.xlarge, g6e.2xlarge, g6e.4xlarge, g6e.12xlarge, g6e.48xlarge, p5.4xlarge, p5.48xlarge]
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values: [spot, on-demand]
+        - key: kubernetes.io/arch
+          operator: In
+          values: [amd64]
+      taints:
+        - key: nvidia.com/gpu
+          value: "true"
+          effect: NoSchedule</code></pre>
+<ul>
+  <li><b><code>limits</code> is the spend circuit-breaker.</b> Without it, a pending Deployment with <code>replicas: 20</code> and a GPU request is a valid instruction to launch 20 GPUs. <code>nvidia.com/gpu: 16</code> caps the NodePool regardless of what the scheduler wants.</li>
+  <li><b>Taint + toleration.</b> Taint the GPU NodePool and put the matching toleration only on GPU pods. Otherwise CPU DaemonSets and sidecars occupy GPU nodes and the node never empties.</li>
+  <li><b>Mixed sizes.</b> Karpenter picks the cheapest instance type that fits the pod's resource request, so listing g6e.xlarge through g6e.48xlarge lets it pack small pods onto small nodes instead of launching a 48xlarge for a 1-GPU job.</li>
+  <li><b>Do not over-constrain instance types for Spot.</b> EKS guidance is explicit: the more instance types Karpenter may use, the better EC2's Spot allocation strategy (price-capacity-optimized) can pick a deep, low-interruption pool. Pinning a single GPU type makes Spot shortages stall pods in Pending.</li>
+</ul>
+
+<h2 id="consolidation">2. The three consolidation policies — pick deliberately</h2>
+<div class="tbl"><table>
+<thead><tr><th>Policy</th><th>Nodes considered</th><th>When to choose it</th><th>GPU example</th></tr></thead>
+<tbody>
+<tr><td class="n">WhenEmpty</td><td>Only empty nodes (only pods with no disruption cost — DaemonSets, overrides, cheap-to-disrupt ephemeral pods)</td><td>Most conservative; never evicts real workloads</td><td>Batch inference jobs that finish and release the node</td></tr>
+<tr><td class="n">Balanced</td><td>Nodes where the savings outweigh the disruption cost to running pods</td><td>Most of the savings of underutilized consolidation without churning marginal cases</td><td>Mixed GPU/CPU clusters in production</td></tr>
+<tr><td class="n">WhenEmptyOrUnderutilized</td><td>Any node that can be removed or replaced to reduce cost</td><td>Lowest possible cost; you accept evictions</td><td>Dev/experiment clusters, spot-tolerant training</td></tr>
+</tbody></table></div>
+<p><code>consolidateAfter</code> sets how long a node must be stable before Karpenter considers it. Karpenter resets the timer whenever a pod is added or removed; setting it to <code>Never</code> disables consolidation for that NodePool. Consolidation runs in three passes — empty-node deletion in parallel, multi-node consolidation, then single-node — and when several nodes qualify Karpenter prefers to terminate nodes running fewer pods, expiring sooner, with lower-priority pods or lower total <code>disruption-cost</code>.</p>
+<p class="notebox"><b>The GPU trap in <code>WhenEmpty</code>.</b> A GPU node with a GPU device-plugin DaemonSet and a monitoring DaemonSet is "empty" only if those pods count as zero disruption cost. If anything else stays — a notebook pod, a pending-termination job — <code>WhenEmpty</code> will never consolidate it. GPU nodes are the most expensive nodes in the cluster, so they are exactly the ones you want <code>Balanced</code> or <code>WhenEmptyOrUnderutilized</code> plus a short <code>consolidateAfter</code>.</p>
+
+<h2 id="spot">3. Spot GPU nodes: flexibility, interruption, consolidation</h2>
+<ul>
+  <li><b>Allocation strategy.</b> With Spot, Karpenter uses EC2's <b>price-capacity-optimized</b> strategy: EC2 picks from the deepest pools with the lowest interruption risk and then the lowest price. It considers all instance types allowed by the NodePool, so a wider list is safer.</li>
+  <li><b>Interruption handling.</b> Karpenter watches for Spot interruption warnings (2-minute notice), scheduled maintenance events, instance terminating/stopping events and status-check failures. When it sees one, it taints, drains and terminates the node ahead of the event and starts a replacement node in parallel. Enable it by passing <code>--interruption-queue</code> (an SQS queue) to the controller — and do <b>not</b> run the legacy Node Termination Handler alongside it.</li>
+  <li><b>Graceful cleanup.</b> Pods that checkpoint or need the two minutes should set <code>terminationGracePeriod</code> and handle SIGTERM. For LLM inference, a drained replica must finish or requeue in-flight requests before the node disappears.</li>
+  <li><b>Spot-to-spot consolidation.</b> Deletion consolidation is on by default for Spot nodes; <i>replacement</i> of a Spot node with a cheaper Spot type requires the <code>SpotToSpotConsolidation</code> feature flag.</li>
+  <li><b>Flexibility floor.</b> For single-node spot-to-spot swaps Karpenter requires at least <b>15</b> instance types of flexibility — a guard against consolidating down to the single cheapest type that then gets interrupted constantly. Multi-node spot-to-spot consolidation has no such minimum.</li>
+</ul>
+
+<h2 id="cost">4. What the policies are worth on 2026 prices</h2>
+<div class="tbl"><table>
+<thead><tr><th>Node</th><th>On-demand /hr</th><th>Spot /hr (snapshot)</th><th>Spot saving</th><th>One idle weekend (60 h) at OD</th></tr></thead>
+<tbody>
+<tr><td class="n">g6e.xlarge (1× L40S)</td><td>$1.861</td><td>~$1.18</td><td>37%</td><td>$112</td></tr>
+<tr><td class="n">g6e.48xlarge (8× L40S)</td><td>$30.131</td><td>~$5.23</td><td>83%</td><td>$1,808</td></tr>
+<tr><td class="n">p5.48xlarge (8× H100)</td><td>$55.04</td><td>~$20.00</td><td>64%</td><td>$3,302</td></tr>
+<tr><td class="n">p5en.48xlarge (8× H200)</td><td>$63.296</td><td>~$38.57</td><td>39%</td><td>$3,798</td></tr>
+<tr><td class="n">p6-b300.48xlarge (8× B300)</td><td>$142.416</td><td>~$64.43</td><td>55%</td><td>$8,545</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Spot is the bigger lever than consolidation</b> for interruptible GPU work: 37–83% off list. Consolidation is the lever for on-demand and reserved GPU nodes that sit idle between jobs.</li>
+  <li><b>Consolidation pays by the hour on GPU nodes.</b> Cutting one p5.48xlarge from 24/7 to 12 h/day saves $20,179/month at on-demand; on Spot ($20/hr) it saves $7,300/month.</li>
+  <li><b>Expiry (<code>expireAfter</code>).</b> Forcing nodes to rotate every 7–30 days catches AMI/driver drift and, on Spot, moves you off long-lived pools. "Never" is fine for tightly controlled GPU pools.</li>
+  <li><b>Interruptions have a cost too.</b> Each Spot reclaim on a training job without checkpointing throws away progress; price a checkpoint/S3 write budget before assuming the 64% Spot saving.</li>
+</ul>
+
+<h2 id="checklist">5. Production checklist</h2>
+<ol class="steps">
+  <li><b>Set <code>limits.nvidia.com/gpu</code></b> on every GPU NodePool and alert when current usage reaches 80% of the limit.</li>
+  <li><b>Taint GPU NodePools</b> with <code>nvidia.com/gpu</code> and tolerate only on workloads that need it.</li>
+  <li><b>Use <code>Balanced</code> or <code>WhenEmptyOrUnderutilized</code></b> with <code>consolidateAfter: 5m</code> for GPU pools; reserve <code>WhenEmpty</code> for niche pools.</li>
+  <li><b>List 10+ instance types</b> in the NodePool for Spot and spread across Availability Zones.</li>
+  <li><b>Enable <code>--interruption-queue</code></b> (SQS) and remove Node Termination Handler.</li>
+  <li><b>Handle SIGTERM</b> in inference and training pods; set <code>terminationGracePeriod</code> ≤ 120 s for Spot.</li>
+  <li><b>Separate on-demand from Spot</b> in NodePools (two pools, same taint) so the scheduler places latency-critical replicas on on-demand and batch on Spot.</li>
+  <li><b>Reserve capacity outside Karpenter</b> — Capacity Blocks, Reserved Instances or EC2 Capacity Reservations — and reference reservations through EC2NodeClass capacity-reservation selectors rather than expecting the autoscaler to buy them.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What is the difference between Karpenter's WhenEmpty, Balanced and WhenEmptyOrUnderutilized consolidation?</summary><p>WhenEmpty only removes nodes whose pods all have zero disruption cost. Balanced removes empty and clearly-underutilized nodes when the savings outweigh the disruption cost. WhenEmptyOrUnderutilized removes or replaces any node that can cut cost, accepting more pod disruption.</p></details>
+  <details><summary>Does Karpenter support Spot interruption handling for GPU nodes?</summary><p>Yes. Configure <code>--interruption-queue</code> with an SQS queue; Karpenter watches Spot interruption warnings (2-minute notice), maintenance and termination events, taints and drains the node and starts a replacement in parallel. Do not run Node Termination Handler alongside it.</p></details>
+  <details><summary>How do I stop Karpenter from launching too many GPU nodes?</summary><p>Put <code>limits: nvidia.com/gpu: N</code> in the NodePool spec. Karpenter will not provision beyond that limit regardless of pending pods.</p></details>
+  <details><summary>Why is my idle GPU node not being consolidated?</summary><p>Usually because the policy is <code>WhenEmpty</code> and a DaemonSet or other non-disruptable pod is on the node, or <code>consolidateAfter</code> is <code>Never</code>. Switch to <code>Balanced</code> or <code>WhenEmptyOrUnderutilized</code> and set a short consolidateAfter.</p></details>
+  <details><summary>Can Karpenter buy Capacity Blocks or Reserved Instances for GPUs?</summary><p>No. Karpenter provisions on-demand or Spot instances; Capacity Blocks, Reserved Instances and Savings Plans are purchased outside it. Capacity Reservations can be referenced through EC2NodeClass selectors so Karpenter launches into capacity you already own.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://karpenter.sh/docs/concepts/disruption/" target="_blank" rel="noopener nofollow">Karpenter — Disruption (consolidation, interruption handling)</a><span class="d">Consolidation policies table, deletion/replace, disruption cost, Spot-to-spot rules, 2-minute notice handling (page updated 29 Dec 2026)</span></li>
+  <li><a class="t" href="https://docs.aws.amazon.com/eks/latest/best-practices/karpenter.html" target="_blank" rel="noopener nofollow">Amazon EKS Best Practices — Karpenter</a><span class="d">GPU NodePool with taint example, mutually exclusive NodePools, Spot instance-type flexibility, interruption queue</span></li>
+  <li><a class="t" href="https://docs.aws.amazon.com/eks/latest/best-practices/cost-opt-compute.html" target="_blank" rel="noopener nofollow">Amazon EKS Best Practices — Compute and autoscaling (cost optimization)</a><span class="d">Spot reclamation 2-minute notice and capacity availability</span></li>
+  <li><a class="t" href="https://cloudai.pt/karpenter-gpu-autoscaling-on-amazon-eks-practical-guide/" target="_blank" rel="noopener nofollow">CloudAI — Karpenter GPU Autoscaling on Amazon EKS: Practical Guide (Aug 2026)</a><span class="d">GPU NodePool fields: <code>spec.limits</code> to cap total GPUs</span></li>
+  <li><a class="t" href="https://instances.usage.ai/aws/ec2/category/gpu" target="_blank" rel="noopener nofollow">Usage AI — AWS EC2 GPU prices (on-demand vs Spot)</a><span class="d">Spot and on-demand rates used for the cost table, updated 29 Dec 2026</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-vllm-sglang-kubernetes-production-gpu-sharing-autoscaling-2026.html"><span class="gcat">AI·개발</span><span class="gt">Running vLLM &amp; SGLang on Kubernetes in Production: GPU Sharing (MIG/MPS), KV-Cache Routing &amp; Autoscaling (2026–2027)</span><span class="gd">Production stack for vLLM v0.34 and SGLang v1.0: vLLM Router (Rust; round_rob…</span></a>
+<a class="gcard" href="en-kubernetes-dra-gpu-dynamic-resource-allocation-2027.html"><span class="gcat">웹 개발</span><span class="gt">Kubernetes DRA for GPUs in 2027: GA in v1.34, NVIDIA DRA Driver Installation, Static vs Dynamic MIG (Alpha), CEL Selectors and EKS Support</span><span class="gd">Dynamic Resource Allocation reached GA in Kubernetes v1.34 (September 2025) w…</span></a>
+<a class="gcard" href="en-gpu-orchestration-kubernetes-runai-openshift-ai-nvidia-ai-enterprise-2026.html"><span class="gcat">AI·개발</span><span class="gt">GPU Orchestration on Kubernetes in 2027: NVIDIA Run:ai (Open Source), OpenShift AI and NVIDIA AI Enterprise — Licensing and Utilisation Math</span><span class="gd">NVIDIA open-sourced the complete Run:ai 3.0 platform on 13 October 2026 and r…</span></a>
+<a class="gcard" href="en-ttft-tpot-slo-error-budget-autoscaling-llm-2027.html"><span class="gcat">AI·개발</span><span class="gt">TTFT and TPOT SLOs for LLM APIs in 2027: p95 Budgets, Error Budgets and Token-Aware Autoscaling That Cuts Violations From 63.5% to 3.7%</span><span class="gd">New LLM replicas take 2–10 minutes to start, so reactive autoscaling is struc…</span></a>
+</div>
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-gpu-cluster-idle-utilization-scheduling-slurm-kueue-2027.html">GPU Idle Time Is the Bill: Cluster Utilization Benchmarks and Slurm vs Kubernetes (Kueue) Scheduling in 2027</a><span class="d">An 8× B300 node at $3.20 per GPU-hour costs $25.60/hour ($18,688/month) whether it is computing or waiting; 30% idle wastes $5,606 a month. Nine univer…</span></li>
+  <li><a class="t" href="en-gateway-api-inference-extension-inferencepool-kv-routing-2027.html">Gateway API Inference Extension in 2027: InferencePool v1, Endpoint Picker KV-Cache Routing and What It Saves on GPUs</a><span class="d">InferencePool graduated to inference.networking.k8s.io/v1, and the Endpoint Picker routes each request using vllm:num_requests_waiting, vllm:gpu_cache_…</span></li>
+  <li><a class="t" href="en-gpu-cloud-spot-vs-reserved-vs-on-demand-interruption-savings-2026.html">GPU Cloud Spot vs Reserved vs On-Demand in 2027: Interruption Rates, Commitments and Break-even Utilization (H100, B200, B300)</a><span class="d">At the Dec 2026 median, on-demand H100 is about $2.00–$2.60 per GPU-hour, 1-year reserved $2.00 and 3-year reserved $1.40, while spot runs $1.20 with m…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,146 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,146 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 779편과 생활 가이드 2121편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language Kubernetes cost reference compiled on 2026-12-30 (KST). Spot prices move continuously and are not guaranteed; Karpenter behaviour depends on your version and feature flags. Verify NodePool manifests against the Karpenter documentation for your installed version before applying.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-30 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

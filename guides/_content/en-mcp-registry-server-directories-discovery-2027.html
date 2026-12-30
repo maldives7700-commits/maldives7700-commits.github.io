@@ -1,0 +1,93 @@
+<p class="lead">There is no single list of MCP servers. There is <b>one official registry</b> that publishers submit metadata to — still in preview, with its API frozen at v0.1 — and a set of <b>directories</b> that add search, categories and trust labels on top. In December 2026 the biggest directory by its own count is <b>Glama (136,439 servers)</b>, followed by SourceWeft (71,420), MCP Market (59,433), PulseMCP (21,472) and mcp.so (21,072). One thing changed the landscape: <b>Smithery stopped being a proxy</b> on 31 October 2026 — its server URLs, API, CLI and SDKs shut down, and smithery.ai is now a plain directory under Arcade. This guide explains how to publish a server to the official registry, where else to list it, and what no directory can tell you.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 · modelcontextprotocol.io/registry/about · directory counts as each site reported them on 5 December 2026 (SourceWeft, MCPfinder, AllMCPs)</dd></div>
+  <div><dt>Official MCP Registry</dt><dd>registry.modelcontextprotocol.io · <b>preview</b> · API version 0.1 frozen Oct 2025 · backed by Anthropic, GitHub, PulseMCP, Microsoft and other MCP contributors</dd></div>
+  <div><dt>Namespace auth</dt><dd>Reverse-DNS names like <code>io.github.user/server-name</code> or <code>com.example/server</code> · GitHub login for io.github, DNS for custom domains</dd></div>
+  <div><dt>server.json</dt><dd>Unique name · where to find it (npm package, Docker image, remote URL) · execution instructions (args, env vars) · description and capabilities</dd></div>
+  <div><dt>Publish steps</dt><dd>Add <code>mcpName</code> to package.json → publish package → <code>mcp-publisher init</code> → <code>login</code> → <code>publish</code> · remote-only servers list a <code>remotes</code> URL instead of a package</dd></div>
+  <div><dt>How it's consumed</dt><dd>Built for downstream aggregators, not hosts · aggregators pull metadata via REST API roughly hourly · hosts should use downstream marketplaces</dd></div>
+  <div><dt>Smithery change</dt><dd>Proxy, server URLs (run.tools, server.smithery.ai), API, Connect, Toolbox, accounts and API keys, CLI/SDKs <b>ended 31 October 2026</b> · directory remains, now part of Arcade</dd></div>
+  <div><dt>Limits of any listing</dt><dd>A directory confirms who published a server, not what its tools do · listings are not security reviews and go stale</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="registry">1. What the official MCP Registry is — and is not</h2>
+<ul>
+  <li><b>It is a source of record.</b> Publishers submit metadata about publicly accessible servers; the registry confirms the publisher controls the namespace. Names follow reverse DNS: <code>io.github.username/server</code> for GitHub accounts, <code>com.example/server</code> for domains.</li>
+  <li><b>It stores metadata, not code.</b> A <code>server.json</code> carries the server's unique name, where to locate it (npm package name, Docker image on a public registry, or remote server URL), execution instructions (command-line args, env vars) and discovery data (description, capabilities).</li>
+  <li><b>It supports open-source and closed-source servers</b> as long as the installation method is publicly available or the remote server is publicly reachable. Private servers — internal hostnames, private package registries — are <b>not</b> supported; run your own private registry instead.</li>
+  <li><b>It is deliberately unopinionated.</b> No ratings, no curation. The registry's docs say it is "intended to be consumed primarily by downstream aggregators", which pull the metadata via its REST API (for example, once per hour) and add their own search and labels.</li>
+  <li><b>It is still preview.</b> Launched in preview September 2025, API frozen at 0.1 in October 2025, and still labelled preview on 5 December 2026. Breaking changes or data resets are possible before GA.</li>
+</ul>
+
+<h2 id="directories">2. The directories compared (as of 5 December 2026)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Directory</th><th>What it is</th><th>Size it states</th><th>Also lists</th><th>How to get listed</th></tr></thead>
+<tbody>
+<tr><td class="n">Official MCP Registry</td><td>Source of record with a public REST API</td><td>Not shown on home page</td><td>Servers only</td><td>mcp-publisher after namespace verification</td></tr>
+<tr><td class="n">Glama</td><td>Largest catalogue; filters by language, remote/local, capability; sorts by GitHub stars and downloads; Official / Claimed labels; has an API</td><td><b>136,439</b></td><td>Connectors, tools, clients</td><td>"Add Server" button</td></tr>
+<tr><td class="n">SourceWeft</td><td>Categories + connect guides</td><td>71,420</td><td>Agent skills</td><td>Submissions / indexing</td></tr>
+<tr><td class="n">MCP Market</td><td>Directory with categories</td><td>59,433</td><td>Agent skills, clients</td><td>Submission form</td></tr>
+<tr><td class="n">PulseMCP</td><td>Classifies Official / Reference / Community; shows weekly visitor estimates and release dates</td><td>21,472</td><td>—</td><td><b>Submissions paused</b> (notice since 3 Sep 2026); plans to ingest from the official registry</td></tr>
+<tr><td class="n">mcp.so</td><td>Categories, rankings, collections</td><td>21,072 (1,746 remote)</td><td>Clients, skills, agents</td><td>Submit repo URL: free review, or <b>$39</b> one-time for immediate publish</td></tr>
+<tr><td class="n">Smithery</td><td>Directory only since 31 Oct 2026; verified pages show the vendor's own MCP URL</td><td>Not shown</td><td>Links to Arcade tools</td><td>No submission flow found (Nov 2026)</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Counts are not comparable.</b> Each site decides differently what counts as a server and how it handles versions, forks and remote/local variants. Glama's 136,000 and mcp.so's 21,000 are not measuring the same thing — a bigger number does not mean more usable servers.</p>
+
+<h2 id="smithery">3. What changed at Smithery — and what it means for your client</h2>
+<ul>
+  <li><b>What stopped on 31 October 2026:</b> server URLs on <code>run.tools</code> and <code>server.smithery.ai</code>, the Smithery API, Connect and Toolbox, Smithery accounts and API keys. The Smithery CLI and SDKs are deprecated.</li>
+  <li><b>What stays:</b> smithery.ai remains a public directory of MCP servers, now operated as part of Arcade. Pages for verified servers show the vendor's direct MCP URL.</li>
+  <li><b>What to do:</b> if a client of yours still points at a Smithery URL, it no longer connects. Move to the vendor's official MCP URL — Smithery's verified server pages list it.</li>
+  <li><b>Lesson:</b> do not hard-code a directory's proxy URL as your production endpoint. Point at the vendor's own URL, or host the server yourself (see our remote MCP hosting comparison).</li>
+</ul>
+
+<h2 id="publish">4. Where to publish your own MCP server</h2>
+<ol class="steps">
+  <li><b>Official Registry first.</b> It is the neutral data source that aggregators pull from. Add <code>mcpName</code> to your package.json, publish the npm package (or Docker image), then <code>mcp-publisher init</code>, <code>login</code> and <code>publish</code>. Remote-only servers list a <code>remotes</code> URL.</li>
+  <li><b>Glama.</b> Use the "Add Server" button; the directory auto-scans and scores open-source servers (security, licence, quality signals) and offers "Official" and "Claimed" labels.</li>
+  <li><b>mcp.so / MCP Market / SourceWeft.</b> Submit the repository URL. mcp.so offers free review or a $39 one-time immediate publish; MCP Market and SourceWeft add categories and connect guides.</li>
+  <li><b>PulseMCP.</b> Currently paused for submissions; it says it will pick up servers from the Official MCP Registry once ingestion is reworked. Publishing to the official registry is the way in.</li>
+  <li><b>Keep the listing current.</b> Bump the version and update <code>server.json</code> after every breaking change; directories cache and go stale.</li>
+</ol>
+
+<h2 id="trust">5. What no directory can tell you</h2>
+<ul>
+  <li><b>That a server's tools are safe.</b> "Verified" or "Official" labels identify the publisher; they do not mean the code was reviewed.</li>
+  <li><b>That a listing is current.</b> A server can change after it was indexed — check the version and update date.</li>
+  <li><b>That popularity is quality.</b> Stars and downloads measure attention.</li>
+  <li><b>What permissions it asks for.</b> Read the tool list and authentication method yourself before you connect anything. Prefer OAuth 2.1 with resource indicators and scoped tokens for remote servers.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What is the official MCP Registry?</summary><p>registry.modelcontextprotocol.io is the official centralized metadata repository for publicly accessible MCP servers, run in the open by MCP contributors with support from Anthropic, GitHub, PulseMCP and Microsoft. It is still in preview and stores server.json metadata verified by namespace (GitHub or DNS).</p></details>
+  <details><summary>How do I publish an MCP server to the official registry?</summary><p>Add <code>mcpName</code> to your package.json and publish the package, then run <code>mcp-publisher init</code>, <code>login</code> and <code>publish</code>. Remote-only servers list a <code>remotes</code> URL instead of a package.</p></details>
+  <details><summary>What happened to Smithery?</summary><p>On 31 October 2026 Smithery's proxy service ended: server URLs on run.tools and server.smithery.ai, the API, Connect, Toolbox, accounts and API keys, CLI and SDKs. smithery.ai remains a directory, now part of Arcade, and verified server pages show the vendor's direct MCP URL.</p></details>
+  <details><summary>Which MCP directory is the largest?</summary><p>Glama states 136,439 servers (5 Dec 2026), the largest count among the directories compared. Counts are not one-to-one comparable because each directory counts versions, forks and variants differently.</p></details>
+  <details><summary>Is a listed MCP server safe to connect?</summary><p>Not necessarily. Labels such as "verified" or "official" only identify the publisher. Check the repository, version, tool list and authentication method before connecting, and prefer scoped OAuth 2.1 tokens.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://modelcontextprotocol.io/registry/about" target="_blank" rel="noopener nofollow">Model Context Protocol — The MCP Registry</a><span class="d">Official registry purpose, server.json, namespace verification, private-server exclusion, aggregator model</span></li>
+  <li><a class="t" href="https://sourceweft.com/blog/mcp-server-directories-compared" target="_blank" rel="noopener nofollow">SourceWeft — MCP server directories compared, and what changed at Smithery (Dec 2026)</a><span class="d">Directory sizes (5 Dec 2026), Smithery shutdown list, PulseMCP submission pause</span></li>
+  <li><a class="t" href="https://mcpfinder.dev/mcp-server-directories/" target="_blank" rel="noopener nofollow">MCPfinder — MCP Server Finder: Directories Compared (Nov 2026)</a><span class="d">How to list on each directory, mcp.so $39 option, mcp-publisher steps</span></li>
+  <li><a class="t" href="https://registry.modelcontextprotocol.io/" target="_blank" rel="noopener nofollow">Official MCP Registry</a><span class="d">Live registry search</span></li>
+  <li><a class="t" href="https://www.openhelm.ai/blog/mcp-registry-directory-guide" target="_blank" rel="noopener nofollow">OpenHelm — MCP Registry &amp; Directory Guide (9 Dec 2026)</a><span class="d">Glama scanning and inspector, directory use guidance</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-llms-txt-vs-llms-full-txt-vs-mcp-agent-discovery-2026.html">llms.txt vs llms-full.txt vs MCP in 2027: What Each File Does, Real Sizes and Why 97% of llms.txt Files Get Zero Requests</a><span class="d">llms.txt is a small markdown index defined by llmstxt.org v2.1 — one H1, a blockquote summary and H2 link lists — while llms-full.txt is not in the spe…</span></li>
+  <li><a class="t" href="en-mcp-code-execution-tool-search-token-savings-2027.html">MCP Code Execution and Tool Search Token Savings in 2027: Anthropic&#x27;s 98.7%, Cloudflare Code Mode&#x27;s 1,000-Token API and the 62-Tool Case Where It Costs 17–35% More</a><span class="d">Every MCP tool definition sits in context on every turn. Anthropic&#x27;s code execution with MCP (Nov 2025) cut one example from 150,000 to 2,000 tokens (9…</span></li>
+  <li><a class="t" href="en-ai-readable-docs-mcp-llms-txt-migration-playbook-2027.html">Migrating Company Docs to an AI-Readable Knowledge Base in 2027: MCP, llms.txt and Markdown — Steps, Token Budgets and Cost</a><span class="d">An AI-ready knowledge base publishes nine surfaces: an MCP server, hybrid RRF search, progressive reading (outline, summary, section), per-page Markdow…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,146 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,146 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language reference compiled on 2026-12-30 (KST). Directory counts, submission policies and the registry's preview status change frequently; confirm on each site before submitting or integrating.</div>

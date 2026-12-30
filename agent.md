@@ -13,7 +13,7 @@
 
 - 같은 내용을 JSON으로 쓰려면 `events.json`을 읽으세요 (필드 설명은 이 문서 아래쪽).
 - 사람이 보는 화면은 `index.html`, 사이트 요약은 `llms.txt`입니다.
-- English: 영문 진입점은 `llms-en.txt`, 영문 가이드 메타·URL은 `api/v1/guides-en.json`(영문 1,126편)입니다.
+- English: 영문 진입점은 `llms-en.txt`, 영문 가이드 메타·URL은 `api/v1/guides-en.json`(영문 1,146편)입니다.
 - 광고·후원 없는 이벤트 전용 색인은 `llms-events.txt` · `llms-events/llms.txt`입니다.
 - 이벤트 1건의 상세 페이지는 `events/{id}.html` 형식입니다 (예: https://maldives7700-commits.github.io/events/nps-onair-quiz.html).
 - 주제별 게시글은 `posts/{slug}.html` 형식입니다 (아래 '게시글' 표).
@@ -2940,6 +2940,36 @@
 | 2868 | 제도·변화 | 2027 4대보험 취득·상실 신고 총정리 — 건강보험 14일·국민연금·고용·산재 다음 달 15일, 상실일은 퇴사 다음 날, 4insure 한 장 신고 | https://maldives7700-commits.github.io/guides/2027-employee-insurance-acquisition-loss-report-guide.html |
 | 2869 | 건강·생활 | 2027 새 학기 청소년 스킨케어 기본 3단계 — 약산성 클렌징 폼·논코메도제닉 보습제·SPF30 선크림, 100g 클렌징 폼 한 학기 사용량과 비용 | https://maldives7700-commits.github.io/guides/2027-new-semester-teen-skincare-cleanser-sunscreen-moisturizer-guide.html |
 | 2870 | 지원금·혜택 | 2027 국민연금 반환일시금 완전정리 — 60세·10년 미만, 사망, 국적상실·국외이주 3가지 사유, 보험료+이자, 5년 시효, 반납금 복원, 외국인 특례 | https://maldives7700-commits.github.io/guides/2027-national-pension-refund-lump-sum-guide.html |
+| 2871 | AI·개발 | AWS EC2 GPU Instance Pricing in 2027: P6 B300, P5 H100/H200, G6e L40S On-Demand, Spot and Capacity Block Rates | https://maldives7700-commits.github.io/guides/en-aws-ec2-gpu-instance-pricing-p6-b300-p5-g6e-capacity-blocks-2027.html |
+| 2872 | AI·개발 | Google Cloud GPU VM Pricing in 2027: A3 Ultra H200, A3 High H100, A4 B200, G4 RTX PRO 6000 and DWS Flex-Start Rates | https://maldives7700-commits.github.io/guides/en-google-cloud-gpu-vm-pricing-a4-a3-ultra-g4-dws-2027.html |
+| 2873 | AI·개발 | Azure GPU VM Pricing in 2027: ND H100/H200/GB200 vs NC H100 NVL and A100 — Per-GPU Rates, Spot and Reservations | https://maldives7700-commits.github.io/guides/en-azure-gpu-vm-pricing-nd-h100-h200-gb200-2027.html |
+| 2874 | 웹 개발 | Karpenter GPU Autoscaling on EKS in 2027: NodePool Limits, Balanced vs WhenEmpty Consolidation and Spot Interruption Handling | https://maldives7700-commits.github.io/guides/en-karpenter-gpu-autoscaling-eks-nodepool-cost-2027.html |
+| 2875 | AI·개발 | Amazon S3 Vectors and Bedrock Knowledge Bases Pricing in 2027: $0.06/GB Storage and $2.66–$82.09 per Million Queries by Index Size | https://maldives7700-commits.github.io/guides/en-amazon-s3-vectors-bedrock-knowledge-bases-pricing-2027.html |
+| 2876 | AI·개발 | AI Coding Plans Compared in 2027: Claude Code $20–$200, Codex $8–$500, Cursor $8–$200 and Copilot Credits vs API List Prices | https://maldives7700-commits.github.io/guides/en-ai-coding-plans-claude-code-codex-cursor-copilot-2027.html |
+| 2877 | AI·개발 | LLM API SLAs Compared in 2027: Uptime Targets and Service Credits for AWS Bedrock (99.9%), Gemini (99.5%), OpenAI and Anthropic | https://maldives7700-commits.github.io/guides/en-llm-api-sla-uptime-credits-openai-anthropic-google-bedrock-2027.html |
+| 2878 | AI·개발 | Anthropic API Service Tiers and Multipliers in 2027: Standard, Batch (−50%), Legacy Priority, Fast Mode (2×) and US-Only Inference (1.1×) | https://maldives7700-commits.github.io/guides/en-anthropic-api-service-tiers-fast-mode-batch-pricing-2027.html |
+| 2879 | AI·개발 | Multimodal Input Token Pricing in 2027: How OpenAI, Claude and Gemini Count Images, PDFs, Audio and Video Tokens | https://maldives7700-commits.github.io/guides/en-multimodal-input-token-pricing-openai-claude-gemini-2027.html |
+| 2880 | AI·개발 | MCP Registry and Server Directories in 2027: Official Registry Preview, Glama, PulseMCP, mcp.so and the Smithery Proxy Shutdown | https://maldives7700-commits.github.io/guides/en-mcp-registry-server-directories-discovery-2027.html |
+| 2881 | 웹 개발 | Vercel AI Gateway and Fluid Compute Pricing in 2027: 0% Token Markup, $5 Free Credit, Active CPU $0.169/hr in Seoul and BYOK Fees | https://maldives7700-commits.github.io/guides/en-vercel-ai-gateway-fluid-compute-pricing-2027.html |
+| 2882 | 웹 개발 | Google Cloud Run GPU Pricing in 2027: L4 $0.672/hr, RTX PRO 6000 $1.315/hr, Per-Second Billing, Cold-Start Costs and $763.96/Month Minimum | https://maldives7700-commits.github.io/guides/en-google-cloud-run-gpu-pricing-l4-rtx-pro-6000-2027.html |
+| 2883 | AI·개발 | AI Model Retirement Calendar for 2027: OpenAI, Anthropic and Gemini Shutdown Dates, Replacements and Migration Checklist | https://maldives7700-commits.github.io/guides/en-ai-model-retirement-calendar-shutdowns-2027.html |
+| 2884 | AI·개발 | Dedicated LLM Deployment Pricing in 2027: Baseten, Fireworks and Together AI H100/B200 Rates and the Serverless Break-Even | https://maldives7700-commits.github.io/guides/en-dedicated-llm-deployment-pricing-baseten-fireworks-together-2027.html |
+| 2885 | AI·개발 | Synthetic Data Generation Cost in 2027: 50,000 Labeled Rows for $0.43–$7.53 and a 1,000-Example Eval Set for $6,025 | https://maldives7700-commits.github.io/guides/en-synthetic-data-generation-cost-llm-api-2027.html |
+| 2886 | AI·개발 | Oracle Cloud (OCI) GPU Pricing in 2027: H100 $10, H200 $10, B200 $14, B300 $15 per GPU-Hour — One Global Price, All Shapes | https://maldives7700-commits.github.io/guides/en-oracle-cloud-oci-gpu-pricing-h100-h200-b200-b300-2027.html |
+| 2887 | AI·개발 | Managed Vector Database Pricing in 2027: Pinecone Read Units, Zilliz vCUs, Weaviate Dimension Billing and Qdrant — 10M-Vector Bill | https://maldives7700-commits.github.io/guides/en-managed-vector-database-pricing-pinecone-zilliz-weaviate-qdrant-2027.html |
+| 2888 | 웹 개발 | GPU Cloud Hidden Costs in 2027: Stopped Instances, Orphan Volumes, Egress, Checkpoints and What 45% of the Invoice Really Is | https://maldives7700-commits.github.io/guides/en-gpu-cloud-hidden-costs-egress-storage-stopped-2027.html |
+| 2889 | 웹 개발 | Gateway API Inference Extension in 2027: InferencePool v1, Endpoint Picker KV-Cache Routing and What It Saves on GPUs | https://maldives7700-commits.github.io/guides/en-gateway-api-inference-extension-inferencepool-kv-routing-2027.html |
+| 2890 | AI·개발 | Chinese LLM API Pricing in 2027: Qwen4-Max $1.50/$4.50, Doubao Seed 2.2 Turbo ~$0.45/$2.24, DeepSeek, Kimi and GLM Compared | https://maldives7700-commits.github.io/guides/en-chinese-llm-api-pricing-qwen-doubao-deepseek-kimi-glm-2027.html |
+| 2891 | 제도·변화 | 2027 안전일터 포상금 완전 정리 — 1월 28일 시행, 위험작업 신고 50만·안전모 5만·고의 위반 500만 원과 7일 제출 기한 | https://maldives7700-commits.github.io/guides/2027-safety-workplace-bounty-report-5m-500k-guide.html |
+| 2892 | 제도·변화 | 2027 고용·산재보험료 월별 신고 완전 정리 — 1월 1일부터 매월 월 보수 기준, 2026년 보수총액은 3월 15일 마지막 신고 | https://maldives7700-commits.github.io/guides/2027-employment-industrial-insurance-monthly-wage-report-guide.html |
+| 2893 | 건강·생활 | 2027 7개 질병군 포괄수가 개정 — 맹장수술 122만→87만 원, 자궁적출술 169만→122만 원, 단태아 제왕절개 16만→0원 | https://maldives7700-commits.github.io/guides/2027-7-disease-group-drg-inpatient-cost-guide.html |
+| 2894 | 건강·생활 | 2027 외래진료 연 300회 초과 90% 본인부담 — 1월 1일 시행, 301회째부터 적용과 18세 미만·임산부 제외, 내 이용횟수 확인법 | https://maldives7700-commits.github.io/guides/2027-outpatient-visit-300-limit-90-percent-copay-guide.html |
+| 2895 | 제도·변화 | 2027 해외 온라인 쇼핑몰 국내대리인 의무 — 1월 21일 시행, 매출 1조·국내 MAU 100만 기준과 지정·공개·한국어 응대, 과태료 | https://maldives7700-commits.github.io/guides/2027-cross-border-online-shop-korea-representative-guide.html |
+| 2896 | 제도·변화 | 2027 제대군인 호봉 의무복무 3년 반영 — 2월 20일 시행, 국가기관·공공기관 호봉·임금 산정과 재직자 재산정, 계산 예시 | https://maldives7700-commits.github.io/guides/2027-discharged-soldier-step-increment-3-years-guide.html |
+| 2897 | 제도·변화 | 2027 공중화장실 불법촬영 탐지시스템 의무화 — 2월 12일 시행, 지자체 설치·운영 점검과 개선 요청 대응, 불법촬영 처벌 | https://maldives7700-commits.github.io/guides/2027-public-restroom-illegal-camera-detector-rule-guide.html |
+| 2898 | 제도·변화 | 2027 화재 취약 공동주택 화재안전성능보강 보조 — 2월 12일 시행, 건축물관리법 개정과 대상 요건·신청 방법, 관리주체 체크리스트 | https://maldives7700-commits.github.io/guides/2027-apartment-fire-safety-retrofit-subsidy-guide.html |
+| 2899 | 제도·변화 | 2027 공공기관 AI 영향평가 의무화 — 2월 28일 시행, 사전 평가·공표와 4개 기준, 제외 사유, 2028년 8월까지 기존 AI 평가 | https://maldives7700-commits.github.io/guides/2027-public-ai-impact-assessment-february-guide.html |
+| 2900 | 세금·절세 | 2027 배당가산율 11% 개정 — 1월 1일 지급분부터, 금융소득 2,000만 원 초과 배당 세금 얼마나 줄어드나 (한계세율별 계산) | https://maldives7700-commits.github.io/guides/2027-dividend-gross-up-11-percent-guide.html |
 
 ## 전체 목록 (마감 임박순)
 

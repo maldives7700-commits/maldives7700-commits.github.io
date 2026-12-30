@@ -1,0 +1,85 @@
+<p class="lead">Four frontier LLM APIs, four completely different answers to "what happens when it goes down". <b>AWS Bedrock</b> publishes a 99.9% monthly uptime SLA with credits of 10% / 25% / <b>100%</b> of the affected Region's Bedrock bill. <b>Google's Gemini API</b> on Vertex/Gemini Platform commits to <b>99.5%</b> (95% for short-availability models) with 10% / 25% / 50% credits — and a 99% latency SLO on Provisioned Throughput. <b>OpenAI</b> publishes 99.9% uptime and a latency SLA only for Enterprise customers on Scale Tier or Fast mode; Standard pay-as-you-go has no public SLA. <b>Anthropic</b> publishes no SLA at all — its Commercial Terms say "as is" and "as available", and its Priority Tier, which targeted 99.5% uptime, is no longer sold. This guide lays the four side by side and shows how to build fallback that costs less than the outage.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 · AWS Bedrock SLA page (last updated 4 Oct 2023, © 2026) · Google Cloud Gemini API SLA (7 Dec 2026) · Anthropic Commercial Terms (17 Jun 2025) and service tiers docs · OpenAI Scale Tier / Fast mode pages</dd></div>
+  <div><dt>AWS Bedrock</dt><dd><b>99.9%</b> monthly uptime per Region · availability = 5-min share of requests not returning a 500 · credits <b>10%</b> (≥99.0%), <b>25%</b> (≥95.0%), <b>100%</b> (&lt;95%) of Bedrock charges in that Region</dd></div>
+  <div><dt>Google Gemini API</dt><dd><b>99.5%</b> (95% for short-availability models) · downtime = &gt;5% 5XX error rate for 5+ consecutive minutes · credits 10% / 25% / 50% · claim within 30 days with logs · max 50% of monthly bill</dd></div>
+  <div><dt>OpenAI</dt><dd><b>99.9%</b> uptime + latency SLA (99% of requests above a per-model tokens/sec floor, p50 per 5 min) only on <b>Scale Tier / Fast mode for Enterprise</b>; Standard has no published SLA or credits</dd></div>
+  <div><dt>Anthropic</dt><dd>No SLA in Commercial Terms · "AS IS" and "AS AVAILABLE" · Standard tier is best-effort availability · Priority Tier targeted 99.5% but is <b>no longer sold</b> (existing commitments run to contract end)</dd></div>
+  <div><dt>Claim windows</dt><dd>Bedrock: by the end of the second billing cycle after the incident, via AWS Support case titled "SLA Credit Request" with request logs · Google: 30 days with logs · the credit must exceed $1 on AWS</dd></div>
+  <div><dt>Remedy ceiling</dt><dd>AWS and Google credits apply only to future bills; Anthropic and OpenAI Standard offer no outage credit — the real remedy is your own multi-provider fallback</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="compare">1. The four SLAs side by side</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider / service</th><th>Uptime target</th><th>Downtime definition</th><th>Credits</th><th>Latency SLA</th><th>Who is covered</th></tr></thead>
+<tbody>
+<tr><td class="n">AWS Bedrock</td><td><b>99.9%</b> per Region</td><td>5-min share of Bedrock API requests returning a 500, averaged over the month</td><td>10% (99.0–99.9%) · 25% (95.0–99.0%) · 100% (&lt;95%) of Bedrock charges in the affected Region</td><td>None published</td><td>All Bedrock customers (on-demand APIs)</td></tr>
+<tr><td class="n">Google Gemini API (Vertex / Gemini Platform)</td><td><b>99.5%</b> (95% short-availability models)</td><td>&gt;5% 5XX error rate for 5 or more consecutive minutes</td><td>10% (99.0–99.5%) · 25% (95.0–99.0%) · 50% (&lt;95%) of the covered service bill</td><td>99% latency-target attainment on Provisioned Throughput (global endpoint, streamGenerateContent)</td><td>Projects using generateContent / streamGenerateContent</td></tr>
+<tr><td class="n">OpenAI</td><td><b>99.9%</b> (Scale Tier / Fast mode)</td><td>Not defined on the public page</td><td>Not published — Scale Tier FAQ says the greater of the two SLA credits is applied</td><td>99% of requests above a per-model tokens-per-second floor (p50 per 5 min)</td><td>Enterprise customers only, token units bought for ≥30 days</td></tr>
+<tr><td class="n">Anthropic API</td><td>None</td><td>—</td><td>None</td><td>None</td><td>— (Priority Tier 99.5% legacy commitments only)</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Google's latency SLO has a breadcrumb.</b> The public SLA text lists the covered models for the latency target (Gemini 2.5 Pro, 2.5 Flash and 2.5 Flash-Lite on the global endpoint) — an indication that Google updates the SLA page less often than it ships models. If latency matters, ask your account team whether the newer models carry the same SLO.</p>
+
+<h2 id="credits">2. How the credits work in practice</h2>
+<ul>
+  <li><b>AWS Bedrock.</b> Credit is a percentage of the total charges paid for Bedrock <b>in the affected AWS Region</b> for the billing cycle. To claim, open a case in AWS Support with "SLA Credit Request" in the subject line, the Region, the Monthly Uptime Percentage, the 5-minute intervals with less than 100% availability, and request logs. The claim must arrive by the end of the second billing cycle after the incident; credit is applied to future Bedrock payments and only if it exceeds $1.</li>
+  <li><b>Google Gemini API.</b> Credits are calculated per Project on a calendar month; the maximum is 50% of the covered service's monthly bill. You must notify Google technical support within 30 days with log files showing the Downtime Periods, and remain in good standing. Credits are applied to future use within 60 days.</li>
+  <li><b>OpenAI.</b> Only Enterprise Scale Tier / Fast mode, and the credit percentages are not published. Also beware: OpenAI's "Service Credits" in the Services Agreement are <b>prepaid purchase credits</b>, not an outage remedy.</li>
+  <li><b>Anthropic.</b> No remedy. A heavy incident record on Anthropic's status page is not a credit claim.</li>
+</ul>
+
+<h2 id="value">3. What a credit is worth — worked example</h2>
+<p>Suppose your service spends <b>$10,000/month</b> on one LLM API and the provider has an outage that drops monthly uptime to <b>98.5%</b> (about 10.8 hours of downtime-equivalent in a 30-day month).</p>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Uptime 98.5% falls in tier</th><th>Credit on $10,000</th><th>What you recover</th></tr></thead>
+<tbody>
+<tr><td class="n">AWS Bedrock</td><td>99.0–99.9% → 10%</td><td><b>$1,000</b></td><td>Applied to future Bedrock bills in that Region</td></tr>
+<tr><td class="n">Google Gemini API</td><td>95.0–99.0% → 25%</td><td><b>$2,500</b></td><td>Applied to future use within 60 days</td></tr>
+<tr><td class="n">OpenAI (Enterprise, Scale/Fast)</td><td>not published</td><td>Unknown</td><td>Negotiated in enterprise agreement</td></tr>
+<tr><td class="n">Anthropic</td><td>—</td><td><b>$0</b></td><td>None</td></tr>
+</tbody></table></div>
+<p>An outage at 98.5% uptime costs you 10.8 hours of service — likely more in lost revenue and trust than a $1,000–$2,500 credit. Credits are a small refund, not protection. The protection is a fallback chain: a second provider, a smaller in-house model, or a queue that retries.</p>
+
+<h2 id="fallback">4. Building fallback that costs less than the outage</h2>
+<ol class="steps">
+  <li><b>Classify requests.</b> Real-time chat needs a hot fallback; batch summaries and embeddings can just queue and retry with exponential backoff.</li>
+  <li><b>Abstract the provider behind one gateway.</b> An LLM gateway or router (see our gateway latency benchmark) lets you switch models or providers on 5XX, 429 and timeouts without redeploying.</li>
+  <li><b>Dry-run the fallback monthly.</b> Route 1–5% of production traffic to the backup model to keep its prompt template, schema and auth tested.</li>
+  <li><b>Budget the backup.</b> If 10% of traffic spills to a second provider at list price, the blended cost rises at most ~10% plus any premium — far less than the expected loss of a multi-hour outage.</li>
+  <li><b>Log requests with IDs and timestamps</b> in a form that satisfies an SLA claim (5-minute intervals, Region, error codes) — you will not reconstruct it after the fact.</li>
+  <li><b>Watch for silent degradation.</b> A latency SLO breach (e.g., tokens/sec below the Enterprise floor) may not show as errors; track TTFT and tokens/sec percentiles yourself.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Does OpenAI offer an uptime SLA for the standard API?</summary><p>No public SLA is attached to standard pay-as-you-go use. A 99.9% uptime SLA plus a per-model latency SLA is published for Scale Tier / Fast mode — Enterprise customers only, with token units bought for at least 30 days.</p></details>
+  <details><summary>Does Anthropic offer service credits when the API is down?</summary><p>No. Anthropic's Commercial Terms provide the services "as is" and "as available" and contain no uptime commitment or service credit. Its legacy Priority Tier targeted 99.5% uptime but is no longer sold.</p></details>
+  <details><summary>What is the AWS Bedrock SLA credit?</summary><p>Amazon Bedrock commits to 99.9% Monthly Uptime per AWS Region. Credits are 10% of Bedrock charges in that Region for monthly uptime of 99.0–99.9%, 25% for 95.0–99.0%, and 100% below 95%. Claim via an AWS Support case titled "SLA Credit Request" by the end of the second billing cycle after the incident.</p></details>
+  <details><summary>What uptime does Google's Gemini API SLA promise?</summary><p>99.5% Monthly Uptime for generateContent and streamGenerateContent (95% for models designated as shorter availability), with credits of 10%, 25% or 50% depending on the shortfall, capped at 50% of the covered monthly bill.</p></details>
+  <details><summary>How long do I have to file an SLA claim?</summary><p>AWS: by the end of the second billing cycle after the incident, with a "SLA Credit Request" support case and logs. Google: within 30 days of becoming eligible, with log files. Both require you to document the downtime intervals yourself.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aws.amazon.com/bedrock/sla/" target="_blank" rel="noopener nofollow">AWS — Amazon Bedrock Service Level Agreement</a><span class="d">99.9% commitment, 10/25/100% credit table, claim procedure and exclusions</span></li>
+  <li><a class="t" href="https://cloud.google.com/vertex-ai/generative-ai/sla" target="_blank" rel="noopener nofollow">Google Cloud — Gemini Online Inference API SLA (7 Dec 2026)</a><span class="d">99.5% / 95% uptime SLO, 10/25/50% credits, 30-day claim, 50% cap, Provisioned Throughput latency SLO</span></li>
+  <li><a class="t" href="https://platform.claude.com/docs/en/api/service-tiers" target="_blank" rel="noopener nofollow">Anthropic — Service tiers (Claude Platform Docs)</a><span class="d">Priority Tier legacy status (no longer sold, 99.5% target), Standard best-effort availability</span></li>
+  <li><a class="t" href="https://broadrouter.com/blog/llm-api-sla-uptime-compared/" target="_blank" rel="noopener nofollow">BroadRouter — LLM API SLA compared: Azure, Bedrock, Gemini, OpenAI (15 Nov 2026)</a><span class="d">Side-by-side table read from provider pages; OpenAI Scale Tier Enterprise limits</span></li>
+  <li><a class="t" href="https://ontracko.com/blog/openai-anthropic-sla-credit" target="_blank" rel="noopener nofollow">Ontracko — Does OpenAI or Anthropic owe you an SLA credit? (22 Sep 2026)</a><span class="d">OpenAI "Service Credits" = prepaid credits, not outage remedy; Anthropic terms have no SLA</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-bedrock-gemini-provisioned-throughput-cost-2027.html">Provisioned Throughput Cost in 2027: Gemini GSU ($7.14/hr Weekly to $2.74/hr Yearly), Bedrock Model Units and the 8.83B-Token Break-Even Line</a><span class="d">Gemini Provisioned Throughput sells Generative AI Scale Units hourly: $7.14 per GSU-hour for 1 week, $3.6986 for 1 month ($2,700/GSU-month), $3.2877 fo…</span></li>
+  <li><a class="t" href="en-anthropic-api-service-tiers-fast-mode-batch-pricing-2027.html">Anthropic API Service Tiers and Multipliers in 2027: Standard, Batch (−50%), Legacy Priority, Fast Mode (2×) and US-Only Inference (1.1×)</a><span class="d">On Anthropic&#x27;s 9 Nov 2026 list card, Claude Opus 5.5 is $4/$20 per million tokens Standard, $2/$10 Batch, $8/$40 Fast mode and $4.40/$22 with inference…</span></li>
+  <li><a class="t" href="en-llm-spend-caps-prepaid-credits-runaway-bill-2027.html">Hard Spend Caps and Prepaid Credits for LLM APIs in 2027: OpenAI, Anthropic, Gemini, OpenRouter and Korean Resellers — Where the Cap Actually Stops</a><span class="d">Prepaid is not a cap: OpenAI turns auto-reload on by default and its reload limit is not a usage limit; balance exhaustion leaves a negative balance. T…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,146 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,146 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language reference on published SLA terms compiled on 2026-12-30 (KST). It is not legal advice; enterprise agreements may add terms. Always read the current SLA and terms pages for the service tier you actually use.</div>

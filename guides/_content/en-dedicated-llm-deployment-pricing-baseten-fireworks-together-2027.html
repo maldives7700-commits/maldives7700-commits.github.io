@@ -1,0 +1,105 @@
+<p class="lead">Dedicated LLM deployments are priced by the GPU-minute, and the three biggest specialists disagree on the number by up to 46%. As of December 2026, on-demand <b>H100 80 GB</b> lists <b>$5.49/hr at Together AI</b>, <b>$6.50/hr at Baseten</b> ($0.10833/min) and <b>$8.00/hr at Fireworks</b>; <b>B200</b> lists <b>$9.29/hr at Together</b>, <b>$9.98/hr at Baseten</b> and <b>$13.00/hr at Fireworks</b>. Newer chips are trickling onto the rate cards — Baseten publishes B300 at $15.00/hr and GB300 at $19.00/hr, while Together and Fireworks route B300/GB300 to sales. This guide compares the rates, the billing quirks (ready replicas only, idle scale-to-zero, region premiums) and the sustained-throughput break-even against per-token serverless.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 · Baseten pricing page · Together AI dedicated inference pricing docs · Fireworks pricing via DigitalOcean (3 Dec 2026) and third-party comparisons (31 Oct–6 Nov 2026)</dd></div>
+  <div><dt>Baseten (per minute)</dt><dd>L4 $0.02833 · A10G $0.02012 · H100 MIG 40 GB $0.0625 · <b>H100 $0.10833 ($6.50/hr)</b> · RTX PRO 6000 $0.08333 · B200 $0.16633 ($9.98) · B300 $0.25 ($15.00) · GB300 $0.31667 ($19.00)</dd></div>
+  <div><dt>Fireworks</dt><dd><b>H100 $8.00/hr</b> ($0.134/min) · H200 $8.00/hr · <b>B200 $13.00/hr</b> ($0.217/min) · 1.5× premium for region-restricted deployments · idle deployments scale to zero after 1 hour by default · billed per GPU-second</dd></div>
+  <div><dt>Together AI</dt><dd><b>H100 $5.49/hr</b> · <b>B200 $9.29/hr</b> (docs list price) · H200, B300, GB300 contact sales · billed per minute, <b>ready replicas only</b> · scale to zero costs nothing · GPU Clusters: H100 $3.99/hr on-demand, $1.99/hr preemptible</dd></div>
+  <div><dt>Billing model</dt><dd>All three bill running replicas regardless of tokens — model choice only affects cost through the hardware it needs. Control cost with minReplicas, maxReplicas and stop-when-idle</dd></div>
+  <div><dt>Reserved capacity</dt><dd>All three offer reserved or committed capacity at a lower effective rate with guaranteed hardware availability; quote through sales</dd></div>
+  <div><dt>When dedicated wins</dt><dd>When a replica stays busy most of the day; break-even against per-token pricing at roughly 1,000–1,500 blended output tok/s sustained per H100 at typical open-weight prices</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="table">1. Dedicated GPU list prices per hour (on-demand)</h2>
+<div class="tbl"><table>
+<thead><tr><th>GPU</th><th>Baseten</th><th>Fireworks</th><th>Together AI</th><th>Cheapest</th></tr></thead>
+<tbody>
+<tr><td class="n">L4 24 GB</td><td><b>$1.70</b> ($0.02833/min)</td><td>—</td><td>—</td><td>Baseten</td></tr>
+<tr><td class="n">A10G 24 GB</td><td><b>$1.21</b> ($0.02012/min)</td><td>—</td><td>—</td><td>Baseten</td></tr>
+<tr><td class="n">H100 MIG 40 GB</td><td>$3.75 ($0.0625/min)</td><td>—</td><td>—</td><td>Baseten</td></tr>
+<tr><td class="n">RTX PRO 6000 96 GB</td><td>$5.00 ($0.08333/min)</td><td>—</td><td>—</td><td>Baseten</td></tr>
+<tr><td class="n">H100 80 GB</td><td>$6.50 ($0.10833/min)</td><td>$8.00 ($0.134/min)</td><td><b>$5.49</b></td><td>Together (31% below Fireworks)</td></tr>
+<tr><td class="n">H200 141 GB</td><td>$7.50 ($0.125/min)</td><td>$8.00</td><td>contact sales</td><td>Baseten (listed)</td></tr>
+<tr><td class="n">B200 180 GB</td><td>$9.98 ($0.16633/min)</td><td>$13.00 ($0.217/min)</td><td><b>$9.29</b></td><td>Together (7% below Baseten)</td></tr>
+<tr><td class="n">B300 280 GB</td><td>$15.00 ($0.25/min)</td><td>contact sales</td><td>contact sales</td><td>Baseten (listed)</td></tr>
+<tr><td class="n">GB300 280 GB</td><td>$19.00 ($0.31667/min)</td><td>contact sales</td><td>contact sales</td><td>Baseten (listed)</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>A note on Together's B200 price.</b> Together's own dedicated-inference pricing doc lists <code>1xnvidia-b200-180gb</code> at <b>$9.29/hour</b>; some third-party comparisons quote $8.99. The docs page is the primary source and is what we use; confirm in the console before committing. Fireworks adds a 1.5× premium for region-restricted deployments — $12.00/hr effective on an H100.</p>
+
+<h2 id="monthly">2. What a month costs</h2>
+<div class="tbl"><table>
+<thead><tr><th>Scenario</th><th>Baseten</th><th>Fireworks</th><th>Together</th></tr></thead>
+<tbody>
+<tr><td class="n">1× H100, 730 h</td><td>$4,745</td><td>$5,840</td><td><b>$4,008</b></td></tr>
+<tr><td class="n">1× B200, 730 h</td><td>$7,285</td><td>$9,490</td><td><b>$6,782</b></td></tr>
+<tr><td class="n">4× H100, 730 h</td><td>$18,980</td><td>$23,360</td><td><b>$16,031</b></td></tr>
+<tr><td class="n">1× H100, 10 h/day (300 h)</td><td>$1,950</td><td>$2,400</td><td><b>$1,647</b></td></tr>
+<tr><td class="n">1× H100, 2 h/day (60 h)</td><td>$390</td><td>$480</td><td><b>$329</b></td></tr>
+<tr><td class="n">B300 1×, 730 h</td><td><b>$10,950</b></td><td>quote</td><td>quote</td></tr>
+</tbody></table></div>
+<p>Compute only: add egress, storage for model weights and logs, and any reserved-capacity commitment. Together's GPU Clusters (H100 $3.99/hr on-demand, $1.99/hr preemptible) are a separate multi-node product and are not the same SKU as single-replica dedicated inference.</p>
+
+<h2 id="billing">3. Billing rules that change the real cost</h2>
+<ul>
+  <li><b>Together bills only ready replicas.</b> A replica is billed only while it is ready and serving traffic; time spent provisioning or cold-starting is not billed, nor is a replica that is not ready (e.g. DEGRADED). A deployment scaled to zero replicas costs nothing. Set <code>minReplicas</code> as the floor and <code>maxReplicas</code> as the ceiling; an inactivity timeout stops idle deployments.</li>
+  <li><b>Fireworks scales idle deployments to zero after one hour by default</b> and bills per GPU-second; the 1.5× region-restricted premium applies to the whole deployment.</li>
+  <li><b>Baseten bills per minute of GPU runtime</b> — L4 at $1.70/hr up to GB300 at $19/hr — with reserved and priority compute available through sales. Serverless rate limits are fixed by plan (Basic 15 req/100K tokens per minute; verified 120 req/500K; Pro 120 req/1M) while Fireworks uses adaptive per-model limits and Together calls serverless best-effort.</li>
+  <li><b>Per replica, not per token.</b> A deployment running three replicas bills three times the single-replica rate regardless of token volume. Model size only changes the hardware you need.</li>
+  <li><b>Stop when idle.</b> A stopped deployment costs nothing and restarts with a cold start — the cheapest lever for dev/staging.</li>
+</ul>
+
+<h2 id="breakeven">4. Break-even against per-token serverless</h2>
+<p>Take Together's H100 at <b>$5.49/hr</b> = <b>$4,008/month</b> at 730 hours. Serverless pricing for an open-weight model is around <b>$0.15 input / $0.50 output per million</b> (example: GLM-5.3 Flash on Fireworks, Dec 2026). With a 3:1 input-to-output token mix, the blended serverless price is (3×$0.15 + $0.50) ÷ 4 = <b>$0.2375 per million tokens</b>.</p>
+<div class="tbl"><table>
+<thead><tr><th>Serverless blended price / M tokens</th><th>Tokens to match $4,008/month</th><th>Sustained throughput needed</th><th>Verdict on one H100</th></tr></thead>
+<tbody>
+<tr><td class="n">$0.2375 (open-weight Flash)</td><td>16.9 billion</td><td>~6,500 tok/s continuous</td><td>Serverless usually cheaper — one H100 does not sustain this</td></tr>
+<tr><td class="n">$0.60</td><td>6.7 billion</td><td>~2,550 tok/s continuous</td><td>Borderline — only at near-100% utilization</td></tr>
+<tr><td class="n">$1.35 (e.g. $0.90 in / $2.70 out)</td><td>3.0 billion</td><td>~1,140 tok/s continuous</td><td>Dedicated wins at high utilization</td></tr>
+<tr><td class="n">$2.00</td><td>2.0 billion</td><td>~770 tok/s continuous</td><td>Dedicated clearly cheaper for busy services</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>The rule of thumb.</b> A dedicated H100 is worth it when one replica would stay busy most of the day at roughly <b>1,000+ blended output tokens per second</b> — or when you need guaranteed capacity, custom weights, a private LoRA or data residency that serverless cannot give you. For bursty or low-volume traffic, serverless per-token is cheaper because you pay nothing while idle.</p>
+
+<h2 id="checklist">5. Cost checklist</h2>
+<ol class="steps">
+  <li><b>Measure tokens per busy hour</b> from serverless logs before moving; multiply by 730 to see if a replica would stay busy.</li>
+  <li><b>Compare all-in hourly rates</b>, not per-minute: Together H100 $5.49, Baseten $6.50, Fireworks $8.00 (or $12.00 region-restricted).</li>
+  <li><b>Set <code>minReplicas: 0</code> for staging</b> and use inactivity timeouts; keep minReplicas only for latency-critical production.</li>
+  <li><b>Cap <code>maxReplicas</code></b> so an autoscaling policy cannot multiply the bill without bound.</li>
+  <li><b>Check the model fits one GPU.</b> Quantised 7B–30B models on H100/B200; larger models need multiple GPUs and the rate multiplies.</li>
+  <li><b>Ask for reserved pricing</b> if you will run 24/7 for 3+ months — all three discount committed capacity and guarantee hardware.</li>
+  <li><b>Include egress and storage</b> for weights, logs and outputs; Fireworks/Baseten/Together egress terms differ.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does a dedicated H100 cost per hour in 2027?</summary><p>On-demand list prices in December 2026: Together AI $5.49/hr, Baseten $6.50/hr ($0.10833/min) and Fireworks $8.00/hr — or $12.00/hr for region-restricted Fireworks deployments.</p></details>
+  <details><summary>Which provider is cheapest for a dedicated B200?</summary><p>Together AI lists $9.29/hr (per its dedicated pricing docs), Baseten $9.98/hr ($0.16633/min) and Fireworks $13.00/hr ($0.217/min). Confirm the Together rate in the console — some comparisons quote $8.99.</p></details>
+  <details><summary>What is the difference between dedicated inference and serverless per-token pricing?</summary><p>Dedicated bills per GPU-minute for each running replica regardless of tokens; serverless bills per token. Dedicated is cheaper when a replica would stay busy most of the day (roughly 1,000+ blended output tokens per second on an H100); serverless is cheaper for bursty or low-volume traffic.</p></details>
+  <details><summary>Am I billed for cold starts or idle time?</summary><p>Together bills only ready replicas (not provisioning or cold-start time) and a deployment scaled to zero costs nothing. Fireworks scales idle deployments to zero after one hour by default. Baseten bills per minute of GPU runtime; stop or scale to zero when idle.</p></details>
+  <details><summary>Can I run B300 or GB300 on a dedicated deployment?</summary><p>Baseten publishes B300 at $15.00/hr and GB300 at $19.00/hr on-demand. Together AI and Fireworks list B300/GB300 as contact sales.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.baseten.co/pricing/" target="_blank" rel="noopener nofollow">Baseten — Pricing</a><span class="d">Per-minute dedicated GPU rates from L4 to GB300, compute pricing table</span></li>
+  <li><a class="t" href="https://docs.together.ai/docs/dedicated-endpoints/pricing" target="_blank" rel="noopener nofollow">Together AI Docs — Dedicated model inference pricing</a><span class="d">Per-minute billing, ready replicas only, supported hardware rates (H100 $5.49, B200 $9.29), on-demand vs reserved, stop-when-idle</span></li>
+  <li><a class="t" href="https://www.digitalocean.com/resources/articles/fireworks-ai-alternatives" target="_blank" rel="noopener nofollow">DigitalOcean — Fireworks AI alternatives (10 Dec 2026)</a><span class="d">Fireworks H100 $8.00/GPU-hr, GLM-5.3 Flash serverless $0.15/$0.50, Together H100 $5.49 and GPU cluster $3.99</span></li>
+  <li><a class="t" href="https://claudegpt.si/news/baseten-vs-fireworks-ai" target="_blank" rel="noopener nofollow">ClaudeGPT Si — Baseten vs Fireworks AI vs Together AI: pricing compared (31 Oct 2026)</a><span class="d">Side-by-side dedicated rates, Fireworks 1.5× region premium</span></li>
+  <li><a class="t" href="https://refusalrate.com/together-ai-vs-fireworks" target="_blank" rel="noopener nofollow">Refusal Rate — Together AI vs Fireworks AI vs Baseten (6 Nov 2026)</a><span class="d">Dedicated GPU table, idle scale-to-zero default, rate-limit defaults</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-serverless-gpu-cold-start-latency-keep-warm-cost-modal-runpod-baseten-2026.html">Serverless GPU Cold Start in 2027: Latency by Provider (Modal, RunPod, Baseten, Beam, Cloud Run) and the Keep-Warm Cost Math</a><span class="d">Cold-start latency decides whether a serverless GPU fits your app: Beam 2–3 s, Modal and RunPod 5–12 s, Baseten 16–60 s, Cloud Run 20–30 s, Replicate o…</span></li>
+  <li><a class="t" href="en-multi-lora-serving-vllm-sglang-lorax-cost-2027.html">Multi-LoRA Serving in 2027: vLLM vs SGLang vs LoRAX Cold Starts, Throughput and Cost per Adapter</a><span class="d">Serving 64 fine-tuned adapters on one GPU is now routine, but engines differ: in a 2026 benchmark vLLM with native LoRA served 1,949–2,306 tok/s agains…</span></li>
+  <li><a class="t" href="en-open-weight-llm-api-pricing-kimi-glm-qwen-minimax-deepseek-2026.html">Open-Weight LLM API Pricing in 2027: Kimi K3.1 Pro, GLM-5.4, Qwen4-Max, MiniMax M4 and DeepSeek V4 Compared with GPT and Claude</a><span class="d">Chinese open-weight flagship APIs now match mid-tier Western models to the cent: Kimi K3.1 Pro is $2.00/$10.00 per 1M tokens, the same as Claude Sonnet…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,146 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,146 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Dedicated GPU rates change and several SKUs are quote-only; USD list prices exclude Korean VAT and card fees. Confirm the live rate and billing rules in each provider's console before committing.</div>

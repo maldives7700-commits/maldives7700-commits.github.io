@@ -1,0 +1,121 @@
+<p class="lead">A round-robin load balancer is the wrong tool for LLM inference: two identical replicas can be in completely different states because one holds a 30,000-token prompt in its KV cache and the other is mid-way through a long decode. The <b>Kubernetes Gateway API Inference Extension</b> fixes this with a new stable resource, <b>InferencePool</b> (graduated to <code>inference.networking.k8s.io/v1</code>), and an <b>Endpoint Picker (EPP)</b> that chooses a pod per request using real-time queue depth, GPU KV-cache utilisation and prefix-cache overlap. As of release v1.6 it defines the InferencePool API and the EPP protocol, while the full-featured EPP and the <code>InferenceObjective</code> / <code>InferenceModelRewrite</code> APIs are maintained by the <b>llm-d</b> project and adopted by Azure Application Gateway for Containers (preview), Alibaba ACK, and NVIDIA Dynamo. This guide covers the architecture, a working InferencePool, and what it does to GPU cost.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 · gateway-api-inference-extension.sigs.k8s.io API docs · Microsoft Learn (3 Nov 2026) · Alibaba ACK docs (11 Dec 2026) · NVIDIA Dynamo docs</dd></div>
+  <div><dt>Stable API</dt><dd><code>InferencePool</code> at <code>inference.networking.k8s.io/v1</code> — groups pods sharing compute config, accelerator type, base model and model server</dd></div>
+  <div><dt>Endpoint Picker</dt><dd>Watches <code>vllm:num_requests_waiting</code> (queue length) and <code>vllm:gpu_cache_usage_perc</code> (KV-cache utilisation), plus prefix-cache overlap and active LoRA adapters</dd></div>
+  <div><dt>v1.6 split</dt><dd>GAIE defines InferencePool + EPP protocol · <b>llm-d</b> maintains the full EPP and <code>InferenceObjective</code> / <code>InferenceModelRewrite</code> (llm-d.ai/v1, v1alpha2) for load-, cache- and priority-aware scheduling</dd></div>
+  <div><dt>Optional EPP</dt><dd>Since release v1.5.0 <code>endpointPickerRef</code> is optional — implementations may create an EPP automatically (ACK does)</dd></div>
+  <div><dt>Routing model</dt><dd><code>Gateway</code> → <code>HTTPRoute</code> (backendRef = InferencePool) → EPP picks a pod → request forwarded to the model server port</dd></div>
+  <div><dt>Failure handling</dt><dd><code>failureMode: FailOpen</code> — if the EPP fails or is unresponsive, the gateway forwards to an endpoint it chooses</dd></div>
+  <div><dt>Cost effect</dt><dd>Not a billing SKU: better KV-cache reuse and queue-aware routing cut prefill compute and TTFT, so the same GPU pool serves more requests or meets an SLO with fewer replicas</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="why">1. Why plain HTTP load balancing fails for LLMs</h2>
+<ul>
+  <li><b>Two phases, different bottlenecks.</b> Prefill encodes the input and is compute-bound; decode generates one token per step and is memory-bandwidth-bound. Output length is unpredictable, so even round-robin creates uneven GPU load — some pods bottleneck while others idle.</li>
+  <li><b>KV cache is state.</b> A replica that already processed a shared system prompt can skip prefill for that prefix; sending the next request to a different replica throws that work away.</li>
+  <li><b>Queue depth is invisible to L4.</b> Two pods can both be "healthy" while one has 40 requests waiting. An inference-aware balancer routes to the shorter queue and lower KV-cache utilisation, reducing time to first token (TTFT).</li>
+</ul>
+
+<h2 id="arch">2. Architecture and API</h2>
+<div class="tbl"><table>
+<thead><tr><th>Resource</th><th>API group</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td class="n">Gateway</td><td>gateway.networking.k8s.io</td><td>Listener for incoming traffic</td></tr>
+<tr><td class="n">HTTPRoute</td><td>gateway.networking.k8s.io</td><td>Matches paths/hosts and sets <code>backendRefs</code> to one or more InferencePools</td></tr>
+<tr><td class="n">InferencePool</td><td>inference.networking.k8s.io/v1</td><td>Groups model-server pods: <code>selector</code>, <code>targetPorts</code>, optional <code>endpointPickerRef</code></td></tr>
+<tr><td class="n">Endpoint Picker (EPP)</td><td>Deployment + Service</td><td>Selects a pod per request from queue depth, KV-cache usage, prefix overlap</td></tr>
+<tr><td class="n">InferenceModel (optional)</td><td>implementation-specific</td><td>Model name → pool, criticality level for priority scheduling (e.g. Critical)</td></tr>
+<tr><td class="n">InferenceObjective / InferenceModelRewrite</td><td>llm-d.ai/v1, llm-d.ai/v1alpha2</td><td>Priority objectives and model-name rewriting (llm-d router)</td></tr>
+</tbody></table></div>
+<pre><code>apiVersion: inference.networking.k8s.io/v1
+kind: InferencePool
+metadata:
+  name: vllm-qwen3-32b
+spec:
+  selector:
+    matchLabels:
+      app: vllm-qwen3-32b
+  targetPorts:
+    - number: 8000
+  endpointPickerRef:
+    name: vllm-qwen3-32b-epp
+    port:
+      number: 9002
+    failureMode: FailOpen</code></pre>
+<p>Pods that want to join an InferencePool must speak the model-server protocol defined by the project so the EPP gets the metrics it needs. An EPP can only be associated with a single InferencePool, though one HTTPRoute may reference multiple InferencePools as backends. Since v1.5.0 the <code>endpointPickerRef</code> is optional when the gateway implementation manages the EPP itself — Alibaba's ACK, for example, creates an EPP automatically if you omit it.</p>
+
+<h2 id="metrics">3. What the EPP looks at</h2>
+<div class="tbl"><table>
+<thead><tr><th>Signal</th><th>Source</th><th>How it is used</th></tr></thead>
+<tbody>
+<tr><td class="n">Request queue length</td><td><code>vllm:num_requests_waiting</code></td><td>Pods with shorter queues process a new request sooner</td></tr>
+<tr><td class="n">GPU KV-cache utilisation</td><td><code>vllm:gpu_cache_usage_perc</code></td><td>Lower utilisation means more room for new sequences</td></tr>
+<tr><td class="n">Prefix-cache overlap</td><td>KV-cache events or estimated from history</td><td>Prefers a pod that already holds the request's prefix — <b>estimated</b> mode infers cached prefixes from past requests; <b>exact</b> mode tracks prefix-cache events from the engine</td></tr>
+<tr><td class="n">Active LoRA adapters</td><td>Model server</td><td>Routes by adapter name for multi-LoRA pods</td></tr>
+<tr><td class="n">Priority / criticality</td><td>InferenceModel or InferenceObjective</td><td>Higher-priority models are scheduled first when pools are shared</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Estimated vs exact prefix tracking.</b> Estimated mode works with vanilla vLLM metrics and needs no engine changes. Exact mode reads the engine's cache events for more precise routing — available where the implementation supports it (for example llm-d, Dynamo, or newer vLLM builds with KV events).</p>
+
+<h2 id="impl">4. Implementations you can run today</h2>
+<ul>
+  <li><b>llm-d router</b> — the reference full-featured EPP (load-, cache- and priority-aware). Used by Azure Application Gateway for Containers' inference gateway (currently in preview) and available as a Helm chart.</li>
+  <li><b>Azure Application Gateway for Containers</b> — exposes self-hosted vLLM through Gateway API resources (Gateway, HTTPRoute, InferencePool) with the llm-d router as EPP; preview as of November 2026.</li>
+  <li><b>Alibaba ACK Gateway with Inference Extension</b> — L4/L7 routing with inference-aware balancing, model-aware routing by OpenAI API model name, and request scheduling priority; auto-creates an EPP when omitted.</li>
+  <li><b>NVIDIA Dynamo</b> — supports Gateway API routing through a Dynamo EPP plugin, either with Dynamo workers or with vanilla vLLM pods (KV-aware routing via the GAIE topology).</li>
+  <li><b>Gateway API implementations</b> — Envoy Gateway, Istio and others track the Inference Extension; check the conformance list for the release you install.</li>
+</ul>
+
+<h2 id="cost">5. What inference-aware routing does to GPU cost</h2>
+<ul>
+  <li><b>Prefix-cache reuse cuts prefill compute.</b> Every token of prefix that hits on the chosen pod is prefill work the GPU does not redo. On workloads with long shared system prompts or multi-turn agents, cache-aware routing is the difference between paying for the same 30K-token context on every call and paying for it once.</li>
+  <li><b>Queue-aware routing lifts utilisation.</b> Balanced KV-cache utilisation means fewer replicas sitting at 90% while others sit at 30%. The practical result: the same SLO met with fewer GPU replicas, or lower TTFT at the same replica count.</li>
+  <li><b>How to size the saving.</b> If a pool of N replicas runs at ~55% average KV utilisation and the p95 TTFT SLO is breached at peaks, routing can lift effective capacity toward 70–80% — often the difference between N and N−1 replicas. On eight H100s at $6.88/GPU-hour on-demand ($55.04/hr), one replica saved is about <b>$40,180 a year</b>.</li>
+  <li><b>Priority scheduling</b> lets latency-critical traffic share a pool with batch work instead of buying separate capacity; criticality levels decide who goes first.</li>
+  <li><b>But it is not free capacity.</b> The EPP itself runs as a deployment (small CPU pods, usually 2 for HA) and the gateway adds a hop; budget a few hundred MB and a millisecond of latency per request.</li>
+</ul>
+
+<h2 id="checklist">6. Adoption checklist</h2>
+<ol class="steps">
+  <li><b>Upgrade your Gateway implementation</b> to one that supports Gateway API Inference Extension v1 InferencePool.</li>
+  <li><b>Label model-server pods</b> with a dedicated selector, expose vLLM metrics, and put a taint-free but dedicated pool behind the InferencePool.</li>
+  <li><b>Deploy the EPP</b> (llm-d router or your gateway's managed EPP) with two replicas and <code>failureMode: FailOpen</code>.</li>
+  <li><b>Point an HTTPRoute <code>backendRef</code></b> at the InferencePool. Keep a second HTTPRoute for canary or a second pool.</li>
+  <li><b>Enable exact prefix tracking</b> if your engine emits KV-cache events; otherwise start with estimated mode.</li>
+  <li><b>Watch TTFT, ITL, queue depth and KV-cache utilisation</b> before and after; measure whether one replica can be removed.</li>
+  <li><b>Add criticality levels</b> if interactive and batch traffic share a pool.</li>
+  <li><b>Keep a plain round-robin HTTPRoute as a fallback</b> so a misconfigured EPP degrades to ordinary load balancing rather than an outage.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What is an InferencePool in Gateway API Inference Extension?</summary><p>InferencePool (inference.networking.k8s.io/v1, stable) defines a group of pods that share the same compute configuration, accelerator type, base model and model server. It replaces plain Service backends for LLM traffic so the endpoint picker can route by queue depth and KV-cache state.</p></details>
+  <details><summary>What does the Endpoint Picker (EPP) do?</summary><p>The EPP watches each model-server pod's queue length, GPU KV-cache utilisation and prefix-cache overlap (and active LoRA adapters) and tells the gateway which pod should receive each request. It is associated with one InferencePool; the gateway calls it per request.</p></details>
+  <details><summary>What changed in release v1.6?</summary><p>GAIE defines the InferencePool API and the endpoint-picker protocol. The full-featured EPP and the InferenceObjective / InferenceModelRewrite APIs (llm-d.ai/v1 and v1alpha2) are maintained by the llm-d project, and implementations such as Azure Application Gateway for Containers and Alibaba ACK build on them.</p></details>
+  <details><summary>Does it reduce GPU costs?</summary><p>Indirectly. Cache-aware routing avoids repeating prefill for shared prefixes and queue-aware routing evens out GPU utilisation, so the same SLO can often be met with fewer replicas. Removing one 8×H100 on-demand replica saves about $40,180 a year.</p></details>
+  <details><summary>What happens if the EPP fails?</summary><p>With <code>failureMode: FailOpen</code> the gateway forwards the request to an endpoint it chooses rather than failing the request — traffic falls back to ordinary load balancing.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://gateway-api-inference-extension.sigs.k8s.io/api-types/inferencepool/" target="_blank" rel="noopener nofollow">Gateway API Inference Extension — InferencePool</a><span class="d">v1 stable status, spec fields, EPP role, failureMode FailOpen, v1.5.0 optional endpointPickerRef</span></li>
+  <li><a class="t" href="https://learn.microsoft.com/en-us/azure/application-gateway/for-containers/how-to-inference-gateway" target="_blank" rel="noopener nofollow">Microsoft Learn — Configure the inference gateway in Application Gateway for Containers (3 Nov 2026)</a><span class="d">Gateway/HTTPRoute/InferencePool, llm-d router as EPP, v1.6 split, preview status</span></li>
+  <li><a class="t" href="https://www.alibabacloud.com/help/en/ack/ack-managed-and-ack-dedicated/user-guide/gateway-with-inference-extension-overview/" target="_blank" rel="noopener nofollow">Alibaba Cloud — Gateway with Inference Extension overview (11 Dec 2026)</a><span class="d">vLLM queue-depth and KV-cache metrics, estimated vs exact prefix tracking, criticality levels, auto-EPP</span></li>
+  <li><a class="t" href="https://docs.nvidia.com/dynamo/latest/kubernetes/kv-aware-routing.md" target="_blank" rel="noopener nofollow">NVIDIA Dynamo — KV-aware routing on Kubernetes</a><span class="d">GAIE topology with Dynamo EPP plugin or vanilla vLLM pods</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-vllm-production-tuning-prefix-cache-chunked-prefill-cost-2027.html">vLLM Production Tuning in 2027: Prefix Caching, Chunked Prefill and Concurrency — Measured TTFT, ITL and Cost per Million Tokens</a><span class="d">A 3,200-token shared prefix dropped time to first token from 174.7 ms cold to 18.9 ms warm (9.2×), and raising the prefix-cache hit rate from 0% to 89.…</span></li>
+  <li><a class="t" href="en-kv-cache-offload-lmcache-mooncake-dynamo-cost-2026.html">KV Cache Offloading in 2027: LMCache vs Mooncake vs Tutti — DRAM and SSD Tiering Cost per Session</a><span class="d">Offloading KV cache from GPU HBM to CPU DRAM and NVMe SSD lets one GPU hold far more sessions: a September 2026 study found a 1:8:64 HBM:DRAM:SSD tier…</span></li>
+  <li><a class="t" href="en-llm-gateway-latency-overhead-benchmark-2026.html">LLM Gateway Latency Overhead Benchmark 2027: Cloudflare AI Gateway vs OpenRouter vs Kong vs LiteLLM — What 16,344 Measurements Show</a><span class="d">In the largest public test of LLM gateway latency (Edgee, 5–6 August 2026, 16,344 measurements from 43 regions), median time to first token for GPT-5.4…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,146 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,146 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language Kubernetes reference compiled on 2026-12-30 (KST). Gateway API Inference Extension releases quickly and implementations differ in supported features; check the conformance and release notes for your gateway before relying on a field. Cost figures use December 2026 AWS on-demand list prices.</div>

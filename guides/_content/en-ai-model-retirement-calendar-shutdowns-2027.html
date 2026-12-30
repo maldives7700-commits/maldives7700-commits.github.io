@@ -1,0 +1,115 @@
+<p class="lead">Model retirements do not arrive in one place — they land on OpenAI's deprecations page, Anthropic's model deprecations page and Google's Gemini API deprecations page, each on its own clock. As of 8 December 2026, the next 12 months bring at least a dozen API shutdowns that break code: <b>GPT-4o / 4.1 on 14 January 2027</b>, <b>gpt-realtime on 20 January</b>, <b>Claude Opus 4.5 on 22 January</b>, <b>Vertex gemini-3.7-flash and 3.6-flash on 28 January</b>, <b>gpt-5.1 and gpt-5.3-codex on 1 April</b>, and <b>gemini-3.1-flash-lite on 7 May</b>. Google's dates are the earliest possible and some IDs are silently routed to newer models; Anthropic's dates are "not sooner than" and apply only to Anthropic-operated platforms. This guide lists every dated shutdown, the unannounced floors for active Anthropic models, and how to run a migration without a surprise bill.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 · MetaPrompt (8 Dec 2026), AI Review Ready (17 Dec 2026), Going Stellar (5 Dec 2026), LLM Rate Card, Anthropic/OpenAI/Gemini deprecation pages as compiled</dd></div>
+  <div><dt>Next 30 days</dt><dd>6 Jan tts-1 / tts-1-hd / gpt-4o-mini-tts · 11 Jan OpenAI EU-residency Fast/Priority feature · <b>14 Jan gpt-4o, gpt-4o-mini, gpt-4.1, gpt-4.1-mini</b> · 20 Jan gpt-realtime · <b>22 Jan claude-opus-4-5</b> · 28 Jan Vertex gemini-3.7-flash / 3.6-flash</dd></div>
+  <div><dt>Spring 2027</dt><dd>1 Feb gpt-5.5-cyber-preview · 10 Feb gpt-image-2 · 26 Feb whisper-1 + gpt-4o-transcribe · 15 Mar gemini-2.5-flash-image · 31 Mar gemini-2.5-flash-native-audio-preview · <b>1 Apr gpt-5.1, gpt-5.3-codex, gpt-5.4-nano</b> · 7 May gemini-3.1-flash-lite</dd></div>
+  <div><dt>Mid-2027</dt><dd>1 Jun gpt-live-1 → gpt-live-1.1 · gpt-realtime-2 → gpt-realtime-2.1 · 14 May 2028 gemini-embedding-001 → gemini-embedding-2</dd></div>
+  <div><dt>Anthropic floors</dt><dd>"Not sooner than" dates for active models: Opus 4.6 (5 Feb), Sonnet 4.6 (17 Feb), Opus 4.7 (16 Apr), Opus 4.8 (28 May), Fable/Mythos 5 (9 Jun), Sonnet 5 (30 Jun), Opus 5 (24 Jul), Opus 5.5 (22 Sep), Sonnet 5.5 (28 Sep), Haiku 5.5 (7 Oct), Fable/Mythos 5.2 (9 Nov)</dd></div>
+  <div><dt>Policy</dt><dd>Anthropic: ≥60 days notice for public models · Google: dates are earliest possible, some old IDs route to newer models · Bedrock and Google-managed Claude set their own schedules</dd></div>
+  <div><dt>Last round</dt><dd>11 Dec 2026: OpenAI gpt-5, gpt-5-mini, gpt-5-nano, gpt-5-pro, o3, o3-pro → gpt-6.2-sol / gpt-6-luna / gpt-6.1-terra · 15 Dec 2026: Gemini 4 Argon routes to 4 Carbon</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="calendar">1. Dated shutdowns from 8 December 2026 onward</h2>
+<div class="tbl"><table>
+<thead><tr><th>Shutdown date</th><th>Vendor</th><th>Model / feature ID</th><th>Recommended replacement</th><th>Notice given</th></tr></thead>
+<tbody>
+<tr><td class="n">6 Jan 2027</td><td>OpenAI API</td><td><code>tts-1</code>, <code>tts-1-hd</code>, <code>gpt-4o-mini-tts</code></td><td><code>gpt-realtime-2.1-mini</code></td><td>1 Oct 2026</td></tr>
+<tr><td class="n">11 Jan 2027</td><td>OpenAI API</td><td>GPT-5.2, 5.4, 5.4 mini with EU data residency and <code>service_tier: fast</code>/<code>priority</code> (feature ends)</td><td>Same models, EU residency + Standard, or GPT-6.2 family</td><td>18 Nov 2026</td></tr>
+<tr><td class="n"><b>14 Jan 2027</b></td><td>OpenAI API</td><td><code>gpt-4o</code>, <code>gpt-4o-mini</code>, <code>gpt-4.1</code>, <code>gpt-4.1-mini</code></td><td><code>gpt-6-luna</code></td><td>14 Oct 2026</td></tr>
+<tr><td class="n">20 Jan 2027</td><td>OpenAI API</td><td><code>gpt-realtime</code>, <code>gpt-realtime-2025-08-28</code> (and related realtime/audio IDs)</td><td><code>gpt-realtime-2.1</code></td><td>20 Jul 2026</td></tr>
+<tr><td class="n"><b>22 Jan 2027</b></td><td>Anthropic</td><td><code>claude-opus-4-5-20251101</code> and alias <code>claude-opus-4-5</code></td><td><code>claude-opus-5-5</code></td><td>23 Nov 2026</td></tr>
+<tr><td class="n">28 Jan 2027</td><td>Google Vertex AI</td><td><code>gemini-3.7-flash</code>, <code>gemini-3.6-flash</code></td><td><code>gemini-4-hydrogen</code></td><td>not stated</td></tr>
+<tr><td class="n">1 Feb 2027</td><td>OpenAI API</td><td><code>gpt-5.5-cyber-preview</code></td><td>Most capable cyber model available</td><td>5 Nov 2026</td></tr>
+<tr><td class="n">10 Feb 2027</td><td>OpenAI API</td><td><code>gpt-image-2</code></td><td>—</td><td>—</td></tr>
+<tr><td class="n">26 Feb 2027</td><td>OpenAI API</td><td><code>whisper-1</code>, gpt-4o-transcribe family, <code>/v1/audio/translations</code></td><td>—</td><td>—</td></tr>
+<tr><td class="n">15 Mar 2027</td><td>Gemini API</td><td><code>gemini-2.5-flash-image</code></td><td><code>gemini-3.1-flash-lite-image</code></td><td>not stated</td></tr>
+<tr><td class="n">31 Mar 2027</td><td>Gemini API</td><td><code>gemini-2.5-flash-native-audio-preview-12-2025</code></td><td><code>gemini-4-live</code></td><td>not stated</td></tr>
+<tr><td class="n"><b>1 Apr 2027</b></td><td>OpenAI API</td><td><code>gpt-5.1</code>, <code>gpt-5.3-codex</code> → <code>gpt-6.2-sol</code>; <code>gpt-5.4-nano</code> → <code>gpt-6-luna</code></td><td>gpt-6.2-sol / gpt-6-luna</td><td>1 Oct 2026</td></tr>
+<tr><td class="n">7 May 2027</td><td>Gemini API</td><td><code>gemini-3.1-flash-lite</code></td><td><code>gemini-3.5-flash-lite</code></td><td>not stated</td></tr>
+<tr><td class="n">1 Jun 2027</td><td>OpenAI API</td><td><code>gpt-live-1</code> → <code>gpt-live-1.1</code>; <code>gpt-realtime-2</code> → <code>gpt-realtime-2.1</code></td><td>as listed</td><td>1 Dec 2026</td></tr>
+<tr><td class="n">14 May 2028</td><td>Gemini API</td><td><code>gemini-embedding-001</code></td><td><code>gemini-embedding-2</code></td><td>not stated</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Two kinds of date.</b> An announced retirement date is when the model stops serving. A <b>"not sooner than"</b> date (Anthropic) or <b>"earliest possible"</b> date (Google) is a floor, not a promise — the model can live much longer. OpenAI's dated deprecations carry stated notice dates; Google often gives none.</p>
+
+<h2 id="anthropic">2. Anthropic: active models and their floors</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Status</th><th>Not sooner than</th></tr></thead>
+<tbody>
+<tr><td class="n">claude-opus-4-5</td><td>Deprecated 23 Nov 2026</td><td><b>Retires 22 Jan 2027</b> → claude-opus-5-5</td></tr>
+<tr><td class="n">claude-opus-4-6</td><td>Active</td><td>5 Feb 2027</td></tr>
+<tr><td class="n">claude-sonnet-4-6</td><td>Active</td><td>17 Feb 2027</td></tr>
+<tr><td class="n">claude-opus-4-7</td><td>Active</td><td>16 Apr 2027</td></tr>
+<tr><td class="n">claude-opus-4-8</td><td>Active</td><td>28 May 2027</td></tr>
+<tr><td class="n">claude-fable-5 / claude-mythos-5</td><td>Active</td><td>9 Jun 2027</td></tr>
+<tr><td class="n">claude-sonnet-5</td><td>Active</td><td>30 Jun 2027</td></tr>
+<tr><td class="n">claude-opus-5</td><td>Active</td><td>24 Jul 2027</td></tr>
+<tr><td class="n">claude-fable-5-1 / claude-mythos-5-1</td><td>Active</td><td>1 Sep 2027</td></tr>
+<tr><td class="n">claude-opus-5-5</td><td>Active</td><td>22 Sep 2027</td></tr>
+<tr><td class="n">claude-sonnet-5-5</td><td>Active</td><td>28 Sep 2027</td></tr>
+<tr><td class="n">claude-haiku-5-5</td><td>Active</td><td>7 Oct 2027</td></tr>
+<tr><td class="n">claude-fable-5-2 / claude-mythos-5-2</td><td>Active</td><td>9 Nov 2027</td></tr>
+<tr><td class="n">claude-haiku-4-5</td><td>Active</td><td>15 Oct 2026 (floor has passed)</td></tr>
+</tbody></table></div>
+<p>Anthropic's dates apply to Anthropic-operated platforms. Claude models on Amazon Bedrock and Google Cloud are managed by those cloud providers with their own schedules. Already retired in 2026: Sonnet 4.5 (30 Nov), Opus 4.1 (5 Aug), Sonnet 4 and Opus 4 (15 Jun).</p>
+
+<h2 id="openai">3. OpenAI: what the January and April waves mean</h2>
+<ul>
+  <li><b>14 January 2027 is the big one.</b> <code>gpt-4o</code>, <code>gpt-4o-mini</code>, <code>gpt-4.1</code> and <code>gpt-4.1-mini</code> all shut down and point to <code>gpt-6-luna</code>. Any prompt library, fine-tune, or hard-coded model string still on 4o/4.1 breaks or gets routed.</li>
+  <li><b>Audio and realtime.</b> 6 January: tts-1, tts-1-hd, gpt-4o-mini-tts → gpt-realtime-2.1-mini. 20 January: gpt-realtime and related IDs → gpt-realtime-2.1. 26 February: whisper-1 and the gpt-4o-transcribe family plus /v1/audio/translations.</li>
+  <li><b>1 April 2027.</b> gpt-5.1 and gpt-5.3-codex move to gpt-6.2-sol; gpt-5.4-nano moves to gpt-6-luna.</li>
+  <li><b>Feature-level retirement.</b> On 11 January 2027 the EU data residency + fast/priority service-tier combination ends for GPT-5.2/5.4/5.4 mini — the models stay, but that feature combination is removed.</li>
+  <li><b>Already gone.</b> 11 December 2026: gpt-5, gpt-5-mini, gpt-5-nano, gpt-5-pro, o3, o3-pro → gpt-6.2-sol / gpt-6-luna / gpt-6.1-terra.</li>
+</ul>
+
+<h2 id="google">4. Google: earliest dates and silent routing</h2>
+<ul>
+  <li><b>Earliest possible.</b> Google labels Gemini API shutdown dates as the earliest possible date. Plan to be off the model by that date; it may stay longer.</li>
+  <li><b>Routing instead of shutdown.</b> Some models are not switched off but routed: gemini-2.5-pro and 2.5-flash were routed to gemini-3.8-flash and 3.5-flash-lite on 1 December 2026; gemini-4-argon routes to gemini-4-carbon at Carbon rates (15 Dec 2026); gemini-3.7-flash and 3.5-flash were removed from AI Studio and their endpoints route to 3.8-flash and 3.6-flash.</li>
+  <li><b>Pinned versions matter.</b> Using a preview or dated ID (e.g. <code>gemini-2.5-flash-native-audio-preview-12-2025</code>, 31 Mar 2027) gives you a countdown; an alias may move under you.</li>
+  <li><b>Vertex vs Gemini API.</b> Vertex AI schedules can differ from the Gemini API (e.g. gemini-3.7-flash and 3.6-flash retire on Vertex on 28 Jan 2027).</li>
+</ul>
+
+<h2 id="migrate">5. Migration checklist and cost math</h2>
+<ol class="steps">
+  <li><b>Inventory model strings.</b> Grep code, IaC, prompts and gateway configs for every dated and aliased model ID; tag each with its shutdown date.</li>
+  <li><b>Diff the replacement's contract.</b> Check pricing, context window, prompt caching rules, supported tools, structured-output limits and vision token rules — a replacement can change the bill even when tokens match.</li>
+  <li><b>No model equals a price.</b> Example: 100M input + 20M output tokens a month on a legacy $2.50/$10 model is $450; the same volume on a $0.10/$0.50 small model is $20. Migrating early on batch jobs can pay for the work.</li>
+  <li><b>Re-run evals before cutover.</b> Hold a 200–500-case regression set and compare both models side by side for a week.</li>
+  <li><b>Pin the replacement, then track its floor.</b> The new model has its own "not sooner than" or "earliest" date (e.g. Opus 5.5: 22 Sep 2027; Fable 5.2: 9 Nov 2027).</li>
+  <li><b>Set calendar reminders 30 days before each date</b> and add a fallback model to your gateway so a missed deadline degrades rather than breaks.</li>
+  <li><b>Check the cloud marketplace.</b> If you call Claude via Bedrock or Vertex, the shutdown date is the cloud's, not Anthropic's.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>When does GPT-4o shut down?</summary><p>14 January 2027, together with gpt-4o-mini, gpt-4.1 and gpt-4.1-mini. OpenAI's recommended replacement is gpt-6-luna.</p></details>
+  <details><summary>When does Claude Opus 4.5 retire?</summary><p>22 January 2027 for claude-opus-4-5-20251101 and the claude-opus-4-5 alias; the recommended replacement is claude-opus-5-5. It was deprecated on 23 November 2026.</p></details>
+  <details><summary>What is the difference between Anthropic's "not sooner than" dates and OpenAI's shutdown dates?</summary><p>"Not sooner than" is a floor: the model will not be retired before that date, but it can stay longer. OpenAI's deprecation page gives an announced shutdown date with a notice date. Google's Gemini dates are earliest possible dates.</p></details>
+  <details><summary>Which OpenAI models shut down on 1 April 2027?</summary><p>gpt-5.1 and gpt-5.1-2025-11-13 move to gpt-6.2-sol, gpt-5.3-codex moves to gpt-6.2-sol, and gpt-5.4-nano moves to gpt-6-luna.</p></details>
+  <details><summary>Do these dates apply on Amazon Bedrock or Google Cloud?</summary><p>No. Anthropic's dates apply to Anthropic-operated platforms; Claude on Amazon Bedrock and Google Cloud is managed by those providers with their own deprecation schedules. Vertex AI also has its own dates, e.g. gemini-3.7-flash and 3.6-flash retire on Vertex on 28 January 2027.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://metaprompt.ai/posts/llm-api-model-retirements" target="_blank" rel="noopener nofollow">MetaPrompt — Upcoming LLM API Shutdowns, by Date (8 Dec 2026)</a><span class="d">OpenAI, Anthropic and Gemini shutdown table with replacements and notice dates</span></li>
+  <li><a class="t" href="https://aireviewready.in/models/retirement-calendar/" target="_blank" rel="noopener nofollow">AI Review Ready — AI model retirement dates (checked 17 Dec 2026)</a><span class="d">Full dated list including feature retirements, Anthropic "not sooner than" floors</span></li>
+  <li><a class="t" href="https://goingstellar.ro/research/llm-model-deprecation-and-retirement-calendar-2026-2027-by-provider/" target="_blank" rel="noopener nofollow">Going Stellar — LLM model deprecation calendar 2026 to 2027 (5 Dec 2026)</a><span class="d">Per-vendor tables: OpenAI, Anthropic, Gemini; already-retired models and routing notes</span></li>
+  <li><a class="t" href="https://llmratecard.com/deprecations/" target="_blank" rel="noopener nofollow">LLM Rate Card — AI Model Retirement Calendar</a><span class="d">Dated retirements with price-page links</span></li>
+  <li><a class="t" href="https://platform.claude.com/docs/en/about-claude/model-deprecations" target="_blank" rel="noopener nofollow">Anthropic — Model deprecations</a><span class="d">Official Anthropic deprecation policy (≥60 days notice) and status table</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-llm-api-price-history-2023-2027-cost-decline-2027.html">LLM API Price History 2023–2027: From $37.50 to $0.0575 per Million Tokens — Tier-by-Tier Decline and Where It Plateaued</a><span class="d">Blended at 3:1, the cheapest model at GPT-4 capability fell from $37.50 per million tokens in October 2023 (gpt-4-0314) to $0.0575 in December 2026 (gp…</span></li>
+  <li><a class="t" href="en-cost-per-ai-task-benchmark-support-rag-coding-2027.html">Cost per AI Task in 2027: Support Labels, RAG Answers, Report Summaries and Agent Sessions — Priced per 1,000 Runs on 23 Models</a><span class="d">Priced per task on 7 December 2026, 1,000 support-ticket labels cost $0.09 on GPT-6 Luna or Claude Haiku 5.5 and $7.20 on GPT-6.2 Astra; 1,000 RAG answ…</span></li>
+  <li><a class="t" href="en-openai-flex-vs-fast-vs-batch-processing-pricing-2026.html">OpenAI Flex vs Fast vs Batch vs Ultrafast in 2027: Every Processing Tier, Multiplier and Worked Monthly Bill</a><span class="d">On OpenAI&#x27;s December 2026 price list the same gpt-6.3-astra call costs $8/$40 per 1M tokens at Standard, $4/$20 on Batch, $16/$80 on Fast (2×, renamed…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,146 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,146 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language reference compiled on 2026-12-30 (KST). Vendors change dates and replacements without notice; the vendor's own deprecations page always wins. Verify before relying on any date in a migration plan.</div>

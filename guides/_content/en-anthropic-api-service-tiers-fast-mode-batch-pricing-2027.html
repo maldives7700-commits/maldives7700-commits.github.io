@@ -1,0 +1,118 @@
+<p class="lead">Anthropic's API has three service tiers — Standard, Batch and the legacy Priority — plus two multipliers that sit on top: <b>Fast mode (2×)</b> on selected models and <b>US-only inference (1.1×)</b> on Claude 4.6 and later. On the 9 November 2026 list card, <b>Claude Opus 5.5</b> is $4/$20 per million tokens Standard, $2/$10 on Batch, $8/$40 in Fast mode and $8.80/$44 in Fast + US-only. <b>Claude Sonnet 5.5</b> is $2/$10 Standard and $1/$5 Batch — no Fast mode. This guide tabulates every tier and multiplier, explains how Priority Tier capacity used to be counted (and why you cannot buy it anymore), and shows when each tier is the right bill.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 · Anthropic list price card effective 9 Nov 2026 · Claude Platform docs — Service tiers and Pricing</dd></div>
+  <div><dt>Tiers</dt><dd><b>Standard</b> (default, best-effort availability) · <b>Batch</b> (async, <b>50% off</b> input and output) · <b>Priority</b> (legacy — <b>no longer sold</b>; existing commitments run to contract end)</dd></div>
+  <div><dt>Fast mode</dt><dd><b>2×</b> Standard on Opus 5.5 and Fable 5.2 · $8/$40 and $16/$80 · cache writes and hits also 2×</dd></div>
+  <div><dt>US-only inference</dt><dd><code>inference_geo: "us"</code> · <b>1.1×</b> on Claude 4.6 and later · applies to input, output, cache writes and cache hits</dd></div>
+  <div><dt>Opus 5.5</dt><dd>Standard $4/$20 · Batch $2/$10 · Fast $8/$40 · US-only $4.40/$22 · cache hit $0.20 (Standard) / $0.10 (Batch)</dd></div>
+  <div><dt>Sonnet 5.5</dt><dd>Standard $2/$10 · Batch $1/$5 · US-only $2.20/$11 · cache hit $0.10 / $0.05 · no Fast mode</dd></div>
+  <div><dt>Haiku 5.5</dt><dd>≤100K prompt: $0.10/$0.50 · &gt;100K prompt: $0.50/$2.50 · Batch ≤100K $0.05/$0.25</dd></div>
+  <div><dt>Fable 5.2</dt><dd>Standard $8/$40 · Batch $4/$20 · Fast $16/$80 · US-only $8.80/$44</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="tiers">1. The three service tiers</h2>
+<div class="tbl"><table>
+<thead><tr><th>Tier</th><th>Availability / purpose</th><th>Price</th><th>Status (Dec 2026)</th></tr></thead>
+<tbody>
+<tr><td class="n">Standard</td><td>Default tier for piloting and scaling everyday use · best-effort availability</td><td>List price (e.g. Opus 5.5 $4/$20)</td><td>Available — the default for every request</td></tr>
+<tr><td class="n">Batch</td><td>Asynchronous workloads that can wait or benefit from capacity outside peak</td><td><b>50% off</b> input and output (e.g. Opus 5.5 $2/$10)</td><td>Available — Message Batches API</td></tr>
+<tr><td class="n">Priority</td><td>Capacity commitment with requests prioritised over all other traffic; targeted <b>99.5% uptime</b></td><td>Contractual commitment: input TPM + output TPM, 1/3/6/12 months, specific model version</td><td><b>Legacy — no longer available for purchase.</b> Existing commitments run to their contract end date</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>What happened to Priority.</b> Anthropic's Service tiers doc now states plainly that "Priority Tier capacity commitments are no longer available for purchase" and directs anyone needing guaranteed capacity to contact sales. Requests beyond a legacy commitment's capacity automatically fall back to Standard tier.</p>
+
+<h2 id="prices">2. Full price card (USD per million tokens, effective 9 Nov 2026)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Tier</th><th>Input</th><th>Output</th><th>5-min cache write</th><th>1-h cache write</th><th>Cache hit</th></tr></thead>
+<tbody>
+<tr><td class="n" rowspan="4">Claude Opus 5.5</td><td>Standard</td><td><b>$4.00</b></td><td><b>$20.00</b></td><td>$5.00</td><td>$8.00</td><td>$0.20</td></tr>
+<tr><td>Batch</td><td>$2.00</td><td>$10.00</td><td>$2.50</td><td>$4.00</td><td>$0.10</td></tr>
+<tr><td>Fast mode</td><td>$8.00</td><td>$40.00</td><td>$10.00</td><td>$16.00</td><td>$0.40</td></tr>
+<tr><td>Standard, US-only</td><td>$4.40</td><td>$22.00</td><td>$5.50</td><td>$8.80</td><td>$0.22</td></tr>
+<tr><td class="n" rowspan="3">Claude Sonnet 5.5</td><td>Standard</td><td><b>$2.00</b></td><td><b>$10.00</b></td><td>$2.50</td><td>$4.00</td><td>$0.10</td></tr>
+<tr><td>Batch</td><td>$1.00</td><td>$5.00</td><td>$1.25</td><td>$2.00</td><td>$0.05</td></tr>
+<tr><td>Standard, US-only</td><td>$2.20</td><td>$11.00</td><td>$2.75</td><td>$4.40</td><td>$0.11</td></tr>
+<tr><td class="n" rowspan="3">Claude Haiku 5.5</td><td>Standard ≤100K</td><td><b>$0.10</b></td><td><b>$0.50</b></td><td>$0.125</td><td>$0.20</td><td>$0.01</td></tr>
+<tr><td>Standard &gt;100K</td><td>$0.50</td><td>$2.50</td><td>$0.625</td><td>$1.00</td><td>$0.05</td></tr>
+<tr><td>Batch ≤100K</td><td>$0.05</td><td>$0.25</td><td>$0.0625</td><td>$0.10</td><td>$0.005</td></tr>
+<tr><td class="n" rowspan="2">Claude Fable 5.2</td><td>Standard</td><td>$8.00</td><td>$40.00</td><td>$10.00</td><td>$16.00</td><td>$0.20</td></tr>
+<tr><td>Batch / Fast</td><td>$4 / $16</td><td>$20 / $80</td><td>$5 / $20</td><td>$8 / $32</td><td>$0.10 / $0.40</td></tr>
+<tr><td class="n">Claude Opus 5</td><td>Standard</td><td>$5.00</td><td>$25.00</td><td>$6.25</td><td>$10.00</td><td>$0.50</td></tr>
+</tbody></table></div>
+<p>Newer models appear in the platform pricing docs on the same pattern — for example, the docs' Batch table lists <b>Opus 5.6</b> at $2/$10 and <b>Sonnet 5.6</b> at $1/$5 for batch, i.e. the 50% Batch rate of $4/$20 and $2/$10 Standard. Always confirm the exact model row in the live pricing page before quoting.</p>
+
+<h2 id="multipliers">3. Fast mode and US-only inference</h2>
+<ul>
+  <li><b>Fast mode = 2×.</b> Available on Opus 5.5 and Fable 5.2 only; it doubles input, output, cache writes and cache hits. It buys speed/priority processing, not extra tokens — so use it only where latency has a business value above 2× cost.</li>
+  <li><b>US-only inference = 1.1×.</b> Set <code>inference_geo: "us"</code> on Claude 4.6 and later to keep processing in the US. On Opus 5.5 that is $4.40/$22 and a $0.22 cache hit; on Sonnet 5.5 $2.20/$11.</li>
+  <li><b>They stack.</b> The rate card shows Fast mode US-only rows at 1.1× the Fast price: Opus 5.5 Fast US-only $8.80/$44, Fable 5.2 $17.60/$88.</li>
+  <li><b>Batch and US-only also combine</b> — Batch US-only rows exist at $2.20/$11 for Opus 5.5 ($1.10/$5.50 Sonnet 5.5).</li>
+  <li><b>Haiku 5.5 has a prompt-length cliff.</b> Prompts above 100,000 tokens jump from $0.10/$0.50 to $0.50/$2.50 — a 5× step on the whole request. Keep Haiku prompts under 100K.</li>
+</ul>
+
+<h2 id="priority">4. How Priority Tier capacity was counted (for legacy contracts)</h2>
+<p>If your organization still holds a Priority Tier commitment, capacity is measured in input tokens per minute and output tokens per minute, and usage burns down at rates that mirror the price ratios:</p>
+<div class="tbl"><table>
+<thead><tr><th>Token type</th><th>Burn-down per token</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">Cache read</td><td>0.1</td><td>Cache hits cost 10% of input</td></tr>
+<tr><td class="n">Cache write, 5-min TTL</td><td>1.25</td><td>25% premium over base input</td></tr>
+<tr><td class="n">Cache write, 1-hour TTL</td><td>2.00</td><td>2× base input</td></tr>
+<tr><td class="n">US-only inference (Claude 4.6+)</td><td>1.1</td><td>10% geo premium</td></tr>
+<tr><td class="n">Other input / output</td><td>1.0</td><td>—</td></tr>
+</tbody></table></div>
+<p>A request is assigned to Priority only when your organization has enough committed input and output tokens per minute; if serving it would exceed your regular rate limits the request is declined. Requests beyond committed capacity fall back to Standard tier.</p>
+
+<h2 id="choose">5. Which tier for which workload</h2>
+<div class="tbl"><table>
+<thead><tr><th>Workload</th><th>Best tier</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">Nightly report summarisation, 500K docs</td><td><b>Batch</b></td><td>50% off; async is fine</td></tr>
+<tr><td class="n">Interactive coding agent with stable repo prefix</td><td>Standard + prompt caching</td><td>Cache hits at $0.10–$0.20/M are 20–40× cheaper than uncached input</td></tr>
+<tr><td class="n">Latency-critical voice or trading UI</td><td>Fast mode (Opus 5.5)</td><td>2× price for priority processing — only if latency beats 2× cost</td></tr>
+<tr><td class="n">Korean data that must be processed in the US</td><td>Standard + US-only</td><td>1.1× for residency; combine with Batch if async</td></tr>
+<tr><td class="n">High-volume classification</td><td>Haiku 5.5 + Batch</td><td>$0.05/$0.25 per M at ≤100K prompts</td></tr>
+<tr><td class="n">Guaranteed capacity (new contract)</td><td>Contact sales</td><td>Priority Tier no longer sold; negotiated capacity</td></tr>
+</tbody></table></div>
+
+<h2 id="checklist">6. Cost checklist</h2>
+<ol class="steps">
+  <li><b>Default to Standard + prompt caching.</b> A stable prefix cached at 5-minute TTL costs $5/M to write on Opus 5.5 and $0.20/M to read — a break-even after ~1.3 reads.</li>
+  <li><b>Move anything that can wait 24 hours to Batch.</b> A flat 50% off on input and output is the easiest saving in the API.</li>
+  <li><b>Reserve Fast mode for sessions where seconds matter</b> — it doubles every line of the bill.</li>
+  <li><b>Set US-only only where data residency requires it.</b> 1.1× on every token type adds up.</li>
+  <li><b>Keep Haiku prompts under 100K tokens.</b> Crossing the threshold multiplies the input rate by 5 and the output rate by 5.</li>
+  <li><b>Do not design around Priority Tier</b> — it is not purchasable; for guaranteed throughput, negotiate with Anthropic sales or provision throughput on Bedrock/Vertex instead.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Can I still buy Anthropic Priority Tier in 2027?</summary><p>No. Anthropic's docs state Priority Tier capacity commitments are no longer available for purchase. Organizations with an existing commitment can continue to use it through their contract end date, and anyone needing guaranteed capacity is directed to contact sales.</p></details>
+  <details><summary>How much does Claude Fast mode cost?</summary><p>2× Standard rates on Opus 5.5 and Fable 5.2: $8/$40 per million input/output on Opus 5.5 and $16/$80 on Fable 5.2, with cache writes and hits also doubled. Sonnet 5.5 and Haiku 5.5 have no Fast mode.</p></details>
+  <details><summary>What does US-only inference add to the bill?</summary><p>10% — 1.1× on input, output, cache writes and cache hits for Claude 4.6 and later when <code>inference_geo: "us"</code> is set. For example Opus 5.5 goes from $4/$20 to $4.40/$22.</p></details>
+  <details><summary>How much does the Batch API save?</summary><p>A flat 50% on input and output tokens, and the same 50% on cache writes and hits where listed. Opus 5.5 is $2/$10 and Sonnet 5.5 is $1/$5 in Batch versus $4/$20 and $2/$10 Standard.</p></details>
+  <details><summary>Why did my Haiku 5.5 bill jump 5×?</summary><p>Haiku 5.5 prices prompts up to 100,000 tokens at $0.10/$0.50 per million and prompts over 100,000 tokens at $0.50/$2.50. Keep requests under 100K tokens or move the long context to a larger model.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://assets.claude.com/a04aca860a54b7323e33f449706e9b43680e1345.pdf" target="_blank" rel="noopener nofollow">Anthropic — Claude List Prices, effective 9 Nov 2026</a><span class="d">Standard, Batch, Fast mode and US-only rows for Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2, Opus 5 and others</span></li>
+  <li><a class="t" href="https://platform.claude.com/docs/en/api/service-tiers" target="_blank" rel="noopener nofollow">Anthropic — Service tiers (Claude Platform Docs)</a><span class="d">Priority Tier legacy notice, Standard best-effort, Batch; burn-down rates and request assignment rules</span></li>
+  <li><a class="t" href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener nofollow">Anthropic — Pricing (Claude Platform Docs)</a><span class="d">Model pricing table and Batch processing rates, including Opus 5.6 / Sonnet 5.6 batch rows</span></li>
+  <li><a class="t" href="https://deepinfra.com/blog/batch-flex-priority-inference-tiers" target="_blank" rel="noopener nofollow">DeepInfra — Batch vs Flex vs Priority LLM Tiers (29 Dec 2026)</a><span class="d">Confirms Anthropic Priority commitments no longer sold; Fast mode premium on select models</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-openai-flex-vs-fast-vs-batch-processing-pricing-2026.html">OpenAI Flex vs Fast vs Batch vs Ultrafast in 2027: Every Processing Tier, Multiplier and Worked Monthly Bill</a><span class="d">On OpenAI&#x27;s December 2026 price list the same gpt-6.3-astra call costs $8/$40 per 1M tokens at Standard, $4/$20 on Batch, $16/$80 on Fast (2×, renamed…</span></li>
+  <li><a class="t" href="en-long-context-1m-token-api-cost-comparison-2027.html">1M-Token Context API Pricing in 2027: Thresholds at 100K, 200K and 272K — What a 500K-Token Prompt Actually Costs</a><span class="d">As of 29 December 2026, Claude Sonnet/Opus/Fable 5.x, Gemini 4, DeepSeek V4.1 Flash and Kimi K3.1 Pro keep one price to 1M tokens, while OpenAI doubles…</span></li>
+  <li><a class="t" href="en-claude-agent-skills-vs-mcp-subagents-token-cost-2027.html">Claude Agent Skills vs MCP vs Subagents in 2027: 100-Token Metadata, &lt;5K SKILL.md, context: fork, and 20 Skills vs 20 MCP Servers Idle Cost</a><span class="d">Agent Skills load in three levels: metadata (name + description) about 100 tokens per Skill always in context, the SKILL.md body (under 5,000 tokens) o…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,146 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,146 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Anthropic list prices, model line-ups and tier availability change; USD prices exclude Korean VAT and card fees. Confirm the current rate card for the exact model version you call.</div>

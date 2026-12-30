@@ -1,0 +1,102 @@
+<p class="lead">Generating synthetic data is the cheapest part of synthetic data. With a small model at batch prices, <b>500,000 synthetic support conversations</b> — about 75M input and 225M output tokens — cost roughly <b>$60</b> in API calls (Claude Haiku 5.5 batch at $0.05/$0.25 per million tokens). Labeling <b>50,000 rows</b> costs <b>$0.43–$7.53</b> depending on model. But build a <b>1,000-example evaluation set</b> with a generation → filter → judge → human-validation funnel and the bill is <b>$6,025</b>, of which <b>$6,000 is six minutes of human review per accepted case</b>. This guide gives the per-row formulas, worked bills for classification and conversation data, measured open-weight throughput, and the licensing and deduplication costs that decide whether "cheap" stays cheap.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 · Zukko (6 Oct 2026), Agent Cost Calculator (2 Nov 2026), Dayda (2 Aug 2026), ParalonCloud measured run (13 Sep 2026), AI Cost Check (2 Jun 2026)</dd></div>
+  <div><dt>Per-item formula</dt><dd>(input tokens ÷ 1M × input price) + (output tokens ÷ 1M × output price) · include the instruction, few-shot examples and schema in input</dd></div>
+  <div><dt>50K-row classification</dt><dd>400-token instruction + 150-token row → 27.5M in · 40-token output → 2M out · <b>$0.43–$7.53</b> across small to mid models</dd></div>
+  <div><dt>500K conversations</dt><dd>150 in + 450 out each = 75M in + 225M out · Claude Haiku 5.5 batch $0.05/$0.25 → <b>~$60</b></dd></div>
+  <div><dt>1,000-example eval set</dt><dd>72% acceptance → 1,389 candidates · generation + judge ≈ $0.58 · human validation $6,000 (6 min × $60/hr) · total <b>$6,025.58</b></dd></div>
+  <div><dt>Open-weight measured run</dt><dd>Qwen 3.8 27B $0.12/$1.70 · 990 examples for <b>$0.45</b> ($0.455 per 1,000) · 8,624 examples/hour</dd></div>
+  <div><dt>Dominant cost</dt><dd>Human review and QA — not tokens. A dataset is only as good as the seed prompts, deduplication and sample review behind it</dd></div>
+  <div><dt>License</dt><dd>Apache-2.0 open models (e.g. Qwen 3) let you train on generated output commercially; several closed APIs restrict training use in their terms</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="formula">1. The per-item formula and the 50K-row bill</h2>
+<p>Cost per item = (input tokens ÷ 1,000,000 × input price) + (output tokens ÷ 1,000,000 × output price). For bulk classification a practical baseline is <b>700 input tokens</b> (instruction + item + schema) and <b>40 output tokens</b> of compact JSON. The 50,000-row example below uses a 400-token instruction plus a 150-token row (550 in) and 40 out: <b>27.5M input, 2M output</b>.</p>
+<div class="tbl"><table>
+<thead><tr><th>Model (rates cited)</th><th>Input $/M</th><th>Output $/M</th><th>Input cost</th><th>Output cost</th><th>Total (50K rows)</th></tr></thead>
+<tbody>
+<tr><td class="n">deepseek-v4.1-flash</td><td>$0.013</td><td>$0.038</td><td>$0.358</td><td>$0.076</td><td><b>$0.43</b></td></tr>
+<tr><td class="n">gemini-3.8-flash</td><td>$0.025</td><td>$0.088</td><td>$0.688</td><td>$0.176</td><td><b>$0.86</b></td></tr>
+<tr><td class="n">glm-5.3-flash</td><td>$0.04</td><td>$0.04</td><td>$1.10</td><td>$0.08</td><td><b>$1.18</b></td></tr>
+<tr><td class="n">claude-sonnet-5</td><td>$0.20</td><td>$1.013</td><td>$5.50</td><td>$2.03</td><td><b>$7.53</b></td></tr>
+<tr><td class="n">Claude Haiku 5.5 (batch, ≤100K)</td><td>$0.05</td><td>$0.25</td><td>$1.38</td><td>$0.50</td><td><b>$1.88</b></td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Count your own tokens first.</b> Run 100 rows, read <code>usage.prompt_tokens</code> and <code>usage.completion_tokens</code>, and plug the averages in — tokenizers differ, and a 20% difference in token count is a 20% difference in the bill. Prompt caching only helps when the provider reports cache reads; for some models a cache read costs the same as input.</p>
+
+<h2 id="conversations">2. Generating conversations at scale: 500K for ~$60</h2>
+<p>A synthetic support conversation of about 150 tokens of prompt context and 450 tokens of output, run 500,000 times, is 75M input + 225M output tokens. At Claude Haiku 5.5 batch rates ($0.05/$0.25 per million for prompts up to 100K), that is <b>$3.75 input + $56.25 output ≈ $60</b> — raw compute for half a million conversations.</p>
+<ul>
+  <li><b>That is not the dataset cost.</b> Someone has to write seed prompts and personas, review a sample for realism and safety, deduplicate near-identical outputs and check for the repetitive, homogenised patterns model-generated text produces at scale.</li>
+  <li><b>Human review adds thousands of dollars.</b> Even modest hourly rates for reviewing a meaningful sample typically add several thousand to a few tens of thousands of dollars on top of a compute bill under $100 for a dataset this size.</li>
+  <li><b>Use synthetic as a multiplier</b> on top of a real, human-sourced seed set — for volume and edge cases — not as a standalone replacement.</li>
+</ul>
+
+<h2 id="eval">3. The evaluation-set funnel: compute is 1% of the bill</h2>
+<p>Want <b>1,000 accepted</b> synthetic evaluation examples? Work backwards through acceptance. Suppose 80% pass schema/duplication checks and 90% of those pass a semantic judge: end-to-end acceptance <b>72%</b>, so generate 1,000 ÷ 0.72 = <b>1,389 candidates</b>. The generator uses 1,100 input / 350 output tokens per candidate at $0.10/$0.50; the judge 900 input / 80 output per call.</p>
+<div class="tbl"><table>
+<thead><tr><th>Step</th><th>Calculation</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td class="n">Generator input</td><td>1,389 × 1,100 ÷ 1M × $0.10</td><td>$0.15</td></tr>
+<tr><td class="n">Generator output</td><td>1,389 × 350 ÷ 1M × $0.50</td><td>$0.24</td></tr>
+<tr><td class="n">Semantic judge input</td><td>1,389 × 900 ÷ 1M × $0.10</td><td>$0.13</td></tr>
+<tr><td class="n">Semantic judge output</td><td>1,389 × 80 ÷ 1M × $0.50</td><td>$0.06</td></tr>
+<tr><td class="n">Human validation</td><td>1,000 × 6 min ÷ 60 × $60/hr</td><td><b>$6,000.00</b></td></tr>
+<tr><td class="n">Pipeline allocation</td><td>versioning, storage, orchestration</td><td>$25.00</td></tr>
+<tr><td class="n"><b>Total</b></td><td></td><td><b>$6,025.58</b></td></tr>
+</tbody></table></div>
+<p>The cost per accepted example ($6.03) is set by human time. Cut review minutes per case or review a stratified sample and the unit cost falls proportionally — the model bill is a rounding error.</p>
+
+<h2 id="open">4. Measured open-weight run: 990 examples for $0.45</h2>
+<ul>
+  <li><b>Setup.</b> Qwen 3.8 27B on an OpenAI-compatible API at $0.12/$1.70 per million, structured output enforced by a JSON schema, 200 requests × 5 examples, six in flight.</li>
+  <li><b>Result.</b> 198 of 200 requests succeeded, 990 schema-valid examples, zero exact duplicates, 259 output tokens per example, 621 input tokens per request, median 11.7 s per request, <b>8,624 examples/hour</b>, cost <b>$0.45</b> — <b>$0.455 per 1,000 examples</b>.</li>
+  <li><b>Licence.</b> Qwen 3 is Apache-2.0, so generated output can be used to train another model commercially without an additional clause. Several closed APIs forbid training use in their terms.</li>
+  <li><b>Quality split.</b> Use the cheap 27B model to generate volume and a larger model or humans to verify a sample — a 27B model is not a judge of subtle factual quality.</li>
+  <li><b>Structured output.</b> Enforcing the JSON schema at decode time (vLLM guided decoding) made 990/990 parse; the one failure mode that survives is content-level (wrong answer, not malformed JSON).</li>
+</ul>
+
+<h2 id="checklist">5. Cost checklist</h2>
+<ol class="steps">
+  <li><b>Pilot 100 rows</b> and measure real input/output tokens before committing.</li>
+  <li><b>Keep the instruction stable and long-lived</b> — if the provider caches it, you pay the cache-read rate; if not, batch it and keep the prompt short.</li>
+  <li><b>Use batch tiers</b> (50% off on many providers) and off-peak discounts for non-urgent generation.</li>
+  <li><b>Choose a model that passed your pilot</b> — not the cheapest, and not the most expensive — and route only hard cases to a stronger model (cascade).</li>
+  <li><b>Design the funnel quantitatively:</b> acceptance rate × human review rate sets the cost per accepted example.</li>
+  <li><b>Check the licence</b> for training on generated output: Apache-2.0 open weights vs closed-API terms.</li>
+  <li><b>Budget deduplication and quality filters</b> — they are cheap in tokens and expensive to skip (GIGO at 8,000 examples/hour).</li>
+  <li><b>Keep humans on a sample</b> of accepted examples; 6 minutes per case is $6 per example at $60/hour.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does it cost to generate 50,000 labeled rows with an LLM?</summary><p>At 550 input and 40 output tokens per row, 27.5M input and 2M output tokens: about $0.43 on deepseek-v4.1-flash, $0.86–$1.18 on cheap Flash-class models, and $7.53 on a mid-tier model like claude-sonnet-5 at the rates cited in October 2026.</p></details>
+  <details><summary>How much does a synthetic evaluation dataset cost?</summary><p>For 1,000 accepted examples with an 80% × 90% acceptance funnel, generation and judging cost about $0.58; six minutes of human validation per accepted example at $60/hour adds $6,000, for a total of about $6,025. Human review dominates.</p></details>
+  <details><summary>Can I train a model on synthetic data generated by an API?</summary><p>Check the provider's terms. Open-weight models like Qwen 3 under Apache-2.0 allow commercial use of generated output; several closed APIs prohibit using outputs to train competing models.</p></details>
+  <details><summary>What is the cheapest way to generate 100,000 synthetic conversations?</summary><p>Use a small open-weight model with batched requests and enforced JSON schema. A measured run of Qwen 3.8 27B produced 990 schema-valid examples for $0.45 — about $0.46 per 1,000 — at 8,624 examples per hour.</p></details>
+  <details><summary>Is prompt caching worth it for synthetic data generation?</summary><p>Only when the provider reports cache reads and the instruction prefix is stable. Some models charge the same for cache reads as for input, and cache writes carry a premium — measure the usage fields before assuming a saving.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://zukko.pro/en/blog/razmetka-dannyh-dlya-dataseta-llm" target="_blank" rel="noopener nofollow">Zukko — Data labeling with an LLM: prompt, JSON and cost (6 Oct 2026)</a><span class="d">50,000-row cost table by model, token-count caveats and caching notes</span></li>
+  <li><a class="t" href="https://agentcostcalculator.com/guides/llm-synthetic-test-data-generation-cost-evaluation" target="_blank" rel="noopener nofollow">Agent Cost Calculator — Synthetic LLM evaluation data cost (2 Nov 2026)</a><span class="d">Acceptance funnel, worked 1,000-example bill with human validation</span></li>
+  <li><a class="t" href="https://dayda.co/blog/how-much-does-ai-training-data-cost" target="_blank" rel="noopener nofollow">Dayda — How much does AI training data cost (2 Aug 2026)</a><span class="d">500K-conversation Haiku batch example (~$60) and the review layer that follows</span></li>
+  <li><a class="t" href="https://paraloncloud.com/resources/synthetic-dataset-generation-open-llm-api" target="_blank" rel="noopener nofollow">ParalonCloud — Synthetic dataset generation with an open LLM API (measured, 13 Sep 2026)</a><span class="d">990 examples for $0.45, 8,624 examples/hour, schema-valid output, Apache-2.0 licence</span></li>
+  <li><a class="t" href="https://aicostcheck.com/blog/ai-data-labeling-costs-2026" target="_blank" rel="noopener nofollow">AI Cost Check — AI data labeling costs in 2026</a><span class="d">Per-item formula and 700-in/40-out baseline</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-lora-qlora-fine-tuning-gpu-hours-cost-2026.html">LoRA vs QLoRA vs Full Fine-Tuning Cost in 2027: GPU-Hours and Dollars for 8B, 14B and 70B Models</a><span class="d">On a 20-million-token dataset, a November 2026 cost analysis puts Llama 3.1 8B LoRA at $2.15 on an L40S or $3.00 on an H100 (0.90–2.46 GPU-hours), Qwen…</span></li>
+  <li><a class="t" href="en-prompt-compression-context-pruning-cost-2027.html">Prompt Compression and Context Pruning for RAG in 2027: LLMLingua, LongLLMLingua, HLLC — Savings and the Citation-Grounding Trade-off</a><span class="d">LLMLingua reports up to 20× prompt compression with little performance loss, and LongLLMLingua cut token use about 4× while improving NaturalQuestions…</span></li>
+  <li><a class="t" href="en-llm-batch-offpeak-discounts-deepseek-kimi-qwen-glm-2027.html">LLM Batch and Off-Peak Discounts in 2027: OpenAI/Anthropic/Gemini 50%, Kimi 60%, Qwen 50%, DeepSeek Off-Peak 50% and Non-Stacking Rules</a><span class="d">Batch map (Dec 2026): OpenAI 50% (24h, 50k req/200MB), Anthropic 50% (100k/256MB), Gemini 50% (2GB JSONL, 48h), Qwen half price on Qwen3.8-Max/Qwen4 Ma…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,146 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,146 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language cost reference compiled on 2026-12-30 (KST). Model rates cited are those published by the quoted sources at their check dates and several look like promotional or off-peak prices; verify current list prices. USD figures exclude Korean VAT and card fees.</div>

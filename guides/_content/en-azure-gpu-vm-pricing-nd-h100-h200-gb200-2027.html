@@ -1,0 +1,106 @@
+<p class="lead">Azure does not price GPU VMs per GPU across the board — it prices them by <b>VM size</b>, and three very different H100 sizes carry three very different per-GPU rates. A single-GPU <b>NC40ads_H100_v5</b> (H100 NVL, 94 GB) lists <b>$6.98/hr</b>, while the 8-GPU <b>ND96isr_H100_v5</b> lists <b>$98.32/hr</b> — <b>$12.29 per GPU-hour</b>, nearly double. Meanwhile <b>ND96isr_H200_v5</b> is <b>$84.80/hr</b> ($10.60 per GPU) and <b>ND128isr_NDR_GB200_v6</b> (4× GB200) is <b>$108.16/hr</b> ($27.04 per GPU). This guide maps every Azure GPU VM family, the Spot and reserved numbers that actually move the bill, and the traps (quota, region, undocumented sizes).</p>
+
+<div class="facts"><dl>
+  <div><dt>Prices checked</dt><dd>27–30 December 2026 (USD, Linux, pay-as-you-go list price, US East unless noted; Azure Retail Prices API readings)</dd></div>
+  <div><dt>GB200 NVL72</dt><dd>ND128isr_NDR_GB200_v6 · 4 GPU · 192 GB each · <b>$108.16/hr</b> ($27.04/GPU) · 3-yr $47.60/hr ($11.90/GPU) · Spot $24.88/hr in koreasouth (undocumented size)</dd></div>
+  <div><dt>H200</dt><dd>ND96isr_H200_v5 · 8 GPU · 141 GB each · <b>$84.80/hr</b> ($10.60/GPU) · 3-yr $42.24/hr ($5.28) · 1-yr $5.82/GPU</dd></div>
+  <div><dt>H100 80 GB</dt><dd>ND96isr_H100_v5 · 8 GPU · <b>$98.32/hr</b> ($12.29/GPU) · Spot $18.17/hr ($2.27/GPU) · 3-yr $43.20/hr ($5.40)</dd></div>
+  <div><dt>H100 NVL 94 GB</dt><dd>NC40ads_H100_v5 (1 GPU) <b>$6.98/hr</b> · Spot $1.29–$1.56/hr · 3-yr $3.84/hr · NC80adis (2 GPU) $13.96/hr</dd></div>
+  <div><dt>A100 80 GB</dt><dd>NC24ads_A100_v4 (1 GPU) $3.673/hr → 1-yr $3.0574 → 3-yr $2.2659 → Spot $0.6788 · ND96amsr_A100_v4 (8 GPU) $32.77/hr ($4.096/GPU)</dd></div>
+  <div><dt>Billing · quota</dt><dd>Billing per second/minute per Azure's VM rules · new subscriptions have 0 GPU quota — request a quota increase per size and Region (can take days)</dd></div>
+  <div><dt>What's excluded</dt><dd>Disks, networking, egress, support, Windows licence and the NVIDIA AI Enterprise add-on where required</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="table">1. Azure GPU VM list prices (Linux, pay-as-you-go)</h2>
+<div class="tbl"><table>
+<thead><tr><th>VM size</th><th>GPU</th><th>GPU</th><th>VRAM/GPU</th><th>vCPU / RAM</th><th>Per VM-hour</th><th>Per GPU-hour</th><th>730 h / month</th></tr></thead>
+<tbody>
+<tr><td class="n">ND128isr_NDR_GB200_v6</td><td>GB200</td><td>4</td><td>192 GB</td><td>128 / 864 GiB</td><td>$108.16</td><td><b>$27.04</b></td><td>$78,957</td></tr>
+<tr><td class="n">ND96isr_H200_v5</td><td>H200</td><td>8</td><td>141 GB</td><td>96 / 1,850 GiB</td><td>$84.80</td><td><b>$10.60</b></td><td>$61,904</td></tr>
+<tr><td class="n">ND96isr_H100_v5</td><td>H100</td><td>8</td><td>80 GB</td><td>96 / 1,900 GiB</td><td>$98.32</td><td><b>$12.29</b></td><td>$71,774</td></tr>
+<tr><td class="n">ND96amsr_A100_v4</td><td>A100</td><td>8</td><td>80 GB</td><td>96 / 1,900 GiB</td><td>$32.77</td><td>$4.096</td><td>$23,922</td></tr>
+<tr><td class="n">NC40ads_H100_v5</td><td>H100 NVL</td><td>1</td><td>94 GB</td><td>40 / 320 GiB</td><td>$6.98</td><td><b>$6.98</b></td><td>$5,095</td></tr>
+<tr><td class="n">NC80adis_H100_v5</td><td>H100 NVL</td><td>2</td><td>94 GB</td><td>80 / 640 GiB</td><td>$13.96</td><td>$6.98</td><td>$10,191</td></tr>
+<tr><td class="n">NC24ads_A100_v4</td><td>A100</td><td>1</td><td>80 GB</td><td>24 / 220 GiB</td><td>$3.673</td><td>$3.673</td><td>$2,681</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>The 8-GPU H100 premium.</b> On a per-GPU basis, Azure's 8-GPU ND96isr_H100_v5 ($12.29) costs 76% more than its own single-GPU NC40ads_H100_v5 ($6.98) — and more than its newer H200 node ($10.60). If you are running inference on a few H100s, the single-GPU sizes are the cost-efficient buy; the ND96 H100 is priced like a training interconnect.</p>
+
+<h2 id="discounts">2. Spot and reserved prices — where the real savings are</h2>
+<div class="tbl"><table>
+<thead><tr><th>Size</th><th>PAYG /GPU-hr</th><th>Spot /GPU-hr</th><th>1-yr reservation</th><th>3-yr reservation</th></tr></thead>
+<tbody>
+<tr><td class="n">ND128isr_NDR_GB200_v6 (4)</td><td>$27.04</td><td>$6.22 (westus3, per tracker) · $24.88 (koreasouth, size not documented)</td><td>$17.31</td><td><b>$11.90</b></td></tr>
+<tr><td class="n">ND96isr_H200_v5 (8)</td><td>$10.60</td><td>no lower Spot meter (matched PAYG on 18 Nov)</td><td>$5.82</td><td><b>$5.28</b></td></tr>
+<tr><td class="n">ND96isr_H100_v5 (8)</td><td>$12.29</td><td><b>$2.27</b> ($18.17/VM)</td><td>$7.87</td><td>$5.40</td></tr>
+<tr><td class="n">NC40ads_H100_v5 (1)</td><td>$6.98</td><td><b>$1.29–$1.56</b></td><td>$5.235</td><td><b>$3.84</b></td></tr>
+<tr><td class="n">NC24ads_A100_v4 (1)</td><td>$3.673</td><td>$0.679</td><td>$3.057</td><td>$2.266</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>GB200 has no Spot discount in the price API's main regions</b> as of October 2026 — the lowest Spot listed equaled pay-as-you-go ($108.16 for the 4-GPU VM) except in a couple of regions. A koreasouth undocumented size showed $124.40 PAYG and $24.88 Spot.</li>
+  <li><b>H200 Spot has been listed at the same rate as PAYG</b> since at least mid-November 2026 in the Retail Prices API. Do not budget H200 savings from Spot; use a 3-year reservation ($5.28/GPU-hr, ~50% off) or a different GPU.</li>
+  <li><b>H100 80 GB Spot is the outlier</b>: $18.17 per VM-hour ($2.27/GPU) — an 82% discount — but Spot capacity can be evicted and is not available in every region.</li>
+  <li><b>Savings Plans vs reservations.</b> Azure savings plans commit to hourly spend across eligible compute, while reservations lock a size family in a region. For GPU work that stays on one size, a 3-year reservation is the deeper discount; for mixed workloads, a savings plan is more flexible.</li>
+</ul>
+
+<h2 id="worked">3. Worked examples</h2>
+<div class="tbl"><table>
+<thead><tr><th>Scenario</th><th>PAYG</th><th>Best option</th></tr></thead>
+<tbody>
+<tr><td class="n">Fine-tune 1× H100 NVL, 500 h/month</td><td>$3,490</td><td>Spot at $1.40/hr: $700</td></tr>
+<tr><td class="n">Serve an LLM 24/7 on 1× H100 NVL, 730 h</td><td>$5,095</td><td>3-yr reservation $3.84/hr: $2,803</td></tr>
+<tr><td class="n">8× H200 node, 200 h/month batch</td><td>$16,960</td><td>3-yr reserved: $8,448 (only if committed)</td></tr>
+<tr><td class="n">4× GB200 node, 730 h</td><td>$78,957</td><td>3-yr reserved $11.90/GPU: $34,748</td></tr>
+<tr><td class="n">8× H100 training, 100 h</td><td>$9,832</td><td>Spot (if available) $1,817</td></tr>
+</tbody></table></div>
+<p>These are compute only. Add OS disk (Premium SSD), data disk for checkpoints, networking and — for GB200 NVL72 deployments — InfiniBand fabric and the NVIDIA AI Enterprise licence if you need the supported stack. That licence is quoted separately by Microsoft.</p>
+
+<h2 id="regions">4. Regions, Korea and quota</h2>
+<ul>
+  <li><b>Quota first.</b> New Azure subscriptions start with zero vCPU quota for GPU families. The quota increase request goes through the portal per VM family and Region and typically takes a few days to a week; without it, a priced VM still cannot be deployed.</li>
+  <li><b>Korea.</b> Korea Central and Korea South carry some GPU sizes (the Retail Prices API includes a koreasouth GB200 meter at $124.40/hr PAYG, $24.88/hr Spot). Availability of the newest sizes in Korea lags US East; check the "Products available by region" page for the exact size.</li>
+  <li><b>Price varies by region by up to ~2×.</b> ND96isr_H100_v5 ranged from $98.32 (East US) to $186.61 (most expensive region) per hour across 23 regions; ND96isr_H200_v5 from $84.80 (East US 2) to $169.60.</li>
+  <li><b>ND H100 vs ND H200.</b> In East US the H200 node is actually $13.52/hr cheaper than the H100 node while carrying 141 GB per GPU instead of 80 GB — a rare case where the newer generation lists lower.</li>
+</ul>
+
+<h2 id="checklist">5. Checklist before you order</h2>
+<ol class="steps">
+  <li><b>Compare per GPU-hour, not per VM-hour.</b> Azure's sizes mix 1, 2, 4 and 8 GPUs; the 8-GPU H100 is the most expensive per GPU.</li>
+  <li><b>Ask whether Spot exists for the size.</b> H200 and GB200 Spot have been listed at PAYG in the main regions; H100 80 GB Spot is deeply discounted where available.</li>
+  <li><b>Check the price list for undocumented sizes.</b> Some ND sizes are priced before their GPU count is documented; they can be cheaper or more expensive than the documented one.</li>
+  <li><b>Reserve only what runs 24/7.</b> A 3-year reservation is billed every hour whether the VM runs or not.</li>
+  <li><b>Budget storage and fabric.</b> Checkpoint storage, Premium SSD and InfiniBand are separate line items; so are Windows licences and NVIDIA AI Enterprise.</li>
+  <li><b>Request quota early.</b> GPU quota increases are per family and Region and take days.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does an H100 GPU cost per hour on Azure in 2027?</summary><p>It depends on the VM size: the single-GPU NC40ads_H100_v5 (H100 NVL, 94 GB) is $6.98/hr, while the 8-GPU ND96isr_H100_v5 is $98.32/hr — $12.29 per GPU-hour. Spot for the 8-GPU node has listed at $18.17/hr ($2.27/GPU-hour).</p></details>
+  <details><summary>What does an H200 node cost on Azure?</summary><p>ND96isr_H200_v5 (8× H200, 141 GB each) lists $84.80/hr in East US 2 — $10.60 per GPU-hour. A 3-year reservation brings it to $5.28 per GPU-hour ($42.24/hr). Spot has matched pay-as-you-go in the Retail Prices API.</p></details>
+  <details><summary>Is Azure Spot cheaper for GB200?</summary><p>In the main regions the lowest Spot price listed for Standard_ND128isr_NDR_GB200_v6 equaled pay-as-you-go ($108.16/hr for the 4-GPU VM) as of late 2026. One undocumented koreasouth size showed $24.88/hr Spot against $124.40/hr PAYG — check the live price list.</p></details>
+  <details><summary>Why is the 8-GPU H100 more expensive per GPU than the single GPU?</summary><p>Azure prices the whole VM, and the ND96isr_H100_v5 includes InfiniBand-class networking and 1,900 GiB RAM for distributed training. On a per-GPU basis it is 76% more than NC40ads_H100_v5, so single-GPU inference should use the NC size.</p></details>
+  <details><summary>What do I need before I can deploy a GPU VM?</summary><p>Quota. New subscriptions have zero quota for GPU families; you request an increase per VM family and Region in the Azure portal, which usually takes a few days. After that, add OS disk, checkpoint storage and networking to the hourly price.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.datameaning.com/guides/azure-gpu-vm-prices/" target="_blank" rel="noopener nofollow">Data Meaning — All Azure GPU VM Sizes: Price per Hour by Region</a><span class="d">Retail Prices API extraction (Oct 2026): 100 sizes, 55 regions, PAYG, Spot, 1-yr and 3-yr rates</span></li>
+  <li><a class="t" href="https://www.lucidity.cloud/feeds/blog/azure-gpu-vm-pricing" target="_blank" rel="noopener nofollow">Lucidity — Azure GPU VM Pricing: Sizes and Costs Explained (19 Nov 2026)</a><span class="d">Representative per-VM and per-GPU prices; savings-plan and Spot notes</span></li>
+  <li><a class="t" href="https://inferencehub.org/gpus/providers/azure" target="_blank" rel="noopener nofollow">InferenceHub — Microsoft Azure GPU Pricing (checked 27 Dec 2026)</a><span class="d">Cheapest per-GPU rates for GB200, H200, H100, H100 NVL, reserved terms</span></li>
+  <li><a class="t" href="https://instances.usage.ai/azure/vm/category/gpu" target="_blank" rel="noopener nofollow">Usage AI — Azure GPU VM sizes: prices and specs</a><span class="d">On-demand, Spot and 1-yr reserved snapshot updated 29 Dec 2026</span></li>
+  <li><a class="t" href="https://computetick.com/provider/azure" target="_blank" rel="noopener nofollow">ComputeTick — Azure GPU prices</a><span class="d">Live per-GPU-hour quotes incl. ND96is_H100_v5 3-yr reserved, koreasouth GB200 meters</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-gpu-cloud-spot-vs-reserved-vs-on-demand-interruption-savings-2026.html">GPU Cloud Spot vs Reserved vs On-Demand in 2027: Interruption Rates, Commitments and Break-even Utilization (H100, B200, B300)</a><span class="d">At the Dec 2026 median, on-demand H100 is about $2.00–$2.60 per GPU-hour, 1-year reserved $2.00 and 3-year reserved $1.40, while spot runs $1.20 with m…</span></li>
+  <li><a class="t" href="en-confidential-gpu-computing-nvidia-cc-amd-sev-snp-intel-tdx-2026.html">Confidential GPU Computing in 2027: NVIDIA CC (H100/H200/B200/B300), AMD SEV-SNP and Intel TDX — What TEE GPU-Hours Cost</a><span class="d">Confidential GPU hours range from $3.08–$3.25 (Phala, Confidential.ai H100) to $7.88–$8.90 (VoltageGPU, Azure), with B200 and B300 confidential GPUs at…</span></li>
+  <li><a class="t" href="en-managed-agent-platforms-pricing-bedrock-agentcore-azure-foundry-vertex-agent-engine-2027.html">Managed AI Agent Platform Pricing in 2027: Bedrock AgentCore vs Azure Foundry Agent Service vs Vertex AI Agent Engine on vCPU-Hours, Tools and Memory</a><span class="d">All three hyperscalers now sell a managed agent runtime metered in vCPU-hour + GB-hour. Bedrock AgentCore microVMs v2 list $0.1276/vCPU-hr + $0.0169/GB…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,146 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,146 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language cloud pricing reference compiled on 2026-12-30 (KST). Azure prices differ by Region and change; USD list prices exclude Korean VAT and card fees. Quota, availability and undocumented SKUs can change the real price — verify in the Azure pricing calculator and Retail Prices API for your Region before committing.</div>

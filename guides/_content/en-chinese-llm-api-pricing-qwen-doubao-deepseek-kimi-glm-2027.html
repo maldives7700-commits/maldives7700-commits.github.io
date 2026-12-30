@@ -1,0 +1,110 @@
+<p class="lead">Chinese labs now sell frontier-class models at <b>one-quarter to one-tenth</b> of Western list prices — if you read the region, mode and tier correctly. On Alibaba Cloud Model Studio (Singapore), <b>qwen4-max</b> lists <b>$1.50 input / $4.50 output</b> per million tokens on the International scope and <b>$1.413 / $4.24</b> on the Global scope; <b>qwen3.7-plus</b> is $0.40/$1.60 up to 256K tokens; <b>qwen3.8-omni-flash</b> is $0.15/$0.47 with a $0.016 cache-hit rate. ByteDance's <b>Doubao Seed 2.2 Turbo</b> lists CNY 3 / CNY 15 (about $0.45/$2.24), while <b>Seed 2.1 Pro</b> is CNY 6 / CNY 30 (about $0.90/$4.50) and Seed 2.1 Turbo is $0.50/$2.50. This guide compares Qwen, Doubao, DeepSeek, Kimi, GLM and MiniMax, and flags the traps: tiered whole-request billing, thinking vs non-thinking modes, cache-storage fees and region scope.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 · Alibaba Cloud Model Studio pricing page (updated 28 Dec 2026) · MofCloud (19 Nov 2026) · AskWhys (16 Dec 2026) · ModelFares (14 Dec 2026)</dd></div>
+  <div><dt>Qwen Max (Alibaba)</dt><dd>qwen4-max <b>$1.50/$4.50</b> International (0–1M ctx) · Global $1.413/$4.24 · qwen3.8-max $2/$6 · qwen3.7-max $2.5/$7.5</dd></div>
+  <div><dt>Qwen Plus / Flash</dt><dd>qwen3.7-plus $0.40/$1.60 (0–256K) · $1.20/$4.80 (256K–1M) · Global $0.276/$1.101 · qwen3.8-omni-flash $0.15/$0.47 · cache hit $0.016</dd></div>
+  <div><dt>Doubao (ByteDance)</dt><dd>Seed 2.2 Turbo CNY 3 / CNY 15 (~$0.45/$2.24) · Seed 2.1 Pro CNY 6 / CNY 30 (~$0.90/$4.50) · Seed 2.1 Turbo $0.50/$2.50 · Seed 2.0 Pro $0.50/$3.00</dd></div>
+  <div><dt>Others (bands)</dt><dd>DeepSeek V4 Pro, GLM-5.3, Qwen3.8 Max, Kimi K3: flagships ~$1.30–$3.00 in / ~$4–$15 out · Doubao Seed 2.1 Pro, Qwen Plus, MiniMax-M3: mid ~$0.30–$0.90 in / ~$1.20–$4.50 out</dd></div>
+  <div><dt>Tiered billing</dt><dd>Some models price by the <b>total input tokens of one request</b>; every token in the request is billed at the tier the prompt falls in (e.g. cross 256K and the whole request moves to the higher rate)</dd></div>
+  <div><dt>Caching &amp; batch</dt><dd>Alibaba: explicit cache creation 125% of input, cache hits 10% · Batch 50% off input and output · cache and batch <b>cannot be combined</b> · BytePlus cache storage $0.0083 per million tokens per hour</dd></div>
+  <div><dt>Region scope</dt><dd>Same model, different price in Singapore, Beijing and "Global" deployments (Hong Kong, Tokyo, Virginia, Frankfurt) — the scope is part of the SKU</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="table">1. Flagship and mid-tier prices (USD per million tokens)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Provider</th><th>Input</th><th>Output</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">qwen4-max</td><td>Alibaba Model Studio (Singapore, International)</td><td><b>$1.50</b></td><td><b>$4.50</b></td><td>0–1M context · Global scope $1.413/$4.24 · 1M free tokens for 90 days</td></tr>
+<tr><td class="n">qwen3.8-max</td><td>Alibaba</td><td>$2.00</td><td>$6.00</td><td>Global scope $1.65/$4.95 (approx.)</td></tr>
+<tr><td class="n">qwen3.7-max</td><td>Alibaba</td><td>$2.50</td><td>$7.50</td><td>Thinking mode only on preview versions</td></tr>
+<tr><td class="n">qwen3.7-plus</td><td>Alibaba</td><td>$0.40</td><td>$1.60</td><td>0–256K; 256K–1M $1.20/$4.80 · Global $0.276/$1.101 · limited-time 20% discount listed</td></tr>
+<tr><td class="n">qwen3.6-plus</td><td>Alibaba</td><td>$0.50</td><td>$3.00</td><td>≤256K; $2/$6 at 256K–1M</td></tr>
+<tr><td class="n">qwen3.8-omni-flash</td><td>Alibaba</td><td>$0.15</td><td>$0.47</td><td>Multimodal (text/image/video/audio) · cache hit $0.016</td></tr>
+<tr><td class="n">Doubao Seed 2.2 Turbo</td><td>ByteDance / Volcengine</td><td>~$0.45 (CNY 3)</td><td>~$2.24 (CNY 15)</td><td>Audio input CNY 45/M · cache hit CNY 0.15 (~5%)</td></tr>
+<tr><td class="n">Doubao Seed 2.1 Pro</td><td>ByteDance (Volcengine Ark)</td><td>~$0.90 (CNY 6)</td><td>~$4.50 (CNY 30)</td><td>cn-beijing only on Volcengine; cache hit CNY 1.20</td></tr>
+<tr><td class="n">Doubao Seed 2.1 Turbo</td><td>ByteDance (BytePlus / international)</td><td>$0.50</td><td>$2.50</td><td>Flex/Batch tiers ~half price</td></tr>
+<tr><td class="n">DeepSeek V4 Pro</td><td>DeepSeek</td><td>$1.30–$3.00</td><td>~$4–$15</td><td>Off-peak discounts separately</td></tr>
+<tr><td class="n">Kimi K3 · GLM-5.3 · MiniMax-M3</td><td>Moonshot · Zhipu · MiniMax</td><td>$1.30–$3.00</td><td>~$4–$15</td><td>Flagship band; mid models $0.30–$0.90 in</td></tr>
+<tr><td class="n">Claude Opus 5.5 (comparison)</td><td>Anthropic</td><td>$4.00</td><td>$20.00</td><td>List price for context</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Currency.</b> Doubao prices on Volcengine are in CNY. Conversions here use 6.6672 CNY/USD (ECB reference, 18 Nov 2026); the won amount on your card depends on the day's FX and card fees.</p>
+
+<h2 id="traps">2. Four billing traps that change the answer</h2>
+<ul>
+  <li><b>Tiered pricing applies to the whole request.</b> On Alibaba, some models have ranges such as 0–256K and 256K–1M. A 300K-token prompt does not pay the low rate for its first 256K — <b>all tokens</b> in that request bill at the higher tier. Keep prompts under the threshold or split them.</li>
+  <li><b>Thinking vs non-thinking modes are priced separately.</b> Qwen Plus and Qwen Max list separate output prices for chain-of-thought plus response versus non-thinking output, and input can differ by mode. A "thinking" request can cost several times a non-thinking one.</li>
+  <li><b>Caching and Batch don't stack.</b> Alibaba's explicit cache creation bills at 125% of input and cache hits at 10%; Batch bills input and output at 50%. The docs state the two cannot take effect at the same time — pick one.</li>
+  <li><b>Cache storage is a meter on ByteDance.</b> Beyond the discounted cache-hit rate, BytePlus bills cached tokens per hour (about $0.0083 per million tokens per hour). Long-lived caches on Doubao are not free.</li>
+</ul>
+
+<h2 id="worked">3. Worked monthly bill: 100M input + 20M output</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Input</th><th>Output</th><th>Total / month</th></tr></thead>
+<tbody>
+<tr><td class="n">qwen3.8-omni-flash</td><td>100 × $0.15 = $15</td><td>20 × $0.47 = $9.40</td><td><b>$24.40</b></td></tr>
+<tr><td class="n">qwen3.7-plus (≤256K)</td><td>100 × $0.40 = $40</td><td>20 × $1.60 = $32</td><td><b>$72.00</b></td></tr>
+<tr><td class="n">Doubao Seed 2.2 Turbo</td><td>100 × ~$0.45 = $45</td><td>20 × ~$2.24 = $44.80</td><td><b>~$89.80</b></td></tr>
+<tr><td class="n">qwen4-max</td><td>100 × $1.50 = $150</td><td>20 × $4.50 = $90</td><td><b>$240.00</b></td></tr>
+<tr><td class="n">qwen3.8-max</td><td>$200</td><td>$120</td><td><b>$320.00</b></td></tr>
+<tr><td class="n">qwen4-max with 90% cache hits</td><td>90 × $0.15 + 10 × $1.50 = $28.50</td><td>$90</td><td><b>$118.50</b></td></tr>
+<tr><td class="n">Claude Opus 5.5 (comparison)</td><td>$400</td><td>$400</td><td><b>$800.00</b></td></tr>
+</tbody></table></div>
+<p>The cache line shows the size of the caching lever: at a 90% hit rate, qwen4-max falls from $240 to $118.50 — half the bill — before any batch discount. But if your jobs can wait, Batch 50% on the full price gives $120, almost identical, and you cannot combine both.</p>
+
+<h2 id="choose">4. Choosing between the providers</h2>
+<div class="tbl"><table>
+<thead><tr><th>Need</th><th>Best fit (Dec 2026)</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">Cheapest frontier reasoning</td><td>qwen4-max ($1.50/$4.50)</td><td>Lowest flagship list price among the majors; 1M context</td></tr>
+<tr><td class="n">Mid-tier workhorse</td><td>qwen3.7-plus or Doubao Seed 2.2 Turbo</td><td>$0.40–$0.45 input, $1.60–$2.24 output</td></tr>
+<tr><td class="n">Multimodal on a budget</td><td>qwen3.8-omni-flash</td><td>$0.15/$0.47 with a $0.016 cache hit</td></tr>
+<tr><td class="n">Open weights / self-host path</td><td>Qwen (Apache-2.0 family), DeepSeek</td><td>Open licences allow self-hosting and synthetic-data use</td></tr>
+<tr><td class="n">Global deployment (HK/Tokyo/US/EU)</td><td>Alibaba "Global" scope</td><td>Lower unit prices than the Singapore International scope for some models</td></tr>
+<tr><td class="n">Data stays in China only</td><td>Volcengine Ark (Doubao Seed 2.1 Pro)</td><td>cn-beijing only; international access needs cross-border design</td></tr>
+</tbody></table></div>
+
+<h2 id="checklist">5. Cost checklist</h2>
+<ol class="steps">
+  <li><b>Pick the right scope.</b> "International" (Singapore) and "Global" deployments list different prices for the same model — compare both.</li>
+  <li><b>Watch the tier threshold.</b> Whole-request tiering means a prompt 1 token over 256K reprices everything; cap input length.</li>
+  <li><b>Turn off thinking mode where it is not needed.</b> Thinking-mode output is priced separately and can cost multiples of non-thinking output.</li>
+  <li><b>Choose caching or batch, not both.</b> Cache hits cost 10% of input but cache writes cost 125%; batch is a flat 50% off.</li>
+  <li><b>Budget BytePlus cache storage</b> if you keep long prefixes warm on Doubao.</li>
+  <li><b>Use free quotas.</b> Alibaba offers 1M free tokens in Singapore for 90 days after activation for many models.</li>
+  <li><b>Check the licence</b> if you plan to train on outputs: Apache-2.0 Qwen vs closed-API terms.</li>
+  <li><b>Plan for payment and invoices from Korea</b> — foreign-currency card FX and VAT treatment differ by provider.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What is the cheapest Chinese LLM API in 2027?</summary><p>Among published list prices in December 2026, qwen3.8-omni-flash at $0.15/$0.47 per million tokens and qwen3.7-plus at $0.40/$1.60 are the cheapest mid-tier options; Doubao Seed 2.2 Turbo is about $0.45/$2.24. Flagships such as qwen4-max ($1.50/$4.50) and DeepSeek V4 Pro remain far below Western list prices.</p></details>
+  <details><summary>How does Alibaba Model Studio's tiered pricing work?</summary><p>Some models price by the total input tokens of a single request — for example 0–256K and 256K–1M. If a request's input falls in the higher range, all tokens in that request are billed at the higher tier's unit price.</p></details>
+  <details><summary>Can I combine prompt caching and Batch on Qwen?</summary><p>No. Alibaba's docs state that cache discounts and Batch (50% off) cannot take effect at the same time; explicit cache creation is billed at 125% of input and cache hits at 10%.</p></details>
+  <details><summary>Is Doubao cheaper through Volcengine or BytePlus?</summary><p>ByteDance sells Doubao on Volcengine Ark in CNY and on BytePlus ModelArk in USD, with different prices and tiers. For example Seed 2.1 Pro is CNY 6/30 on Volcengine (about $0.90/$4.50) while Seed 2.1 Turbo lists $0.50/$2.50 on the international storefront; BytePlus also charges cache storage per million tokens per hour.</p></details>
+  <details><summary>Why is the same Qwen model a different price in Singapore and Global?</summary><p>Alibaba lists separate service deployment scopes — International (Singapore) and Global (deployments in Hong Kong, Tokyo, Virginia, Frankfurt) — with different unit prices. For qwen4-max the Global scope is $1.413/$4.24 versus $1.50/$4.50 International.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.alibabacloud.com/help/en/model-studio/model-pricing" target="_blank" rel="noopener nofollow">Alibaba Cloud Model Studio — Model invocation price (updated 28 Dec 2026)</a><span class="d">Qwen Max/Plus/Omni prices by scope, tiered billing rule, cache and batch rules, free quotas</span></li>
+  <li><a class="t" href="https://mofcloud.com/blog/2026-11-19-chinese-llm-api-pricing" target="_blank" rel="noopener nofollow">MofCloud — Chinese LLM API pricing 2026: DeepSeek, Qwen, Doubao, Kimi, GLM, MiniMax (19 Nov 2026)</a><span class="d">Flagship and mid-tier price bands, region differences, Doubao cache-storage fee, Flex/Batch tiers</span></li>
+  <li><a class="t" href="https://www.askwhys.com/qwen3-8-omni-flash-vs-doubao-seed-2-2-turbo/" target="_blank" rel="noopener nofollow">AskWhys China AI — Qwen3.8-Omni-Flash vs Doubao Seed 2.2 Turbo (17 Dec 2026)</a><span class="d">Qwen $0.15/$0.47 with $0.016 cache hit; Doubao Seed 2.2 Turbo CNY 3/15, audio CNY 45, cache hit CNY 0.15</span></li>
+  <li><a class="t" href="https://modelfares.com/chinese-llm-api/" target="_blank" rel="noopener nofollow">ModelFares — Chinese AI model API prices (14 Dec 2026)</a><span class="d">Doubao Seed 2.1 Turbo $0.50/$2.50, Seed 2.0 Pro $0.50/$3.00</span></li>
+  <li><a class="t" href="https://sinoaihub.com/comparisons/qwen38-max-vs-doubao-seed-2-1-pro/" target="_blank" rel="noopener nofollow">SinoAIHub — Qwen3.8-Max vs Doubao Seed 2.1 Pro (29 Sep 2026)</a><span class="d">Currency and region notes; Volcengine cn-beijing only for Seed 2.1 Pro</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-claude-vs-gpt-vs-gemini-api-price-per-million-tokens-2026.html">Claude vs GPT vs Gemini API Price per Million Tokens (Dec 2026–2027): Input, Output, Cache, Batch and Long-Context Tiers</a><span class="d">Top tiers sit at $8/$40 (Claude Fable 5.2, gpt-6.3-astra) or $4/$20 (Gemini 4 Carbon); mid tiers $1–$4 input; light tiers $0.10/$0.50 (Haiku 5.5, gpt-6…</span></li>
+  <li><a class="t" href="en-korean-tokenizer-tax-hangul-llm-api-cost-2026.html">The Korean Tokenizer Tax in 2027: Token Multipliers for o200k, cl100k, Claude, Qwen, Llama, EXAONE and A.X — and What They Cost per Korean Character</a><span class="d">Across 285 translated articles, Korean used 1.38× the tokens of English on o200k, 1.82× on cl100k and 1.88× on Claude&#x27;s tokenizer while being 20% short…</span></li>
+  <li><a class="t" href="en-llm-spend-caps-prepaid-credits-runaway-bill-2027.html">Hard Spend Caps and Prepaid Credits for LLM APIs in 2027: OpenAI, Anthropic, Gemini, OpenRouter and Korean Resellers — Where the Cap Actually Stops</a><span class="d">Prepaid is not a cap: OpenAI turns auto-reload on by default and its reload limit is not a usage limit; balance exhaustion leaves a negative balance. T…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,146 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,146 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Chinese providers change prices, scopes and model names often; CNY figures are converted for comparison only and exclude Korean VAT and card FX fees. Confirm on the provider's pricing page before budgeting.</div>

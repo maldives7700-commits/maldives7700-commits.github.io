@@ -1,0 +1,105 @@
+<p class="lead">Cloud Run is the only major serverless platform that bills a GPU <b>per second</b> and lets it <b>scale to zero</b>. The rates in us-central1: <b>NVIDIA L4</b> at <b>$0.0001867/GPU-second</b> ($0.672/hour) without zonal redundancy or $0.0002909/s ($1.047/hour) with it, and <b>NVIDIA RTX PRO 6000</b> (96 GB, or 48 GB at half-GPU) at <b>$0.00036522/s</b> ($1.315/hour) or $0.00056913/s ($2.049/hour) with zonal redundancy. Add CPU ($0.000018/vCPU-second), memory ($0.000002/GiB-second) and the fact that a GPU instance is billed for its <b>entire lifecycle</b> — startup, model load, idle warm time — and the cheapest L4 instance with a minimum instance running 24/7 lands at <b>$763.96/month</b>. This guide shows the per-hour math, where a cold start hides its time, and when scale-to-zero beats a reserved VM.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 · Google Cloud Run pricing page · Cloud Run GPU configuration docs (18 Dec 2026) · Cloud Run GPU GA blog</dd></div>
+  <div><dt>GPU rates (per second)</dt><dd>L4 · $0.0001867 (non-zonal) / $0.0002909 (zonal) · RTX PRO 6000 · $0.00036522 / $0.00056913</dd></div>
+  <div><dt>GPU rates (per hour)</dt><dd>L4 <b>$0.672</b> / $1.047 · RTX PRO 6000 <b>$1.315</b> / $2.049</dd></div>
+  <div><dt>CPU and memory</dt><dd>CPU $0.000018/vCPU-s (<b>$0.0648/vCPU-hour</b>) · memory $0.000002/GiB-s (<b>$0.0072/GiB-hour</b>) · instance-based billing only when a GPU is attached</dd></div>
+  <div><dt>Instance profile</dt><dd>Up to <b>1 GPU</b> per instance · L4 24 GB (min 4 vCPU / 16 GiB) · RTX PRO 6000 96 GB or 0.5 GPU 48 GB (min 20 vCPU / 80 GiB)</dd></div>
+  <div><dt>Scale to zero</dt><dd>GPU instances scale to zero; idle instance kept up to ~10 minutes after the last request then removed · minimum instances are billed at the full rate even when idle</dd></div>
+  <div><dt>Cold start</dt><dd>~5 s to attach GPU and drivers · 1–2 s to stream the image · 5–15 s to initialise the inference engine · then model weight load (minutes for large models) · startup probe up to 1,800 s with a GPU</dd></div>
+  <div><dt>Free tier</dt><dd>240,000 vCPU-seconds and 450,000 GiB-seconds per month (CPU/RAM); GPU seconds are not free</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="rates">1. Per-second meters, converted</h2>
+<div class="tbl"><table>
+<thead><tr><th>Resource</th><th>Per second</th><th>Per hour</th><th>Per 730 hours</th></tr></thead>
+<tbody>
+<tr><td class="n">L4 GPU (non-zonal redundancy)</td><td>$0.0001867</td><td>$0.672</td><td>$490.63</td></tr>
+<tr><td class="n">L4 GPU (zonal redundancy, default)</td><td>$0.0002909</td><td>$1.047</td><td>$764.07</td></tr>
+<tr><td class="n">RTX PRO 6000 (non-zonal)</td><td>$0.00036522</td><td>$1.315</td><td>$959.98</td></tr>
+<tr><td class="n">RTX PRO 6000 (zonal)</td><td>$0.00056913</td><td>$2.049</td><td>$1,496.0</td></tr>
+<tr><td class="n">CPU (per vCPU)</td><td>$0.000018</td><td>$0.0648</td><td>$47.30</td></tr>
+<tr><td class="n">Memory (per GiB)</td><td>$0.000002</td><td>$0.0072</td><td>$5.26</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Zonal redundancy is the default and costs 56% more on the GPU meter.</b> With it on, Cloud Run reserves GPU capacity across multiple zones so a zonal outage can fail over; with it off, failover is best-effort and only happens if spare GPU capacity exists in another zone. For dev services or latency-tolerant jobs, turning it off cuts the GPU line from $1.047 to $0.672 per hour.</p>
+
+<h2 id="allin">2. All-in hourly cost of the smallest instances</h2>
+<div class="tbl"><table>
+<thead><tr><th>Configuration</th><th>GPU</th><th>CPU</th><th>Memory</th><th>Total / hour</th><th>730 h / month</th></tr></thead>
+<tbody>
+<tr><td class="n">L4 · 4 vCPU · 16 GiB · non-zonal</td><td>$0.672</td><td>$0.259</td><td>$0.115</td><td><b>$1.047</b></td><td><b>$763.96</b></td></tr>
+<tr><td class="n">L4 · 8 vCPU · 32 GiB · non-zonal (recommended)</td><td>$0.672</td><td>$0.518</td><td>$0.230</td><td>$1.421</td><td>$1,037</td></tr>
+<tr><td class="n">L4 · 4 vCPU · 16 GiB · zonal</td><td>$1.047</td><td>$0.259</td><td>$0.115</td><td>$1.422</td><td>$1,038</td></tr>
+<tr><td class="n">RTX PRO 6000 · 20 vCPU · 80 GiB · non-zonal</td><td>$1.315</td><td>$1.296</td><td>$0.576</td><td><b>$3.187</b></td><td><b>$2,326</b></td></tr>
+<tr><td class="n">RTX PRO 6000 · 20 vCPU · 80 GiB · zonal</td><td>$2.049</td><td>$1.296</td><td>$0.576</td><td>$3.921</td><td>$2,862</td></tr>
+</tbody></table></div>
+<p>On the smallest L4 instance the GPU is <b>64%</b> of the hourly cost; CPU and memory make up the rest. If you need more vCPU for preprocessing, the CPU line grows quickly — each extra vCPU adds $0.0648/hour ($47.30/month).</p>
+
+<h2 id="coldstart">3. Where a cold start goes (and what it costs)</h2>
+<ol class="steps">
+  <li><b>GPU attach and drivers: ~5 s.</b> Google's docs say containers with an L4 or RTX PRO 6000 start in about 5 seconds and the GPU is usable as soon as startup finishes — but that is the GPU being attached, not your model being ready.</li>
+  <li><b>Image stream: 1–2 s.</b> Slim images and cached layers pull faster; regional storage for weights helps.</li>
+  <li><b>Inference engine initialisation: 5–15 s.</b> vLLM, TGI or Ollama boot and allocate KV cache.</li>
+  <li><b>Weight load: depends on model size.</b> An independent test on an RTX 3080 measured Ollama answering on its port at 3.5 s but the model ready at 59.5 s — and Cloud Run's default startup probe only checks the port, so it passed at 3.5 s while requests waited inside Ollama.</li>
+  <li><b>Warm-up request.</b> Without a warm-up call, the first real request after load still took 17 s; with one, the next took 0.9 s. A one-word prompt at startup moves that wait out of a user's request.</li>
+  <li><b>Keep-warm.</b> A GPU instance is kept idle for up to ~10 minutes after its last request, billed the whole time. A minimum instance removes cold starts entirely but is billed at the full rate.</li>
+</ol>
+<p>All of that time is billable: the GPU is billed for the entire instance lifecycle, from startup to shutdown, and minimum instances are billed at full rate even when idle.</p>
+
+<h2 id="choose">4. Scale-to-zero vs minimum instance vs a reserved VM</h2>
+<div class="tbl"><table>
+<thead><tr><th>Monthly GPU instance-seconds</th><th>Scale-to-zero cost (L4, 4 vCPU / 16 GiB)</th><th>24/7 minimum instance</th><th>Winner</th></tr></thead>
+<tbody>
+<tr><td class="n">50,000 (≈7,000 requests × 7 s)</td><td>~$15</td><td>$763.96</td><td>Scale to zero</td></tr>
+<tr><td class="n">500,000 (≈70,000 requests)</td><td>~$145</td><td>$763.96</td><td>Scale to zero</td></tr>
+<tr><td class="n">1,500,000 (≈210,000 requests)</td><td>~$436</td><td>$763.96</td><td>Scale to zero</td></tr>
+<tr><td class="n">2,640,000 (≈377,000 requests)</td><td><b>~$764</b></td><td>$763.96</td><td>Break-even</td></tr>
+<tr><td class="n">5,000,000 (≈700,000 requests)</td><td>~$1,454</td><td>$763.96</td><td>Minimum instance</td></tr>
+</tbody></table></div>
+<p>The break-even is exactly <b>730 hours</b> of instance time per month (2.63M seconds) — if your service is busy enough to keep an instance alive that long, a minimum instance costs the same or less and eliminates cold starts. Above that, you pay per second beyond the minimum (plus the minimum). Below it, scale-to-zero wins. For a more detailed serverless-vs-dedicated comparison see our break-even guide.</p>
+
+<h2 id="checklist">5. Checklist before you deploy</h2>
+<ol class="steps">
+  <li><b>Pick the right GPU.</b> L4 (24 GB) for small models and vision pipelines; RTX PRO 6000 (96 GB or 48 GB half-GPU) for 7B–30B quantised LLMs.</li>
+  <li><b>Turn off zonal redundancy for non-critical services</b> — it cuts the GPU rate from $1.047 to $0.672/hour.</li>
+  <li><b>Write a real startup probe.</b> Check that the model is loaded (a <code>/health</code> or <code>/api/tags</code> that reflects readiness), not just that the port opened; a GPU probe may wait up to 1,800 seconds.</li>
+  <li><b>Send a warm-up prompt at boot</b> so the first user request is not the one paying load latency.</li>
+  <li><b>Set a minimum-instance count only when latency matters</b> — 730 h of the smallest L4 is $763.96/month.</li>
+  <li><b>Size vCPU and memory deliberately.</b> Minimums are 4 vCPU/16 GiB for L4 and 20 vCPU/80 GiB for RTX PRO 6000; extra vCPU is $47.30/month each.</li>
+  <li><b>One GPU per instance</b>, and with sidecars the GPU attaches to only one container.</li>
+  <li><b>Keep the model warm for bursty traffic.</b> Idle instances stay up ~10 minutes after the last request.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does a GPU cost on Google Cloud Run in 2027?</summary><p>An NVIDIA L4 is $0.0001867 per GPU-second ($0.672/hour) without zonal redundancy or $0.0002909/s ($1.047/hour) with it. An NVIDIA RTX PRO 6000 is $0.00036522/s ($1.315/hour) or $0.00056913/s ($2.049/hour) with zonal redundancy. CPU and memory are billed on top.</p></details>
+  <details><summary>Does Cloud Run GPU scale to zero?</summary><p>Yes. GPU instances scale to zero when idle, and an idle GPU instance is kept for up to about 10 minutes after its last request. Minimum instances are billed at the full rate even when idle.</p></details>
+  <details><summary>How long is a Cloud Run GPU cold start?</summary><p>About 5 seconds to attach the GPU and drivers, 1–2 seconds to stream the image, 5–15 seconds for the inference engine to initialise, and then model weight load — which can take a minute or more for larger LLMs. A warm-up prompt at startup removes the first-request stall.</p></details>
+  <details><summary>What is the minimum CPU and memory for a Cloud Run GPU instance?</summary><p>4 vCPU and 16 GiB for the L4, and 20 vCPU and 80 GiB for the RTX PRO 6000. Each instance can have at most one GPU; the RTX PRO 6000 can also be attached as a 0.5 GPU (48 GB).</p></details>
+  <details><summary>Is Cloud Run GPU cheaper than a 24/7 GPU VM?</summary><p>Only below roughly 730 hours of instance time per month. At 730 hours the smallest L4 instance costs $763.96 — the same as a minimum instance — so steady 24/7 workloads are better on a reserved VM or a minimum instance, while sporadic workloads save with scale-to-zero.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://cloud.google.com/run/pricing" target="_blank" rel="noopener nofollow">Google Cloud — Cloud Run pricing</a><span class="d">L4 and RTX PRO 6000 GPU rates per second (zonal/non-zonal), CPU and memory rates, free tier</span></li>
+  <li><a class="t" href="https://docs.cloud.google.com/run/docs/configuring/services/gpu" target="_blank" rel="noopener nofollow">Google Cloud Docs — Configure GPU for Cloud Run services (18 Dec 2026)</a><span class="d">GPU options, 1 GPU per instance, minimums, instance-based billing, scale to zero, ~5 s startup, zonal redundancy</span></li>
+  <li><a class="t" href="https://cloud.google.com/blog/products/serverless/cloud-run-gpus-are-now-generally-available" target="_blank" rel="noopener nofollow">Google Cloud Blog — Cloud Run GPUs are now generally available</a><span class="d">Per-second billing, scale to zero, ~19 s TTFT for gemma3:4b cold start</span></li>
+  <li><a class="t" href="https://exodus.elim.io/blog/gpus-on-cloud-run" target="_blank" rel="noopener nofollow">Exodus — Cloud Run GPU: setup, cold starts and costs (12 Oct 2026)</a><span class="d">Cold-start breakdown, idle keep-warm ~10 min, $763.96/month minimum instance, warm-up effect</span></li>
+  <li><a class="t" href="https://www.cloudspress.com/google-cloud-run-gpu-in-2026-nvidia-l4-and-blackwell-for-serverless-inference/" target="_blank" rel="noopener nofollow">CloudsPress — Google Cloud Run GPUs: L4, Blackwell, Pricing and Limits (24 Sep 2026)</a><span class="d">Per-GPU rates, minimum vCPU/GB, billing includes startup and idle time</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-serverless-inference-vs-dedicated-gpu-break-even-2026.html">Serverless GPU &amp; Per-Token APIs vs Dedicated GPU Clusters: LLM Inference Break-even Calculator (2026–2027)</a><span class="d">Break-even math for LLM inference on Dec 2026 rates: Modal H100 $4.29/hr (≈$4.74 with CPU and RAM), RunPod Serverless H100 PRO $5.89/hr, RunPod Secure…</span></li>
+  <li><a class="t" href="en-gpu-cloud-spot-vs-reserved-vs-on-demand-interruption-savings-2026.html">GPU Cloud Spot vs Reserved vs On-Demand in 2027: Interruption Rates, Commitments and Break-even Utilization (H100, B200, B300)</a><span class="d">At the Dec 2026 median, on-demand H100 is about $2.00–$2.60 per GPU-hour, 1-year reserved $2.00 and 3-year reserved $1.40, while spot runs $1.20 with m…</span></li>
+  <li><a class="t" href="en-sse-streaming-llm-proxy-timeout-korea-paas-2027.html">SSE Streaming for LLM Apps in Production 2027: nginx proxy_buffering, Cloudflare 524 at 125s, OnPod 95/300/600s Limits and Cloud Run Timeouts</a><span class="d">Streaming LLM answers break on buffering or timeouts, not on the model. nginx defaults to proxy_buffering on and proxy_read_timeout 60s (send X-Accel-B…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,146 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,146 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Cloud Run prices vary by Region (asia-southeast1 runs about 20% higher than the US/EU regions listed) and exclude Korean VAT. Confirm rates for your Region and redundancy setting on the Cloud Run pricing page.</div>

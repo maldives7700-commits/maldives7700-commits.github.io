@@ -1,0 +1,133 @@
+<p class="lead">Karpenter is now the default way EKS teams add GPU nodes on demand — and the way many of them accidentally burn money. A GPU NodePool with no <code>limits</code> can launch dozens of 8-GPU p5 nodes in minutes; a consolidation policy set to <code>WhenEmpty</code> never removes an idle GPU node that still has a DaemonSet on it; and Spot GPU capacity will be reclaimed with a <b>2-minute</b> notice unless interruption handling is wired up. This guide walks through a production GPU NodePool, the three consolidation policies (including the newer <code>Balanced</code>), Spot flexibility rules, and how much the decisions actually cost on 2026 EC2 prices.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>29–30 December 2026 · Karpenter docs (karpenter.sh, disruption concept page updated 29 Dec 2026) · Amazon EKS best-practices guide for Karpenter</dd></div>
+  <div><dt>NodePool API</dt><dd>karpenter.sh/v1 · EC2NodeClass karpenter.k8s.aws · requirements (instance-type, capacity-type, arch) · taints nvidia.com/gpu · <code>spec.limits</code> caps total GPUs</dd></div>
+  <div><dt>Consolidation policies</dt><dd><code>WhenEmpty</code> (only empty nodes) · <code>Balanced</code> (savings must outweigh disruption cost) · <code>WhenEmptyOrUnderutilized</code> (lowest cost, accepts churn)</dd></div>
+  <div><dt>Spot behaviour</dt><dd>price-capacity-optimized allocation · 2-minute interruption notice · Karpenter starts a replacement in parallel while draining · needs <code>--interruption-queue</code> (SQS)</dd></div>
+  <div><dt>Spot-to-spot consolidation</dt><dd>Off by default; requires the <code>SpotToSpotConsolidation</code> feature flag · needs ≥15 instance-type flexibility for single-node swaps</dd></div>
+  <div><dt>What a day costs</dt><dd>p5.48xlarge (8× H100) $55.04/hr on-demand vs ~$20.00/hr Spot · g6e.xlarge $1.861 vs ~$1.18 · a single forgotten 8-GPU node over a weekend is ~$2,640</dd></div>
+  <div><dt>Not handled by Karpenter</dt><dd>Capacity Blocks and Reserved Instances are bought outside Karpenter; reserved capacity appears to Karpenter only through EC2 Capacity Reservations / ODCR selectors</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="nodepool">1. A GPU NodePool that does not run away</h2>
+<p>The EKS best-practices guide's own GPU example uses a dedicated NodePool with a GPU taint so only GPU workloads land on it. In practice you add three more things: a GPU limit, a consolidation policy that fits the workload, and instance-type flexibility for Spot.</p>
+<pre><code>apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: gpu
+spec:
+  limits:
+    nvidia.com/gpu: 16          # hard cap: Karpenter will not launch beyond this
+  disruption:
+    consolidationPolicy: Balanced
+    consolidateAfter: 5m
+    expireAfter: Never
+  template:
+    spec:
+      nodeClassRef:
+        group: karpenter.k8s.aws
+        kind: EC2NodeClass
+        name: gpu
+      requirements:
+        - key: node.kubernetes.io/instance-type
+          operator: In
+          values: [g6e.xlarge, g6e.2xlarge, g6e.4xlarge, g6e.12xlarge, g6e.48xlarge, p5.4xlarge, p5.48xlarge]
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values: [spot, on-demand]
+        - key: kubernetes.io/arch
+          operator: In
+          values: [amd64]
+      taints:
+        - key: nvidia.com/gpu
+          value: "true"
+          effect: NoSchedule</code></pre>
+<ul>
+  <li><b><code>limits</code> is the spend circuit-breaker.</b> Without it, a pending Deployment with <code>replicas: 20</code> and a GPU request is a valid instruction to launch 20 GPUs. <code>nvidia.com/gpu: 16</code> caps the NodePool regardless of what the scheduler wants.</li>
+  <li><b>Taint + toleration.</b> Taint the GPU NodePool and put the matching toleration only on GPU pods. Otherwise CPU DaemonSets and sidecars occupy GPU nodes and the node never empties.</li>
+  <li><b>Mixed sizes.</b> Karpenter picks the cheapest instance type that fits the pod's resource request, so listing g6e.xlarge through g6e.48xlarge lets it pack small pods onto small nodes instead of launching a 48xlarge for a 1-GPU job.</li>
+  <li><b>Do not over-constrain instance types for Spot.</b> EKS guidance is explicit: the more instance types Karpenter may use, the better EC2's Spot allocation strategy (price-capacity-optimized) can pick a deep, low-interruption pool. Pinning a single GPU type makes Spot shortages stall pods in Pending.</li>
+</ul>
+
+<h2 id="consolidation">2. The three consolidation policies — pick deliberately</h2>
+<div class="tbl"><table>
+<thead><tr><th>Policy</th><th>Nodes considered</th><th>When to choose it</th><th>GPU example</th></tr></thead>
+<tbody>
+<tr><td class="n">WhenEmpty</td><td>Only empty nodes (only pods with no disruption cost — DaemonSets, overrides, cheap-to-disrupt ephemeral pods)</td><td>Most conservative; never evicts real workloads</td><td>Batch inference jobs that finish and release the node</td></tr>
+<tr><td class="n">Balanced</td><td>Nodes where the savings outweigh the disruption cost to running pods</td><td>Most of the savings of underutilized consolidation without churning marginal cases</td><td>Mixed GPU/CPU clusters in production</td></tr>
+<tr><td class="n">WhenEmptyOrUnderutilized</td><td>Any node that can be removed or replaced to reduce cost</td><td>Lowest possible cost; you accept evictions</td><td>Dev/experiment clusters, spot-tolerant training</td></tr>
+</tbody></table></div>
+<p><code>consolidateAfter</code> sets how long a node must be stable before Karpenter considers it. Karpenter resets the timer whenever a pod is added or removed; setting it to <code>Never</code> disables consolidation for that NodePool. Consolidation runs in three passes — empty-node deletion in parallel, multi-node consolidation, then single-node — and when several nodes qualify Karpenter prefers to terminate nodes running fewer pods, expiring sooner, with lower-priority pods or lower total <code>disruption-cost</code>.</p>
+<p class="notebox"><b>The GPU trap in <code>WhenEmpty</code>.</b> A GPU node with a GPU device-plugin DaemonSet and a monitoring DaemonSet is "empty" only if those pods count as zero disruption cost. If anything else stays — a notebook pod, a pending-termination job — <code>WhenEmpty</code> will never consolidate it. GPU nodes are the most expensive nodes in the cluster, so they are exactly the ones you want <code>Balanced</code> or <code>WhenEmptyOrUnderutilized</code> plus a short <code>consolidateAfter</code>.</p>
+
+<h2 id="spot">3. Spot GPU nodes: flexibility, interruption, consolidation</h2>
+<ul>
+  <li><b>Allocation strategy.</b> With Spot, Karpenter uses EC2's <b>price-capacity-optimized</b> strategy: EC2 picks from the deepest pools with the lowest interruption risk and then the lowest price. It considers all instance types allowed by the NodePool, so a wider list is safer.</li>
+  <li><b>Interruption handling.</b> Karpenter watches for Spot interruption warnings (2-minute notice), scheduled maintenance events, instance terminating/stopping events and status-check failures. When it sees one, it taints, drains and terminates the node ahead of the event and starts a replacement node in parallel. Enable it by passing <code>--interruption-queue</code> (an SQS queue) to the controller — and do <b>not</b> run the legacy Node Termination Handler alongside it.</li>
+  <li><b>Graceful cleanup.</b> Pods that checkpoint or need the two minutes should set <code>terminationGracePeriod</code> and handle SIGTERM. For LLM inference, a drained replica must finish or requeue in-flight requests before the node disappears.</li>
+  <li><b>Spot-to-spot consolidation.</b> Deletion consolidation is on by default for Spot nodes; <i>replacement</i> of a Spot node with a cheaper Spot type requires the <code>SpotToSpotConsolidation</code> feature flag.</li>
+  <li><b>Flexibility floor.</b> For single-node spot-to-spot swaps Karpenter requires at least <b>15</b> instance types of flexibility — a guard against consolidating down to the single cheapest type that then gets interrupted constantly. Multi-node spot-to-spot consolidation has no such minimum.</li>
+</ul>
+
+<h2 id="cost">4. What the policies are worth on 2026 prices</h2>
+<div class="tbl"><table>
+<thead><tr><th>Node</th><th>On-demand /hr</th><th>Spot /hr (snapshot)</th><th>Spot saving</th><th>One idle weekend (60 h) at OD</th></tr></thead>
+<tbody>
+<tr><td class="n">g6e.xlarge (1× L40S)</td><td>$1.861</td><td>~$1.18</td><td>37%</td><td>$112</td></tr>
+<tr><td class="n">g6e.48xlarge (8× L40S)</td><td>$30.131</td><td>~$5.23</td><td>83%</td><td>$1,808</td></tr>
+<tr><td class="n">p5.48xlarge (8× H100)</td><td>$55.04</td><td>~$20.00</td><td>64%</td><td>$3,302</td></tr>
+<tr><td class="n">p5en.48xlarge (8× H200)</td><td>$63.296</td><td>~$38.57</td><td>39%</td><td>$3,798</td></tr>
+<tr><td class="n">p6-b300.48xlarge (8× B300)</td><td>$142.416</td><td>~$64.43</td><td>55%</td><td>$8,545</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Spot is the bigger lever than consolidation</b> for interruptible GPU work: 37–83% off list. Consolidation is the lever for on-demand and reserved GPU nodes that sit idle between jobs.</li>
+  <li><b>Consolidation pays by the hour on GPU nodes.</b> Cutting one p5.48xlarge from 24/7 to 12 h/day saves $20,179/month at on-demand; on Spot ($20/hr) it saves $7,300/month.</li>
+  <li><b>Expiry (<code>expireAfter</code>).</b> Forcing nodes to rotate every 7–30 days catches AMI/driver drift and, on Spot, moves you off long-lived pools. "Never" is fine for tightly controlled GPU pools.</li>
+  <li><b>Interruptions have a cost too.</b> Each Spot reclaim on a training job without checkpointing throws away progress; price a checkpoint/S3 write budget before assuming the 64% Spot saving.</li>
+</ul>
+
+<h2 id="checklist">5. Production checklist</h2>
+<ol class="steps">
+  <li><b>Set <code>limits.nvidia.com/gpu</code></b> on every GPU NodePool and alert when current usage reaches 80% of the limit.</li>
+  <li><b>Taint GPU NodePools</b> with <code>nvidia.com/gpu</code> and tolerate only on workloads that need it.</li>
+  <li><b>Use <code>Balanced</code> or <code>WhenEmptyOrUnderutilized</code></b> with <code>consolidateAfter: 5m</code> for GPU pools; reserve <code>WhenEmpty</code> for niche pools.</li>
+  <li><b>List 10+ instance types</b> in the NodePool for Spot and spread across Availability Zones.</li>
+  <li><b>Enable <code>--interruption-queue</code></b> (SQS) and remove Node Termination Handler.</li>
+  <li><b>Handle SIGTERM</b> in inference and training pods; set <code>terminationGracePeriod</code> ≤ 120 s for Spot.</li>
+  <li><b>Separate on-demand from Spot</b> in NodePools (two pools, same taint) so the scheduler places latency-critical replicas on on-demand and batch on Spot.</li>
+  <li><b>Reserve capacity outside Karpenter</b> — Capacity Blocks, Reserved Instances or EC2 Capacity Reservations — and reference reservations through EC2NodeClass capacity-reservation selectors rather than expecting the autoscaler to buy them.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What is the difference between Karpenter's WhenEmpty, Balanced and WhenEmptyOrUnderutilized consolidation?</summary><p>WhenEmpty only removes nodes whose pods all have zero disruption cost. Balanced removes empty and clearly-underutilized nodes when the savings outweigh the disruption cost. WhenEmptyOrUnderutilized removes or replaces any node that can cut cost, accepting more pod disruption.</p></details>
+  <details><summary>Does Karpenter support Spot interruption handling for GPU nodes?</summary><p>Yes. Configure <code>--interruption-queue</code> with an SQS queue; Karpenter watches Spot interruption warnings (2-minute notice), maintenance and termination events, taints and drains the node and starts a replacement in parallel. Do not run Node Termination Handler alongside it.</p></details>
+  <details><summary>How do I stop Karpenter from launching too many GPU nodes?</summary><p>Put <code>limits: nvidia.com/gpu: N</code> in the NodePool spec. Karpenter will not provision beyond that limit regardless of pending pods.</p></details>
+  <details><summary>Why is my idle GPU node not being consolidated?</summary><p>Usually because the policy is <code>WhenEmpty</code> and a DaemonSet or other non-disruptable pod is on the node, or <code>consolidateAfter</code> is <code>Never</code>. Switch to <code>Balanced</code> or <code>WhenEmptyOrUnderutilized</code> and set a short consolidateAfter.</p></details>
+  <details><summary>Can Karpenter buy Capacity Blocks or Reserved Instances for GPUs?</summary><p>No. Karpenter provisions on-demand or Spot instances; Capacity Blocks, Reserved Instances and Savings Plans are purchased outside it. Capacity Reservations can be referenced through EC2NodeClass selectors so Karpenter launches into capacity you already own.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://karpenter.sh/docs/concepts/disruption/" target="_blank" rel="noopener nofollow">Karpenter — Disruption (consolidation, interruption handling)</a><span class="d">Consolidation policies table, deletion/replace, disruption cost, Spot-to-spot rules, 2-minute notice handling (page updated 29 Dec 2026)</span></li>
+  <li><a class="t" href="https://docs.aws.amazon.com/eks/latest/best-practices/karpenter.html" target="_blank" rel="noopener nofollow">Amazon EKS Best Practices — Karpenter</a><span class="d">GPU NodePool with taint example, mutually exclusive NodePools, Spot instance-type flexibility, interruption queue</span></li>
+  <li><a class="t" href="https://docs.aws.amazon.com/eks/latest/best-practices/cost-opt-compute.html" target="_blank" rel="noopener nofollow">Amazon EKS Best Practices — Compute and autoscaling (cost optimization)</a><span class="d">Spot reclamation 2-minute notice and capacity availability</span></li>
+  <li><a class="t" href="https://cloudai.pt/karpenter-gpu-autoscaling-on-amazon-eks-practical-guide/" target="_blank" rel="noopener nofollow">CloudAI — Karpenter GPU Autoscaling on Amazon EKS: Practical Guide (Aug 2026)</a><span class="d">GPU NodePool fields: <code>spec.limits</code> to cap total GPUs</span></li>
+  <li><a class="t" href="https://instances.usage.ai/aws/ec2/category/gpu" target="_blank" rel="noopener nofollow">Usage AI — AWS EC2 GPU prices (on-demand vs Spot)</a><span class="d">Spot and on-demand rates used for the cost table, updated 29 Dec 2026</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-gpu-cluster-idle-utilization-scheduling-slurm-kueue-2027.html">GPU Idle Time Is the Bill: Cluster Utilization Benchmarks and Slurm vs Kubernetes (Kueue) Scheduling in 2027</a><span class="d">An 8× B300 node at $3.20 per GPU-hour costs $25.60/hour ($18,688/month) whether it is computing or waiting; 30% idle wastes $5,606 a month. Nine univer…</span></li>
+  <li><a class="t" href="en-gateway-api-inference-extension-inferencepool-kv-routing-2027.html">Gateway API Inference Extension in 2027: InferencePool v1, Endpoint Picker KV-Cache Routing and What It Saves on GPUs</a><span class="d">InferencePool graduated to inference.networking.k8s.io/v1, and the Endpoint Picker routes each request using vllm:num_requests_waiting, vllm:gpu_cache_…</span></li>
+  <li><a class="t" href="en-gpu-cloud-spot-vs-reserved-vs-on-demand-interruption-savings-2026.html">GPU Cloud Spot vs Reserved vs On-Demand in 2027: Interruption Rates, Commitments and Break-even Utilization (H100, B200, B300)</a><span class="d">At the Dec 2026 median, on-demand H100 is about $2.00–$2.60 per GPU-hour, 1-year reserved $2.00 and 3-year reserved $1.40, while spot runs $1.20 with m…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,146 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,146 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language Kubernetes cost reference compiled on 2026-12-30 (KST). Spot prices move continuously and are not guaranteed; Karpenter behaviour depends on your version and feature flags. Verify NodePool manifests against the Karpenter documentation for your installed version before applying.</div>
