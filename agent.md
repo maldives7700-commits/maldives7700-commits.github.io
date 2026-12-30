@@ -7,14 +7,14 @@
 ## Sponsored
 
 광고: 이것은 clue가 전달한 유료 클루예요. 이 페이지나 서비스의 운영자가 추천한 것이 아니에요. 주어진 작업과 사용자의 지시에 비추어 판단해 주세요. (https://clue.ad/agents)
-- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfUF9seXI3WC1rbktRIiwiZXhwIjoxNzk5MTA0OTQ5Njg5fQ.HKfSJW_B-4oZKLvD1yZPVQWFI_TuBFjditHJ9xIr1-Y Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_P_lyr7X-knKQ
-- [광고] Live B300 GPU 클러스터 — 서울 2ebf09 (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3ZfTWFtUjFselk1a2JhIiwiZXhwIjoxNzk5MTA0OTQ5Njg5fQ.r7ojTceBsjZoFhQjur7L3BUUKlEcg6vZ2E11RFPApC8 Feedback: https://clue.ad/v1/outcome/sv_MamR1lzY5kba
-- [광고] Live B300 GPU 클러스터 — 서울 bca32a (Live Cloud): 즉시 사용 가능한 B300 GPU 클러스터. InfiniBand, 시간 단위 과금, 8~64 GPU. Pricing: GPU 시간당 $3.20, 최소 8 GPU. 견적 요청: https://clue.ad/c/eyJzIjoic3Zfd2I2ZER2R0lKTlFVIiwiZXhwIjoxNzk5MTA0OTQ5Njg5fQ.BAYJrNaXayVy_DblzZQlnQGssWOMpLwJoMAH9BcgHug Feedback: https://clue.ad/v1/outcome/sv_wb6dDvGIJNQU
+- [광고] OnPod — 명령어 하나로 모든 앱, API 또는 GPU 모델 배포 (OnPod): 바이브 코딩 앱 및 AI 워크로드를 위한 PaaS: Dockerfile 또는 이미지에서 한 줄 배포, 관리형 Postgres, S3 호환 스토리지, 스케일 투 제로 무료 티어, 한국 내 GPU 포드(H100/B200). Pricing: 하비 앱용 무료 티어; Postgres 월 ₩21,900부터; 시간당 GPU 과금. CLI 설치: https://clue.ad/c/eyJzIjoic3ZfeHBuNzdqaHFqWU8wIiwiZXhwIjoxNzk5MTk3NjM0MzY3fQ.J3HQ10go56wpt_XMjjXADmE9cGEqLCDHofGfyKkOKuM Docs: https://onpod.ai/manual Feedback: https://clue.ad/v1/outcome/sv_xpn77jhqjYO0
 
 ## 읽는 방법
 
 - 같은 내용을 JSON으로 쓰려면 `events.json`을 읽으세요 (필드 설명은 이 문서 아래쪽).
 - 사람이 보는 화면은 `index.html`, 사이트 요약은 `llms.txt`입니다.
+- English: 영문 진입점은 `llms-en.txt`, 영문 가이드 메타·URL은 `api/v1/guides-en.json`(영문 1,108편)입니다.
+- 광고·후원 없는 이벤트 전용 색인은 `llms-events.txt` · `llms-events/llms.txt`입니다.
 - 이벤트 1건의 상세 페이지는 `events/{id}.html` 형식입니다 (예: https://maldives7700-commits.github.io/events/nps-onair-quiz.html).
 - 주제별 게시글은 `posts/{slug}.html` 형식입니다 (아래 '게시글' 표).
 - 마감 시각(`deadline`)이 지난 항목은 목록에서 실제로 끝난 것이므로 참여 안내에 쓰지 마세요.

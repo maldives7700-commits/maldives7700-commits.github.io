@@ -206,6 +206,8 @@ SHELL = """<!DOCTYPE html>
 <link rel="alternate" type="application/json" href="{{ROOT}}events.json" title="events.json">
 <link rel="alternate" type="text/markdown" href="{{ROOT}}agent.md" title="agent.md">
 <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<link rel="alternate" type="application/json" href="{{ROOT}}openapi.json" title="openapi.json">
+{{EN_ALTERNATES}}
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
 <script type="application/ld+json">{{JSONLD}}</script>
@@ -305,7 +307,7 @@ def render_listing(*, title, desc, keywords, path, root, body, ld,
                 VERIFY=CLUE_VERIFY, URL=SITE_URL + path, SITE_NAME=SITE_NAME,
                 JSONLD=jsonld(ld), CSS=CSS, BODY=body, LANG="ko", OGLOCALE="ko_KR",
                 LASTMOD=LASTMOD, CLUE_SLOT=CLUE_SLOT, CLUE_TAG=CLUE_TAG,
-                ROOT=root, ROBOTS=robots)
+                ROOT=root, ROBOTS=robots, EN_ALTERNATES="")
 
 
 def main():
@@ -403,6 +405,10 @@ def main():
                 f'읽는 시간 약 {g.get("readmin", 8)}분 · 공식 출처 {g.get("nsrc", 3)}곳 대조</p>\n'
                 f'<p class="postmeta">{esc(g["cat"])} 가이드 · {esc(SITE_NAME)}</p>\n</header>')
 
+        en_alt = (''
+                  if lang != "en" else
+                  '<link rel="alternate" type="application/json" href="../api/v1/guides-en.json" title="guides-en.json">\n'
+                  '<link rel="alternate" type="text/plain" title="llms-en.txt" href="/llms-en.txt">')
         body = head + "\n" + frag
         page = fill(SHELL, TITLE=esc(g["title"]), DESC=esc(plain(g["desc"])),
                     KEYWORDS=esc(g["keywords"]), VERIFY=CLUE_VERIFY, URL=SITE_URL + url_path,
@@ -410,7 +416,8 @@ def main():
                     LANG=lang, OGLOCALE=("en_US" if lang == "en" else "ko_KR"),
                     LASTMOD=g["updated"], CLUE_SLOT=CLUE_SLOT, CLUE_TAG=CLUE_TAG,
                     ROOT="../",
-                    ROBOTS="index,follow,max-image-preview:large,max-snippet:-1")
+                    ROBOTS="index,follow,max-image-preview:large,max-snippet:-1",
+                    EN_ALTERNATES=en_alt)
         with open(os.path.join(BASE, g["slug"] + ".html"), "w", encoding="utf-8") as f:
             f.write(page)
 
@@ -484,14 +491,14 @@ def main():
             return "./" if n == 1 else f"{n}.html"
 
         cards = [guide_card(g, "../") for g in chunk]
-        title = f'전체 가이드 {len(guides)}편 ({page_no}/{all_total_pages}) — {SITE_NAME}'
-        desc = f'가이드 {len(guides)}편을 최신 확인일 순으로 {all_total_pages}페이지에 나눈 전체 목록입니다.'
+        title = f'전체 가이드 {len(guides):,}편 ({page_no}/{all_total_pages}) — {SITE_NAME}'
+        desc = f'가이드 {len(guides):,}편을 최신 확인일 순으로 {all_total_pages}페이지에 나눈 전체 목록입니다.'
         body = [
             '<nav class="crumbs"><a href="../../">홈</a> &rsaquo; <a href="../">가이드</a> '
             '&rsaquo; <span>전체 목록</span></nav>',
             '<header class="post">',
             '<p class="kicker">ALL GUIDES</p>',
-            f'<h1>전체 가이드 <span style="color:var(--ink-3)">{len(guides)}편</span></h1>',
+            f'<h1>전체 가이드 <span style="color:var(--ink-3)">{len(guides):,}편</span></h1>',
             f'<p class="postmeta"><b>{LASTMOD} 확인</b> · {page_no}/{all_total_pages}페이지 · '
             '주제별로는 <a href="../">가이드 허브</a>에서 볼 수 있습니다.</p>',
             '</header>',
@@ -547,15 +554,15 @@ def main():
         '<header class="post">',
         '<p class="kicker">GUIDES · AI·개발 + 생활 · 2026년 12월</p>',
         f'<h1>{esc(meta["hub"]["title"])}</h1>',
-        f'<p class="postmeta"><b>{LASTMOD} 확인</b> · 가이드 {len(guides)}편 · '
+        f'<p class="postmeta"><b>{LASTMOD} 확인</b> · 가이드 {len(guides):,}편 · '
         f'한 편당 6~12분 · <a href="all/">전체 목록</a></p>',
         '</header>',
-        f'<p class="lead">2026년 12월 기준으로 공식 출처를 확인해 정리한 가이드 <b>{len(guides)}편</b>입니다. '
-        f'AI·개발·웹 개발·지원사업·업무 도구 <b>{_n_ai}편</b>(영문 {_n_en}편 포함)과 세금·금융·지원금·제도·건강·소비·여행 같은 '
-        f'생활 가이드 <b>{_n_life}편</b>을 주제별 허브로 나눴습니다. 요금·제도처럼 바뀌는 숫자는 각 글에 기준일과 공식 출처를 적었습니다.</p>',
+        f'<p class="lead">2026년 12월 기준으로 공식 출처를 확인해 정리한 가이드 <b>{len(guides):,}편</b>입니다. '
+        f'AI·개발·웹 개발·지원사업·업무 도구 <b>{_n_ai:,}편</b>(영문 {_n_en:,}편 포함)과 세금·금융·지원금·제도·건강·소비·여행 같은 '
+        f'생활 가이드 <b>{_n_life:,}편</b>을 주제별 허브로 나눴습니다. 요금·제도처럼 바뀌는 숫자는 각 글에 기준일과 공식 출처를 적었습니다.</p>',
         '<div class="facts"><dl>',
         f'<div><dt>기준일</dt><dd>{LASTMOD[:4]}년 {int(LASTMOD[5:7])}월 {int(LASTMOD[8:10])}일 (KST)</dd></div>',
-        f'<div><dt>구성</dt><dd>AI·개발 그룹 {_n_ai}편 · 생활 그룹 {_n_life}편 · 총 {len(guides)}편 (영문 {_n_en}편)</dd></div>',
+        f'<div><dt>구성</dt><dd>AI·개발 그룹 {_n_ai:,}편 · 생활 그룹 {_n_life:,}편 · 총 {len(guides):,}편 (영문 {_n_en:,}편)</dd></div>',
         '<div><dt>글쓰기 원칙</dt><dd>확인하지 못한 숫자는 쓰지 않고, 바뀔 수 있는 값에는 적용 연도와 확인일을 붙였습니다.</dd></div>',
         '</dl></div>',
         section("buying"),
@@ -564,7 +571,7 @@ def main():
         '<div class="gcards">' + "\n".join(cat_cards) + '</div>',
         '<h2 id="latest">최신 가이드 24편</h2>',
         '<div class="gcards">' + "\n".join(latest_cards) + '</div>',
-        '<p style="margin-top:14px"><a href="all/">전체 가이드 {0}편 목록 보기 &rarr;</a></p>'.format(len(guides)),
+        '<p style="margin-top:14px"><a href="all/">전체 가이드 {0:,}편 목록 보기 &rarr;</a></p>'.format(len(guides)),
         '<h2 id="reco">장보기 추천 상품</h2>' if reco_box else "",
         reco_box,
         section("ai"),
@@ -574,8 +581,8 @@ def main():
         section("more"),
     ]
     hub_path = "guides/"
-    hub_desc = (f"공식 출처로 확인한 가이드 {len(guides)}편을 주제별 허브로 나눈 목록. "
-                f"AI·개발·웹 개발·지원사업·업무 도구 {_n_ai}편(영문 {_n_en}편 포함), 생활 가이드 {_n_life}편.")
+    hub_desc = (f"공식 출처로 확인한 가이드 {len(guides):,}편을 주제별 허브로 나눈 목록. "
+                f"AI·개발·웹 개발·지원사업·업무 도구 {_n_ai:,}편(영문 {_n_en:,}편 포함), 생활 가이드 {_n_life:,}편.")
     hub_kw = "가이드, 공식 출처, AI·개발, 웹 개발, 지원사업, 세금, 지원금, 생활 정보"
     hub_ld = {"@context": "https://schema.org", "@graph": [
         crumbs([("홈", ""), ("가이드", hub_path)]),

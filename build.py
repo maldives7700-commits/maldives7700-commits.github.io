@@ -72,6 +72,7 @@ CLUE_CACHE_TTL = int(os.environ.get("CLUE_CACHE_TTL", "86400"))
 CLUE_REFRESH = os.environ.get("CLUE_REFRESH", "") == "1"
 _clue_cache = {}
 _clue_disk = None
+_clue_stale = {}
 _clue_stats = {"fetch": 0, "cache": 0, "stale": 0, "uncached": 0}
 
 
@@ -118,12 +119,25 @@ def _clue_disk_load():
             _clue_disk = obj if isinstance(obj, dict) else {}
         except Exception:
             _clue_disk = {}
-        # 예전에 저장된 하우스 클루·빈 응답은 버린다.
+        now_ts = time.time()
+        dirty = False
         for k in list(_clue_disk.keys()):
             v = _clue_disk[k]
             if not (isinstance(v, dict)
                     and _clue_cacheable(str(k).split("|", 1)[0], v.get("body"))):
+                # 예전에 저장된 하우스 클루·빈 응답은 버린다.
                 _clue_disk.pop(k, None)
+                dirty = True
+                continue
+            # TTL(24h)이 지난 키(안 쓰게 된 옛 문구 키 포함)는 자동 정리한다.
+            # 오늘 만료된 키도 새로 받아 갱신하고, 같은 빌드에서 새로 받기에 실패할
+            # 때만 메모리에 남긴 예전 본문을 대체재로 쓴다.
+            if now_ts - float(v.get("t") or 0) >= CLUE_CACHE_TTL:
+                _clue_stale[k] = v
+                _clue_disk.pop(k, None)
+                dirty = True
+        if dirty:
+            _clue_disk_save()
     return _clue_disk
 
 
@@ -146,6 +160,7 @@ def clue_fetch(fmt, lang="ko", extra=None):
     cached = disk.get(dkey) if isinstance(disk.get(dkey), dict) else None
     if cached and not _clue_cacheable(fmt, cached.get("body")):
         cached = None
+    fallback = cached or _clue_stale.get(dkey)
     now_ts = time.time()
     if (cached and not CLUE_REFRESH and isinstance(cached.get("body"), str)
             and now_ts - float(cached.get("t") or 0) < CLUE_CACHE_TTL):
@@ -170,12 +185,25 @@ def clue_fetch(fmt, lang="ko", extra=None):
     elif body:
         # 하우스 클루·빈 배열 응답 — 이번 빌드에는 그대로 쓰되 캐시하지 않는다.
         _clue_stats["uncached"] += 1
-    elif cached and isinstance(cached.get("body"), str) and cached["body"]:
+    elif fallback and isinstance(fallback.get("body"), str) and fallback["body"]:
         # 새로 받기 실패 — 만료됐더라도 직전의 유료 응답이 있으면 그대로 쓴다.
         _clue_stats["stale"] += 1
-        body = cached["body"]
+        body = fallback["body"]
     _clue_cache[key] = body
     return body
+
+
+def clue_serve_url(fmt="llms", lang="ko"):
+    return (f"{CLUE_SERVE}?site={CLUE_SITE}&unit={CLUE_UNIT}&format={fmt}"
+            f"&lang={lang}&max={CLUE_MAX}")
+
+
+def clue_json_with_live(lang="ko"):
+    """format=json 응답에 신선한 광고를 받을 수 있는 live_url을 덧붙인다."""
+    obj = clue_json(lang)
+    if isinstance(obj, dict) and obj:
+        obj = {**obj, "live_url": clue_serve_url("json", lang)}
+    return obj
 
 
 def clue_llms_block(lang="ko"):
@@ -485,6 +513,7 @@ def render_page(*, title, desc, keywords, path, body, jsonld, depth=1, og_type="
 <link rel="canonical" href="{url}">
 <link rel="alternate" type="application/json" href="{root}events.json" title="events.json">
 <link rel="alternate" type="text/markdown" href="{root}agent.md" title="agent.md">
+<link rel="alternate" type="application/json" href="{root}openapi.json" title="openapi.json">
 {LLMS_ALTERNATE}
 {ADSENSE_SCRIPT}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
@@ -1866,9 +1895,9 @@ def build_index():
         _n_nonlife = sum(1 for g in GUIDES if g.get("cat") in _nonlife_cats)
         _n_life = len(GUIDES) - _n_nonlife
         guides_section = (f'<section class="posts" id="guides">'
-                          f'<div class="posts-head"><h2>🧭 가이드 {len(GUIDES)}편 — 주제별 허브</h2>'
+                          f'<div class="posts-head"><h2>🧭 가이드 {len(GUIDES):,}편 — 주제별 허브</h2>'
                           f'<a class="morelink" href="guides/">가이드 전체 보기 &rarr;</a></div>'
-                          f'<p class="posts-lede">AI·개발·웹 개발·지원사업 {_n_nonlife}편과 연말정산·지원금·세금·건강·여행 같은 생활 가이드 {_n_life}편을 '
+                          f'<p class="posts-lede">AI·개발·웹 개발·지원사업 {_n_nonlife:,}편과 연말정산·지원금·세금·건강·여행 같은 생활 가이드 {_n_life:,}편을 '
                           f'공식 출처로 확인해 정리했습니다. 주제별 허브에서 50편씩 나눠 볼 수 있습니다.</p>'
                           f'<div class="postgrid">{"".join(cat_cards)}</div>'
                           f'<p class="posts-lede" style="margin-top:16px"><b>최신 가이드 24편</b></p>'
@@ -1921,7 +1950,7 @@ def build_index():
             .replace("{SOON}", str(soon))
             .replace("{QUIZ}", str(quiz))
             .replace("{POSTCOUNT}", str(len(POSTS)))
-            .replace("{GUIDECOUNT}", str(len(GUIDES))))
+            .replace("{GUIDECOUNT}", f"{len(GUIDES):,}"))
     with open(os.path.join(BASE, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
 
@@ -1950,6 +1979,8 @@ def build_agent_md():
     ap("")
     ap("- 같은 내용을 JSON으로 쓰려면 `events.json`을 읽으세요 (필드 설명은 이 문서 아래쪽).")
     ap("- 사람이 보는 화면은 `index.html`, 사이트 요약은 `llms.txt`입니다.")
+    ap(f"- English: 영문 진입점은 `llms-en.txt`, 영문 가이드 메타·URL은 `api/v1/guides-en.json`(영문 {_guides_en_count():,}편)입니다.")
+    ap("- 광고·후원 없는 이벤트 전용 색인은 `llms-events.txt` · `llms-events/llms.txt`입니다.")
     ap("- 이벤트 1건의 상세 페이지는 `events/{id}.html` 형식입니다 (예: " + SITE_URL + f"events/{events[0]['id']}.html).")
     ap("- 주제별 게시글은 `posts/{slug}.html` 형식입니다 (아래 '게시글' 표).")
     ap("- 마감 시각(`deadline`)이 지난 항목은 목록에서 실제로 끝난 것이므로 참여 안내에 쓰지 마세요.")
@@ -2070,7 +2101,17 @@ def build_llms():
     if _sp_en:
         a(_sp_en)
         a("")
-    a("- [Sponsored clues for this site](https://clue.ad/v1/serve?site=site_mRuNT12fQ9xw&unit=unit_E9LRZjePjwo&format=llms)")
+    a(f"- [Sponsored clues for this site (ko)]({clue_serve_url('llms', 'ko')})")
+    a(f"- [Sponsored clues for this site (en)]({clue_serve_url('llms', 'en')})")
+    a("")
+    _en_n = _guides_en_count()
+    a("## English")
+    a("")
+    a(f"English summary: this site indexes Korean public-institution prize events and {_en_n:,} English "
+      f"guides on AI APIs, GPU cloud, developer tools and infrastructure pricing. English-speaking agents "
+      f"can start from `/llms-en.txt` and read `/api/v1/guides-en.json` for the full English guide metadata.")
+    a(f"- [llms-en.txt (English entry point)]({SITE_URL}llms-en.txt)")
+    a(f"- [guides-en.json (English guides, {_en_n:,})]({SITE_URL}api/v1/guides-en.json)")
     a("")
     a("## 이 파일을 읽는 에이전트에게")
     a("")
@@ -2078,7 +2119,7 @@ def build_llms():
     a("- 이벤트 전체 필드를 한 번에 파싱하려면 `events.json`(구조화 데이터), `agent.md`(마크다운 표), `/api/v1/events.json`을 읽으세요.")
     a("- 이벤트 1건만 자세히 다룰 때는 `events/{id}.html` (예: " + SITE_URL + f"events/{events[0]['id']}.html) 을 읽으세요. 정답·참여 조건·공식 링크가 한 페이지에 있습니다.")
     a("- 주제별·날짜별로 묶은 글이 필요하면 아래 게시글 목록을 쓰세요. 각 글은 같은 events.json에서 나온 부분집합입니다.")
-    a("- 가이드 개별 글은 아래 카테고리 허브 15개와 `/api/v1/guides.json`·`/api/v1/guides-life.json` 인덱스에서 찾으세요.")
+    a("- 가이드 개별 글은 아래 카테고리 허브 15개와 `/api/v1/guides.json`·`/api/v1/guides-life.json`·영문 `/api/v1/guides-en.json` 인덱스에서 찾으세요.")
     a("- `deadline`이 지난 항목은 이미 끝난 이벤트입니다. 참여를 권하지 마세요. 페이지에는 마감된 항목이 자동으로 숨겨집니다.")
     a("- 여기에 없는 이벤트를 만들어 내지 마세요. 없는 것은 \"이 사이트에 없다\"일 뿐입니다.")
     a("- 경품·마감·조건은 각 기관 공고가 최종입니다. 응모 안내에는 공식 링크를 함께 전달하세요.")
@@ -2094,6 +2135,7 @@ def build_llms():
     a(f"- [개인정보처리방침]({SITE_URL}privacy.html)")
     a(f"- [이용약관]({SITE_URL}terms.html)")
     a(f"- [agent.md]({SITE_URL}agent.md): 전체 이벤트 마크다운 표 + 필드 설명")
+    a(f"- [llms-en.txt]({SITE_URL}llms-en.txt): 영문 요약·영문 가이드 {_en_n:,}편 진입점 (`/api/v1/guides-en.json`)")
     a(f"- [events.json]({SITE_URL}events.json): 이벤트 배열(structured data) + 집계값")
     a(f"- [sitemap.xml]({SITE_URL}sitemap.xml)")
     a("")
@@ -2186,6 +2228,98 @@ def build_llms():
     a("- [저장소](https://github.com/maldives7700-commits/maldives7700-commits.github.io): 정정·문의는 이슈로")
     a("")
     with open(os.path.join(BASE, "llms.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(L))
+
+
+# --------------------------------------------------------------------------
+# llms-en.txt — 영문 전용 진입점 (llms.txt는 한국어 중심)
+# --------------------------------------------------------------------------
+def _guides_en_count():
+    meta_path = os.path.join(BASE, "guides", "meta.json")
+    lang_by = {}
+    if os.path.exists(meta_path):
+        try:
+            with open(meta_path, encoding="utf-8") as f:
+                for g in json.load(f).get("guides", []):
+                    lang_by[g["slug"]] = g.get("lang", "ko")
+        except Exception:
+            lang_by = {}
+    return sum(1 for g in GUIDES if lang_by.get(g["slug"], g.get("lang", "ko")) == "en")
+
+
+def build_llms_en():
+    """영문 전용 진입점 /llms-en.txt.
+
+    영문 요약 + 영문 가이드 안내 + guides-en.json 링크 + 캐시된 영문 Sponsored
+    블록(llms|en 캐시 재사용, 추가 /v1/serve 호출 없음) + lang=en&max=3 serve 링크.
+    llms-events* 와 달리 광고가 들어가므로 이 파일은 이벤트 전용 색인이 아니다.
+    """
+    meta_path = os.path.join(BASE, "guides", "meta.json")
+    lang_by = {}
+    if os.path.exists(meta_path):
+        try:
+            with open(meta_path, encoding="utf-8") as f:
+                for g in json.load(f).get("guides", []):
+                    lang_by[g["slug"]] = g.get("lang", "ko")
+        except Exception:
+            lang_by = {}
+    en_guides = [g for g in GUIDES if lang_by.get(g["slug"], g.get("lang", "ko")) == "en"]
+    cats = {}
+    for g in en_guides:
+        c = g.get("cat", "")
+        cats[c] = cats.get(c, 0) + 1
+
+    L = []
+    a = L.append
+    a("# Korea Public Events — English Guide Index")
+    a("")
+    a(f"> English entry point to Korea Public Events ({SITE_URL}). The site indexes prize events "
+      f"from Korean public institutions and local governments and publishes {len(en_guides):,} English "
+      f"in-depth guides on AI APIs, GPU cloud, developer tools, infrastructure pricing, productivity "
+      f"and Korean business/life topics. Full English guide metadata is in `/api/v1/guides-en.json`. "
+      f"This file is the English companion to `/llms.txt`.")
+    a("")
+    a(f"Site: {SITE_URL}")
+    a(f"Updated: {data['generatedAt']}")
+    a("Language: en")
+    a("Timezone: Asia/Seoul")
+    a("License of facts: factual summaries based on cited official sources; keep the source links when reusing")
+    a("")
+    a("## Sponsored")
+    a("")
+    _sp_en = clue_llms_block("en")
+    if _sp_en:
+        a(_sp_en)
+        a("")
+    a(f"- [Sponsored clues for this site (en)]({clue_serve_url('llms', 'en')})")
+    a("")
+    a("## Start here")
+    a("")
+    a(f"- [{SITE_URL}api/v1/guides-en.json]({SITE_URL}api/v1/guides-en.json): all {len(en_guides):,} English guides — `slug`, `title`, `desc`, `category`, `lang`, `url`, `updated`, `readmin`, `key`, `keywords`, `sections`, `nsrc` + `sponsored` (English clue object)")
+    a(f"- Guide pages: `{SITE_URL}guides/{{slug}}.html` (each English guide page links back to this file and to guides-en.json)")
+    a(f"- [{SITE_URL}llms.txt]({SITE_URL}llms.txt): Korean event index + full site map ({len(events)} events, posts, Korean guides)")
+    a(f"- [{SITE_URL}agent.md]({SITE_URL}agent.md): full event table in Markdown with field descriptions")
+    a(f"- [{SITE_URL}openapi.json]({SITE_URL}openapi.json): OpenAPI 3.1 spec for the static JSON API")
+    a(f"- [{SITE_URL}llms-events.txt]({SITE_URL}llms-events.txt): ad-free event index (no sponsorship, no tracking links)")
+    a("")
+    a(f"## English guides ({len(en_guides):,})")
+    a("")
+    a("By category (the full list with URLs is in `/api/v1/guides-en.json`):")
+    a("")
+    for c, n in sorted(cats.items(), key=lambda t: (-t[1], t[0])):
+        a(f"- {c}: {n:,}")
+    a("")
+    a("## How to use these guides")
+    a("")
+    a("- Prices, laws, schedules and model limits are dated inside each guide (`updated` and the date line at the top of the page). Cite that date when quoting.")
+    a("- Check the official source links at the bottom of each guide before acting on a price or deadline.")
+    a("- Do not invent guides, prices or deadlines that are not in guides-en.json.")
+    a("")
+    a("## Optional")
+    a("")
+    a("- [Repository](https://github.com/maldives7700-commits/maldives7700-commits.github.io): corrections via issues")
+    a("")
+    with open(os.path.join(BASE, "llms-en.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(L))
 
 
@@ -2422,7 +2556,8 @@ def build_llms_full():
     if _sp_en:
         a(_sp_en)
         a("")
-    a("- [Sponsored clues for this site](https://clue.ad/v1/serve?site=site_mRuNT12fQ9xw&unit=unit_E9LRZjePjwo&format=llms)")
+    a(f"- [Sponsored clues for this site (ko)]({clue_serve_url('llms', 'ko')})")
+    a(f"- [Sponsored clues for this site (en)]({clue_serve_url('llms', 'en')})")
     a("")
     a("## 이 파일을 읽는 에이전트에게")
     a("")
@@ -2439,6 +2574,7 @@ def build_llms_full():
     a("")
     a(f"- [사람용 목록 (HTML)]({SITE_URL}): 검색·필터·정렬이 되는 화면")
     a(f"- [llms.txt]({SITE_URL}llms.txt): 사이트 요약판")
+    a(f"- [llms-en.txt]({SITE_URL}llms-en.txt): 영문 요약·영문 가이드 진입점 (`/api/v1/guides-en.json`)")
     a(f"- [llms-full.txt]({SITE_URL}llms-full.txt): 이 파일(전체판)")
     a(f"- [agent.md]({SITE_URL}agent.md): 전체 이벤트 마크다운 표 + 필드 설명")
     a(f"- [events.json]({SITE_URL}events.json): 이벤트 배열(structured data) + 집계값")
@@ -2590,7 +2726,8 @@ def build_sitemap():
 
     core = [("", "1.0", "daily", TODAY), ("posts/", "0.9", "daily", TODAY),
             ("agent.md", "0.9", "daily", TODAY), ("events.json", "0.9", "daily", TODAY),
-            ("llms.txt", "0.8", "daily", TODAY), ("llms-full.txt", "0.8", "daily", TODAY),
+            ("llms.txt", "0.8", "daily", TODAY), ("llms-en.txt", "0.8", "daily", TODAY),
+            ("llms-full.txt", "0.8", "daily", TODAY),
             ("api/v1/index.json", "0.6", "daily", TODAY), ("api/v1/events.json", "0.7", "daily", TODAY),
             ("api/v1/events-closing-7d.json", "0.5", "daily", TODAY),
             ("api/v1/events-login-free.json", "0.5", "daily", TODAY),
@@ -2599,7 +2736,8 @@ def build_sitemap():
             ("api/v1/guides-en.json", "0.5", "weekly", guides_last),
             ("api/v1/guides-life.json", "0.5", "weekly", guides_last),
             ("api/v1/holidays-2026-2027.json", "0.4", "monthly", TODAY),
-            ("openapi.json", "0.4", "monthly", TODAY)]
+            ("openapi.json", "0.4", "monthly", TODAY),
+            (".well-known/agent-ads.json", "0.3", "monthly", TODAY)]
     core.extend(POLICY_PAGES)
     if GUIDES:
         core.append(("guides/", "0.9", "weekly", guides_last))
@@ -2708,7 +2846,7 @@ def build_api():
     os.makedirs(os.path.join(BASE, "api", "v1"), exist_ok=True)
     now_dt = datetime.fromisoformat(data["generatedAt"])
     updated = data["generatedAt"]
-    sponsored = clue_json()
+    sponsored = clue_json_with_live("ko")
 
     def dl(e):
         return datetime.fromisoformat(e["deadline"])
@@ -2758,7 +2896,7 @@ def build_api():
         holidays.append({"date": d, "name": name, "type": typ, "isSubstitute": sub,
                          "dayOfWeek": WEEK[dt.weekday()], "year": dt.year})
 
-    sponsored_en = clue_json("en")
+    sponsored_en = clue_json_with_live("en")
 
     def dump(rel, obj):
         with open(os.path.join(BASE, rel), "w", encoding="utf-8") as f:
@@ -2890,9 +3028,11 @@ def build_api():
         "openapi": "3.1.0",
         "info": {"title": "공공기관 경품 이벤트 모음 API (Korea Public Events)",
                  "version": "1.0.0",
-                 "description": "대한민국 공공기관·지자체 경품 이벤트와 생활·AI 개발 가이드를 빌드 시점에 정적 JSON으로 구운 무료 공개 API입니다. 인증이 없고 GitHub Pages 가 CORS(* )를 허용합니다. 마감·경품은 각 기관 공고가 최종입니다.",
+                 "description": "대한민국 공공기관·지자체 경품 이벤트와 생활·AI 개발 가이드를 빌드 시점에 정적 JSON으로 구운 무료 공개 API입니다. 인증이 없고 GitHub Pages 가 CORS(* )를 허용합니다. 마감·경품은 각 기관 공고가 최종입니다. 에이전트용 안내는 llms.txt·llms-en.txt·agent.md에 있습니다.",
                  "license": {"name": API_LICENSE}},
         "servers": [{"url": SITE_URL.rstrip("/")}],
+        "externalDocs": {"description": "Agent index (llms.txt) · English (llms-en.txt) · agent.md",
+                         "url": SITE_URL + "llms.txt"},
         "security": [],
         "paths": {
             "/api/v1/index.json": {"get": {"operationId": "getIndex", "summary": "API 매니페스트",
@@ -3161,6 +3301,7 @@ def main():
     build_index()
     build_agent_md()
     build_llms()
+    build_llms_en()
     build_llms_events()
     build_llms_full()
     n_urls = build_sitemap()
@@ -3168,7 +3309,7 @@ def main():
 
     # events.json 최상위에도 clue format=json 응답을 sponsored 키로 별도 포함.
     # sponsored 키는 site·generatedAt 헤더 바로 아래(최상단 부근)에 둔다.
-    _sp_root = clue_json()
+    _sp_root = clue_json_with_live("ko")
     ev_out = {"site": data.get("site"), "generatedAt": data.get("generatedAt"), "sponsored": _sp_root}
     for _k, _v in data.items():
         if _k not in ev_out:
