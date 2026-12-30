@@ -1,0 +1,108 @@
+<p class="lead">Feature-flag vendors bill four different things: <b>service connections and client-side MAU</b> (LaunchDarkly), <b>metered events</b> while flag checks stay free (Statsig), <b>per seat plus CDN requests</b> (GrowthBook) and <b>per seat with unlimited evaluations</b> (Unleash). At December 2026 list prices, a 10-person team with 10,000 monthly users and 6 server instances pays <b>$102/month on LaunchDarkly Foundation ($84.97 annual)</b>, <b>$0 on Statsig Developer</b> (flag checks alone do not consume events), <b>$400 on GrowthBook Pro</b> and <b>$750 on Unleash Pay-As-You-Go</b>. At 25 people, 20 instances and 50,000 users, LaunchDarkly is $670 ($558.17 annual), GrowthBook $1,000, Unleash $1,875 and Statsig still $0 until events are metered.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · Soidesmax feature-flag roundup (26–29 Dec 2026) · Satee comparison (16–28 Dec 2026) · ConfigCat blog (16 Dec 2026) · UseAITools (29 Dec 2026)</dd></div>
+  <div><dt>LaunchDarkly</dt><dd>Developer free: 5 service connections, 1,000 client-side MAU, 1 project, 3 environments, unlimited seats · Foundation: no base fee; <b>$12 per extra service connection/mo ($10 annual)</b>, <b>$10 per extra 1,000 client-side MAU ($8.33 annual)</b> · Enterprise custom (approvals, scheduled changes, code references, custom roles) · SAML SSO on Foundation</dd></div>
+  <div><dt>Statsig (Amplitude)</dt><dd>Developer free: <b>2M metered events/mo</b>, unlimited flag &amp; config checks, 50K session replays, 1-year analytics retention, unlimited seats · Pro <b>$150/mo</b> per project: 5M events incl., then <b>$0.05 per 1,000 events</b> ($50/M), 100K replays, advanced experimentation · Enterprise custom · SSO Enterprise</dd></div>
+  <div><dt>GrowthBook</dt><dd>Starter free: 3 users, 1 project, unlimited flags/experiments, 1M warehouse events + 1M CDN requests · OSS self-host free (1 project, unlimited users) · Pro <b>$40/seat/mo</b> (up to 30 users, 3 projects): 2M events then $30/M, 2M CDN requests then $10/M, 20 GB bandwidth then $1/GB · Enterprise custom (SSO/SCIM, approvals, 99.99% SLA)</dd></div>
+  <div><dt>Unleash</dt><dd>OSS free self-host (1 project, 2 environments; no SSO/SCIM/approvals) · Cloud Pay-As-You-Go <b>$75/seat/mo</b>: 53M API requests/mo incl., then $5/M, 14-day trial · self-host PAYG: minimum 5 seats, 12-month annual upfront → <b>$375/mo floor</b> · Enterprise custom · flag evaluations and client MAU never billed</dd></div>
+  <div><dt>What counts as a "service connection"</dt><dd>One server-side SDK instance connected to one environment, measured over a 43,800-minute month; every replica, worker and forked process counts; the Relay Proxy does not reduce the count</dd></div>
+  <div><dt>Who counts as a seat</dt><dd>A person with a login to the flag service, not a user of your app</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="shapes">1. Five billing shapes at a glance</h2>
+<div class="tbl"><table>
+<thead><tr><th>Tool</th><th>Free shape</th><th>First paid step</th><th>Main meter</th><th>Self-host option</th></tr></thead>
+<tbody>
+<tr><td class="n">LaunchDarkly</td><td>Developer free (5 connections, 1,000 MAU)</td><td>Foundation, no base fee</td><td>Service connections + client MAU</td><td>No — hosted only</td></tr>
+<tr><td class="n">Statsig</td><td>Developer free (2M events, unlimited seats)</td><td>Pro $150/month</td><td>Metered events (flag checks free)</td><td>No — hosted only</td></tr>
+<tr><td class="n">GrowthBook</td><td>Starter cloud free (3 users); OSS free</td><td>Pro $40/seat/month</td><td>Seats + warehouse events + CDN requests</td><td>Yes — open source (MIT)</td></tr>
+<tr><td class="n">Unleash</td><td>OSS self-host free; no free cloud</td><td>Pay-As-You-Go $75/seat/month</td><td>Seats + API requests above 53M</td><td>Yes — open source + paid</td></tr>
+<tr><td class="n">Flagsmith (reference)</td><td>Free cloud; OSS free</td><td>Start-Up $40/month billed yearly</td><td>API requests + team members</td><td>Yes — open source</td></tr>
+</tbody></table></div>
+
+<h2 id="bills">2. Worked bills: 10 users/10K MAU and 25 users/50K MAU</h2>
+<div class="tbl"><table>
+<thead><tr><th>10 people, 6 server instances, 10,000 client-side MAU, ~360K CDN requests</th><th>Monthly</th><th>With SSO + approvals</th></tr></thead>
+<tbody>
+<tr><td class="n">LaunchDarkly Foundation</td><td>(6−5)×$12 + (10,000−1,000)/1,000×$10 = <b>$102</b> ($84.97 annual)</td><td>SSO on Foundation ($102); required approvals on Enterprise (custom)</td></tr>
+<tr><td class="n">Statsig Developer</td><td><b>$0</b> (flag checks are not metered without Metric Lifts)</td><td>Approvals on Pro ($150); SSO on Enterprise (custom)</td></tr>
+<tr><td class="n">GrowthBook Pro</td><td>10 × $40 = <b>$400</b> (360K CDN requests inside 2M)</td><td>SSO/approvals only on Enterprise (custom)</td></tr>
+<tr><td class="n">Unleash Pay-As-You-Go</td><td>10 × $75 = <b>$750</b> (1.1M requests inside 53M)</td><td>Same plan ($750) includes change requests and approvals</td></tr>
+</tbody></table></div>
+<div class="tbl"><table>
+<thead><tr><th>25 people, 20 server instances, 50,000 client-side MAU</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">LaunchDarkly Foundation</td><td>(20−5)×$12 + (50,000−1,000)/1,000×$10 = <b>$670</b> ($558.17 annual)</td></tr>
+<tr><td class="n">Statsig Developer</td><td><b>$0</b> (or Pro $150 + event overage if you turn on Metric Lifts)</td></tr>
+<tr><td class="n">GrowthBook Pro</td><td>25 × $40 = <b>$1,000</b></td></tr>
+<tr><td class="n">Unleash Pay-As-You-Go</td><td>25 × $75 = <b>$1,875</b></td></tr>
+<tr><td class="n">GrowthBook OSS / Unleash OSS self-host</td><td>$0 licence + your server; no SSO/approvals; GrowthBook OSS 1 project, Unleash OSS 1 project/2 environments</td></tr>
+</tbody></table></div>
+<p><b>What drives the bill.</b> LaunchDarkly scales with <i>infrastructure</i> (connections = replicas, workers, forked processes) and audience (client-side MAU) — not seats. Statsig scales with analytics events (exposures for flags with Metric Lifts, logged events) and never with flag checks or seats. GrowthBook and Unleash scale with <i>people</i>, plus overages for warehouse events/CDN requests or API traffic respectively.</p>
+
+<h2 id="traps">3. Traps and fine print</h2>
+<ul>
+  <li><b>Python/Ruby forks multiply LaunchDarkly connections.</b> Each process running the SDK counts as a service connection; the Relay Proxy does not reduce it. A Gunicorn app with 8 workers across 2 environments is 16 connections on day one.</li>
+  <li><b>Statsig meters exposures.</b> Flags at 0% or 100% rollout are not charged by default; turning on Metric Lifts or logging custom events starts consuming the 2M/5M event budget ($0.05 per extra 1,000).</li>
+  <li><b>GrowthBook's warehouse meter.</b> Pro includes 2M warehouse events/month then $30 per extra million; CDN allowance 2M requests then $10/M; bandwidth 20 GB then $1/GB. Bring-your-own warehouse avoids the managed warehouse fee but you still pay your warehouse.</li>
+  <li><b>Unleash's seat floor.</b> Self-hosted Pay-As-You-Go requires a minimum of 5 seats and a 12-month commitment charged annually upfront — $375/month minimum. Cloud PAYG has no free tier and includes 53M API requests; above that $5 per million.</li>
+  <li><b>SSO and approvals sit at the top.</b> LaunchDarkly: approvals and scheduled changes are Enterprise; GrowthBook: SSO/SCIM and approval workflows are Enterprise; Statsig: SSO is Enterprise, approvals on Pro; Unleash: SAML/OIDC and change requests start on the $75 PAYG plan.</li>
+  <li><b>Per-seat means per-login.</b> A wide rollout of read-only dashboard viewers is expensive on GrowthBook and Unleash compared with LaunchDarkly/Statsig's unlimited seats.</li>
+</ul>
+
+<h2 id="choose">4. Choosing a feature-flag platform</h2>
+<div class="tbl"><table>
+<thead><tr><th>Situation</th><th>Best fit</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td class="n">Flag-only, event-light, unlimited seats, free</td><td>Statsig Developer</td><td>Unlimited flag checks, 2M metered events, 50K replays, unlimited seats at $0</td></tr>
+<tr><td class="n">Server-side flags at scale, infrastructure-aware</td><td>LaunchDarkly Foundation</td><td>No base fee; pay for connections and MAU; unlimited seats; annual rates lower</td></tr>
+<tr><td class="n">Experimentation + feature flags, open-source escape hatch</td><td>GrowthBook</td><td>$40/seat Pro; MIT OSS self-host with 1 project; warehouse-native</td></tr>
+<tr><td class="n">Governance, approvals, OSS, no per-evaluation billing</td><td>Unleash</td><td>$75/seat includes approvals and SSO; 53M API requests; OSS free</td></tr>
+<tr><td class="n">Very small team (&lt; 3–5 people)</td><td>GrowthBook Starter / LaunchDarkly Developer / Flagsmith free</td><td>All free within limits</td></tr>
+<tr><td class="n">Enterprise with audit and SCIM requirements</td><td>Enterprise tiers (all four, quote-only)</td><td>SSO/SCIM, approvals, SLA (Unleash 99.99%, GrowthBook 99.99%)</td></tr>
+</tbody></table></div>
+<ol class="steps">
+  <li><b>Count server SDK instances × environments</b> for LaunchDarkly (remember forked processes).</li>
+  <li><b>Count client-side MAU</b> if you run mobile/web SDKs — LaunchDarkly charges per 1,000 above 1,000.</li>
+  <li><b>For Statsig, estimate metered events</b> (exposures for Metric Lifts + logged events) before assuming $0.</li>
+  <li><b>Multiply seats</b> for GrowthBook ($40) and Unleash ($75) — and check whether you can self-host OSS for free.</li>
+  <li><b>Compare annual vs monthly</b>: LaunchDarkly connection $10 annual vs $12 monthly, MAU $8.33 vs $10.</li>
+  <li><b>Check the SSO/approvals gate</b> against your security review requirements before choosing the cheap tier.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does LaunchDarkly cost in 2027?</summary><p>LaunchDarkly's Developer plan is free with 5 service connections, 1,000 client-side monthly active users, 1 project and 3 environments. Foundation has no base fee: billed yearly, an extra service connection is $10 a month ($12 monthly) and an extra 1,000 client-side MAU is $8.33 a month ($10 monthly). LaunchDarkly's own example — 10 connections and 2,000 MAU — is $58.33/month billed yearly or $70 monthly. Enterprise is custom.</p></details>
+  <details><summary>How does Statsig price feature flags?</summary><p>Statsig does not charge for flag or config checks — they are unlimited on every plan, with unlimited seats. The Developer plan is free with 2 million metered events a month (exposures for flags with Metric Lifts plus logged events), 50,000 session replays and 1M/5M event budgets. Pro is $150 a month for 5 million metered events per project, then $0.05 per extra 1,000 events; Enterprise is custom.</p></details>
+  <details><summary>How much does GrowthBook Pro cost?</summary><p>GrowthBook Pro is $40 per seat per month, for up to 30 users and 3 projects, with unlimited flags and experiments. It includes 2 million warehouse events a month (then $30 per extra million), 2 million CDN requests (then $10 per million) and 20 GB bandwidth (then $1 per GB). The Starter cloud plan is free for up to 3 users, and the open-source self-hosted edition is free.</p></details>
+  <details><summary>How much does Unleash cost?</summary><p>Unleash Cloud Pay-As-You-Go is $75 per seat per month and includes 53 million API requests a month (then $5 per million). Self-hosted Pay-As-You-Go requires a minimum of 5 seats and a 12-month annual commitment, a $375/month floor. The open-source edition is free to self-host but limited to 1 project and 2 environments without SSO, approvals or an SLA. Flag evaluations and client-side MAU are never billed.</p></details>
+  <details><summary>What is a "service connection" on LaunchDarkly?</summary><p>One server-side SDK instance connected to one environment, measured over a 43,800-minute month. Every replica, worker and forked process running the SDK counts, and the Relay Proxy does not reduce the count. That is why LaunchDarkly bills more with infrastructure scale rather than headcount.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://soidesmax.com/blog/feature-flag-tools-market-roundup-prices-2027" target="_blank" rel="noopener nofollow">Soidesmax — Feature flag tools market roundup: real prices (26–29 Dec 2026)</a><span class="d">Five billing shapes: LaunchDarkly, Statsig, GrowthBook, Flagsmith, Unleash with plan limits and prices</span></li>
+  <li><a class="t" href="https://satee.dev/compare/feature-flag-pricing-comparison-seats-vs-mau/" target="_blank" rel="noopener nofollow">Satee — Feature flag pricing comparison: seats vs MAU (16–28 Dec 2026)</a><span class="d">Meters explained, service-connection definition, worked bills for 10- and 25-person teams, plan gates</span></li>
+  <li><a class="t" href="https://configcat.com/blog/top-launchdarkly-alternatives/" target="_blank" rel="noopener nofollow">ConfigCat — Top LaunchDarkly alternatives in 2027 (16 Dec 2026)</a><span class="d">Statsig free tier: 2M events, 50K replays; Pro $150/mo with 5M events and $0.05/1K extra</span></li>
+  <li><a class="t" href="https://useaitools.me/blog/launchdarkly-vs-posthog-vs-statsig-vs-growthbook-pricing-2027/" target="_blank" rel="noopener nofollow">UseAITools — LaunchDarkly vs PostHog vs Statsig vs GrowthBook (29 Dec 2026)</a><span class="d">2027 matrix of billing metric, free tier and paid entry rates</span></li>
+  <li><a class="t" href="https://launchdarkly.com/pricing/" target="_blank" rel="noopener nofollow">LaunchDarkly — Pricing</a><span class="d">Developer free limits; Foundation connection and MAU rates; Enterprise features</span></li>
+  <li><a class="t" href="https://www.statsig.com/pricing" target="_blank" rel="noopener nofollow">Statsig — Pricing</a><span class="d">Developer (2M events) and Pro ($150, 5M events) metered-event plans</span></li>
+  <li><a class="t" href="https://www.growthbook.io/pricing" target="_blank" rel="noopener nofollow">GrowthBook — Pricing</a><span class="d">Starter, Pro $40/seat, Enterprise; warehouse event and CDN overage rates</span></li>
+  <li><a class="t" href="https://www.getunleash.io/pricing" target="_blank" rel="noopener nofollow">Unleash — Pricing</a><span class="d">Open source, Cloud PAYG $75/seat with 53M API requests, self-host 5-seat minimum</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-product-analytics-mixpanel-amplitude-posthog-pricing-2026.html">Product Analytics Pricing: Mixpanel vs Amplitude vs PostHog</a><span class="d">Event-metered analytics platforms, including PostHog's flags and experiments bundle — the main Statsig alternative.</span></li>
+  <li><a class="t" href="en-ai-agent-framework-hosting-pricing-langgraph-crewai-mastra-2026.html">AI Agent Framework Hosting Pricing: LangGraph vs CrewAI vs Mastra</a><span class="d">Where experiments and hosted platforms overlap for AI agents (LangSmith Deployment, etc.).</span></li>
+  <li><a class="t" href="en-usage-based-billing-ai-saas-stripe-metronome-orb-lago-2027.html">Usage-Based Billing for AI SaaS in 2027: Stripe Billing (0.7%) vs Metronome vs Orb vs Lago</a><span class="d">How metered usage is turned into invoices — the same metering logic these flag platforms use.</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,196 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,196 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Prices are USD list prices before tax and were read from vendor pages and independent comparisons in December 2026; worked bills are arithmetic on stated assumptions. Confirm current limits, overage rates and Enterprise gates with each vendor before committing.</div>

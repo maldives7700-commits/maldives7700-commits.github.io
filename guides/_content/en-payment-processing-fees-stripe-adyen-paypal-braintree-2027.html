@@ -1,0 +1,102 @@
+<p class="lead">On a $100 domestic US card payment, the four big processors in December 2026 charge: <b>Stripe $3.20</b> (2.9% + $0.30), <b>PayPal Checkout $3.98</b> (3.49% + $0.49), <b>Braintree $3.18</b> (2.89% + $0.29) and <b>Adyen about $2.83</b> — Adyen publishes <b>$0.13 + interchange + 0.60%</b>, so its real cost depends on the card's interchange (illustrated at 2.10%). At 1,000 orders of $100 a month, the Stripe–PayPal Checkout gap is $780; the Stripe–Adyen gap at that interchange assumption is about $370. Small orders are decided by the fixed fee: on a $5 sale Stripe's $0.30 is 6% of the order before the percentage applies. Cross-border and currency conversion add another 1.5–4% depending on the provider.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · Nodesify Stripe vs PayPal vs Adyen (updated 26 Dec 2026; pages read 25 Dec 2026, PayPal 4 Nov 2026, Braintree 7 May 2026) · Itexus (4 Dec 2026) · PlugRoute (19–21 Dec 2026)</dd></div>
+  <div><dt>Stripe (US)</dt><dd>Domestic online card <b>2.9% + $0.30</b> · in-person 2.7% + $0.05 · keyed +0.5% · international +1.5% · currency conversion +1% · ACH 0.8% capped $5 · Billing +0.7% · dispute $15 (+$15 to contest) · payouts 2 business days</dd></div>
+  <div><dt>PayPal (US)</dt><dd>Checkout / Guest / Venmo <b>3.49% + $0.49</b> · standard cards 2.99% + $0.49 · Advanced Card Payments 2.89% + $0.29 (or interchange + 0.49% + $0.39) · Pay Later 4.99% + fixed · QR 2.29% + fixed · international +1.50% · conversion 4.00% cross-border goods / 3.00% otherwise · dispute $15 ($30 high-volume) / chargeback $20</dd></div>
+  <div><dt>Adyen (US)</dt><dd><b>$0.13 per transaction + interchange + 0.60%</b> on Visa/Mastercard/Maestro · Amex $0.13 + 3.3% + $0.10 · no setup or monthly fee but a minimum invoice may apply · interchange++ by default · international passed through in interchange · chargeback fee amount not published</dd></div>
+  <div><dt>Braintree (US)</dt><dd>Cards and wallets <b>2.89% + $0.29</b> · Venmo 3.49% + $0.49 · +$0.15 per Amex transaction · international card +1% and non-USD +1% · dispute $15 · custom and interchange-plus for established businesses · EU example 1.9% + €0.30</dd></div>
+  <div><dt>Worked $100 domestic card</dt><dd>Stripe $3.20 · PayPal Checkout $3.98 · Adyen ≈$2.83 (2.10% interchange) · Braintree $3.18</dd></div>
+  <div><dt>International $100 card</dt><dd>Stripe $5.70 (2.9%+$0.30 +1.5% +1% FX) · Braintree ≈$5.18 (2.89%+$0.29 +1% +1%) · PayPal Checkout ≈$5.48 + conversion spread (1.5% + 4% or 3%)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. The fee board (US domestic online cards)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Fee</th><th>Stripe</th><th>PayPal</th><th>Adyen</th><th>Braintree</th></tr></thead>
+<tbody>
+<tr><td class="n">Domestic online card</td><td><b>2.9% + $0.30</b></td><td>Checkout 3.49% + $0.49 · cards 2.99% + $0.49 · Advanced 2.89% + $0.29</td><td><b>$0.13 + interchange + 0.60%</b></td><td>2.89% + $0.29</td></tr>
+<tr><td class="n">Amex</td><td>Same as other cards</td><td>Same as other cards</td><td>$0.13 + 3.3% + $0.10</td><td>Pass-through + ~$0.15</td></tr>
+<tr><td class="n">Pricing model</td><td>Blended; interchange++ by quote</td><td>Flat by product</td><td>Interchange++ by default</td><td>Blended; custom by application</td></tr>
+<tr><td class="n">International card</td><td>+1.5%</td><td>+1.50%</td><td>Passed through in interchange</td><td>+1%</td></tr>
+<tr><td class="n">Currency conversion</td><td>+1%</td><td>4.00% cross-border goods, 3.00% otherwise</td><td>Passed through</td><td>+1% non-USD</td></tr>
+<tr><td class="n">Billing / subscriptions</td><td>Stripe Billing +0.7% of volume</td><td>Optional Recurring Billing $10/mo</td><td>Priced separately</td><td>Not published</td></tr>
+<tr><td class="n">Dispute / chargeback</td><td>$15 (+$15 to contest)</td><td>$15 dispute ($30 high-volume), $20 chargeback</td><td>Charged per booked chargeback (amount not published)</td><td>$15</td></tr>
+<tr><td class="n">Monthly / setup fee</td><td>None</td><td>None (Payflow Pro $25/mo)</td><td>None, but a minimum invoice may apply</td><td>None</td></tr>
+<tr><td class="n">Payout timing</td><td>2 business days (first 7–14 days)</td><td>1–3 business days; instant 1.50%</td><td>Standard 2 business days, accelerated 1</td><td>Not published</td></tr>
+</tbody></table></div>
+
+<h2 id="bills">2. Worked fees: $5, $50, $100 and $1,000 orders</h2>
+<div class="tbl"><table>
+<thead><tr><th>Order value</th><th>Stripe 2.9% + $0.30</th><th>PayPal Checkout 3.49% + $0.49</th><th>Adyen $0.13 + 2.10% + 0.60%</th><th>Braintree 2.89% + $0.29</th></tr></thead>
+<tbody>
+<tr><td class="n">$5</td><td>$0.445 (8.9%)</td><td>$0.665 (13.3%)</td><td>$0.27 (5.4%)</td><td>$0.435 (8.7%)</td></tr>
+<tr><td class="n">$50</td><td>$1.75</td><td>$2.24</td><td>$1.48</td><td>$1.74</td></tr>
+<tr><td class="n">$100</td><td>$3.20</td><td>$3.98</td><td>$2.83</td><td>$3.18</td></tr>
+<tr><td class="n">$1,000</td><td>$29.30</td><td>$35.39</td><td>$27.13</td><td>$29.19</td></tr>
+</tbody></table></div>
+<p>The Adyen column assumes interchange and scheme fees of 2.10% — illustrative only; a debit card or a corporate card carries different interchange. On 1,000 orders of $100 a month: Stripe $3,200, PayPal Checkout $3,980, Braintree $3,180, Adyen ≈$2,830, PayPal Advanced Card Payments $3,180 (2.89% + $0.29). PayPal Checkout costs $780/month more than Stripe on the same volume; moving PayPal customers to its Advanced Card Payments product narrows the gap to $20/month.</p>
+
+<h2 id="intl">3. International cards and currency conversion</h2>
+<ul>
+  <li><b>Stripe</b> adds 1.5% for international cards and a further 1% for currency conversion — a $100 international card in a different currency costs $5.70 all-in. Manually keyed cards add 0.5%.</li>
+  <li><b>PayPal</b> adds 1.50% for cross-border and a conversion spread of 4.00% on cross-border goods and services (3.00% otherwise). For a Korea-based seller charging US buyers in USD with a USD settlement, the cross-border fee applies and conversion applies only if currencies differ.</li>
+  <li><b>Adyen</b> passes interchange and scheme fees through, so the international cost is the card's cost plus $0.13 and 0.60%. If more than a fifth of orders are international, compare Adyen's pass-through with Stripe's blended surcharge.</li>
+  <li><b>Braintree</b> adds 1% for a non-USD transaction and another 1% for a card issued outside the US.</li>
+  <li><b>Korea-issued cards</b> are always "international" for US acquirers — budget the 1–1.5% plus FX, and compare with Korean PG rates (Toss Payments, KG Inicis, PortOne) separately.</li>
+</ul>
+
+<h2 id="choose">4. Choosing a processor</h2>
+<div class="tbl"><table>
+<thead><tr><th>Situation</th><th>Best fit</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td class="n">Startup, fast integration, subscriptions</td><td>Stripe</td><td>2.9% + $0.30; Billing +0.7%; broad product suite; blended pricing simple to reconcile</td></tr>
+<tr><td class="n">High volume, > 20% international, wants interchange++</td><td>Adyen</td><td>$0.13 + 0.60% + pass-through interchange; no monthly fee (minimum invoice may apply)</td></tr>
+<tr><td class="n">PayPal wallet preference / broad PayPal buyer base</td><td>PayPal</td><td>Checkout 3.49% + $0.49; switch card payments to Advanced Card Payments 2.89% + $0.29</td></tr>
+<tr><td class="n">PayPal + Venmo + card in one API</td><td>Braintree</td><td>2.89% + $0.29; Venmo 3.49% + $0.49; +$0.15 per Amex</td></tr>
+<tr><td class="n">Small tickets (&lt; $20)</td><td>Interchange++ (Adyen) or negotiate fixed fee</td><td>Fixed fees dominate: $0.30 on $5 is 6% before the percentage</td></tr>
+<tr><td class="n">Global SaaS needing tax handling</td><td>Stripe Managed Payments or an MoR</td><td>Adds 3.5% on top of Stripe (~8% all-in) — see the MoR guide</td></tr>
+</tbody></table></div>
+<ol class="steps">
+  <li><b>Compute the fee at your actual average order value</b>, not the sticker percentage.</li>
+  <li><b>Model your international share</b> and add 1–1.5% plus FX (up to 4% on PayPal).</li>
+  <li><b>Add dispute/chargeback costs</b> ($15 per dispute on all four; PayPal chargeback $20).</li>
+  <li><b>Add Billing's 0.7%</b> if subscriptions run through Stripe Billing.</li>
+  <li><b>Ask Adyen/Braintree for interchange-plus quotes</b> at your volume; both negotiate for established businesses.</li>
+  <li><b>For a Korean company</b>, compare with domestic PG fees and VAT treatment; foreign-processor fees also carry FX and VAT invoice differences.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What does Stripe charge per transaction in 2027?</summary><p>Stripe's standard US online card rate is 2.9% + $0.30. Manually entered cards add 0.5%, international cards add 1.5%, and currency conversion adds 1%. In-person Terminal payments are 2.7% + $0.05, ACH Direct Debit is 0.8% capped at $5, and Stripe Billing adds 0.7% of volume. Disputes cost $15, plus $15 to contest (refunded if you win).</p></details>
+  <details><summary>Is Adyen cheaper than Stripe?</summary><p>Adyen publishes $0.13 per transaction plus interchange plus 0.60% on Visa and Mastercard, with no monthly fee (a minimum invoice may apply). Assuming 2.10% interchange, a $100 US card sale costs about $2.83 on Adyen vs $3.20 on Stripe, and $27.13 vs $29.30 on a $1,000 sale. The gap widens for high-volume or international businesses and narrows for small tickets.</p></details>
+  <details><summary>How much does PayPal Checkout cost?</summary><p>PayPal's US merchant page lists 3.49% + $0.49 for PayPal Checkout, Guest Checkout and Pay with Venmo, and 2.99% + $0.49 for standard credit and debit card payments. Its Advanced Card Payments product is 2.89% + $0.29 (or interchange + 0.49% + $0.39). International transactions add 1.50% and currency conversion is 4.00% on cross-border goods and services (3.00% otherwise).</p></details>
+  <details><summary>What does an international $100 card cost on each processor?</summary><p>Stripe: $5.70 (2.9% + $0.30 + 1.5% international + 1% currency conversion). Braintree: about $5.18 (2.89% + $0.29 + 1% non-USD + 1% card issued outside the US). PayPal: 3.49% + $0.49 + 1.5% cross-border plus a 4% or 3% conversion spread if currencies differ. Adyen passes the international cost through in interchange plus the same $0.13 and 0.60%.</p></details>
+  <details><summary>Which processor is cheapest for small orders?</summary><p>On a $5 order: Adyen about $0.27 (assuming 2.10% interchange), Braintree $0.435, Stripe $0.445 and PayPal Checkout $0.665. Fixed fees dominate at small ticket sizes — Stripe's $0.30 fixed fee is 6% of a $5 order before the percentage applies — so interchange-plus pricing from Adyen or negotiated fixed fees matter most below $20.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://nodesify.com/blog/stripe-vs-paypal-vs-adyen-us-business" target="_blank" rel="noopener nofollow">Nodesify — Adyen vs Stripe vs PayPal fees &amp; pricing (updated 26 Dec 2026)</a><span class="d">Fee matrix, $50/$100/$1,000 worked fees, international and conversion surcharges, payout timings</span></li>
+  <li><a class="t" href="https://itexus.com/payment-gateway-fees/" target="_blank" rel="noopener nofollow">Itexus — Payment gateway fees compared: Stripe, PayPal, Square (4 Dec 2026)</a><span class="d">Standard rates: Stripe 2.9% + $0.30, PayPal cards 2.89% + $0.29, Braintree 2.89% + $0.29, Adyen interchange + 0.60% + $0.13</span></li>
+  <li><a class="t" href="https://plugroute.com/best-payment-gateways/" target="_blank" rel="noopener nofollow">PlugRoute — Best payment gateways in 2027 (19–21 Dec 2026)</a><span class="d">Stripe, Adyen, PayPal US rates; PayPal page dated 4 Nov 2026; Adyen illustrative $2.53–$2.93 per $100</span></li>
+  <li><a class="t" href="https://www.bles-software.com/costs-and-timelines/payment-gateway-integration-cost-stripe-adyen-paypal/" target="_blank" rel="noopener nofollow">Bles Software — Payment gateway integration cost: Stripe, Adyen, PayPal (9 Oct 2026)</a><span class="d">Base rates and cross-border surcharges; Adyen minimum-invoice note</span></li>
+  <li><a class="t" href="https://stripe.com/pricing" target="_blank" rel="noopener nofollow">Stripe — Pricing</a><span class="d">2.9% + $0.30 online cards; international +1.5%; conversion +1%; Billing 0.7%; dispute fees</span></li>
+  <li><a class="t" href="https://www.adyen.com/pricing" target="_blank" rel="noopener nofollow">Adyen — Pricing</a><span class="d">$0.13 per transaction + interchange + 0.60% on major cards; Amex pricing; no monthly fee (minimum invoice may apply)</span></li>
+  <li><a class="t" href="https://www.paypal.com/us/webapps/mpp/merchant-fees" target="_blank" rel="noopener nofollow">PayPal — US merchant fees</a><span class="d">Checkout 3.49% + $0.49; cards 2.99% + $0.49; Advanced Card Payments 2.89% + $0.29; conversion spreads</span></li>
+  <li><a class="t" href="https://www.braintreepayments.com/pricing" target="_blank" rel="noopener nofollow">Braintree — Pricing</a><span class="d">2.89% + $0.29 cards and wallets; Venmo 3.49% + $0.49; $0.15 Amex; international +1%</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-merchant-of-record-pricing-paddle-lemon-squeezy-polar-ai-saas-2027.html">Merchant-of-Record Pricing for AI SaaS in 2027: Paddle 5% + 50¢ vs Lemon Squeezy vs Polar vs Stripe Managed Payments</a><span class="d">What you pay on top of processing when a merchant of record handles global sales tax.</span></li>
+  <li><a class="t" href="en-usage-based-billing-ai-saas-stripe-metronome-orb-lago-2027.html">Usage-Based Billing for AI SaaS in 2027: Stripe Billing (0.7%) vs Metronome vs Orb vs Lago</a><span class="d">The 0.7% Stripe Billing line and its alternatives for metered subscriptions.</span></li>
+  <li><a class="t" href="en-sales-tax-automation-pricing-stripe-tax-avalara-taxjar-vertex-2027.html">Sales Tax Automation Pricing in 2027: Stripe Tax vs Avalara vs TaxJar vs Vertex</a><span class="d">Tax calculation and filing fees that sit beside card processing for US SaaS.</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,196 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,196 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Rates are US list prices before tax and exclude interchange variation, minimum invoices, disputes and FX; Adyen examples assume 2.10% interchange. Confirm current merchant fees with each processor before signing.</div>

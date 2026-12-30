@@ -1,0 +1,108 @@
+<p class="lead">Open banking is the rare API category where <b>almost nobody publishes a unit price</b>. In December 2026, <b>Plaid</b> is the only major vendor with a self-serve path: a free Trial plan for new US/Canada teams (10 production Items), a pay-as-you-go plan with $0 monthly fee and per-product rates shown after production access, a Growth plan with an annual minimum spend, and a Custom plan that is the <b>only</b> option for UK/EU businesses and for Payment Initiation. <b>Tink</b> (Visa) lists Standard as "contact us" and Enterprise as custom, with no pay-per-use option and six Enterprise-only products. <b>TrueLayer</b> prices payments per transaction by quote, and <b>Finicity</b> (Mastercard Open Finance) sells custom enterprise contracts metered by request, report or account. This guide explains exactly what each vendor meters, what you can get for $0, and how to run a like-for-like quote.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · Payments30 Plaid vs Tink (7 Dec 2026) · WalletInvestor Plaid vs Tink vs Finicity (19 Sep 2026) · Serplark account aggregation (30 Nov 2026) · Backbase open banking guide (22 Oct 2026)</dd></div>
+  <div><dt>Plaid plans</dt><dd>Trial: <b>free, 10 production Items</b> (new US/CA teams created on or after 15 Apr 2026) · Pay-as-you-go: $0/mo, no minimum, per-product rates (core products only) · Growth: annual, minimum spend, discounted rates, SSO, SLA · Custom/Scale: negotiated; <b>UK/EU only option</b>; required for Payment Initiation and Virtual Accounts</dd></div>
+  <div><dt>What Plaid meters</dt><dd>One-time fee per Item (Auth, Identity) · monthly fee per Item (Transactions, Liabilities, Investments) · flat fee per request (Balance, Identity Match, Signal Transaction Scores) · flexible fee per request (Assets, Enrich) · per payment (Payment Initiation, varying by amount and network) · an Item = one user's connection to one institution · sandbox free</dd></div>
+  <div><dt>Tink (Visa)</dt><dd>Standard "contact us" (personal current, savings and credit-card accounts) · Enterprise custom (guaranteed response and resolution times) · <b>no pay-per-use option</b> per its FAQ · free sandbox account · six Enterprise-only products: Pay by Bank, Income Check, Expense Check, Risk Insights, Business Transactions, Money Manager</dd></div>
+  <div><dt>TrueLayer</dt><dd>UK (FCA EMI, FRN 901096) · 70+ institutions in 16 countries · payments quoted <b>per transaction</b>; data and verification quoted separately; no public rate card</dd></div>
+  <div><dt>Finicity (Mastercard)</dt><dd>15,000+ institutions · enterprise contracts metered by request, report or account · per-connection volume agreements · GSE-recognised (Fannie Mae / Freddie Mac) verification-of-assets and income reports for mortgage lenders</dd></div>
+  <div><dt>Others</dt><dd>Yodlee (sandbox free, Engage free 90 days, Launch/Grow quoted; platform fee + per-user fee) · MX (quoted; per member, per module) · Akoya (quoted; by data product and call volume) · Salt Edge (sandbox free; usage-based; checkout example <b>1% + 10p per transaction</b>)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Who publishes a price, and what each plan actually is</h2>
+<div class="tbl"><table>
+<thead><tr><th>Vendor</th><th>Free / self-serve</th><th>Production pricing</th><th>UK / EU</th><th>Published unit price?</th></tr></thead>
+<tbody>
+<tr><td class="n">Plaid</td><td>Trial free (10 production Items, US/CA, new teams from 15 Apr 2026); Pay-as-you-go $0/mo</td><td>Pay-as-you-go per-product rates after production access; Growth annual minimum</td><td><b>Custom only</b></td><td>Plan structure yes; rates shown after Production access</td></tr>
+<tr><td class="n">Tink</td><td>Free sandbox test data</td><td>Standard "contact us"; Enterprise custom</td><td>Yes (Visa, PSD2 licences)</td><td><b>No</b></td></tr>
+<tr><td class="n">TrueLayer</td><td>—</td><td>Payments per transaction by quote; data/verification separate</td><td>Yes (strongest UK coverage)</td><td><b>No</b></td></tr>
+<tr><td class="n">Finicity</td><td>—</td><td>Enterprise custom, metered by request/report/account</td><td>US-focused</td><td><b>No</b></td></tr>
+<tr><td class="n">Yodlee</td><td>Sandbox free; Engage free 90 days</td><td>Launch/Grow quoted; platform + per-user fees</td><td>Global</td><td><b>No</b></td></tr>
+<tr><td class="n">MX</td><td>—</td><td>Quoted per member per module</td><td>US-focused</td><td><b>No</b></td></tr>
+<tr><td class="n">Akoya</td><td>—</td><td>Quoted by data product and call volume</td><td>US-focused</td><td><b>No</b></td></tr>
+<tr><td class="n">Salt Edge</td><td>Sandbox free</td><td>Usage-based quote; checkout example 1% + 10p per transaction</td><td>Global</td><td>Example only</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Why no rate card.</b> Open-banking pricing is negotiated per market, volume and use case (account data vs payment initiation vs verification) and the per-connection cost is carried by the bank APIs and aggregators. Any blog that prints a dollar figure "per connection" is quoting one customer's deal. The honest comparison is on metering rules and worked assumptions — not stickers.</p>
+
+<h2 id="meters">2. What each vendor meters (the numbers that go into a quote)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Vendor</th><th>Billing unit(s)</th><th>What counts</th></tr></thead>
+<tbody>
+<tr><td class="n">Plaid</td><td>Per Item (once), per Item (monthly), per request, per payment</td><td>An Item is one user's connection to one institution. Auth/Identity one-time; Transactions/Liabilities/Investments monthly; Balance/Identity Match/Signal per request; Assets/Enrich flexible per request; Payment Initiation per payment (varies by amount/network)</td></tr>
+<tr><td class="n">Tink</td><td>Per product, by volume (quote)</td><td>Personal current/savings/credit-card accounts on Standard; Premium/Enterprise adds guaranteed response times; six Enterprise-only products</td></tr>
+<tr><td class="n">TrueLayer</td><td>Per payment (per transaction); data separate</td><td>Pay-by-bank transactions priced by volume, market and product; VRP and data have separate terms</td></tr>
+<tr><td class="n">Finicity</td><td>Per request, report or account (quote)</td><td>Per-connection agreements; verification reports (assets, income) are the core lending product</td></tr>
+<tr><td class="n">Yodlee</td><td>Platform fee + per-user fee</td><td>Users on the aggregation product; Launch/Grow tiers by volume</td></tr>
+<tr><td class="n">Salt Edge</td><td>Usage-based + checkout per transaction</td><td>Checkout example: 1% + 10p per transaction (published on its page per Serplark)</td></tr>
+</tbody></table></div>
+
+<h2 id="model">3. The cost formula to apply to every quote</h2>
+<p>Create one spreadsheet with the same assumptions for every vendor; the quotes only become comparable when they answer the same rows.</p>
+<div class="tbl"><table>
+<thead><tr><th>Assumption to fix</th><th>Why it moves the price</th></tr></thead>
+<tbody>
+<tr><td class="n">Connected users (MAU) and Items per user</td><td>Plaid's per-Item meters and Yodlee's per-user fees scale with it; a user linking 2.1 institutions is 2.1 Items</td></tr>
+<tr><td class="n">Products needed</td><td>Auth/Identity (one-time) vs Transactions (monthly) vs Balance/Signal (per request) — each Plaid meter is priced separately</td></tr>
+<tr><td class="n">Refresh frequency</td><td>Daily transaction pulls multiply per-request and per-refresh fees; ask whether refreshes are included in the monthly per-Item fee</td></tr>
+<tr><td class="n">Historical transaction period</td><td>Longer lookback (12 vs 24 months) and enrichment change the price</td></tr>
+<tr><td class="n">Payment initiation volume &amp; ticket size</td><td>Plaid per payment varies by amount and network; TrueLayer prices per transaction by market and volume</td></tr>
+<tr><td class="n">Verification / income reports</td><td>Finicity report pricing is per report/account; GSE recognition may replace separate income verification</td></tr>
+<tr><td class="n">Countries and institutions</td><td>Multi-country needs a full sales process at TrueLayer and Tink; Plaid UK/EU is Custom only</td></tr>
+<tr><td class="n">Support level and SLA</td><td>Guaranteed response times are an Enterprise-only priced feature at Tink; Growth adds SSO and SLA at Plaid</td></tr>
+</tbody></table></div>
+<p><b>Annual cost = Σ (new Items × one-time fee) + Σ (active Items × monthly fee × 12) + Σ (requests × per-request fee) + Σ (payments × per-payment fee) + platform minimum.</b> Fill each vendor's quote into that formula rather than comparing headline percentages.</p>
+
+<h2 id="choose">4. Choosing an open-banking provider</h2>
+<div class="tbl"><table>
+<thead><tr><th>Situation</th><th>Best fit</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td class="n">US/Canada startup wanting to build without a sales call</td><td>Plaid Trial → Pay-as-you-go</td><td>Free 10 production Items to start; $0/mo plan; rates after production access</td></tr>
+<tr><td class="n">UK/EU account data or pay-by-bank</td><td>TrueLayer (payments) or Tink (data under Visa's PSD2 licences)</td><td>TrueLayer 70+ institutions in 16 countries; Tink has its own licences so you don't need one</td></tr>
+<tr><td class="n">US mortgage / lending verification of assets and income</td><td>Finicity (Mastercard)</td><td>15,000+ institutions; GSE-recognised VOA/VOI reports</td></tr>
+<tr><td class="n">US wealth / fintech account aggregation with platform + per-user pricing</td><td>Yodlee or Plaid</td><td>Yodlee Engage free 90 days; Plaid per-Product meters</td></tr>
+<tr><td class="n">Bank-direct data access (US)</td><td>Akoya</td><td>Bank-owned data access model, priced by data product and call volume</td></tr>
+<tr><td class="n">Multi-country, simple transaction-priced checkout</td><td>Salt Edge (or TrueLayer)</td><td>Salt Edge publishes a checkout example: 1% + 10p per transaction</td></tr>
+</tbody></table></div>
+<ol class="steps">
+  <li><b>Start on the free sandbox</b> everywhere: Plaid Trial (10 production Items), Tink sandbox, TrueLayer sandbox, Yodlee sandbox/Engage 90 days.</li>
+  <li><b>Fix the eight assumptions above</b> in a single spreadsheet and send identical numbers to each vendor.</li>
+  <li><b>Ask each vendor to price every meter separately</b> — Item setup, monthly per Item, refresh, per request, per payment — not a bundled "per connection" figure.</li>
+  <li><b>Ask for the platform minimum and the volume band boundaries</b> in writing; Growth at Plaid is an annual minimum spend.</li>
+  <li><b>Confirm data residency and PSD2/CFPB status</b>: Tink uses its own PSD2 licences; TrueLayer is an FCA EMI; US data access falls under CFPB Section 1033.</li>
+  <li><b>Check the Korean alternative</b> if you are building in Korea — MyData licensing and fees are a separate track (see the linked guide).</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Does Plaid publish its pricing?</summary><p>Plaid publishes plan structure, not a public rate card: a free Trial plan with up to 10 production Items for new US/Canada teams created on or after 15 April 2026, a Pay-as-you-go plan shown as $0 a month with per-product rates (visible after applying for production access), a Growth plan with an annual minimum spend, and a Custom plan that is the only option for UK/EU businesses and for Payment Initiation. Sandbox use is free.</p></details>
+  <details><summary>How does Plaid bill — per user or per connection?</summary><p>Plaid bills per <i>Item</i>, which is one user's connection to one institution. Products use different meters: Auth and Identity are one-time fees per Item; Transactions, Liabilities and Investments are monthly fees per Item; Balance, Identity Match and Signal are flat fees per request; Assets and Enrich are flexible per request; Payment Initiation is priced per payment by amount and network.</p></details>
+  <details><summary>How much does Tink cost?</summary><p>Tink does not publish prices: Standard is "contact us" and Enterprise is custom pricing, with no pay-per-use option according to its FAQ. A free account lets developers test with sandbox data. Six products — Pay by Bank, Income Check, Expense Check, Risk Insights, Business Transactions and Money Manager — are Enterprise-only.</p></details>
+  <details><summary>Is there a free open banking API?</summary><p>Free sandboxes are available from Plaid, Tink, TrueLayer and others. Plaid's Trial goes furthest: up to 10 production Items for US/Canada teams created on or after 15 April 2026. Yodlee offers Engage free for 90 days. There is no permanently free production open-banking API from these vendors.</p></details>
+  <details><summary>What does TrueLayer charge for pay-by-bank?</summary><p>TrueLayer prices payments per transaction by quote, with volume, market and product affecting the rate; data and verification are billed separately under their own terms. It covers 70+ institutions across 16 countries, is authorised by the FCA as an Electronic Money Institution (FRN 901096), and publishes no rate card.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://payments30.com/compare/plaid-vs-tink" target="_blank" rel="noopener nofollow">Payments30 — Plaid vs Tink: open banking APIs compared (6–7 Dec 2026)</a><span class="d">Plaid plan structure (Trial/Pay-as-you-go/Growth/Custom), billing models per product, Item definition; Tink Standard/Enterprise and Enterprise-only products</span></li>
+  <li><a class="t" href="https://walletinvestor.com/news/finance-news/plaid-vs-tink-vs-finicity-best-open-banking-apis-compared/" target="_blank" rel="noopener nofollow">WalletInvestor — Plaid vs Tink vs Finicity (19 Sep 2026)</a><span class="d">US/CA plan tiers, UK/EU Custom only, Tink no pay-per-use, Finicity enterprise model, quote assumptions list</span></li>
+  <li><a class="t" href="https://www.serplark.com/blog/best-account-aggregation-software/" target="_blank" rel="noopener nofollow">Serplark — Best account aggregation software (30 Nov 2026)</a><span class="d">Yodlee/MX/Akoya/Tink/TrueLayer/Finicity pricing structure and catch; Salt Edge checkout 1% + 10p per transaction</span></li>
+  <li><a class="t" href="https://www.backbase.com/blog/open-banking-api-platform" target="_blank" rel="noopener nofollow">Backbase — Open banking API platforms: comparison guide 2027 (22 Oct 2026)</a><span class="d">TrueLayer per-transaction quote; Finicity per-connection enterprise volume agreements</span></li>
+  <li><a class="t" href="https://plaid.com/docs/billing/" target="_blank" rel="noopener nofollow">Plaid Docs — Billing</a><span class="d">Per-Item one-time/monthly, per-request, per-payment meters; UK/EU Custom only</span></li>
+  <li><a class="t" href="https://docs.tink.com/" target="_blank" rel="noopener nofollow">Tink Docs</a><span class="d">Sandbox testing with test data; Standard/Enterprise product availability</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-korea-fintech-openbanking-mydata-licensing-fee-guide-2026.html">Korea Fintech Open Banking and MyData Licensing Fee Guide (2026)</a><span class="d">The Korean MyData licensing track and fees — the domestic counterpart to PSD2/CFPB open banking.</span></li>
+  <li><a class="t" href="en-us-cfpb-open-banking-section-1033-rule-2026.html">US CFPB Open Banking Section 1033 Rule (2026)</a><span class="d">The US consumer-authorized data access rule that shapes Plaid, Finicity and Akoya terms.</span></li>
+  <li><a class="t" href="en-kyc-identity-verification-persona-veriff-onfido-sumsub-pricing-2026.html">KYC Identity Verification Pricing: Persona vs Veriff vs Onfido vs Sumsub</a><span class="d">Document and biometric identity checks that pair with bank-account verification.</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,196 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,196 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language reference compiled on 2026-12-30 (KST). Almost all open-banking production pricing is quote-only; this guide states only published plan structures, metering rules and vendor facts and does not estimate unpublished rates. Confirm terms and regulatory status with each vendor before committing.</div>

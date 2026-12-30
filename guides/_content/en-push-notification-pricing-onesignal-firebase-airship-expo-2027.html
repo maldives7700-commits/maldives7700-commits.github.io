@@ -1,0 +1,101 @@
+<p class="lead">Push notification delivery itself can cost <b>$0</b>: <b>Firebase Cloud Messaging</b> is free on Spark and Blaze with no per-message fee, and <b>Expo Push Notifications</b> is free at 600 notifications a second per project. What costs money is the campaign platform on top — <b>OneSignal</b> is free up to 1,000 monthly active mobile users, then Growth is <b>$19/month + $0.012 per mobile MAU</b> (+$0.004 per web push subscriber). At 10,000 MAU that is <b>$139/month</b>; at 100,000, $1,219; at 1M, $12,019 at list price; and at 5,000, $79/month. <b>Airship</b> and <b>Braze</b> are quote-only enterprise platforms; <b>Amazon SNS Mobile Push</b> meters per message (about $0.50 per million on the US East price list). OneSignal counts an MAU as anyone active in the app in the last 30 days — <b>whether or not they opted in to push</b>.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · AppInstitute push notification services compared (6 Dec 2026) · PCNMobile best push services (26 Dec 2026) · Serplark push software for developers (19 Dec 2026) · MarketingForLocalBusiness (11 Dec 2026)</dd></div>
+  <div><dt>OneSignal</dt><dd>Free: up to <b>1,000 monthly active mobile users</b>, 3 active journeys, 6 segments, 30-day reporting, 10,000 email sends/mo · Growth <b>$19/mo platform fee + $0.012 per mobile MAU + $0.004 per web push subscriber</b>, 20,000 emails incl. then $1.50/1K · Professional/Enterprise custom annual · MAU = any user active in the app in 30 days, opted in or not</dd></div>
+  <div><dt>Firebase Cloud Messaging</dt><dd><b>$0 on Spark and Blaze</b>, no per-message fee · adjacent services metered: Cloud Functions 2M invocations free then $0.40/M; Firestore, Storage own quotas</dd></div>
+  <div><dt>Expo Push Notifications</dt><dd><b>$0</b> · full push service capped at 600 notifications/second per project · receipts for delivery outcome</dd></div>
+  <div><dt>Airship</dt><dd>AXP quote-only · Essentials self-service (price not published) · no published free tier · committed volumes (impressions, SMS, email) are minimum purchases, unused volume does not roll over · mobile contacts deactivated after 12 months by default · counts by Channel ID</dd></div>
+  <div><dt>Braze / Batch</dt><dd>Quote only; Braze counts a unique person with a session in a calendar month · CleverTap similar · annual contracts</dd></div>
+  <div><dt>Amazon SNS Mobile Push</dt><dd>Metered per message (about $0.50 per million notifications on the US East list) — negligible at small volumes; developer must build segmentation and journeys</dd></div>
+  <div><dt>Pusher Beams</dt><dd>Per subscriber (not comparable to MAU)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="models">1. Four ways push services charge</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Vendors</th><th>Cheapest when…</th></tr></thead>
+<tbody>
+<tr><td class="n">Per monthly active user (MAU)</td><td>OneSignal, Braze, CleverTap, Pushwoosh</td><td>You send many messages to each user; the bill doesn't move with sending volume</td></tr>
+<tr><td class="n">Per subscriber or device</td><td>Pusher Beams, Azure Notification Hubs (device caps per tier)</td><td>You know your installed base and send occasionally</td></tr>
+<tr><td class="n">Per message</td><td>Amazon SNS, Courier, Knock above allowance</td><td>You send rarely; costs climb with every send</td></tr>
+<tr><td class="n">Free infrastructure</td><td>Firebase Cloud Messaging, Expo Push</td><td>You are willing to build segmentation, journeys and analytics yourself</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Read the MAU definition twice on OneSignal.</b> An MAU is anyone active in your app in the last 30 days, whether or not they opted in to push; OneSignal counts devices, so one customer with a phone and a tablet is 2 active users. Updating a user's <code>last_active</code> date through the API counts that person as active even if the app was never opened.</p>
+
+<h2 id="bills">2. Worked bills: 10,000, 100,000 and 1,000,000 monthly active users</h2>
+<div class="tbl"><table>
+<thead><tr><th>Product / plan</th><th>10,000 MAU</th><th>100,000 MAU</th><th>1,000,000 MAU</th></tr></thead>
+<tbody>
+<tr><td class="n">Firebase Cloud Messaging</td><td><b>$0</b></td><td><b>$0</b></td><td><b>$0</b></td></tr>
+<tr><td class="n">Expo Push Notifications</td><td><b>$0</b></td><td><b>$0</b></td><td><b>$0</b> (600/sec per project)</td></tr>
+<tr><td class="n">OneSignal Growth</td><td>$19 + 10,000 × $0.012 = <b>$139</b></td><td>$19 + 100,000 × $0.012 = <b>$1,219</b></td><td><b>$12,019</b> at list (ask for volume pricing)</td></tr>
+<tr><td class="n">OneSignal at 5,000 MAU</td><td colspan="3">$19 + 5,000 × $0.012 = <b>$79</b></td></tr>
+<tr><td class="n">Amazon SNS Mobile Push (80,000 sends at 10K)</td><td>80,000 × $0.50/M = <b>$0.04</b></td><td>—</td><td>—</td></tr>
+<tr><td class="n">Airship / Braze</td><td colspan="3">Quote only — annual contracts</td></tr>
+</tbody></table></div>
+<p>These are sums from printed prices, assuming one device per user, subscribers = active users, and 30 pushes per user a month where volume matters. The decision is rarely about delivery cost (free or pennies) — it is whether you want a campaign platform (segments, journeys, A/B tests, in-app messages, reporting) and are willing to pay $0.012 per active user per month for it.</p>
+
+<h2 id="traps">3. Traps in push pricing</h2>
+<ul>
+  <li><b>OneSignal's MAU includes non-subscribers.</b> You pay for users who opened the app but never allowed notifications. If your opt-in rate is 30%, you may be paying for 3× the audience you can message.</li>
+  <li><b>Devices, not people.</b> OneSignal counts devices: a phone plus a tablet is 2 MAU; Braze counts a unique person with a session per calendar month; Airship counts Channel IDs. Compare vendors on the same headcount only after aligning definitions.</li>
+  <li><b>API activity counts.</b> Setting <code>last_active</code> via OneSignal's API marks the user active for the month.</li>
+  <li><b>Airship committed volumes.</b> Impressions, SMS and email volumes are minimum purchases and unused volume does not roll over; contacts are deactivated after 12 months of inactivity by default; its terms treat medical and financial account data as prohibited.</li>
+  <li><b>Expo's 600/sec cap.</b> Fine for most apps, but a 1M-user broadcast at 600/second takes ~28 minutes; chunk it and handle receipts.</li>
+  <li><b>Email/SMS in the same platform is sold separately.</b> OneSignal Growth includes 20,000 emails a month then $1.50 per 1,000 — email is a distinct line from push.</li>
+</ul>
+
+<h2 id="choose">4. Choosing a push stack</h2>
+<div class="tbl"><table>
+<thead><tr><th>Situation</th><th>Best fit</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td class="n">Expo / React Native app, developer-led</td><td>Expo Push Notifications</td><td>$0, single API call hands to FCM/APNs, receipts; 600/sec</td></tr>
+<tr><td class="n">Server-led delivery, need full control</td><td>Firebase Cloud Messaging</td><td>$0 on Spark and Blaze; you build segments and journeys</td></tr>
+<tr><td class="n">Small team wanting campaigns, journeys, in-app messages</td><td>OneSignal Growth</td><td>$79/mo at 5,000 MAU, $139 at 10,000; free below 1,000; one dashboard for push/email/SMS</td></tr>
+<tr><td class="n">High volume (100K+ MAU)</td><td>OneSignal Professional (annual, quote) or FCM + your own segmentation</td><td>List rate $1,219 at 100K; volume discounts on annual plans</td></tr>
+<tr><td class="n">Enterprise cross-channel (push + SMS + wallet + email)</td><td>Airship or Braze</td><td>Journey orchestration, testing, reporting; annual quote-only contracts</td></tr>
+<tr><td class="n">Occasional sends, AWS-native</td><td>Amazon SNS Mobile Push</td><td>$0.50 per million notifications; no segmentation UI</td></tr>
+</tbody></table></div>
+<ol class="steps">
+  <li><b>Measure your opt-in rate and MAU</b> — OneSignal bills MAU whether opted in or not.</li>
+  <li><b>Count devices, not customers</b> for OneSignal; align definitions when comparing with Braze/Airship.</li>
+  <li><b>Start with FCM or Expo</b> if you have engineering time; add OneSignal when you need a campaign UI.</li>
+  <li><b>At 50,000+ MAU ask for the volume discount</b> on an annual OneSignal contract — list rates above that grow fast ($12K/mo at 1M).</li>
+  <li><b>Check Airship's committed volume and contact deactivation terms</b> before signing.</li>
+  <li><b>Watch email/SMS add-ons</b> — they are separate meters inside the push platforms.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does OneSignal cost in 2027?</summary><p>OneSignal's Free plan covers up to 1,000 monthly active mobile users with 3 active journeys, 6 segments, 30-day reporting and 10,000 email sends. Growth is a $19 a month platform fee plus $0.012 per monthly active mobile user and $0.004 per web push subscriber — $79/month at 5,000 MAU, $139 at 10,000, $1,219 at 100,000 and $12,019 at 1M at list price. Professional and Enterprise are custom annual contracts.</p></details>
+  <details><summary>Is Firebase Cloud Messaging free?</summary><p>Yes. FCM is no-cost on both the Spark and Blaze plans with no per-message fee. Adjacent Firebase services such as Cloud Functions (2 million invocations free, then $0.40 per million), Firestore and Storage are metered separately. You build your own segmentation and campaign tooling.</p></details>
+  <details><summary>What counts as a monthly active user in OneSignal?</summary><p>Anyone active in your app in the last 30 days, whether or not they opted in to push notifications. OneSignal counts devices, so one customer with a phone and a tablet is two active users, and updating a user's last_active date through the API counts them as active even if they never opened the app.</p></details>
+  <details><summary>How much does Airship or Braze cost?</summary><p>Neither publishes prices; both are quote-only annual contracts. Airship offers a self-service Essentials tier whose price is not published and an enterprise AXP platform. Watch the terms: committed volumes such as impressions, SMS and email are minimum purchases and unused volume does not roll over, and Airship deactivates mobile contacts after 12 months by default. Braze counts a unique person with a session in a calendar month as an MAU.</p></details>
+  <details><summary>What does Expo Push Notifications cost?</summary><p>Expo makes no charge for its push service. The full push service is capped at 600 notifications per second per project, a single API call hands the message to Google and Apple, and push receipts let your server check the outcome. For a 1M-user broadcast at 600/second, plan about 28 minutes of sending.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://appinstitute.com/push-notification-services/" target="_blank" rel="noopener nofollow">AppInstitute — Push notification services compared, with costs (6 Dec 2026)</a><span class="d">Free allowances, OneSignal $19 + $0.012/MAU, FCM/Expo free, per-message vs per-MAU models, worked 10,000-user example</span></li>
+  <li><a class="t" href="https://pcnmobile.com/best-push-notification-service-for-mobile-apps/" target="_blank" rel="noopener nofollow">PCNMobile — Best push notification service for a mobile app (26 Dec 2026)</a><span class="d">10,000/100,000/1,000,000 user bills for OneSignal, FCM, Expo; Airship quote and terms; counting rules</span></li>
+  <li><a class="t" href="https://www.serplark.com/blog/push-notification-software-for-developers/" target="_blank" rel="noopener nofollow">Serplark — Best push notification software for developers for 2027 (19 Dec 2026)</a><span class="d">OneSignal Growth $19 + $0.012 mobile / $0.004 web; web push; Airship quote-only</span></li>
+  <li><a class="t" href="https://marketingforlocalbusiness.com/best-push-notification-software-for-developers/" target="_blank" rel="noopener nofollow">MarketingForLocalBusiness — Push notification software for developers (11 Dec 2026)</a><span class="d">Modeled 5,000-user costs ($79 OneSignal), FCM $0 and adjacent Firebase metering, Airship terms</span></li>
+  <li><a class="t" href="https://onesignal.com/pricing" target="_blank" rel="noopener nofollow">OneSignal — Pricing</a><span class="d">Free 1,000 mobile MAU; Growth $19 + $0.012/mobile MAU + $0.004/web subscriber; Professional/Enterprise custom</span></li>
+  <li><a class="t" href="https://firebase.google.com/pricing" target="_blank" rel="noopener nofollow">Firebase — Pricing</a><span class="d">Cloud Messaging no-cost on Spark and Blaze; Cloud Functions and other services metered separately</span></li>
+  <li><a class="t" href="https://docs.expo.dev/push-notifications/overview/" target="_blank" rel="noopener nofollow">Expo — Push notifications overview</a><span class="d">Free push service, 600 notifications/second per project, receipts</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-whatsapp-business-api-meta-cloud-twilio-360dialog-pricing-2026.html">WhatsApp Business API Pricing: Meta Cloud API vs Twilio vs 360dialog</a><span class="d">The other mobile notification channel, billed per conversation template instead of per MAU.</span></li>
+  <li><a class="t" href="en-ai-customer-service-agent-pricing-intercom-fin-zendesk-agentforce-2027.html">AI Customer-Service Agent Pricing in 2027: Intercom Fin vs Zendesk vs Salesforce Agentforce</a><span class="d">In-app messaging and support chat pricing, usually bought alongside push platforms.</span></li>
+  <li><a class="t" href="en-korea-alimtalk-sms-api-guide-2026.html">Korea Alimtalk and SMS API Guide: Providers, Pricing and Compliance</a><span class="d">Kakao Alimtalk notifications for Korean apps, where push delivery is less reliable.</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,196 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,196 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). OneSignal's Growth rate card is USD list before tax; Airship and Braze are quote-only. Delivery costs through FCM/Expo are free but you pay in engineering time. Confirm current MAU definitions, pricing and terms with each vendor before committing.</div>

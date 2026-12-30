@@ -1,0 +1,121 @@
+<p class="lead">Mistral's December 2026 API list is led by <b>Mistral Large 4</b> at <b>$0.70</b> input / <b>$2.10</b> output per million tokens (cached input $0.07) and <b>Mistral Small 4</b> at <b>$0.15 / $0.60</b>. The OCR models stay on a page meter — <b>OCR 4.1 is $4 per 1,000 pages</b> and OCR 3 is $2 — while embeddings are $0.10 (Mistral Embed) and $0.15 (Codestral Embed) per million tokens. Batch processing halves every token price, cached input is up to 90% cheaper, and EU/regional inference endpoints add 10%. This guide consolidates the full December 2026 price board, works out what a 500M-input / 100M-output workload costs with and without caching and batch, and explains what changed: Codestral is deprecated and retires on 31 December 2026.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · docs.mistral.ai/inference/pricing and model-selection (read 30 Dec 2026) · mistral.ai/pricing FAQ · Macrostack AI API price index (read 21 Dec 2026) · Azure AI Foundry Mistral listings (28 Dec 2026)</dd></div>
+  <div><dt>Large 4</dt><dd><b>$0.70</b> input · <b>$0.07</b> cached input · <b>$2.10</b> output per 1M tokens · 1M context · text + image → text · open weights</dd></div>
+  <div><dt>Small 4</dt><dd><b>$0.15</b> input · <b>$0.60</b> output per 1M tokens · 256K context · Apache 2.0 open weights · vision-capable</dd></div>
+  <div><dt>Mistral 5 family</dt><dd>Mistral 5 Nano $0.105 in / $0.0125 cached / $0.30 out · Mistral 5 Flash $0.21 / $0.025 / $0.60 (both Public Preview, 1M context)</dd></div>
+  <div><dt>Ministral 3</dt><dd>14B $0.20 / $0.20 · 8B $0.15 / $0.15 · 3B $0.10 / $0.10 per 1M tokens · 256K context · open weights</dd></div>
+  <div><dt>OCR</dt><dd><b>OCR 4.1 $4 per 1,000 pages</b> (annotated output $5 on Azure listing) · <b>OCR 3 $2 per 1,000 pages</b> · image/document → text/image</dd></div>
+  <div><dt>Embeddings</dt><dd>Mistral Embed <b>$0.10</b> per 1M tokens (8K context) · Codestral Embed <b>$0.15</b> per 1M tokens</dd></div>
+  <div><dt>Reasoning &amp; audio</dt><dd>Magistral Small $0.50 / $1.50 · Magistral Medium $2.00 / $5.00 per 1M tokens · Voxtral Small audio $0.004 per minute in, $0.30 per 1M tokens out</dd></div>
+  <div><dt>Discounts</dt><dd>Batch <b>−50%</b> · cached input up to <b>−90%</b> · EU/regional inference endpoints <b>+10%</b></dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. The full Mistral API price board (December 2026)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Input ($/1M)</th><th>Cached input</th><th>Output ($/1M)</th><th>Context</th><th>License / status</th></tr></thead>
+<tbody>
+<tr><td class="n">Mistral Large 4</td><td><b>$0.70</b></td><td>$0.07</td><td><b>$2.10</b></td><td>1M</td><td>GA · open weights</td></tr>
+<tr><td class="n">Mistral Small 4</td><td>$0.15</td><td>—</td><td>$0.60</td><td>256K</td><td>GA · Apache 2.0</td></tr>
+<tr><td class="n">Mistral 5 Flash</td><td>$0.21</td><td>$0.025</td><td>$0.60</td><td>1M</td><td>Public Preview</td></tr>
+<tr><td class="n">Mistral 5 Nano</td><td>$0.105</td><td>$0.0125</td><td>$0.30</td><td>1M</td><td>Public Preview</td></tr>
+<tr><td class="n">Ministral 3 14B</td><td>$0.20</td><td>—</td><td>$0.20</td><td>256K</td><td>GA · open weights</td></tr>
+<tr><td class="n">Ministral 3 8B</td><td>$0.15</td><td>—</td><td>$0.15</td><td>256K</td><td>GA</td></tr>
+<tr><td class="n">Ministral 3 3B</td><td>$0.10</td><td>—</td><td>$0.10</td><td>256K</td><td>GA</td></tr>
+<tr><td class="n">Magistral Small</td><td>$0.50</td><td>—</td><td>$1.50</td><td>—</td><td>GA</td></tr>
+<tr><td class="n">Magistral Medium</td><td>$2.00</td><td>—</td><td>$5.00</td><td>—</td><td>GA</td></tr>
+<tr><td class="n">OCR 4.1</td><td colspan="3"><b>$4.00 per 1,000 pages</b> (text + image, 512K)</td><td>—</td><td>GA · Premier</td></tr>
+<tr><td class="n">OCR 3</td><td colspan="3">$2.00 per 1,000 pages</td><td>—</td><td>GA · Premier</td></tr>
+<tr><td class="n">Mistral Embed</td><td>$0.10</td><td>—</td><td>—</td><td>8K</td><td>GA</td></tr>
+<tr><td class="n">Codestral Embed</td><td>$0.15</td><td>—</td><td>—</td><td>8K</td><td>GA</td></tr>
+<tr><td class="n">Voxtral Small</td><td>$0.004 / min audio</td><td>—</td><td>$0.30</td><td>32K</td><td>GA · Apache 2.0</td></tr>
+<tr><td class="n">GLM 5.3 (third-party)</td><td>$1.40</td><td>$0.14</td><td>$4.40</td><td>1M</td><td>Hosted by Mistral</td></tr>
+<tr><td class="n">DeepSeek V4.1 Flash 1017</td><td>$0.30</td><td>$0.007</td><td>$1.20</td><td>—</td><td>Hosted by Mistral</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>One number to ignore.</b> The mistral.ai/pricing FAQ still carries an example line that says "Mistral Large costs $0.5 /M in and $1.5 /M out". That text predates Large 4; the inference documentation's price table — the page the API bills from — lists $0.70 / $2.10. Use the documentation figure and check the console invoice after your first million tokens.</p>
+
+<h2 id="what-changed">2. What changed for 2027: Codestral retires, Mistral 5 arrives, GLM is hosted</h2>
+<ul>
+  <li><b>Codestral is gone at the end of 2026.</b> Mistral deprecated Codestral on 30 November 2026 and it retires on 31 December 2026 with no named replacement — the code-models table on the price page is empty. The code price last printed on 23 November 2026 was $0.30 input / $0.90 output per 1M tokens. Move code workloads to Mistral Large 4 ($0.70 / $2.10), Mistral Small 4 ($0.15 / $0.60) or Codestral Embed for retrieval. Verify that the old endpoint still answers before you cut a deployment that depends on it.</li>
+  <li><b>A Mistral 5 preview tier.</b> Mistral 5 Nano ($0.105 / $0.30) and Mistral 5 Flash ($0.21 / $0.60) are a lighter-priced pair with a 1M context window, a cached-input rate of $0.0125 and $0.025, and "Mistral Ecosystem Open-Weight" status. Both are Public Preview, so treat the SA price as provisional and pin model versions.</li>
+  <li><b>Third-party models on La Plateforme.</b> Mistral hosts Z.ai GLM 5.3 ($1.40 / $4.40), GLM 5.3 Flash ($0.15 / $0.50) and DeepSeek V4.1 Flash ($0.30 / $1.20) next to its own models. Useful for one-key procurement, but note that DeepSeek V4.1 Flash's cached input is $0.007 — 98% cheaper than fresh input — so prompt layout matters.</li>
+  <li><b>EU and regional endpoints carry a 10% premium.</b> Mistral offers global or EU inference endpoints on supported models for regional data processing; the non-global endpoints are priced at +10%. For a company that needs EU processing, that is a small premium against competitors' regional prices.</li>
+  <li><b>Resale prices differ.</b> On Azure AI Foundry (28 December 2026 listing), Mistral OCR 2512 is $2 per 1,000 pages, Mistral OCR 4 is $4, Mistral OCR 4 Annotated is $5, and Mistral Medium 3.5 is $1.50 / $7.50 — more than double Mistral's direct price for the medium model. Buy mistral.ai direct for Mistral models unless your Azure commitment pays for it.</li>
+</ul>
+
+<h2 id="bills">3. Worked bills: 500M input + 100M output tokens a month</h2>
+<div class="tbl"><table>
+<thead><tr><th>Scenario (per month)</th><th>Mistral Large 4</th><th>Mistral Small 4</th><th>Mistral 5 Flash</th><th>Ministral 3 8B</th></tr></thead>
+<tbody>
+<tr><td class="n">Standard, no cache</td><td>500×$0.70 + 100×$2.10 = <b>$560.00</b></td><td>500×$0.15 + 100×$0.60 = <b>$135.00</b></td><td>$105 + $60 = <b>$165.00</b></td><td>$75 + $15 = <b>$90.00</b></td></tr>
+<tr><td class="n">60% cached input (300M cached, 200M fresh)</td><td>300×$0.07 + 200×$0.70 + $210 = <b>$371.00</b></td><td>Small 4 lists no cached rate — $135.00</td><td>300×$0.025 + 200×$0.21 + $60 = <b>$109.50</b></td><td>$90.00</td></tr>
+<tr><td class="n">Batch (−50% on tokens)</td><td><b>$280.00</b></td><td><b>$67.50</b></td><td><b>$82.50</b></td><td><b>$45.00</b></td></tr>
+<tr><td class="n">Batch + 60% cached (Large 4)</td><td>($21 + $140 + $210) ÷ 2 = <b>$185.50</b></td><td>—</td><td>$54.75</td><td>—</td></tr>
+<tr><td class="n">EU endpoint premium (+10%)</td><td><b>$616.00</b></td><td><b>$148.50</b></td><td>$181.50</td><td>$99.00</td></tr>
+</tbody></table></div>
+<p>Two practical conclusions. First, <b>Mistral Large 4 at $0.70/$2.10 is priced like a mid-tier model, not a frontier one</b> — the same 500M/100M workload is $560 a month against $1,500–$15,000 on several US frontier lists. Second, caching and batch compound: a workload that fits both drops from $560 to $185.50, a 67% cut, so build prompt prefixes deliberately (static system prompt and documents first, user question last).</p>
+<div class="tbl"><table>
+<thead><tr><th>Document AI job</th><th>OCR 4.1 ($4/1K pages)</th><th>OCR 3 ($2/1K pages)</th><th>Azure Mistral OCR 2512 ($2/1K)</th></tr></thead>
+<tbody>
+<tr><td class="n">1,000 pages</td><td>$4.00</td><td>$2.00</td><td>$2.00</td></tr>
+<tr><td class="n">10,000 pages</td><td>$40.00</td><td>$20.00</td><td>$20.00</td></tr>
+<tr><td class="n">100,000 pages</td><td>$400.00</td><td>$200.00</td><td>$200.00</td></tr>
+<tr><td class="n">1M pages</td><td>$4,000</td><td>$2,000</td><td>$2,000</td></tr>
+</tbody></table></div>
+<p class="notebox">OCR 4.1 is the newer, richer output (it returns text and images/markdown-style structure per page); OCR 3 is the cheaper option for plain text extraction. The annotated variant ($5 per 1,000 pages on Azure) adds bounding-box annotations — budget it separately if you need layout coordinates.</p>
+
+<h2 id="choose">4. Choosing a Mistral model by workload</h2>
+<div class="tbl"><table>
+<thead><tr><th>Workload</th><th>Recommended model</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">European-language chat, summarization, RAG answers</td><td>Mistral Large 4</td><td>1M context, $0.70 / $2.10, open weights for self-hosting fallback</td></tr>
+<tr><td class="n">High-volume extraction, classification</td><td>Mistral Small 4</td><td>$0.15 / $0.60, Apache 2.0, 256K context</td></tr>
+<tr><td class="n">Cheapest bulk tagging</td><td>Ministral 3 3B / 8B</td><td>$0.10 or $0.15 flat in and out — output costs the same as input</td></tr>
+<tr><td class="n">Long reasoning chains</td><td>Magistral Medium / Small</td><td>$2.00 / $5.00 and $0.50 / $1.50; more expensive than Large 4, use when reasoning traces matter</td></tr>
+<tr><td class="n">Document OCR</td><td>OCR 4.1 or OCR 3</td><td>$4 or $2 per 1,000 pages; per-page pricing is volume-independent</td></tr>
+<tr><td class="n">Embedding / code retrieval</td><td>Mistral Embed / Codestral Embed</td><td>$0.10 and $0.15 per 1M tokens — among the cheapest hosted embeddings</td></tr>
+<tr><td class="n">Speech transcription</td><td>Voxtral Small</td><td>$0.004 per minute of audio (~$0.24 per hour)</td></tr>
+</tbody></table></div>
+<ol class="steps">
+  <li><b>Check the batch toggle first.</b> Batch halves every token price and is the single largest discount; for offline jobs it turns $560 into $280.</li>
+  <li><b>Order the prompt for cache hits.</b> Put stable instructions and retrieved context ahead of variable text; Large 4's cached input is 90% cheaper ($0.07 vs $0.70).</li>
+  <li><b>Keep OCR on the page meter.</b> Do not send OCR pages through a chat model as images — a 2-page PDF as image tokens can cost more than OCR 4.1's $0.004 per page.</li>
+  <li><b>Decide on EU endpoints.</b> Regional inference is +10%; if EU data processing is a contract requirement, that is still cheaper than most US providers' EU regions.</li>
+  <li><b>Re-verify Codestral users before 1 January 2027.</b> The model retires 31 December 2026; swap to Large 4 or Small 4 in code before the deadline.</li>
+  <li><b>Compare against the incumbent.</b> At $0.70 / $2.10, Large 4 sits well below OpenAI and Anthropic flagship pricing, and above Chinese open-weight models like DeepSeek V4.1 Flash ($0.30 / $1.20).</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Mistral Large 4 cost per million tokens in December 2026?</summary><p>Mistral's inference pricing page lists Mistral Large 4 at $0.70 per million input tokens, $0.07 per million cached input tokens and $2.10 per million output tokens, with a 1M-token context window. Batch processing halves those rates, and EU/regional endpoints add 10%.</p></details>
+  <details><summary>Is Mistral OCR priced per token or per page?</summary><p>Per page. OCR 4.1 is $4 per 1,000 pages ($0.004 per page) and OCR 3 is $2 per 1,000 pages ($0.002 per page). An annotated OCR 4 variant is listed at $5 per 1,000 pages on Azure AI Foundry. There are no token charges for the OCR models.</p></details>
+  <details><summary>What happened to Codestral?</summary><p>Mistral deprecated Codestral on 30 November 2026 and it retires on 31 December 2026 with no named replacement. The last published price (23 November 2026) was $0.30 input / $0.90 output per million tokens. For code work in 2027, use Mistral Large 4 ($0.70 / $2.10), Mistral Small 4 ($0.15 / $0.60) or Codestral Embed ($0.15 per million tokens) for code retrieval.</p></details>
+  <details><summary>Does Mistral charge more for EU data processing?</summary><p>Yes. Mistral offers global or EU inference endpoints on supported models; regional inference endpoints carry a +10% premium. On a $560 monthly Large 4 bill that is $616 with EU processing.</p></details>
+  <details><summary>How much does Mistral Small 4 cost compared with Large 4?</summary><p>Mistral Small 4 lists $0.15 per million input tokens and $0.60 per million output tokens — roughly one-fifth the input price and under one-third the output price of Large 4 ($0.70 / $2.10). It has a 256K context window instead of 1M and Apache 2.0 open weights.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://docs.mistral.ai/inference/pricing" target="_blank" rel="noopener nofollow">Mistral Docs — Pricing (read 30 Dec 2026)</a><span class="d">Standard, Batch and Priority prices per model; cached input rates; OCR per 1,000 pages; embeddings; regional inference +10%</span></li>
+  <li><a class="t" href="https://docs.mistral.ai/inference/model-selection" target="_blank" rel="noopener nofollow">Mistral Docs — Compare models</a><span class="d">Context windows, licenses, modalities and per-model list prices (Large 4 $0.7/$2.1, Small 4 $0.15/$0.6, OCR 4.1 $4/1K pages)</span></li>
+  <li><a class="t" href="https://mistral.ai/pricing/" target="_blank" rel="noopener nofollow">Mistral — Pricing (Vibe plans and Enterprise)</a><span class="d">API pricing FAQ: batch −50%, cached input up to −90%, OCR per page and speech per minute</span></li>
+  <li><a class="t" href="https://www.macrostack.net/compute/ai-api-prices/prices.csv" target="_blank" rel="noopener nofollow">Macrostack — AI API price index (read 21 Dec 2026)</a><span class="d">Cross-check of Mistral Large 4, Small 4, Ministral 3, OCR 4.1 ($4/1K), embeddings; Codestral deprecation note</span></li>
+  <li><a class="t" href="https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/mistral-ai/" target="_blank" rel="noopener nofollow">Azure AI Foundry — Mistral models pricing (read 28 Dec 2026)</a><span class="d">Resale prices: Mistral OCR 2512 $2/1K pages, OCR 4 $4, OCR 4 Annotated $5, Mistral Medium 3.5 $1.50/$7.50</span></li>
+  <li><a class="t" href="https://mistral.ai/cloud/inference" target="_blank" rel="noopener nofollow">Mistral AI — Cloud inference product page</a><span class="d">OCR 4.1 "$5 per 1,000 annotated pages" footnote and model lineup</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-chinese-llm-api-pricing-qwen-doubao-deepseek-kimi-glm-2027.html">Chinese LLM API Pricing in 2027: Qwen4-Max $1.50/$4.50, Doubao Seed 2.2 Turbo ~$0.45/$2.24, DeepSeek, Kimi and GLM</a><span class="d">How DeepSeek, Qwen, Kimi and GLM — several of them resold by Mistral — compare per million tokens.</span></li>
+  <li><a class="t" href="en-document-ocr-api-pricing-azure-document-intelligence-google-document-ai-mistral-ocr-2026.html">Document OCR API Pricing: Azure Document Intelligence vs Google Document AI vs Mistral OCR</a><span class="d">Per-page OCR prices across Azure, Google and Mistral, including OCR 4.1 at $4 per 1,000 pages.</span></li>
+  <li><a class="t" href="en-llm-batch-offpeak-discounts-deepseek-kimi-qwen-glm-2027.html">LLM Batch and Off-Peak Discounts in 2027: OpenAI/Anthropic/Gemini 50%, Kimi 60%, Qwen 50%</a><span class="d">How Mistral's −50% Batch tier compares with other providers' batch and off-peak discounts.</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,196 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,196 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Mistral list prices are USD before tax and change with model releases; Mistral 5 Nano/Flash are Public Preview and Codestral retires 31 December 2026. Confirm the model name, price and endpoint region in the Mistral console before budgeting.</div>

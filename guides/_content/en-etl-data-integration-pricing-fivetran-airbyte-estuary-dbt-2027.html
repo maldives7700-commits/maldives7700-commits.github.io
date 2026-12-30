@@ -1,0 +1,97 @@
+<p class="lead">Data-integration vendors meter three different things: <b>monthly active rows</b> (Fivetran: $5 minimum per connection per month, Standard from about $495 per million MAR at the low end, falling sharply with volume), <b>credits by source type</b> (Airbyte Cloud: $20/month with 5 credits, extra credits $5 each; 4 credits per GB for database/file sources, 6 credits per million rows for API sources) and <b>gigabytes moved</b> (Estuary: $0.50 per GB per leg plus $100 per connector instance). For the same 50 GB/month, 22.5M active rows, 2-connector pipeline: <b>Estuary $250/month, Airbyte Plus $949, Fivetran Standard $1,834</b>. Transformation is a separate bill — dbt Cloud Starter is <b>$100 per user per month</b>.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · Estuary real-time data ingestion cost (updated 26 Oct 2026; rates checked 16 Oct 2026) · DataPipeCal Fivetran vs Airbyte vs Estuary (26 Dec 2026) · Serplark Fivetran alternatives (13 Dec 2026) · SaaS Pricing Tracker (18 Dec 2026) · TechShorts (8 Oct 2026)</dd></div>
+  <div><dt>Fivetran</dt><dd>Free 500K MAR · Standard <b>$5 base per connection/month</b> for 1–1M MAR · MAR tiers per connection since 1 Mar 2025: base $1,706 at 16M MAR, 22.5M MAR = $1,834 (then $19.70/M) · list $495/M at the low end falling to $1.18/M above 1B · deletes count since 1 Jan 2026 · initial sync free · merged with dbt Labs June 2026</dd></div>
+  <div><dt>Airbyte</dt><dd>Core OSS <b>free self-host</b> · Cloud Standard <b>$20/mo incl. 5 credits</b>, extra <b>$5/credit</b> · Plus <b>$189/mo incl. 40 credits</b> + SSO + 15-min syncs · <b>4 credits per GB</b> (database/file sources) · <b>6 credits per million rows</b> (API sources) · Pro/Enterprise Flex priced on Data Workers (custom) · 100-credit pack $449</dd></div>
+  <div><dt>Estuary</dt><dd><b>$0.50/GB moved per leg</b> (capture + materialize = $1/GB per pipeline) · <b>$100/connector instance/month</b> for the first six, $50 after (prorated hourly) · free: 10 GB/mo + 2 connector instances</dd></div>
+  <div><dt>dbt Cloud</dt><dd>Developer free (1 seat) · <b>Starter $100/user/month</b> (unchanged since Dec 2023) · dbt Labs merged with Fivetran in June 2026</dd></div>
+  <div><dt>Hevo (reference)</dt><dd>Starter from $299/month for 5M events; every insert/update/delete is an event</dd></div>
+  <div><dt>Row-priced vs volume-priced</dt><dd>At 1 TB/day, Fivetran ≈$6.69M/mo and Airbyte Cloud ≈$350K/mo, against Estuary ≈$31.6K/mo and self-hosted Airbyte Core ≈$280/mo (2 × m5.xlarge)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="models">1. Three meters on one pipeline</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Metered unit</th><th>Vendor</th><th>Advantage</th><th>Cost surprise</th></tr></thead>
+<tbody>
+<tr><td class="n">Per GB per leg</td><td>GB counted at capture and again at each delivery</td><td>Estuary ($0.50/GB + connectors)</td><td>Cost tracks bytes; distinct keys don't matter</td><td>Every change event is billed; each destination adds a leg</td></tr>
+<tr><td class="n">Monthly active rows</td><td>Distinct primary keys with an insert/update/delete, per connection/table/month</td><td>Fivetran (Standard)</td><td>Repeated updates to one key count once per month</td><td>Many distinct keys or many connections cost more; History Mode bills every version</td></tr>
+<tr><td class="n">Credits by source</td><td>4 credits/GB database &amp; file; 6 credits/M rows API</td><td>Airbyte Cloud</td><td>Small volumes cost little; OSS option</td><td>Serialized size can exceed table size; initial snapshots have no published exemption</td></tr>
+<tr><td class="n">Events</td><td>Each record inserted, updated or deleted in the destination</td><td>Hevo</td><td>Fixed monthly tiers</td><td>Every update is an event — churn costs more</td></tr>
+</tbody></table></div>
+
+<h2 id="bills">2. Worked bill: 50 GB/month, 22.5M active rows, 2 connectors</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Calculation</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">Estuary Flow</td><td>50 GB × 2 legs × $0.50 = $50 + 2 connectors × $100 = $200</td><td><b>$250</b></td></tr>
+<tr><td class="n">Airbyte Cloud Plus (200 credits)</td><td>50 GB × 4 credits = 200 credits: 100-credit pack $449 + 100 credits × $5 = $500</td><td><b>$949</b> (Standard $20 + 195 extra credits × $5 = $995)</td></tr>
+<tr><td class="n">Fivetran Standard (22.5M MAR, one connection)</td><td>$1,706 base at 16M MAR + 6.5M × $19.70/M = $128.05</td><td><b>$1,834.05</b></td></tr>
+<tr><td class="n">Airbyte Core self-hosted</td><td>2 × m5.xlarge × $0.192/hr × 730</td><td><b>≈$280</b> (compute only)</td></tr>
+</tbody></table></div>
+<p><b>Scaling check at 1 TB/day (≈1,024 GB/day, 500-byte rows):</b> Fivetran ≈ $6.69M/month, Airbyte Cloud ≈ $350,208, Estuary ≈ $31,630, self-hosted Airbyte Core ≈ $280. Row-priced tools explode when many rows change; volume-priced tools stay linear. For a 50 GB/month pipeline, Estuary is the cheapest of the managed options at $250, one-third of Airbyte Cloud and one-seventh of Fivetran.</p>
+
+<h2 id="traps">3. Traps in ETL pricing</h2>
+<ul>
+  <li><b>Fivetran's per-connection tiering.</b> Since 1 March 2025, volume tiering applies per individual connection, not per account: estates with many equal-sized connectors pay more than before, and accounts with one dominant connection pay less. Contracts signed before that date keep account-level tiering until renewal.</li>
+  <li><b>Fivetran counts deletes from 1 January 2026</b> (pay-as-you-go; annual contracts at renewal). Every standard connection generating 1–1M MAR carries a minimum charge (illustrated $5 on Standard). Initial historical syncs are not billed as MAR.</li>
+  <li><b>Airbyte's "serialized size".</b> Database/file sources bill 4 credits per GB of serialized data, which can exceed the table's on-disk size; API sources bill 6 credits per million rows. Initial snapshots have no published exemption. Self-hosting the Core (Apache-2.0) removes the credit bill but you own the connectors' upkeep.</li>
+  <li><b>Estuary's legs.</b> A single source-to-destination pipeline is billed $1 per GB in total ($0.50 capture + $0.50 materialize); each additional destination adds another leg. Connector instances are $100/month each for the first six, then $50.</li>
+  <li><b>dbt is separate.</b> dbt Cloud developer is free for one seat; Starter is $100 per user per month — three seats is $300/month, $3,600/year, on top of ingestion. Fivetran merged with dbt Labs in June 2026, so expect bundled offers.</li>
+  <li><b>Latency tiers.</b> Airbyte Plus gives 15-minute syncs; sub-minute/continuous sync is Pro/Enterprise Flex (custom) or Estuary (real-time CDC); Fivetran's continuous sync is a private preview at Enterprise pricing.</li>
+</ul>
+
+<h2 id="choose">4. Choosing an ingestion tool</h2>
+<div class="tbl"><table>
+<thead><tr><th>Situation</th><th>Best fit</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td class="n">Small-to-medium volume (50–200 GB/mo)</td><td>Estuary Flow</td><td>$0.50/GB per leg + $100/connector; 50 GB & 2 connectors = $250</td></tr>
+<tr><td class="n">Standard SaaS connectors, want managed simplicity</td><td>Fivetran Standard</td><td>Widest connector library, MAR billing; watch per-connection tiering and $5 minimum</td></tr>
+<tr><td class="n">Tight budget, technical team</td><td>Airbyte Core OSS self-host</td><td>Free licence; ~$280/mo compute; you operate it</td></tr>
+<tr><td class="n">Cloud-managed Airbyte with SSO</td><td>Airbyte Cloud Plus ($189/mo, 40 credits)</td><td>15-minute syncs, SSO; credits $5 each above 40</td></tr>
+<tr><td class="n">Real-time CDC / sub-minute freshness</td><td>Estuary</td><td>Real-time CDC at $0.50/GB per leg</td></tr>
+<tr><td class="n">Transformations in the warehouse</td><td>dbt Cloud Starter ($100/user/mo) or dbt Core (free)</td><td>dbt Core is free OSS; dbt Cloud adds scheduling, IDE, CI</td></tr>
+</tbody></table></div>
+<ol class="steps">
+  <li><b>Measure changed rows, not table size</b> for MAR-priced tools; measure serialized GB for volume-priced ones.</li>
+  <li><b>Count connections</b> — Fivetran's $5 minimum and Estuary's $100/connector add up with many small sources.</li>
+  <li><b>Add destinations</b> — each extra destination is another leg on Estuary and another connection on Fivetran.</li>
+  <li><b>Add dbt seats</b> ($100/user/month on Starter) and warehouse compute separately.</li>
+  <li><b>Get a 12-month quote</b> and check the connection-level tiering terms if you are renewing a pre-March-2025 Fivetran contract.</li>
+  <li><b>Try the free tiers</b>: Estuary 10 GB + 2 connectors, Airbyte Core OSS, Fivetran Free 500K MAR.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Fivetran cost per month?</summary><p>Fivetran bills monthly active rows (MAR) per connection, with a minimum of about $5 per standard connection per month for 1–1M MAR and a Free plan covering 500K MAR. On the Standard plan, a connection with 16M MAR is $1,706 base and 22.5M MAR comes to about $1,834; the low-volume list rate is about $495 per million MAR falling to $1.18 per million above 1B MAR. Deletes count as MAR since 1 January 2026, and the initial sync is free.</p></details>
+  <details><summary>How does Airbyte Cloud pricing work?</summary><p>Airbyte Cloud Standard is $20 a month including 5 credits with extra credits at $5 each; Plus is $189 a month including 40 credits plus SSO and 15-minute syncs. Credits are metered at 4 per GB for database and file sources and 6 per million rows for API sources. Airbyte Core is Apache-2.0 open source and free to self-host — about $280 a month on two m5.xlarge instances. Pro and Enterprise Flex are custom quotes.</p></details>
+  <details><summary>How much does Estuary Flow cost?</summary><p>Estuary prices at $0.50 per GB moved per leg — a source-to-destination pipeline is $1 per GB in total — plus $100 a month per connector instance for the first six and $50 for each additional one. The free tier includes 10 GB a month and 2 connector instances. A 50 GB/month pipeline with 2 connectors is $50 + $200 = $250 a month.</p></details>
+  <details><summary>How much does dbt Cloud cost?</summary><p>dbt Cloud has a free Developer plan for one seat and a Starter plan at $100 per user per month (unchanged since 2023); Enterprise is quote-only. dbt Core is free and open source. dbt Labs merged with Fivetran in June 2026.</p></details>
+  <details><summary>What does 1 TB a day cost to ingest?</summary><p>At 1 TB/day (about 1,024 GB/day, assuming 500-byte rows): Fivetran Standard is about $6.69 million a month, Airbyte Cloud about $350,208, Estuary Flow about $31,630 and self-hosted Airbyte Core about $280 in compute. Row-priced tools become unaffordable long before volume-priced ones at that scale.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://estuary.dev/blog/real-time-data-ingestion-cost/" target="_blank" rel="noopener nofollow">Estuary — Real-time data ingestion cost: pricing models compared (updated 26 Oct 2026)</a><span class="d">Per-GB, MAR, credits and events meters; Fivetran Standard tiers; Airbyte credit rates; the 50 GB / 22.5M MAR worked example</span></li>
+  <li><a class="t" href="https://datapipecal.com/compare/fivetran-vs-airbyte-vs-estuary-pricing/" target="_blank" rel="noopener nofollow">DataPipeCal — Fivetran vs Airbyte vs Estuary pricing at 100 GB, 1 TB and 10 TB per day (26 Dec 2026)</a><span class="d">1 TB/day cost comparison; self-hosted Airbyte compute; row vs volume pricing rationale</span></li>
+  <li><a class="t" href="https://www.serplark.com/blog/fivetran-alternatives/" target="_blank" rel="noopener nofollow">Serplark — 8 best Fivetran alternatives in 2027 (13 Dec 2026)</a><span class="d">Fivetran $5 minimum per connection and 500K MAR free; Airbyte Standard/Plus; Estuary $0.50/GB + connectors</span></li>
+  <li><a class="t" href="https://signal.techshorts.io/how-fivetran-airbyte-estuary-price-data-ingestion" target="_blank" rel="noopener nofollow">TechShorts — How Fivetran, Airbyte and Estuary price data ingestion (8 Oct 2026)</a><span class="d">Fivetran per-connection tiering (1 Mar 2025), deletes counted from 1 Jan 2026, Airbyte credit split, Estuary $1/GB pipeline</span></li>
+  <li><a class="t" href="https://tracker.kimsalmi.com/pricing/data-integration" target="_blank" rel="noopener nofollow">SaaS Pricing Tracker — Data integration and ETL tools pricing (18 Dec 2026)</a><span class="d">Fivetran $5 minimum; Airbyte $20/$189; dbt Labs Starter $100/user/mo; Estuary $100/connector; Fivetran–dbt merger June 2026</span></li>
+  <li><a class="t" href="https://www.fivetran.com/pricing" target="_blank" rel="noopener nofollow">Fivetran — Pricing</a><span class="d">Free 500K MAR; Standard MAR estimator; per-connection minimum</span></li>
+  <li><a class="t" href="https://airbyte.com/pricing" target="_blank" rel="noopener nofollow">Airbyte — Pricing</a><span class="d">Core OSS free; Standard $20 (5 credits, $5/extra); Plus $189 (40 credits, SSO, 15-min syncs); 4 credits/GB, 6 credits/M API rows</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-kafka-redpanda-nats-kinesis-event-streaming-cost-2027.html">Event Streaming Pricing in 2027: Redpanda Serverless vs Amazon MSK (Serverless/Standard/Express) vs Kinesis</a><span class="d">The streaming layer that feeds ingestion pipelines, priced by throughput or partition-hours.</span></li>
+  <li><a class="t" href="en-reverse-etl-data-activation-hightouch-census-polytomic-rudderstack-2026.html">Reverse ETL and Data Activation Pricing: Hightouch vs Census vs Polytomic vs RudderStack</a><span class="d">Pushing warehouse data back out — billed by monthly tracked rows, the mirror of Fivetran's MAR.</span></li>
+  <li><a class="t" href="en-data-observability-monte-carlo-bigeye-sifflet-datafold-2026.html">Data Observability Pricing: Monte Carlo vs Bigeye vs Sifflet vs Datafold</a><span class="d">Monitoring the pipelines you just priced for freshness and quality.</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,196 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,196 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Worked bills are arithmetic on published list rates with stated assumptions; Fivetran's tiered MAR rates are quoted per connection and vary by contract. Confirm current rates, minimums and serialization rules with each vendor before budgeting.</div>

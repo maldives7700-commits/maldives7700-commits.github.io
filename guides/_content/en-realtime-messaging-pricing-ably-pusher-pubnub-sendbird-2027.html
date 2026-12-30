@@ -1,0 +1,109 @@
+<p class="lead">Real-time messaging vendors bill either <b>monthly active users</b> (Ably, PubNub, Sendbird) or <b>concurrent connections plus daily messages</b> (Pusher). The same app costs very different amounts depending on its shape: 5,000 monthly users with 1,000 online at once and 50,000 events a day each reaching ~20 subscribers is <b>$99/month on Pusher Pro</b>, <b>$129/month on Ably Pro (annual)</b> and <b>about $370/month on PubNub</b>. Flip it to 1,000 regular users, and Ably drops to $29, PubNub to $98, while Pusher stays at $99 because it prices messages, not people. Sendbird's in-app chat starts at $349/month annual for 5,000 MAU; Stream Chat is $399/month annual at 10,000 MAU; Twilio Conversations charges $0.05 per active user per month.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · Hibira Ably vs Pusher vs PubNub (figures read 9 Nov 2026) · ZEGOCLOUD in-app chat pricing (25 Dec 2026) · Ably compare page (10 Jul 2026) · CometChat chat SDKs (2 Dec 2026)</dd></div>
+  <div><dt>Ably</dt><dd>Free: 500 MAU, 6M messages/mo, 500 connections · Pro <b>from $29/mo annual for 1,000 MAU</b> ($35 monthly), extra MAU <b>$0.05 each</b> · Business from $349/mo annual · new accounts moved to monthly-user pricing in Nov 2026 (older accounts keep resource-based pricing) · messages not blocked on overage</dd></div>
+  <div><dt>Pusher Channels</dt><dd>Free: 100 connections, 200,000 messages/day · Startup <b>$49/mo</b>: 500 connections, 1M messages/day · Pro <b>$99/mo</b>: 2,000 connections, 4M messages/day · Business $299: 5,000 connections, 10M/day · Premium $499: 10,000 connections, 20M/day · message = publish + every delivery; exceeding limits blocks new connections and returns 403</dd></div>
+  <div><dt>PubNub</dt><dd>Free: 200 MAU or 1M transactions/mo, 1 GB storage (7 days) · Starter <b>$98/mo for 1,000 MAU</b> · Pro quotes from 10,000 users: published examples <b>$550/mo at 10,000 MAU</b> and $1,130 at 25,000 · MAU-only; a user at 10× the usage allowance counts as 10 MAU · unlimited channels, concurrency, messages and bandwidth</dd></div>
+  <div><dt>Sendbird (in-app chat)</dt><dd>Free trial up to 1,000 MAU / 20 concurrent · Starter 5K <b>$349/mo annual ($399 monthly)</b> · Pro 5K $499/mo annual ($599 monthly) · 5,000 MAU, peak concurrency capped at 5% of MAU, unlimited messages, 6-month retention · overage rate not published · CometChat lists Sendbird at 10,000 MAU ≈ $749 Pro</dd></div>
+  <div><dt>Stream Chat / Twilio (reference)</dt><dd>Stream: free Build (100 concurrent); Start <b>$399/mo annual at 10,000 MAU</b>; 50,000 MAU $3,999 incl. 40,000 overage · Twilio Conversations <b>$0.05 per active user/mo</b> plus per-message fees on SMS/WhatsApp channels</dd></div>
+  <div><dt>In-app chat at 10,000 MAU</dt><dd>Stream $399 · PubNub $550 · Sendbird ≈$749 (Pro) · Ably ≈$479 (derived: $29 + 9,000 × $0.05)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="models">1. Connections vs monthly users</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Pusher Channels</th><th>Ably</th><th>PubNub</th><th>Sendbird</th></tr></thead>
+<tbody>
+<tr><td class="n">What you pay for</td><td>Peak connections + messages/day</td><td>Monthly active users (MAU)</td><td>Monthly active users (MAU)</td><td>MAU bands + concurrency cap</td></tr>
+<tr><td class="n">Free plan</td><td>100 conn, 200K msgs/day</td><td>500 MAU, 6M msgs/mo, 500 conn</td><td>200 MAU or 1M transactions</td><td>Trial 1,000 MAU / 20 concurrent</td></tr>
+<tr><td class="n">Entry paid</td><td>Startup $49</td><td>Pro $29/mo (1,000 MAU, annual)</td><td>Starter $98 (1,000 MAU)</td><td>Starter 5K $349/mo annual</td></tr>
+<tr><td class="n">Over the limit</td><td>Blocked: new connections refused, publish 403</td><td>Extra MAU billed $0.05 each</td><td>Billed proportionally by MAU allowance</td><td>Overage applies, rate unpublished</td></tr>
+<tr><td class="n">What counts</td><td>Publish + every delivery (fan-out multiplier)</td><td>Publish + every delivery count toward message limit</td><td>MAU only; usage allowance per user</td><td>MAU; concurrency capped at 5% of MAU</td></tr>
+</tbody></table></div>
+<p><b>The decision rule.</b> A live-score page with 50,000 visitors a month but 800 online at once is cheap on Pusher's connection plan and expensive on MAU pricing (you pay for all 50,000). A team tool with 300 people online all day is the reverse: few MAU, lots of messages — Ably and PubNub keep messages free, Pusher multiplies them by fan-out.</p>
+
+<h2 id="bills">2. Worked bills: the same app on each vendor</h2>
+<p><b>Scenario A:</b> 5,000 monthly active users, up to 1,000 online at once, 50,000 events a day each reaching about 20 subscribers.</p>
+<div class="tbl"><table>
+<thead><tr><th>Vendor</th><th>Calculation</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">Pusher</td><td>50,000 × 21 = 1.05M messages/day and 1,000 connections — above Startup on both → Pro</td><td><b>$99</b></td></tr>
+<tr><td class="n">Ably Pro (annual)</td><td>5,000 MAU; 31.5M messages/month inside the plan limit</td><td><b>$129</b> ($155 monthly)</td></tr>
+<tr><td class="n">PubNub</td><td>5,000 MAU — above Starter; PubNub's own example</td><td><b>≈$370</b></td></tr>
+<tr><td class="n">Sendbird</td><td>Starter 5K plan (5,000 MAU, concurrency cap 250 — 1,000 concurrent exceeds it)</td><td>$349–$499 (Pro)</td></tr>
+</tbody></table></div>
+<p><b>Scenario B:</b> the same traffic from 1,000 regular users.</p>
+<div class="tbl"><table>
+<thead><tr><th>Vendor</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">Ably Pro</td><td><b>$29</b> (1,000 MAU, annual)</td></tr>
+<tr><td class="n">PubNub Starter</td><td><b>$98</b> (1,000 MAU)</td></tr>
+<tr><td class="n">Pusher Pro</td><td><b>$99</b> (still priced on 1,000 connections / 1.05M messages/day)</td></tr>
+</tbody></table></div>
+<p><b>At 10,000 MAU (chat):</b> Stream Start $399 (annual); Ably Pro ≈$479 (1,000 included + 9,000 × $0.05); PubNub Pro example $550; Sendbird ≈$749 (Pro per CometChat's December read). At 50,000 MAU, Stream publishes $3,999 (Start plus 40,000 MAU overage) and PubNub's published examples stop at 25,000 MAU ($1,130); Sendbird is quote-only above 5,000.</p>
+
+<h2 id="traps">3. Traps in real-time pricing</h2>
+<ul>
+  <li><b>Fan-out multiplies Pusher messages.</b> One publish to 20 subscribers is 21 billed messages. A broadcast to 1,000 subscribers is 1,001. At 50,000 events a day to 20 subscribers each you are past 1M messages/day and into Pro.</li>
+  <li><b>Pusher blocks, it doesn't overage.</b> If you exceed the plan's connections or messages, new connection attempts are refused and server trigger calls return 403 — budget headroom for launch days.</li>
+  <li><b>PubNub's "10× allowance" rule.</b> Each user in the MAU allocation has a usage allowance; a user at 10× the allowance counts as 10 MAU, so MAU is not purely headcount.</li>
+  <li><b>Sendbird's concurrency cap.</b> Peak concurrent connections are capped at 5% of the MAU limit (250 on the 5,000-MAU plan) — a live event can exceed that without adding MAU. CometChat applies the same 5% ratio; Stream includes 100 concurrent on free Build and 500 on Start.</li>
+  <li><b>Ably's pricing model change.</b> New accounts moved to monthly-user pricing in November 2026; older accounts keep resource-based pricing, so two Ably bills for the same usage can look completely different.</li>
+  <li><b>Chat vendors meter more than MAU.</b> Stream meters stored messages, channels and API calls and charges per million units; push, moderation and storage are separate add-ons at all four.</li>
+</ul>
+
+<h2 id="choose">4. Choosing a real-time provider</h2>
+<div class="tbl"><table>
+<thead><tr><th>Situation</th><th>Best fit</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td class="n">Pub/sub with lots of concurrent anonymous viewers (live scores, auctions)</td><td>Pusher</td><td>Priced on connections + messages, not audience size; but mind fan-out and blocking</td></tr>
+<tr><td class="n">Small MAU, message-heavy team tools</td><td>Ably Pro</td><td>$29 for 1,000 MAU; messages not billed per delivery beyond limit; $0.05/extra MAU</td></tr>
+<tr><td class="n">Simple MAU-only billing, global messaging</td><td>PubNub</td><td>MAU only; channels, concurrency, messages included; $98 at 1,000 MAU</td></tr>
+<tr><td class="n">Full in-app chat SDK (moderation, retention, reactions)</td><td>Sendbird or Stream Chat</td><td>Sendbird $349–$499 for 5,000 MAU; Stream $399 at 10,000 MAU — more than pub/sub, but includes chat features</td></tr>
+<tr><td class="n">Already on Twilio</td><td>Twilio Conversations</td><td>$0.05 per active user/month plus per-message fees on SMS/WhatsApp</td></tr>
+<tr><td class="n">Budget-first prototype</td><td>Ably Free / Pusher Free / PubNub Free</td><td>Ably 500 MAU and 6M messages; Pusher 100 conn and 200K msgs/day; PubNub 200 MAU</td></tr>
+</tbody></table></div>
+<ol class="steps">
+  <li><b>Estimate MAU and peak concurrency separately</b> — they decide which pricing model fits you.</li>
+  <li><b>Compute Pusher's fan-out</b>: messages = publishes × (1 + average subscribers).</li>
+  <li><b>Check the concurrency cap</b> on chat vendors (5% of MAU on Sendbird/CometChat).</li>
+  <li><b>Compare at 1,000 and 10,000 MAU</b> — the ranking changes quickly ($29 vs $98 at 1,000; $399 vs $550–$749 at 10,000).</li>
+  <li><b>Use annual billing</b>: Ably Pro $29 annual vs $35 monthly; Sendbird Starter $349 vs $399.</li>
+  <li><b>Confirm whether messages are metered</b> — Ably/PubNub include them inside the plan; Pusher multiplies; Stream meters stored messages and API calls.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Ably cost in 2027?</summary><p>Ably's Free plan covers 500 monthly active users, 6 million messages a month and 500 connections. Pro starts at $29 a month billed annually for 1,000 MAU ($35 monthly), with extra MAU at $0.05 each — so 10,000 MAU works out to about $479 a month. Business starts at $349 a month annual. New accounts moved to monthly-user pricing in November 2026; older accounts keep resource-based pricing.</p></details>
+  <details><summary>How does Pusher Channels price messages?</summary><p>Pusher bills by plan tier on peak connections and messages per day: Free 100 connections / 200,000 messages; Startup $49 (500 connections, 1M/day); Pro $99 (2,000 connections, 4M/day); Business $299 (5,000, 10M/day); Premium $499 (10,000, 20M/day). A message counts as the publish plus every delivery, so one event to 20 subscribers is 21 messages. Exceeding a limit blocks new connections and returns 403.</p></details>
+  <details><summary>How much does PubNub cost?</summary><p>PubNub's Free plan covers 200 MAU or 1 million transactions a month. Starter is $98 a month for 1,000 MAU. Pro is quoted from 10,000 users, with published examples of $550 a month at 10,000 MAU and $1,130 at 25,000 MAU. PubNub bills on MAU only — channels, concurrency, messages and bandwidth are included — but a user at 10× the usage allowance counts as 10 MAU.</p></details>
+  <details><summary>How much does Sendbird cost?</summary><p>Sendbird's Starter 5K plan is $349 a month billed annually ($399 monthly) and Pro 5K is $499 ($599 monthly), both including 5,000 MAU, unlimited messages, 6-month retention and peak concurrency capped at 5% of the MAU limit (250). Overage rates are not published. Free trial covers up to 1,000 MAU and 20 concurrent connections. CometChat lists Sendbird at about $749 a month for 10,000 MAU on Pro.</p></details>
+  <details><summary>What does in-app chat cost at 10,000 MAU?</summary><p>At December 2026 list prices: Stream Chat Start $399 a month annual; Ably Pro about $479 (1,000 MAU included + 9,000 × $0.05); PubNub Pro example $550; Sendbird about $749 (Pro). Twilio Conversations is $0.05 per active user a month (about $500 at 10,000), plus per-message fees on SMS/WhatsApp channels.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://hibira.io/topics/ably-vs-pusher-vs-pubnub" target="_blank" rel="noopener nofollow">Hibira — Ably vs Pusher vs PubNub: pricing, protocols and when each fits (figures read 9 Nov 2026)</a><span class="d">Three pricing models, free plans, entry paid plans, the 5,000-MAU worked example and the 1,000-user comparison</span></li>
+  <li><a class="t" href="https://www.zegocloud.com/blog/in-app-chat-api-pricing-2027" target="_blank" rel="noopener nofollow">ZEGOCLOUD — In-app chat API pricing in 2027: 6 vendors compared (25 Dec 2026)</a><span class="d">Sendbird $349/$499, PubNub $98/$550/$1,130, Stream $399 at 10K and $3,999 at 50K, Twilio $0.05 per active user, concurrency caps</span></li>
+  <li><a class="t" href="https://ably.com/compare/pusher-vs-sendbird" target="_blank" rel="noopener nofollow">Ably — Pusher vs Sendbird comparison (10 Jul 2026)</a><span class="d">Pusher tier ladder and fan-out note; Sendbird Starter/Pro annual and monthly prices</span></li>
+  <li><a class="t" href="https://www.cometchat.com/blog/best-chat-sdks" target="_blank" rel="noopener nofollow">CometChat — Best chat SDKs and messaging APIs for 2026 (2 Dec 2026)</a><span class="d">Sendbird ≈$749 at 10,000 MAU; PubNub, Ably MAU-only billing; overage notes</span></li>
+  <li><a class="t" href="https://ably.com/pricing" target="_blank" rel="noopener nofollow">Ably — Pricing</a><span class="d">Free 500 MAU; Pro $29 annual / $35 monthly for 1,000 MAU; $0.05 extra MAU; monthly-user pricing for new accounts</span></li>
+  <li><a class="t" href="https://pusher.com/channels/pricing" target="_blank" rel="noopener nofollow">Pusher — Channels pricing</a><span class="d">Free, Startup $49, Pro $99, Business $299, Premium $499; connections and daily messages</span></li>
+  <li><a class="t" href="https://www.pubnub.com/pricing/" target="_blank" rel="noopener nofollow">PubNub — Pricing</a><span class="d">Free 200 MAU; Starter $98 for 1,000 MAU; Pro quoted from 10,000 MAU</span></li>
+  <li><a class="t" href="https://sendbird.com/pricing" target="_blank" rel="noopener nofollow">Sendbird — Pricing</a><span class="d">Starter 5K $349 annual / $399 monthly; Pro 5K $499/$599; 5% concurrency cap; 6-month retention</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-whatsapp-business-api-meta-cloud-twilio-360dialog-pricing-2026.html">WhatsApp Business API Pricing: Meta Cloud API vs Twilio vs 360dialog</a><span class="d">Messaging over WhatsApp channels, priced per conversation rather than per MAU.</span></li>
+  <li><a class="t" href="en-ai-customer-service-agent-pricing-intercom-fin-zendesk-agentforce-2027.html">AI Customer-Service Agent Pricing in 2027: Intercom Fin vs Zendesk vs Salesforce Agentforce</a><span class="d">In-app chat with AI agents — where live chat SDKs end up as support products.</span></li>
+  <li><a class="t" href="en-managed-redis-korea-onpod-upstash-elasticache-pricing-2027.html">Managed Redis Pricing in Korea (2027): OnPod Seoul vs Upstash vs Redis Cloud vs ElastiCache</a><span class="d">Pub/sub and caching infrastructure — the self-build alternative to these hosted real-time services.</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,196 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,196 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Prices are USD list prices before tax and were read from vendor pages and independent comparisons in November–December 2026; worked bills are arithmetic on stated assumptions. Confirm current tiers, limits and overage rules with each vendor before committing.</div>

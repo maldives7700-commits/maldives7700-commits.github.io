@@ -1,0 +1,91 @@
+<p class="lead">Transactional email — receipts, password resets, magic links — is one of the few developer bills where the spread across vendors is <b>20× to 50×</b> at the same volume. In December 2026, <b>Amazon SES</b> is $0.10 per 1,000 emails à la carte ($0.16 per 1,000 on the Essentials plan that new accounts start on), <b>Resend</b> is $20/month for 50,000 emails on Pro (then $0.90 per 1,000), <b>Postmark</b> is $15/month for 10,000 on Basic or $18/month plus $1.20 per 1,000 over 10,000 on Platform, <b>Mailgun</b> runs $15 → $35 → $90 across 10K → 50K → 100K, and <b>Twilio SendGrid</b> publishes only "from $19.95" and "from $89.95" without per-volume rates. At 1M emails a month the gap is $160 (SES Essentials) vs $875–$1,206 (Resend/Postmark).</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · vendor pricing pages read 25 Nov–22 Dec 2026 via Minket (12–22 Dec), TxMailCost (20 Nov), GroundDB (3 Dec) and Vibidsoft (25 Nov)</dd></div>
+  <div><dt>Amazon SES</dt><dd><b>$0.10</b> per 1,000 emails à la carte · <b>$0.16</b> per 1,000 on Essentials (default for new accounts since 21 Jul 2026) · attachments $0.12/GB · inbound $0.10/1,000 · dedicated IP $24.95/mo · no permanent free tier (AWS Free Tier credits up to $200)</dd></div>
+  <div><dt>Resend</dt><dd>Free 3,000/mo (100/day) · Pro <b>$20/mo for 50,000</b> · Scale $90/mo for 100,000 · overage <b>$0.90 per 1,000</b> (1,000-email buckets) · monthly plans only, no annual · dedicated IP $30/mo on Scale</dd></div>
+  <div><dt>Postmark</dt><dd>Free 100/mo · Basic <b>$15/mo for 10,000</b> (extra $1.80/1,000) · Platform <b>$18/mo + $1.20 per 1,000 over 10,000</b> · dedicated IP from $50/mo (300K+/mo)</dd></div>
+  <div><dt>Mailgun</dt><dd>Free 100/day · Basic <b>$15/mo for 10,000</b> (extra from $1.80/1,000) · Foundation $35/mo for 50,000 · Scale $90/mo for 100,000 (a 12 Dec read shows $75 for Foundation at 100K — rates moved in Dec) · dedicated IP $59/mo</dd></div>
+  <div><dt>SendGrid</dt><dd>60-day trial 100/day · Essentials <b>from $19.95/mo</b> (up to 100K) · Pro from $89.95/mo · no published per-1,000 overage rate</dd></div>
+  <div><dt>Free tiers</dt><dd>SES: none permanent · Resend 3,000/mo · Postmark 100/mo · Mailgun 100/day · SendGrid trial only</dd></div>
+  <div><dt>Per-1,000 at entry plan</dt><dd>SES $0.16 · SendGrid from $0.20 · Resend $0.40 · Mailgun/Postmark $1.50</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="bills">1. Monthly cost at 10,000, 100,000 and 1,000,000 emails</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider (plan)</th><th>10,000 / mo</th><th>100,000 / mo</th><th>1,000,000 / mo</th><th>Overage per 1,000</th></tr></thead>
+<tbody>
+<tr><td class="n">Amazon SES — à la carte</td><td><b>$1.00</b></td><td><b>$10.00</b></td><td><b>$100.00</b></td><td>$0.10</td></tr>
+<tr><td class="n">Amazon SES — Essentials (new accounts)</td><td>$1.60</td><td>$16.00</td><td>$160.00</td><td>$0.16</td></tr>
+<tr><td class="n">Resend Pro / Scale</td><td>$20.00</td><td>$65.00 (Pro $20 + 50×$0.90)</td><td>$875.00 (Pro) / $650 at high-volume tier</td><td>$0.90</td></tr>
+<tr><td class="n">Postmark Platform</td><td>$15.00 (Basic) / $18 (Platform)</td><td>$126.00 ($18 + 90×$1.20)</td><td>$1,206.00</td><td>$1.20</td></tr>
+<tr><td class="n">Mailgun Basic / Foundation / Scale</td><td>$15.00</td><td>$75.00–$90.00</td><td>$700–$1,080</td><td>$1.10–$1.80</td></tr>
+<tr><td class="n">Twilio SendGrid Essentials / Pro</td><td>from $19.95</td><td>from $19.95 (up to 100K) / $84.95</td><td>not published</td><td>not published</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Why the Mailgun range.</b> Two December 2026 reads disagree: GroundDB (3 Dec) lists Foundation $35 for 50,000 and Scale $90 for 100,000, while Minket (12 Dec) lists Foundation $75 for 100,000. Mailgun's page changed between reads. Treat both as list snapshots and check the checkout page.</p>
+<p><b>SendGrid cannot be budgeted from public information at high volume.</b> Essentials and Pro advertise "starting at" prices, the pricing page lists no per-volume price and says overages "may apply" without a rate. At 1M emails a month you have to talk to sales.</p>
+
+<h2 id="meters">2. What the per-1,000 price leaves out</h2>
+<ul>
+  <li><b>Attachments on SES.</b> Attachment data is billed at $0.12 per GB sent; an invoice with 2 MB PDFs to 100,000 customers adds 200 GB = $24 — small next to email, but not nothing. Inbound email is $0.10 per 1,000 messages plus $0.09 per 1,000 incoming chunks.</li>
+  <li><b>Dedicated IPs.</b> SES $24.95/month per IP; Resend $30/month on Scale; Postmark from $50/month (300K+ emails); Mailgun $59/month; SendGrid includes one on Pro (from $89.95). A dedicated IP matters only once volume is large enough to keep its reputation warm.</li>
+  <li><b>What counts as an email.</b> Resend counts received emails toward your transactional quota. Postmark bills overage at the end of the cycle and has no annual plans. Resend has monthly plans only, no annual discount.</li>
+  <li><b>Failed-message fees.</b> Twilio charges $0.001 processing per message ending in a failed status; for SES, delivery failures do not change the per-email rate.</li>
+  <li><b>Deliverability and compliance are separate line items</b> — SPF/DKIM/DMARC setup, bounce handling, abuse monitoring. No vendor's email send price includes a dedicated deliverability engineer.</li>
+</ul>
+
+<h2 id="choose">3. Which provider fits which job</h2>
+<div class="tbl"><table>
+<thead><tr><th>Situation</th><th>Best fit</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td class="n">Already on AWS, high volume (500K+/mo)</td><td>Amazon SES</td><td>$100–$160 per 1M vs $650–$1,206; no per-seat cost; billing through the AWS invoice</td></tr>
+<tr><td class="n">Small SaaS, developer-first API, good templates</td><td>Resend Pro</td><td>$20 for 50K, clean SDKs, 100/day free to start; $0.90/1K overage</td></tr>
+<tr><td class="n">Deliverability and simple flat pricing for < 100K</td><td>Postmark</td><td>Basic $15/10K; Platform $18 + $1.20/1K — flat and predictable</td></tr>
+<tr><td class="n">Mixed volume with inbound routing and dedicated IP</td><td>Mailgun</td><td>Inbound and API breadth; Basic $15/10K, Scale $90/100K</td></tr>
+<tr><td class="n">Enterprise with marketing + transactional in one Twilio stack</td><td>SendGrid</td><td>Buy only if you value Twilio integration; pricing is quote-led above the entry tier</td></tr>
+<tr><td class="n">Bootstrapped side project (< 3,000/mo)</td><td>Resend Free / Postmark Free / SES</td><td>Resend 3,000/mo free (100/day) is the most generous permanent free tier; SES à la carte costs pennies</td></tr>
+</tbody></table></div>
+<ol class="steps">
+  <li><b>Start at your real volume, not the entry plan.</b> Resend Pro at $20/50K looks cheap until 100K, when $65 (Pro) or $90 (Scale) becomes the bill; SES is $16 at that volume.</li>
+  <li><b>Add attachment size to the SES estimate</b> ($0.12/GB) and deduct the AWS credits you already have.</li>
+  <li><b>Count inbound and received email</b> if you run a reply-by-email feature; Resend counts received mail against quota.</li>
+  <li><b>Only buy a dedicated IP above ~100K/month</b> and when you can warm it; otherwise shared IP pools are cheaper and safer.</li>
+  <li><b>Check data residency.</b> Resend lists a 30-day log retention; Postmark 45 days; Mailgun 1 day; SendGrid 3 days — the log you need for debugging may drive the choice.</li>
+  <li><b>Get a written quote for SendGrid above 100K</b>; without an overage rate it cannot be budgeted.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What is the cheapest transactional email API in 2027?</summary><p>Amazon SES at $0.10 per 1,000 emails à la carte ($100 per million) or $0.16 per 1,000 on the Essentials plan new accounts default to ($160 per million). At 10,000 emails a month that is $1–$1.60; at 100,000 it is $10–$16, against $65 on Resend Pro and $126 on Postmark Platform.</p></details>
+  <details><summary>How much does Resend cost per month?</summary><p>Resend has a free plan with 3,000 emails a month (100/day), Pro at $20 a month for 50,000 emails, and Scale at $90 a month for 100,000 emails. Extra emails cost $0.90 per 1,000 billed in 1,000-email buckets on both Pro and Scale. Only monthly plans are offered, and a dedicated IP costs $30 a month on Scale.</p></details>
+  <details><summary>How does Postmark's pricing work?</summary><p>Postmark's free plan sends 100 emails a month. Basic is $15 a month for 10,000 emails with additional emails at $1.80 per 1,000. Platform is $18 a month and includes 10,000 emails, with extra emails at $1.20 per 1,000 (100,000 emails ≈ $126; 1M ≈ $1,206). Dedicated IPs start at $50 a month for 300,000+ emails a month.</p></details>
+  <details><summary>Why can't I find SendGrid's price per 1,000 emails?</summary><p>SendGrid (Twilio) publishes only "from $19.95 a month" for Essentials (up to 100,000 emails) and "from $89.95" for Pro, without a published per-volume overage rate. Its pricing page says overages may apply. Above the entry tier you need a sales quote.</p></details>
+  <details><summary>Do any of these providers charge for attachments or inbound email?</summary><p>Amazon SES bills attachment data at $0.12 per GB sent and inbound email at $0.10 per 1,000 plus $0.09 per 1,000 incoming chunks. Resend counts received email toward the transactional quota. Postmark and Mailgun price sending only on their published plans; check each vendor's terms for inbound routing.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aws.amazon.com/ses/pricing/" target="_blank" rel="noopener nofollow">Amazon SES — Pricing</a><span class="d">$0.10 per 1,000 à la carte; $0.16 per 1,000 Essentials (new accounts since 21 Jul 2026); attachments $0.12/GB; dedicated IP $24.95/mo</span></li>
+  <li><a class="t" href="https://resend.com/pricing" target="_blank" rel="noopener nofollow">Resend — Pricing</a><span class="d">Free 3,000/mo (100/day); Pro $20/50,000; Scale $90/100,000; $0.90 per 1,000 overage; dedicated IP $30/mo</span></li>
+  <li><a class="t" href="https://postmarkapp.com/pricing" target="_blank" rel="noopener nofollow">Postmark — Pricing</a><span class="d">Free 100/mo; Basic $15/10,000 ($1.80/1K extra); Platform $18/mo + $1.20/1K over 10K</span></li>
+  <li><a class="t" href="https://www.mailgun.com/pricing/" target="_blank" rel="noopener nofollow">Mailgun — Pricing</a><span class="d">Basic $15/10,000; Foundation $35/50,000; Scale $90/100,000; dedicated IP $59/mo</span></li>
+  <li><a class="t" href="https://twilio.com/en-us/products/email-api/pricing" target="_blank" rel="noopener nofollow">Twilio SendGrid Email API — Pricing</a><span class="d">Essentials from $19.95/mo; Pro from $89.95/mo; no published per-email overage rate</span></li>
+  <li><a class="t" href="https://minket.com/compare/email-api-pricing-per-1000" target="_blank" rel="noopener nofollow">Minket — Email API price per 1,000 emails compared (checked 22 Dec 2026)</a><span class="d">Entry-plan per-1,000 figures and monthly bills at 10K/100K/1M for SES, Mailgun, Postmark, Resend, SendGrid</span></li>
+  <li><a class="t" href="https://basileion.github.io/txmailcost/" target="_blank" rel="noopener nofollow">TxMailCost — Transactional email pricing compared (checked 20 Nov 2026)</a><span class="d">Monthly bills at 10K–1M for 8 providers; SES Essentials vs à la carte note</span></li>
+  <li><a class="t" href="https://grounddb.com/transactional-email-apis" target="_blank" rel="noopener nofollow">GroundDB — Transactional email API prices (checked 3 Dec 2026)</a><span class="d">Plan structure, log retention, dedicated IP and free-tier limits per provider</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-email-verification-zerobounce-neverbounce-millionverifier-emailable-2026.html">Email Verification API Pricing: ZeroBounce vs NeverBounce vs MillionVerifier vs Emailable</a><span class="d">The other half of an email pipeline — validating addresses before you pay to send to them.</span></li>
+  <li><a class="t" href="en-business-email-hosting-google-workspace-microsoft365-zoho-fastmail-pricing-2026.html">Business Email Hosting Pricing: Google Workspace vs Microsoft 365 vs Zoho vs Fastmail</a><span class="d">Mailboxes for people, as opposed to the transactional API that sends password resets and receipts.</span></li>
+  <li><a class="t" href="en-korea-alimtalk-sms-api-guide-2026.html">Korea Alimtalk and SMS API Guide: Providers, Pricing and Compliance</a><span class="d">Korean messaging channels (Kakao Alimtalk, SMS) for teams that send notifications in Korea.</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,196 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,196 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Prices are USD list prices before tax and change often (Mailgun's Foundation tier moved between December reads). Confirm current plan limits, overage rates and attachment charges on each vendor's pricing page before committing.</div>

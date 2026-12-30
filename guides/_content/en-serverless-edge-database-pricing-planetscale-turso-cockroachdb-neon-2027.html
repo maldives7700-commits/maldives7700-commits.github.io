@@ -1,0 +1,98 @@
+<p class="lead">"Serverless database" means three different bills in 2026. <b>Neon</b> sells Postgres compute by the CU-hour ($0.106 on Launch, $0.222 on Scale) and sleeps after 5 minutes idle. <b>PlanetScale Postgres</b> sells a provisioned cluster from <b>$5/month</b> (single-node PS-5) — no free tier, no sleeping. <b>Turso</b> is SQLite-compatible and meters <b>rows read and written</b> from $4.99/month. <b>CockroachDB</b> switched new deployments on <b>15 September 2026</b> to Continuum pricing: <b>$0.092 per vCPU-hour</b> for Standard, billed whether busy or idle, with no permanent free tier. An idle app costs $0–$5 on Neon/PlanetScale/Turso and about $134 on CockroachDB; a growing app (50 GB, always-on) ranges from about $38 (Turso) to $342 (Neon Scale).</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · Badilhost serverless Postgres comparison (10–11 Dec 2026) · UseAITools (29 Dec 2026) · AgentDeals database pricing (read 15 Oct 2026) · vendor pricing docs</dd></div>
+  <div><dt>Neon</dt><dd>Free: 100 projects, 100 CU-hrs/project, 1 GB storage/project, 5 GB egress · Launch <b>$0.106/CU-hr</b>, Scale $0.222/CU-hr (no monthly minimum) · storage <b>$0.35/GB-mo</b> · 500 GB egress/project included, then ~$0.09–$0.10/GB · sleeps after 5 min idle · extra branch $1.50/branch-mo</dd></div>
+  <div><dt>Supabase</dt><dd>Free: 2 projects, 500 MB DB, pauses after 1 week · Pro <b>$25/org</b> incl. $10 compute credit · compute Micro $10, Small $15, Medium $60, Large $110 per month · disk 8 GB/project then $0.125/GB · egress 250 GB then $0.09/GB · paid plans never pause</dd></div>
+  <div><dt>PlanetScale Postgres</dt><dd>No free tier · single-node <b>PS-5 $5/mo</b> (1/16 vCPU, 512 MiB) · HA $15/mo · PS-10 $10 single / $30 HA · PS-80 (1 vCPU, 8 GiB) $50 single / $148 HA · Metal from $50 · 10 GB storage included · 100 GB egress then $0.06/GB · never sleeps · PgBouncer included</dd></div>
+  <div><dt>Turso (SQLite)</dt><dd>Free: 100 DBs, 5 GB, 500M rows read, 10M written · Developer <b>$4.99/mo annual ($5.99 monthly)</b>: unlimited DBs, 9 GB, 2.5B reads, 25M writes · Scaler <b>$24.92 annual ($29 monthly)</b>: 24 GB, 100B reads, 100M writes, 30-day PITR · overage $1/B reads, $1/M writes, $0.35/GB syncs</dd></div>
+  <div><dt>CockroachDB Continuum</dt><dd>Standard <b>$0.092/vCPU-hr</b> · Mission Critical $0.162/vCPU-hr (AWS us-east-1) · storage ≈ $0.32/GiB-mo logical · provisioned vCPUs billed idle or busy · 30-day trial with $400 credit; 99.99% SLA on Standard · old Basic free tier closed to new clusters from 15 Sep 2026</dd></div>
+  <div><dt>D1 (Cloudflare, reference)</dt><dd>SQLite; Workers Paid $5/mo incl. 25B rows read, 50M rows written, 5 GB; extra rows $0.001/M read, $1.00/M written, $0.75/GB-mo storage</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="meters">1. The four meters</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Free tier</th><th>Paid entry</th><th>Compute meter</th><th>Storage</th><th>Sleeps when idle?</th></tr></thead>
+<tbody>
+<tr><td class="n">Neon</td><td>100 projects, 100 CU-hrs, 1 GB, 5 GB egress</td><td>Launch, no minimum</td><td>$0.106/CU-hr (Scale $0.222)</td><td>$0.35/GB-mo</td><td>Yes — after 5 min</td></tr>
+<tr><td class="n">Supabase</td><td>2 projects, 500 MB, pauses after 1 week</td><td>Pro $25/org incl. $10 compute credit</td><td>Micro $10 → Large $110/mo</td><td>8 GB incl., then $0.125/GB</td><td>Free pauses; paid never</td></tr>
+<tr><td class="n">PlanetScale Postgres</td><td>None</td><td>$5/mo single-node PS-5; $15 HA</td><td>Provisioned cluster, prorated</td><td>10 GB incl., extra varies</td><td>No</td></tr>
+<tr><td class="n">Turso</td><td>100 DBs, 5 GB, 500M/10M rows</td><td>$4.99/mo annual ($5.99 monthly)</td><td>Rows read/written, no compute hours</td><td>9 GB on Developer, then $0.75/GB</td><td>N/A — row-metered</td></tr>
+<tr><td class="n">CockroachDB</td><td>None for new orgs (30-day trial, $400 credit)</td><td>Standard $0.092/vCPU-hr</td><td>Provisioned vCPUs, idle or busy</td><td>≈$0.32/GiB-mo</td><td>No</td></tr>
+</tbody></table></div>
+
+<h2 id="bills">2. Worked bills: idle, small and growing</h2>
+<p>Same three shapes for every vendor. Idle: 400 MB data, awake ~20 h/month, 5 GB egress. Small: 5 GB data, active ~300 h/month, 50 GB egress. Growing: 50 GB data, always on at meaningful size, 500 GB egress. Estimates from list rates, excluding tax and backups.</p>
+<div class="tbl"><table>
+<thead><tr><th>Shape</th><th>Neon</th><th>Supabase</th><th>PlanetScale</th><th>Turso</th><th>CockroachDB</th></tr></thead>
+<tbody>
+<tr><td class="n">Idle</td><td>$0 Free · $0.67 Launch (5 CU-hrs + 0.4 GB)</td><td>$0 Free (pauses after a quiet week) · $25 Pro</td><td>$5 (PS-5 single-node)</td><td>$0 Free</td><td>~$134 compute (2 vCPU) + storage</td></tr>
+<tr><td class="n">Small</td><td><b>$17.65</b> Launch (150 CU-hrs + 5 GB)</td><td>$25 Pro (one Micro project)</td><td>$10 PS-10 single · $30 HA</td><td><b>$4.99</b> Developer (annual)</td><td>~$136</td></tr>
+<tr><td class="n">Growing</td><td>$172.26 Launch (1,460 CU-hrs + 50 GB) · <b>$341.62</b> Scale</td><td><b>$102.75</b> Pro Medium + disk/egress overage</td><td>$50 PS-80 single + storage/egress · $148 HA</td><td><b>$37.92</b> Scaler + 26 GB storage overage</td><td>~$150 (compute + 50 GiB storage)</td></tr>
+</tbody></table></div>
+<p>Two structural traps stand out. First, <b>Neon's Scale plan charges $0.222 per CU-hour — more than double Launch's $0.106</b> — for compliance features, SLAs and higher limits, not for faster compute; staying on Launch is a legitimate cost decision. Second, <b>CockroachDB's Standard pricing bills provisioned vCPUs idle or busy</b>: two vCPUs × $0.092 × 730 h = $134.32 of compute before storage. That is not overpricing for multi-region, 99.99% availability — it is simply not a serverless idle price.</p>
+
+<h2 id="traps">3. The traps in "serverless" database pricing</h2>
+<ul>
+  <li><b>Turso is SQLite, not Postgres.</b> It is legitimate to shortlist it against serverless Postgres, but state the engine difference first: SQLite-compatible, unlimited databases, embedded replicas and sync. For a database-per-tenant product, unlimited databases at $4.99 is a pricing shape none of the Postgres vendors match. Overage: $1 per billion rows read, $1 per million rows written, $0.35/GB syncs.</li>
+  <li><b>Neon's free tier is per project, not per account</b>: 100 CU-hrs and 1 GB per project across up to 100 projects, 5 GB egress per project. Branches beyond the allowance cost $1.50 per branch-month, and network transfer beyond 500 GB per project is ~$0.10/GB.</li>
+  <li><b>Supabase's Pro compute credit is only $10</b>, which covers a Micro instance ($10); Small $15, Medium $60 and Large $110 are added to the $25 org fee. Disk beyond 8 GB per project is $0.125/GB; egress beyond 250 GB is $0.09/GB. The Free tier pauses projects after a week of inactivity.</li>
+  <li><b>PlanetScale has no free tier</b> (the old Hobby plan was removed in 2024) and requires a card before the first database. Extra storage is priced by region, cloud and storage type — any single "PlanetScale storage rate" without a region is a guess. Egress includes 100 GB, then $0.06/GB; backups run every 12 hours; connections are unmetered with PgBouncer pooling included.</li>
+  <li><b>CockroachDB's free Basic plan closed to new deployments on 15 September 2026</b>; the old scale-to-zero plan survives only for clusters created before that date. New organisations get a 30-day trial with $400 credit.</li>
+  <li><b>Cloudflare D1</b> is the cheapest SQLite option if you are already on Workers: $5/month includes 25 billion rows read and 50 million written; overage $0.001 per million reads and $1.00 per million writes.</li>
+</ul>
+
+<h2 id="choose">4. Choosing a serverless database</h2>
+<div class="tbl"><table>
+<thead><tr><th>Situation</th><th>Best fit</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td class="n">Side project / prototype, zero budget</td><td>Neon Free or Turso Free</td><td>Neon 100 projects with 100 CU-hrs each; Turso 100 databases, 500M reads</td></tr>
+<tr><td class="n">Bursty API that sits idle most of the day</td><td>Neon Launch</td><td>$0.106/CU-hr, scales to zero after 5 min; idle month ≈ $0.67</td></tr>
+<tr><td class="n">Always-on production Postgres, predictable price</td><td>PlanetScale Postgres single/HA</td><td>$10–$50 single; $30–$148 HA; never sleeps, PgBouncer included</td></tr>
+<tr><td class="n">Database-per-tenant SaaS on SQLite</td><td>Turso</td><td>Unlimited databases at $4.99/mo; rows-metered; Scaler $24.92 for 24 GB</td></tr>
+<tr><td class="n">Multi-region consistency, 99.99% SLA</td><td>CockroachDB Continuum</td><td>$0.092/vCPU-hr; budget ~$134+/mo as always-on infrastructure</td></tr>
+<tr><td class="n">Supabase auth + storage + DB bundle</td><td>Supabase Pro $25</td><td>Bundled Auth, Storage, Realtime; Medium ($60) at the growing shape</td></tr>
+</tbody></table></div>
+<ol class="steps">
+  <li><b>Trace your active hours and CU size</b> before comparing — Neon's bill is CU-hours, not GB.</li>
+  <li><b>Price the idle month</b>: if the app is used 20 hours a month, an always-on $50 cluster is 10× a scale-to-zero database.</li>
+  <li><b>Check the storage rate and egress</b>: at 50 GB the $0.35/GB Neon storage line is $17.50/month alone; egress tiers differ ($0.06–$0.10/GB after allowance).</li>
+  <li><b>Confirm the engine and extensions</b> — pgvector, PostGIS, auth, realtime — against what the price table assumed.</li>
+  <li><b>Watch acquired-plan changes</b>: Neon's Scale rate ($0.222) is 2.1× Launch for the same compute; Cockroach's old free plan is gone for new users.</li>
+  <li><b>For a Korean company needing a tax invoice</b>, see the Korean-tax-invoice managed Postgres guide linked below.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Neon cost per month?</summary><p>Neon's Free plan gives 100 projects, 100 CU-hours per project, 1 GB storage and 5 GB egress per project. Launch bills $0.106 per CU-hour and $0.35 per GB-month with no monthly minimum (an idle month is about $0.67); Scale is $0.222 per CU-hour. A small app (150 CU-hours, 5 GB) is about $17.65/month on Launch; a growing 50 GB app is about $172.26 on Launch or $341.62 on Scale.</p></details>
+  <details><summary>Does PlanetScale have a free tier?</summary><p>No. PlanetScale Postgres has no free tier — the old Hobby plan was removed in 2024 — and a payment card is required before the first database. Single-node Postgres starts at $5/month (PS-5), three-node HA at $15/month, PS-10 at $10 single / $30 HA, and PS-80 (1 vCPU, 8 GiB) at $50 single / $148 HA, with 10 GB storage and 100 GB egress included.</p></details>
+  <details><summary>How does Turso pricing work?</summary><p>Turso meters rows read and written on a SQLite-compatible engine: Free covers 100 databases, 5 GB, 500 million rows read and 10 million written per month; Developer is $4.99/month billed annually ($5.99 monthly) with 9 GB storage, 2.5 billion reads and 25 million writes; Scaler is $24.92 annual ($29 monthly) with 24 GB, 100 billion reads and 100 million writes. Overage is $1 per billion reads, $1 per million writes and $0.35 per GB synced.</p></details>
+  <details><summary>Did CockroachDB remove its free tier?</summary><p>For new deployments, yes: from 15 September 2026 new CockroachDB Cloud deployments are priced under Continuum — Standard $0.092 per vCPU-hour and Mission Critical $0.162 per vCPU-hour in AWS us-east-1, billed on provisioned vCPUs whether busy or idle. New organisations get a 30-day trial with $400 credit. Clusters created before that date keep their old plans for the current term.</p></details>
+  <details><summary>What is the cheapest serverless database for an idle app?</summary><p>Neon Free, Supabase Free (it pauses after a quiet week), Turso Free and Cloudflare D1 (included with Workers Paid $5/month) are $0 for an idle app. On paid tiers, Neon Launch at about $0.67 for an idle month, PlanetScale's $5 single-node cluster and Turso's $4.99 Developer plan are the lowest. CockroachDB's Continuum Standard is about $134/month for two provisioned vCPUs even when idle.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://neon.com/pricing" target="_blank" rel="noopener nofollow">Neon — Pricing</a><span class="d">Free allowances per project; Launch $0.106/CU-hr, Scale $0.222/CU-hr; storage $0.35/GB-mo; scale-to-zero after 5 min; branches $1.50</span></li>
+  <li><a class="t" href="https://supabase.com/pricing" target="_blank" rel="noopener nofollow">Supabase — Pricing</a><span class="d">Free tier (2 projects, pauses after 1 week); Pro $25 incl. $10 compute credit; Micro $10 to Large $110; disk and egress overage</span></li>
+  <li><a class="t" href="https://planetscale.com/pricing" target="_blank" rel="noopener nofollow">PlanetScale — Pricing</a><span class="d">Postgres single-node PS-5 $5, HA $15, PS-10 $10/$30, PS-80 $50/$148; 10 GB storage, 100 GB egress; no free tier</span></li>
+  <li><a class="t" href="https://turso.tech/pricing" target="_blank" rel="noopener nofollow">Turso — Pricing</a><span class="d">Free (100 DBs, 5 GB, 500M reads, 10M writes); Developer $4.99/$5.99; Scaler $24.92/$29; overage rates</span></li>
+  <li><a class="t" href="https://www.cockroachlabs.com/pricing/" target="_blank" rel="noopener nofollow">Cockroach Labs — Pricing</a><span class="d">Continuum Standard $0.092/vCPU-hr, Mission Critical $0.162; provisioned vCPUs; 30-day trial; 99.99% SLA</span></li>
+  <li><a class="t" href="https://badilhost.com/serverless-postgres-for-startups-compared-on-cost/" target="_blank" rel="noopener nofollow">Badilhost — Serverless Postgres compared on scale-to-zero cost (10–11 Dec 2026)</a><span class="d">Rate table, worked idle/small/growing bills, traps (Scale rate, Cockroach free tier closure)</span></li>
+  <li><a class="t" href="https://useaitools.me/blog/turso-vs-cloudflare-d1-vs-neon-vs-planetscale-pricing-2027/" target="_blank" rel="noopener nofollow">UseAITools — Turso vs Cloudflare D1 vs Neon vs PlanetScale (29 Dec 2026)</a><span class="d">2027 matrix including Cloudflare D1 Workers Paid allowances and overage rates</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-managed-postgres-neon-supabase-aurora-serverless-v2-2026.html">Neon vs Supabase vs Aurora Serverless v2 vs Cloud SQL in 2026: Scale-to-Zero, Storage, Pooling and Real Monthly Cost</a><span class="d">The AWS/GCP managed Postgres alternatives and how their scale-to-zero rules compare.</span></li>
+  <li><a class="t" href="en-managed-postgres-korea-tax-invoice-pricing-2027.html">Managed Postgres With a Korean Tax Invoice in 2027: OnPod vs Neon, Supabase, Aurora and Cloud SQL</a><span class="d">Korean won pricing and tax invoices for teams that need a domestic 세금계산서.</span></li>
+  <li><a class="t" href="en-managed-redis-korea-onpod-upstash-elasticache-pricing-2027.html">Managed Redis Pricing in Korea (2027): OnPod Seoul vs Upstash vs Redis Cloud vs AWS ElastiCache</a><span class="d">The caching/queue tier that usually sits next to the database in the same stack.</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,196 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,196 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Worked bills are arithmetic on published list rates with stated assumptions, not quotes; storage and egress overage vary by region and usage. Confirm rates and plan terms on each vendor's pricing page before committing.</div>

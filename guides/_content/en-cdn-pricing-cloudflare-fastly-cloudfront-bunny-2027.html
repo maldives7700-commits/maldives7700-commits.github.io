@@ -1,0 +1,101 @@
+<p class="lead">CDN pricing ranges from <b>$0.005/GB</b> (Bunny.net Volume) to <b>$0.12/GB</b> (Fastly) for North America and Europe first-tier transfer — a <b>24× spread</b>. At 10 TB a month, data transfer costs <b>$0 on Cloudflare</b> (unmetered on Free, Pro $25/mo and Business $250/mo), <b>$51.20 on Bunny Volume</b> ($0.005/GB) or $102.40 on Bunny Standard, <b>$783.36 pay-as-you-go on AWS CloudFront</b> (or $15/month on CloudFront's flat-rate Pro plan for up to 50 TB), and <b>$1,216.80 on Fastly</b> ($0.12/GB, first 100 GB free). Request fees, base fees and flat-rate plans decide the bill for small files as much as the per-GB rate.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · EgressCost CDN pricing (updated Dec 2026; Bunny, KeyCDN, Fastly, Cloudflare, CloudFront read 23 Dec 2026; others 19 Dec 2026) · tech-insider (21 Dec 2026) · LatencyCost (24 Dec 2026)</dd></div>
+  <div><dt>Cloudflare</dt><dd>Free / <b>Pro $25/mo</b> ($20 annual) / <b>Business $250/mo</b> ($200 annual) · <b>bandwidth not metered</b> on Free, Pro or Business (and R2) · no request fees · Contract plan by quote · Automatic Platform Optimization $5/mo on Free</dd></div>
+  <div><dt>Bunny.net</dt><dd>Volume (10 PoPs): <b>$0.005/GB</b> first 500 TB, $0.004 to 1 PB, $0.002 to 2 PB · Standard (119 PoPs): <b>$0.01/GB</b> NA/EU, $0.03 Asia/Oceania, $0.045 South America, $0.06 Middle East/Africa · no request fees · $1/mo minimum · Optimizer $9.50 per website · storage $0.01/GB</dd></div>
+  <div><dt>AWS CloudFront</dt><dd>Pay-as-you-go <b>$0.085/GB</b> US/EU first 10 TB (to $0.020 above 5 PB) + $0.0075 HTTP / $0.01 HTTPS per 10,000 requests (US) · <b>1 TB + 10M requests free monthly</b> · flat-rate plans: Free $0 (100 GB, 1M req), <b>Pro $15/mo (50 TB, 10M req)</b>, Business $200/mo (50 TB, 125M req), Premium $1,000/mo (50 TB, 500M req) — no overage charges</dd></div>
+  <div><dt>Fastly</dt><dd><b>$0.12/GB</b> NA/EU (100 GB–10 TB), $0.19–$0.28 in Asia/Africa/India · $0.01 per 10,000 requests · <b>first 100 GB + 1M requests free</b> per month · committed packages from $1,500/mo (100M requests)</dd></div>
+  <div><dt>Others (first tier)</dt><dd>KeyCDN ~$0.04/GB · Google Cloud CDN and Azure Front Door ~$0.08–$0.085/GB · Gcore, CacheFly ($299/mo with 10 TB), CDN77 ($990/mo with 250 TB) — flat plans</dd></div>
+  <div><dt>Requests</dt><dd>100M requests add $90 on CloudFront pay-as-you-go and $99 on Fastly; $0 on Cloudflare and Bunny; included in CloudFront flat plans (Pro 10M, Business 125M)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="bills">1. What 1, 10, 50 and 100 TB a month cost (NA/EU data transfer)</h2>
+<div class="tbl"><table>
+<thead><tr><th>CDN</th><th>1 TB/mo</th><th>10 TB/mo</th><th>50 TB/mo</th><th>100 TB/mo</th></tr></thead>
+<tbody>
+<tr><td class="n">Cloudflare (Pro/Business plan)</td><td>$0–$25 plan</td><td>$0–$25 plan</td><td>$0–$25 plan</td><td>$0–$25 plan (unmetered)</td></tr>
+<tr><td class="n">Bunny.net Volume ($0.005/GB)</td><td>$5.12</td><td><b>$51.20</b></td><td>$256.00</td><td>$512.00</td></tr>
+<tr><td class="n">Bunny.net Standard ($0.01/GB)</td><td>$10.24</td><td>$102.40</td><td>$512.00</td><td>$1,024</td></tr>
+<tr><td class="n">AWS CloudFront flat Pro ($15)</td><td>$15</td><td>$15</td><td>$15</td><td>$2,250 (Premium 125 TB band)</td></tr>
+<tr><td class="n">AWS CloudFront pay-as-you-go ($0.085/GB)</td><td>$0 (1 TB free)</td><td>$783.36</td><td>$4,060</td><td>$7,132</td></tr>
+<tr><td class="n">Fastly ($0.12/GB)</td><td>$110.40 (100 GB free)</td><td>$1,216.80</td><td>committed use quote</td><td>quote</td></tr>
+</tbody></table></div>
+<p>Flat-rate plans now undercut per-GB billing in surprising places. <b>CloudFront's Pro plan ($15/month for 50 TB and 10 million requests, no overage charges)</b> wins for large files served to few requests — a video or firmware distribution with 10 TB of traffic pays $15, not $783. Cloudflare Pro ($25/month, website-focused features like WAF and image optimization) includes unmetered bandwidth on all plans. Fastly's $0.12/GB is the premium end unless a committed-use package ($1,500/month+) brings the effective rate down.</p>
+
+<h2 id="requests">2. Request fees: the small-file tax</h2>
+<div class="tbl"><table>
+<thead><tr><th>CDN</th><th>100M requests add</th><th>Fixed fee / minimum</th><th>Free each month</th><th>Request fee</th></tr></thead>
+<tbody>
+<tr><td class="n">Cloudflare</td><td><b>$0</b></td><td>$0 / $25 / $250 plan</td><td>Bandwidth unmetered</td><td>None</td></tr>
+<tr><td class="n">Bunny.net</td><td><b>$0</b></td><td>$1 monthly minimum</td><td>None</td><td>No request fees</td></tr>
+<tr><td class="n">AWS CloudFront (PAYG)</td><td>$90.00</td><td>None</td><td>1 TB + 10M requests</td><td>$0.0075 HTTP / $0.01 HTTPS per 10,000 (US)</td></tr>
+<tr><td class="n">Fastly</td><td>$99.00</td><td>None</td><td>100 GB + 1M requests</td><td>$0.01 per 10,000 (to 100M), then $0.0095</td></tr>
+<tr><td class="n">CloudFront flat Pro</td><td>included to 10M; Business 125M</td><td>$15 / $200 / $1,000</td><td>—</td><td>Included in allowance</td></tr>
+</tbody></table></div>
+<p>For a site serving 1 KB objects, 100M requests is 100 GB of data — <b>mostly a request bill, not a bandwidth bill</b>: CloudFront pay-as-you-go $8.50 transfer + $90 requests = $98.50, vs Bunny $0.50–$1, Fastly $12 + $99 = $111, Cloudflare $0 on top of the plan fee.</p>
+
+<h2 id="regional">3. Regional rates and hidden lines</h2>
+<ul>
+  <li><b>Asia costs more.</b> Bunny Standard: $0.03/GB in Asia and Oceania vs $0.01 in NA/EU. Fastly: $0.19–$0.28/GB in Asia, Africa and India vs $0.12. CloudFront and Cloudflare keep the origin/edge model but Cloudflare doesn't meter bandwidth at all on Pro/Business — important for a Korea-facing site with global users.</li>
+  <li><b>CloudFront invalidations and logs.</b> First 1,000 paths free, then $0.005 per path; real-time logs $0.01 per million lines. Fastly bills log streaming separately.</li>
+  <li><b>Origin storage is separate.</b> Bunny Storage is $0.01/GB-month; Cloudflare R2 has no egress fees; CloudFront's origin (S3) egress to CloudFront is free but S3 storage and requests bill separately.</li>
+  <li><b>Bunny Optimizer is flat.</b> $9.50 per website per month for unlimited image optimization and transformations, on top of CDN traffic. Useful for an image-heavy site at low volume.</li>
+  <li><b>CloudFront flat plans and the Free Tier.</b> AWS's plan documentation (updated 10 Dec 2026) lists Free $0 (100 GB, 1M req), Pro $15, Business $200 and Premium from $1,000; accounts on the AWS Free Tier cannot subscribe to the flat-rate plans per that documentation, and the prices were single-source — confirm in the console.</li>
+  <li><b>Cloudflare plan price is not the bandwidth price.</b> Pro adds WAF, image optimization and more; if you only need CDN bandwidth, the Free plan is unmetered too.</li>
+</ul>
+
+<h2 id="choose">4. Choosing a CDN</h2>
+<div class="tbl"><table>
+<thead><tr><th>Situation</th><th>Best fit</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td class="n">Website with unpredictable traffic, want simple bill</td><td>Cloudflare (Free/Pro)</td><td>Bandwidth unmetered; Pro $25/mo ($20 annual) adds WAF and optimization; no request fees</td></tr>
+<tr><td class="n">Cheapest metered egress, global</td><td>Bunny.net Volume ($0.005) or Standard ($0.01)</td><td>24×–12× cheaper than Fastly; no request fees; $1 minimum</td></tr>
+<tr><td class="n">AWS-native, large files, low request count</td><td>CloudFront flat-rate Pro ($15, 50 TB, 10M req)</td><td>No overage charges; beats pay-as-you-go $783 at 10 TB</td></tr>
+<tr><td class="n">AWS-native, many small requests</td><td>CloudFront Business flat ($200, 125M req) or Cloudflare</td><td>Request fees dominate pay-as-you-go ($90 per 100M)</td></tr>
+<tr><td class="n">Programmable edge (Compute@Edge, VCL)</td><td>Fastly</td><td>Developer control; $0.12/GB is the premium for it</td></tr>
+<tr><td class="n">Image-heavy site, low budget</td><td>Bunny.net Optimizer $9.50/website + $0.01/GB</td><td>Flat optimization fee on top of the cheapest transfer</td></tr>
+</tbody></table></div>
+<ol class="steps">
+  <li><b>Split your bill into transfer GB and request count</b> and price both meters.</li>
+  <li><b>Check the regional rate</b> for Asia if your users are in Korea/Japan/SEA — Bunny $0.03, Fastly up to $0.28.</li>
+  <li><b>Compare flat-rate plans</b> (CloudFront Pro $15) against per-GB at your volume.</li>
+  <li><b>Add origin storage and egress</b> (S3, R2, Bunny Storage).</li>
+  <li><b>Confirm what the plan includes</b>: Cloudflare Pro's budget is features, not bandwidth — Free is unmetered too.</li>
+  <li><b>Price in USD and check VAT/FX</b> for a Korean company; Cloudflare and Bunny bill in USD, AWS through your AWS account.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Which CDN is cheapest per GB in 2027?</summary><p>Bunny.net is the cheapest metered CDN: $0.005/GB on its Volume network (10 PoPs; $0.004 above 500 TB) and $0.01/GB in North America/Europe on its Standard network (119 PoPs; $0.03 in Asia). Cloudflare doesn't meter bandwidth at all on Free, Pro ($25/mo) or Business ($250/mo) plans. Fastly is the most expensive at $0.12/GB in NA/EU.</p></details>
+  <details><summary>How much does Cloudflare cost for CDN bandwidth?</summary><p>Cloudflare does not meter bandwidth on its Free, Pro or Business plans — the cost is the plan fee: $0, $25/month ($20 annual) or $250/month ($200 annual). There are no request fees; optional add-ons such as Automatic Platform Optimization ($5/month on Free) are priced separately. The Contract plan is quote-based.</p></details>
+  <details><summary>How does CloudFront's flat-rate pricing work?</summary><p>AWS now offers flat-rate CloudFront plans alongside pay-as-you-go: Free ($0, 100 GB, 1M requests), Pro ($15/month, 50 TB, 10M requests), Business ($200/month, 50 TB, 125M requests) and Premium (from $1,000/month, 50 TB, 500M requests), with no overage charges. Pay-as-you-go is $0.085/GB in the US/EU for the first 10 TB plus request fees, with 1 TB and 10M requests free monthly. Confirm current plan prices in the AWS console.</p></details>
+  <details><summary>Do CDNs charge for requests?</summary><p>Cloudflare and Bunny.net charge no request fees. AWS CloudFront pay-as-you-go charges $0.0075 (HTTP) to $0.01 (HTTPS) per 10,000 requests in the US — $90 for 100M requests — and Fastly charges $0.01 per 10,000. At small object sizes request fees can exceed the transfer cost: 100M 1 KB objects is only 100 GB of data but $90 in requests on CloudFront.</p></details>
+  <details><summary>How much more does Asia traffic cost?</summary><p>Bunny.net Standard is $0.01/GB in North America and Europe but $0.03/GB in Asia and Oceania ($0.045 South America, $0.06 Middle East/Africa). Fastly is $0.12/GB in NA/EU but $0.19–$0.28/GB in Asia, Africa and India. Cloudflare's unmetered bandwidth does not vary by region on Pro/Business.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://egresscost.com/cdn-pricing/" target="_blank" rel="noopener nofollow">EgressCost — CDN pricing compared: 10 providers (updated Dec 2026)</a><span class="d">Per-GB rates, 1–100 TB bills, request fees, free tiers, flat-rate plans</span></li>
+  <li><a class="t" href="https://tech-insider.org/cloudfront-pricing-vs-cloudflare-vs-fastly-google-azure-bunny-cdn/" target="_blank" rel="noopener nofollow">Tech Insider — CloudFront pricing vs Cloudflare vs Fastly: 6 CDNs priced (21 Dec 2026)</a><span class="d">CloudFront flat-rate plan table, request pricing, Bunny regional rates, Fastly per-GB note</span></li>
+  <li><a class="t" href="https://latencycost.com/cdn-comparison" target="_blank" rel="noopener nofollow">LatencyCost — CDN pricing comparison (24 Dec 2026)</a><span class="d">List rates for North America and Europe with request fees, 10 TB and 100 TB scenarios</span></li>
+  <li><a class="t" href="https://www.cloudflare.com/plans/" target="_blank" rel="noopener nofollow">Cloudflare — Plans</a><span class="d">Free, Pro $25 ($20 annual), Business $250 ($200 annual); unmetered bandwidth</span></li>
+  <li><a class="t" href="https://bunny.net/pricing/" target="_blank" rel="noopener nofollow">Bunny.net — Pricing</a><span class="d">Volume $0.005/GB, Standard $0.01–$0.06 by region, storage $0.01/GB, Optimizer $9.50/site, $1 minimum</span></li>
+  <li><a class="t" href="https://aws.amazon.com/cloudfront/pricing/" target="_blank" rel="noopener nofollow">AWS — CloudFront pricing</a><span class="d">Pay-as-you-go $0.085/GB first 10 TB, request fees, 1 TB free, flat-rate plans</span></li>
+  <li><a class="t" href="https://www.fastly.com/pricing" target="_blank" rel="noopener nofollow">Fastly — Pricing</a><span class="d">$0.12/GB NA/EU, 100 GB free, $0.01 per 10,000 requests, committed packages from $1,500/mo</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-edge-cdn-ai-crawler-bot-management-2026.html">Edge CDN AI-Crawler and Bot Management</a><span class="d">The bot-management layer on top of these CDNs, including Fastly and CloudFront features.</span></li>
+  <li><a class="t" href="en-cloud-egress-cost-ai-apps-aws-gcp-azure-cloudflare-r2-2026.html">Cloud Egress Cost for AI Apps: AWS vs GCP vs Azure vs Cloudflare R2</a><span class="d">Object-storage egress fees that sit beside CDN transfer pricing.</span></li>
+  <li><a class="t" href="en-s3-compatible-object-storage-ai-apps-pricing-2026.html">S3-Compatible Object Storage Pricing for AI Apps</a><span class="d">Where the objects a CDN serves are stored, and what storage costs per GB-month.</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,196 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,196 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). CDN rates are USD list prices before tax for North America/Europe unless stated; regional rates, flat-plan terms and AWS plan availability vary. Confirm current rates and plan terms on each provider's pricing page before committing.</div>

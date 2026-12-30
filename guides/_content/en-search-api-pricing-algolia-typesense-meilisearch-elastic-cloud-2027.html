@@ -1,0 +1,109 @@
+<p class="lead">Hosted search engines bill on four different units — searches, records, RAM-hours, or compute units — so the same catalogue can look 3× cheaper on one page and 3× dearer on the invoice. In December 2026, <b>Algolia</b>'s Grow plan has no base fee: 10,000 searches and 100,000 records included, then <b>$0.50 per 1,000 searches and $0.40 per 1,000 records</b>. <b>Typesense Cloud</b> starts at <b>$0.03/hr (≈$21.60/month)</b> for a 0.5 GB burst node with no per-search or per-record fees. <b>Meilisearch Cloud</b> starts at about <b>$20–$23/month</b> for a 0.5 vCPU / 1 GB instance. <b>Elastic Cloud Serverless</b> bills <b>$0.09 per VCU-hour</b> for search plus $0.047/GB-month storage. At 500,000 records and 1M searches a month, Algolia's Grow arithmetic is $655; a Typesense 8 GB node is $244.80; Meilisearch L is $115.68; Elastic's published 20 GB production example is $190–$210.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · vendor pricing pages read 5–11 Dec 2026 via Badilhost (10–11 Dec), ondelva (31 Jul, updated 22 Aug), Shortlist20 (5 Dec) and AI Tool Lab (2 Dec)</dd></div>
+  <div><dt>Algolia</dt><dd>Free 10,000 searches + 50,000 records · Grow $0 base: 10,000 searches &amp; 100,000 records included, then <b>$0.50/1K searches</b>, <b>$0.40/1K records</b> · Grow Plus $1.75/1K searches + AI Ranking · Elevate enterprise</dd></div>
+  <div><dt>Typesense Cloud</dt><dd><b>$0.03/hr ≈ $21.60/mo</b> (0.5 GB burst) · 2 GB $43.20–$51 · 4 GB $72 · 4 GB dedicated 2 vCPU $129.60 · 8 GB 4 vCPU $244.80 · 3-node HA from $410.40 · egress $0.09/GB after 10 GB · no per-search/record fees</dd></div>
+  <div><dt>Meilisearch Cloud</dt><dd>From <b>$20–$23/mo</b> XS (0.5 vCPU, 1 GB RAM, 32 GiB min disk) · S $29.28 · M $58.08 · L $115.68 · XL $259.36 · usage-based from $30/mo (100K docs + 50K searches) · 14-day trial · MIT Community Edition self-host</dd></div>
+  <div><dt>Elastic Cloud Serverless</dt><dd>Search <b>$0.09/VCU-hr</b> · ingest $0.14/VCU-hr · ML $0.07/VCU-hr · storage $0.047/GB-mo · egress $0.05/GB · dev example (2 GB) $24–$27/mo · production example (20 GB) $190–$210/mo</dd></div>
+  <div><dt>Elastic Cloud Hosted</dt><dd>Standard from $99/mo · Gold $114 · Platinum $131 · Enterprise $184 (120 GB, two zones) · 99.95% SLA from Platinum</dd></div>
+  <div><dt>Amazon OpenSearch Serverless</dt><dd>$0.24 per OCU-hour (us-east-1) · NextGen scales to zero · Classic floor ≈ $350/mo</dd></div>
+  <div><dt>The catch</dt><dd>Algolia counts each sort order as a copy of the records on Grow; Typesense sizes RAM at 2–3× your dataset; Meilisearch sharding/replication is BSL 1.1 (Enterprise)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="units">1. What each vendor actually counts</h2>
+<div class="tbl"><table>
+<thead><tr><th>Vendor</th><th>Metered unit</th><th>Free tier</th><th>Entry paid price</th><th>What doubling traffic does</th></tr></thead>
+<tbody>
+<tr><td class="n">Algolia</td><td>Search requests + records stored</td><td>10K searches, 50K records</td><td>Grow $0 base + $0.50/1K searches, $0.40/1K records</td><td>Doubles the search line</td></tr>
+<tr><td class="n">Typesense Cloud</td><td>RAM + vCPU by the hour, plus egress</td><td>720 node-hours + 10 GB once per account</td><td>$0.03/hr ≈ $21.60/mo</td><td>Nothing until the box saturates</td></tr>
+<tr><td class="n">Meilisearch Cloud</td><td>Instance, or documents + searches</td><td>14-day trial</td><td>≈$20–$23/mo XS</td><td>Depends which shape you chose</td></tr>
+<tr><td class="n">Elastic Cloud Serverless</td><td>VCU-hours split by ingest, search, ML + storage</td><td>Trial</td><td>$0.09/VCU-hr search + $0.047/GB-mo</td><td>Raises search VCU-hours</td></tr>
+<tr><td class="n">Amazon OpenSearch Serverless</td><td>OCU-hours + storage</td><td>None</td><td>$0.24/OCU-hr</td><td>Raises OCU-hours</td></tr>
+</tbody></table></div>
+
+<h2 id="bills">2. Worked bills: 500,000 records, 1,000,000 searches a month</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Calculation</th><th>Monthly estimate</th></tr></thead>
+<tbody>
+<tr><td class="n">Algolia Grow (single sort order)</td><td>1M searches: 990 × $0.50 = $495 · records past 100K: 400 × $0.40 = $160</td><td><b>$655.00</b></td></tr>
+<tr><td class="n">Algolia Grow + 2 extra sort replicas (1.5M billed records)</td><td>$495 + 1,400 × $0.40 = $560</td><td><b>$1,055.00</b></td></tr>
+<tr><td class="n">Typesense Cloud 8 GB / 4 dedicated vCPU</td><td>$0.34/hr × 730</td><td><b>$244.80</b> (+ egress)</td></tr>
+<tr><td class="n">Typesense Cloud 4 GB / 2 dedicated vCPU</td><td>$0.18/hr × 730</td><td>$129.60 (if 500K records fit in 4 GB — unlikely at 2–3× RAM guidance)</td></tr>
+<tr><td class="n">Meilisearch Cloud L (1M docs tier)</td><td>Instance ladder L / XL</td><td><b>$115.68 – $259.36</b></td></tr>
+<tr><td class="n">Elastic Cloud Serverless (20 GB production example)</td><td>Search + ingest VCU-hours + storage</td><td><b>$190 – $210</b> (published anchor; 500K records likely needs more)</td></tr>
+</tbody></table></div>
+<p>The lesson: <b>Algolia is priced per query and record, the other three per machine</b>. A catalogue that grows from 100,000 to 500,000 records adds $160 a month on Algolia even with flat traffic; a launch-day traffic spike costs nothing extra on Typesense, Meilisearch or a fixed-size Elastic cluster. Conversely, an idle Meilisearch box still bills while nobody searches.</p>
+<div class="tbl"><table>
+<thead><tr><th>Small site (50K records, 100K searches)</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">Algolia Grow</td><td>100K searches: 90 × $0.50 = $45 · records within 100K included → $45</td></tr>
+<tr><td class="n">Typesense 0.5 GB burst node</td><td>$21.60 (RAM guidance: 50K small docs usually fit)</td></tr>
+<tr><td class="n">Meilisearch XS instance</td><td>$20–$23</td></tr>
+<tr><td class="n">Meilisearch usage-based ($30 for 100K docs + 50K searches)</td><td>$30 + extra searches</td></tr>
+<tr><td class="n">Algolia Free</td><td>$0 if ≤ 10K searches and ≤ 50K records</td></tr>
+</tbody></table></div>
+
+<h2 id="traps">3. The four traps in search pricing</h2>
+<ul>
+  <li><b>Algolia sort orders replicate records.</b> On Grow, each sort order is effectively a copy of your records, so offering "price low → high" and "newest" can double or triple the record meter. Facets and filters do not replicate; sort replicas do.</li>
+  <li><b>Typesense RAM is 2–3× the dataset.</b> The engine keeps the index in RAM; undersize and imports fail, oversize and you rent empty memory. A 500,000-record catalogue with 200-byte fields is roughly 100–150 MB raw — but with text indices and vectors, check before picking 0.5 GB.</li>
+  <li><b>Elastic's VCU is not pre-countable.</b> One VCU is about 1 GB of RAM with matching CPU; Elastic does not publish how many VCU-hours a query rate consumes because it depends on mappings, aggregations and latency targets. Use their anchors ($24–27 for 2 GB, $190–210 for 20 GB) and test.</li>
+  <li><b>Licence lines.</b> Meilisearch Community Edition is MIT (free self-host), but sharding and replication sit in the Enterprise Edition under BSL 1.1. Typesense is GPL-3.0 with a full API for self-host. Elastic Cloud Hosted's 99.95% uptime SLA applies only from Platinum ($131).</li>
+  <li><b>OpenSearch Serverless Classic floor.</b> Classic mode carries a minimum OCU floor of roughly $350/month; NextGen scales to zero. Verify which generation your account is on.</li>
+</ul>
+
+<h2 id="choose">4. Choosing a search backend</h2>
+<div class="tbl"><table>
+<thead><tr><th>Situation</th><th>Best fit</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td class="n">Small docs site, instant search UI, typo tolerance out of the box</td><td>Algolia Free then Grow</td><td>Free to 10K searches/50K records; Grow has no base fee; polished UI libraries</td></tr>
+<tr><td class="n">Large catalogue, steady traffic, cost predictability</td><td>Typesense Cloud</td><td>No per-search or per-record meters; 8 GB node $244.80/mo at 1M searches</td></tr>
+<tr><td class="n">Docs search, self-host path, simple pricing</td><td>Meilisearch Cloud</td><td>From $20–$23/mo; MIT self-host escape hatch; usage-based option from $30</td></tr>
+<tr><td class="n">Search alongside logs/analytics or an existing Elastic cluster</td><td>Elastic Cloud Serverless</td><td>One platform for search + observability; $0.09/VCU-hr search</td></tr>
+<tr><td class="n">AWS-native, OpenSearch compatible</td><td>Amazon OpenSearch Serverless (NextGen)</td><td>$0.24/OCU-hr, scales to zero; avoid Classic floor</td></tr>
+<tr><td class="n">Zero licence cost, willing to operate it</td><td>Meilisearch CE / Typesense self-host</td><td>MIT / GPL-3.0; bill becomes server rent only</td></tr>
+</tbody></table></div>
+<ol class="steps">
+  <li><b>Count what you will actually meter.</b> Record count × sort replicas for Algolia; RAM × 2–3 for Typesense; VCU-hours × query rate for Elastic.</li>
+  <li><b>Model a 2× traffic month and a 5× catalogue month</b> — the meters diverge quickly.</li>
+  <li><b>Keep a self-host fallback in mind.</b> Meilisearch CE and Typesense open source mean a hosted bill has a ceiling.</li>
+  <li><b>For AI/RAG search</b>, a dedicated vector database (Pinecone, Qdrant, pgvector) is usually cheaper than a full text-search platform; see the vector DB guide below.</li>
+  <li><b>Check region and egress.</b> Typesense charges $0.09/GB after 10 GB; Elastic Serverless $0.05/GB; Algolia and Meilisearch bundle delivery differently.</li>
+  <li><b>Start on the free tier and measure</b> queries per user per month before picking a paid plan — that ratio is the whole bill.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Algolia cost in 2027?</summary><p>Algolia's Free plan covers 10,000 search requests and 50,000 records a month. Grow has no base fee: 10,000 searches and 100,000 records are included, then searches cost $0.50 per 1,000 and records $0.40 per 1,000 per month. Grow Plus raises the search rate to $1.75 per 1,000 in exchange for AI Ranking and advanced personalization; Elevate is an enterprise annual contract.</p></details>
+  <details><summary>What is the cheapest hosted search API for a small site?</summary><p>At 50,000 records and 100,000 searches a month, Algolia Grow is about $45 (90 × $0.50 after the 10,000 free searches, records within the 100,000 allowance), while Typesense Cloud's 0.5 GB node is $21.60/month and Meilisearch Cloud's XS instance is about $20–$23/month. Under Algolia's free limits (10K searches, 50K records) Algolia is $0.</p></details>
+  <details><summary>Does Typesense charge per search or per record?</summary><p>No. Typesense Cloud provisions a dedicated cluster billed hourly by RAM and CPU configuration, with no per-search and no per-record charge. A 0.5 GB burst node is $0.03/hour (~$21.60/month); an 8 GB, 4 dedicated vCPU node is $0.34/hour (~$244.80/month). Egress is $0.09 per GB after the first 10 GB.</p></details>
+  <details><summary>How does Elastic Cloud Serverless pricing work?</summary><p>Elastic Cloud Serverless bills VCU-hours by workload: $0.09 per VCU-hour for search, $0.14 for ingest, $0.07 for machine learning, plus $0.047 per GB-month of storage and $0.05 per GB egress. Elastic's published anchors are $24–$27 a month for a 2 GB development project and $190–$210 for a 20 GB production project.</p></details>
+  <details><summary>Why did my Algolia record count double?</summary><p>Because each sort order on Grow acts as a copy of your records. Offering "price low to high" and "newest first" as sort replicas can double or triple the metered record count, even if queries and the source catalogue have not changed.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.algolia.com/pricing/" target="_blank" rel="noopener nofollow">Algolia — Pricing</a><span class="d">Free 10K searches / 50K records; Grow $0 base + $0.50/1K searches, $0.40/1K records; Grow Plus $1.75/1K; Elevate enterprise</span></li>
+  <li><a class="t" href="https://typesense.org/pricing/" target="_blank" rel="noopener nofollow">Typesense Cloud — Pricing calculator</a><span class="d">Hourly node prices by RAM/vCPU (0.5 GB $0.03/hr, 4 GB dedicated $0.18/hr, 8 GB $0.34/hr) and egress</span></li>
+  <li><a class="t" href="https://www.meilisearch.com/pricing" target="_blank" rel="noopener nofollow">Meilisearch Cloud — Pricing</a><span class="d">Instance ladder from $20–$23 XS to XL $259.36; usage-based from $30/mo; 14-day trial</span></li>
+  <li><a class="t" href="https://www.elastic.co/pricing/serverless-search" target="_blank" rel="noopener nofollow">Elastic Cloud Serverless — Pricing</a><span class="d">Search $0.09/VCU-hr, ingest $0.14, ML $0.07, storage $0.047/GB-mo, egress $0.05/GB; dev/prod examples</span></li>
+  <li><a class="t" href="https://aws.amazon.com/opensearch-service/pricing/" target="_blank" rel="noopener nofollow">Amazon OpenSearch Service — Pricing</a><span class="d">Serverless $0.24 per OCU-hour in us-east-1; NextGen scale-to-zero</span></li>
+  <li><a class="t" href="https://badilhost.com/managed-search-for-startups-compared-on-cost/" target="_blank" rel="noopener nofollow">Badilhost — Managed search compared on cost (10–11 Dec 2026)</a><span class="d">Algolia, Meilisearch, Typesense, Elastic and OpenSearch with entry prices, per-unit meters and sort-replica warning</span></li>
+  <li><a class="t" href="https://ondelva.com/blog/2026/07/algolia-vs-meilisearch-vs-typesense-vs-elasticsearch-2026-search-pricing" target="_blank" rel="noopener nofollow">Ondelva — Search pricing in 2026: four vendors, four units</a><span class="d">Typesense per-hour table, Meilisearch instance breakdown, Elastic VCU changes</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-enterprise-ai-search-glean-coveo-elastic-vertex-ai-search-pricing-2026.html">Enterprise AI Search Pricing: Glean vs Coveo vs Elastic vs Vertex AI Search</a><span class="d">Enterprise-grade AI search platforms, for when site search grows into a company-wide assistant.</span></li>
+  <li><a class="t" href="en-vector-db-pgvector-vs-qdrant-vs-turbopuffer-cost-2026.html">Vector Database Cost: pgvector vs Qdrant vs Turbopuffer</a><span class="d">For semantic and hybrid search, the per-vector store costs these text-search vendors do not cover.</span></li>
+  <li><a class="t" href="en-web-search-api-pricing-tavily-exa-brave-serper-perplexity-2027.html">AI Web Search API Pricing in 2027: Tavily, Exa, Brave, Serper, SerpApi and Perplexity Search</a><span class="d">The other kind of search API — web results for agents, not your own catalogue.</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,196 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,196 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Prices are USD list prices before tax, exclude egress and add-ons, and were read from vendor pages and independent comparisons in November–December 2026. Confirm instance sizes, sort replicas and VCU estimates in each vendor's calculator before budgeting.</div>

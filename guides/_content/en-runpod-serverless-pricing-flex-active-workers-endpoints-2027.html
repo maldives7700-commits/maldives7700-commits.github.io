@@ -1,0 +1,124 @@
+<p class="lead">RunPod's Serverless product is priced differently from its Pods: you pay <b>a higher per-hour rate but only for the seconds a worker exists</b>, and workers scale to zero when there is no traffic. As of the pricing page's <b>15 December 2026</b> update, a flex H100 worker lists at <b>$5.89/hr</b> (vs $4.39 on an H100 SXM Secure Cloud Pod), B200 at <b>$12.19/hr</b>, B300 at <b>$13.99/hr</b>, and the cheapest 16 GB tier at <b>$0.58/hr</b>. This guide lays out the full rate board, the three phases you are billed for (cold start, execution, idle timeout), the storage meters, and the break-even maths between flex workers, active workers and a Pod left running.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · RunPod pricing page (updated 15 Dec 2026) · RunPod docs Serverless pricing (11 Dec 2026) · Endpoint settings (18 Dec 2026) · Aliteq (30 Dec 2026) · Hack'celeration RunPod pricing (Dec 2026)</dd></div>
+  <div><dt>Billing unit</dt><dd><b>Per second, rounded up</b>, from when a worker starts until it fully stops — cold start, execution and idle timeout all count</dd></div>
+  <div><dt>Flex workers</dt><dd>Scale to zero when idle · standard per-second rate · H100 <b>$5.89/hr</b> · A100 80GB $2.99 · L40S $1.89 · 16GB $0.58 per hour</dd></div>
+  <div><dt>Active workers</dt><dd>Always running 24/7 · billed continuously · discounts only through a sales inquiry (no public percentage)</dd></div>
+  <div><dt>Top GPUs</dt><dd>H200 <b>$6.99</b> · RTX 6000 Pro 96GB $3.69 · B200 <b>$12.19</b> · B300 <b>$13.99</b> per hour (flex)</dd></div>
+  <div><dt>Storage</dt><dd>Container disk ~$0.10/GB-month (5-minute intervals) · network volume <b>$0.07/GB-month under 1 TB</b>, $0.05/GB-month above 1 TB</dd></div>
+  <div><dt>Defaults</dt><dd>Idle timeout 5 s (console) / 10 s (REST v2) · execution timeout 600 s · job TTL 24 h · max workers 3 · FlashBoot enabled</dd></div>
+  <div><dt>Scaling</dt><dd>Endpoint scales to 5 workers by default, rising to 60 once the account balance passes $900 (Hack'celeration read)</dd></div>
+  <div><dt>Image &amp; model pull</dt><dd>Pulling the container image and downloading cached models before the worker starts is <b>not billed</b>; a model downloaded inside the handler during cold start is billed</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. RunPod Serverless price board (flex, USD per hour)</h2>
+<div class="tbl"><table>
+<thead><tr><th>GPU tier (VRAM)</th><th>Serverless flex $/hr</th><th>≈ $/second</th><th>Nearest pod (Secure Cloud)</th><th>Serverless premium vs pod</th></tr></thead>
+<tbody>
+<tr><td class="n">16 GB (A4000, A4500, RTX 4000, RTX 2000)</td><td><b>$0.58</b></td><td>$0.00016</td><td>—</td><td>—</td></tr>
+<tr><td class="n">24 GB (L4, A5000, RTX 3090)</td><td>$0.75</td><td>$0.00021</td><td>RTX 3090 $0.50</td><td>+50%</td></tr>
+<tr><td class="n">24 GB PRO (RTX 4090)</td><td>$1.34</td><td>$0.00037</td><td>RTX 4090 $0.89</td><td>+51%</td></tr>
+<tr><td class="n">32 GB PRO (RTX 5090)</td><td>$1.89</td><td>$0.00053</td><td>RTX 5090 $1.39</td><td>+36%</td></tr>
+<tr><td class="n">48 GB (A6000, A40)</td><td>$1.22</td><td>$0.00034</td><td>RTX A6000 $0.69</td><td>+77%</td></tr>
+<tr><td class="n">48 GB PRO (L40S, L40, 6000 Ada)</td><td>$1.89</td><td>$0.00053</td><td>L40S $1.09</td><td>+73%</td></tr>
+<tr><td class="n">A100 80GB</td><td>$2.99</td><td>$0.00083</td><td>A100 PCIe $2.09</td><td>+43%</td></tr>
+<tr><td class="n">RTX 6000 Pro 96GB</td><td>$3.69</td><td>$0.00103</td><td>RTX PRO 6000 $2.69</td><td>+37%</td></tr>
+<tr><td class="n">H100 80GB PRO</td><td><b>$5.89</b></td><td>$0.00164</td><td>H100 PCIe $2.89 / SXM $4.39</td><td>+104% / +34%</td></tr>
+<tr><td class="n">H200 141GB</td><td>$6.99</td><td>$0.00194</td><td>H200 $5.29</td><td>+32%</td></tr>
+<tr><td class="n">B200 180GB</td><td>$12.19</td><td>$0.00339</td><td>B200 $8.99</td><td>+36%</td></tr>
+<tr><td class="n">B300 288GB</td><td>$13.99</td><td>$0.00389</td><td>B300 $9.29</td><td>+51%</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Two conflicts to know about.</b> (1) The docs' endpoint-settings table prints a per-second column (H100 PRO $0.00116/s) that would work out to $4.18/hr, not the $5.89/hr on the live pricing page — RunPod raised the serverless H100 from $4.79 (22 Sep) to $5.39 (3 Nov) and to $5.89 on 18 November 2026 without updating every table. Budget on the pricing-page hourly rate ÷ 3,600 ($0.00164/s for H100). (2) The docs quick reference lists "Max workers default 3", while a third-party read reports endpoints scale to 5 by default and 60 once the balance exceeds $900; set max workers explicitly in the endpoint.</p>
+
+<h2 id="phases">2. What you are billed for: cold start, execution and idle timeout</h2>
+<ul>
+  <li><b>Cold start.</b> From the moment a worker starts running until it picks up a job, including loading the model into GPU memory from the local cache. Container image pull and cached model downloads happen before the worker starts and are <b>not billed</b>; a handler that downloads weights from Hugging Face on startup <b>is billed</b> for that time. RunPod's FlashBoot (enabled by default) restores state to shorten cold starts.</li>
+  <li><b>Execution time.</b> Processing the request, up to the execution timeout (default 600 s / 10 minutes). Set a shorter timeout for endpoints that can hang.</li>
+  <li><b>Idle timeout (waiting).</b> After the last job, an idle worker keeps waiting for new requests for up to the idle timeout — 5 seconds in the console, 10 seconds via REST v2 — and <b>is billed while it waits</b>. A worker that has scaled down shows "Idle" and is not billed.</li>
+  <li><b>What does not bill.</b> No worker running, no charge — the endpoint costs nothing while it sleeps. A job TTL of 24 h means a queued job is discarded after a day.</li>
+</ul>
+
+<h2 id="bills">3. Worked bills: flex vs active workers vs a pod left running</h2>
+<p>One H100 endpoint that is busy 6 hours a day, 30 days a month (180 busy GPU-hours):</p>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Monthly calculation</th><th>Monthly cost</th></tr></thead>
+<tbody>
+<tr><td class="n">Serverless flex (180 busy hours)</td><td>180 h × $5.89</td><td><b>$1,060.20</b></td></tr>
+<tr><td class="n">H100 PCIe Pod left on 24/7 (Secure)</td><td>720 h × $2.89</td><td>$2,080.80</td></tr>
+<tr><td class="n">H100 SXM Pod left on 24/7 (Secure)</td><td>720 h × $4.39</td><td>$3,160.80</td></tr>
+<tr><td class="n">1 active worker 24/7 (no sales discount)</td><td>720 h × $5.89</td><td>$4,240.80</td></tr>
+<tr><td class="n">Active worker with 75% sales discount (break-even)</td><td>720 h × $5.89 × 0.25</td><td>$1,060.20</td></tr>
+</tbody></table></div>
+<p>The break-even discount for an active worker is <b>1 − busy hours ÷ 24</b>: at 6 busy hours a day a sales discount must exceed <b>75%</b> to beat flex; at 12 hours, 50%; at 18 hours, 25%. A common pattern is 1 active worker for latency plus flex workers for spikes — RunPod allows mixing them on one endpoint (active workers act as the minimum warm count).</p>
+<div class="tbl"><table>
+<thead><tr><th>Busy hours per day (H100, 30 days)</th><th>Flex bill</th><th>Active worker at list</th><th>Break-even discount</th></tr></thead>
+<tbody>
+<tr><td class="n">2 h</td><td>$353.40</td><td>$4,240.80</td><td>91.7%</td></tr>
+<tr><td class="n">6 h</td><td>$1,060.20</td><td>$4,240.80</td><td>75.0%</td></tr>
+<tr><td class="n">12 h</td><td>$2,120.40</td><td>$4,240.80</td><td>50.0%</td></tr>
+<tr><td class="n">18 h</td><td>$3,180.60</td><td>$4,240.80</td><td>25.0%</td></tr>
+<tr><td class="n">24 h</td><td>$4,240.80</td><td>$4,240.80</td><td>0% (use a pod: $2,080.80–$3,160.80)</td></tr>
+</tbody></table></div>
+
+<h2 id="storage">4. Storage, volumes and the small-print costs</h2>
+<ul>
+  <li><b>Container disk ~$0.10/GB-month</b>, billed on 5-minute intervals while the worker exists. It is per-worker, so 20 workers with a 50 GB image each is 1 TB of ephemeral disk ($100/month) while running.</li>
+  <li><b>Network volume $0.07/GB-month under 1 TB, $0.05/GB-month above 1 TB</b>, shared across workers and persistent when no worker is running. For an endpoint that loads a 200 GB model or dataset, a network volume is cheaper than giving each worker its own disk and avoids re-downloading on cold starts.</li>
+  <li><b>Cold-start variance is billed.</b> A 30-second cold start on an H100 costs $0.049; at 10,000 cold starts a month that is $491. FlashBoot, keeping the model cached on a network volume, and a modest active-worker floor are the levers.</li>
+  <li><b>Endpoint concurrency.</b> Max workers is the cost cap — a request storm cannot exceed it. Set max workers ~20% above expected peak concurrency, and watch the idle timeout: 5 s vs 60 s changes the bill on bursty traffic.</li>
+  <li><b>Rates moved in November 2026.</b> H100 $4.79 (22 Sep) → $5.39 (3 Nov) → $5.89 (18 Nov); B200 and B300 also rose after 18 November. Re-read the pricing page before quoting a long project.</li>
+</ul>
+
+<h2 id="choose">5. When Serverless beats a Pod (and when it does not)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Workload</th><th>Best fit</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">Spiky or daytime-only inference (&lt; 12 h/day)</td><td>Serverless flex</td><td>You pay only for busy seconds; at 6 h/day it is half the cost of an always-on H100 PCIe pod</td></tr>
+<tr><td class="n">Batch image/LLM jobs that can cold-start</td><td>Serverless flex + network volume</td><td>Scale to zero between batches; keep the model on a $0.07/GB-month volume</td></tr>
+<tr><td class="n">24/7 low-latency API</td><td>Pod (or active worker only with a deep sales discount)</td><td>An active worker at list costs $4,240.80 vs $2,080.80–$3,160.80 for a Pod left running</td></tr>
+<tr><td class="n">Interactive app needing zero cold start during business hours</td><td>1 active worker + flex headroom</td><td>Active worker removes the cold start; flex covers peaks</td></tr>
+<tr><td class="n">Training / fine-tuning</td><td>Pod or cluster, not Serverless</td><td>Execution timeout 600 s and job TTL 24 h are built for inference requests</td></tr>
+</tbody></table></div>
+<ol class="steps">
+  <li><b>Multiply the hourly rate by busy hours, not by 730.</b> Serverless bills only while a worker exists; the hourly figure is an hourly equivalent.</li>
+  <li><b>Measure cold starts and idle tails separately.</b> Add one prototype request after 10 minutes of silence and read the GPU-seconds billed.</li>
+  <li><b>Keep the model on a network volume.</b> It survives scale-to-zero and costs $0.07/GB-month under 1 TB.</li>
+  <li><b>Set max workers, execution timeout and idle timeout explicitly</b> rather than relying on console defaults (5 s vs 10 s depending on the API path).</li>
+  <li><b>Ask RunPod sales for the active-worker discount</b> only if your busy share exceeds 75% of the day; below that, flex wins at list.</li>
+  <li><b>Consider a Pod for steady 24/7 load</b> — an H100 SXM Pod at $4.39/hr undercuts a serverless active worker at $5.89/hr with no discount.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does a RunPod Serverless H100 cost per hour in December 2026?</summary><p>The pricing page (updated 15 December 2026) lists a serverless H100 80GB PRO flex worker at $5.89 per hour, billed per second (~$0.00164/s). For comparison, an H100 PCIe Pod on Secure Cloud is $2.89/hr and an H100 SXM Pod is $4.39/hr. Note that RunPod's docs endpoint-settings table still prints $0.00116/s for H100 PRO, which conflicts with the pricing page.</p></details>
+  <details><summary>What does RunPod Serverless bill for — only execution time?</summary><p>No. You are billed per second from when a worker starts until it stops: the cold start (loading the model into GPU memory), the execution time, and the idle timeout after the last job (5 seconds by default in the console, 10 seconds via REST v2). Container image pulls and cached model downloads before the worker starts are not billed; a model downloaded inside the handler during cold start is.</p></details>
+  <details><summary>Is an active worker cheaper than flex workers?</summary><p>Only with a large sales discount. Active workers run 24/7 and are billed continuously at the standard flex rate unless sales lowers the rate; at list price one active H100 worker costs $4,240.80 a month (730 h × $5.89) vs $1,060.20 for flex at 6 busy hours a day. The discount must exceed 1 − busy hours ÷ 24 to break even — 75% at 6 busy hours a day.</p></details>
+  <details><summary>How is storage charged on RunPod Serverless?</summary><p>Container disk is about $0.10/GB-month, billed in 5-minute intervals while the worker exists. A shared network volume is $0.07/GB-month below 1 TB and $0.05/GB-month above 1 TB, persists across worker shutdowns, and avoids re-downloading the model on each cold start.</p></details>
+  <details><summary>Does RunPod Serverless scale to zero and cost nothing when idle?</summary><p>Yes for flex workers: an endpoint with no requests scales to zero and a worker that has scaled down ("Idle" in the console) is not billed. Active workers are the opposite — they stay warm 24/7 to remove cold starts and are billed while idle. Max workers caps how many workers can exist at once.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://docs.runpod.io/serverless/pricing" target="_blank" rel="noopener nofollow">RunPod Docs — Serverless Pricing (last modified 11 Dec 2026)</a><span class="d">Flex vs active workers; billed phases (cold start, execution, waiting); container disk ~$0.10/GB-month; network volume $0.07/GB-month (&lt;1 TB), $0.05/GB-month (&gt;1 TB)</span></li>
+  <li><a class="t" href="https://www.runpod.io/pricing" target="_blank" rel="noopener nofollow">RunPod — GPU Cloud Pricing (updated 15 Dec 2026)</a><span class="d">Serverless hourly rates: H100 $5.89, H200 $6.99, B200 $12.19, B300 $13.99, A100 $2.99, L40S $1.89, 16GB $0.58</span></li>
+  <li><a class="t" href="https://docs.runpod.io/serverless/endpoints/endpoint-configurations" target="_blank" rel="noopener nofollow">RunPod Docs — Endpoint settings (18 Dec 2026)</a><span class="d">Defaults: idle timeout 5 s (console) / 10 s (REST v2), execution timeout 600 s, job TTL 24 h, max workers 3, FlashBoot on; per-second GPU table</span></li>
+  <li><a class="t" href="https://docs.runpod.io/storage/network-volumes" target="_blank" rel="noopener nofollow">RunPod Docs — Network volumes</a><span class="d">Persistent shared NVMe storage, pricing tiers, Secure Cloud only</span></li>
+  <li><a class="t" href="https://aliteq.com/runpod-serverless-pricing-explained" target="_blank" rel="noopener nofollow">Aliteq — RunPod Serverless pricing, $0.58 to $13.99 an hour (30 Dec 2026)</a><span class="d">Flex vs active break-even maths; H100 price history ($4.79 → $5.39 → $5.89); pod comparisons</span></li>
+  <li><a class="t" href="https://hackceleration.com/labs/runpod-pricing" target="_blank" rel="noopener nofollow">Hack'celeration — RunPod Pricing 2027</a><span class="d">Serverless flex rates, default scaling to 5 / 60 workers, billed phases, active worker discounts via sales</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-runpod-vast-ai-lambda-community-gpu-marketplace-pricing-2027.html">RunPod vs Vast.ai vs Lambda GPU Pricing in 2027: Community Cloud, Secure Cloud and Marketplace Compared</a><span class="d">The pod-side price boards these serverless rates are measured against: RunPod Secure H100 $4.39/hr, Community $2.69/hr, Vast median $2.80/hr, Lambda $4.89/hr.</span></li>
+  <li><a class="t" href="en-serverless-gpu-cold-start-latency-keep-warm-cost-modal-runpod-baseten-2026.html">Serverless GPU Cold-Start Latency and Keep-Warm Cost: Modal, RunPod and Baseten</a><span class="d">How cold starts are billed and how keep-warm floors change the monthly bill across Modal, RunPod and Baseten.</span></li>
+  <li><a class="t" href="en-modal-pricing-gpu-cpu-memory-sandbox-2027.html">Modal Pricing in 2027: Per-Second GPU Rates (B300 $8.99/hr, H100 $4.29), Active CPU and Memory</a><span class="d">The main per-second competitor to RunPod Serverless, with its own keep-alive and memory meters.</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,196 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,196 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Serverless GPU rates change frequently (RunPod raised H100 serverless pricing three times between September and November 2026) and active-worker discounts are negotiated. Figures exclude VAT and card FX fees; confirm the rate and endpoint settings in the RunPod console before budgeting.</div>

@@ -1,0 +1,100 @@
+<p class="lead">Load-testing clouds sell either <b>virtual user hours (VUH)</b> on demand (Grafana Cloud k6: free 500 VUH/month, then <b>$19/month + $0.15 per VUH</b>, with automatic volume discounts and browser VUs costing <b>10×</b>) or <b>fixed monthly plans</b> with concurrency and test-hour caps (<b>BlazeMeter</b> Basic $99/month annual for 1,000 concurrent users and one-hour tests; Pro $499 for 5,000 users and 80,000 VUH/year) or <b>prepaid test-hour packs</b> for real-browser testing (<b>LoadNinja</b> $350 / $875 / $1,375 per 25 hours at 100 / 250 / 500 virtual users). Ten tests of 1,000 VUs for 30 minutes is 5,000 VUH: about <b>$574/month on Grafana Cloud k6</b> vs <b>$99 on BlazeMeter Basic</b> — while a single one-off 5,000-VUH test is cheaper on k6.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · Loadster load testing tools comparison (prices checked 9 Dec 2026) · Serplark best load testing tools (12 Dec 2026) · Supervisor real-browser load testing (24 Nov 2026) · Grafana Cloud docs (Performance testing billing)</dd></div>
+  <div><dt>Grafana Cloud k6</dt><dd>Open-source k6 <b>free</b> · Cloud Free: <b>500 VUH/month</b> · Pro <b>$19/mo platform fee + $0.15/VUH</b> beyond 500 · browser VUs <b>10×</b> protocol VUs · tests kept 30 days · minimum 1 VUH per test (2 if hybrid)</dd></div>
+  <div><dt>Grafana volume discounts</dt><dd>Per VUH range: 1–100 = 100%; 101–500 = 80% (max 320); 501–1,000 = 53.33% (max 266.65); 1,001–5,000 = 33.33% (max 1,333.2); 5,001–10,000 = 26.67% (max 1,333.5); 10,001+ = 20% · local/on-prem streaming −25% · VUH = max VUs × minutes ÷ 60</dd></div>
+  <div><dt>BlazeMeter</dt><dd>Free: 50 VUs, 20-minute tests, 10 tests/mo · Basic <b>$99/mo annual ($149 monthly)</b>: 1,000 concurrent users, 200 tests/yr (15/mo on monthly billing), 1-hour tests, 2 load generators, 3-month results · Pro <b>$499/mo annual ($649 monthly)</b>: 5,000 users, 80,000 VUH/yr (6,500/mo monthly), 5-hour tests, 20 generators, 6-month results · browser tests Enterprise only (100 VUH per browser user)</dd></div>
+  <div><dt>LoadNinja</dt><dd>Prepaid packs: <b>$350 / $875 / $1,375 per 25 load-testing hours</b> at 100 / 250 / 500 VUs ($14 / $35 / $55 per test hour at full capacity) · hours expire after 1 year · no monthly plans · real browsers · Enterprise quote</dd></div>
+  <div><dt>Others (reference)</dt><dd>Loadster Fuel $97 for 1,000 units, no subscription (Browser Bot 4 units/hr vs Protocol 1) · Loadster Team $499/mo annual (10,000 Protocol Bots, 1,000 real browsers, 240 test hours/yr) · k6 OSS free on your own infrastructure</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. The price board</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Price</th><th>What you get</th><th>Real browsers?</th></tr></thead>
+<tbody>
+<tr><td class="n">k6 (open source)</td><td>$0</td><td>Run on your own infrastructure; you pay compute</td><td>k6 browser module included</td></tr>
+<tr><td class="n">Grafana Cloud k6 Free</td><td>$0</td><td>500 VUH/month, community support</td><td>Yes (10× VUH)</td></tr>
+<tr><td class="n">Grafana Cloud k6 Pro</td><td><b>$19/mo + $0.15/VUH</b> after 500</td><td>Usage-based, volume discounts, results 30 days, 8×5 email support</td><td>Yes — browser VUs 10×</td></tr>
+<tr><td class="n">BlazeMeter Free</td><td>$0</td><td>50 VUs, 20-min tests, 10 tests/mo</td><td>No</td></tr>
+<tr><td class="n">BlazeMeter Basic</td><td><b>$99/mo annual</b> ($149 monthly)</td><td>1,000 concurrent VUs, 200 tests/yr, 1-hour tests, 2 generators</td><td>No (Enterprise only)</td></tr>
+<tr><td class="n">BlazeMeter Pro</td><td>$499/mo annual ($649 monthly)</td><td>5,000 VUs, 80,000 VUH/yr, 5-hour tests, 20 generators</td><td>No (Enterprise only)</td></tr>
+<tr><td class="n">LoadNinja</td><td>$350 / $875 / $1,375 per 25 h</td><td>100 / 250 / 500 VUs; hours expire in 1 year</td><td>Yes (real browsers)</td></tr>
+<tr><td class="n">Loadster Fuel / Team</td><td>$97 per 1,000 units · $499/mo annual</td><td>Prepaid units never expire · Team: 10,000 Protocol Bots, 1,000 browsers</td><td>Yes</td></tr>
+</tbody></table></div>
+
+<h2 id="bills">2. Worked bills: one test and a monthly test suite</h2>
+<div class="tbl"><table>
+<thead><tr><th>Scenario</th><th>Grafana Cloud k6 Pro</th><th>BlazeMeter</th><th>LoadNinja</th></tr></thead>
+<tbody>
+<tr><td class="n">One test: 1,000 VUs × 30 min = 500 VUH</td><td>Within free 500 VUH → <b>$0</b></td><td>Basic covers 1,000 VUs, 1-hour test → $99/mo</td><td>$350 pack (25 h at 100 VUs) — 1,000 VUs not offered below 500-VU pack</td></tr>
+<tr><td class="n">One test: 5,000 VUs × 1 h = 5,000 VUH</td><td>Bands: 100 + 320 + 266.65 + 1,333.2 = 2,019.85 effective VUH; (2,019.85−500)×$0.15 + $19 = <b>$247.73</b></td><td>Pro (5,000 VUs) $499/mo annual</td><td>Needs 500-VU pack: $1,375 for 25 h; a 1-hour test = $55</td></tr>
+<tr><td class="n">10 tests/mo × 1,000 VUs × 30 min = 5,000 VUH</td><td>Per test 500 VUH → 100 + 0.8×400 = 420 effective × 10 = 4,200 VUH → (3,700)×$0.15 + $19 = <b>$574</b></td><td>Basic $99/mo annual (1,000 VUs, 1-hour tests, ~16 tests/mo)</td><td>—</td></tr>
+<tr><td class="n">100 browser VUs × 1 h (Grafana)</td><td>100 × 10 = 1,000 browser VUH → effective: 100 + 320 + 266.65 = 686.65 VUH → $19 + 186.65×$0.15 = <b>$47</b></td><td>Real browsers Enterprise only</td><td>Real browsers: $14–$55 per test hour</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>How the Grafana volumes work.</b> The band table is applied to the VUH consumed in a test: VUH 1–100 are charged at 100%; VUH 101–500 at 80% (at most 320); 501–1,000 at 53.33% (at most 266.65); 1,001–5,000 at 33.33% (at most 1,333.2); 5,001–10,000 at 26.67%; above 10,000 at 20%. Streaming results from a local k6 run to Grafana Cloud gets a further 25% adjustment. Browser VUs are multiplied by 10 before the band table. The exact invoice depends on which billing model (Fractional VUH v2 for new subscriptions) is on your account — confirm in the cost calculator.</p>
+
+<h2 id="traps">3. Traps in load-testing pricing</h2>
+<ul>
+  <li><b>Browser VUs cost 10× on Grafana.</b> A 500-VU browser test is 5,000 browser VUH — not 500. Keep browser tests small (a sample of user journeys) and load the rest with protocol VUs.</li>
+  <li><b>BlazeMeter Basic excludes real browsers.</b> Browser-based load tests are Enterprise only, billed at 100 VUH per browser user. If you need real-browser load, LoadNinja or Loadster are the self-serve routes.</li>
+  <li><b>BlazeMeter's test-count limits.</b> Basic allows 200 tests a year (15 a month on monthly billing), each up to 1 hour; Pro 80,000 VUH a year (6,500 a month monthly) and 5-hour tests. A test that exceeds the 1-hour limit needs Pro.</li>
+  <li><b>LoadNinja hours expire after a year</b> and there are no monthly plans; at full capacity the packs work out to $14, $35 or $55 per test hour.</li>
+  <li><b>Volume discounts reward big single tests, not many small ones</b> on Grafana: one 5,000-VUH test costs 2,019.85 effective VUH, while ten 500-VUH tests cost 4,200 effective VUH for the same total.</li>
+  <li><b>k6 OSS is free</b> — if you can run load generators yourself (or stream to Grafana Cloud for the 25% adjustment), the platform fee can be $0.</li>
+</ul>
+
+<h2 id="choose">4. Choosing a load-testing setup</h2>
+<div class="tbl"><table>
+<thead><tr><th>Situation</th><th>Best fit</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td class="n">Occasional tests, script-first (k6/JMeter)</td><td>Grafana Cloud k6 (Free → Pro)</td><td>500 VUH free; $0.15/VUH with volume discounts; no monthly minimum beyond $19</td></tr>
+<tr><td class="n">Scheduled monthly suite at 1,000 VUs</td><td>BlazeMeter Basic $99/mo annual</td><td>Flat fee; 200 tests/yr at up to 1,000 users and 1 hour</td></tr>
+<tr><td class="n">Large tests (5,000 VUs, 5 hours)</td><td>BlazeMeter Pro $499/mo annual or Grafana Pro</td><td>Pro: 80,000 VUH/yr; Grafana: $0.15/VUH with 20% at high volume</td></tr>
+<tr><td class="n">Real-browser load testing on a budget</td><td>LoadNinja pack ($350+) or Loadster Fuel ($97)</td><td>LoadNinja $14–$55/test hour; Loadster $97 for 1,000 units never expire</td></tr>
+<tr><td class="n">Zero platform cost, full control</td><td>k6 OSS</td><td>Run on your own CI or cloud; pay only compute</td></tr>
+<tr><td class="n">JMeter/Gatling scripts already exist</td><td>BlazeMeter</td><td>Runs JMeter, k6, Gatling, Selenium scripts at scale</td></tr>
+</tbody></table></div>
+<ol class="steps">
+  <li><b>Compute VUH = max VUs × minutes ÷ 60</b> for each test, and multiply browser VUs by 10 on Grafana.</li>
+  <li><b>Compare one large test vs many small tests</b> — Grafana's bands reward concentration; BlazeMeter rewards flat monthly usage.</li>
+  <li><b>Check the concurrency and duration caps</b> (BlazeMeter Basic 1,000 VUs / 1 hour; Pro 5,000 / 5 hours).</li>
+  <li><b>Use protocol VUs for load and browser VUs sparingly</b> for real rendering paths.</li>
+  <li><b>Start on the free tiers</b>: 500 VUH on Grafana, 50 VUs/10 tests on BlazeMeter, 100 lifetime minutes on k6 alternatives.</li>
+  <li><b>Stream local k6 results to Grafana Cloud</b> for the 25% adjustment if you have your own generators.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Grafana Cloud k6 cost?</summary><p>Grafana Cloud k6 has an always-free tier of 500 virtual user hours (VUH) a month. Pro is a $19 a month platform fee that includes 500 VUH, then $0.15 per VUH with automatic volume discounts (80% at 101–500 VUH, 53.33% at 501–1,000, 33.33% at 1,001–5,000, 26.67% at 5,001–10,000 and 20% above 10,000). Browser VUs are billed at 10× protocol VUs, and streaming from a local k6 run gets a 25% adjustment.</p></details>
+  <details><summary>How much does BlazeMeter cost?</summary><p>BlazeMeter Free allows 50 virtual users, 20-minute tests and 10 tests a month. Basic is $99 a month billed annually ($149 monthly) for tests up to 1,000 concurrent users and 1 hour, 200 tests a year and 2 load generators. Pro is $499 a month annual ($649 monthly) for 5,000 concurrent users, 80,000 VUH a year, 5-hour tests and 20 load generators. Real-browser load tests are Enterprise only at 100 VUH per browser user.</p></details>
+  <details><summary>What is a virtual user hour (VUH)?</summary><p>VUH = maximum virtual users × test duration in minutes ÷ 60. A test with 1,000 VUs running 30 minutes is 500 VUH; 5,000 VUs for an hour is 5,000 VUH. On Grafana Cloud, browser-based VUs are multiplied by 10 before billing, and there is a minimum of 1 VUH per test (2 VUH if the test mixes protocol and browser VUs).</p></details>
+  <details><summary>Which is cheaper for real-browser load testing?</summary><p>For self-serve real-browser load tests: LoadNinja prepaid packs cost $350, $875 or $1,375 for 25 test hours at 100, 250 or 500 virtual users — $14, $35 or $55 per test hour at full capacity — but hours expire after a year. Loadster Fuel is $97 for 1,000 units with no subscription (a Browser Bot uses 4 units per hour). Grafana Cloud k6 can also run browser VUs at 10× the protocol VUH rate.</p></details>
+  <details><summary>Why did my 10 small tests cost more than one big test on Grafana?</summary><p>Because the volume discount bands apply per test. One 5,000-VUH test is billed as 100 + 320 + 266.65 + 1,333.2 = 2,019.85 effective VUH, while ten 500-VUH tests are billed 420 effective VUH each (100 + 0.8 × 400) = 4,200 effective VUH for the same total load. Long, high-concurrency tests are cheaper per VUH than many short ones.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://grafana.com/docs/grafana-cloud/platform/pricing-and-usage/performance-testing/" target="_blank" rel="noopener nofollow">Grafana Cloud Docs — Performance testing billing</a><span class="d">VUH formula, volume adjustment bands, browser 10× multiplier, 25% on-prem adjustment, minimums, billing models</span></li>
+  <li><a class="t" href="https://grafana.com/products/cloud/performance-load-testing-k6/" target="_blank" rel="noopener nofollow">Grafana — Cloud k6 pricing page</a><span class="d">Free 500 VUH; Pro $19/month platform fee including 500 VUH, pay-as-you-go volume pricing</span></li>
+  <li><a class="t" href="https://loadster.com/compare/load-testing-tools/" target="_blank" rel="noopener nofollow">Loadster — Best load testing tools and platforms (prices checked 9 Dec 2026)</a><span class="d">BlazeMeter Basic/Pro, LoadNinja packs, Loadster Fuel/Team, Grafana $0.15/VUH and browser 10×</span></li>
+  <li><a class="t" href="https://www.serplark.com/blog/best-load-testing-tools/" target="_blank" rel="noopener nofollow">Serplark — Best load testing tools in 2027 (12 Dec 2026)</a><span class="d">Grafana k6 OSS/Cloud; BlazeMeter Free $0, Basic $99, Pro $499</span></li>
+  <li><a class="t" href="https://www.supervisor.com/compare/real-browser-load-testing-tools" target="_blank" rel="noopener nofollow">Supervisor — Real-browser load testing tools compared (24 Nov 2026)</a><span class="d">Grafana Cloud k6 500 VUH free then $0.15/VUH; LoadNinja packs $350/$875/$1,375 per 25 hours</span></li>
+  <li><a class="t" href="https://grafana.com/products/cloud/k6/" target="_blank" rel="noopener nofollow">Grafana k6 — Product page</a><span class="d">Open-source k6 free; cloud features and MCP server preview</span></li>
+  <li><a class="t" href="https://www.blazemeter.com/pricing" target="_blank" rel="noopener nofollow">BlazeMeter — Pricing</a><span class="d">Free 50 VUs; Basic $99/mo annual; Pro $499/mo annual; Enterprise browser tests</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-playwright-ci-flaky-tests-sharding-github-actions-cost-2026.html">Playwright CI Flaky Tests, Sharding and GitHub Actions Cost</a><span class="d">Functional browser tests in CI — the other half of a QA budget beside load testing.</span></li>
+  <li><a class="t" href="en-gpu-cluster-dcgm-prometheus-grafana-monitoring-cost-2027.html">GPU Cluster Monitoring Cost in 2027: DCGM Exporter Cardinality, Grafana Cloud and Prometheus</a><span class="d">Grafana Cloud's other meters, so the k6 bill is not the only line on the invoice.</span></li>
+  <li><a class="t" href="en-sse-streaming-llm-proxy-timeout-korea-paas-2027.html">SSE Streaming for LLM Apps in Production 2027: Timeouts, Buffering and Proxy Limits</a><span class="d">The timeout and streaming limits to load-test before they bite in production.</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,196 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,196 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Prices are USD list prices before tax; Grafana's worked bills are arithmetic on its published adjustment bands and depend on your billing model. Confirm current plan limits and rates with each vendor before committing.</div>

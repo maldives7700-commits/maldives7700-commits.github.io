@@ -1,0 +1,109 @@
+<p class="lead">Observability bills are decided by the <b>meter</b>, not the headline price. <b>Sentry</b> charges per event (errors, spans, replays, logs in one budget) from <b>$26/month</b> (annual) for 50,000 errors, 5M spans and 5 GB of logs. <b>Datadog</b> charges per host first — <b>$15/month</b> Infrastructure Pro and <b>$31/month</b> APM per host (annual) — and then per GB ingested and per million log events indexed. <b>New Relic</b> drops host fees and bills data by the GB ($0.40 after 100 GB free) plus full-platform users ($10 then $99 on Standard, $349 on Pro annual). <b>Grafana Cloud</b> starts at <b>$19/month</b> plus usage ($6.50 per 1,000 metric series, $0.40 per GB written for logs/traces, $18/host-month for Application Observability). A 50-node Kubernetes estate with 2 TB of logs, 1 TB of spans and ten engineers is roughly <b>$6,650/month on Datadog</b>, <b>$4,650 on New Relic</b>, <b>$3,216 on Grafana Cloud Pro</b> and <b>a few hundred dollars on Sentry</b>.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · ecorpit (13 Nov 2026) · interfere.com (17 Nov 2026) · Kinto Labs Sentry scope (Dec 2026) · vendor pricing documentation</dd></div>
+  <div><dt>Sentry</dt><dd>Developer free (1 user, 5,000 errors) · Team <b>$26/mo annual ($29 monthly)</b>: 50,000 errors, 5M spans, 50 replays, 5 GB logs · Business $80/$89 · extra spans ~$2.00/M, logs $0.50/GB after 5 GB · Seer AI billed separately ($5 credit on paid plans) · self-host under FSL</dd></div>
+  <div><dt>Datadog</dt><dd>Infrastructure Pro <b>$15/host-mo annual ($18 monthly)</b> · APM <b>$31/host-mo annual ($36 monthly)</b> alongside infra · APM includes 150 GB spans + 1M indexed spans/host · logs <b>$0.10/GB ingested</b> + <b>$1.06–$2.50/M events indexed</b> (3–30 days) · 100 custom metrics/host included, then $5/100 · extra containers $1/container-mo</dd></div>
+  <div><dt>New Relic</dt><dd><b>100 GB free/mo</b> · $0.40/GB (Original) or $0.60/GB (Data Plus) · EU data centre +$0.05/GB · Standard full-platform user $10 first, $99 each additional (cap 5) · Pro <b>$349/user-mo annual</b> ($418.80 monthly) · no host charge · logs 30 days / traces 8 days (Data Plus 120/98 days)</dd></div>
+  <div><dt>Grafana Cloud</dt><dd>Free: 10,000 series, 50 GB each logs/traces, 3 users, 14-day retention · Pro <b>$19/mo</b> + usage: metrics <b>$6.50/1K series</b> after 10K; logs/traces <b>$0.05/GB processed, $0.40/GB written</b>, $0.10/GB retained beyond 30 days; K8s Monitoring $0.01/host-hr ($7.20/node-mo) + $0.0007/container-hr; Application Observability <b>$0.025/host-hr ($18/host-mo)</b>; users $8/active user after 3 · Enterprise $25K/yr floor, metrics as low as $3/1K</dd></div>
+  <div><dt>Retention matters</dt><dd>Datadog indexed log events: $1.06/M for 3 days, $1.27 for 7, $1.70 for 15, $2.50 for 30 (annual); Flex Logs $0.05/M stored. New Relic Original keeps logs 30 days and traces 8 days.</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="meters">1. The meter map: what each platform charges for</h2>
+<div class="tbl"><table>
+<thead><tr><th>What you pay for</th><th>Sentry</th><th>Datadog</th><th>New Relic</th><th>Grafana Cloud Pro</th></tr></thead>
+<tbody>
+<tr><td class="n">Host / infrastructure</td><td>Not a meter</td><td>$15/host-mo Pro ($18 monthly)</td><td>No host charge</td><td>K8s: $7.20/node-mo + $0.50/container-mo</td></tr>
+<tr><td class="n">APM / traces</td><td>Spans inside the event budget (~$2/M extra)</td><td>$31/host-mo annual ($36 monthly)</td><td>Billed per GB of trace data</td><td>$18/host-mo + trace GB written</td></tr>
+<tr><td class="n">Logs</td><td>$0.50/GB after 5 GB</td><td>$0.10/GB ingest + $1.06–$2.50/M indexed</td><td>$0.40/GB after 100 GB free</td><td>$0.05/GB processed + $0.40/GB written</td></tr>
+<tr><td class="n">Metrics</td><td>Not a meter</td><td>100 custom metrics/host incl., then $5/100</td><td>Counted in GB</td><td>10K series incl., then $6.50/1K</td></tr>
+<tr><td class="n">Users</td><td>Developer 1 user; paid plans per plan</td><td>Unlimited users</td><td>Basic free; Core $49; full platform $10 + $99 (Standard) or $349 (Pro)</td><td>3 active users incl., then $8/user</td></tr>
+<tr><td class="n">Free tier</td><td>Developer free forever (5,000 errors)</td><td>Free plan replaced by contact-sales Basic (late Oct 2026)</td><td>100 GB/mo, 1 full user</td><td>10K series, 50 GB logs/traces, 3 users, 14 days</td></tr>
+</tbody></table></div>
+
+<h2 id="bills">2. Worked bill: 50 Kubernetes nodes, 1,000 containers, 2 TB logs, 1 TB spans, 10 engineers</h2>
+<p>Assumptions: 30-day month (720 hours), list prices with annual terms, no discounts, 2 billion log events at ~1 KB each, 20,000 custom metric series, 1,000 GB of spans, no indexed-span overage on Datadog.</p>
+<div class="tbl"><table>
+<thead><tr><th>Line</th><th>Datadog</th><th>New Relic (Pro)</th><th>Grafana Cloud Pro</th></tr></thead>
+<tbody>
+<tr><td class="n">Platform base</td><td>—</td><td>—</td><td>$19</td></tr>
+<tr><td class="n">Infrastructure / hosts</td><td>50 × $15 = $750</td><td>$0</td><td>K8s 50 × $7.20 + 1,000 containers × $0.50 = $860</td></tr>
+<tr><td class="n">APM / application observability</td><td>50 × $31 = $1,550</td><td>included in GB</td><td>50 × $18 = $900</td></tr>
+<tr><td class="n">Metrics</td><td>20K − 5K incl. = 15K → $750</td><td>in GB</td><td>10K extra × $6.50/1K = $65</td></tr>
+<tr><td class="n">Logs</td><td>$200 ingest + 2,000M × $1.70/M = $3,400</td><td rowspan="2">2,900 GB × $0.40 = $1,160</td><td>$97.50 processed + $780 written</td></tr>
+<tr><td class="n">Traces (1,000 GB)</td><td>within APM allotment ($0)</td><td>$47.50 processed + $380 written</td></tr>
+<tr><td class="n">Users (10 engineers)</td><td>$0 (unlimited)</td><td>10 × $349 = $3,490</td><td>7 extra × $8 = $56</td></tr>
+<tr><td class="n"><b>Monthly total</b></td><td><b>≈ $6,650</b></td><td><b>≈ $4,650</b></td><td><b>≈ $3,216</b></td></tr>
+</tbody></table></div>
+<p>Two lines dominate: <b>log indexing on Datadog ($3,400, half the bill)</b> and <b>user seats on New Relic ($3,490, 75% of its bill)</b>. Changing volume assumptions moves the ranking: with 200 GB of logs instead of 2 TB, Datadog falls to about $2,200; with 3 engineers instead of 10, New Relic falls to about $2,200. Always model both volume and headcount.</p>
+<div class="tbl"><table>
+<thead><tr><th>Small team: 5 hosts, 100 GB logs, 100 GB traces, 5 engineers</th><th>Estimated monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">Sentry Team + Business</td><td>$26–$89 (errors/spans/logs within plan allowances)</td></tr>
+<tr><td class="n">Datadog (5 hosts Infra Pro + APM)</td><td>5 × ($15 + $31) = $230 + logs 100 × $0.10 = $10 → ~$240 (indexing extra)</td></tr>
+<tr><td class="n">New Relic</td><td>100 GB logs free; 100 GB traces × $0.40 = $40 + 5 users Standard ≈ $10 + 4 × $99 = $406 → ~$446</td></tr>
+<tr><td class="n">Grafana Cloud Pro</td><td>$19 + App Obs 5 × $18 = $90 + trace written 50 × $0.40 = $20 + logs ~$40 → ~$170</td></tr>
+</tbody></table></div>
+
+<h2 id="traps">3. The five questions that change the bill</h2>
+<ul>
+  <li><b>How many log events, not GB?</b> Datadog's ingest is cheap ($0.10/GB); indexing is per million events ($1.06–$2.50/M at 3–30 days). A service that logs small lines generates more events per GB. Use Flex Logs ($0.05/M stored) or archive to S3 and rehydrate at $0.10 per compressed GB scanned.</li>
+  <li><b>What is a "host" on Kubernetes?</b> Datadog counts the node, not the pod — but each host includes only 5 containers on Pro (10 on Enterprise); extra containers are $1 each per month or $0.002 per container-hour on demand. Grafana charges per host-hour ($0.01) plus per container-hour ($0.0007).</li>
+  <li><b>How many full-platform users?</b> Datadog includes unlimited users. New Relic's Standard full-platform user is $10 for the first and $99 for each additional, capped at five; Pro is $349/user/month annual. Grafana Pro includes 3 active users and charges $8 each after.</li>
+  <li><b>What retention?</b> New Relic Original keeps logs 30 days and traces 8 days; Data Plus extends to 120/98 days at $0.60/GB. Grafana Cloud Pro keeps metrics 13 months and logs/traces 30 days; beyond 30 days is $0.10/GB retained. Datadog's indexed-span retention tiers are 7/15/30 days ($1.27/$1.70/$2.50 per million).</li>
+  <li><b>US vs other sites.</b> On 13 November 2026, every rate was 20% higher on Datadog's UK1 site than on the US site (Infra Pro $18, APM $37.20, log ingest $0.12/GB). Also check the 95th-percentile active series rule on Grafana (a 15-second scrape counts 4 data points per minute vs 1 at 60 s).</li>
+</ul>
+
+<h2 id="choose">4. Picking a stack</h2>
+<div class="tbl"><table>
+<thead><tr><th>Situation</th><th>Best fit</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td class="n">Mobile app + web errors, small team</td><td>Sentry Team / Business</td><td>Stack traces, replays and logs in one event budget from $26–$89/mo; Developer free for 5,000 errors</td></tr>
+<tr><td class="n">Full observability, logs-heavy, unlimited users</td><td>Datadog</td><td>Best breadth; but log indexing ($1.70/M at 15 days) can be half the bill — sample, archive, Flex Logs</td></tr>
+<tr><td class="n">Spend-sensitive, per-GB pricing, many services</td><td>New Relic</td><td>No host fees, 100 GB free, $0.40/GB; watch user seats ($349 on Pro) and the 8-day trace retention</td></tr>
+<tr><td class="n">Prometheus-native, OTel, cheap logs/traces</td><td>Grafana Cloud</td><td>$19 base; metrics $6.50/1K series; logs/traces $0.40/GB written — the cheapest of the four in the 50-node example</td></tr>
+<tr><td class="n">Hybrid</td><td>Sentry (app errors) + Grafana Cloud (metrics/logs/traces)</td><td>Pair the best error UX with the cheapest pipeline; avoids Datadog's log-indexing line</td></tr>
+</tbody></table></div>
+<ol class="steps">
+  <li><b>Measure for two weeks</b>: hosts, containers, active metric series, log events per day, trace GB, users who actually log in.</li>
+  <li><b>Price log indexing separately</b> on Datadog ($/M events × retention) and decide what must be indexed vs archived.</li>
+  <li><b>Count seats</b> for New Relic and Grafana; unlimited-user platforms win at high headcount.</li>
+  <li><b>Apply the 95th-percentile series rule</b> on Grafana — reduce scrape frequency before buying more series.</li>
+  <li><b>Ask for annual terms</b>: Datadog Pro is $15 annual vs $18 monthly, and $31 vs $36 for APM; New Relic Pro is $349 vs $418.80.</li>
+  <li><b>Check your site</b>: Datadog UK1 was 20% more than US on every rate.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Sentry cost in 2027?</summary><p>Sentry's Developer plan is free forever with one user and 5,000 errors a month. Team is $26 a month billed annually ($29 monthly) and includes 50,000 errors, 5 million spans, 50 replays and 5 GB of logs. Business is $80/$89. Extra spans cost about $2.00 per million and logs $0.50 per GB after 5 GB; Seer (its AI agent) is billed separately with $5 of credit a month on paid plans.</p></details>
+  <details><summary>How much does Datadog APM cost per host?</summary><p>Datadog APM lists at $31 per host per month billed annually ($36 month-to-month) alongside Infrastructure ($15/host annual, $18 monthly). Standalone APM is $36/$41/$47 across tiers. Each APM host includes 150 GB of ingested spans and 1 million indexed spans for 15 days; extra ingestion is $0.10/GB and indexed spans $1.27–$2.50 per million for 7–30 days.</p></details>
+  <details><summary>Why is my Datadog log bill so high?</summary><p>Because logs are billed twice: $0.10 per GB ingested, then per million events indexed by retention ($1.06 per million for 3 days up to $2.50 for 30 days on annual terms, $3.75 on demand). In a 50-node estate with 2 billion log events a month, indexing is about $3,400 — more than infrastructure and APM combined. Flex Logs ($0.05/M stored) or archiving to object storage cuts it.</p></details>
+  <details><summary>How does New Relic price users?</summary><p>New Relic has no host fee and gives 100 GB of data a month free; after that data is $0.40/GB (Original) or $0.60/GB (Data Plus, with longer retention). Basic users are free, core users are $49. On the Standard plan, the first full-platform user is $10 and each additional is $99, capped at five. Pro full-platform users are $349 per month billed annually ($418.80 month-to-month).</p></details>
+  <details><summary>What is the cheapest full observability stack for a 50-node Kubernetes cluster?</summary><p>At list prices and the assumptions in this guide, Grafana Cloud Pro comes to about $3,216/month for 50 nodes, 2 TB logs, 1 TB traces and 10 engineers, against about $4,650 on New Relic Pro and $6,650 on Datadog. Sentry alone (from $26–$89) covers application errors but is not a host/Kubernetes metrics platform; teams often pair Sentry with Grafana Cloud.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://ecorpit.com/datadog-vs-new-relic-vs-grafana-cloud-pricing-2027/" target="_blank" rel="noopener nofollow">ecorpit — Datadog vs New Relic vs Grafana Cloud pricing 2027 (13 Nov 2026)</a><span class="d">Full rate tables, log indexing tiers, user pricing, UK site premium, 50-node worked bill assumptions</span></li>
+  <li><a class="t" href="https://interfere.com/guides/datadog-alternatives" target="_blank" rel="noopener nofollow">Interfere — Datadog alternatives compared by pricing model (17 Nov 2026)</a><span class="d">Sentry Team/Business pricing, included events, Seer credit, self-host licence</span></li>
+  <li><a class="t" href="https://kintolabs.com/tools/datadog-vs-signoz-vs-better-stack-vs-grafana-calculator/" target="_blank" rel="noopener nofollow">Kinto Labs — Observability cost calculator (Dec 2026)</a><span class="d">Sentry scope boundary: app errors/traces/logs, spans $2.00/M, logs $0.50/GB after 5 GB</span></li>
+  <li><a class="t" href="https://grafana.com/pricing/" target="_blank" rel="noopener nofollow">Grafana — Pricing</a><span class="d">Free tier limits; Pro $19/mo + usage rates for metrics, logs, traces, K8s Monitoring, Application Observability, users; Enterprise $25K/yr</span></li>
+  <li><a class="t" href="https://www.datadoghq.com/pricing/" target="_blank" rel="noopener nofollow">Datadog — Pricing</a><span class="d">Infrastructure Pro/Enterprise, APM tiers, log ingest and indexing tiers, custom metrics pricing</span></li>
+  <li><a class="t" href="https://newrelic.com/pricing" target="_blank" rel="noopener nofollow">New Relic — Pricing</a><span class="d">100 GB free data, $0.40–$0.60/GB, Standard/Pro user pricing, retention periods</span></li>
+  <li><a class="t" href="https://sentry.io/pricing/" target="_blank" rel="noopener nofollow">Sentry — Pricing</a><span class="d">Developer, Team ($26/$29), Business ($80/$89) plans; included errors, spans, replays, logs</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-gpu-cluster-dcgm-prometheus-grafana-monitoring-cost-2027.html">GPU Cluster Monitoring Cost in 2027: DCGM Exporter Cardinality, Grafana Cloud and Prometheus</a><span class="d">How GPU metrics cardinality feeds the same Grafana Cloud series meter priced here.</span></li>
+  <li><a class="t" href="en-ai-agent-observability-guardrails-eval-pricing-2026.html">AI Agent Observability, Guardrails &amp; Eval Platforms Pricing: Langfuse vs Braintrust vs Arize AX vs Datadog Agent Observability</a><span class="d">LLM-specific tracing and evaluation platforms — a separate budget line from host APM.</span></li>
+  <li><a class="t" href="en-llm-gateway-latency-overhead-benchmark-2026.html">LLM Gateway Latency Overhead Benchmark 2027: Cloudflare AI Gateway vs OpenRouter vs Kong</a><span class="d">Where the trace spans for AI traffic come from and how much latency the gateway adds.</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,196 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,196 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Worked bills are arithmetic on published list prices with stated assumptions, not vendor quotes; negotiated discounts, regional pricing and add-ons change the result. Confirm current rates in each vendor's pricing calculator before committing.</div>
