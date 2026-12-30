@@ -306,11 +306,20 @@ if os.path.exists(_guides_json):
 now = datetime.fromisoformat(data["generatedAt"])
 TODAY = now.strftime("%Y-%m-%d")
 events.sort(key=lambda e: (e["deadline"], e["name"]))
+# 기준 시각(generatedAt) 기준 진행 중(마감일 미도래) / 마감(아카이브) 분리.
+# 모든 산출물(index.html·llms*.txt·agent.md·events.json·API)이 같은 목록을 쓴다.
+ACTIVE_EVENTS = [e for e in events if datetime.fromisoformat(e["deadline"]) >= now]
+EXPIRED_EVENTS = [e for e in events if datetime.fromisoformat(e["deadline"]) < now]
 
 data["counts"] = {
+    "asOf": data["generatedAt"],
     "total": len(events),
-    "loginFree": sum(1 for e in events if e["login"] == "none"),
-    "withAnswer": sum(1 for e in events if e.get("answer")),
+    "active": len(ACTIVE_EVENTS),
+    "expired": len(EXPIRED_EVENTS),
+    "loginFree": sum(1 for e in ACTIVE_EVENTS if e["login"] == "none"),
+    "withAnswer": sum(1 for e in ACTIVE_EVENTS if e.get("answer")),
+    "totalLoginFree": sum(1 for e in events if e["login"] == "none"),
+    "totalWithAnswer": sum(1 for e in events if e.get("answer")),
 }
 BY_ID = {e["id"]: e for e in events}
 
@@ -522,12 +531,12 @@ def render_page(*, title, desc, keywords, path, body, jsonld, depth=1, og_type="
 </head>
 <body>
 <div class="wrap">
-<nav class="topnav"><a href="{home}">&larr; 전체 이벤트 {len(events)}건</a><a href="{root}posts/">게시글 전체</a><a href="{root}guides/">가이드</a><a href="{root}events.json">events.json</a></nav>
+<nav class="topnav"><a href="{home}">&larr; 진행 중 이벤트 {len(ACTIVE_EVENTS)}건</a><a href="{root}posts/">게시글 전체</a><a href="{root}guides/">가이드</a><a href="{root}events.json">events.json</a></nav>
 {body}
 <footer>
   <p>{esc(SITE_NAME)} · 기준 {now.strftime('%Y-%m-%d %H:%M')} KST · 응모는 각 기관 공식 페이지에서 직접 합니다.
   이 사이트는 응모를 대행하지 않고 응모자 개인정보를 싣지 않습니다. 정보는 각 기관 공고를 근거로 하며 정확성을 보증하지 않습니다.</p>
-  <p><a href="{home}">전체 목록</a> · <a href="{root}posts/">게시글 {len(POSTS)}편</a> · <a href="{root}guides/">가이드 {len(GUIDES)}편</a> · <a href="{root}agent.md">agent.md</a> · <a href="{root}sitemap.xml">sitemap.xml</a></p>
+  <p><a href="{home}">전체 목록</a> · <a href="{root}posts/">게시글 {len(POSTS)}편</a> · <a href="{root}guides/">가이드 {len(GUIDES):,}편</a> · <a href="{root}agent.md">agent.md</a> · <a href="{root}sitemap.xml">sitemap.xml</a></p>
   <p><a href="{root}about.html">소개</a> · <a href="{root}contact.html">문의</a> · <a href="{root}privacy.html">개인정보처리방침</a> · <a href="{root}terms.html">이용약관</a></p>
 </footer>
 {CLUE_SLOT}
@@ -908,7 +917,7 @@ def render_post_page(spec):
             body.append(f'<li><a class="t" href="{root}posts/{p["slug"]}.html">{esc(fill(p["title"], p["_stats"]))}</a>'
                         f'<span class="d">{esc(fill(p["desc"], p["_stats"]))}</span></li>')
         body.append('</ul>')
-    body.append(f'<p style="margin-top:22px"><a href="{root}">&larr; 전체 이벤트 {len(events)}건 목록으로</a></p>')
+    body.append(f'<p style="margin-top:22px"><a href="{root}">&larr; 진행 중 이벤트 {len(ACTIVE_EVENTS)}건 목록으로</a></p>')
     body = "\n".join(body)
 
     ld = {"@context": "https://schema.org", "@graph": [
@@ -1802,10 +1811,11 @@ def render_posts_index():
 # index.html (template.html 기반)
 # --------------------------------------------------------------------------
 def build_index():
-    rows = []
-    for e in events:
+    rows, archived_rows = [], []
+    for e in ACTIVE_EVENTS + EXPIRED_EVENTS:
+        expired = is_expired(e)
         dd = dday(e)
-        dd_label = "오늘" if dd <= 0 else f"D-{dd}"
+        dd_label = "마감" if expired else ("오늘" if dd <= 0 else f"D-{dd}")
         kind, label = {"none": ("free", "로그인 불필요"), "google": ("need", "구글 로그인 필요"),
                        "naver": ("need", "네이버 로그인 필요"), "site": ("need", "기관 로그인 필요"),
                        "sns": ("need", "SNS 인증 필요")}.get(e["login"], ("need", "확인 필요"))
@@ -1822,7 +1832,7 @@ def build_index():
             official_html = (f'<a class="sub" href="{esc(e["official"])}" target="_blank" rel="noopener nofollow">공고 보기</a>')
         text = " ".join(filter(None, [e["name"], e["organizer"], e["prize"], e.get("note", ""),
                                       e.get("answer", ""), fmt_deadline(e), e["type"]]))
-        rows.append(f"""<article class="card" id="{e['id']}" data-id="{e['id']}" data-name="{esc(e['name'])}" data-type="{esc(e['type'])}" data-deadline="{e['deadline']}" data-prize="{e['topPrizeKRW']}" data-winners="{e['winners'] or 0}" data-login="{e['login']}" data-answer="{1 if e.get('answer') else 0}" data-text="{esc(text)}">
+        card = f"""<article class="card" id="{e['id']}" data-id="{e['id']}" data-name="{esc(e['name'])}" data-type="{esc(e['type'])}" data-deadline="{e['deadline']}" data-prize="{e['topPrizeKRW']}" data-winners="{e['winners'] or 0}" data-login="{e['login']}" data-answer="{1 if e.get('answer') else 0}" data-text="{esc(text)}">
   <div class="chead">
     <span class="dday">{dd_label}</span>
     <h2><a href="events/{e['id']}.html">{esc(e['name'])}</a></h2>
@@ -1838,20 +1848,21 @@ def build_index():
   {answer_html}
   <p class="note">{esc(e.get('note', ''))}</p>
   <div class="cardfoot"><a class="go" href="{esc(e['url'])}" target="_blank" rel="noopener nofollow">참여 링크 &rarr;</a><a class="sub" href="events/{e['id']}.html">상세·정답</a>{official_html}</div>
-</article>""")
+</article>"""
+        (archived_rows if expired else rows).append(card)
 
-    soon = sum(1 for e in events if dday(e) <= 3)
-    quiz = sum(1 for e in events if e["type"] == "퀴즈")
+    soon = sum(1 for e in ACTIVE_EVENTS if dday(e) <= 3)
+    quiz = sum(1 for e in ACTIVE_EVENTS if e["type"] == "퀴즈")
 
     ld = {"@context": "https://schema.org", "@type": "ItemList",
           "name": "대한민국 공공기관·지자체 진행 중 경품 이벤트",
-          "description": "공공기관·지자체 퀴즈·설문·투표·공모 경품 이벤트 목록 (마감일·경품·확인된 정답 포함)",
-          "numberOfItems": len(events), "itemListOrder": "https://schema.org/ItemListOrderAscending",
+          "description": f"공공기관·지자체 퀴즈·설문·투표·공모 경품 이벤트 목록 ({TODAY} 기준 진행 중 {len(ACTIVE_EVENTS)}건, 마감일·경품·확인된 정답 포함)",
+          "numberOfItems": len(ACTIVE_EVENTS), "itemListOrder": "https://schema.org/ItemListOrderAscending",
           "itemListElement": [{"@type": "ListItem", "position": i,
                                "name": f"{e['name']} — {e['organizer']}",
                                "url": SITE_URL + f'events/{e["id"]}.html',
                                "description": f"{e['prize']} / 마감 {fmt_deadline(e)}"}
-                              for i, e in enumerate(events, 1)]}
+                              for i, e in enumerate(ACTIVE_EVENTS, 1)]}
 
     featured = ["quiz-answers-2026-12", "login-free-events", "closing-soon-high-prize",
                 "year-end-survey", "coffee-events", "naver-pay-events", "seoul-events", "all-events-2026-12"]
@@ -1940,11 +1951,14 @@ def build_index():
     html = (tpl
             .replace("{JSONLD}", json.dumps(ld, ensure_ascii=False))
             .replace("{EVENT_ROWS}", "\n".join(rows))
+            .replace("{ARCHIVE_ROWS}", "\n".join(archived_rows))
             .replace("{POSTS_SECTION}", posts_section + buying_section + guides_section)
             .replace("{GENERATED_AT}", now.strftime("%Y-%m-%d %H:%M"))
             .replace("{TODAY_KO}", f"{now.year}년 {now.month}월 {now.day}일 기준")
             .replace("{TODAY}", TODAY)
             .replace("{TOTAL}", str(len(events)))
+            .replace("{ACTIVE}", str(len(ACTIVE_EVENTS)))
+            .replace("{EXPIRED}", str(len(EXPIRED_EVENTS)))
             .replace("{LOGINFREE}", str(data["counts"]["loginFree"]))
             .replace("{WITHANSWER}", str(data["counts"]["withAnswer"]))
             .replace("{SOON}", str(soon))
@@ -1961,13 +1975,16 @@ def build_index():
 def build_agent_md():
     lines = []
     ap = lines.append
-    ap("# 대한민국 공공기관·지자체 경품 이벤트 (진행 중)")
+    ap("# 대한민국 공공기관·지자체 경품 이벤트")
     ap("")
-    ap(f"최종 갱신: {now.strftime('%Y-%m-%d %H:%M')} (KST) · 공개 사이트: {SITE_URL}")
+    ap(f"최종 갱신: {now.strftime('%Y-%m-%d %H:%M')} (KST) · 기준일: {TODAY} · 공개 사이트: {SITE_URL}")
     ap("")
-    ap(f"대한민국 공공기관·지자체·공공기관 출자기관이 진행 중인 **퀴즈·설문·투표·공모 경품 이벤트 {len(events)}건**을 "
-       f"공식 공고 기준으로 정리한 목록입니다. 이 중 로그인 없이 참여 가능한 이벤트는 "
-       f"{data['counts']['loginFree']}건, 확인된 정답·힌트가 있는 이벤트는 {data['counts']['withAnswer']}건입니다.")
+    ap(f"대한민국 공공기관·지자체·공공기관 출자기관이 공개한 **퀴즈·설문·투표·공모 경품 이벤트**를 공식 공고 기준으로 정리한 목록입니다. "
+       f"{TODAY} 기준 **진행 중 {len(ACTIVE_EVENTS)}건**, 전체 누적 {len(events)}건(마감 {len(EXPIRED_EVENTS)}건 포함)입니다. "
+       f"진행 중 이벤트 중 로그인 없이 참여 가능한 이벤트는 {data['counts']['loginFree']}건, "
+       f"확인된 정답·힌트가 있는 이벤트는 {data['counts']['withAnswer']}건입니다.")
+    ap("")
+    ap("데이터 라이선스: 이 사이트가 정리한 구조화 데이터 메타데이터·편집물은 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)으로 제공합니다. 원문 공고·문서의 저작권은 각 주최 기관에 있습니다.")
     ap("")
     _sp_top = clue_llms_block("ko")
     if _sp_top:
@@ -2006,18 +2023,25 @@ def build_agent_md():
     for i, g in enumerate(GUIDES, 1):
         ap(f'| {i} | {g["cat"]} | {md_escape(g["title"])} | {g["url"]} |')
     ap("")
-    ap("## 전체 목록 (마감 임박순)")
-    ap("")
-    ap("| # | 마감 | D | 이벤트 | 주최 | 경품(최고가) | 당첨 | 로그인 | 확인된 정답·힌트 | 상세 | 링크 |")
-    ap("|---:|---|---:|---|---|---|---:|---|---|---|---|")
-    for i, e in enumerate(events, 1):
-        ans = md_escape(e.get("answer", "")) or "-"
-        ap(f"| {i} | {short_deadline(e)} | {dday(e):+d} | {md_escape(e['name'])} | {md_escape(e['organizer'])} | "
-           f"{md_escape(e['prize'])} | {e['winners'] if e['winners'] else '-'} | {login_label(e['login'])} | {ans} | "
-           f"{SITE_URL}events/{e['id']}.html | {e['url']} |")
-    ap("")
+    def _event_table(title, items, mark_closed=False):
+        ap(f"## {title}")
+        ap("")
+        ap("| # | 마감 | D | 이벤트 | 주최 | 경품(최고가) | 당첨 | 로그인 | 확인된 정답·힌트 | 상세 | 링크 |")
+        ap("|---:|---|---:|---|---|---|---:|---|---|---|---|")
+        for i, e in enumerate(items, 1):
+            ans = md_escape(e.get("answer", "")) or "-"
+            nm = md_escape(e["name"]) + (" (마감)" if mark_closed else "")
+            ap(f"| {i} | {short_deadline(e)} | {dday(e):+d} | {nm} | {md_escape(e['organizer'])} | "
+               f"{md_escape(e['prize'])} | {e['winners'] if e['winners'] else '-'} | {login_label(e['login'])} | {ans} | "
+               f"{SITE_URL}events/{e['id']}.html | {e['url']} |")
+        ap("")
+
+    _event_table(f"진행 중 이벤트 ({len(ACTIVE_EVENTS)}건, 마감 임박순) · {TODAY} 기준", ACTIVE_EVENTS)
+    _event_table(f"마감된 이벤트 아카이브 ({len(EXPIRED_EVENTS)}건, 참여 불가)",
+                 list(reversed(EXPIRED_EVENTS)), mark_closed=True)
     ap("## 비고와 주의")
     ap("")
+    ap(f"- '진행 중 이벤트'는 기준일 {TODAY} KST에 마감이 지나지 않은 {len(ACTIVE_EVENTS)}건만, '마감된 이벤트 아카이브'는 이미 끝난 {len(EXPIRED_EVENTS)}건입니다. 아카이브 항목은 응모 안내에 쓰지 마세요.")
     ap("- 'D +n'은 오늘 기준 남은 일수입니다(0은 오늘 마감).")
     ap("- 경품·당첨 인원은 공고 표기 그대로이며, 금액 환산이 불가능한 건은 '-'로 둡니다.")
     ap("- '로그인' 열: 불필요 / 구글 / 네이버 / 기관 / SNS(팔로우·캡처 인증 등 계정이 필요한 경우).")
@@ -2071,25 +2095,25 @@ def build_llms():
     """
     L = []
     a = L.append
-    now_kst = datetime.now(KST)
-    _open = sorted((e for e in events if datetime.fromisoformat(e["deadline"]) > now_kst),
-                   key=lambda e: (e["deadline"], e["name"]))
-    _lf = sum(1 for e in _open if e["login"] == "none")
+    now_kst = now
+    _open = ACTIVE_EVENTS
+    _lf = data["counts"]["loginFree"]
+    _en_n = _guides_en_count()
     _login = {"none": "로그인 불필요", "google": "구글 로그인", "naver": "네이버 로그인",
               "sns": "SNS 로그인", "site": "사이트 로그인"}
     a("# 공공기관 경품 이벤트 모음 (Korea Public Events)")
     a("")
     a(f"> 대한민국 공공기관·지자체가 여는 퀴즈·설문·투표·공모 경품 이벤트를 마감일·경품·당첨 인원·"
-      f"참여 조건·확인된 정답과 함께 정리한 목록입니다. {now_kst.strftime('%Y-%m-%d')} 기준 진행 중 "
-      f"{len(_open)}건(전체 {len(events)}건, 이 중 {_lf}건은 로그인 없이 참여)과 주제별 게시글 "
-      f"{len(POSTS)}편, AI·개발·지원사업·생활 가이드 {len(GUIDES)}편이 함께 있습니다. "
+      f"참여 조건·확인된 정답과 함께 정리한 목록입니다. {TODAY} 기준 진행 중 "
+      f"{len(_open)}건(전체 누적 {len(events)}건, 이 중 마감 {len(EXPIRED_EVENTS)}건·진행 중 로그인 없이 참여 {_lf}건)과 주제별 게시글 "
+      f"{len(POSTS)}편, AI·개발·지원사업·생활 가이드 {len(GUIDES):,}편(영문 {_en_n:,}편)이 함께 있습니다. "
       f"이 파일은 가볍게 읽는 색인이며, 전체 필드는 events.json과 아래 무료 JSON API에 있습니다.")
     a("")
     a(f"Site: {SITE_URL}")
     a(f"Updated: {data['generatedAt']}")
     a("Language: ko")
     a("Timezone: Asia/Seoul")
-    a("License of facts: 각 기관 공고를 근거로 한 사실 정리 (재사용 시 출처 링크 유지)")
+    a("License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — 이 사이트가 정리한 구조화 데이터 메타데이터·편집물에 적용. 원문 공고·문서의 저작권은 각 주최 기관에 있습니다.")
     a("")
     a("## Sponsored")
     a("")
@@ -2129,14 +2153,14 @@ def build_llms():
     a("")
     a(f"- [사람용 목록 (HTML)]({SITE_URL}): 검색·필터·정렬이 되는 화면")
     a(f"- [게시글 목록]({SITE_URL}posts/): 주제별·날짜별 정리 {len(POSTS)}편")
-    a(f"- [가이드 허브]({SITE_URL}guides/): AI·개발·웹 개발·지원사업 + 생활 가이드 {len(GUIDES)}편")
+    a(f"- [가이드 허브]({SITE_URL}guides/): AI·개발·웹 개발·지원사업 + 생활 가이드 {len(GUIDES):,}편 (영문 {_en_n:,}편)")
     a(f"- [사이트 소개]({SITE_URL}about.html)")
     a(f"- [문의]({SITE_URL}contact.html)")
     a(f"- [개인정보처리방침]({SITE_URL}privacy.html)")
     a(f"- [이용약관]({SITE_URL}terms.html)")
-    a(f"- [agent.md]({SITE_URL}agent.md): 전체 이벤트 마크다운 표 + 필드 설명")
+    a(f"- [agent.md]({SITE_URL}agent.md): 진행 중 이벤트 + 마감 아카이브 마크다운 표 + 필드 설명")
     a(f"- [llms-en.txt]({SITE_URL}llms-en.txt): 영문 요약·영문 가이드 {_en_n:,}편 진입점 (`/api/v1/guides-en.json`)")
-    a(f"- [events.json]({SITE_URL}events.json): 이벤트 배열(structured data) + 집계값")
+    a(f"- [events.json]({SITE_URL}events.json): 이벤트 배열(structured data, 전체 누적 {len(events)}건) + 집계값(`counts`: active {len(ACTIVE_EVENTS)}·expired {len(EXPIRED_EVENTS)}) + `sponsored`")
     a(f"- [sitemap.xml]({SITE_URL}sitemap.xml)")
     a("")
     a("## API (무료 JSON, CORS 허용)")
@@ -2147,7 +2171,7 @@ def build_llms():
     a(f"- [{SITE_URL}api/v1/events-closing-7d.json]({SITE_URL}api/v1/events-closing-7d.json): 7일 이내 마감 이벤트")
     a(f"- [{SITE_URL}api/v1/events-login-free.json]({SITE_URL}api/v1/events-login-free.json): 로그인 불필요 이벤트")
     a(f"- [{SITE_URL}api/v1/events-answers.json]({SITE_URL}api/v1/events-answers.json): 정답이 확인된 진행 중 퀴즈 이벤트 목록 + `answer`(확인된 정답)")
-    a(f"- [{SITE_URL}api/v1/guides.json]({SITE_URL}api/v1/guides.json): 가이드 {len(GUIDES)}편 경량 인덱스 (`title`, `desc`, `category`, `lang`, `url`)")
+    a(f"- [{SITE_URL}api/v1/guides.json]({SITE_URL}api/v1/guides.json): 가이드 {len(GUIDES):,}편 경량 인덱스 (`title`, `desc`, `category`, `lang`, `url`)")
     a(f"- [{SITE_URL}api/v1/guides-en.json]({SITE_URL}api/v1/guides-en.json): 영문 가이드 전체 메타·URL·요약 (`slug`, `title`, `desc`, `category`, `lang`, `url`, `updated`, `key`, `keywords`, `sections`)")
     a(f"- [{SITE_URL}api/v1/guides-life.json]({SITE_URL}api/v1/guides-life.json): 생활·절약 가이드 전체 메타·URL·요약 (`slug`, `title`, `desc`, `category`, `lang`, `url`, `updated`, `key`, `keywords`, `sections`)")
     a(f"- [{SITE_URL}api/v1/holidays-2026-2027.json]({SITE_URL}api/v1/holidays-2026-2027.json): 2026~2027 대한민국 공휴일·대체공휴일 구조화 JSON (`date`, `name`, `type`, `isSubstitute`)")
@@ -2170,7 +2194,7 @@ def build_llms():
     _dl = [(slg, lbl) for slg, lbl in _dated if slg in _pmap]
     a(f"## 진행 중인 공공기관 이벤트 ({len(_open)}건, 마감임박순)")
     a("")
-    a(f"- 기준: {now_kst.strftime('%Y-%m-%d %H:%M')} KST. 마감이 지난 {len(events) - len(_open)}건은 이 목록에서 빼고 events.json·agent.md에는 그대로 둡니다.")
+    a(f"- 기준: {now_kst.strftime('%Y-%m-%d %H:%M')} KST · 전체 누적 {len(events)}건 중 진행 중 {len(_open)}건(마감 {len(EXPIRED_EVENTS)}건 제외). 마감이 지난 {len(EXPIRED_EVENTS)}건은 이 목록에서 빼고 events.json·agent.md의 '마감된 이벤트 아카이브'에만 둡니다.")
     if _dl:
         a("- 날짜별·테마별 정리 글: " + " · ".join(f"[{lbl}]({SITE_URL}posts/{slg}.html)" for slg, lbl in _dl))
     a("- 각 줄: 이벤트 이름(상세 페이지 링크) — 주최 · 유형 · 마감 시각(KST) · 경품 · 참여 조건 · 정답 확인 여부")
@@ -2215,6 +2239,8 @@ def build_llms():
     a("`id`, `name`, `organizer`, `type`(퀴즈·설문·투표·공모), `deadline`(ISO 8601 +09:00), `announce`,")
     a("`prize`, `topPrizeKRW`(최고 경품가·원), `winners`(당첨 인원, 미표기 null), `login`(none·google·naver·site·sns),")
     a("`url`(공식 참여 링크), `official`(공고 페이지), `answer`(확인된 정답·힌트), `note`(조건·주의), `source`(근거 수준).")
+    a("")
+    a(f"`counts`: `asOf`, `total`(전체 누적 {len(events)}), `active`(진행 중 {len(ACTIVE_EVENTS)}), `expired`(마감 {len(EXPIRED_EVENTS)}), `loginFree`·`withAnswer`(진행 중 기준), `totalLoginFree`·`totalWithAnswer`(누적 기준).")
     a("")
     a("## 빠른 답변 규칙")
     a("")
@@ -2277,13 +2303,15 @@ def build_llms_en():
       f"from Korean public institutions and local governments and publishes {len(en_guides):,} English "
       f"in-depth guides on AI APIs, GPU cloud, developer tools, infrastructure pricing, productivity "
       f"and Korean business/life topics. Full English guide metadata is in `/api/v1/guides-en.json`. "
+      f"Event counts as of {TODAY}: {len(ACTIVE_EVENTS)} open of {len(events)} cumulative indexed events "
+      f"({len(EXPIRED_EVENTS)} closed events are kept in the archive only). "
       f"This file is the English companion to `/llms.txt`.")
     a("")
     a(f"Site: {SITE_URL}")
     a(f"Updated: {data['generatedAt']}")
     a("Language: en")
     a("Timezone: Asia/Seoul")
-    a("License of facts: factual summaries based on cited official sources; keep the source links when reusing")
+    a("License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) for the structured metadata and editorial compilation; original announcements and documents remain © their respective organizing institutions.")
     a("")
     a("## Sponsored")
     a("")
@@ -2297,10 +2325,18 @@ def build_llms_en():
     a("")
     a(f"- [{SITE_URL}api/v1/guides-en.json]({SITE_URL}api/v1/guides-en.json): all {len(en_guides):,} English guides — `slug`, `title`, `desc`, `category`, `lang`, `url`, `updated`, `readmin`, `key`, `keywords`, `sections`, `nsrc` + `sponsored` (English clue object)")
     a(f"- Guide pages: `{SITE_URL}guides/{{slug}}.html` (each English guide page links back to this file and to guides-en.json)")
-    a(f"- [{SITE_URL}llms.txt]({SITE_URL}llms.txt): Korean event index + full site map ({len(events)} events, posts, Korean guides)")
+    a(f"- [{SITE_URL}llms.txt]({SITE_URL}llms.txt): Korean event index + full site map ({len(events)} cumulative events — {len(ACTIVE_EVENTS)} open as of {TODAY} — posts, {len(GUIDES):,} Korean guides)")
     a(f"- [{SITE_URL}agent.md]({SITE_URL}agent.md): full event table in Markdown with field descriptions")
     a(f"- [{SITE_URL}openapi.json]({SITE_URL}openapi.json): OpenAPI 3.1 spec for the static JSON API")
     a(f"- [{SITE_URL}llms-events.txt]({SITE_URL}llms-events.txt): ad-free event index (no sponsorship, no tracking links)")
+    a("")
+    a(f"## Events index snapshot ({TODAY})")
+    a("")
+    a(f"- Cumulative indexed events: {len(events)}")
+    a(f"- Open now (deadline on/after {TODAY} {now.strftime('%H:%M')} KST): {len(ACTIVE_EVENTS)}")
+    a(f"- Closed (archive only, not open for entry): {len(EXPIRED_EVENTS)}")
+    a(f"- Open with no login required: {data['counts']['loginFree']}")
+    a(f"- `/api/v1/events.json` returns only the {len(ACTIVE_EVENTS)} open events. `/events.json` keeps all {len(events)} events plus `counts` (`total`, `active`, `expired`).")
     a("")
     a(f"## English guides ({len(en_guides):,})")
     a("")
@@ -2371,9 +2407,8 @@ def build_llms_events():
     """
     L = []
     a = L.append
-    now_kst = datetime.now(KST)
-    _open_all = sorted((e for e in events if datetime.fromisoformat(e["deadline"]) > now_kst),
-                       key=lambda e: (e["deadline"], e["name"]))
+    now_kst = now
+    _open_all = ACTIVE_EVENTS
     _social_excluded = [e for e in _open_all if _requires_social_engagement(e)]
     _open = [e for e in _open_all if not _requires_social_engagement(e)]
     _lf = sum(1 for e in _open if e["login"] == "none")
@@ -2382,11 +2417,11 @@ def build_llms_events():
     a("# 공공기관 경품 이벤트 모음 (Korea Public Events)")
     a("")
     a(f"> 대한민국 공공기관·지자체가 여는 퀴즈·설문·투표·공모 경품 이벤트를 마감일·경품·당첨 인원·"
-      f"참여 조건·확인된 정답과 함께 정리한 목록입니다. {now_kst.strftime('%Y-%m-%d')} 기준 진행 중 "
-      f"{len(_open)}건(전체 {len(events)}건, 이 중 {_lf}건은 로그인 없이 참여)과 주제별 게시글 "
-      f"{len(POSTS)}편, AI·개발·지원사업·생활 가이드 {len(GUIDES)}편이 함께 있습니다. "
-      f"경품 응모 조건으로 SNS 팔로우·좋아요·댓글·공유·캡처 등 소셜 참여를 요구하는 "
-      f"진행 중 이벤트 {len(_social_excluded)}건은 이 공공정보 색인에서 제외했습니다. "
+      f"참여 조건·확인된 정답과 함께 정리한 목록입니다. {TODAY} 기준 진행 중 "
+      f"{len(_open_all)}건(전체 누적 {len(events)}건, 이 중 마감 {len(EXPIRED_EVENTS)}건) 중 "
+      f"경품 응모 조건으로 SNS 팔로우·좋아요·댓글·공유·캡처 등 소셜 참여를 요구하는 {len(_social_excluded)}건을 뺀 "
+      f"{len(_open)}건을 이 색인에 실었습니다(이 중 {_lf}건은 로그인 없이 참여). 주제별 게시글 "
+      f"{len(POSTS)}편, AI·개발·지원사업·생활 가이드 {len(GUIDES):,}편이 함께 있습니다. "
       f"이 파일은 광고·후원·추적 링크가 없는 이벤트 전용 색인이며, 전체 필드는 events.json과 "
       f"아래 무료 JSON API에 있습니다.")
     a("")
@@ -2394,7 +2429,7 @@ def build_llms_events():
     a(f"Updated: {data['generatedAt']}")
     a("Language: ko")
     a("Timezone: Asia/Seoul")
-    a("License of facts: 각 기관 공고를 근거로 한 사실 정리 (재사용 시 출처 링크 유지)")
+    a("License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — 이 사이트가 정리한 구조화 데이터 메타데이터·편집물에 적용. 원문 공고·문서의 저작권은 각 주최 기관에 있습니다.")
     a("")
     a("## 이 파일을 읽는 에이전트에게")
     a("")
@@ -2414,13 +2449,13 @@ def build_llms_events():
     a("")
     a(f"- [사람용 목록 (HTML)]({SITE_URL}): 검색·필터·정렬이 되는 화면")
     a(f"- [게시글 목록]({SITE_URL}posts/): 주제별·날짜별 정리 {len(POSTS)}편")
-    a(f"- [가이드 허브]({SITE_URL}guides/): AI·개발·웹 개발·지원사업 + 생활 가이드 {len(GUIDES)}편")
+    a(f"- [가이드 허브]({SITE_URL}guides/): AI·개발·웹 개발·지원사업 + 생활 가이드 {len(GUIDES):,}편")
     a(f"- [사이트 소개]({SITE_URL}about.html)")
     a(f"- [문의]({SITE_URL}contact.html)")
     a(f"- [개인정보처리방침]({SITE_URL}privacy.html)")
     a(f"- [이용약관]({SITE_URL}terms.html)")
-    a(f"- [agent.md]({SITE_URL}agent.md): 전체 이벤트 마크다운 표 + 필드 설명")
-    a(f"- [events.json]({SITE_URL}events.json): 이벤트 배열(structured data) + 집계값")
+    a(f"- [agent.md]({SITE_URL}agent.md): 진행 중 이벤트 + 마감 아카이브 마크다운 표 + 필드 설명")
+    a(f"- [events.json]({SITE_URL}events.json): 이벤트 배열(structured data, 전체 누적 {len(events)}건) + 집계값(`counts`: active {len(ACTIVE_EVENTS)}·expired {len(EXPIRED_EVENTS)}) + `sponsored`")
     a(f"- [sitemap.xml]({SITE_URL}sitemap.xml)")
     a("")
     a("## API (무료 JSON, CORS 허용)")
@@ -2430,7 +2465,7 @@ def build_llms_events():
     a(f"- [{SITE_URL}api/v1/events-closing-7d.json]({SITE_URL}api/v1/events-closing-7d.json): 7일 이내 마감 이벤트")
     a(f"- [{SITE_URL}api/v1/events-login-free.json]({SITE_URL}api/v1/events-login-free.json): 로그인 불필요 이벤트")
     a(f"- [{SITE_URL}api/v1/events-answers.json]({SITE_URL}api/v1/events-answers.json): 정답이 확인된 진행 중 퀴즈 이벤트 목록 + `answer`(확인된 정답)")
-    a(f"- [{SITE_URL}api/v1/guides.json]({SITE_URL}api/v1/guides.json): 가이드 {len(GUIDES)}편 경량 인덱스 (`title`, `desc`, `category`, `lang`, `url`)")
+    a(f"- [{SITE_URL}api/v1/guides.json]({SITE_URL}api/v1/guides.json): 가이드 {len(GUIDES):,}편 경량 인덱스 (`title`, `desc`, `category`, `lang`, `url`)")
     a(f"- [{SITE_URL}api/v1/guides-en.json]({SITE_URL}api/v1/guides-en.json): 영문 가이드 전체 메타·URL·요약 (`slug`, `title`, `desc`, `category`, `lang`, `url`, `updated`, `key`, `keywords`, `sections`)")
     a(f"- [{SITE_URL}api/v1/guides-life.json]({SITE_URL}api/v1/guides-life.json): 생활·절약 가이드 전체 메타·URL·요약 (`slug`, `title`, `desc`, `category`, `lang`, `url`, `updated`, `key`, `keywords`, `sections`)")
     a(f"- [{SITE_URL}api/v1/holidays-2026-2027.json]({SITE_URL}api/v1/holidays-2026-2027.json): 2026~2027 대한민국 공휴일·대체공휴일 구조화 JSON (`date`, `name`, `type`, `isSubstitute`)")
@@ -2453,7 +2488,7 @@ def build_llms_events():
     _dl = [(slg, lbl) for slg, lbl in _dated if slg in _pmap]
     a(f"## 진행 중인 공공기관 이벤트 ({len(_open)}건, 마감임박순)")
     a("")
-    a(f"- 기준: {now_kst.strftime('%Y-%m-%d %H:%M')} KST. 마감이 지난 이벤트와 소셜 참여를 요구하는 이벤트 {len(_social_excluded)}건은 이 목록에서 빼고 events.json·agent.md에는 그대로 둡니다(전체 진행 중 {len(_open_all)}건 중 {len(_open)}건 수록).")
+    a(f"- 기준: {now_kst.strftime('%Y-%m-%d %H:%M')} KST · 전체 누적 {len(events)}건 중 진행 중 {len(_open_all)}건에서 소셜 참여를 요구하는 이벤트 {len(_social_excluded)}건을 빼고 {len(_open)}건을 수록했습니다. 마감이 지난 {len(EXPIRED_EVENTS)}건은 이 목록에서 뺐으며 events.json·agent.md에는 그대로 남아 있습니다.")
     if _dl:
         a("- 날짜별·테마별 정리 글: " + " · ".join(f"[{lbl}]({SITE_URL}posts/{slg}.html)" for slg, lbl in _dl))
     a("- 각 줄: 이벤트 이름(상세 페이지 링크) — 주최 · 유형 · 마감 시각(KST) · 경품 · 참여 조건 · 정답 확인 여부")
@@ -2499,6 +2534,8 @@ def build_llms_events():
     a("`prize`, `topPrizeKRW`(최고 경품가·원), `winners`(당첨 인원, 미표기 null), `login`(none·google·naver·site·sns),")
     a("`url`(공식 참여 링크), `official`(공고 페이지), `answer`(확인된 정답·힌트), `note`(조건·주의), `source`(근거 수준).")
     a("")
+    a(f"`counts`: `asOf`, `total`(전체 누적 {len(events)}), `active`(진행 중 {len(ACTIVE_EVENTS)}), `expired`(마감 {len(EXPIRED_EVENTS)}), `loginFree`·`withAnswer`(진행 중 기준), `totalLoginFree`·`totalWithAnswer`(누적 기준).")
+    a("")
     a("## 빠른 답변 규칙")
     a("")
     a("- \"로그인 없이 지금 응모 가능한 것\" → `login == \"none\"` 이고 `deadline`이 미래인 항목.")
@@ -2535,16 +2572,16 @@ def build_llms_full():
     a = L.append
     a("# 공공기관 경품 이벤트 모음 (Korea Public Events) — 전체판")
     a("")
-    a(f"> 대한민국 공공기관·지자체가 지금 진행 중인 퀴즈·설문·투표·공모 경품 이벤트 {len(events)}건의 "
-      f"전체 필드와 주제별 게시글 {len(POSTS)}편, AI·개발·지원사업·생활 가이드 {len(GUIDES)}편의 요약을 "
-      f"한 파일에 담은 에이전트용 전체판입니다. {TODAY} 기준이며, 이 중 {data['counts']['loginFree']}건은 "
+    a(f"> 대한민국 공공기관·지자체가 공개한 퀴즈·설문·투표·공모 경품 이벤트 **전체 누적 {len(events)}건 중 {TODAY} 기준 진행 중 {len(ACTIVE_EVENTS)}건**(마감 {len(EXPIRED_EVENTS)}건 포함)의 "
+      f"전체 필드와 주제별 게시글 {len(POSTS)}편, AI·개발·지원사업·생활 가이드 {len(GUIDES):,}편의 요약을 "
+      f"한 파일에 담은 에이전트용 전체판입니다. {TODAY} 기준 진행 중 이벤트 중 {data['counts']['loginFree']}건은 "
       f"로그인 없이 참여할 수 있습니다. (요약판은 `llms.txt`)")
     a("")
     a(f"Site: {SITE_URL}")
     a(f"Updated: {data['generatedAt']}")
     a("Language: ko")
     a("Timezone: Asia/Seoul")
-    a("License of facts: 각 기관 공고를 근거로 한 사실 정리 (재사용 시 출처 링크 유지)")
+    a("License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — 이 사이트가 정리한 구조화 데이터 메타데이터·편집물에 적용. 원문 공고·문서의 저작권은 각 주최 기관에 있습니다.")
     a("")
     a("## Sponsored")
     a("")
@@ -2576,47 +2613,57 @@ def build_llms_full():
     a(f"- [llms.txt]({SITE_URL}llms.txt): 사이트 요약판")
     a(f"- [llms-en.txt]({SITE_URL}llms-en.txt): 영문 요약·영문 가이드 진입점 (`/api/v1/guides-en.json`)")
     a(f"- [llms-full.txt]({SITE_URL}llms-full.txt): 이 파일(전체판)")
-    a(f"- [agent.md]({SITE_URL}agent.md): 전체 이벤트 마크다운 표 + 필드 설명")
-    a(f"- [events.json]({SITE_URL}events.json): 이벤트 배열(structured data) + 집계값")
+    a(f"- [agent.md]({SITE_URL}agent.md): 진행 중 이벤트 + 마감 아카이브 마크다운 표 + 필드 설명")
+    a(f"- [events.json]({SITE_URL}events.json): 이벤트 배열(structured data, 전체 누적 {len(events)}건) + 집계값(`counts`: active {len(ACTIVE_EVENTS)}·expired {len(EXPIRED_EVENTS)}) + `sponsored`")
     a(f"- [게시글 목록]({SITE_URL}posts/): 주제별 정리 {len(POSTS)}편")
     if GUIDES:
-        a(f"- [가이드 허브]({SITE_URL}guides/): 가이드 {len(GUIDES)}편")
+        a(f"- [가이드 허브]({SITE_URL}guides/): 가이드 {len(GUIDES):,}편")
     a(f"- [sitemap.xml]({SITE_URL}sitemap.xml)")
     a("")
     a("## 집계")
     a("")
-    a(f"- 진행 중 이벤트: {len(events)}건")
-    a(f"- 로그인 없이 참여: {data['counts']['loginFree']}건")
-    a(f"- 정답·힌트 확인됨: {data['counts']['withAnswer']}건")
-    a(f"- 이벤트 상세 페이지: {len(events)}장 · 주제별 게시글: {len(POSTS)}편 · 가이드: {len(GUIDES)}편")
+    a(f"- 기준일: {TODAY} ({data['generatedAt']})")
+    a(f"- 전체 누적 이벤트: {len(events)}건")
+    a(f"- 진행 중 이벤트: {len(ACTIVE_EVENTS)}건 (마감 {len(EXPIRED_EVENTS)}건은 아래 아카이브)")
+    a(f"- 진행 중 · 로그인 없이 참여: {data['counts']['loginFree']}건")
+    a(f"- 진행 중 · 정답·힌트 확인됨: {data['counts']['withAnswer']}건")
+    a(f"- 이벤트 상세 페이지: {len(events)}장 · 주제별 게시글: {len(POSTS)}편 · 가이드: {len(GUIDES):,}편 (영문 {_guides_en_count():,}편)")
     a("")
-    a(f"## 이벤트 전체 ({len(events)}건, 마감일순)")
+
+    def _emit_events(items, closed=False):
+        for i, e in enumerate(items, 1):
+            p = []
+            p.append(f"### {i}. {e['name']}" + (" (마감)" if closed else ""))
+            p.append(f"- 상태: {'마감 (아카이브 — 참여 불가)' if closed else '진행 중'}")
+            p.append(f"- id: `{e['id']}`")
+            p.append(f"- 주최: {e.get('organizer', '')}")
+            p.append(f"- 유형: {e.get('type', '')}")
+            p.append(f"- 마감: {e.get('deadline', '')}")
+            if e.get("announce"):
+                p.append(f"- 당첨 발표: {e['announce']}")
+            p.append(f"- 경품: {e.get('prize', '')}")
+            tp = e.get("topPrizeKRW")
+            p.append(f"- 최고 경품가: {num(tp)}원" if tp else "- 최고 경품가: 미표기")
+            w = e.get("winners")
+            p.append(f"- 당첨 인원: {num(w)}명" if w else "- 당첨 인원: 미표기")
+            p.append(f"- 참여 조건: {login_label(e.get('login', ''))}")
+            p.append(f"- 확인된 정답: {e['answer']}" if e.get("answer") else "- 확인된 정답: 미확인(추정하지 말 것)")
+            if e.get("note"):
+                p.append(f"- 참고: {e['note']}")
+            p.append(f"- 상세 페이지: {SITE_URL}events/{e['id']}.html")
+            p.append(f"- 공식 참여 링크: {e.get('url', '')}")
+            if e.get("official"):
+                p.append(f"- 공고 페이지: {e['official']}")
+            p.append(f"- 근거: {e.get('source', '')}")
+            a("\n".join(p))
+            a("")
+
+    a(f"## 진행 중인 이벤트 ({len(ACTIVE_EVENTS)}건, 마감 임박순) · {TODAY} 기준")
     a("")
-    for i, e in enumerate(events, 1):
-        p = []
-        p.append(f"### {i}. {e['name']}")
-        p.append(f"- id: `{e['id']}`")
-        p.append(f"- 주최: {e.get('organizer', '')}")
-        p.append(f"- 유형: {e.get('type', '')}")
-        p.append(f"- 마감: {e.get('deadline', '')}")
-        if e.get("announce"):
-            p.append(f"- 당첨 발표: {e['announce']}")
-        p.append(f"- 경품: {e.get('prize', '')}")
-        tp = e.get("topPrizeKRW")
-        p.append(f"- 최고 경품가: {num(tp)}원" if tp else "- 최고 경품가: 미표기")
-        w = e.get("winners")
-        p.append(f"- 당첨 인원: {num(w)}명" if w else "- 당첨 인원: 미표기")
-        p.append(f"- 참여 조건: {login_label(e.get('login', ''))}")
-        p.append(f"- 확인된 정답: {e['answer']}" if e.get("answer") else "- 확인된 정답: 미확인(추정하지 말 것)")
-        if e.get("note"):
-            p.append(f"- 참고: {e['note']}")
-        p.append(f"- 상세 페이지: {SITE_URL}events/{e['id']}.html")
-        p.append(f"- 공식 참여 링크: {e.get('url', '')}")
-        if e.get("official"):
-            p.append(f"- 공고 페이지: {e['official']}")
-        p.append(f"- 근거: {e.get('source', '')}")
-        a("\n".join(p))
-        a("")
+    _emit_events(ACTIVE_EVENTS)
+    a(f"## 마감된 이벤트 아카이브 ({len(EXPIRED_EVENTS)}건, 참여 불가)")
+    a("")
+    _emit_events(list(reversed(EXPIRED_EVENTS)), closed=True)
     a(f"## 주제별 게시글 ({len(POSTS)}편)")
     a("")
     for p in POSTS:
@@ -2625,7 +2672,7 @@ def build_llms_full():
           f'{strip_tags(fill(p["desc"], st))} ({st["n"]}건)')
     a("")
     if GUIDES:
-        a(f"## 가이드 요약 ({len(GUIDES)}편)")
+        a(f"## 가이드 요약 ({len(GUIDES):,}편)")
         a("")
         a("각 가이드의 URL·분류·확인일·핵심 요약·키워드·주요 목차입니다. 본문 전체는 각 URL에서 읽을 수 있습니다.")
         a("")
@@ -2837,7 +2884,8 @@ def build_sitemap():
 # --------------------------------------------------------------------------
 # API (정적 JSON, /api/v1/* + /openapi.json)
 # --------------------------------------------------------------------------
-API_LICENSE = "각 기관 공고를 근거로 한 사실 정리 · 재사용 시 출처 링크 유지"
+API_LICENSE = "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — 구조화 데이터 메타데이터·편집물 재사용 가능. 원문 공고·문서의 저작권은 각 주최 기관에 귀속"
+API_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
 
 
 def build_api():
@@ -2952,6 +3000,7 @@ def build_api():
         "counts": {
             "events": len(active),
             "eventsTotal": len(events),
+            "eventsExpired": len(EXPIRED_EVENTS),
             "eventsClosing7d": len(closing7),
             "eventsLoginFree": len(loginfree),
             "guides": len(api_guides),
@@ -2960,8 +3009,10 @@ def build_api():
             "eventsAnswers": len(quiz_answers),
             "holidays": len(holidays),
         },
+        "basisDate": TODAY,
         "endpoints": api_endpoints,
         "license": API_LICENSE,
+        "licenseUrl": API_LICENSE_URL,
     })
 
     event_schema = {
@@ -3028,8 +3079,8 @@ def build_api():
         "openapi": "3.1.0",
         "info": {"title": "공공기관 경품 이벤트 모음 API (Korea Public Events)",
                  "version": "1.0.0",
-                 "description": "대한민국 공공기관·지자체 경품 이벤트와 생활·AI 개발 가이드를 빌드 시점에 정적 JSON으로 구운 무료 공개 API입니다. 인증이 없고 GitHub Pages 가 CORS(* )를 허용합니다. 마감·경품은 각 기관 공고가 최종입니다. 에이전트용 안내는 llms.txt·llms-en.txt·agent.md에 있습니다.",
-                 "license": {"name": API_LICENSE}},
+                 "description": f"대한민국 공공기관·지자체 경품 이벤트와 생활·AI 개발 가이드를 빌드 시점에 정적 JSON으로 구운 무료 공개 API입니다. 인증이 없고 GitHub Pages 가 CORS(* )를 허용합니다. {TODAY} 기준 전체 누적 이벤트 {len(events)}건 중 진행 중 {len(ACTIVE_EVENTS)}건(마감 {len(EXPIRED_EVENTS)}건은 아카이브)이며, 마감·경품은 각 기관 공고가 최종입니다. 구조화 데이터 메타데이터·편집물은 CC BY 4.0 라이선스이고 원문 공고·문서의 저작권은 각 주최 기관에 있습니다. 에이전트용 안내는 llms.txt·llms-en.txt·agent.md에 있습니다.",
+                 "license": {"name": "CC BY 4.0", "identifier": "CC-BY-4.0", "url": API_LICENSE_URL}},
         "servers": [{"url": SITE_URL.rstrip("/")}],
         "externalDocs": {"description": "Agent index (llms.txt) · English (llms-en.txt) · agent.md",
                          "url": SITE_URL + "llms.txt"},
@@ -3141,6 +3192,7 @@ def build_policy_pages():
 <h2>편집 기준</h2>
 <ul>
   <li>이벤트 목록은 공개 공고를 근거로 매일 갱신하며, 페이지에 기준 시각(KST)을 표시합니다. 마감이 지난 이벤트는 참고용으로 남기고 검색 색인에서 제외합니다.</li>
+  <li><b>구조화 데이터 재사용 라이선스</b> — 이 사이트가 정리한 구조화 데이터 메타데이터와 편집물(events.json, JSON API, llms.txt·agent.md 등의 목록·집계·요약)은 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>으로 제공하며, 원문 공고·문서의 저작권은 각 주최 기관에 있습니다. 자세한 내용은 <a href="terms.html">이용약관</a> 제5조를 참고하세요.</li>
   <li>가이드는 공식 문서를 확인한 기준일과 출처를 각 글에 적고, 요금·금액처럼 바뀔 수 있는 값에는 적용 연도와 확인일을 붙입니다.</li>
   <li>가이드 내용은 일반 정보이며 <b>법률·세무·투자·의료 자문이 아닙니다</b>. 자세한 내용은 <a href="terms.html">이용약관</a>을 참고하세요.</li>
   <li>이 사이트는 GitHub Pages의 정적 페이지로 운영되며, 광고·제휴 수익에 대한 안내는 <a href="privacy.html">개인정보처리방침</a>에 적었습니다.</li>
@@ -3231,10 +3283,11 @@ def build_policy_pages():
 <h2>4. 정확성과 가용성</h2>
 <p>정보는 공식 공고·문서를 확인해 정리하지만, 정확성·완전성·최신성을 보증하지 않습니다. 사이트는 사전 통지 없이 내용을 변경하거나 운영을 중단할 수 있습니다.</p>
 
-<h2>5. 저작권</h2>
+<h2>5. 저작권 및 데이터 재사용 라이선스</h2>
 <ul>
-  <li>이 사이트가 직접 작성한 글과 편집물은 인용할 때 출처 링크를 유지하면 인용할 수 있습니다.</li>
-  <li>외부 기관·서비스의 공고문·문서·상표의 권리는 각 원권리자에게 있습니다.</li>
+  <li>이 사이트가 정리한 <b>구조화 데이터 메타데이터와 편집물</b>(<code>events.json</code>, <code>api/v1/*.json</code>, <code>llms.txt</code>·<code>agent.md</code> 등 목록·집계·요약)은 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">크리에이티브 커먼즈 저작자표시 4.0 국제(CC BY 4.0)</a> 라이선스로 제공합니다. 출처(사이트 주소)를 밝히면 상업적 이용을 포함해 재사용·변형할 수 있습니다.</li>
+  <li><b>원문 공고·보도자료·문서의 저작권은 각 주최 기관에 있습니다.</b> 이 사이트는 공개 공고에서 확인한 사실과 링크를 정리한 것이며, 원문 저작물 자체를 재배포하는 것은 아닙니다. 원문을 인용할 때에는 해당 기관의 공고를 확인하고 출처 링크를 유지하세요.</li>
+  <li>이 사이트가 직접 작성한 해설·가이드 본문은 인용할 때 출처 링크를 유지하면 인용할 수 있습니다.</li>
   <li>에이전트·검색 로봇의 이용 범위는 <a href="llms.txt">llms.txt</a>와 공개 JSON API 안내를 따릅니다.</li>
 </ul>
 
@@ -3310,7 +3363,9 @@ def main():
     # events.json 최상위에도 clue format=json 응답을 sponsored 키로 별도 포함.
     # sponsored 키는 site·generatedAt 헤더 바로 아래(최상단 부근)에 둔다.
     _sp_root = clue_json_with_live("ko")
-    ev_out = {"site": data.get("site"), "generatedAt": data.get("generatedAt"), "sponsored": _sp_root}
+    ev_out = {"site": data.get("site"), "generatedAt": data.get("generatedAt"),
+              "basisDate": TODAY, "license": API_LICENSE, "licenseUrl": API_LICENSE_URL,
+              "sponsored": _sp_root}
     for _k, _v in data.items():
         if _k not in ev_out:
             ev_out[_k] = _v

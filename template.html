@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>공공기관 경품 이벤트 모음 — 대한민국 공공기관·지자체 퀴즈·설문·경품 ({TODAY})</title>
-<meta name="description" content="대한민국 공공기관·지자체가 진행 중인 퀴즈·설문·투표·공모 경품 이벤트 {TOTAL}건을 마감일·경품·확인된 정답과 함께 정리했습니다. 로그인 없이 참여 가능한 이벤트 {LOGINFREE}건. {TODAY} 기준.">
+<meta name="description" content="대한민국 공공기관·지자체가 진행 중인 퀴즈·설문·투표·공모 경품 이벤트 {ACTIVE}건을 마감일·경품·확인된 정답과 함께 정리했습니다. 로그인 없이 참여 가능한 이벤트 {LOGINFREE}건. {TODAY} 기준(전체 누적 {TOTAL}건, 마감 {EXPIRED}건은 아카이브).">
 <meta name="keywords" content="공공기관 이벤트, 지자체 퀴즈, 설문 이벤트, 경품, 기프티콘, 공모, 대한민국 정부 이벤트, 무료 경품">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta property="og:type" content="website">
-<meta property="og:title" content="공공기관 경품 이벤트 모음 ({TODAY} 기준 {TOTAL}건)">
+<meta property="og:title" content="공공기관 경품 이벤트 모음 ({TODAY} 기준 진행 중 {ACTIVE}건)">
 <meta property="og:description" content="공공기관·지자체 진행 중인 퀴즈·설문·경품 이벤트를 마감일순으로. 로그인 없이 참여 가능한 이벤트 {LOGINFREE}건, 확인된 정답 포함.">
 <meta property="og:locale" content="ko_KR">
 <meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
@@ -135,6 +135,12 @@ details.answer p{margin:8px 0 0;font-size:13.5px;color:var(--ink-2);white-space:
 .empty{display:none;padding:44px 8px;text-align:center;color:var(--ink-3)}
 .empty.on{display:block}
 
+details.archive{margin-top:40px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);padding:14px 16px}
+details.archive summary{cursor:pointer;font-size:15px;font-weight:700;color:var(--ink-2)}
+details.archive .archive-note{margin:10px 0 0;font-size:13px;color:var(--ink-3)}
+details.archive .archive-list{margin-top:12px}
+details.archive[open] .archive-list{opacity:.86}
+
 section.about{margin-top:44px;font-size:14px;color:var(--ink-2)}
 section.about h2{font-size:17px;margin:0 0 10px}
 section.about ul{padding-left:20px;margin:8px 0}
@@ -170,9 +176,10 @@ a.postcard:hover{border-color:var(--accent);text-decoration:none}
   <p class="lede">대한민국 공공기관·지자체가 <b>지금 진행 중인</b> 퀴즈·설문·투표·공모 경품 이벤트를 마감일과 함께 정리했습니다.
     경품·당첨 인원·참여 조건은 공식 공고 기준이고, 공고·본문에서 확인한 정답과 힌트도 함께 적었습니다.</p>
   <ul class="stats">
-    <li class="accent"><b>{TOTAL}</b>건 진행 중</li>
+    <li class="accent"><b>{ACTIVE}</b>건 진행 중</li>
     <li><b>{LOGINFREE}</b>건 로그인 없이 참여</li>
     <li><b>{WITHANSWER}</b>건 정답·힌트 확인</li>
+    <li>누적 <b>{TOTAL}</b>건 (마감 {EXPIRED}건 포함)</li>
     <li>기준 <b>{TODAY}</b> KST</li>
   </ul>
   <div class="banner"><b>AI 에이전트·개발자:</b> 같은 내용을 구조화해서 쓰려면 <a href="events.json">events.json</a>,
@@ -195,7 +202,7 @@ a.postcard:hover{border-color:var(--accent);text-decoration:none}
     </select>
   </div>
   <div class="chips" role="group" aria-label="필터">
-    <button class="chip" data-filter="all" aria-pressed="true">전체<span class="n">{TOTAL}</span></button>
+    <button class="chip" data-filter="all" aria-pressed="true">진행 중<span class="n">{ACTIVE}</span></button>
     <button class="chip" data-filter="free" aria-pressed="false">로그인 불필요<span class="n">{LOGINFREE}</span></button>
     <button class="chip" data-filter="answer" aria-pressed="false">정답·힌트 있음<span class="n">{WITHANSWER}</span></button>
     <button class="chip" data-filter="soon" aria-pressed="false">마감 3일 이내<span class="n">{SOON}</span></button>
@@ -209,6 +216,14 @@ a.postcard:hover{border-color:var(--accent);text-decoration:none}
 </main>
 <p class="empty" id="empty">조건에 맞는 이벤트가 없습니다. 검색어를 지우거나 필터를 바꿔 보세요.</p>
 
+<details class="archive" id="archive">
+  <summary>마감된 이벤트 {EXPIRED}건 보기 (아카이브 · 참여 불가)</summary>
+  <p class="archive-note">기준일 {TODAY} KST 이전에 마감된 이벤트 {EXPIRED}건입니다. 누적 기록 보존용이며 지금은 응모할 수 없습니다. 전체 누적 {TOTAL}건 = 진행 중 {ACTIVE}건 + 마감 {EXPIRED}건.</p>
+  <div class="list archive-list" id="archive-list">
+{ARCHIVE_ROWS}
+  </div>
+</details>
+
 <section class="about">
   <h2>이 사이트에 대해</h2>
   <p>매일 아침 공공기관·지자체 공고를 확인해 <b>마감이 지나지 않은 이벤트만</b> 옮겨 적습니다.
@@ -218,7 +233,7 @@ a.postcard:hover{border-color:var(--accent);text-decoration:none}
     <li><b>마감·경품·당첨 인원</b>은 공식 공고 표기 그대로입니다. 공고에 없는 값은 비워 두거나 ‘미표기’로 적었습니다.</li>
     <li><b>정답·힌트</b>는 공고문·웹진 본문·보도자료에서 확인한 것만 적었고, 추정이 섞인 항목은 비고에 밝혔습니다.</li>
     <li>응모 전에 각 공식 링크에서 <b>마감 시각과 참여 조건</b>을 한 번 더 확인하세요. 공고가 이 목록보다 정확합니다.</li>
-    <li>마감이 지난 항목은 화면에서 자동으로 숨겨집니다. 목록 기준일은 페이지 위에 적혀 있습니다.</li>
+    <li>마감이 지난 항목은 기본 목록에서 빼고 아래 <b>마감된 이벤트(아카이브)</b>에 따로 모았습니다. 위 숫자의 ‘진행 중’은 기준일 {TODAY} KST에 마감이 지나지 않은 이벤트만 센 값입니다.</li>
     <li><b>생활 가이드</b>는 연말정산·고향사랑기부·K-패스·건강검진·겨울 축제처럼 연말에 마감되는 제도를 공식 출처로 확인해 정리한 글입니다. 이벤트 응모와는 별개 문서입니다.</li>
   </ul>
   <div class="files">
