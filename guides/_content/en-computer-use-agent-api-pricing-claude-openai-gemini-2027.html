@@ -1,0 +1,118 @@
+<p class="lead">All three frontier vendors now ship computer use as a <b>tool attached to a general-purpose model</b>, with no separate tool fee — so the price of an agent that clicks through a browser is the token bill of resending a growing transcript and a screenshot on every step. In December 2026 that makes a 40-step task cost anything from <b>$0.02 on Claude Haiku 5.5 with caching</b> to <b>$5.05 on Claude Sonnet 5.5 at 1080p without caching</b>. OpenAI's <code>computer-use-preview</code> and Google's <code>gemini-2.5-computer-use-preview</code> were both shut down in July 2026; today OpenAI bills the <code>computer</code> tool in the Responses API at model rates (gpt-6.2 Sol $2/$10, gpt-6.3 Astra $8/$40, gpt-6 Luna $0.10/$0.50), Anthropic's <code>computer_toolset_20260801</code> adds ~4,500 input tokens per request, and Google's <code>computer_use</code> tool (GA 30 October 2026) runs on Gemini 3.8 Flash ($0.75/$3.75 through 31 December 2026, then $1.50/$7.50) or Gemini 4 Hydrogen ($1.50/$7.50).</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · LeanOps computer-use API cost (19 Aug 2026, updated) · Pick Right computer-use API survey (25 Nov 2026) · 9io computer-use APIs compared (20 Nov 2026) · Claude pricing docs · OpenAI API pricing · Gemini API pricing</dd></div>
+  <div><dt>OpenAI</dt><dd><code>computer</code> tool in the Responses API (GA); <code>computer-use-preview</code> shut down 23 Jul 2026 · no tool fee; screenshots bill as image input · gpt-6 Luna <b>$0.10/$0.50</b> · gpt-6.1 Terra $1/$5 · gpt-6.2 Sol <b>$2/$10</b> (cached $0.10) · gpt-6.3 Astra $8/$40 (cached $0.40) · Agents API (public beta) has a hosted browser billed at container rates</dd></div>
+  <div><dt>Anthropic</dt><dd><code>computer_toolset_20260801</code> and <code>browser_toolset_20260801</code> (no beta header) · no tool fee; toolset adds <b>~4,500 input tokens per request</b> · Haiku 5.5 <b>$0.10/$0.50</b> (prompts ≤100K; $0.50/$2.50 above) · Sonnet 5.5 <b>$2/$10</b> · Opus 5.5 $4/$20 · Fable 5.2 $8/$40 · cache read $0.01 / $0.10 / $0.20 / $0.20 per 1M · 5-min cache write 1.25×</dd></div>
+  <div><dt>Google</dt><dd><code>computer_use</code> tool (Interactions and GenerateContent APIs), GA since 30 Oct 2026; <code>gemini-2.5-computer-use-preview-10-2025</code> shut down 28 Jul 2026 · no tool fee; not on the free tier · Gemini 3.8 Flash <b>$0.75/$3.75</b> through 31 Dec 2026 → <b>$1.50/$7.50</b> from 1 Jan 2027 · Gemini 4 Hydrogen $1.50/$7.50 · Carbon $4/$20 · screenshots ~1,120 tokens default, 2,240 at <code>ultra_high</code></dd></div>
+  <div><dt>Toolset overhead</dt><dd>OpenAI and Google do not publish a token count for their computer-use tool definitions; Anthropic's toolset adds ~4,500 input tokens per request. Check the <code>usage</code> object on your first real request</dd></div>
+  <div><dt>Screenshot tokens</dt><dd>Claude counts 28-pixel patches: ceil(w/28) × ceil(h/28) → 1440×900 = <b>1,716</b> tokens; 1280×720 = <b>1,196</b>. OpenAI counts 32-pixel patches (×1.2 for some models): 1440×900 ≈ 1,566. Gemini ≈ 1,120 per image (2,240 at ultra_high)</dd></div>
+  <div><dt>Quadratic growth</dt><dd>Each step resends the whole transcript: a 50-step task costs about <b>3.7×</b> a 25-step task, not 2× · caching the repeated prefix is the biggest lever</dd></div>
+  <div><dt>Retired models</dt><dd>OpenAI <code>computer-use-preview</code> (23 Jul 2026) · Google <code>gemini-2.5-computer-use-preview</code> (28 Jul 2026) · Anthropic never had a dedicated model and did not retire anything</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="table">1. The three computer-use APIs side by side (December 2026)</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>OpenAI</th><th>Anthropic (Claude)</th><th>Google (Gemini)</th></tr></thead>
+<tbody>
+<tr><td class="n">Tool</td><td><code>computer</code> (Responses API); <code>computer_use</code> in Agents API</td><td><code>computer_toolset_20260801</code> / <code>browser_toolset_20260801</code></td><td><code>computer_use</code> in Interactions / GenerateContent</td></tr>
+<tr><td class="n">Status</td><td>Tool GA; Agents API public beta</td><td>No beta header; SDK toolset classes in beta</td><td>GA since 30 Oct 2026</td></tr>
+<tr><td class="n">Who acts</td><td>Your code, or OpenAI's hosted browser in the Agents API</td><td>Your code, always</td><td>Your code, always</td></tr>
+<tr><td class="n">Cheapest model</td><td>gpt-6 Luna $0.10/$0.50</td><td>Haiku 5.5 $0.10/$0.50 (≤100K)</td><td>Gemini 3.5 Flash-Lite $0.30/$2.50 (supporting)</td></tr>
+<tr><td class="n">Mid model</td><td>gpt-6.2 Sol $2/$10</td><td>Sonnet 5.5 $2/$10</td><td>Gemini 4 Hydrogen $1.50/$7.50 · 3.8 Flash $0.75/$3.75 → $1.50/$7.50</td></tr>
+<tr><td class="n">Top model</td><td>gpt-6.3 Astra $8/$40</td><td>Opus 5.5 $4/$20 · Fable 5.2 $8/$40</td><td>Gemini 4 Carbon $4/$20</td></tr>
+<tr><td class="n">Extra fee</td><td>None stated; screenshots as image input</td><td>None; toolset ~4,500 input tokens/request</td><td>None stated; not on free tier</td></tr>
+<tr><td class="n">Caching</td><td>Cached input 5–10% ($0.10 on Sol, $0.01 on Luna); writes 1.25×</td><td>Cache reads 5% on Sonnet/Opus ($0.10/$0.20), 10% on Haiku ($0.01); 5-min write 1.25×</td><td>Implicit caching only; cached input $0.075 (3.8 Flash/Hydrogen) / $0.20 (Carbon)</td></tr>
+<tr><td class="n">Environments</td><td>Your browser/desktop or OpenAI-hosted browser</td><td>Your desktop or your browser</td><td>Browser, desktop or Android device</td></tr>
+</tbody></table></div>
+
+<h2 id="steps">2. Cost per task: 25-step and 50-step tasks</h2>
+<p>Vendors do not publish a per-task price, so model it. Assume a <b>25-step task</b> with 4,500 input tokens of tool overhead per request, ~1,800 tokens added to the running transcript per step (a ~1,500-token screenshot plus action text) and 300 output tokens per step. Because every step resends everything before it, input = 25 × 4,500 + 1,800 × (1 + … + 25) = <b>697,500 tokens</b>, output = 7,500 tokens, with no caching.</p>
+<div class="tbl"><table>
+<thead><tr><th>Model (prices 25 Nov–30 Dec 2026)</th><th>Input / output per 1M</th><th>Cost per 25-step task</th><th>Tasks per $100</th></tr></thead>
+<tbody>
+<tr><td class="n">Claude Haiku 5.5</td><td>$0.10 / $0.50</td><td><b>$0.07</b></td><td>~1,360</td></tr>
+<tr><td class="n">Gemini 4 Hydrogen</td><td>$1.50 / $7.50</td><td>$1.10</td><td>~91</td></tr>
+<tr><td class="n">Claude Sonnet 5.5</td><td>$2 / $10</td><td><b>$1.47</b></td><td>68</td></tr>
+<tr><td class="n">gpt-6.2 Sol</td><td>$2 / $10</td><td>$1.47</td><td>68</td></tr>
+<tr><td class="n">Claude Opus 5.5</td><td>$4 / $20</td><td>$2.94</td><td>34</td></tr>
+<tr><td class="n">Claude Fable 5.2</td><td>$8 / $40</td><td>$5.88</td><td>17</td></tr>
+</tbody></table></div>
+<p>Now add caching and a smaller screenshot, which is how production agents run. For a <b>40-step task</b> on Claude Sonnet 5.5 (2,485,600 input tokens at 1920×1080; 1,319,500 at 1280×720):</p>
+<div class="tbl"><table>
+<thead><tr><th>Setup (40 steps)</th><th>Input tokens</th><th>Cost per task</th><th>Per 1,000 tasks</th></tr></thead>
+<tbody>
+<tr><td class="n">1920×1080, no caching</td><td>2,485,600</td><td><b>$5.05</b></td><td>$5,051</td></tr>
+<tr><td class="n">1920×1080, prompt caching</td><td>2,485,600</td><td>$0.85</td><td>$850</td></tr>
+<tr><td class="n">1280×720, caching</td><td>1,319,500</td><td>$0.48</td><td>$483</td></tr>
+<tr><td class="n">Browser-use toolset, 600-token page reads, caching</td><td>937,820</td><td>$0.36</td><td>$358</td></tr>
+<tr><td class="n">Browser use done in 20 steps</td><td>307,110</td><td>$0.15</td><td>$154</td></tr>
+</tbody></table></div>
+<p>The same 40-step task on a cheaper model with caching lands at about <b>$0.02 on Claude Haiku 5.5 at 720p</b> and roughly <b>$0.04 on gpt-6 Luna</b> (GPT-6.1 Terra $1/$5 ≈ $0.43; gpt-6.2 Sol ≈ $0.48 at 720p per the table). In a different 50-step benchmark with 20,000 cached tokens per step, the per-task costs were: Haiku 5.5 $0.03, Gemini 3.8 Flash $0.25, gpt-6.1 Sol $0.49, Sonnet 5.5 $0.50, Opus 5.5 $1.00, gpt-6 Astra $2.93.</p>
+
+<h2 id="drivers">3. What drives the bill: screenshots, steps, caching, model</h2>
+<ul>
+  <li><b>Step count is quadratic.</b> A 50-step task costs about 3.7× a 25-step task because each step resends the whole transcript. Cutting a task from 40 steps to 20 cuts the input roughly fourfold.</li>
+  <li><b>Screenshot resolution is a direct multiplier.</b> 1080p screenshots on Sonnet 5.5 without caching cost $5.05 per 40-step task; at 720p with caching the same task is $0.48 — a 10× difference. On Gemini, <code>ultra_high</code> doubles screenshot tokens from ~1,120 to 2,240.</li>
+  <li><b>Caching is the largest single lever.</b> For the 1080p Sonnet task, caching the repeated prefix takes $5.05 to $0.85 (6× cheaper). Anthropic's minimum cacheable prompt (4,096 tokens) means the first step or two will not cache; OpenAI's cached input on gpt-6.2 Sol is $0.10/M versus $2.00/M fresh.</li>
+  <li><b>A browser toolset can read less than a screenshot.</b> Using a browser-use toolset with 600-token page reads cut the 40-step task to $0.36 — often the cheapest change is not the model, but reading the DOM instead of the pixels.</li>
+  <li><b>Cheap model + more steps can cost more.</b> A model that misreads the screen and takes 60 steps instead of 40 can cost more than a pricier one that finishes in 40 — measure cost per <i>finished</i> task on 20 real tasks.</li>
+  <li><b>Long prompts reprice everything.</b> OpenAI's GPT-6 models switch to Long rates above 272,000 input tokens (2× input, 1.5× output); Claude Haiku 5.5 raises its rates 5× for prompts over 100,000 tokens.</li>
+</ul>
+
+<h2 id="choose">4. Choosing a model for a computer-use agent</h2>
+<div class="tbl"><table>
+<thead><tr><th>Use case</th><th>Best fit (Dec 2026)</th><th>Rough cost per 40-step task (cached, 720p)</th></tr></thead>
+<tbody>
+<tr><td class="n">High-volume form filling, classification, data entry</td><td>Claude Haiku 5.5 or gpt-6 Luna</td><td>~$0.02–$0.05</td></tr>
+<tr><td class="n">General browser automation, good balance</td><td>Claude Sonnet 5.5 / gpt-6.2 Sol / Gemini 4 Hydrogen</td><td>$0.48–$0.60</td></tr>
+<tr><td class="n">Complex multi-app workflows, long-horizon</td><td>Claude Opus 5.5 / gpt-6.3 Astra</td><td>$1.0–$3.0</td></tr>
+<tr><td class="n">Hardest reasoning tasks</td><td>Claude Fable 5.2 / gpt-6.3 Astra</td><td>$2–$5</td></tr>
+<tr><td class="n">Cheapest Gemini path from 1 Jan 2027</td><td>Gemini 3.5 Flash-Lite ($0.30/$2.50)</td><td>~$0.25–$0.35</td></tr>
+</tbody></table></div>
+<p>Watch the calendar: Gemini 3.8 Flash's introductory rate ($0.75/$3.75) ends 31 December 2026 and doubles to $1.50/$7.50 on 1 January 2027; Gemini 4 Argon retired on 15 December 2026 (requests route to Carbon at $4/$20). If you built on 3.8 Flash, reprice the workflow for the doubled rate or move to Flash-Lite.</p>
+
+<h2 id="checklist">5. Cost-control checklist</h2>
+<ol class="steps">
+  <li><b>Turn on prompt caching from the first step</b> — on a 1080p Sonnet task it cuts the bill 6×.</li>
+  <li><b>Lower the screenshot resolution</b> to 1280×720 unless the task needs to read small text; it halves screenshot tokens.</li>
+  <li><b>Cap the step count</b> and add a step budget; the cost curve is quadratic.</li>
+  <li><b>Prefer DOM/page-text tools over screenshots</b> where the site structure allows (browser toolset at 600-token reads).</li>
+  <li><b>Keep each request's prompt under the model's threshold</b> (100K tokens on Haiku 5.5; 272K on GPT-6) or the whole request reprices.</li>
+  <li><b>Run 20 real tasks on two models</b> and compute cost per completed task, not per million tokens.</li>
+  <li><b>Check <code>usage</code> on your first real request</b> — OpenAI and Google don't publish their tool-definition token counts.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is there an extra fee for computer use on OpenAI, Anthropic or Google?</summary><p>No. All three bill computer use at the model's regular token rates plus screenshot/image input tokens; Anthropic's computer toolset adds about 4,500 input tokens per request, and Google's tool is not available on the free tier. OpenAI offers a hosted browser in its Agents API (public beta) billed at container rates.</p></details>
+  <details><summary>How much does a computer-use agent task cost in 2027?</summary><p>It depends almost entirely on the model and caching. A 25-step task without caching runs from about $0.07 on Claude Haiku 5.5 to $1.47 on Sonnet 5.5 or gpt-6.2 Sol, $2.94 on Opus 5.5 and $5.88 on Fable 5.2. With caching and 720p screenshots, a 40-step Sonnet 5.5 task drops from $5.05 to $0.48, and a Haiku 5.5 task to about $0.02.</p></details>
+  <details><summary>Why did my computer-use bill grow faster than my step count?</summary><p>Because every step resends the entire prior transcript and screenshot, so input tokens grow with the square of the step count — a 50-step task costs about 3.7× a 25-step one. Prompt caching, lower screenshot resolution and shorter transcripts are the levers.</p></details>
+  <details><summary>What happened to gpt computer-use-preview and Gemini 2.5 computer use?</summary><p>Both were shut down in July 2026 — OpenAI's <code>computer-use-preview</code> on 23 July and Google's <code>gemini-2.5-computer-use-preview-10-2025</code> on 28 July. Computer use is now a tool on general-purpose models: the <code>computer</code> tool in OpenAI's Responses/Agents API, Anthropic's computer_toolset_20260801, and Google's <code>computer_use</code> tool (GA 30 October 2026).</p></details>
+  <details><summary>Which model is cheapest for computer-use agents?</summary><p>Claude Haiku 5.5 or gpt-6 Luna at $0.10/$0.50 per million tokens (with caching and 720p screenshots, a 40-step task is about $0.02–$0.05). Gemini 3.5 Flash-Lite at $0.30/$2.50 is the cheapest Google option. Measure cost per finished task: a cheap model that needs 50% more steps can erase its advantage.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://leanopstech.com/blog/computer-use-api-cost/" target="_blank" rel="noopener nofollow">LeanOps — Computer Use API pricing: cost per task, 3 vendors (19 Aug 2026, updated)</a><span class="d">40-step task model, caching and 720p effects ($5.05 → $0.85 → $0.48), Haiku 5.5 ~$0.02, screenshot token counts</span></li>
+  <li><a class="t" href="https://pick-right.com/best/who-still-sells-a-computer-use-api/" target="_blank" rel="noopener nofollow">Pick Right — Who sells a computer-use API in 2026 (25 Nov 2026)</a><span class="d">Tool status and retired models, 25-step task table across Haiku 5.5, Hydrogen, Sonnet 5.5, gpt-6.2 Sol, Opus 5.5, Fable 5.2</span></li>
+  <li><a class="t" href="https://9io.ai/blog/computer-use-apis-compared" target="_blank" rel="noopener nofollow">9io — Computer use APIs compared: OpenAI, Claude and Gemini (20 Nov 2026)</a><span class="d">Tool names, screenshot token formulas, per-step and 50-step cost table, Gemini Argon price change</span></li>
+  <li><a class="t" href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener nofollow">Anthropic — Claude pricing docs</a><span class="d">Haiku 5.5 $0.10/$0.50 up to 100K, Sonnet 5.5, Opus 5.5, Fable 5.2 rates; cache multipliers; 1M context</span></li>
+  <li><a class="t" href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener nofollow">OpenAI API — Pricing</a><span class="d">gpt-6 Luna/Sol/Astra rates, cached input, long-context 272K threshold, Fast/Batch tiers</span></li>
+  <li><a class="t" href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener nofollow">Google AI — Gemini Developer API pricing</a><span class="d">Gemini 3.8 Flash $0.75/$3.75 through 31 Dec 2026 then $1.50/$7.50; Hydrogen $1.50/$7.50; Carbon $4/$20; implicit caching</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-browser-agent-infrastructure-pricing-browserbase-steel-browser-use-hyperbrowser-2026.html">Cloud Browser Infrastructure for AI Agents in 2027: Browserbase, Steel, Browser Use, Hyperbrowser, Cloudflare, Anchor and Kernel Pricing</a><span class="d">Browser time is $0.05–$0.12 per hour (Anchor $0.05, Browser Use $0.06, Steel/Hyperbrowser $0.10, Browserbase $0.12, Cloudflare $0.09 after 10 included…</span></li>
+  <li><a class="t" href="en-multimodal-input-token-pricing-openai-claude-gemini-2027.html">Multimodal Input Token Pricing in 2027: How OpenAI, Claude and Gemini Count Images, PDFs, Audio and Video Tokens</a><span class="d">A 1024×1024 image is 1,229 tokens on OpenAI&#x27;s gpt-5.2+ patch models (ceil(w/32)×ceil(h/32)×1.2), 1,369 visual tokens on Claude (ceil(w/28)², capped at…</span></li>
+  <li><a class="t" href="en-cost-per-ai-task-benchmark-support-rag-coding-2027.html">Cost per AI Task in 2027: Support Labels, RAG Answers, Report Summaries and Agent Sessions — Priced per 1,000 Runs on 23 Models</a><span class="d">Priced per task on 7 December 2026, 1,000 support-ticket labels cost $0.09 on GPT-6 Luna or Claude Haiku 5.5 and $7.20 on GPT-6.2 Astra; 1,000 RAG answ…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,166 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,166 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Per-task costs are modeled from published token prices and stated assumptions — vendors do not publish a per-task price. Token counts for OpenAI's and Google's computer-use tool definitions are not published. Confirm current prices and model availability before budgeting.</div>

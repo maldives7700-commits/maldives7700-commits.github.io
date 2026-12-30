@@ -1,0 +1,106 @@
+<p class="lead">Twilio's <b>Conversation Relay</b> turns a phone call into a text conversation for your AI: Twilio handles speech recognition and text-to-speech and sends plain text over a WebSocket to your server, which supplies the LLM. In December 2026 it lists at <b>$0.07 per minute</b> — on top of, not instead of, the call itself: <b>$0.0085/min</b> to receive on a US local number, $0.0140/min to make a call, $0.0220/min on a toll-free number, plus $1.15–$2.15 a month for the number. A five-minute inbound call therefore costs about <b>$0.39</b> in Twilio fees ($0.0785/min) before the language model, and 10,000 five-minute calls cost <b>$3,925</b>.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · Twilio Voice pricing (US, December 2026) · Twilio Conversational AI pricing (December 2026) · Twilio pricing summary (November 2026) · A8gent ConversationRelay review (17 Nov 2026)</dd></div>
+  <div><dt>ConversationRelay</dt><dd><b>$0.07 / minute</b> (intelligent service pricing) — adds speech recognition and TTS to the call; the language model and your WebSocket server are yours and billed separately</dd></div>
+  <div><dt>Voice minutes (US)</dt><dd>Local inbound <b>$0.0085/min</b> · outbound (US &amp; Canada) $0.0140/min · toll-free inbound $0.0220/min · toll-free outbound $0.0140/min · browser/app SDK, SIP interface and BYOC $0.0040/min · application connect inbound $0.0025/min</dd></div>
+  <div><dt>Numbers</dt><dd>US local number <b>$1.15/month</b> · toll-free number $2.15/month · Alaska outbound $0.0945/min</dd></div>
+  <div><dt>Add-ons</dt><dd>Call recording $0.0025/min + storage $0.0005/min/month · answering-machine detection $0.0075/call · recording transcription $0.0500/min · conference $0.0018/participant/min · Gather speech recognition $0.02–$0.025/use (Twilio-picked vs Deepgram Nova/Google v2)</dd></div>
+  <div><dt>Speech providers</dt><dd>ConversationRelay recognition: Deepgram and Google · voices: Google, Amazon Polly and ElevenLabs (Twilio's price list gives one rate and does not itemise premium voices)</dd></div>
+  <div><dt>Trial &amp; commitment</dt><dd>$15 trial credit on sign-up · pay-as-you-go, no tiers published for ConversationRelay; committed-use discounts via sales · AI and machine learning addendum must be accepted in the Console</dd></div>
+  <div><dt>What is not included</dt><dd>The LLM (buy it from OpenAI, Anthropic, Google or on-prem) and an always-available WebSocket server; Twilio signature validation is your job</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="stack">1. The full Twilio voice AI stack price list</h2>
+<div class="tbl"><table>
+<thead><tr><th>Line item</th><th>Price</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">Conversation Relay</td><td><b>$0.07 / min</b></td><td>Adds STT + TTS inside the call; bring your own LLM</td></tr>
+<tr><td class="n">Inbound local call</td><td>$0.0085 / min</td><td>+ $1.15/month per local number</td></tr>
+<tr><td class="n">Outbound call</td><td>$0.0140 / min</td><td>US &amp; Canada from a local number</td></tr>
+<tr><td class="n">Inbound toll-free call</td><td>$0.0220 / min</td><td>+ $2.15/month per toll-free number</td></tr>
+<tr><td class="n">SIP / BYOC / app SDK</td><td>$0.0040 / min</td><td>Bring your own carrier; SIP referral $0.10/refer</td></tr>
+<tr><td class="n">Recording</td><td>$0.0025 / min + $0.0005/min/month storage</td><td>Storage accrues while the recording is kept</td></tr>
+<tr><td class="n">Answering-machine detection</td><td>$0.0075 / call</td><td>—</td></tr>
+<tr><td class="n">Recording transcription</td><td>$0.0500 / min</td><td>Separate from ConversationRelay's live STT</td></tr>
+<tr><td class="n">Gather speech recognition</td><td>$0.02 / use (Twilio picks) · $0.025 / use (Deepgram Nova or Google v2)</td><td>Classic IVR path</td></tr>
+<tr><td class="n">Conference</td><td>from $0.0018 / participant / min</td><td>Human handoff conferences</td></tr>
+</tbody></table></div>
+
+<h2 id="call">2. What one call costs: Twilio fees plus the LLM</h2>
+<p>Take a <b>five-minute inbound call</b> on a US local number with six conversation turns and roughly <b>12,000 input tokens</b> (system prompt plus growing history re-sent each turn) and <b>600 output tokens</b>.</p>
+<div class="tbl"><table>
+<thead><tr><th>Component</th><th>5-minute call</th><th>Per minute</th><th>10,000 calls (50,000 min)</th></tr></thead>
+<tbody>
+<tr><td class="n">ConversationRelay $0.07/min</td><td>$0.35</td><td>$0.0700</td><td>$3,500</td></tr>
+<tr><td class="n">Inbound local $0.0085/min</td><td>$0.0425</td><td>$0.0085</td><td>$425</td></tr>
+<tr><td class="n">Twilio subtotal</td><td><b>$0.3925</b></td><td><b>$0.0785</b></td><td><b>$3,925</b></td></tr>
+<tr><td class="n">LLM: Claude Haiku 5.5 or GPT-6 Luna ($0.10/$0.50)</td><td>$0.0015</td><td>$0.0003</td><td>$15</td></tr>
+<tr><td class="n">LLM: Claude Sonnet 5.5 or GPT-6.2 Sol ($2/$10)</td><td>$0.0300</td><td>$0.0060</td><td>$300</td></tr>
+<tr><td class="n">LLM: Claude Opus 5.5 ($4/$20)</td><td>$0.0600</td><td>$0.0120</td><td>$600</td></tr>
+<tr><td class="n">+ Recording (5 min)</td><td>+$0.0125</td><td>+$0.0025</td><td>+$125</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Telephony is ~92–99% of the bill.</b> On a five-minute inbound call, Twilio's $0.3925 dwarfs a Haiku-class LLM at $0.0015 — 260× smaller. Even Claude Opus 5.5 adds just $0.06 per call. Voice AI economics are decided by <b>minutes and call duration</b>, not by model choice; the token bill only becomes visible if you use a frontier model with long prompts and long calls.</p>
+
+<h2 id="vs">3. ConversationRelay vs building your own audio pipeline</h2>
+<div class="tbl"><table>
+<thead><tr><th>Approach</th><th>Per-minute stack (inbound, US)</th><th>What you run</th></tr></thead>
+<tbody>
+<tr><td class="n">ConversationRelay</td><td><b>$0.0785</b> (Twilio all-in, incl. STT + TTS)</td><td>WebSocket text server + LLM</td></tr>
+<tr><td class="n">Twilio Media Streams + own STT/TTS</td><td>$0.0085 voice + STT (e.g. Deepgram $0.0043/min streaming) + TTS (e.g. $0.0032–$0.064/min) ≈ $0.016–$0.077</td><td>Audio pipeline, VAD, barge-in, latency tuning</td></tr>
+<tr><td class="n">Managed voice agent platform (Vapi, Retell, Bland)</td><td>Platform fee per minute plus model/voice pass-through</td><td>Config + prompts; less control</td></tr>
+<tr><td class="n">OpenAI gpt-realtime audio directly</td><td>$0.40/min uncached ($0.244/min cached on a 5-min 10-turn call per the Realtime guide) + Twilio voice $0.0085</td><td>WebRTC/audio bridge</td></tr>
+</tbody></table></div>
+<p>ConversationRelay is priced as the <b>middle path</b>: more expensive than stitching Deepgram + a cheap TTS yourself, cheaper than sending raw audio to a realtime frontier model, and far less engineering. Note that Twilio's price list gives a single $0.07 rate and does not say whether choosing an ElevenLabs voice rather than Google or Polly changes it — run a day of test calls and read the usage report before standardising on a premium voice.</p>
+
+<h2 id="choices">4. When ConversationRelay fits — and when it doesn't</h2>
+<ul>
+  <li><b>Fits:</b> a business already on Twilio numbers and call flows that wants an AI agent on an existing number without building an audio pipeline; text-based LLM logic (tools, RAG) that runs on your own server; transfers to humans (a built-in feature).</li>
+  <li><b>Does not fit:</b> teams without a developer — ConversationRelay is a transport, not an agent platform (no prompt manager, analytics or builder); workloads that need sub-second barge-in and full audio control, where a media-stream pipeline or a realtime audio model may win; or anyone not prepared to run an always-available WebSocket server and validate Twilio signatures.</li>
+  <li><b>Limitations to plan for:</b> the language model is not included; call minutes, the number, recording and answered-machine detection are separate lines on top of the $0.07; premium voice pricing is unconfirmed; and the AI/ML addendum must be accepted before it works.</li>
+</ul>
+
+<h2 id="checklist">5. Budgeting checklist</h2>
+<ol class="steps">
+  <li><b>Estimate minutes, not calls.</b> Calls × average duration × $0.0785 (inbound local) is the whole ballgame; 10,000 5-minute calls = $3,925.</li>
+  <li><b>Add the number cost</b> ($1.15/month local, $2.15 toll-free) per live line, not per call.</li>
+  <li><b>Decide recording policy.</b> Recording adds $0.0025/min plus storage; transcription $0.05/min is 6× the voice minute.</li>
+  <li><b>Cap call duration</b> with a Twilio timeout or an LLM instruction; a rambling 20-minute call costs $1.57 in Twilio fees.</li>
+  <li><b>Pick the LLM by cost per call,</b> not per token: Haiku-class ≈ $0.0015/call, Sonnet-class ≈ $0.03/call, Opus-class ≈ $0.06/call on 12K in / 600 out.</li>
+  <li><b>Use the $15 trial credit</b> to test the addendum, voices and signature validation end to end.</li>
+  <li><b>For Korean numbers</b>, Twilio's US price list above does not apply — international rates differ by destination and caller-ID pre-registration rules apply; check the Korea voice compliance guide below.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Twilio ConversationRelay cost per minute?</summary><p>ConversationRelay lists $0.07 per minute on top of the voice call: $0.0085/min inbound on a US local number, $0.0140/min outbound, $0.0220/min toll-free inbound. The LLM and your WebSocket server are separate. A five-minute inbound local call costs about $0.3925 in Twilio fees ($0.0785/min).</p></details>
+  <details><summary>Does ConversationRelay include speech recognition and text-to-speech?</summary><p>Yes — Twilio transcribes the caller's speech and speaks your server's text reply, using Deepgram or Google for recognition and Google, Amazon Polly or ElevenLabs for voices. Twilio's price list gives a single $0.07 rate and does not itemise whether premium voices cost more; verify with test calls and the Console usage report.</p></details>
+  <details><summary>Is a realtime OpenAI audio model cheaper than ConversationRelay?</summary><p>No — gpt-realtime audio lists $32/$64 per million audio tokens, which the Realtime guide prices at $0.40/min uncached or $0.244/min cached on a 5-minute call, plus Twilio voice minutes. ConversationRelay at $0.0785/min inbound (including STT and TTS) is roughly 3–5× cheaper, and your LLM adds only a few cents per call.</p></details>
+  <details><summary>What is not included in the $0.07 per minute?</summary><p>The language model (OpenAI, Anthropic, Google or self-hosted), an always-available WebSocket server, and Twilio's other lines: call minutes, phone number rental, recording ($0.0025/min), answering-machine detection ($0.0075/call), recording transcription ($0.05/min) and conference minutes. You also must validate Twilio's request signature and accept the AI/ML addendum.</p></details>
+  <details><summary>What does 10,000 five-minute calls a month cost?</summary><p>Twilio fees: 50,000 minutes × ($0.07 + $0.0085) = $3,925, plus $1.15/month per number. LLM: ~$15 on Claude Haiku 5.5 / GPT-6 Luna, ~$300 on Sonnet 5.5 / GPT-6.2 Sol, or ~$600 on Opus 5.5 at 12,000 input and 600 output tokens per call. Recording would add $125.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.twilio.com/en-us/voice/pricing" target="_blank" rel="noopener nofollow">Twilio — Voice pricing (US, December 2026)</a><span class="d">Pay-as-you-go voice rates ($0.0085 inbound / $0.0140 outbound local), number pricing ($1.15/$2.15), Conversation Relay $0.07/min, recording, AMD, transcription, Gather STT</span></li>
+  <li><a class="t" href="https://www.twilio.com/en-us/products/conversational-ai/pricing" target="_blank" rel="noopener nofollow">Twilio — Conversational AI pricing (December 2026)</a><span class="d">Conversation Relay $0.07/minute pay-as-you-go; voice costs calculated separately; $15 trial credit</span></li>
+  <li><a class="t" href="https://www.twilio.com/en-us/pricing" target="_blank" rel="noopener nofollow">Twilio — Pricing summary (November 2026)</a><span class="d">Voice APIs start at $0.0085/min receive and $0.014/min make; Conversation Relay starts at $0.07/min</span></li>
+  <li><a class="t" href="https://a8gent.com/platforms/twilio-conversationrelay" target="_blank" rel="noopener nofollow">A8gent — Twilio ConversationRelay pricing and review (17 Nov 2026)</a><span class="d">What the $0.07 covers and does not; speech providers; limitations; worked per-minute stack</span></li>
+  <li><a class="t" href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener nofollow">Anthropic — Claude pricing (LLM cost per call)</a><span class="d">Haiku 5.5 $0.10/$0.50, Sonnet 5.5 $2/$10, Opus 5.5 $4/$20 per million tokens</span></li>
+  <li><a class="t" href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener nofollow">OpenAI API — Pricing (LLM cost per call)</a><span class="d">GPT-6 Luna $0.10/$0.50, GPT-6.2 Sol $2/$10 per million tokens</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-realtime-voice-ai-openai-elevenlabs-livekit-2026.html">OpenAI Realtime vs ElevenLabs Agents vs LiveKit + Deepgram (2026): Voice Agent Latency, Per-Minute Cost and Stack Trade-offs</a><span class="d">OpenAI gpt-realtime-2.1 audio $32/$64 per M ($0.40 cached), mini $10/$20, 10/20 audio tokens per sec, whole history re-sent per response: 5-min 10-turn…</span></li>
+  <li><a class="t" href="en-ai-phone-receptionist-pricing-vapi-retell-bland-elevenlabs-synthflow-2026.html">AI Phone Receptionist Pricing in 2027: Vapi vs Retell vs Bland vs ElevenLabs Agents vs Synthflow — What a Minute Really Costs</a><span class="d">Headline per-minute prices hide different billing models: Vapi charges $0.05/min hosting and passes transcription, LLM and voice through (~$0.129/min b…</span></li>
+  <li><a class="t" href="en-speech-to-text-tts-api-pricing-deepgram-assemblyai-elevenlabs-cartesia-2026.html">Speech-to-Text and Text-to-Speech API Pricing in 2027: Deepgram, AssemblyAI, ElevenLabs, Cartesia, Google and OpenAI per Hour and per Million Characters</a><span class="d">Batch speech-to-text runs $0.15 per audio hour (AssemblyAI Universal-2) to $0.36 (OpenAI Whisper), with Google Dynamic Batch $0.003/min and Deepgram No…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,166 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,166 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Twilio rates above are US list prices as of December 2026; international and Korean number rates differ and may require caller-ID pre-registration. Figures exclude taxes. Confirm current rates in Twilio's Console price list before budgeting.</div>

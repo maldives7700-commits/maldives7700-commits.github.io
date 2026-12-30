@@ -1,0 +1,114 @@
+<p class="lead">Machine translation APIs charge per character, not per token — and the spread is wide. In December 2026, per million characters of text: <b>Azure AI Translator S1 $10</b>, <b>Amazon Translate $15</b>, <b>Google Cloud Translation NMT $20</b> (first 500,000 characters free monthly; volume tiers to $18/$16), <b>DeepL API $27.50</b> above the included characters, and Naver Cloud's <b>Papago Translation at ₩20,000 per million characters</b> (≈$15). Meanwhile a small LLM — Claude Haiku 5.5 or GPT-6 Luna at $0.10/$0.50 per million tokens — can translate a million English characters for roughly <b>$0.15</b> in tokens. This guide compares the per-character rates, the document and custom-model add-ons, and when an LLM or a dedicated NMT API actually wins.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · Azure AI Translator pricing and Retail Prices API · Amazon Translate pricing · Google Cloud Translation pricing · DeepL API plans · unyou-data (29 Dec 2026) · i18nlocale (Nov 2026) · andrew.ooo (25 Nov 2026)</dd></div>
+  <div><dt>Azure AI Translator</dt><dd><b>$10 per 1M characters</b> (S1 pay-as-you-go text) · document translation <b>$15</b>/1M · custom translation $40/1M · F0 free tier <b>2M characters/month</b> · commitment tiers bring overage to about $5–$8/1M at very large volume</dd></div>
+  <div><dt>Amazon Translate</dt><dd><b>$15 per 1M characters</b> (standard real-time and batch) · real-time DOCX $30/1M · Active Custom Translation $60/1M · first 12 months: 2M characters/month free</dd></div>
+  <div><dt>Google Cloud Translation</dt><dd>NMT <b>$20 per 1M characters</b> after the first 500,000/month free; volume tiers $18 and $16 · Translation LLM mode <b>$10 in + $10 out per 1M characters</b> · document translation $0.08/page (× target languages)</dd></div>
+  <div><dt>DeepL API</dt><dd><b>$27.50 per 1M characters</b> above the included amount on API Growth/Pro plans (plan fee from about $32.50/month) · API Free plan (500,000 chars/month per Nov 2026 comparisons) · document translation has a 50,000-character minimum per document · glossaries, style rules, translation memories</dd></div>
+  <div><dt>Naver Cloud Papago</dt><dd><b>₩20,000 per 1,000,000 characters</b> (≈$15 at ₩1,342/USD), billed in 1M-character blocks rounded up; per-application caps up to 1B chars/month and 300M/day; Papago copyright attribution and link required · auto language detection inside text translation is not billed separately</dd></div>
+  <div><dt>LLM translation</dt><dd>Claude Haiku 5.5 $0.10/$0.50 per 1M tokens · GPT-6 Luna $0.10/$0.50 · Gemini 3.8 Flash $0.75/$3.75 (doubles 1 Jan 2027) · Claude Sonnet 5.5 / GPT-6.2 Sol $2/$10 · Korean text uses 1.38–1.88× the tokens of English on common tokenizers</dd></div>
+  <div><dt>Billing unit</dt><dd>Characters sent, spaces included (Google, Azure, Amazon, DeepL, Papago); DeepL does not count HTML/XML tags when tag handling is on · document jobs multiply by target languages</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="table">1. Text translation prices per million characters (USD)</h2>
+<div class="tbl"><table>
+<thead><tr><th>API</th><th>Per 1M characters</th><th>Free tier</th><th>Document translation</th><th>Custom / glossary</th></tr></thead>
+<tbody>
+<tr><td class="n">Azure AI Translator S1</td><td><b>$10</b></td><td>2M chars/month (F0)</td><td>$15 / 1M chars</td><td>Custom Translator $40 / 1M</td></tr>
+<tr><td class="n">Amazon Translate</td><td>$15</td><td>2M chars/month for 12 months</td><td>Batch $15 · real-time DOCX $30</td><td>Active Custom Translation $60 / 1M</td></tr>
+<tr><td class="n">Naver Cloud Papago</td><td>₩20,000 ≈ $15</td><td>none listed</td><td>Doc / Website Translation APIs</td><td>glossary per service page</td></tr>
+<tr><td class="n">Google Cloud Translation (NMT)</td><td>$20 (→$18, $16 at volume)</td><td>500,000 chars/month</td><td>$0.08 / page</td><td>glossaries, AutoML, Adaptive Translation</td></tr>
+<tr><td class="n">Google Cloud Translation (LLM mode)</td><td>$10 in + $10 out / 1M chars</td><td>within the 500K tier</td><td>same</td><td>prompted glossaries</td></tr>
+<tr><td class="n">DeepL API</td><td><b>$27.50</b> (+ plan fee)</td><td>API Free 500K chars/month</td><td>included, 50K-char minimum</td><td>glossaries, style rules, translation memories</td></tr>
+<tr><td class="n">Lara Translate</td><td>$24.99 Pro · $19.99 Team</td><td>—</td><td>CAT tool + API</td><td>—</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>The cheapest major cloud API is Azure at $10 per million characters</b>, half of Google's $20 and a third of DeepL's $27.50. But list price is not the bill: Google's 500,000 free characters every month and its $0.08-per-page document pricing can flip the ranking for low-volume or document-heavy workloads, and DeepL's glossary and style-rule stack is what you are paying the premium for.</p>
+
+<h2 id="bills">2. What 1M, 10M and 100M characters cost a month</h2>
+<div class="tbl"><table>
+<thead><tr><th>Monthly volume</th><th>Azure ($10/M)</th><th>Amazon ($15/M)</th><th>Google NMT ($20/M)</th><th>DeepL ($27.50/M + fee)</th><th>Google LLM mode ($20/M in+out)</th></tr></thead>
+<tbody>
+<tr><td class="n">1M characters</td><td>$10</td><td>$15</td><td>$10 (0.5M free)</td><td>$27.50 + ~$32.50 plan</td><td>~$20 (0.5M free)</td></tr>
+<tr><td class="n">10M characters</td><td>$100</td><td>$150</td><td>$190</td><td>$275 + fee</td><td>~$195</td></tr>
+<tr><td class="n">100M characters</td><td>$1,000</td><td>$1,500</td><td>$1,990</td><td>$2,750 + fee (up to 50M cap; contact sales)</td><td>~$1,995</td></tr>
+</tbody></table></div>
+<p>At 100 million characters a month, Azure saves <b>$990/month against Google NMT</b> and <b>$1,750/month against DeepL</b>. Volume tiers and commitment pricing narrow those gaps but rarely reverse them; DeepL's cap of 50 million characters a month on Growth means very large volumes need a custom contract.</p>
+
+<h2 id="llm">3. LLM translation: 20–60× cheaper per character, with caveats</h2>
+<p>An LLM bills per token, so the conversion is: English text is roughly 4 characters per token, and Korean is about 1.4–1.9× heavier per character than English on common tokenizers. Take <b>1 million characters of English ≈ 250,000 input tokens and 250,000 output tokens</b> (translation roughly preserves length in tokens for English).</p>
+<div class="tbl"><table>
+<thead><tr><th>Model (Dec 2026 list)</th><th>Input / output per 1M tokens</th><th>1M English chars (250K in + 250K out)</th><th>1M Korean chars (~450K tokens each way)</th></tr></thead>
+<tbody>
+<tr><td class="n">Claude Haiku 5.5</td><td>$0.10 / $0.50 (≤100K prompt)</td><td><b>$0.025 + $0.125 = $0.15</b></td><td><b>~$0.27</b></td></tr>
+<tr><td class="n">GPT-6 Luna</td><td>$0.10 / $0.50</td><td>$0.15</td><td>~$0.27</td></tr>
+<tr><td class="n">Gemini 3.8 Flash (to 31 Dec)</td><td>$0.75 / $3.75</td><td>$1.13</td><td>~$2.03</td></tr>
+<tr><td class="n">Claude Sonnet 5.5 / GPT-6.2 Sol</td><td>$2 / $10</td><td>$3.00</td><td>~$5.40</td></tr>
+<tr><td class="n">Azure AI Translator (comparison)</td><td>per character</td><td>$10.00</td><td>$10.00</td></tr>
+</tbody></table></div>
+<p>At the cheapest tier an LLM is <b>~60× cheaper than Azure</b> per million characters — but three warnings. First, the Haiku 5.5 rate applies only while each request's prompt stays under 100,000 tokens; a long document sent in one call crosses that threshold and every token reprices at $0.50/$2.50. Second, the model can drop terminology, mis-handle markup or hallucinate names, so production pipelines usually add a glossary in the prompt and a QA pass. Third, LLM latency per request is higher than NMT and there is no built-in document layout handling — you extract text and rebuild pages yourself.</p>
+
+<h2 id="docs">4. Documents, custom models and compliance</h2>
+<ul>
+  <li><b>Document translation is priced differently from text.</b> Azure charges $15 per million characters; Amazon charges $30 for real-time DOCX, $15 for batch; Google charges $0.08 per page and multiplies by the number of target languages; DeepL includes documents at the usage rate but requires 50,000 characters minimum per document; Papago has separate Doc and Website Translation APIs.</li>
+  <li><b>Custom models are a 3–6× multiplier.</b> Azure Custom Translator is $40 per million characters, Amazon Active Custom Translation $60 per million, versus $10 and $15 for standard text. Use them only where brand or domain terminology fails without them.</li>
+  <li><b>Google's Translation LLM mode is priced to match NMT.</b> $10 per million input characters plus $10 per million output characters — Google itself describes it as cost-equivalent with NMT for typical text, which is why its monthly bill above lands near NMT's $20/M.</li>
+  <li><b>Attribution and data terms differ.</b> Naver Cloud requires Papago copyright attribution and a link on text translations; Google, Azure, Amazon and DeepL each have their own data-retention terms — check whether your text is used to improve models (Gemini's free tier data-use toggle does not apply to translation APIs, but check each service's terms).</li>
+</ul>
+
+<h2 id="choose">5. Choosing and budgeting checklist</h2>
+<div class="tbl"><table>
+<thead><tr><th>Need</th><th>Best fit (Dec 2026)</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">Lowest cost per character, text</td><td>Azure AI Translator ($10/M)</td><td>Half of Google NMT; 2M free chars/month on F0</td></tr>
+<tr><td class="n">AWS workloads, S3 batch translation</td><td>Amazon Translate ($15/M)</td><td>Batch translates whole S3 folders; 2M free chars/month for 12 months</td></tr>
+<tr><td class="n">Korean-language content, domestic invoice</td><td>Naver Cloud Papago (₩20,000/M)</td><td>KRW billing and Korean-market quality; ≈$15/M</td></tr>
+<tr><td class="n">European languages, brand voice, glossaries</td><td>DeepL API ($27.50/M + plan)</td><td>Glossaries, style rules, translation memories, document formatting</td></tr>
+<tr><td class="n">Google Cloud shop, documents per page</td><td>Google Cloud Translation</td><td>500K free chars/month, $0.08/page documents, LLM mode at NMT-equivalent cost</td></tr>
+<tr><td class="n">Huge volume, quality-tolerant</td><td>Claude Haiku 5.5 / GPT-6 Luna + glossary</td><td>~$0.15–$0.27 per million characters in tokens, before QA</td></tr>
+</tbody></table></div>
+<ol class="steps">
+  <li><b>Count characters, not words</b> — every NMT API bills characters including spaces, rounded up per 1M block at Papago.</li>
+  <li><b>Check the free tiers before buying</b>: Azure 2M/month, Amazon 2M/month for 12 months, Google 500K/month, DeepL API Free 500K/month.</li>
+  <li><b>Keep LLM prompts under 100,000 tokens</b> on Haiku 5.5 or the whole request reprices at 5×.</li>
+  <li><b>Add a glossary to the prompt</b> if you use an LLM — terminology drift is the main quality gap versus DeepL glossaries.</li>
+  <li><b>Multiply document jobs by target languages</b> on Google; compare per-page vs per-character pricing for your page lengths.</li>
+  <li><b>Test 10,000 characters blind</b> (Korean↔English) on two services before committing; quality differences show up in names and product terms.</li>
+  <li><b>Check data-use and attribution terms</b> (Papago attribution link, enterprise data controls).</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What is the cheapest machine translation API in 2027?</summary><p>Among major cloud APIs, Azure AI Translator S1 at $10 per million characters is the cheapest, followed by Amazon Translate and Naver Cloud Papago at about $15, then Google Cloud Translation NMT at $20 and DeepL API at $27.50. A small LLM (Claude Haiku 5.5 or GPT-6 Luna at $0.10/$0.50 per million tokens) is cheaper still in tokens — about $0.15 per million English characters — but needs glossary and QA work.</p></details>
+  <details><summary>How much does DeepL API cost per million characters?</summary><p>DeepL API Growth/Pro lists $27.50 per million characters above the included amount, on top of a monthly plan fee (from about $32.50/month). DeepL's API Free plan allows 500,000 characters a month according to November 2026 comparisons. Document translation is included at the usage rate with a 50,000-character minimum per document.</p></details>
+  <details><summary>Does Google Cloud Translation have a free tier?</summary><p>Yes: 500,000 characters per month free, recurring, on NMT (Basic/Advanced). After that NMT is $20 per million characters with volume tiers at $18 and $16; the Translation LLM mode is $10 per million input characters plus $10 per million output characters. Documents are $0.08 per page multiplied by target languages.</p></details>
+  <details><summary>How is Naver Cloud Papago Translation priced?</summary><p>Papago Translation bills per requested character in units of 1,000,000 characters, rounded up — ₩20,000 per million characters (about $15) according to Naver Cloud's price page cited by third-party tooling in late 2026. Per-app quotas can be set up to 1 billion characters a month and 300 million a day. Papago text attribution and a link are required, and Doc/Website Translation APIs are priced separately.</p></details>
+  <details><summary>Is LLM translation cheaper than NMT APIs?</summary><p>Per character, yes — by 20–60× at the cheapest tier. One million English characters is roughly 250,000 input plus 250,000 output tokens; at Claude Haiku 5.5 ($0.10/$0.50) that is about $0.15, versus $10 on Azure. Costs rise sharply if a request exceeds Haiku's 100,000-token threshold (5× rates) or if you use Sonnet-class models ($2/$10 → ~$3 per million characters). Quality, terminology and layout handling are the trade-offs.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://azure.microsoft.com/en-us/pricing/details/cognitive-services/translator/" target="_blank" rel="noopener nofollow">Microsoft Azure — Translator pricing</a><span class="d">S1 text $10/1M characters, document $15/1M, custom $40/1M; F0 2M characters/month</span></li>
+  <li><a class="t" href="https://aws.amazon.com/translate/pricing/" target="_blank" rel="noopener nofollow">Amazon Web Services — Amazon Translate pricing</a><span class="d">$15 per million characters; real-time DOCX $30; Active Custom Translation $60; 2M characters/month free for 12 months</span></li>
+  <li><a class="t" href="https://cloud.google.com/translate/pricing" target="_blank" rel="noopener nofollow">Google Cloud — Cloud Translation pricing</a><span class="d">NMT $20/M after 500K free monthly; volume tiers $18/$16; Translation LLM $10 in + $10 out; $0.08/page documents</span></li>
+  <li><a class="t" href="https://www.deepl.com/en/pro-api" target="_blank" rel="noopener nofollow">DeepL — API plans</a><span class="d">API Free and Pro/Growth plans; usage above included characters; glossaries and style rules</span></li>
+  <li><a class="t" href="https://unyou-data.com/ai-translate/api/" target="_blank" rel="noopener nofollow">unyou-data — AI translation API pricing per 1M characters (29 Dec 2026)</a><span class="d">Hand-checked per-million rates: Azure $10, Amazon $15, Google $20, Lara $24.99, DeepL $27.50</span></li>
+  <li><a class="t" href="https://i18nlocale.com/benchmarks/translation-api-pricing" target="_blank" rel="noopener nofollow">i18nlocale — Translation API pricing per 1M characters (Nov 2026)</a><span class="d">Free tiers, 1M/10M/100M monthly costs, character counting rules</span></li>
+  <li><a class="t" href="https://guide.ncloud-docs.com/docs/ko/papagotranslation-spec" target="_blank" rel="noopener nofollow">NAVER Cloud — Papago Translation 사용 준비 (billing unit and limits)</a><span class="d">Billed per requested characters in 1,000,000-character units; per-app monthly/daily caps; attribution requirement</span></li>
+  <li><a class="t" href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener nofollow">OpenAI API — Pricing (LLM translation comparison)</a><span class="d">GPT-6 Luna $0.10/$0.50, GPT-6.2 Sol $2/$10 per 1M tokens</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-korean-tokenizer-tax-hangul-llm-api-cost-2026.html">The Korean Tokenizer Tax in 2027: Token Multipliers for o200k, cl100k, Claude, Qwen, Llama, EXAONE and A.X — and What They Cost per Korean Character</a><span class="d">Across 285 translated articles, Korean used 1.38× the tokens of English on o200k, 1.82× on cl100k and 1.88× on Claude&#x27;s tokenizer while being 20% short…</span></li>
+  <li><a class="t" href="en-claude-vs-gpt-vs-gemini-api-price-per-million-tokens-2026.html">Claude vs GPT vs Gemini API Price per Million Tokens (Dec 2026–2027): Input, Output, Cache, Batch and Long-Context Tiers</a><span class="d">Top tiers sit at $8/$40 (Claude Fable 5.2, gpt-6.3-astra) or $4/$20 (Gemini 4 Carbon); mid tiers $1–$4 input; light tiers $0.10/$0.50 (Haiku 5.5, gpt-6…</span></li>
+  <li><a class="t" href="en-multimodal-input-token-pricing-openai-claude-gemini-2027.html">Multimodal Input Token Pricing in 2027: How OpenAI, Claude and Gemini Count Images, PDFs, Audio and Video Tokens</a><span class="d">A 1024×1024 image is 1,229 tokens on OpenAI&#x27;s gpt-5.2+ patch models (ceil(w/32)×ceil(h/32)×1.2), 1,369 visual tokens on Claude (ceil(w/28)², capped at…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,166 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,166 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Currency conversions use ₩1,342-1,350/USD for comparison only; translation quality must be tested on your own text. Rates exclude Korean VAT and card FX fees. Confirm current prices and data-use terms on each provider's pricing page.</div>

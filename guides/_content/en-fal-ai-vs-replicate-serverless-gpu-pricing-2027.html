@@ -1,0 +1,107 @@
+<p class="lead">fal.ai and Replicate sell the same thing in two ways: hosted model APIs priced per image, per second of video or per megapixel, and <b>serverless GPU capacity</b> for your own model, priced per second of hardware time. On the hardware side in December 2026, fal lists an <b>H100 at $4.50/GPU-hour</b> ($0.00125/sec, as low as $2.49 reserved) and a <b>B200 at $7.99/hr</b>, while Replicate lists <b>H100 at $5.49/hr</b>, A100 80GB at $5.04/hr and L40S at $3.51/hr. The bigger difference is <b>what counts as billable time</b>: both charge setup, idle keep-alive and teardown, which is why one always-on H100 for 720 hours costs $3,240 at fal's list rate and $3,952.80 on Replicate.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · fal.ai pricing and serverless docs (rates published Nov–Dec 2026) · Replicate pricing page · Replicate billing docs · Taku fal vs Replicate (7 Dec 2026) · ZeroRaised fal vs Replicate (14 Nov 2026)</dd></div>
+  <div><dt>fal Serverless</dt><dd>H100 80GB <b>$4.50/hr</b> ($0.00125/sec; as low as $2.49) · H200 141GB $6.00 ($2.99) · B200 192GB <b>$7.99</b> ($5.49) · B300 288GB $12.99 ($5.99) · GB200 192GB $9.99 ($5.89) · RTX PRO 6000 96GB $4.00 ($1.99) per GPU-hour</dd></div>
+  <div><dt>Replicate hardware</dt><dd>CPU $0.36/hr · T4 16GB <b>$0.81</b> · L40S 48GB $3.51 · A100 80GB $5.04 · H100 80GB <b>$5.49</b> · 2× H100 $10.98 · 4× H100 $21.96 · 8× H100 $43.92 · H200 1×–8× $5.49–$43.92 (multi-GPU and H200 via committed spend)</dd></div>
+  <div><dt>fal billing states</dt><dd>Setup, idle (incl. <code>keep_alive</code>), running, draining and teardown are billed per second; scheduling, container image pulls and HTTP 5xx failures are not</dd></div>
+  <div><dt>Replicate billing</dt><dd>Public models: only the time to process the request · Private models: dedicated hardware, billed for setup + idle + active time · Fast-booting fine-tunes: active time only</dd></div>
+  <div><dt>Output retention</dt><dd>Replicate removes API inputs, outputs and logs after <b>1 hour</b> by default · fal keeps media <b>at least 7 days</b> by default and URLs are public unless you restrict them — copy to your own bucket</dd></div>
+  <div><dt>Deploy gate</dt><dd>fal Serverless deploys require account approval from the fal team; Replicate uses the open-source <code>Cog</code> packaging tool and a model page (public or private)</dd></div>
+  <div><dt>Break-even</dt><dd>Reserved vs per-second: H100 2.49 ÷ 4.50 = <b>55.3%</b> billed utilisation; B200 5.49 ÷ 7.99 = <b>68.7%</b></dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="boards">1. Serverless GPU boards side by side (USD per GPU-hour)</h2>
+<div class="tbl"><table>
+<thead><tr><th>GPU (VRAM)</th><th>fal Serverless list</th><th>fal per second</th><th>fal "as low as"</th><th>Replicate</th><th>Cheaper</th></tr></thead>
+<tbody>
+<tr><td class="n">B300 288GB</td><td><b>$12.99</b></td><td>$0.00361</td><td>$5.99</td><td>—</td><td>fal only</td></tr>
+<tr><td class="n">B200 192GB</td><td><b>$7.99</b></td><td>$0.00222</td><td>$5.49</td><td>—</td><td>fal only</td></tr>
+<tr><td class="n">H200 141GB</td><td>$6.00</td><td>$0.00167</td><td>$2.99</td><td>$5.49</td><td>fal list by 9%</td></tr>
+<tr><td class="n">H100 80GB</td><td>$4.50</td><td>$0.00125</td><td>$2.49</td><td>$5.49</td><td>fal by 18%</td></tr>
+<tr><td class="n">A100 80GB</td><td>—</td><td>—</td><td>—</td><td>$5.04</td><td>Replicate only</td></tr>
+<tr><td class="n">L40S 48GB</td><td>—</td><td>—</td><td>—</td><td>$3.51</td><td>Replicate only</td></tr>
+<tr><td class="n">T4 16GB</td><td>—</td><td>—</td><td>—</td><td>$0.81</td><td>Replicate only</td></tr>
+<tr><td class="n">RTX PRO 6000 96GB</td><td>$4.00</td><td>$0.00111</td><td>$1.99</td><td>—</td><td>fal only</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>"As low as" is a commitment rate.</b> fal's lower figures come with reserved capacity or a usage commitment quoted by its sales team; the list rate is the per-second price you pay with no commitment. Replicate's multi-GPU H100/H200 and 4×/8× A100/L40S rows exist only under committed-spend contracts.</p>
+
+<h2 id="states">2. What bills and what doesn't: the runner lifecycle</h2>
+<p>On a per-second serverless platform, the hourly rate is only half the bill. fal bills a runner for <b>every second it is alive</b>: setup (model loading), idle (including the <code>keep_alive</code> window), running requests, draining and teardown. Pending time (waiting for hardware), container image pulls and terminated runners are not billed, and neither are HTTP 500+ failures — though fal's FAQ warns that a client error such as HTTP 422 "may still be charged if a runner spent GPU time processing the request before the error was detected".</p>
+<p>Replicate splits the world differently. A <b>public</b> model run is billed only for the time it takes to process the request (failed public runs are not charged). A <b>private</b> model (a deployment on dedicated hardware) bills for all the time instances are online — setup, idle and active — with one exception: fast-booting fine-tunes, which bill only while active. That single exception can be most of the bill for a low-traffic fine-tune.</p>
+<ul>
+  <li><b>Cold starts are a pricing decision.</b> Setting <code>min_concurrency</code> to 1 (fal) or minimum instances to 1 (Replicate) keeps a runner warm 24/7 and turns a per-second platform into a monthly rental; setting it to 0 scales to zero and costs nothing when idle, at the price of a cold start on the next request.</li>
+  <li><b>Multi-GPU runners bill GPU-count × duration.</b> A 2× H100 runner is $9.00/hr at fal's list rate and $10.98/hr on Replicate. If a 120 GB model fits on one H200 ($6.00/hr at fal) rather than two H100s ($9.00/hr), the H200 is a third cheaper even though its hourly rate is higher.</li>
+  <li><b>Failed and cancelled runs.</b> On fal, server errors are never charged; on Replicate, cancelling an official model's run may still cost money and failed private-model runs bill instance time as normal.</li>
+</ul>
+
+<h2 id="deploy">3. Private model deployment: Cog vs fal.App</h2>
+<p>Both platforms let you run your own model on per-second hardware, but the packaging and the gate differ. On Replicate you package the model with <b>Cog</b> — an open-source tool that builds a Docker container from <code>cog.yaml</code> and <code>predict.py</code> — then <code>cog push</code> to a public or private model page. Because Cog is open source, you can run the same image locally first. On fal you write a Python <code>fal.App</code> class, choose a <code>machine_type</code>, load the model in <code>setup()</code> and expose routes with <code>@fal.endpoint</code>; <code>fal run</code> gives a temporary URL and <code>fal deploy</code> a persistent one. fal also accepts your own Dockerfile, a private registry image, or an existing Cog image.</p>
+<p>One practical gate: fal's docs state that <b>fal Serverless deploys need access that the fal team approves for each account</b>, while calling hosted model APIs needs no approval. Deploying your own app does, so request access before launch week. fal apps run in one of three auth modes — private (you and your team, you pay), public (anyone with the URL, you pay) or shared (callers use their own fal key and pay).</p>
+
+<h2 id="bills">4. Worked monthly bills: always-on vs 3 hours a day vs scale-to-zero</h2>
+<div class="tbl"><table>
+<thead><tr><th>H100 workload</th><th>Billed GPU-hours / month</th><th>fal at $4.50/hr</th><th>Replicate at $5.49/hr</th><th>Difference</th></tr></thead>
+<tbody>
+<tr><td class="n">Always-on 1× H100 (720 h)</td><td>720</td><td><b>$3,240.00</b></td><td><b>$3,952.80</b></td><td>fal $712.80 cheaper (-18%)</td></tr>
+<tr><td class="n">Live 3 h/day, scaled to zero otherwise</td><td>90</td><td>$405.00</td><td>$494.10</td><td>fal $89.10 cheaper</td></tr>
+<tr><td class="n">1,000 requests × 20 s (scale-to-zero)</td><td>5.56</td><td>$25.00</td><td>$30.50</td><td>fal $5.50 cheaper</td></tr>
+<tr><td class="n">2× H100 for a 6-hour fine-tune</td><td>12</td><td>$54.00</td><td>$65.88</td><td>fal $11.88 cheaper</td></tr>
+<tr><td class="n">B200 always-on (720 h)</td><td>720</td><td>$5,752.80</td><td>not listed ($5.49 reserved at fal = $3,952.80)</td><td>fal only</td></tr>
+</tbody></table></div>
+<p>Two conclusions follow. First, <b>keeping a runner warm all month costs eight times</b> the 3-hours-a-day pattern — on any per-second platform, how long GPUs stay warm moves the bill more than the hourly rate. Second, once you know your billed utilisation, compare it with the commitment rate: at fal's H100 list $4.50 vs $2.49 reserved, a runner is alive more than <b>55.3%</b> of the month, reserved capacity is cheaper; below that, per-second wins.</p>
+
+<h2 id="models">5. Hosted model APIs: the output prices have converged</h2>
+<p>Most builders start on hosted model APIs rather than their own GPU. Here fal and Replicate list nearly identical per-output prices because both pass through the model maker's list price — the differences show up in megapixel rounding, limits and retention.</p>
+<div class="tbl"><table>
+<thead><tr><th>Model (Dec 2026)</th><th>fal.ai</th><th>Replicate</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td class="n">FLUX.1 schnell</td><td>$0.003 / MP</td><td>$3 per 1,000 images ($0.003)</td><td>same</td></tr>
+<tr><td class="n">FLUX.1 dev</td><td>$0.025 / MP</td><td>$0.025 / image</td><td>fal rounds up per megapixel (1024×1024 = 1 MP)</td></tr>
+<tr><td class="n">FLUX.2 pro (1024²)</td><td>$0.03 first MP</td><td>$0.015/run + $0.015/output MP</td><td>same total; a 1920×1080 output costs fal $0.045</td></tr>
+<tr><td class="n">Nano Banana</td><td>$0.0398 / image</td><td>$0.039 / image</td><td>Nano Banana Pro $0.15 (4K $0.30) on both; fal +$0.015 if web search is used</td></tr>
+<tr><td class="n">Seedream 4.5</td><td>$0.04 / image</td><td>$0.04 / image</td><td>same</td></tr>
+<tr><td class="n">Kling 2.6 (per second of video)</td><td>$0.07 audio off · $0.14 on</td><td>$0.07 · $0.14</td><td>a 5-second clip with audio is $0.70 on both</td></tr>
+</tbody></table></div>
+<ol class="steps">
+  <li><b>Choose by what you run.</b> Hosted flagships (FLUX, Nano Banana, Kling) are priced per output and cost the same on both; your own fine-tune or ComfyUI workflow is per-second GPU time and usually cheaper on fal (H100 $4.50 vs $5.49).</li>
+  <li><b>Check the GPU list you actually need.</b> Replicate is the only one of the two with T4, L40S and A100 80GB rows; fal is the only one with B200, B300, GB200 and RTX PRO 6000.</li>
+  <li><b>Set scale-to-zero and a keep-alive you can afford.</b> Every second a runner is alive is billed, so <code>keep_alive</code> / minimum instances is the largest single lever on a quiet workload.</li>
+  <li><b>Copy outputs to your own bucket.</b> Replicate deletes API outputs after 1 hour by default; fal keeps them at least 7 days with public URLs by default.</li>
+  <li><b>Request deploy access early</b> on fal (per-account approval) and test the Cog build locally on Replicate before pushing.</li>
+  <li><b>Budget per request, not per hour</b>: cost/request = hourly rate ÷ 3,600 × billed seconds per request ÷ requests served concurrently. Multiplexing (batching several requests per runner) moves this more than the list price.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is fal.ai or Replicate cheaper for an always-on H100?</summary><p>fal. At the December 2026 list rates, an H100 runs $4.50/GPU-hour on fal Serverless ($0.00125/sec) and $5.49/hour on Replicate: 720 hours costs $3,240 on fal vs $3,952.80 on Replicate. fal's "as low as $2.49" applies with reserved capacity or a usage commitment.</p></details>
+  <details><summary>Does fal.ai charge for cold starts and idle time?</summary><p>fal bills per second for setup, idle time (including the keep_alive window), running requests, draining and teardown. Scheduling time, container image pulls and HTTP 5xx failures are not charged. Setting min_concurrency to 0 scales to zero and costs nothing between bursts, at the price of a cold start.</p></details>
+  <details><summary>How does Replicate bill private model deployments?</summary><p>Most private models run on dedicated hardware and are billed for all the time instances are online — setup, idle waiting for requests, and active processing. Fast-booting fine-tunes are the exception: they are billed only while active. Failed private-model runs still bill instance time.</p></details>
+  <details><summary>Do both platforms charge the same price for FLUX and Nano Banana?</summary><p>For the models compared in November–December 2026, yes: FLUX.1 schnell $0.003, FLUX.1 dev $0.025, Nano Banana $0.0398 vs $0.039, Seedream 4.5 $0.04 and Kling 2.6 $0.07/$0.14 per second (audio off/on) matched on both. Differences come from megapixel rounding, limits and retention (1 hour on Replicate vs 7+ days on fal).</p></details>
+  <details><summary>Can I deploy my own Docker image on both?</summary><p>Yes, with different gates. Replicate uses the open-source Cog tool and a model page (public or private). fal takes a fal.App class, your own Dockerfile, a private registry image or an existing Cog image, but fal Serverless deploys require access approval for each account from the fal team.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://fal.ai/pricing" target="_blank" rel="noopener nofollow">fal.ai — Pricing</a><span class="d">Serverless GPU list and "as low as" rates (H100 $4.50/$2.49, H200 $6.00/$2.99, B200 $7.99/$5.49, B300 $12.99/$5.99, RTX PRO 6000 $4.00/$1.99); model API prices</span></li>
+  <li><a class="t" href="https://fal.ai/learn/serverless/dedicated-gpus-vs-serverless-inference-break-even" target="_blank" rel="noopener nofollow">fal.ai — Dedicated GPUs vs Serverless: break-even (16 Nov 2026)</a><span class="d">Billed lifecycle states, break-even formula (H100 55.3%, B200 68.7%), reserved rate meaning</span></li>
+  <li><a class="t" href="https://replicate.com/pricing" target="_blank" rel="noopener nofollow">Replicate — Pricing</a><span class="d">Hardware per-second table: CPU $0.36/hr, T4 $0.81, L40S $3.51, A100 $5.04, H100 $5.49, 2×–8× rows; public vs private billing rules</span></li>
+  <li><a class="t" href="https://taku.ai/blog/replicate-vs-fal-ai" target="_blank" rel="noopener nofollow">Taku — Replicate vs fal.ai (7 Dec 2026)</a><span class="d">Cog vs fal.App deployment, fal deploy approval, auth modes, billing comparison</span></li>
+  <li><a class="t" href="https://zeroraised.com/blog/fal-vs-replicate-for-indie-developers" target="_blank" rel="noopener nofollow">ZeroRaised — fal vs Replicate for indie developers (14 Nov 2026)</a><span class="d">Same-model price table, retention (1 hour vs 7 days), GPU price table, idle-billing traps</span></li>
+  <li><a class="t" href="https://cloudgpuprices.com/vendors/fal-ai" target="_blank" rel="noopener nofollow">Cloud GPU Prices — fal.ai serverless GPU pricing and billing (13 Dec 2026)</a><span class="d">Verified per-second price and always-on vs scale-to-zero billing states</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-ai-image-generation-api-pricing-gpt-image-nano-banana-flux-ideogram-recraft-2026.html">AI Image Generation API Pricing in 2027: GPT-Image-2.5/2.6, Nano Banana 3, FLUX.2, Ideogram 4.0 and Recraft V4 per Image and per Megapixel</a><span class="d">For one 1024×1024 image at default settings the list price ranges from $0.003 (FLUX.1 schnell on Replicate) to $0.21 (Recraft V4.1 Pro), median about $…</span></li>
+  <li><a class="t" href="en-serverless-gpu-cold-start-latency-keep-warm-cost-modal-runpod-baseten-2026.html">Serverless GPU Cold Start in 2027: Latency by Provider (Modal, RunPod, Baseten, Beam, Cloud Run) and the Keep-Warm Cost Math</a><span class="d">Cold-start latency decides whether a serverless GPU fits your app: Beam 2–3 s, Modal and RunPod 5–12 s, Baseten 16–60 s, Cloud Run 20–30 s, Replicate o…</span></li>
+  <li><a class="t" href="en-gpu-cloud-hidden-costs-egress-storage-stopped-2027.html">GPU Cloud Hidden Costs in 2027: Stopped Instances, Orphan Volumes, Egress, Checkpoints and What 45% of the Invoice Really Is</a><span class="d">Stopping a GPU instance halts the GPU meter but not storage: four forgotten 500 GB volumes (2 TB) cost $200–$400/month with nothing running. On a typic…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,166 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,166 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Serverless GPU rates and model prices change often; "as low as" rates require reserved capacity or commitments. Figures exclude Korean VAT and card FX fees. Confirm the current rate on fal.ai/pricing and replicate.com/pricing before budgeting.</div>

@@ -1,0 +1,115 @@
+<p class="lead">Moderation is the cheapest part of an LLM stack — and the easiest line item to mis-budget, because every vendor bills a different unit. In December 2026, <b>OpenAI's <code>omni-moderation-latest</code> endpoint is free</b>; <b>Amazon Bedrock Guardrails</b> content filters list $0.15 per 1,000 text units (each up to 1,000 characters) and $0.00075 per image; <b>Azure AI Content Safety</b> lists $0.375 per 1,000 text records and $0.75 per 1,000 images with a free tier of 5,000 each per month; and <b>Google Model Armor</b> is free for 2 million tokens a month and then $0.10 per million tokens screened. On one million 800-character messages checked on both prompt and response, that ranges from <b>$0 (OpenAI) to $750 (Azure)</b> — the price of reading the unit definition.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · aws.amazon.com/bedrock/pricing (Guardrails table) · azure.microsoft.com content-safety pricing and Azure Retail Prices API · cloud.google.com/security/products/model-armor · OpenAI moderation docs and pricing · BroadRouter moderation pricing roundup (28 Dec 2026) · Arcjet comparison (7 Dec 2026)</dd></div>
+  <div><dt>OpenAI Moderation</dt><dd><code>omni-moderation-latest</code>: <b>free</b> · text and images (images up to 20 MB; self-harm, sexual and violence accept images; harassment, hate, illicit and sexual/minors are text only; audio not classified) · 13 categories, scores 0–1</dd></div>
+  <div><dt>Bedrock Guardrails</dt><dd>Content filters (text) <b>$0.15/1,000 text units</b> · image $0.00075/image · denied topics $0.15/1,000 units · sensitive information $0.10/1,000 units · contextual grounding $0.10/1,000 units · automated reasoning $0.17/1,000 units per policy · word filters &amp; regex PII free</dd></div>
+  <div><dt>InvokeGuardrailChecks</dt><dd>Content filters (text) <b>$0.07/1,000 text units</b> · prompt attack filter $0.08/1,000 units · sensitive information $0.10/1,000 units — works with any model, not only Bedrock</dd></div>
+  <div><dt>Azure AI Content Safety</dt><dd>Standard: <b>$0.375/1,000 text records</b> (1 record = up to 1,000 characters) · images <b>$0.75/1,000 images</b> · F0 free tier 5,000 text records + 5,000 images/month · commitment tier listed at $338/month text (1M records) · Foundry guardrails moderate the first 1,000 characters free</dd></div>
+  <div><dt>Google Model Armor</dt><dd>First <b>2 million tokens/month free</b>; $0.10 per additional 1 million tokens screened (prompt + response both counted) · images 5,000 tokens + 1,000 per MB (since 10 Nov 2026) · prompt-injection filter covers up to 65,536 tokens; skipped data not charged</dd></div>
+  <div><dt>Mistral</dt><dd>Lists its moderation model as free (12 Dec 2026 pages, via BroadRouter)</dd></div>
+  <div><dt>Unit conversion</dt><dd>1 text unit / record = up to 1,000 characters, rounded up (5,600 chars = 6 units) · Model Armor counts ~4 characters per token · Bedrock bills per policy, per side (input and output separately)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="table">1. Guardrail and moderation prices at a glance (USD, Dec 2026)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider / product</th><th>Billing unit</th><th>Price</th><th>Free allowance</th><th>Images</th></tr></thead>
+<tbody>
+<tr><td class="n">OpenAI omni-moderation</td><td>API call</td><td><b>$0</b></td><td>free (rate-limited)</td><td>free, up to 20 MB</td></tr>
+<tr><td class="n">Mistral moderation</td><td>API call</td><td><b>$0</b></td><td>free</td><td>—</td></tr>
+<tr><td class="n">Google Model Armor</td><td>1M tokens screened</td><td><b>$0.10</b></td><td>2M tokens/month</td><td>5,000 tok + 1,000/MB</td></tr>
+<tr><td class="n">Bedrock Guardrails content filter (text)</td><td>1,000 text units (1,000 chars)</td><td>$0.15</td><td>none</td><td>$0.00075/image</td></tr>
+<tr><td class="n">Bedrock InvokeGuardrailChecks (text)</td><td>1,000 text units</td><td>$0.07 (prompt attack $0.08)</td><td>none</td><td>text only</td></tr>
+<tr><td class="n">Bedrock Guardrails denied topics</td><td>1,000 text units</td><td>$0.15</td><td>none</td><td>—</td></tr>
+<tr><td class="n">Bedrock sensitive information filter</td><td>1,000 text units</td><td>$0.10</td><td>—</td><td>—</td></tr>
+<tr><td class="n">Bedrock contextual grounding check</td><td>1,000 text units (source + query + response)</td><td>$0.10</td><td>none</td><td>—</td></tr>
+<tr><td class="n">Bedrock automated reasoning</td><td>1,000 text units per policy</td><td>$0.17</td><td>none</td><td>—</td></tr>
+<tr><td class="n">Azure AI Content Safety (text)</td><td>1,000 text records (1,000 chars)</td><td>$0.375</td><td>5,000 records/month</td><td>$0.75/1,000 images (5,000/month free)</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Not one of these is directly comparable.</b> A "text unit", a "text record", a "token" and an API call each measure something different. Convert to a common basis — <b>per 1,000 characters screened</b> — before you compare. Bedrock is $0.15 per 1,000 character-units; Azure is $0.375 per 1,000 character-records (2.5× Bedrock); Model Armor's $0.10 per million tokens is roughly $0.025 per 1,000 characters at 4 characters per token.</p>
+
+<h2 id="worked">2. Worked bill: 1 million messages checked on prompt and response</h2>
+<p>Assume one million chat messages a month, an <b>800-character prompt</b> and a <b>600-character response</b>, and that you screen both sides.</p>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Units per message</th><th>Monthly units</th><th>Monthly bill</th></tr></thead>
+<tbody>
+<tr><td class="n">OpenAI omni-moderation</td><td>1 call</td><td>1,000,000 calls</td><td><b>$0</b></td></tr>
+<tr><td class="n">Google Model Armor</td><td>~350 tokens (200 + 150)</td><td>~350M tokens − 2M free</td><td><b>~$34.80</b></td></tr>
+<tr><td class="n">Bedrock content filters (both sides)</td><td>1 input + 1 output = 2 text units</td><td>2,000,000 units</td><td><b>$300.00</b></td></tr>
+<tr><td class="n">Bedrock InvokeGuardrailChecks</td><td>2 text units (text only)</td><td>2,000,000 units</td><td>$140.00</td></tr>
+<tr><td class="n">Bedrock content + PII filter</td><td>2 units content + 2 units PII</td><td>2M + 2M</td><td>$300 + $200 = <b>$500</b></td></tr>
+<tr><td class="n">Azure AI Content Safety</td><td>1 record (prompt) + 1 record (response) = 2</td><td>2,000,000 records</td><td><b>$750.00</b></td></tr>
+<tr><td class="n">Azure (prompt only)</td><td>1 record</td><td>1,000,000 records</td><td>$375.00</td></tr>
+</tbody></table></div>
+<p>Three observations. First, <b>a prompt under 1,000 characters is one unit no matter how short</b>, so a 800-character prompt and a 50-character prompt cost the same on Bedrock or Azure. Second, <b>screening the response doubles the bill</b> on character-unit providers and also counts the model's output tokens on Model Armor. Third, at one million messages a month the decided difference between Model Armor and Azure is more than $700 — large enough to matter, small enough that a free OpenAI classifier plus a paid layer (for jailbreak and PII) is often the cheapest architecture.</p>
+
+<h2 id="features">3. What you get beyond "is this text harmful"</h2>
+<ul>
+  <li><b>Prompt attack and jailbreak detection.</b> Bedrock's content filter includes prompt attack detection, and the <code>InvokeGuardrailChecks</code> API exposes it separately at $0.08/1,000 text units. Model Armor screens for prompt injection, jailbreaks and malicious URLs, with a 65,536-token cap on the injection filter (beyond that it returns <code>EXECUTION_SKIPPED</code> and is not charged).</li>
+  <li><b>PII and sensitive data.</b> Bedrock's sensitive-information filter is $0.10/1,000 text units (regex filters free); Model Armor links to Google Cloud Sensitive Data Protection at no extra charge; Azure offers blocklists and custom categories in preview.</li>
+  <li><b>Groundedness for RAG.</b> Bedrock's contextual grounding check is $0.10/1,000 text units, and <b>counts the source document, the query and the response together</b> — a 20,000-character retrieved context is at least 20 units per check. Automated reasoning checks ($0.17/1,000 units per policy) return a validity finding but never block; English (US) only, seven Regions, no streaming.</li>
+  <li><b>Language and modality limits.</b> OpenAI's moderation classifies text and images (no audio); Bedrock's classic tier covers English, French and Spanish, with images billed separately; Azure bills text records and images separately and has a commitment tier from $338/month for 1M text records; Model Armor counts both prompts and responses and has been screening images since 10 November 2026.</li>
+</ul>
+
+<h2 id="traps">4. Four traps that move the bill more than the rate</h2>
+<ol>
+  <li><b>You pay per policy, per side.</b> A guardrail with content filters and denied topics bills both on the prompt and again on the response. A request covered by an organization, an account and a request guardrail is evaluated three times.</li>
+  <li><b>A blocked input skips the model charge; a blocked output does not.</b> If the guardrail blocks the prompt you pay for the evaluation and no inference; if it blocks the response you pay for evaluating both sides and for the generated output.</li>
+  <li><b>Grounding counts the source.</b> Contextual grounding on a RAG answer with 20,000 characters of retrieved context bills at least 20 units for that single check — more than the $0.10/1,000-unit headline suggests.</li>
+  <li><b>Foundry's free first 1,000 characters is not the API price.</b> Inside Microsoft Foundry, guardrails moderate only the first 1,000 characters at no charge; the standalone Azure AI Content Safety API moderates all characters at $0.375 per 1,000 records. Pick the path that matches your actual prompt length.</li>
+</ol>
+
+<h2 id="choose">5. Choosing and budgeting checklist</h2>
+<div class="tbl"><table>
+<thead><tr><th>Need</th><th>Best fit (Dec 2026)</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">Cheapest harm classification, text + image</td><td>OpenAI omni-moderation</td><td>Free, 13 categories, images up to 20 MB; no audio support</td></tr>
+<tr><td class="n">Jailbreak, PII, grounding and denied topics in one guardrail</td><td>Bedrock Guardrails</td><td>$0.15/1,000 text units per policy; InvokeGuardrailChecks works with any model at $0.07–$0.08</td></tr>
+<tr><td class="n">High-volume token-priced screening</td><td>Google Model Armor</td><td>2M tokens free, then $0.10/1M tokens; cheapest of the hyperscaler guardrails per token</td></tr>
+<tr><td class="n">Microsoft/Azure estate with 5,000 free records</td><td>Azure AI Content Safety</td><td>$0.375/1,000 text records, $0.75/1,000 images; commitment tier $338/month text</td></tr>
+<tr><td class="n">Free baseline + paid layer</td><td>OpenAI moderation + one guardrail</td><td>Zero-cost first pass; pay only for jailbreak/PII/grounding on flagged traffic</td></tr>
+</tbody></table></div>
+<ol class="steps">
+  <li><b>Normalise to per 1,000 characters</b> before comparing — the unit definitions differ by provider.</li>
+  <li><b>Decide whether to screen prompts, responses or both</b> — this alone doubles the bill on character-unit providers.</li>
+  <li><b>Tag only what needs checking</b>; Bedrock reports <code>guardrailCoverage</code> to confirm tags work.</li>
+  <li><b>Count the source in grounding checks</b> and cap the retrieved context length you send to the checker.</li>
+  <li><b>Check the language and modality limits</b> (classic-tier languages, no audio on OpenAI moderation, image token rules on Model Armor).</li>
+  <li><b>Watch for stacked guardrails</b> across org, account and request levels — each evaluation is billed.</li>
+  <li><b>Model at 10× volume</b>: at 10 million messages/month the gaps above become $3,000–$7,500 a month.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is OpenAI's Moderation API really free?</summary><p>Yes. OpenAI's pricing page and moderation guide state the moderation endpoint (<code>omni-moderation-latest</code>) is free to use, within your account's rate limits. It scores text and images across 13 categories; images up to 20 MB are accepted for the self-harm, sexual and violence families, while harassment, hate, illicit and sexual/minors are text only. It does not classify audio.</p></details>
+  <details><summary>What does Bedrock Guardrails cost per 1,000 requests?</summary><p>It depends on how many policies are enabled and on both sides. Content filters are $0.15 per 1,000 text units where a text unit is up to 1,000 characters; denied topics $0.15, sensitive information $0.10, contextual grounding $0.10 and automated reasoning $0.17 per 1,000 text units (per policy). Through InvokeGuardrailChecks, content filters are $0.07 and the prompt attack filter $0.08 per 1,000 text units. Images are $0.00075 each.</p></details>
+  <details><summary>How does Azure AI Content Safety compare with Bedrock?</summary><p>Azure lists $0.375 per 1,000 text records (up to 1,000 characters) and $0.75 per 1,000 images, with a free F0 tier of 5,000 text records and 5,000 images a month. Bedrock lists $0.15 per 1,000 text units and $0.00075 per image — about 2.5× cheaper for text and 1,000× cheaper for images, though feature sets differ (Azure offers blocklists and custom categories; Bedrock adds grounding and automated reasoning).</p></details>
+  <details><summary>How is Google Model Armor priced?</summary><p>Model Armor is free for up to 2 million tokens a month, then $0.10 per additional 1 million tokens screened, counting both prompts and responses. Images are billed as tokens — 5,000 per image plus 1,000 per MB since 10 November 2026. The prompt-injection filter screens up to 65,536 tokens; over that the filter returns EXECUTION_SKIPPED and the skipped data is not charged.</p></details>
+  <details><summary>Why did my guardrail bill jump when I added RAG grounding?</summary><p>Bedrock's contextual grounding check bills text units combining the source, query and model response — a 20,000-character source alone is 20 units per check. Add stacked guardrails and response-side checks and a modest RAG feature can cost more than the moderation filter itself. Cap the source length and evaluate only the answers that need grounding.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aws.amazon.com/bedrock/pricing/" target="_blank" rel="noopener nofollow">Amazon Bedrock — Pricing (Guardrails and InvokeGuardrailChecks tables)</a><span class="d">Content filters $0.15/1,000 text units, image $0.00075, denied topics, PII, grounding, automated reasoning $0.17; InvokeGuardrailChecks $0.07/$0.08</span></li>
+  <li><a class="t" href="https://azure.microsoft.com/en-us/pricing/details/content-safety/" target="_blank" rel="noopener nofollow">Microsoft Azure — Content Safety pricing</a><span class="d">Free 5,000 text records and 5,000 images/month; Standard per 1,000 text records (1,000 chars each) and per 1,000 images</span></li>
+  <li><a class="t" href="https://cloud.google.com/security/products/model-armor" target="_blank" rel="noopener nofollow">Google Cloud — Model Armor pricing</a><span class="d">Free up to 2M tokens/month, $0.10 per additional 1M tokens; SCC Premium/Enterprise 3B tokens included; Sensitive Data Protection no extra charge</span></li>
+  <li><a class="t" href="https://broadrouter.com/llm-api-pricing/moderation-api-pricing/" target="_blank" rel="noopener nofollow">BroadRouter — Moderation API pricing, December 2026 (28 Dec 2026)</a><span class="d">Nine prices from eight providers in each provider's own unit; OpenAI and Mistral free; Azure $0.375 from Retail Prices API</span></li>
+  <li><a class="t" href="https://arcjet.com/compare/ai-content-moderation-apis" target="_blank" rel="noopener nofollow">Arcjet — Content moderation APIs compared (7 Dec 2026)</a><span class="d">Modality support, custom policy, unit normalisation (per 1,000 characters), Bedrock and Azure mechanisms</span></li>
+  <li><a class="t" href="https://llmopsguide.com/articles/bedrock-guardrails" target="_blank" rel="noopener nofollow">LLMOps Guide — Amazon Bedrock Guardrails: what it covers (26 Nov 2026)</a><span class="d">Six policy types, per-policy per-side billing, blocked input vs output, grounding source counting, language limits</span></li>
+  <li><a class="t" href="https://austa.ai/articles/google-model-armor-pricing-limits-2026/" target="_blank" rel="noopener nofollow">Austa — Google Model Armor pricing and limits (Oct 2026)</a><span class="d">Token counting for billing and limits, 65,536-token injection filter cap, $49.80 example for 500M tokens</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-ai-agent-observability-guardrails-eval-pricing-2026.html">AI Agent Observability, Guardrails &amp; Eval Platforms Pricing Comparison (2026–2027): Langfuse vs Braintrust vs Arize AX vs Datadog Agent Observability</a><span class="d">December 2026 list prices for agent observability, evals and guardrails: Langfuse Hobby 50,000 units/Core $29/Pro $199 (MIT self-host); Braintrust Star…</span></li>
+  <li><a class="t" href="en-llm-gateway-pii-masking-prompt-injection-latency-cost-2027.html">PII Masking and Prompt-Injection Guardrails at the LLM Gateway in 2027: Added Latency (µs to 320 ms), False Positives and Cost</a><span class="d">PII masking and prompt-injection guardrails add latency — from 5.9 µs for regex+entropy, 5.5 ms for spaCy NER and 14–45 ms for a 1B-class privacy model…</span></li>
+  <li><a class="t" href="en-ai-red-teaming-llm-security-testing-tools-pricing-2026.html">AI Red Teaming and LLM Security Testing Tools Pricing in 2027: Lakera vs HiddenLayer vs Mindgard vs Promptfoo vs PyRIT</a><span class="d">AI red-teaming prices run from $0 (Promptfoo Community, Microsoft PyRIT, Giskard) to $74,000 a year for 10 million guardrail requests and $52,000 a yea…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,166 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,166 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Cloud guardrail prices and unit definitions change; Azure list prices above are East US retail prices and regional rates may differ. Confirm current rates and units on each provider's pricing page before budgeting.</div>

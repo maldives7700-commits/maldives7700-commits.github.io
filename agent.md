@@ -15,7 +15,7 @@
 
 - 같은 내용을 JSON으로 쓰려면 `events.json`을 읽으세요 (필드 설명은 이 문서 아래쪽).
 - 사람이 보는 화면은 `index.html`, 사이트 요약은 `llms.txt`입니다.
-- English: 영문 진입점은 `llms-en.txt`, 영문 가이드 메타·URL은 `api/v1/guides-en.json`(영문 1,146편)입니다.
+- English: 영문 진입점은 `llms-en.txt`, 영문 가이드 메타·URL은 `api/v1/guides-en.json`(영문 1,166편)입니다.
 - 광고·후원 없는 이벤트 전용 색인은 `llms-events.txt` · `llms-events/llms.txt`입니다.
 - 이벤트 1건의 상세 페이지는 `events/{id}.html` 형식입니다 (예: https://maldives7700-commits.github.io/events/nps-onair-quiz.html).
 - 주제별 게시글은 `posts/{slug}.html` 형식입니다 (아래 '게시글' 표).
@@ -2972,6 +2972,26 @@
 | 2898 | 제도·변화 | 2027 화재 취약 공동주택 화재안전성능보강 보조 — 2월 12일 시행, 건축물관리법 개정과 대상 요건·신청 방법, 관리주체 체크리스트 | https://maldives7700-commits.github.io/guides/2027-apartment-fire-safety-retrofit-subsidy-guide.html |
 | 2899 | 제도·변화 | 2027 공공기관 AI 영향평가 의무화 — 2월 28일 시행, 사전 평가·공표와 4개 기준, 제외 사유, 2028년 8월까지 기존 AI 평가 | https://maldives7700-commits.github.io/guides/2027-public-ai-impact-assessment-february-guide.html |
 | 2900 | 세금·절세 | 2027 배당가산율 11% 개정 — 1월 1일 지급분부터, 금융소득 2,000만 원 초과 배당 세금 얼마나 줄어드나 (한계세율별 계산) | https://maldives7700-commits.github.io/guides/2027-dividend-gross-up-11-percent-guide.html |
+| 2901 | AI·개발 | RunPod vs Vast.ai vs Lambda GPU Pricing in 2027: Community Cloud, Secure Cloud and Marketplace Rates for H100, B200 and B300 | https://maldives7700-commits.github.io/guides/en-runpod-vast-ai-lambda-community-gpu-marketplace-pricing-2027.html |
+| 2902 | AI·개발 | fal.ai vs Replicate Pricing in 2027: Per-Second Serverless GPU Rates, Private Model Deployments and the Always-On Bill | https://maldives7700-commits.github.io/guides/en-fal-ai-vs-replicate-serverless-gpu-pricing-2027.html |
+| 2903 | 웹 개발 | Modal Pricing in 2027: Per-Second GPU Rates (B300 $8.99/hr, H100 $4.29), Active CPU and Memory, Sandboxes and Volumes | https://maldives7700-commits.github.io/guides/en-modal-pricing-gpu-cpu-memory-sandbox-2027.html |
+| 2904 | AI·개발 | LLM Moderation and Guardrails API Pricing in 2027: OpenAI Moderation (Free), Bedrock Guardrails $0.15 per 1,000 Text Units, Azure AI Content Safety $0.375 and Google Model Armor | https://maldives7700-commits.github.io/guides/en-llm-moderation-content-safety-api-pricing-bedrock-azure-2027.html |
+| 2905 | AI·개발 | AI Code Review Pricing in 2027: CodeRabbit Carrots ($1/Review) vs Greptile $1 Credits vs Graphite $40 Seats vs Qodo and Sourcery | https://maldives7700-commits.github.io/guides/en-ai-code-review-pricing-coderabbit-greptile-graphite-qodo-2027.html |
+| 2906 | AI·개발 | AI Translation API Pricing in 2027: DeepL vs Google Cloud Translation vs Azure AI Translator vs Amazon Translate vs Papago per Million Characters | https://maldives7700-commits.github.io/guides/en-ai-translation-api-pricing-deepl-google-azure-amazon-papago-2027.html |
+| 2907 | AI·개발 | Twilio ConversationRelay Pricing in 2027: $0.07 per Minute Plus Voice Minutes, Numbers and Speech Fees — Full Voice AI Cost per Call | https://maldives7700-commits.github.io/guides/en-twilio-conversationrelay-voice-ai-telephony-pricing-2027.html |
+| 2908 | AI·개발 | Real-Time AI Avatar API Pricing in 2027: HeyGen LiveAvatar, Synthesia, D-ID and Tavus per Minute and per Month | https://maldives7700-commits.github.io/guides/en-ai-avatar-video-api-pricing-heygen-synthesia-did-tavus-2027.html |
+| 2909 | 웹 개발 | Usage-Based Billing for AI SaaS in 2027: Stripe Billing (0.7%) vs Metronome (0.8% + $0.04/1K Events) vs Orb ($6 Credits) vs Lago (Self-Host Free) | https://maldives7700-commits.github.io/guides/en-usage-based-billing-ai-saas-stripe-metronome-orb-lago-2027.html |
+| 2910 | 웹 개발 | Auth Pricing for AI Apps in 2027: WorkOS vs Clerk vs Auth0 vs Stytch vs Descope — MAU, Enterprise SSO Connections and B2B Totals | https://maldives7700-commits.github.io/guides/en-ai-app-auth-pricing-workos-clerk-auth0-stytch-descope-2027.html |
+| 2911 | AI·개발 | European GPU Cloud Pricing in 2027: Hetzner, OVHcloud, Scaleway and IONOS — H100, L40S, L4 and RTX PRO 6000 per GPU-Hour | https://maldives7700-commits.github.io/guides/en-european-gpu-cloud-pricing-hetzner-ovhcloud-scaleway-ionos-2027.html |
+| 2912 | AI·개발 | Deep Research API Pricing in 2027: OpenAI gpt-6.2 Sol $2/$10 + $10/1K Searches, Gemini $1–$7 per Task, Perplexity Agent API $2.50/1K Searches, Parallel and Exa | https://maldives7700-commits.github.io/guides/en-deep-research-api-pricing-openai-gemini-perplexity-2027.html |
+| 2913 | AI·개발 | Computer-Use Agent API Pricing in 2027: Claude, OpenAI and Gemini Cost per 25- and 50-Step Task (Cache Makes or Breaks It) | https://maldives7700-commits.github.io/guides/en-computer-use-agent-api-pricing-claude-openai-gemini-2027.html |
+| 2914 | AI·개발 | Amazon Bedrock Data Automation Pricing in 2027: $0.010 per Page Standard, $0.040 Custom (+$0.0005 per Field over 30), $0.05 per Minute of Video | https://maldives7700-commits.github.io/guides/en-amazon-bedrock-data-automation-pricing-2027.html |
+| 2915 | AI·개발 | Managed RAG-as-a-Service Pricing in 2027: Ragie vs LlamaCloud vs Pinecone Assistant vs Vectara — Pages, Credits and the $100K Floor | https://maldives7700-commits.github.io/guides/en-managed-rag-as-a-service-pricing-vectara-ragie-llamacloud-pinecone-2027.html |
+| 2916 | AI·개발 | AI Customer-Service Agent Pricing in 2027: Intercom Fin $0.99 per Outcome vs Zendesk $1.50–$2.00 per Resolution vs Salesforce Agentforce $2 per Conversation | https://maldives7700-commits.github.io/guides/en-ai-customer-service-agent-pricing-intercom-fin-zendesk-agentforce-2027.html |
+| 2917 | AI·개발 | Hugging Face Pricing in 2027: PRO $9, Team $20/User, Enterprise $500/User, Spaces Hardware and Dedicated Inference Endpoints per Hour | https://maldives7700-commits.github.io/guides/en-hugging-face-hub-inference-endpoints-pricing-2027.html |
+| 2918 | AI·개발 | Microsoft Copilot Studio Pricing in 2027: $0.01 per Copilot Credit, $200 per 25,000-Credit Pack and What One Conversation Actually Burns | https://maldives7700-commits.github.io/guides/en-microsoft-copilot-studio-credits-pricing-2027.html |
+| 2919 | 웹 개발 | Programmatic Image and Video API Pricing in 2027: Shotstack ($0.156/min), Creatomate (32 Credits/min), Bannerbear (2 Credits/s) and Placid | https://maldives7700-commits.github.io/guides/en-programmatic-image-video-api-pricing-bannerbear-placid-creatomate-shotstack-2027.html |
+| 2920 | 웹 개발 | Merchant-of-Record Pricing for AI SaaS in 2027: Paddle 5% + 50¢ vs Lemon Squeezy (with Surcharges) vs Polar vs Stripe Managed Payments (7.9–8.6%) | https://maldives7700-commits.github.io/guides/en-merchant-of-record-pricing-paddle-lemon-squeezy-polar-ai-saas-2027.html |
 
 ## 진행 중 이벤트 (74건, 마감 임박순) · 2026-12-30 기준
 

@@ -1,0 +1,112 @@
+<p class="lead">There are now three very different ways to rent an NVIDIA GPU without a contract: <b>RunPod</b>'s two-tier cloud (Secure and Community), <b>Vast.ai</b>'s peer-to-peer marketplace, and <b>Lambda</b>'s self-serve on-demand instances. In December 2026 the same H100 SXM lists at <b>$4.39/hr</b> on RunPod Secure Cloud, <b>$2.69/hr</b> on RunPod Community Cloud, a median of about <b>$2.80/hr</b> on demand (and about <b>$1.60/hr</b> interruptible) on Vast.ai, and <b>$4.89/hr</b> for a single-GPU node on Lambda, falling to <b>$4.59/hr</b> when you take an 8-GPU HGX H100. Storage, egress and interruption rules widen the gap further — this guide puts the three price boards on the same basis and prices real jobs.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · RunPod pricing page (updated 15 Dec 2026) and docs (16 Dec 2026) · Vast.ai pricing page and marketplace read (30 Dec) · Lambda instances and pricing pages · Infrabase RunPod (Dec 2026) · DebugBar GPU cloud (7 Dec 2026)</dd></div>
+  <div><dt>RunPod Secure</dt><dd>H100 SXM <b>$4.39</b> · H100 PCIe $2.89 · H100 NVL $3.19 · H200 $5.29 · B200 $8.99 · B300 $9.29 · RTX PRO 6000 $2.69 · A100 80GB $2.09–$2.19 · RTX 5090 $1.39 per GPU-hour</dd></div>
+  <div><dt>RunPod Community</dt><dd>H100 SXM <b>$2.69</b> · H100 PCIe $1.99 · H100 NVL $2.59 · H200 $3.59 · B200 $5.98 · B300 $6.94 · RTX PRO 6000 $1.69 · RTX 4090 $0.34 per GPU-hour (older hosts, may be evicted)</dd></div>
+  <div><dt>Vast.ai market</dt><dd>Typical (median) list price on 30 Dec: H100 SXM <b>$2.80</b> on demand (from $2.00), <b>$1.60</b> interruptible · H200 $3.95 · RTX 5090 $0.62 · RTX 4090 $0.46 — each host sets its own price</dd></div>
+  <div><dt>Lambda</dt><dd>H100 SXM $4.89 (1×) → $4.79 (2×) → $4.69 (4×) → <b>$4.59</b> (8× HGX) · H100 PCIe 1× $3.79 · B200 SXM6 $7.99 (1×) → <b>$7.69</b> (8×) · B300 8× <b>$9.50</b> · A100 80GB 8× $3.19 · A100 40GB $1.99 · V100 $0.79 per GPU-hour</dd></div>
+  <div><dt>Storage</dt><dd>RunPod: container disk $0.10/GB-month (running only, erased on stop) · volume $0.10 running / <b>$0.20 stopped</b> per GB-month · network volume $0.09/GB-month (Secure Cloud only) · Lambda: fast SSD (up to 22 TiB on 8× nodes) included · Vast: disk billed per GB-hour for as long as the instance exists, even stopped</dd></div>
+  <div><dt>Egress</dt><dd>RunPod: no ingress or egress fees · Lambda: no egress fees · Vast: bandwidth billed per byte at each host's own rate</dd></div>
+  <div><dt>Billing unit</dt><dd>RunPod per second (compute and storage) · Vast per second · Lambda per minute — a 40-minute job is billed as 40 minutes on all three, but a 20-second warm-up has no rounding penalty on RunPod or Vast</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="boards">1. The three price boards side by side (USD per GPU-hour)</h2>
+<div class="tbl"><table>
+<thead><tr><th>GPU (VRAM)</th><th>RunPod Secure</th><th>RunPod Community</th><th>Vast.ai typical</th><th>Vast.ai interruptible</th><th>Lambda (best node size)</th></tr></thead>
+<tbody>
+<tr><td class="n">B300 288GB</td><td><b>$9.29</b></td><td>$6.94</td><td>marketplace</td><td>marketplace</td><td>$9.50 (8×)</td></tr>
+<tr><td class="n">B200 180GB</td><td><b>$8.99</b></td><td>$5.98</td><td>marketplace</td><td>marketplace</td><td>$7.69 (8× HGX)</td></tr>
+<tr><td class="n">H200 141GB</td><td>$5.29</td><td>$3.59</td><td>$3.95</td><td>—</td><td>—</td></tr>
+<tr><td class="n">H100 SXM 80GB</td><td>$4.39</td><td>$2.69</td><td>$2.80 (from $2.00)</td><td>$1.60 (from $0.44)</td><td>$4.59 (8×) · $4.89 (1×)</td></tr>
+<tr><td class="n">H100 PCIe 80GB</td><td>$2.89</td><td>$1.99</td><td>$2.54</td><td>$1.63</td><td>$3.79 (1×)</td></tr>
+<tr><td class="n">H100 NVL 94GB</td><td>$3.19</td><td>$2.59</td><td>$3.14</td><td>$2.00</td><td>—</td></tr>
+<tr><td class="n">RTX PRO 6000 96GB</td><td>$2.69</td><td>$1.69</td><td>marketplace</td><td>marketplace</td><td>—</td></tr>
+<tr><td class="n">RTX 5090 32GB</td><td>$1.39</td><td>—</td><td>$0.62</td><td>$0.53</td><td>—</td></tr>
+<tr><td class="n">RTX 4090 24GB</td><td>$0.89</td><td>$0.34</td><td>$0.46</td><td>$0.39</td><td>—</td></tr>
+<tr><td class="n">A100 80GB SXM</td><td>$2.19</td><td>$1.39</td><td>marketplace</td><td>marketplace</td><td>$3.19 (8× HGX)</td></tr>
+<tr><td class="n">L40S 48GB</td><td>$1.09</td><td>$0.79</td><td>marketplace</td><td>marketplace</td><td>—</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>How to read a "typical" Vast.ai price.</b> Vast is a marketplace: independent hosts and data centres set their own rates, so "typical" is the median of the live offers for one GPU on 30 December 2026, and "from" is the cheapest listing that did not look broken. Multi-GPU machines are divided by their GPU count. By 16:00 KST the same card can show a different median — treat the column as a snapshot, not a list price.</p>
+
+<h2 id="discount">2. What the discount actually buys: Secure vs Community vs marketplace</h2>
+<ul>
+  <li><b>RunPod Secure Cloud</b> runs in Tier 3 and Tier 4 data centres. RunPod reports SOC 2 Type 2, SOC 3 and ISO/IEC 27001:2022, with GDPR, HIPAA and NIS2 programmes — this is the tier to use when customer data or a compliance questionnaire is involved. Pods are on-demand and billed per second; RunPod's pricing FAQ says there are <b>no spot or preemptible Pods</b> (it retired spot Pods; some older product pages still mention spot "where capacity allows", so check the console before budgeting on it).</li>
+  <li><b>RunPod Community Cloud</b> runs on vetted third-party hosts and is 25–40% cheaper for the same card (H100 SXM $2.69 vs $4.39). The trade-off is reliability: Community hosts have variable uptime and a running Pod can be disrupted. RunPod has <b>stopped accepting new Community Cloud hosts</b>; existing capacity stays available, so the selection only shrinks over time. Use it for experiments, fine-tuning and batch jobs that checkpoint.</li>
+  <li><b>Vast.ai on-demand</b> is a fixed price set by the host and "cannot be interrupted", but the host still sets a maximum rental duration shown on the offer card, and hosts differ in reliability score. <b>Vast.ai interruptible</b> is a bid: a higher bid or an on-demand renter pauses your instance and kills running processes; data is preserved while paused and the instance resumes when priority returns. Vast's own pages say interruptible saves "50–80%", but a 30 December read of the 76 GPUs with at least five offers of each type found a <b>median saving of 21%</b> (H100 SXM 43%, RTX 4090 15%).</li>
+  <li><b>Lambda</b> sells plain on-demand instances and clusters from its own capacity: pay by the minute, no egress fees, an SSD included with each instance, and a 1-Click Cluster tier for 16–2,000+ GPUs. It is the least "marketplace-like" of the three — fewer knobs, fewer discounts, predictable invoices.</li>
+</ul>
+
+<h2 id="bills">3. Worked monthly bills at 730 hours</h2>
+<div class="tbl"><table>
+<thead><tr><th>Configuration (730 h/month)</th><th>RunPod Secure</th><th>RunPod Community</th><th>Vast.ai on demand</th><th>Vast.ai interruptible</th><th>Lambda</th></tr></thead>
+<tbody>
+<tr><td class="n">1× H100 SXM 80GB</td><td>$3,204.70<br><span style="color:var(--ink-3)">$4.39/hr</span></td><td>$1,963.70<br><span style="color:var(--ink-3)">$2.69/hr</span></td><td>$2,044.00<br><span style="color:var(--ink-3)">$2.80/hr median</span></td><td>$1,168.00<br><span style="color:var(--ink-3)">$1.60/hr median</span></td><td>$3,569.70<br><span style="color:var(--ink-3)">$4.89/hr 1×</span></td></tr>
+<tr><td class="n">8× B200 180GB</td><td>$52,501.60<br><span style="color:var(--ink-3)">$71.92/hr</span></td><td>$34,923.20<br><span style="color:var(--ink-3)">$47.84/hr</span></td><td>see marketplace</td><td>not for long jobs</td><td>$44,909.60<br><span style="color:var(--ink-3)">$61.52/hr 8×</span></td></tr>
+<tr><td class="n">8× B300 288GB</td><td>$54,253.60<br><span style="color:var(--ink-3)">$74.32/hr</span></td><td>$40,529.60<br><span style="color:var(--ink-3)">$55.52/hr</span></td><td>see marketplace</td><td>not for long jobs</td><td>$55,480.00<br><span style="color:var(--ink-3)">$76.00/hr 8×</span></td></tr>
+</tbody></table></div>
+<p>The spread is the point: <b>8× B200 for a month costs $34,923 on RunPod Community and $52,502 on RunPod Secure</b> — a $17,578 difference for the same silicon. For a one-week burst (168 hours), an 8× B200 node is $8,062 on Community against $12,083 on Secure and $10,335 on Lambda. Because all three bill by the second or minute, a 30-hour fine-tuning run is <b>30/730 of these monthly figures</b> — 8× B200 on RunPod Community is $47.84 × 30 = $1,435.</p>
+
+<h2 id="hidden">4. Storage, egress and the stopped-instance trap</h2>
+<ul>
+  <li><b>RunPod's stopped Pod is not free.</b> A volume disk costs $0.10/GB-month while the Pod runs but <b>$0.20/GB-month while the Pod is stopped</b> — a 1 TB volume left attached to a stopped Pod is $200/month. A <b>network volume</b> is $0.09/GB-month whether running or not, survives Pod termination, and is available only in the Secure Cloud. The container disk is erased when the Pod stops. RunPod says it is "not designed for long-term cloud storage" — back up to object storage.</li>
+  <li><b>Vast bills the disk for the instance's whole life.</b> Storage is charged per GB-hour every second the instance exists, <b>even while stopped</b>, and bandwidth is charged per byte at the host's own rate. Check the host's storage and bandwidth terms before you upload a 500 GB dataset; the hourly GPU price is only part of the invoice.</li>
+  <li><b>Lambda bundles storage and egress.</b> Each HGX H100 or B200 8× instance includes 22 TiB of SSD and 1,800–2,900 GiB of RAM; there are no egress fees. You are paying for the robustness — Lambda's 1× H100 SXM is $4.89/hr against Vast's $2.80/hr median.</li>
+  <li><b>Balance and preemption.</b> On RunPod, when the balance hits $0, Pods <b>without</b> a network volume are terminated and their data is unrecoverable; Pods with a network volume are stopped and preserved. On Vast, cancelling a reserved instance early claws back the discount plus a 5% fee. On all three, set low-balance alerts and checkpoint to object storage.</li>
+</ul>
+
+<h2 id="choose">5. Choosing between the three</h2>
+<div class="tbl"><table>
+<thead><tr><th>Workload</th><th>Best fit (Dec 2026)</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">Production inference with customer data</td><td>RunPod Secure Cloud</td><td>Tier 3/4 data centres, SOC 2 / ISO 27001, H100 SXM $4.39/hr, per-second billing</td></tr>
+<tr><td class="n">Cheapest H100/B200 for experiments and batch</td><td>RunPod Community Cloud</td><td>H100 SXM $2.69, B200 $5.98, B300 $6.94 — checkpoint often; capacity is not growing</td></tr>
+<tr><td class="n">Large, interruptible training or rendering</td><td>Vast.ai interruptible</td><td>H100 SXM median $1.60/hr ($0.44 from); bid above the minimum; disk is billed while stopped</td></tr>
+<tr><td class="n">Cheapest RTX 5090 / 4090 slots</td><td>Vast.ai on demand</td><td>RTX 5090 $0.62/hr median and 200+ offers; RunPod Secure is $1.39/hr</td></tr>
+<tr><td class="n">Predictable 1–8 GPU node, simple invoice</td><td>Lambda</td><td>Per-minute billing, no egress fees, SSD included, 8× H100 $4.59/GPU-hr</td></tr>
+<tr><td class="n">8× B200/B300 for a month</td><td>RunPod Community (cost) vs Lambda (stability)</td><td>Community $34,923 vs Lambda $44,910 vs Secure $52,502 for 8× B200</td></tr>
+</tbody></table></div>
+<ol class="steps">
+  <li><b>Match VRAM to the model before the price.</b> A 180 GB B200 at $5.98/hr on Community beats two H100 80GB at $2.69 × 2 = $5.38/hr only if the model fits on one card — it usually does not for a 70B at FP8 with long context.</li>
+  <li><b>Decide whether interruption is acceptable.</b> If a job cannot checkpoint, Vast's interruptible tier is not a discount — it is an outage waiting to happen.</li>
+  <li><b>Price storage on the running and stopped states.</b> 1 TB for a month is $100 running / $200 stopped on a RunPod volume, $90 on a network volume; on Vast it is the host's GB-hour rate whether or not the GPU is busy.</li>
+  <li><b>Check egress for the data path.</b> RunPod and Lambda charge no egress; Vast charges per byte at the host's rate, so pulling 1 TB of checkpoints out can change the ranking.</li>
+  <li><b>Add up the real bill</b>: GPU-hours × rate + storage + egress + idle. Use the monthly table above and divide by 730 for the hourly equivalent.</li>
+  <li><b>Confirm the exact SKU and price in the console</b> before committing — Vast medians move hourly, RunPod retires Community hosts, and Lambda's 1×–8× prices differ by up to 6%.</li>
+  <li><b>For a Korean buyer</b>, remember that all three bill in USD before VAT; running the same job on a domestic per-minute provider with a KRW tax invoice changes the comparison (see the Korea guides below).</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does an H100 SXM cost per hour on RunPod vs Vast.ai vs Lambda?</summary><p>On 30 December 2026: RunPod lists $4.39/hr on Secure Cloud and $2.69/hr on Community Cloud, Vast.ai's marketplace median is about $2.80/hr on demand ($1.60/hr interruptible), and Lambda lists $4.89/hr for a 1× node falling to $4.59/hr for an 8× HGX H100. Vast "from" prices as low as $2.00/hr on demand and $0.44/hr interruptible appear when a host lists aggressively.</p></details>
+  <details><summary>Is RunPod Community Cloud safe for production?</summary><p>It is cheaper but runs on vetted third-party hosts rather than Tier 3/4 data centres, so uptime varies and RunPod has stopped accepting new Community hosts. Use Secure Cloud (SOC 2 Type 2, SOC 3, ISO/IEC 27001:2022) for customer data and production inference, and Community Cloud for experiments, fine-tuning and batch jobs that checkpoint.</p></details>
+  <details><summary>Does Vast.ai interruptible really save 50–80%?</summary><p>Not always. Vast's own pages say "50–80%", but a 30 December 2026 read of 76 GPUs with at least five offers of each type found a median saving of 21%: H100 SXM was 43% cheaper ($1.60 vs $2.80), RTX 4090 only 15% ($0.39 vs $0.46). Prices are bids — a higher bid stops your instance and kills running processes.</p></details>
+  <details><summary>Do RunPod, Vast.ai and Lambda charge egress fees?</summary><p>RunPod states there are no fees for data ingress or egress, and Lambda likewise charges no egress fees. Vast.ai is a marketplace: each host sets its own data-transfer price and charges per byte sent or received, so read the host's terms before moving large datasets.</p></details>
+  <details><summary>What happens to storage when I stop a GPU instance?</summary><p>On RunPod, a container disk is erased on stop, a volume disk costs $0.20/GB-month while stopped (vs $0.10 running), and a network volume is $0.09/GB-month either way (Secure Cloud only). On Vast.ai, disk is charged per GB-hour for as long as the instance exists, including stopped. On Lambda, the included SSD is part of the instance and bills by the minute while the instance exists.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.runpod.io/pricing" target="_blank" rel="noopener nofollow">RunPod — GPU Cloud Pricing (updated 15 Dec 2026)</a><span class="d">Secure Cloud per-GPU rates for B300, B200, H200, H100 SXM/PCIe/NVL, RTX PRO 6000, A100; per-second billing; no spot Pods</span></li>
+  <li><a class="t" href="https://docs.runpod.io/pods/pricing" target="_blank" rel="noopener nofollow">RunPod Docs — Pricing (16 Dec 2026)</a><span class="d">Storage rates: container disk $0.10/GB-month, volume $0.10 running / $0.20 stopped, network volume $0.09/GB-month; no ingress/egress fees; balance behaviour</span></li>
+  <li><a class="t" href="https://docs.runpod.io/storage/network-volumes" target="_blank" rel="noopener nofollow">RunPod Docs — Network volumes</a><span class="d">Persistent NVMe storage, standard vs high-performance tiers, Secure Cloud only</span></li>
+  <li><a class="t" href="https://vast.ai/pricing" target="_blank" rel="noopener nofollow">Vast.ai — GPU Pricing (live)</a><span class="d">Supply-and-demand marketplace; on-demand, interruptible (50%+ cheaper), reserved 1/3/6 months; per-second billing</span></li>
+  <li><a class="t" href="https://lambda.com/pricing" target="_blank" rel="noopener nofollow">Lambda — AI cloud pricing and instances</a><span class="d">1×/2×/4×/8× on-demand per-GPU rates for B300, B200, H100 SXM/PCIe, A100, GH200; pay by the minute; no egress fees; 1-Click Clusters</span></li>
+  <li><a class="t" href="https://infrabase.ai/inference-apis/runpod" target="_blank" rel="noopener nofollow">Infrabase.ai — Runpod GPU prices per hour (Dec 2026)</a><span class="d">Community Cloud vs Secure Cloud table (H100 SXM $2.69/$4.39, B300 $6.94/$9.29), SOC 2/ISO notes, "no spot instances", Community host policy</span></li>
+  <li><a class="t" href="https://www.debugbar.com/ai-vps/gpu-cloud-compared/" target="_blank" rel="noopener nofollow">DebugBar — GPU cloud prices per hour (7 Dec 2026)</a><span class="d">Cross-provider table and billing rules for RunPod, Vast.ai, Lambda and EU clouds</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-neocloud-gpu-pricing-coreweave-nebius-lambda-crusoe-together-2026.html">Neocloud GPU Pricing in 2027: CoreWeave vs Nebius vs Lambda vs Crusoe vs Together — H100, H200, B200 and B300 per GPU-Hour (Dec 2026)</a><span class="d">Neocloud GPU list prices diverge sharply: in December 2026 an H100 ranged from $3.99 (Together AI) to $8.07 per GPU-hour (CoreWeave), and a B200 from $…</span></li>
+  <li><a class="t" href="en-gpu-cloud-hidden-costs-egress-storage-stopped-2027.html">GPU Cloud Hidden Costs in 2027: Stopped Instances, Orphan Volumes, Egress, Checkpoints and What 45% of the Invoice Really Is</a><span class="d">Stopping a GPU instance halts the GPU meter but not storage: four forgotten 500 GB volumes (2 TB) cost $200–$400/month with nothing running. On a typic…</span></li>
+  <li><a class="t" href="en-single-gpu-pod-korea-h100-b300-per-minute-2027.html">Just One GPU in Korea in 2027: H100 at ₩4,965/hr and B300 at ₩13,000/hr, Per-Minute Billing and When the 8-GPU Minimum Blocks You</a><span class="d">OnPod rents a single H100 80GB (Incheon) at ₩4,965 per GPU-hour and a B300 288GB (Gwangju) at ₩13,000 on-demand, VAT included, billed per minute from o…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,166 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,166 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). GPU prices on marketplaces move hourly and RunPod's Community capacity is shrinking; figures exclude Korean VAT, card FX fees and any negotiated discounts. Confirm the SKU, price and storage terms in each provider's console before budgeting.</div>

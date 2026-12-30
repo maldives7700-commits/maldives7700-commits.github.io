@@ -1,0 +1,103 @@
+<p class="lead">European GPU capacity is cheaper than the hyperscalers and, on several providers, cheaper than US neoclouds. In December 2026 the on-demand median across 27 European providers was <b>€3.25 per H100 GPU-hour</b> (reserved €2.60), €1.42 for an L40S (reserved €1.05) and €1.99 for an RTX PRO 6000. Concretely: <b>OVHcloud lists an H100 at €2.80/hr</b> and an L40S at €1.40 in Gravelines; <b>Scaleway</b> lists €2.87/hr for an H100 PCIe (€3.31/GPU in a 2× SXM node) and €1.47 for an L40S in Paris, rising on 1 January 2027; <b>IONOS</b> lists €3.60/hr for an H100 and €3.00/hr for an H200 PCIe; and <b>Hetzner does not sell hourly GPU cloud at all</b> — it sells dedicated bare metal, with a GEX63 (RTX PRO 6000 96 GB) at €1.60/hr or a flat €999/month plus a €999 setup fee. This guide puts all four on one basis, including the stopped-instance traps.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · EuroCompute Index EU snapshot (29 Dec 2026) · gpueuro prices (30 Dec 2026) · Scaleway GPU pricing page · OVHcloud public catalog via DebugBar (7 Dec 2026) · Hetzner GPU matrix · EuroCompute Index pricing page</dd></div>
+  <div><dt>OVHcloud (France)</dt><dd>H100 <b>€2.80/hr</b> · A100 €2.75 · L40S €1.40 · L4 €0.75 (ex-VAT, Gravelines, Public Cloud) · H100 AI Notebooks €3.10/hr · traffic included except APAC · <b>stopped/paused instances billed at full price</b> (only shelving reduces the bill)</dd></div>
+  <div><dt>Scaleway (France)</dt><dd>H100 PCIe <b>€2.87/hr</b> (€2.8665) · H100 SXM 2× node €6.6198/hr (= <b>€3.31/GPU</b>) · L40S €1.47/hr (€1.4699; reported €1.54 from 1 Jan 2027) · L4 <b>€0.79/hr</b> · per-minute billing incl. startup and standby · powering off stops GPU billing, but standby is billed as running · price increases announced for some GPU instances from 1 Jan 2027 · regions PAR-2, WAW-2</dd></div>
+  <div><dt>IONOS Cloud (Germany)</dt><dd>H100 <b>€3.60/hr</b> (reserved €2.75) · H200 PCIe <b>€3.00/hr</b> (8 GPUs €24/hr; US page $3.261) · L40S €1.50/hr (reserved €1.15) · managed-node / enterprise regional availability</dd></div>
+  <div><dt>Hetzner (Germany/Finland)</dt><dd>No hourly GPU cloud — dedicated bare metal: GEX63 (RTX PRO 6000 Blackwell Max-Q 96 GB) <b>€1.6009/hr</b> or <b>€999/month + €999 one-time setup</b> (HEL1) · GEX45 (RTX PRO 4000 Blackwell 24 GB) €214/month · GEX430 (4× RTX PRO 6000) €3,599/month · no minimum term, soft monthly cap, unlimited traffic (10G uplink add-on €1.19/TB beyond 20 TB)</dd></div>
+  <div><dt>EU medians (n)</dt><dd>H100 <b>€3.25/hr</b> on demand (n=27), reserved €2.60 · L40S €1.42 (n=19), reserved €1.05 · RTX PRO 6000 €1.99 (n=2), lowest Hetzner €1.37 · cheapest H100 seen: Crusoe EU €2.00/hr</dd></div>
+  <div><dt>Billing granularity</dt><dd>OVHcloud hourly or monthly plans (site also claims per-second; pages disagree) · Scaleway per minute · IONOS hourly · Hetzner hourly with a monthly cap and a setup fee</dd></div>
+  <div><dt>VAT</dt><dd>All prices ex-VAT; EU B2B buyers with a valid VAT ID usually reverse-charge; Korean buyers should confirm how each provider charges VAT and whether an invoice in EUR is acceptable</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="table">1. European GPU price matrix (€ per GPU-hour, ex-VAT, Dec 2026)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>H100 80GB</th><th>H200</th><th>L40S 48GB</th><th>L4 24GB</th><th>RTX PRO 6000 96GB</th><th>Region</th></tr></thead>
+<tbody>
+<tr><td class="n">OVHcloud</td><td><b>€2.80</b></td><td>—</td><td>€1.40</td><td>€0.75</td><td>—</td><td>Gravelines (GRA11)</td></tr>
+<tr><td class="n">Scaleway</td><td>€2.87 PCIe · €3.31 SXM</td><td>—</td><td>€1.47 (→€1.54 Jan 2027)</td><td>€0.79</td><td>—</td><td>Paris (PAR-2), Warsaw (WAW-2)</td></tr>
+<tr><td class="n">IONOS Cloud</td><td>€3.60</td><td><b>€3.00</b> PCIe</td><td>€1.50</td><td>—</td><td>—</td><td>Germany</td></tr>
+<tr><td class="n">Hetzner (bare metal)</td><td>—</td><td>—</td><td>—</td><td>—</td><td><b>€1.60</b> (€999/mo + €999 setup)</td><td>Helsinki (HEL1)</td></tr>
+<tr><td class="n">EU median (38 providers)</td><td>€3.25</td><td>—</td><td>€1.42</td><td>—</td><td>€1.99</td><td>—</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Hetzner is not an hourly cloud.</b> Its GEX line is dedicated bare-metal servers with a one-time setup fee and a monthly cap (hourly billing that never exceeds the monthly price). EuroCompute lists its "reserved" RTX PRO 6000 rate at €1.37/hr — that is the €999/month price spread over 730 hours. With the €999 setup fee amortised over 12 months, the first-year cost is €12,987 ÷ 8,760 h = <b>€1.48/hr</b>; from year two it is €1.37/hr.</p>
+
+<h2 id="monthly">2. 730-hour monthly cost on each platform</h2>
+<div class="tbl"><table>
+<thead><tr><th>Instance · 730 h/month</th><th>OVHcloud</th><th>Scaleway</th><th>IONOS</th><th>Hetzner</th></tr></thead>
+<tbody>
+<tr><td class="n">1× H100 80GB</td><td><b>€2,044</b></td><td>€2,095 (PCIe)</td><td>€2,628</td><td>—</td></tr>
+<tr><td class="n">1× H200</td><td>—</td><td>—</td><td><b>€2,190</b></td><td>—</td></tr>
+<tr><td class="n">1× L40S 48GB</td><td><b>€1,022</b></td><td>€1,073 (€1,124 from Jan)</td><td>€1,095</td><td>—</td></tr>
+<tr><td class="n">1× L4 24GB</td><td><b>€547.50</b></td><td>€576.70</td><td>—</td><td>—</td></tr>
+<tr><td class="n">1× RTX PRO 6000 96GB</td><td>—</td><td>—</td><td>—</td><td><b>€999/month</b> (+€999 setup; hourly cap = €1,168.66)</td></tr>
+<tr><td class="n">4× RTX PRO 6000</td><td>—</td><td>—</td><td>—</td><td>€3,599/month</td></tr>
+</tbody></table></div>
+<p>For comparison, a global neocloud H100 SXM rents for $3.99–$8.07/GPU-hour (about €3.40–€6.90) and Azure's ND H100 lists $12.29/GPU-hour. <b>OVHcloud and Scaleway are among the cheapest places in the world to rent a single H100 by the hour</b> — the trade-off is PCIe cards on Scaleway's single-GPU instances, a narrower region footprint, and OVHcloud's rule that powered-off instances keep billing.</p>
+
+<h2 id="traps">3. Stopped instances, standby and setup fees</h2>
+<ul>
+  <li><b>OVHcloud bills stopped instances.</b> A stopped, paused or suspended Public Cloud instance is billed at the same price; only <b>shelving</b> an hourly instance reduces the bill to a snapshot. A team that powers off eight H100s for a two-week holiday and expects a zero invoice will be surprised.</li>
+  <li><b>Scaleway bills standby as running.</b> Powering off stops GPU billing, but standby mode is billed at the running rate, and per-minute billing includes startup and standby. Storage and flexible IPs are separate.</li>
+  <li><b>Hetzner's setup fee changes the payback.</b> €999 one-time on GEX63 plus €999/month means the break-even against an hourly €1.6009/hr rate (€1,168.66/month) takes about six months; the product page for GEX131 shows a €1,499 setup fee while a Hetzner news page mentions €159 since 16 December 2025 — check at order time.</li>
+  <li><b>Hetzner has no minimum term and unlimited traffic;</b> the 10G uplink add-on charges €1.19/TB beyond 20 TB. OVHcloud includes traffic except APAC; Scaleway's egress terms were not readable by automated checks — confirm before exporting datasets.</li>
+  <li><b>Announced increases.</b> Scaleway has announced price increases from 1 January 2027 on some GPU servers (the L40S rises from €1.47 to about €1.54/hr). Budget the 2027 rate, not the December promo.</li>
+</ul>
+
+<h2 id="choose">4. Which European cloud fits which job</h2>
+<div class="tbl"><table>
+<thead><tr><th>Workload</th><th>Best fit (Dec 2026)</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">Single H100 for inference or fine-tuning</td><td>OVHcloud (€2.80/hr) or Scaleway PCIe (€2.87)</td><td>Lowest hourly H100 in the EU; Gravelines or Paris/Warsaw</td></tr>
+<tr><td class="n">Cheapest L4 / small-model inference</td><td>OVHcloud L4 €0.75/hr</td><td>€547.50/month at 730 h</td></tr>
+<tr><td class="n">H200 with a large VRAM requirement</td><td>IONOS H200 PCIe €3.00/hr</td><td>Cheapest H200 row in this set; 8-GPU €24/hr</td></tr>
+<tr><td class="n">Dedicated 96 GB GPU, long-lived, unlimited traffic</td><td>Hetzner GEX63</td><td>€999/month + €999 setup; year-1 ≈ €1.48/hr; no minimum term</td></tr>
+<tr><td class="n">4× RTX PRO 6000 node</td><td>Hetzner GEX430 €3,599/month</td><td>Bare metal, unlimited traffic</td></tr>
+<tr><td class="n">EU data residency / GDPR-sensitive</td><td>Any of the four</td><td>EU-owned data centres; verify region (GRA11, PAR-2, WAW-2, HEL1, Germany)</td></tr>
+</tbody></table></div>
+
+<h2 id="checklist">5. Procurement checklist</h2>
+<ol class="steps">
+  <li><b>Check region availability before the price.</b> OVHcloud's H100/L4/L40S are "only in GRA11 for now"; Scaleway's L40S is PAR-2 only; IONOS GPU families are regional.</li>
+  <li><b>Compare PCIe vs SXM.</b> Scaleway's €2.87 is a PCIe H100; an SXM-2 node works out to €3.31/GPU. For NVLink-dependent training, price the SXM.</li>
+  <li><b>Add the stopped-state cost.</b> OVHcloud bills powered-off instances; Scaleway bills standby; shelve or terminate to stop the clock.</li>
+  <li><b>Amortise Hetzner's setup fee</b> over at least 6–12 months and compare year-1 vs year-2 hourly equivalents.</li>
+  <li><b>Use the 2027 price</b> where an increase is announced (Scaleway L40S).</li>
+  <li><b>Confirm VAT, invoice currency and egress</b> for a Korean buyer: EU B2B reverse charge, EUR invoices, and traffic terms differ by provider.</li>
+  <li><b>Check capacity and stock</b> — European GPU stock moves; the EuroCompute index polls live zones (Scaleway, OVHcloud bare metal, Verda, Hyperstack) for availability.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does an H100 cost per hour in Europe in 2027?</summary><p>On 29–30 December 2026 the on-demand median across 27 European providers was €3.25 per H100 GPU-hour (reserved €2.60). Specific list prices: OVHcloud €2.80/hr, Scaleway €2.87/hr PCIe (€3.31/GPU in an SXM node), IONOS €3.60/hr. Hetzner does not offer an H100; its RTX PRO 6000 GEX63 is €1.60/hr or €999/month plus €999 setup.</p></details>
+  <details><summary>Does Hetzner rent GPUs by the hour?</summary><p>No. Hetzner sells dedicated bare-metal GPU servers (GEX line) with hourly billing capped at a monthly price and a one-time setup fee: GEX63 (RTX PRO 6000 96 GB) €1.6009/hr or €999/month plus €999 setup; GEX45 (RTX PRO 4000 24 GB) €214/month; GEX430 (4× RTX PRO 6000) €3,599/month. There is no minimum term and traffic is unlimited.</p></details>
+  <details><summary>What happens if I stop an OVHcloud or Scaleway GPU instance?</summary><p>OVHcloud bills stopped, paused or suspended instances at the full price — only shelving an hourly instance reduces the bill to a snapshot. Scaleway stops GPU billing when the instance is powered off, but standby mode is billed as running, and per-minute billing includes startup and standby time.</p></details>
+  <details><summary>Which European provider has the cheapest L40S or L4?</summary><p>L40S: OVHcloud €1.40/hr, Scaleway €1.47/hr (rising to about €1.54 from 1 January 2027), IONOS €1.50/hr — against an EU median of €1.42/hr. L4: OVHcloud €0.75/hr vs Scaleway €0.79/hr. At 730 hours a month, OVHcloud's L4 is €547.50 and L40S €1,022.</p></details>
+  <details><summary>Are European GPU prices cheaper than US neoclouds?</summary><p>Often, for H100 by the hour: OVHcloud €2.80 and Scaleway €2.87 are below the global neocloud range of about $3.99–$8.07 per H100 GPU-hour in December 2026. For Blackwell-class B200/B300, US neoclouds and Korean providers offer more choices — the European four here list no B200/B300 hourly rates.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://eurocomputeindex.com/pricing/" target="_blank" rel="noopener nofollow">EuroCompute Index — European GPU cloud pricing (snapshot 29 Dec 2026)</a><span class="d">EU medians (H100 €3.25, L40S €1.42, RTX PRO 6000 €1.99), provider matrix for OVHcloud, Scaleway, IONOS, Hetzner, reserved estimates, live zone polling</span></li>
+  <li><a class="t" href="https://gpueuro.com/prices/" target="_blank" rel="noopener nofollow">gpueuro — All EU GPU prices (checked 30 Dec 2026)</a><span class="d">Verified per-provider on-demand rates in €/GPU-hour with regions and source dates (Scaleway L4 €0.79, L40S €1.47, H100 €2.87/€3.31; OVHcloud H100 €2.80, L40S €1.40, L4 €0.75; IONOS H200 €3.00; Hetzner GEX63 €1.60)</span></li>
+  <li><a class="t" href="https://www.debugbar.com/ai-vps/gpu-cloud-compared/" target="_blank" rel="noopener nofollow">DebugBar — GPU cloud prices per hour (7 Dec 2026)</a><span class="d">OVHcloud catalog prices, Scaleway per-minute catalog, Hetzner GEX monthly prices and setup fees, billing-rule table</span></li>
+  <li><a class="t" href="https://www.scaleway.com/en/pricing/gpu/" target="_blank" rel="noopener nofollow">Scaleway — GPU instances pricing</a><span class="d">L4/L40S/H100 instance table, vCPU/RAM, regions, ex-VAT note</span></li>
+  <li><a class="t" href="https://www.hetzner.com/dedicated-rootserver/gex63/" target="_blank" rel="noopener nofollow">Hetzner — GEX63 dedicated GPU server</a><span class="d">RTX PRO 6000 96 GB, €999/month + setup, unlimited traffic</span></li>
+  <li><a class="t" href="https://www.ovhcloud.com/en/public-cloud/prices/" target="_blank" rel="noopener nofollow">OVHcloud — Public Cloud prices</a><span class="d">H100, A100, L40S, L4 hourly rates and Gravelines availability</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+  <li><a class="t" href="en-neocloud-gpu-pricing-coreweave-nebius-lambda-crusoe-together-2026.html">Neocloud GPU Pricing in 2027: CoreWeave vs Nebius vs Lambda vs Crusoe vs Together — H100, H200, B200 and B300 per GPU-Hour (Dec 2026)</a><span class="d">Neocloud GPU list prices diverge sharply: in December 2026 an H100 ranged from $3.99 (Together AI) to $8.07 per GPU-hour (CoreWeave), and a B200 from $…</span></li>
+  <li><a class="t" href="en-gpu-cloud-hidden-costs-egress-storage-stopped-2027.html">GPU Cloud Hidden Costs in 2027: Stopped Instances, Orphan Volumes, Egress, Checkpoints and What 45% of the Invoice Really Is</a><span class="d">Stopping a GPU instance halts the GPU meter but not storage: four forgotten 500 GB volumes (2 TB) cost $200–$400/month with nothing running. On a typic…</span></li>
+  <li><a class="t" href="en-azure-gpu-vm-pricing-nd-h100-h200-gb200-2027.html">Azure GPU VM Pricing in 2027: ND H100/H200/GB200 vs NC H100 NVL and A100 — Per-GPU Rates, Spot and Reservations</a><span class="d">Azure prices by VM size, so the 8-GPU ND96isr_H100_v5 is $98.32/hr ($12.29/GPU-hr) while the single-GPU NC40ads_H100_v5 (H100 NVL, 94 GB) is $6.98/hr.…</span></li>
+  <li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,166 English guides, site structure and the JSON indexes.</span></li>
+  <li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,166 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Prices are ex-VAT list rates in EUR from provider catalogs checked 29–30 December 2026; stock and regional availability change, and Scaleway has announced increases from 1 January 2027. Confirm rates, regions, VAT treatment and egress terms on each provider's page before ordering.</div>
