@@ -1,0 +1,94 @@
+<p class="lead">Cohere sells three meters rather than one: tokens for <b>Command</b> chat models and <b>Embed</b>, per-search pricing for <b>Rerank 4</b>, and per-token input pricing for the newer <b>Rerank 5</b>. At December 2026 list prices, <b>Command A+</b> is <b>$0.30 input / $1.50 output</b> per million tokens (cached input $0.15, 128K context) and <b>Command A</b> is $2.50 / $10.00 on 256K; <b>Embed 5 Fast</b> is $0.08 and <b>Embed 5 Pro</b> $0.12 per million tokens; <b>Rerank 5 Fast</b> is $0.02 and <b>Rerank 5 Pro</b> $0.05 per million input tokens, while <b>Rerank 4 Fast/Pro</b> stay at $2.00 / $2.50 per 1,000 searches. For a 10-million-chunk RAG index the reranker, not the chat model, is the bill — and moving from Rerank 4 Fast to Rerank 5 Fast cuts that line 2.5×.</p>
+
+<div class="facts"><dl>
+  <div><dt>Prices checked</dt><dd>December 2026 list prices (USD per 1M tokens unless noted); Cohere pricing page and model trackers linked in Sources</dd></div>
+  <div><dt>Command A+</dt><dd><b>$0.30</b> in · <b>$1.50</b> out · <b>$0.15</b> cache read · 128K context (released May 2026). Some June 2026 guides list it at $0 for API use up to rate limits as an open-weight Apache-2.0 model — verify current terms</dd></div>
+  <div><dt>Command A / R+ / R / R7B</dt><dd>Command A <b>$2.50 / $10.00</b> (256K) · Command R+ $2.50 / $10.00 (128K) · Command R $0.15 / $0.60 (128K) · Command R7B <b>$0.0375 / $0.15</b> (128K)</dd></div>
+  <div><dt>Embed 5 / Embed 4</dt><dd>Embed 5 Fast <b>$0.08</b> · Embed 5 Pro <b>$0.12</b> per 1M tokens (128K) · Embed 4 $0.12 text / <b>$0.47 image</b> per 1M (100+ languages, multimodal)</dd></div>
+  <div><dt>Rerank 5</dt><dd>Rerank 5 Fast <b>$0.02</b> · Rerank 5 Pro <b>$0.05</b> per 1M input tokens (32K) — Oct 2026</dd></div>
+  <div><dt>Rerank 4</dt><dd>Rerank 4 Fast <b>$2.00</b> · Rerank 4 Pro <b>$2.50</b> per 1,000 searches (32K); one search = one query + up to 100 documents</dd></div>
+  <div><dt>Chunking rule</dt><dd>A document longer than 500 tokens (query included) is split into chunks, each counting toward the 100-document limit — long docs can push one ranking call into several billed searches</dd></div>
+  <div><dt>Worked RAG bill</dt><dd>10M chunks (400 tokens) embedded + 1M queries reranked (100 docs × 400 tok) + 50M in / 5M out: <b>≈$1,142</b> with Embed 5 Fast + Rerank 5 Fast + Command A+</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="command">1. Command models: per-token rates and where each fits</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Input / 1M</th><th>Output / 1M</th><th>Cache read</th><th>Context</th><th>Use for</th></tr></thead>
+<tbody>
+<tr><td class="n">Command A+</td><td><b>$0.30</b></td><td><b>$1.50</b></td><td>$0.15</td><td>128K</td><td>Cheapest current chat model; RAG answers, extraction</td></tr>
+<tr><td class="n">Command A</td><td>$2.50</td><td>$10.00</td><td>—</td><td>256K</td><td>Long-context flagship (Mar 2025)</td></tr>
+<tr><td class="n">Command R+ (08-2024)</td><td>$2.50</td><td>$10.00</td><td>—</td><td>128K</td><td>Existing-customer pricing</td></tr>
+<tr><td class="n">Command R (08-2024)</td><td>$0.15</td><td>$0.60</td><td>—</td><td>128K</td><td>Existing-customer pricing</td></tr>
+<tr><td class="n">Command R7B</td><td>$0.0375</td><td>$0.15</td><td>—</td><td>128K</td><td>Classification, routing, small tasks</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Command A+ pricing has moved.</b> Model trackers checked in November–December 2026 list Command A+ at $0.30 / $1.50 with $0.15 cache read, while a June 2026 guide described it as an open-weight (Apache 2.0) model served free on the API up to rate limits, with production volume run on your own hardware or Cohere's dedicated Model Vault. Before you budget, confirm on Cohere's pricing page which terms apply to your account. Cohere's enterprise products (North for workplace agents, Compass for enterprise search) are custom-priced and separate from the developer API.</p>
+
+<h2 id="embed">2. Embed: text at $0.08–$0.12, images at 4×</h2>
+<ul>
+  <li><b>Embed 5 Fast ($0.08/1M tokens) and Embed 5 Pro ($0.12/1M)</b> are the current lines (Oct 2026), both with 128K context. Embed 4 is $0.12 per 1M text tokens.</li>
+  <li><b>Image inputs cost $0.47 per 1M tokens</b> — about 4× the text rate. A multimodal index of scanned pages or screenshots therefore costs more than the same content as plain text; convert to text first where you can.</li>
+  <li><b>No output charge.</b> Embed bills only what you send in. At 400 tokens per chunk, 10 million chunks is 4 billion tokens: <b>$320</b> on Embed 5 Fast, <b>$480</b> on Embed 5 Pro or Embed 4 text.</li>
+  <li><b>Multilingual.</b> Embed 4 covers 100+ languages and mixed documents (PDFs, images); earlier Embed v3 models are still listed at $0.10 per 1M tokens with 512-token context.</li>
+</ul>
+
+<h2 id="rerank">3. Rerank: per-search (Rerank 4) vs per-token (Rerank 5)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Price</th><th>Unit</th><th>Context</th></tr></thead>
+<tbody>
+<tr><td class="n">Rerank 5 Fast</td><td><b>$0.02</b></td><td>per 1M input tokens</td><td>32K</td></tr>
+<tr><td class="n">Rerank 5 Pro</td><td><b>$0.05</b></td><td>per 1M input tokens</td><td>32K</td></tr>
+<tr><td class="n">Rerank 4 Fast</td><td>$2.00</td><td>per 1,000 searches</td><td>32K</td></tr>
+<tr><td class="n">Rerank 4 Pro</td><td>$2.50</td><td>per 1,000 searches</td><td>32K</td></tr>
+<tr><td class="n">Rerank 3.5</td><td>$2.00</td><td>per 1,000 searches</td><td>4K</td></tr>
+</tbody></table></div>
+<p>Rerank 4's “one search” is one query with up to <b>100 documents</b>; a document longer than 500 tokens (query included) is split into chunks, and each chunk counts as a separate document toward the 100-document limit. Long documents therefore push a single ranking call into more than one billed search. Rerank 5 switched to per-token input pricing, which behaves like Embed: a query plus 100 documents of 400 tokens is 40,000 tokens, so 1 million queries is 40 billion tokens — $800 on Rerank 5 Fast, $2,000 on Rerank 5 Pro, against $2,000 (4 Fast) or $2,500 (4 Pro) per 1,000 searches.</p>
+<p class="notebox"><b>Which is cheaper depends on document length.</b> At 100 documents × 400 tokens (40K tokens per query), Rerank 5 Fast costs $0.0008 per query versus $0.002 for Rerank 4 Fast — 2.5× cheaper. Shorter documents favour Rerank 5 further; fewer, longer chunks behave differently, so compute with your own token counts.</p>
+
+<h2 id="bill">4. Worked RAG bill: 10M chunks, 1M queries</h2>
+<p>Assume 10 million chunks at 400 tokens each (4B embedding tokens), 1 million queries per month each reranking 100 documents of 400 tokens (40B rerank tokens), and 50M input / 5M output generation tokens.</p>
+<div class="tbl"><table>
+<thead><tr><th>Line</th><th>Volume</th><th>Embed 5 Fast + Rerank 5 Fast + Command A+</th><th>with Command A</th><th>with Rerank 4 Fast</th></tr></thead>
+<tbody>
+<tr><td class="n">Embedding</td><td>4,000M tokens</td><td>$320</td><td>$320</td><td>$320</td></tr>
+<tr><td class="n">Rerank</td><td>40,000M tokens / 1M searches</td><td><b>$800</b></td><td>$800</td><td>$2,000</td></tr>
+<tr><td class="n">Generation</td><td>50M in / 5M out</td><td>50 × $0.30 + 5 × $1.50 = <b>$22.50</b></td><td>50 × $2.50 + 5 × $10 = $175</td><td>$22.50</td></tr>
+<tr><td class="n">Total</td><td></td><td><b>≈$1,142.50</b></td><td>≈$1,295</td><td>≈$2,342.50</td></tr>
+</tbody></table></div>
+<p>Reranking is 70–85% of the bill in every column. The generation model choice between Command A+ and Command A moves the total by only about $150 at this volume — the reranker choice moves it by $1,200. Re-embedding after a model upgrade is the other big lever: switching Embed 5 Fast for Pro adds $160 per full re-index of 10M chunks.</p>
+
+<h2 id="checklist">5. 2027 cost checklist</h2>
+<ol class="steps">
+  <li><b>Count rerank tokens, not queries.</b> One query + 100 docs × 400 tokens is 40K input tokens; multiply by queries per month.</li>
+  <li><b>Cap documents per query.</b> 100 is the Rerank 4 limit; sending 100 instead of 20 costs 5×.</li>
+  <li><b>Avoid >500-token documents with Rerank 4</b> — they split into chunks and consume the 100-document budget.</li>
+  <li><b>Use Embed 5 Fast for bulk indexing</b> unless retrieval quality requires Pro; image inputs cost $0.47/1M (4× text).</li>
+  <li><b>Route simple answers to Command A+ or R7B</b>; keep Command A (256K) for long-context work only.</li>
+  <li><b>Check Command A+ terms on your account</b> — trackers disagree on whether it is $0.30/$1.50 or free up to rate limits.</li>
+  <li><b>Watch the invoice threshold</b> — Cohere bills monthly or when the balance reaches $250, whichever comes first.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Cohere Command A+ cost per million tokens?</summary><p>Model trackers checked in November–December 2026 list Command A+ at $0.30 input and $1.50 output per million tokens, with $0.15 cached input and a 128K context. Some mid-2026 guides list it as free on the API up to rate limits as an open-weight model, so confirm on Cohere's pricing page for your account.</p></details>
+  <details><summary>How is Cohere Rerank billed?</summary><p>Rerank 4 Fast is $2.00 and Rerank 4 Pro $2.50 per 1,000 searches, where a search is one query with up to 100 documents; documents over 500 tokens are chunked and count toward the 100-document limit. Rerank 5 Fast ($0.02) and Rerank 5 Pro ($0.05) are billed per 1 million input tokens instead.</p></details>
+  <details><summary>What does Cohere Embed cost?</summary><p>Embed 5 Fast is $0.08 and Embed 5 Pro $0.12 per million tokens; Embed 4 is $0.12 per million text tokens and $0.47 per million image tokens. There is no output charge, so 10 million 400-token chunks (4 billion tokens) costs $320 on Embed 5 Fast.</p></details>
+  <details><summary>Is Rerank 5 cheaper than Rerank 4?</summary><p>At 100 documents × 400 tokens per query, Rerank 5 Fast costs $0.0008 per query versus $0.002 for Rerank 4 Fast — 2.5× cheaper. It depends on token counts per query and document, so compute with your own numbers.</p></details>
+  <details><summary>When does Cohere bill me?</summary><p>Cohere bills pay-as-you-go on Production keys, with an invoice at the end of each calendar month or whenever the outstanding balance reaches $250, whichever comes first. Free Trial keys are rate-limited and not permitted for production use.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://cohere.com/pricing" target="_blank" rel="noopener nofollow">Cohere — Pricing</a><span class="d">Official per-token and per-search pricing tabs</span></li>
+  <li><a class="t" href="https://modelmenu.dev/labs/cohere/pricing" target="_blank" rel="noopener nofollow">Model Menu — Cohere API pricing (checked 20 Nov 2026)</a><span class="d">Command A+ $0.30/$1.50 cache $0.15; Embed 5 Fast/Pro; Rerank 5 Fast/Pro per 1M tokens; Rerank 3.5</span></li>
+  <li><a class="t" href="https://models.litellm.ai/providers/cohere" target="_blank" rel="noopener nofollow">LiteLLM — Cohere model pricing (checked 30 Dec 2026)</a><span class="d">34 models; Rerank V4 Fast $2.00/1K, Pro $2.50/1K; Parse V5 $1.50/1K pages; Embed V4 $0.12</span></li>
+  <li><a class="t" href="https://developer.puter.com/tutorials/cohere-api-pricing/" target="_blank" rel="noopener nofollow">Puter — Cohere API pricing breakdown (23 Jun 2026)</a><span class="d">Embed 4 text $0.12 / image $0.47; Rerank per-search definition (100 docs, 500-token chunking); Command A+ free-up-to-limits note; $250 invoice threshold</span></li>
+  <li><a class="t" href="https://modelpricewatch.com/providers/cohere/" target="_blank" rel="noopener nofollow">Model Price Watch — Cohere API pricing (29 Dec 2026)</a><span class="d">Current models and context lengths; Embed 4 $0.120; Command A $2.50/$10.00</span></li>
+  <li><a class="t" href="https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/cohere/" target="_blank" rel="noopener nofollow">Microsoft Azure — Foundry Models: Cohere</a><span class="d">Cohere models resold via Azure Foundry (Command A, Rerank v4, Embed v4/v5, Parse V5)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language cost reference compiled on 2026-12-30 (KST). Cohere's list prices and Command A+ terms changed during 2026 and third-party trackers occasionally disagree; USD figures exclude Korean VAT. Confirm on cohere.com/pricing before budgeting.</div>

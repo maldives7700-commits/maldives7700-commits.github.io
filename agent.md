@@ -13,7 +13,7 @@
 
 - 같은 내용을 JSON으로 쓰려면 `events.json`을 읽으세요 (필드 설명은 이 문서 아래쪽).
 - 사람이 보는 화면은 `index.html`, 사이트 요약은 `llms.txt`입니다.
-- English: 영문 진입점은 `llms-en.txt`, 영문 가이드 메타·URL은 `api/v1/guides-en.json`(영문 1,108편)입니다.
+- English: 영문 진입점은 `llms-en.txt`, 영문 가이드 메타·URL은 `api/v1/guides-en.json`(영문 1,126편)입니다.
 - 광고·후원 없는 이벤트 전용 색인은 `llms-events.txt` · `llms-events/llms.txt`입니다.
 - 이벤트 1건의 상세 페이지는 `events/{id}.html` 형식입니다 (예: https://maldives7700-commits.github.io/events/nps-onair-quiz.html).
 - 주제별 게시글은 `posts/{slug}.html` 형식입니다 (아래 '게시글' 표).
@@ -2910,6 +2910,36 @@
 | 2838 | 세금·절세 | 2027년 1월 정기분 등록면허세(면허분) 납부 안내 — 서울 1종 67,500원·통신판매업 40,500원·음식점 27,000원, 납기 2월 1일까지 | https://maldives7700-commits.github.io/guides/2027-january-registration-license-tax-guide.html |
 | 2839 | 제도·변화 | 2027년 2월 28일 무인 키즈카페·키즈풀 안전성평가 시행 — 신고 5월 28일·평가 8월 28일, 과태료 300만 원과 부모 체크리스트 | https://maldives7700-commits.github.io/guides/2027-unmanned-kids-cafe-kids-pool-safety-evaluation-guide.html |
 | 2840 | 제도·변화 | 2027년 2월 12일 특수경비원 연령 상한 60→65세 시행 — 당연퇴직 6월 30일·12월 31일, 경비업체 책임보험 의무와 채용 체크리스트 | https://maldives7700-commits.github.io/guides/2027-special-security-guard-age-65-february-guide.html |
+| 2841 | AI·개발 | Korea AI Framework Act (AI 기본법) for Foreign AI Providers in 2027: Domestic Representative, Transparency, High-Impact AI Duties and Penalties up to ₩30M | https://maldives7700-commits.github.io/guides/en-korea-ai-framework-act-foreign-ai-provider-obligations-2027.html |
+| 2842 | AI·개발 | Korea CSAP Cloud Security Certification in 2027: SaaS Standard 79 Controls vs Simple 31, IaaS 116, the July 2027 NIS Verification Shift and What It Costs an AI SaaS Vendor | https://maldives7700-commits.github.io/guides/en-korea-csap-cloud-security-certification-ai-saas-2027.html |
+| 2843 | AI·개발 | AI Web Search API Pricing in 2027: Tavily, Exa, Brave, Serper, SerpApi and Perplexity Search Compared at 10,000, 100,000 and 1M Queries | https://maldives7700-commits.github.io/guides/en-web-search-api-pricing-tavily-exa-brave-serper-perplexity-2027.html |
+| 2844 | AI·개발 | Web Crawl and Scraping API Pricing in 2027: Firecrawl, Apify, Bright Data and ScrapingBee Cost per 1,000 Pages (HTML, JS and Anti-Bot) | https://maldives7700-commits.github.io/guides/en-web-crawl-scraping-api-pricing-firecrawl-apify-brightdata-scrapingbee-2027.html |
+| 2845 | 웹 개발 | Cloudflare Workers AI Pricing in 2027: $0.011 per 1,000 Neurons, 10,000 Free Daily, Vectorize Dimension Billing, D1 and KV — Worked Edge RAG Bill | https://maldives7700-commits.github.io/guides/en-cloudflare-workers-ai-pricing-neurons-vectorize-d1-2027.html |
+| 2846 | AI·개발 | Local LLM on 128 GB in 2027: DGX Spark vs Mac Studio M5 Max vs Ryzen AI Max+ 395 Strix Halo — Measured tok/s, Prices and Break-Even vs a $200/month API Plan | https://maldives7700-commits.github.io/guides/en-local-llm-128gb-dgx-spark-mac-studio-strix-halo-2027.html |
+| 2847 | 웹 개발 | Kubernetes DRA for GPUs in 2027: GA in v1.34, NVIDIA DRA Driver Installation, Static vs Dynamic MIG (Alpha), CEL Selectors and EKS Support | https://maldives7700-commits.github.io/guides/en-kubernetes-dra-gpu-dynamic-resource-allocation-2027.html |
+| 2848 | AI·개발 | MCP Code Execution and Tool Search Token Savings in 2027: Anthropic's 98.7%, Cloudflare Code Mode's 1,000-Token API and the 62-Tool Case Where It Costs 17–35% More | https://maldives7700-commits.github.io/guides/en-mcp-code-execution-tool-search-token-savings-2027.html |
+| 2849 | AI·개발 | Managed AI Agent Platform Pricing in 2027: Bedrock AgentCore vs Azure Foundry Agent Service vs Vertex AI Agent Engine on vCPU-Hours, Tools and Memory | https://maldives7700-commits.github.io/guides/en-managed-agent-platforms-pricing-bedrock-agentcore-azure-foundry-vertex-agent-engine-2027.html |
+| 2850 | AI·개발 | xAI Grok API Pricing in 2027: Grok 4.7/4.6/4.5 $2/$6, the 200K Long-Context Cliff, Grok 4.3 $1.25/$2.50 on 1M, Batch 20% Off and X Search at $5 per 1,000 Posts | https://maldives7700-commits.github.io/guides/en-xai-grok-api-pricing-2027.html |
+| 2851 | AI·개발 | Cohere API Pricing in 2027: Command A+ $0.30/$1.50, Embed 5 Fast $0.08, Rerank 5 per-Token vs Rerank 4 per-Search — a Worked 10M-Chunk RAG Bill | https://maldives7700-commits.github.io/guides/en-cohere-api-pricing-command-a-embed-rerank-2027.html |
+| 2852 | 웹 개발 | Event Streaming Pricing in 2027: Redpanda Serverless vs Amazon MSK (Serverless/Standard/Express) vs Kinesis vs Synadia NATS — 10 GB and 100 GB Monthly Bills | https://maldives7700-commits.github.io/guides/en-kafka-redpanda-nats-kinesis-event-streaming-cost-2027.html |
+| 2853 | AI·개발 | GraphRAG Knowledge Graph Database Pricing in 2027: Neo4j AuraDB ($0.09–$0.20/GB-hr), FalkorDB ($73–$350/mo), Amazon Neptune ($0.348/hr + I/O $0.20/M) and Memgraph on a 10 GB Graph | https://maldives7700-commits.github.io/guides/en-graphrag-knowledge-graph-database-pricing-neo4j-aura-memgraph-neptune-2027.html |
+| 2854 | AI·개발 | AI Agent Memory Pricing in 2027: Mem0 Custom-Only, Zep $125/$375 Credits per 350 Bytes, Letta Pro $20 and the Hidden $3.55–$5.34 per 1,000-Add LLM Bill | https://maldives7700-commits.github.io/guides/en-ai-agent-memory-pricing-mem0-zep-letta-2027.html |
+| 2855 | AI·개발 | Claude Agent Skills vs MCP vs Subagents in 2027: 100-Token Metadata, <5K SKILL.md, context: fork, and 20 Skills vs 20 MCP Servers Idle Cost | https://maldives7700-commits.github.io/guides/en-claude-agent-skills-vs-mcp-subagents-token-cost-2027.html |
+| 2856 | AI·개발 | Provisioned Throughput Cost in 2027: Gemini GSU ($7.14/hr Weekly to $2.74/hr Yearly), Bedrock Model Units and the 8.83B-Token Break-Even Line | https://maldives7700-commits.github.io/guides/en-bedrock-gemini-provisioned-throughput-cost-2027.html |
+| 2857 | AI·개발 | NVIDIA AI Enterprise and NIM Licensing in 2027: $4,500 per GPU-Year, 5 Years for the Price of 4, $1,125 Inception Rate, $1/GPU-Hour Cloud and the Free 16-GPU Developer Limit | https://maldives7700-commits.github.io/guides/en-nvidia-ai-enterprise-nim-licensing-cost-2027.html |
+| 2858 | 웹 개발 | Container Registry Pricing for AI Images in 2027: GHCR Free, Docker Hub $9–$11/User, ECR $0.10/GB-Month and Artifact Registry — a 50 GB CUDA Image Bill | https://maldives7700-commits.github.io/guides/en-container-registry-pricing-ghcr-docker-hub-ecr-artifact-registry-2027.html |
+| 2859 | 교통·지원 | 2027년 설 연휴 고속도로 버스전용차로·갓길·지정차로 위반 범칙금 총정리 — 승용 6만 원·벌점 30점, 과태료 9만 원, 6인 이상 승차 예외 | https://maldives7700-commits.github.io/guides/2027-seollal-highway-bus-lane-shoulder-fine-guide.html |
+| 2860 | 교통·지원 | 2027년 설 연휴 서울 지하철·시내버스 막차 새벽 1시 연장과 올빼미버스 14개 노선 — 귀경 귀가 총정리 | https://maldives7700-commits.github.io/guides/2027-seollal-seoul-subway-bus-night-extension-guide.html |
+| 2861 | 건강·생활 | 2027 스키·스노보드 부상 보험·치료비 정리 — 실손·상해 레저특약·일상생활배상책임·스키장 배상, 미니보험 보장과 충돌 과실비율 판례 | https://maldives7700-commits.github.io/guides/2027-winter-ski-snowboard-injury-cost-insurance-guide.html |
+| 2862 | 세금·절세 | 2027년 외국인 근로자 연말정산 19% 단일세율 완전정리 — 대상·20년·신청서 첨부, 비과세·공제 배제, 국세청 사례 633만 원 환급, 1월 일정 | https://maldives7700-commits.github.io/guides/2027-foreign-worker-flat-tax-19-percent-year-end-settlement-guide.html |
+| 2863 | 소비·절약 | 2027 겨울 코트·운동화 세탁비 비교 — 코트 14,800원, 운동화 코인세탁 2,000~2,500원, 패딩·정장 요금표와 할인 요일 총정리 | https://maldives7700-commits.github.io/guides/2027-winter-coat-sneaker-laundry-drycleaning-cost-guide.html |
+| 2864 | 소비·절약 | 2027 겨울 장보기 단가표 — 계란 10개 4,480원, 라면 개당 900원, 즉석밥 낱개 795원 vs 4개입 1,500원, 참치 100g 2,133원, 전통시장 vs 대형마트 | https://maldives7700-commits.github.io/guides/2027-winter-grocery-unit-price-egg-ramen-tuna-guide.html |
+| 2865 | 소비·절약 | 2027 겨울 방한 소품 가격 비교 — 다이소 비니 1,000원·넥워머 2,000원·귀마개 1,000~3,000원·장갑 5,000원, 세트 4,000원 vs 브랜드 38,900원 | https://maldives7700-commits.github.io/guides/2027-winter-neck-warmer-earmuff-gloves-price-guide.html |
+| 2866 | 소비·절약 | 2027 겨울 세차비 비교 — 셀프 1분 1,000~1,200원, 자동 1만~1.5만 원, 비접촉 1.2만~1.8만 원, 손세차 6만~7만 원, 연간 비용표와 염화칼슘 대처 | https://maldives7700-commits.github.io/guides/2027-winter-car-wash-self-vs-automatic-cost-guide.html |
+| 2867 | 제도·변화 | 2027 설 연휴 일용직 근로내용확인신고 완전정리 — 다음 달 15일 기한, 별지 제22호의7서식, 지급명세서 갈음, 원천세 6%·과태료 300만 원 | https://maldives7700-commits.github.io/guides/2027-daily-worker-employment-confirmation-report-seollal-guide.html |
+| 2868 | 제도·변화 | 2027 4대보험 취득·상실 신고 총정리 — 건강보험 14일·국민연금·고용·산재 다음 달 15일, 상실일은 퇴사 다음 날, 4insure 한 장 신고 | https://maldives7700-commits.github.io/guides/2027-employee-insurance-acquisition-loss-report-guide.html |
+| 2869 | 건강·생활 | 2027 새 학기 청소년 스킨케어 기본 3단계 — 약산성 클렌징 폼·논코메도제닉 보습제·SPF30 선크림, 100g 클렌징 폼 한 학기 사용량과 비용 | https://maldives7700-commits.github.io/guides/2027-new-semester-teen-skincare-cleanser-sunscreen-moisturizer-guide.html |
+| 2870 | 지원금·혜택 | 2027 국민연금 반환일시금 완전정리 — 60세·10년 미만, 사망, 국적상실·국외이주 3가지 사유, 보험료+이자, 5년 시효, 반납금 복원, 외국인 특례 | https://maldives7700-commits.github.io/guides/2027-national-pension-refund-lump-sum-guide.html |
 
 ## 전체 목록 (마감 임박순)
 

@@ -1,0 +1,101 @@
+<p class="lead">Kubernetes <b>Dynamic Resource Allocation (DRA)</b> graduated to general availability in <b>v1.34</b> (September 2025) and is enabled by default with the stable <code>v1</code> API. For GPU fleets it changes how workloads ask for hardware: instead of the device plugin's integer <code>nvidia.com/gpu: 1</code>, a pod submits a <code>ResourceClaim</code> and the scheduler matches the device's <b>attributes</b> — GPU model, memory, MIG profile such as <code>1g.5gb</code>, parent UUID — with CEL selectors. The <b>NVIDIA DRA driver</b> needs Kubernetes 1.34 or newer and advertises full GPUs under <code>gpu.nvidia.com</code> and MIG slices under <code>mig.nvidia.com</code>. <b>Static MIG</b> discovery works today with no feature gate; <b>Dynamic MIG</b>, which creates partitions on demand from a claim, is <b>alpha</b> behind the <code>DynamicMIG</code> gate and KEP-4815.</p>
+
+<div class="facts"><dl>
+  <div><dt>Status</dt><dd>DRA core <b>GA in Kubernetes v1.34</b> (Sep 2025), stable <code>v1</code> API, on by default; beta DRA features also on by default</dd></div>
+  <div><dt>Device classes (NVIDIA)</dt><dd><code>gpu.nvidia.com</code> full GPU (exclusive or shared) · <code>mig.nvidia.com</code> MIG slice (hardware-isolated partition)</dd></div>
+  <div><dt>MIG attributes</dt><dd><code>gpu.nvidia.com/type=mig</code>, <code>profile</code> (e.g. <code>1g.5gb</code>, <code>3g.20gb</code>), <code>parentUUID</code>, per-slice <code>memory</code> and <code>multiprocessors</code>; match with CEL selectors</dd></div>
+  <div><dt>Static MIG</dt><dd>Enabled by default, no gate. Node admin pre-configures partitions with <code>mig-parted</code>/<code>nvidia-smi</code> before the driver starts; discovery is a startup snapshot</dd></div>
+  <div><dt>Dynamic MIG</dt><dd><b>Alpha</b>, feature gate <code>DynamicMIG</code> (default false). Depends on KEP-4815; on K8s 1.34–1.35 also enable <code>DRAPartitionableDevices</code> on kube-apiserver and kube-scheduler; default on from v1.36</dd></div>
+  <div><dt>Exclusions</dt><dd><code>DynamicMIG</code> cannot be combined with <code>PassthroughSupport</code>, <code>NVMLDeviceHealthCheck</code> or <code>MPSSupport</code>; not supported on vGPU guests; time-slicing has no effect on MIG devices</dd></div>
+  <div><dt>Minimum versions</dt><dd>NVIDIA DRA driver: Kubernetes <b>1.34+</b>. On EKS: Auto Mode (1.36+), Karpenter, managed node groups, self-managed; AL2023 (NVIDIA) or Bottlerocket</dd></div>
+  <div><dt>EKS sharing status</dt><dd>DRA driver: Dynamic MIG, MPS and time-slicing <b>alpha</b> (not in EKS Auto Mode). Device plugin: static MIG, MPS and time-slicing <b>GA</b></dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="what">1. What DRA changes compared with the device plugin</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Device plugin (classic)</th><th>DRA (v1.34 GA)</th></tr></thead>
+<tbody>
+<tr><td class="n">Request</td><td><code>resources.limits["nvidia.com/gpu"]: 1</code></td><td><code>ResourceClaim</code> / <code>ResourceClaimTemplate</code> referencing a DeviceClass</td></tr>
+<tr><td class="n">Advertisement</td><td>Integer count of extended resources</td><td>Rich attributes in <code>ResourceSlice</code> objects: model, memory, driver version, topology, MIG profile</td></tr>
+<tr><td class="n">Matching</td><td>Count only</td><td>CEL selectors on attributes (e.g. memory ≥ 40Gi, profile 1g.5gb)</td></tr>
+<tr><td class="n">GPU sharing</td><td>Static MIG, MPS, time-slicing (GA)</td><td>Dynamic MIG, MPS, time-slicing (alpha); static MIG by default</td></tr>
+<tr><td class="n">Minimum K8s</td><td>All supported versions</td><td>1.34</td></tr>
+<tr><td class="n">EKS Auto Mode</td><td>Not configurable</td><td>Supported on Kubernetes 1.36+; sharing features not available</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>The device plugin is not deprecated.</b> AWS states the NVIDIA device plugin remains fully supported on all Kubernetes versions for all EKS compute types. Move to DRA when you need property-based scheduling, MIG slice attributes or dynamic partitioning — not simply because it is newer.</p>
+
+<h2 id="install">2. Installing the NVIDIA DRA driver</h2>
+<p>The driver is distributed as a Helm chart from the Kubernetes registry and via the GPU Operator. A minimal install:</p>
+<pre><code>helm upgrade --install dra-driver-nvidia-gpu \
+  oci://registry.k8s.io/dra-driver-nvidia/charts/dra-driver-nvidia-gpu \
+  --namespace dra-driver-nvidia-gpu --create-namespace \
+  --set gpuResourcesEnabledOverride=true</code></pre>
+<p>Enable dynamic MIG by adding <code>--set featureGates.DynamicMIG=true</code>. The GPU kubelet plugin must restart for the change to apply (the Helm upgrade rolls it automatically). Prerequisites: Kubernetes 1.34+, and for MIG, NVIDIA data-centre GPUs from Ampere (A100, A30, H100 and newer) — Ampere cards must have MIG mode enabled before the driver starts, because they cannot toggle it without a GPU reset; Hopper and later enable MIG mode on demand.</p>
+<p>On Kubernetes v1.34–1.35 with Dynamic MIG, also enable the <code>DRAPartitionableDevices</code> feature gate on the kube-apiserver and kube-scheduler. On v1.36 and later it is enabled by default.</p>
+
+<h2 id="static">3. Static MIG: the safe path today</h2>
+<ul>
+  <li><b>Configure on the node first.</b> Use <code>mig-parted</code> or <code>nvidia-smi</code> to create the partitions, then start the driver. It discovers existing partitions and advertises each as a device in the node's ResourceSlice.</li>
+  <li><b>Discovery is a snapshot.</b> Partitions added or changed after the driver starts are not picked up until the GPU kubelet plugin restarts.</li>
+  <li><b>The stranding trap.</b> If MIG mode is enabled with no partitions configured, the driver advertises neither the full GPU nor any slices, and logs a warning — capacity silently disappears.</li>
+  <li><b>Workloads don't change.</b> The same <code>ResourceClaimTemplate</code> and pod manifests work in static and dynamic modes; only who creates the partition differs.</li>
+</ul>
+
+<h2 id="dynamic">4. Dynamic MIG (alpha): three phases</h2>
+<ol class="steps">
+  <li><b>Advertise every possible partition.</b> At startup the kubelet plugin enumerates all MIG profiles and valid placements on each GPU and advertises them in the ResourceSlice even though none exist yet. Shared counters per physical GPU track compute, memory and memory-slice usage so the scheduler never hands out two overlapping partitions.</li>
+  <li><b>Create on demand.</b> Once the scheduler allocates a partition to a pod, the plugin creates the MIG device when it prepares the pod's resources — enabling MIG mode if needed and creating the GPU instance and compute instance for the requested profile and placement.</li>
+  <li><b>Destroy when released.</b> When the claim is released the driver tears the MIG device down, using a node-local checkpoint to reclaim partitions left behind by a crash or partial preparation on restart.</li>
+</ol>
+<div class="warnbox"><b>Don't mix tools on dynamic MIG nodes.</b> With <code>DynamicMIG</code> enabled the driver manages partitions itself and destroys partitions it did not create when the kubelet plugin starts. Do not run <code>mig-parted</code> or <code>nvidia-smi mig</code> while the GPU kubelet plugin is running — manual changes conflict with the driver's partition state and can fail pod preparation or cleanup.</div>
+
+<h2 id="sharing">5. MIG vs time-slicing vs MPS — which sharing mode</h2>
+<div class="tbl"><table>
+<thead><tr><th>Mode</th><th>Isolation</th><th>DRA status</th><th>Use when</th></tr></thead>
+<tbody>
+<tr><td class="n">MIG</td><td>Hardware-level: dedicated compute engines, memory bandwidth, L2 cache</td><td>Static default; Dynamic alpha</td><td>Predictable, isolated slices for concurrent workloads on one GPU (inference replicas, multi-tenant)</td></tr>
+<tr><td class="n">MPS</td><td>Process-level sharing, no hardware isolation</td><td>Alpha (mutually exclusive with DynamicMIG)</td><td>Several small kernels sharing one GPU where MIG profiles don't fit</td></tr>
+<tr><td class="n">Time-slicing</td><td>Least isolation; no effect on MIG devices</td><td>Alpha in DRA; GA on device plugin</td><td>Development, oversubscription, batch</td></tr>
+<tr><td class="n">MIG slice + MPS</td><td>Slice is isolated; MPS shares inside the slice</td><td>Supported; time-slicing on slices lacks interval config</td><td>Fine-grained packing inside one MIG slice</td></tr>
+</tbody></table></div>
+
+<h2 id="eks">6. On Amazon EKS</h2>
+<p>EKS documents both options side by side. The DRA driver requires Kubernetes 1.34+ and works with EKS Auto Mode (1.36+), Karpenter, managed node groups and self-managed nodes on AL2023 (NVIDIA) or Bottlerocket AMIs. GPU sharing features (Dynamic MIG, MPS, time-slicing) are alpha and <b>not available in EKS Auto Mode</b>. If you rely on static MIG, MPS or time-slicing today, AWS recommends the static DRA configuration or the device plugin. EKS Auto Mode does not expose device-plugin configuration at all.</p>
+
+<h2 id="checklist">7. 2027 migration checklist</h2>
+<ol class="steps">
+  <li><b>Upgrade the control plane to 1.34+</b> (1.36+ if you want <code>DRAPartitionableDevices</code> on by default).</li>
+  <li><b>Decide static vs dynamic MIG.</b> Static for production now; dynamic only if you can accept alpha gates and a rollback plan.</li>
+  <li><b>Pre-partition MIG nodes</b> with <code>mig-parted</code> and verify each GPU has at least one partition (avoid the stranded-GPU state).</li>
+  <li><b>Enforce Ampere MIG mode before driver start.</b> A100/A30 cannot toggle MIG without a reset.</li>
+  <li><b>Write ResourceClaimTemplates with CEL selectors</b> (memory, profile, GPU model) rather than counts.</li>
+  <li><b>Keep the device plugin</b> for workloads that only need whole GPUs; both can coexist during migration.</li>
+  <li><b>On EKS, confirm the compute type.</b> Auto Mode supports DRA on 1.36+ but not GPU sharing features.</li>
+  <li><b>Monitor ResourceSlices</b> for advertised capacity versus node capacity to catch partition drift.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is Kubernetes DRA stable in 2027?</summary><p>Yes. DRA graduated to general availability in Kubernetes v1.34 (September 2025), is enabled by default and uses the stable v1 API. Beta DRA features are also enabled by default, and the project says there will be no breaking changes to DRA.</p></details>
+  <details><summary>What Kubernetes version does the NVIDIA DRA driver need?</summary><p>Kubernetes 1.34 or newer. On EKS, DRA works with Auto Mode (Kubernetes 1.36+), Karpenter, managed node groups and self-managed nodes.</p></details>
+  <details><summary>What is the difference between static and dynamic MIG in DRA?</summary><p>Static MIG requires the node administrator to pre-create partitions with mig-parted or nvidia-smi; it is enabled by default with no feature gate. Dynamic MIG lets the driver create and destroy partitions on demand from a workload's claim; it is alpha behind the DynamicMIG feature gate and cannot be combined with PassthroughSupport, NVMLDeviceHealthCheck or MPSSupport.</p></details>
+  <details><summary>Why does my MIG-enabled GPU show no allocatable capacity?</summary><p>If MIG mode is enabled but no partitions are configured, the driver advertises neither the full GPU nor any slices for it and logs a warning. Create partitions with mig-parted, or enable Dynamic MIG.</p></details>
+  <details><summary>Should I replace the NVIDIA device plugin with DRA?</summary><p>Not necessarily. The device plugin remains fully supported and covers whole-GPU workloads well. DRA adds property-based scheduling via ResourceSlice attributes, MIG slice attributes and dynamic partitioning; the sharing features in DRA are still alpha on EKS.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://kubernetes.io/blog/2025/09/01/kubernetes-v1-34-dra-updates/" target="_blank" rel="noopener nofollow">Kubernetes — v1.34: DRA has graduated to GA (1 Sep 2025)</a><span class="d">GA of DRA core, v1 API, enabled by default, no breaking changes</span></li>
+  <li><a class="t" href="https://dra-driver-nvidia-gpu.sigs.k8s.io/docs/guides/gpu-allocation/mig/" target="_blank" rel="noopener nofollow">NVIDIA DRA Driver — MIG (Multi-Instance GPU) guide (29 Jun 2026)</a><span class="d">mig.nvidia.com DeviceClass, attributes, DynamicMIG gate, KEP-4815, limitations</span></li>
+  <li><a class="t" href="https://dra-driver-nvidia-gpu.sigs.k8s.io/docs/concepts/gpu-allocation/" target="_blank" rel="noopener nofollow">NVIDIA DRA Driver — GPU allocation concepts</a><span class="d">gpu.nvidia.com vs mig.nvidia.com, static vs dynamic MIG mechanics</span></li>
+  <li><a class="t" href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/dra-intro-install.html" target="_blank" rel="noopener nofollow">NVIDIA GPU Operator — Use the DRA driver</a><span class="d">Installation, alpha DynamicMIG vs MIG Manager</span></li>
+  <li><a class="t" href="https://docs.aws.amazon.com/eks/latest/userguide/device-management-nvidia-dra-device-plugin.html" target="_blank" rel="noopener nofollow">Amazon EKS — Use the NVIDIA DRA driver or device plugin on EKS</a><span class="d">Version requirements, compute types, EKS Auto Mode support, DRA vs device plugin feature table</span></li>
+  <li><a class="t" href="https://github.com/kubernetes-sigs/dra-driver-nvidia" target="_blank" rel="noopener nofollow">kubernetes-sigs/dra-driver-nvidia — repository and Helm chart</a><span class="d">Chart location and feature gates</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-30 (KST). Kubernetes feature gates and alpha APIs change between minor releases; confirm gate names and defaults against the docs for the exact Kubernetes version you run before rolling out.</div>

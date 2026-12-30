@@ -1,0 +1,98 @@
+<p class="lead">A crawler for RAG does not have one price per page: a <b>plain HTML page</b>, a <b>JavaScript-rendered page</b> and a page <b>behind bot protection</b> are metered at different credit multipliers. At December 2026 list prices, 1,000 plain pages cost about <b>$0.99</b> on Firecrawl's Standard plan, <b>$0.10</b> on ScrapingBee's Startup plan, <b>$1.50</b> on Bright Data's Web Unlocker pay-as-you-go, and a few cents of compute on Apify — before proxies. Turn on a headless browser or a residential proxy and the numbers move by 5× to 25×. This guide lines up the four vendors' meters and computes the real cost per 1,000 pages for each tier.</p>
+
+<div class="facts"><dl>
+  <div><dt>Prices checked</dt><dd>3 October, 21–23 December 2026 (USD, list, before tax); vendor pricing and billing docs linked in Sources</dd></div>
+  <div><dt>Firecrawl</dt><dd><b>1 credit per page</b> (scrape/crawl); JSON, question or highlight output adds 4 credits (5 total); Free 1,000 credits/mo · Hobby $19 (15,000) · Standard $99 (100,000) · Growth $399 (500,000) · Scale $749 (1,000,000)</dd></div>
+  <div><dt>ScrapingBee</dt><dd>1 credit standard · <b>5</b> with JavaScript rendering · 10 premium proxy · <b>25</b> premium proxy + JS; 1,000-credit trial; $19 Hobby up to $99 Startup (1,000,000 credits) and above; credits don't roll over</dd></div>
+  <div><dt>Bright Data</dt><dd>Web Unlocker <b>$1.50 per 1,000 successful requests</b> PAYG ($1.30 on $499 Scale, 383,000 included); free 5,000/month; residential bandwidth $8/GB list; datacenter proxies from $0.90/IP</dd></div>
+  <div><dt>Apify</dt><dd>Compute-metered: 1 CU = 1 GB RAM-hour; <b>$0.20/CU</b> on Free/Starter, $0.16 Scale, $0.13 Business; plans $0 free ($5 usage), $19, $199, $999; residential proxy $8/GB (Starter) to $7/GB (Business)</dd></div>
+  <div><dt>Cost per 1,000 pages (HTML)</dt><dd>ScrapingBee <b>$0.10</b> · Apify ≈$0.006 compute only · Firecrawl <b>$0.99</b> · Bright Data <b>$1.50</b> (success only)</dd></div>
+  <div><dt>Cost per 1,000 pages (JS render)</dt><dd>ScrapingBee <b>$0.50</b> · Firecrawl <b>$0.99</b> (auto-render not surcharged) · Bright Data <b>$1.50</b> (rendering included) · Apify ≈$0.059 compute only</dd></div>
+  <div><dt>Anti-bot tier</dt><dd>ScrapingBee premium proxy + JS <b>$2.48</b>/1,000 (25 credits) · Bright Data Web Unlocker <b>$1.50</b>/1,000 (CAPTCHA included) · Firecrawl JSON + PII redact 9 credits ≈ $8.91/1,000</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="meters">1. Four vendors, four meters</h2>
+<div class="tbl"><table>
+<thead><tr><th>Vendor</th><th>Billing unit</th><th>Entry plan</th><th>What pushes the multiplier up</th><th>Free</th></tr></thead>
+<tbody>
+<tr><td class="n">Firecrawl</td><td>Credit per page</td><td>Hobby $19 / 15,000 credits</td><td>JSON/question/highlight output +4 credits; PII redaction; crawl in JSON</td><td>1,000 credits/mo, no card</td></tr>
+<tr><td class="n">ScrapingBee</td><td>Credit per request</td><td>Hobby $19 (75,000–100,000 credits)</td><td>JS rendering ×5; premium proxy ×10; premium + JS ×25</td><td>1,000-credit one-time trial</td></tr>
+<tr><td class="n">Bright Data</td><td>Per successful request</td><td>PAYG, no commitment</td><td>None per target (rendering and CAPTCHA included); custom headers/cookies bill 100% of requests</td><td>5,000 requests/mo</td></tr>
+<tr><td class="n">Apify</td><td>Compute unit (CU) + proxy GB</td><td>Starter $19 usage</td><td>Actor choice, browser memory, residential proxy traffic ($7–$8/GB)</td><td>$5 usage/mo</td></tr>
+</tbody></table></div>
+<p>ScrapingBee's credit table is explicit: 1 credit for a standard request, 5 with JavaScript rendering, 10 for a premium proxy without rendering, 25 for premium proxy with rendering. Firecrawl's is flat: one credit gets a scrape or crawl page whatever rendering is needed, but structured JSON costs 5 credits. Apify has no list price per page at all — you pay for the compute your Actor burns, plus proxies and any per-result price the Store Actor adds.</p>
+
+<h2 id="per1000">2. Cost per 1,000 pages, by page type</h2>
+<div class="tbl"><table>
+<thead><tr><th>Platform (plan)</th><th>Plain HTML</th><th>JS render</th><th>Anti-bot / proxy</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">ScrapingBee (Startup $99 / 1M)</td><td><b>$0.10</b></td><td><b>$0.50</b></td><td>$0.99 proxy · <b>$2.48</b> proxy+JS</td><td>25 credits × $0.099/credit</td></tr>
+<tr><td class="n">Firecrawl (Standard $99 / 100k)</td><td><b>$0.99</b></td><td><b>$0.99</b></td><td>$4.95 JSON · $8.91 JSON+PII redact</td><td>1 credit ≈ $0.99/1,000 on monthly billing</td></tr>
+<tr><td class="n">Bright Data Web Unlocker</td><td><b>$1.50</b></td><td><b>$1.50</b></td><td><b>$1.50</b> (CAPTCHA included)</td><td>$1.30 on Scale $499 (383,000)</td></tr>
+<tr><td class="n">Apify (Scale $199, compute only)</td><td>≈$0.0062</td><td>≈$0.059</td><td>+ $7.50/GB residential proxy</td><td>Local-run estimate; excludes Actor fees</td></tr>
+<tr><td class="n">Bright Data residential proxy (per GB)</td><td>≈$0.40</td><td>≈$2.00</td><td>—</td><td>$4/GB promo (list $8/GB), 100 KB plain / 500 KB rendered</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Why Apify looks free:</b> the $0.0062 figure is compute only — 25,896 pages an hour at Scale's $0.16/CU. A headless-browser crawl burns roughly ten times the compute ($0.059 per 1,000) and residential proxies add <b>$7.50–$8 per GB</b>. At 500 KB per rendered page, 1,000 pages is 0.5 GB ≈ $3.75–$4.00 — more than the compute by a wide margin.</p>
+
+<h2 id="firecrawl">3. Firecrawl: flat credits, JSON costs five</h2>
+<ul>
+  <li><b>Plans (monthly / annual):</b> Free 1,000 credits · Hobby $19 / $16 (15,000) · Standard $99 / $83 (100,000) · Growth $399 / $333 (500,000) · Scale $749 / $599 (1,000,000). Concurrent browsers: 2 / 5 / 25 / 50 / 100.</li>
+  <li><b>Per-page cost (annual billing):</b> Hobby ≈ $0.0011, Standard ≈ $0.00083, Growth ≈ $0.00067, Scale ≈ $0.0006 per page. Monthly billing: $0.99, $0.83, $0.80, $0.75 per 1,000.</li>
+  <li><b>What is not charged:</b> scrapes that return no document, and pages blocked with 401, 403 or 429. A 404 or 500 page still costs 1 credit.</li>
+  <li><b>Extra credits:</b> purchased in $5 increments — 3,000 credits on Hobby, 3,500 Standard, 4,000 Growth, 5,000 Scale.</li>
+  <li><b>JSON and extraction:</b> JSON, question and highlight formats add 4 credits per page; PII redaction pushes it to 9 credits total, about $8.91 per 1,000 pages on Standard.</li>
+</ul>
+
+<h2 id="bright-apify">4. Bright Data and Apify: pay for success or pay for compute</h2>
+<ul>
+  <li><b>Bright Data Web Unlocker.</b> $1.50 per 1,000 successful requests pay-as-you-go; the Scale plan at $499/month includes 383,000 requests, then $1.30 per 1,000. JavaScript rendering and CAPTCHA solving are included in the listed price, and the page says “pay only for success” — but turning on custom headers or cookies makes the zone bill 100% of requests, failed ones included. The free tier gives 5,000 requests a month.</li>
+  <li><b>Bright Data Scraper API.</b> $1.50 per 1,000 records pay-as-you-go, with 384,000 records included on Scale.</li>
+  <li><b>Apify plans.</b> Free ($5 usage), Starter $19, Scale $199, Business $999, Enterprise custom; annual billing takes 10% off ($17, $179, $899). Compute rates fall with plan: $0.20/CU on Free and Starter, $0.16 on Scale, $0.13 on Business. Unused prepaid usage expires at the end of the billing cycle.</li>
+  <li><b>Apify proxies.</b> Residential traffic is $8/GB on Free and Starter, $7.50 on Scale, $7 on Business; datacenter/ISP/mobile lines are sold separately. Store Actors can add a per-result price on top.</li>
+</ul>
+
+<h2 id="choose">5. Matching the vendor to the job</h2>
+<div class="tbl"><table>
+<thead><tr><th>Job</th><th>Best fit</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">RAG ingestion of public docs (mostly static HTML)</td><td>ScrapingBee Startup or Firecrawl Standard</td><td>$0.10–$0.99 per 1,000 pages; Firecrawl returns Markdown directly for chunking</td></tr>
+<tr><td class="n">Structured JSON extraction from pages</td><td>Firecrawl (5 credits) or a separate LLM extraction step</td><td>Flat $4.95 per 1,000 for JSON beats a 25-credit proxy+JS crawl if no anti-bot</td></tr>
+<tr><td class="n">E-commerce / job boards behind bot protection</td><td>Bright Data Web Unlocker</td><td>$1.50 per 1,000 success-only, CAPTCHA and rendering bundled</td></tr>
+<tr><td class="n">Custom scrapers with your own code</td><td>Apify or self-hosted</td><td>Compute-metered; you control memory and proxy spend</td></tr>
+<tr><td class="n">One-off batch under 1,000 pages</td><td>Free tiers: Firecrawl 1,000, Bright Data 5,000, ScrapingBee trial 1,000</td><td>Zero cost to evaluate</td></tr>
+</tbody></table></div>
+
+<h2 id="checklist">6. Five levers that cut the bill</h2>
+<ol class="steps">
+  <li><b>Turn off rendering where it isn't needed.</b> ScrapingBee's JS multiplier is 5× — try the plain-HTML tier first and only render pages that come back empty.</li>
+  <li><b>Use a crawler that returns Markdown.</b> Firecrawl's one-credit scrape gives chunk-ready Markdown; a generic HTML-to-text pipeline adds your own processing cost.</li>
+  <li><b>Watch the JSON multiplier.</b> Structured output at 5 credits per page can cost more than the crawl itself; batch extraction with an LLM on Markdown if the schema is simple.</li>
+  <li><b>Cap residential proxy traffic.</b> At $7–$8/GB, a 500 KB rendered page is $0.0035–$0.004 in proxy alone; block images and media in the browser to shrink page weight.</li>
+  <li><b>Cancel unused packs.</b> ScrapingBee credits don't roll over; Apify's prepaid usage expires each cycle; Firecrawl extra credits are prepaid per plan tier.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What does 1,000 scraped pages cost in 2027?</summary><p>At December 2026 list prices: about $0.10 on ScrapingBee's Startup plan for plain HTML ($0.50 with JavaScript rendering), $0.99 on Firecrawl's Standard plan (same with rendering), $1.50 on Bright Data Web Unlocker (success only, CAPTCHA included), and a few cents of compute on Apify before proxy traffic.</p></details>
+  <details><summary>How many credits does a JavaScript page cost on ScrapingBee?</summary><p>A standard request costs 1 credit, JavaScript rendering 5 credits, a premium proxy without rendering 10 credits, and a premium proxy with JavaScript rendering 25 credits. Credits do not roll over.</p></details>
+  <details><summary>Does Firecrawl charge extra for JavaScript rendering?</summary><p>No separate render charge is listed: a basic scrape or crawl costs 1 credit per page. JSON, question and highlight formats add 4 credits per page (5 total), and PII redaction brings it to 9 credits.</p></details>
+  <details><summary>Is Bright Data really pay-per-success?</summary><p>Yes for the Web Unlocker default: $1.50 per 1,000 successful requests pay-as-you-go ($1.30 on Scale). If you enable custom features such as manual headers or cookies, the zone bills 100% of requests, including failures.</p></details>
+  <details><summary>How much does Apify cost per page?</summary><p>Apify has no list price per page. It bills compute units ($0.20/CU on Free and Starter, $0.16 on Scale, $0.13 on Business; 1 CU = 1 GB RAM-hour) plus proxy traffic ($7–$8/GB residential). Compute-only estimates are about $0.0062 per 1,000 plain pages and $0.059 per 1,000 headless-browser pages.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://crawlcheck.io/guides/best-web-scraping-apis-compared" target="_blank" rel="noopener nofollow">crawlcheck.io — Web scraping APIs compared: the real cost per page (3 Oct 2026; ScrapingBee/ZenRows re-read 21 Dec 2026)</a><span class="d">Credit multipliers and entry plans for ScrapingBee, Bright Data, Firecrawl, Apify</span></li>
+  <li><a class="t" href="https://scrapeverdict.com/compare/web-scraping-api-pricing/" target="_blank" rel="noopener nofollow">ScrapeVerdict — Web Scraping API Pricing Comparison 2026: 7 providers</a><span class="d">Bright Data Web Unlocker $1.50/$1.30; Firecrawl plan tiers; Apify CU rates</span></li>
+  <li><a class="t" href="https://use-apify.com/blog/web-scraping-pricing-guide-all-platforms" target="_blank" rel="noopener nofollow">Use Apify — Web Scraping Pricing 2026: 11 platforms compared (verified Nov 2026)</a><span class="d">Apify CU rates and per-1,000-page estimates; Bright Data proxy rates; Firecrawl plans; ScrapingBee plans and credit table</span></li>
+  <li><a class="t" href="https://www.firecrawl.dev/pricing" target="_blank" rel="noopener nofollow">Firecrawl — Pricing</a><span class="d">Credits per plan, 1 credit per page, JSON +4 credits, 401/403/429 not billed</span></li>
+  <li><a class="t" href="https://www.brightdata.com/pricing/web-unlocker" target="_blank" rel="noopener nofollow">Bright Data — Web Unlocker pricing</a><span class="d">$1.50 per 1,000 requests PAYG, $499 Scale 383,000 requests, free 5,000/month</span></li>
+  <li><a class="t" href="https://apify.com/pricing" target="_blank" rel="noopener nofollow">Apify — Pricing</a><span class="d">Plan tiers, compute units ($0.20/$0.16/$0.13), residential proxy $7–$8/GB</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language cost reference compiled on 2026-12-30 (KST). Scraping vendors change credit multipliers and plan caps often; per-page figures are arithmetic on published list prices, not benchmarks. USD figures exclude Korean VAT and card fees. Check each vendor's pricing page before committing.</div>

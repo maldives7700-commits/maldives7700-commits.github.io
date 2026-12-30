@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local LLM on 128 GB in 2027: DGX Spark vs Mac Studio M5 Max vs Ryzen AI Max+ 395 Strix Halo — Measured tok/s, Prices and Break-Even vs a $200/month API Plan</title>
+<meta name="description" content="Three 128 GB machines run gpt-oss-120b; nothing else matches. DGX Spark (GB10, 273 GB/s, ~$4,699–$6,950), Mac Studio M5 Max (614 GB/s, ~$3,899–$5,399) and Ryzen AI Max+ 395 mini PCs (256 GB/s, ~$3,300–$4,350). On gpt-oss-120b MXFP4 the Mac decodes 64–76 tok/s, the Spark 37–59 and Strix Halo 35–55; a dense 70B at Q4 drops to 4–13 tok/s. The Spark wins prompt processing (1,640 vs 640 tok/s prefill on Qwen3 32B at 16K); the Mac wins bandwidth per dollar ($8.79 vs $17.21 per GB/s). Break-even against $200/month: Strix Halo 18.2 months, Spark 23.9, Mac 27.6. Includes model-fit and speed tables.">
+<meta name="keywords" content="local LLM 128GB, DGX Spark pricing, Mac Studio M5 Max 128GB local LLM, Strix Halo 128GB LLM, gpt-oss-120b tok/s, Ryzen AI Max+ 395 LLM, 70B dense Q4 speed, local LLM break-even vs API, 128GB mini PC AI, bandwidth per token">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="Local LLM on 128 GB in 2027: DGX Spark vs Mac Studio M5 Max vs Ryzen AI Max+ 395 Strix Halo — Measured tok/s, Prices and Break-Even vs a $200/month API Plan">
+<meta property="og:description" content="Three 128 GB machines run gpt-oss-120b; nothing else matches. DGX Spark (GB10, 273 GB/s, ~$4,699–$6,950), Mac Studio M5 Max (614 GB/s, ~$3,899–$5,399) and Ryzen AI Max+ 395 mini PCs (256 GB/s, ~$3,300–$4,350). On gpt-oss-120b MXFP4 the Mac decodes 64–76 tok/s, the Spark 37–59 and Strix Halo 35–55; a dense 70B at Q4 drops to 4–13 tok/s. The Spark wins prompt processing (1,640 vs 640 tok/s prefill on Qwen3 32B at 16K); the Mac wins bandwidth per dollar ($8.79 vs $17.21 per GB/s). Break-even against $200/month: Strix Halo 18.2 months, Spark 23.9, Mac 27.6. Includes model-fit and speed tables.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-local-llm-128gb-dgx-spark-mac-studio-strix-halo-2027.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-local-llm-128gb-dgx-spark-mac-studio-strix-halo-2027.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<link rel="alternate" type="application/json" href="../openapi.json" title="openapi.json">
+<link rel="alternate" type="application/json" href="../api/v1/guides-en.json" title="guides-en.json">
+<link rel="alternate" type="text/plain" title="llms-en.txt" href="/llms-en.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Local LLM on 128 GB in 2027: DGX Spark vs Mac Studio M5 Max vs Ryzen AI Max+ 395 Strix Halo — Measured tok/s, Prices and Break-Even vs a $200/month API Plan","item":"https://maldives7700-commits.github.io/guides/en-local-llm-128gb-dgx-spark-mac-studio-strix-halo-2027.html"}]},{"@type":"Article","headline":"Local LLM on 128 GB in 2027: DGX Spark vs Mac Studio M5 Max vs Ryzen AI Max+ 395 Strix Halo — Measured tok/s, Prices and Break-Even vs a $200/month API Plan","description":"Three 128 GB machines run gpt-oss-120b; nothing else matches. DGX Spark (GB10, 273 GB/s, ~$4,699–$6,950), Mac Studio M5 Max (614 GB/s, ~$3,899–$5,399) and Ryzen AI Max+ 395 mini PCs (256 GB/s, ~$3,300–$4,350). On gpt-oss-120b MXFP4 the Mac decodes 64–76 tok/s, the Spark 37–59 and Strix Halo 35–55; a dense 70B at Q4 drops to 4–13 tok/s. The Spark wins prompt processing (1,640 vs 640 tok/s prefill on Qwen3 32B at 16K); the Mac wins bandwidth per dollar ($8.79 vs $17.21 per GB/s). Break-even against $200/month: Strix Halo 18.2 months, Spark 23.9, Mac 27.6. Includes model-fit and speed tables.","url":"https://maldives7700-commits.github.io/guides/en-local-llm-128gb-dgx-spark-mac-studio-strix-halo-2027.html","datePublished":"2026-12-30","dateModified":"2026-12-30","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-local-llm-128gb-dgx-spark-mac-studio-strix-halo-2027.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which 128 GB box is fastest for local LLMs in 2027?","acceptedAnswer":{"@type":"Answer","text":"For generation, the Mac Studio M5 Max: 614 GB/s of bandwidth gives about 76 tok/s on gpt-oss-120b and 13 tok/s on a dense 70B, against 59/4.5 on the DGX Spark and 52/4 on Strix Halo. For long prompts, the DGX Spark's prefill (1,640 tok/s vs 640 on Qwen3 32B at 16K) can make total response time shorter."}},{"@type":"Question","name":"Is the DGX Spark worth its price in 2027?","acceptedAnswer":{"@type":"Answer","text":"Only if CUDA matters. It launched at $3,999, rose to $4,699 and listed around $6,950 by October 2026, more than twice a Strix Halo mini PC for similar generation speed. Its advantages are the full CUDA/vLLM/TensorRT stack and much faster prompt processing."}},{"@type":"Question","name":"Can these machines run a 70B model at usable speed?","acceptedAnswer":{"@type":"Answer","text":"A dense 70B at Q4 runs 4–13 tok/s — usable for batch or background work, slow for chat. Mixture-of-experts models such as gpt-oss-120b (5.1B active) and Qwen3.6 35B-A3B are what make 128 GB feel fast."}},{"@type":"Question","name":"How much does context length slow them down?","acceptedAnswer":{"@type":"Answer","text":"Going from empty context to 32K reduces gpt-oss-120b decode by about 27% on the DGX Spark (58.7 to 42.8 tok/s) and about 31% on Strix Halo (52.3 to 36.0), because the KV cache adds to every memory read."}},{"@type":"Question","name":"What is the cheapest 128 GB option?","acceptedAnswer":{"@type":"Answer","text":"Ryzen AI Max+ 395 mini PCs: 128 GB systems were about $3,300–$4,350 in October 2026, with the Framework Desktop listed around $1,999–$2,499. They are the slowest at prompt processing but the cheapest per GB of memory."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">LOCAL LLM 128GB · DGX SPARK vs MAC STUDIO M5 MAX vs STRIX HALO · 2027</p>
+<h1>Local LLM on 128 GB in 2027: DGX Spark vs Mac Studio M5 Max vs Ryzen AI Max+ 395 Strix Halo — Measured tok/s, Prices and Break-Even vs a $200/month API Plan</h1>
+<p class="postmeta"><b>2026-12-30 확인</b> · 읽는 시간 약 12분 · 공식 출처 6곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">In 2027 the 128 GB unified-memory desktop is the default way to run a 100B-class open-weight model at home or in a small office. Three machines share the capacity and nothing else: <b>NVIDIA DGX Spark</b> (GB10 Grace + Blackwell, 273 GB/s, list about $4,699–$6,950), <b>Apple Mac Studio M5 Max</b> (40-core GPU, <b>614 GB/s</b>, about $3,899–$5,399 for 128 GB) and <b>AMD Ryzen AI Max+ 395 “Strix Halo” mini PCs</b> (256 GB/s, about $1,999–$3,599). On <code>gpt-oss-120b</code> MXFP4 the Mac decodes roughly <b>64–76 tok/s</b>, the Spark <b>37–59</b> and Strix Halo <b>35–55</b>; a dense 70B at Q4 drops to 4–13 tok/s on all three. The Spark's premium buys CUDA and fast prompt processing (1,640 tok/s prefill vs 640 on the Mac for Qwen3 32B at 16K), not faster generation.</p>
+
+<div class="facts"><dl>
+  <div><dt>Benchmarks &amp; prices</dt><dd>Community and vendor benchmarks and retail checks, October–December 2026; USD; prices move — confirm with the seller</dd></div>
+  <div><dt>DGX Spark (GB10)</dt><dd>128 GB LPDDR5X · <b>273 GB/s</b> (240 measured) · ~120 GB GPU-accessible · launched $3,999 (Oct 2025), $4,699 (Feb 2026), listed ~$6,950 (Oct 2026); 64 GB OEM from $4,999</dd></div>
+  <div><dt>Mac Studio M5 Max</dt><dd>128 GB unified · 40-core GPU · <b>614 GB/s</b> · ~110 GB to GPU after macOS · starts $2,499 (36 GB); 128 GB ≈ $3,899–$5,399 (1 TB); M5 Ultra 256/512 GB at 1.2 TB/s</dd></div>
+  <div><dt>Ryzen AI Max+ 395 (Strix Halo)</dt><dd>128 GB LPDDR5X · <b>256 GB/s</b> · 40-CU Radeon 8060S · ~96 GB GPU on Windows, ~120 GB Linux · 45–120 W · 128 GB mini PCs ≈ $3,300–$4,350 (Oct 2026)</dd></div>
+  <div><dt>gpt-oss-120b (MoE, ~5B active)</dt><dd>Mac <b>~64–76 tok/s</b> (measured 76, Ollama) · Spark <b>58.7–59</b> (measured, llama.cpp) · Strix Halo <b>52–55</b> · 32K context: Spark 42.8 (−27%), Strix 36.0 (−31%)</dd></div>
+  <div><dt>Dense models</dt><dd>70B Q4: Mac <b>13 tok/s</b> (MLX) · Spark ~4.5 · Strix ~4 · 32B Q4: Mac 25 · Spark 10 · Strix 9 · 27B dense Q4: Mac ~23 · Spark ~12 · Strix ~11</dd></div>
+  <div><dt>Prefill (16K prompt, Qwen3 32B)</dt><dd>Spark <b>1,640 tok/s</b>, TTFT 9.99 s · Mac 640 tok/s, TTFT 25.6 s (decode 11.2 vs 24.6; total 32.9 s vs 36.0 s; 135 W vs 138 W)</dd></div>
+  <div><dt>Break-even vs $200/mo API</dt><dd>Strix Halo 18.2 months · DGX Spark 23.9 · Mac Studio 27.6 (4 h/day, 18.16 ¢/kWh, 120–200 W)</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#rules">1. The one equation that explains all three</a></li>
+<li><a href="#dgx">2. NVIDIA DGX Spark: CUDA and prefill, at a rising price</a></li>
+<li><a href="#mac">3. Mac Studio M5 Max: bandwidth per dollar</a></li>
+<li><a href="#strix">4. Ryzen AI Max+ 395 mini PCs: cheapest way into 100B-class MoE</a></li>
+<li><a href="#fit">5. What actually fits in 128 GB</a></li>
+<li><a href="#breakeven">6. Break-even against a $200/month API plan</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="rules">1. The one equation that explains all three</h2>
+<p>Token generation is memory-bound. To write each token the GPU reads the model's active weights from memory, so single-user decode speed is roughly <b>bandwidth ÷ bytes read per token</b> — about <code>0.45 × bandwidth / (active weights + KV cache)</code> across these machines.</p>
+<ul>
+  <li><b>Dense models read everything.</b> A 70B model at Q4 touches ~40 GB per token on all three machines, so 614, 273 and 256 GB/s separate them sharply: 13 tok/s on the Mac vs 4–4.5 on the other two.</li>
+  <li><b>MoE models read only the active experts.</b> <code>gpt-oss-120b</code> has 117B parameters but only ~5.1B active, so each token touches a small slice of its ~65 GB of weights. That is why all three run it usably (35–76 tok/s) and why the Mac's bandwidth lead shrinks to about a third.</li>
+  <li><b>KV cache grows with context.</b> Going from empty context to 32K cuts Spark's gpt-oss-120b decode 27% (58.7 → 42.8) and Strix Halo's 31% (52.3 → 36.0). Budget ~30% slower generation at 32K.</li>
+</ul>
+<p class="notebox"><b>Rule of thumb:</b> if your workload is mostly long-input, short-output (document QA, code review), prefill speed matters and the Spark's Blackwell FP4 wins. If it is conversational generation, bandwidth wins and the Mac is roughly twice as fast on dense models.</p>
+
+<h2 id="dgx">2. NVIDIA DGX Spark: CUDA and prefill, at a rising price</h2>
+<ul>
+  <li><b>Specs:</b> GB10 Grace + Blackwell, 128 GB LPDDR5X, 273 GB/s theoretical (240 measured), ~120 GB available to the GPU.</li>
+  <li><b>Software:</b> NVIDIA's Linux stack with CUDA, vLLM, TensorRT-LLM and fine-tuning tools — work you prototype carries straight to datacentre GPUs. That compatibility is the reason to pay the premium.</li>
+  <li><b>Speed:</b> <code>gpt-oss-120b</code> 58.7 tok/s at empty context (maintainers' llama.cpp benchmarks, commit 3795cc1e8, 12 Oct 2026); Qwen3 32B dense 11.2 tok/s decode but <b>1,640 tok/s prefill</b> in a 16K-prompt test. Dense 27B Q4 ~12 tok/s, 32B ~10, 70B ~4.5.</li>
+  <li><b>Price:</b> launched $3,999 (October 2025), rose to $4,699 (February 2026) and listed around $6,950 by October 2026 — more than twice a Strix Halo mini PC for similar generation speed. A 64 GB OEM version from $4,999 is too small for <code>gpt-oss-120b</code> (~68 GB).</li>
+  <li><b>Also sold as:</b> ASUS Ascent GX10, plus Dell, HP and Lenovo variants.</li>
+</ul>
+
+<h2 id="mac">3. Mac Studio M5 Max: bandwidth per dollar</h2>
+<ul>
+  <li><b>Specs:</b> 128 GB unified memory, 614 GB/s with the 40-core GPU (order the 40-core version — the bandwidth figure applies to it), about 110 GB available to the GPU after macOS.</li>
+  <li><b>Speed:</b> <code>gpt-oss-120b</code> 76 tok/s measured (Ollama), Qwen3.5 122B-A10B ~34 est., Qwen3.6 35B-A3B Q8 ~56 est., dense Qwen3.8 27B Q4 ~23 est. (about 60% of a used RTX 3090), Llama 3.3 70B Q4 13 tok/s measured (MLX). In a 16K-prompt test the Mac's decode was 24.6 tok/s vs 11.2 on the Spark, but its prefill was 640 tok/s, so total time was slightly worse (36.0 s vs 32.9 s).</li>
+  <li><b>Price:</b> 128 GB M5 Max about $3,899–$4,099 (≈$5,100–$5,399 as configured with 1 TB). Memory cannot be upgraded later, and there is no CUDA.</li>
+  <li><b>Also:</b> Mac Studio M5 Ultra with 256/512 GB at 1.2 TB/s (512 GB on sale since 28 October) for models beyond 128 GB.</li>
+</ul>
+<p>Per GB/s of bandwidth the Mac is the cheapest of the three — about <b>$8.79 per GB/s</b> against $14.06 for Strix Halo and $17.21 for DGX Spark — which is why it has the worst headline break-even (27.6 months) yet the best speed per dollar.</p>
+
+<h2 id="strix">4. Ryzen AI Max+ 395 mini PCs: cheapest way into 100B-class MoE</h2>
+<ul>
+  <li><b>Specs:</b> 16 Zen 5 cores + 40-CU Radeon 8060S, 128 GB LPDDR5X-8000 at 256 GB/s, 45–120 W chip power. About 96 GB GPU memory on Windows, ~120 GB on Linux.</li>
+  <li><b>Speed:</b> <code>gpt-oss-120b</code> 52–55 tok/s (community, llama.cpp; a Dec 2025 issue report put it near 52.3 at empty context), Qwen3.5 122B-A10B Q4 ~18 est., Qwen3.6 35B-A3B Q4 ~49 est., dense Qwen3.8 27B Q4 ~11 est. Prompt processing is the weakest of the three — long inputs take noticeably longer than on the Spark.</li>
+  <li><b>Price:</b> 128 GB systems were about $3,300–$4,350 in October 2026, up from about $2,000 in 2025; the cheapest in-stock listings have been seen around $1,999–$2,499 for the Framework Desktop.</li>
+  <li><b>Also sold as:</b> GMKtec EVO-X2, Framework Desktop, Beelink GTR9 Pro, HP Z2 Mini G1a, BOSGAME M5 Max (192 GB, pre-order).</li>
+  <li><b>Why it wins value:</b> a complete x86 Windows/Linux PC, quiet at 120 W, and the cheapest new machine that holds a 100B-class MoE in GPU-accessible memory.</li>
+</ul>
+
+<h2 id="fit">5. What actually fits in 128 GB</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Quant / size</th><th>Fits?</th><th>Realistic speed</th></tr></thead>
+<tbody>
+<tr><td class="n">gpt-oss-120b (MoE, 5.1B active)</td><td>MXFP4 · ~65–68 GB</td><td>Yes on all three (64 GB Spark: no)</td><td>Mac 64–76 · Spark 59 · Strix 52–55 tok/s</td></tr>
+<tr><td class="n">Qwen3.5 122B-A10B (MoE)</td><td>Q4_K_M · ~77 GB</td><td>Yes</td><td>Mac ~34 · Spark ~19 · Strix ~18 tok/s (est.)</td></tr>
+<tr><td class="n">Qwen3.6 35B-A3B (MoE)</td><td>Q8_0 · ~41 GB</td><td>Yes</td><td>Mac ~56 · Strix ~49 · Spark ~32 tok/s (est.)</td></tr>
+<tr><td class="n">GLM-4.5-Air (MoE)</td><td>Q5_K_M</td><td>Yes</td><td>Mac ~25 · Strix ~13 tok/s (est.)</td></tr>
+<tr><td class="n">Qwen3.8 27B (dense)</td><td>Q4_K_M</td><td>Yes</td><td>Mac ~23 · Spark ~12 · Strix ~11 tok/s (est.)</td></tr>
+<tr><td class="n">Llama 3.3 70B (dense)</td><td>Q4</td><td>Yes</td><td>Mac 13 · Spark ~4.5 · Strix ~4 tok/s</td></tr>
+</tbody></table></div>
+<p>Speed figures labelled “est.” come from a speed model assuming 8K context and one user; measured figures are noted in the facts box. A memory fit does not guarantee software support — check the runtime (llama.cpp, Ollama, LM Studio, MLX, vLLM) for the quantization format before buying.</p>
+
+<h2 id="breakeven">6. Break-even against a $200/month API plan</h2>
+<div class="tbl"><table>
+<thead><tr><th>Machine (128 GB)</th><th>Price</th><th>Bandwidth</th><th>$ per GB/s</th><th>Break-even vs $200/mo</th></tr></thead>
+<tbody>
+<tr><td class="n">Strix Halo mini PC</td><td>$3,599</td><td>256 GB/s</td><td>$14.06</td><td><b>18.2 months</b></td></tr>
+<tr><td class="n">DGX Spark</td><td>$4,699</td><td>273 GB/s</td><td>$17.21</td><td>23.9 months</td></tr>
+<tr><td class="n">Mac Studio M5 Max, 1 TB</td><td>$5,399</td><td>614 GB/s</td><td><b>$8.79</b></td><td>27.6 months</td></tr>
+</tbody></table></div>
+<p>Break-even assumes 4 hours of use a day, electricity at 18.16 ¢/kWh and 120–200 W, against a $200/month API budget. If your actual API bill is $50 a month the payback stretches past five years; if it is $800 a month, any of them pays back within a year. Prices and electricity are estimates — redo the arithmetic with your own tariff.</p>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Which 128 GB box is fastest for local LLMs in 2027?</summary><p>For generation, the Mac Studio M5 Max: 614 GB/s of bandwidth gives about 76 tok/s on gpt-oss-120b and 13 tok/s on a dense 70B, against 59/4.5 on the DGX Spark and 52/4 on Strix Halo. For long prompts, the DGX Spark's prefill (1,640 tok/s vs 640 on Qwen3 32B at 16K) can make total response time shorter.</p></details>
+  <details><summary>Is the DGX Spark worth its price in 2027?</summary><p>Only if CUDA matters. It launched at $3,999, rose to $4,699 and listed around $6,950 by October 2026, more than twice a Strix Halo mini PC for similar generation speed. Its advantages are the full CUDA/vLLM/TensorRT stack and much faster prompt processing.</p></details>
+  <details><summary>Can these machines run a 70B model at usable speed?</summary><p>A dense 70B at Q4 runs 4–13 tok/s — usable for batch or background work, slow for chat. Mixture-of-experts models such as gpt-oss-120b (5.1B active) and Qwen3.6 35B-A3B are what make 128 GB feel fast.</p></details>
+  <details><summary>How much does context length slow them down?</summary><p>Going from empty context to 32K reduces gpt-oss-120b decode by about 27% on the DGX Spark (58.7 to 42.8 tok/s) and about 31% on Strix Halo (52.3 to 36.0), because the KV cache adds to every memory read.</p></details>
+  <details><summary>What is the cheapest 128 GB option?</summary><p>Ryzen AI Max+ 395 mini PCs: 128 GB systems were about $3,300–$4,350 in October 2026, with the Framework Desktop listed around $1,999–$2,499. They are the slowest at prompt processing but the cheapest per GB of memory.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://yourcomputer.com/guides/dgx-spark-vs-mac-studio-vs-strix-halo/" target="_blank" rel="noopener nofollow">Your Computer — DGX Spark vs Mac Studio vs Strix Halo: the three 128GB desktop boxes</a><span class="d">Spec table, bandwidth, gpt-oss-120B / 70B / 32B measured tok/s, software stacks, variants</span></li>
+  <li><a class="t" href="https://www.llamabuilds.ai/best/macs-and-mini-pcs-for-local-llms" target="_blank" rel="noopener nofollow">Llama Builds — Best Macs and Mini PCs for Local LLMs (14 Oct 2026)</a><span class="d">M5 Max 614 GB/s, Strix Halo 256 GB/s, DGX Spark 273 GB/s, prices, estimated speeds and fit</span></li>
+  <li><a class="t" href="https://thelocalbench.com/guides/issue-002" target="_blank" rel="noopener nofollow">The Local Bench — Issue 002: DGX Spark vs RTX Spark vs Strix Halo vs Mac Studio (1 Dec 2026)</a><span class="d">Measured vs estimated gpt-oss-120b decode at empty and 32K context; break-even table; $/GB/s</span></li>
+  <li><a class="t" href="https://dev.to/tokrighq/an-112-toks-dgx-spark-beats-a-246-toks-mac-studio-on-16k-local-llm-prompts-488o" target="_blank" rel="noopener nofollow">TokRig benchmark — DGX Spark vs Mac Studio on 16K local LLM prompts (28 Dec 2026)</a><span class="d">Qwen3 32B prefill/decode, TTFT, active watts, Wh per turn</span></li>
+  <li><a class="t" href="https://www.alekseialeinikov.com/en/blog/topics/lab/amd-strix-halo-vs-nvidia-dgx-spark-vs-mac-studio" target="_blank" rel="noopener nofollow">Aleksei Aleinikov — AMD Strix Halo vs DGX Spark vs Mac Studio M5 (18 Nov 2026)</a><span class="d">2026 entry prices for 128 GB configurations</span></li>
+  <li><a class="t" href="https://www.nvidia.com/en-us/products/workstations/dgx-spark/" target="_blank" rel="noopener nofollow">NVIDIA — DGX Spark product page</a><span class="d">GB10, 128 GB unified memory, 273 GB/s bandwidth specification</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-buy-vs-rent-gpu-server-h100-b300-3-year-tco-2026.html"><span class="gcat">AI·개발</span><span class="gt">Buy or Rent a GPU Server? 36-Month TCO for 8× H100, H200, B200 and B300 (2026–2029)</span><span class="gd">A new 8× B300 HGX server costs $490,000–$591,000 at single-unit prices (volum…</span></a>
+<a class="gcard" href="en-cpu-inference-llamacpp-epyc-ryzen-gpu-cost-2027.html"><span class="gcat">AI·개발</span><span class="gt">CPU Inference for LLMs in 2027: llama.cpp on EPYC vs Ryzen — Measured Tokens/s, Bandwidth Math and Cost per Token</span><span class="gd">A 16-core Ryzen 9 7950X generates 26.4 tok/s on Qwen3-8B Q4_K_M while an RTX …</span></a>
+<a class="gcard" href="en-gpu-vram-sizing-llm-inference-weights-kv-cache-quantization-2026.html"><span class="gcat">AI·개발</span><span class="gt">GPU VRAM Sizing for LLM Inference: Weights, KV Cache, Quantization &amp; vLLM gpu_memory_utilization (2026)</span><span class="gd">Checked 2026-12-20. Weights = params x bytes: Llama 3.1 70B (70,553,706,496 p…</span></a>
+<a class="gcard" href="en-cheapest-gpu-for-llm-inference-a100-l40s-h100-h200-mi300x-2026.html"><span class="gcat">AI·개발</span><span class="gt">Cheapest GPU for LLM Inference in 2027: A100, L40S, H100, H200 and MI300X Rentals, tok/s and Cost per Token (Dec 2026)</span><span class="gd">A100 80GB rents from about $0.48/hr (community clouds) to $1.65/hr and remain…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 759편과 생활 가이드 2111편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language buying reference compiled on 2026-12-30 (KST). Local-LLM speeds depend on runtime, quantization and context length; some figures are vendor or community estimates. Retail prices, FX and electricity tariffs change — confirm before buying.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-30 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

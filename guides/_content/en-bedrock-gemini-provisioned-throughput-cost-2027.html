@@ -1,0 +1,95 @@
+<p class="lead">Provisioned throughput is reserved LLM capacity billed whether you use it or not. Google sells it in <b>Generative AI Scale Units (GSUs)</b> by the hour, with the rate set by commitment length: <b>$7.14</b> per GSU-hour for a one-week commit, <b>$3.6986</b> for one month, <b>$3.2877</b> for three months and <b>$2.7397</b> for a year (global endpoints; non-global endpoints about 10% more). That is <b>$2,700 per GSU-month</b> on a one-month commit or <b>$2,000/month equivalent</b> on a one-year commit. AWS Bedrock bills in <b>Model Units (MUs)</b> by the hour with no, one-month or six-month commitments — published examples run from <b>$13.08/hour</b> (Llama 2 13B, 6-month) to <b>$21.18/hour</b> (1-month) per MU, and AWS does not publish how many tokens a Model Unit delivers. Provisioned throughput only pays when sustained utilization stays close to the throughput floor.</p>
+
+<div class="facts"><dl>
+  <div><dt>Gemini GSU rate per hour (global)</dt><dd>1-week <b>$7.14</b> · 1-month <b>$3.698630137</b> · 3-month <b>$3.287671233</b> · 1-year <b>$2.739726027</b> (non-global: $7.854 · $4.068493151 · $3.616438356 · $3.01369863)</dd></div>
+  <div><dt>Per GSU-month (730 h)</dt><dd>1-month commit <b>$2,700</b> · 3-month $2,400/mo · 1-year $2,000/mo · 1-week $1,199.52 → 17 GSUs for 1 week = $20,400</dd></div>
+  <div><dt>GSU throughput</dt><dd>Model-specific: one GSU of gemini-2.0-flash gave a floor of <b>3,360 tokens/s</b> (12.1M input tokens/hour); burndown example: input text 1, input audio 7, output text 4</dd></div>
+  <div><dt>Gemini worked example</dt><dd>10 QPS × (1,000 text + 500 audio × 7 + 300 output × 4) = 57,000 tok/s → ÷ 3,360 = 16.96 → <b>17 GSUs</b>; 1 month = 17 × $2,700 = <b>$45,900</b>; 1 year = 17 × $2,000 = $34,000/mo</dd></div>
+  <div><dt>AWS Bedrock Model Unit</dt><dd>Billed hourly; factors: model, number of MUs, commitment (none / 1 month / 6 months) · published: Llama 2 13B $21.18/hr (1-mo), $13.08/hr (6-mo) · Titan Text Express $18.40/hr · Titan Image Generator $16.20/hr</dd></div>
+  <div><dt>Bedrock example bill</dt><dd>2 MU × $18.40 × 24 h × 31 days = <b>$27,379.20</b> (Titan Text Express, 1-month) · 1 MU Titan Image Generator = $12,052.80/month</dd></div>
+  <div><dt>Break-even at the floor</dt><dd>A 1-month GSU ($2,700) equals 8.83B tokens at <b>$0.306/M</b> — provisioned only beats on-demand for models priced above that or when the latency floor matters</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="gemini">1. Gemini Provisioned Throughput: GSU rates and commitments</h2>
+<div class="tbl"><table>
+<thead><tr><th>Commitment</th><th>Global $/GSU-hour</th><th>Non-global $/GSU-hour</th><th>Global $/GSU-month (730 h)</th><th>Monthly cost at 17 GSUs</th></tr></thead>
+<tbody>
+<tr><td class="n">1 week</td><td>$7.14</td><td>$7.854</td><td>$1,199.52/week (×4.35 = $5,217/mo)</td><td>$20,400/week</td></tr>
+<tr><td class="n">1 month</td><td><b>$3.698630137</b></td><td>$4.068493151</td><td><b>$2,700</b></td><td><b>$45,900</b></td></tr>
+<tr><td class="n">3 months</td><td>$3.287671233</td><td>$3.616438356</td><td>$2,400</td><td>$40,800</td></tr>
+<tr><td class="n">1 year</td><td><b>$2.739726027</b></td><td>$3.01369863</td><td>$2,000</td><td>$34,000</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Non-global premium.</b> For non-global endpoints, non-global pricing applies to Gemini 3 and later families starting 1 July 2026; before that, global pricing applied to non-global endpoints.</li>
+  <li><b>Model-specific throughput.</b> A GSU is a throughput floor for a particular model; 17 GSUs of gemini-2.0-flash is not 17 GSUs of a Pro model. With a one-year commitment the GSUs are tied to a model, so model flexibility is a negotiation point.</li>
+  <li><b>Promotional credits.</b> Google injected a 50% monthly billing credit on eligible Provisioned Throughput spending for Gemini 4 Argon (13 Oct–30 Nov 2026) and Gemini 3.8/3.7/3.6 Flash (13 Aug–31 Dec 2026); credits are issued on the 7th of the following month and expire after 30 days. Those promotions end at different dates — do not budget a 2027 plan on them.</li>
+  <li><b>On-demand price step.</b> Gemini 3.8 Flash, 3.7 Flash and CodeMender had introductory on-demand pricing of $0.75 / $3.75 per 1M in/out through 31 December 2026; standard pricing of $1.50 / $7.50 applies from 1 January 2027.</li>
+</ul>
+
+<h2 id="calc">2. Sizing: how many GSUs do you need?</h2>
+<p>Each model has a per-GSU throughput and a set of burndown rates that convert different modalities into “burndown-adjusted tokens”. Google's worked example:</p>
+<ol class="steps">
+  <li><b>Count tokens per query.</b> 1,000 text input + 500 audio input + 300 text output.</li>
+  <li><b>Apply burndown rates.</b> Text in 1, audio in 7, text out 4 → 1,000 + 3,500 + 1,200 = <b>5,700 adjusted tokens</b> per query.</li>
+  <li><b>Multiply by QPS.</b> 10 QPS × 5,700 = 57,000 tokens/s.</li>
+  <li><b>Divide by per-GSU throughput.</b> 57,000 ÷ 3,360 = 16.96 → round up to <b>17 GSUs</b>.</li>
+  <li><b>Price by commitment.</b> 1 week $20,400 · 1 month $45,900 · 3 months $40,800/mo · 1 year $34,000/mo.</li>
+</ol>
+<p class="notebox"><b>Round up, then watch burndown.</b> A GSU's tokens-per-second figure is model-specific and the burndown multipliers make audio and output far more expensive per token than text. Quote your peak conversation mix, not your average text length.</p>
+
+<h2 id="bedrock">3. AWS Bedrock Provisioned Throughput: Model Units</h2>
+<ul>
+  <li><b>When it is required:</b> if you use a <b>customised</b> model in Bedrock, you must purchase Provisioned Throughput to invoke it.</li>
+  <li><b>What a Model Unit delivers:</b> a specific throughput level for the specified model — the number of input tokens per minute and output tokens per minute an MU can handle. AWS does not publish the tokens per MU, so you have to determine it with your account team or support before committing.</li>
+  <li><b>Billing:</b> hourly, from purchase until you delete it. Commitments: none (delete anytime), 1 month, or 6 months; longer commitments get a lower hourly rate.</li>
+  <li><b>Published examples (per MU per hour):</b> Llama 2 13B $21.18 (1-month), $13.08 (6-month); Amazon Titan Text Express $18.40 (1-month); Titan Image Generator $16.20 (1-month). Two MUs of Titan Text Express for 31 days = 2 × $18.40 × 24 × 31 = <b>$27,379.20</b>.</li>
+  <li><b>Other Bedrock consumption options:</b> Standard (on-demand), Priority (premium for supported models), Flex (discount for latency-tolerant work), Reserved (fixed monthly TPM) and Batch (asynchronous, typically discounted).</li>
+</ul>
+
+<h2 id="breakeven">4. The break-even math that kills most provisioned plans</h2>
+<p>Provisioned throughput is a fixed hourly cost that pays only if your on-demand bill at that same throughput would exceed it. Using the gemini-2.0-flash floor of 3,360 tokens/s:</p>
+<div class="tbl"><table>
+<thead><tr><th>Item</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td class="n">Floor throughput per GSU</td><td>3,360 tokens/s = 12.1M tokens/hour = <b>8.83B tokens/month</b> (730 h)</td></tr>
+<tr><td class="n">1-month GSU cost</td><td>$2,700</td></tr>
+<tr><td class="n">Break-even on-demand input rate</td><td>$2,700 ÷ 8.83B = <b>$0.306 per million tokens</b></td></tr>
+<tr><td class="n">1-year GSU cost</td><td>$2,000/month → break-even rate <b>$0.226 per million</b></td></tr>
+</tbody></table></div>
+<p>If the model's on-demand input rate is below about $0.31 per million (a Flash-class model), one GSU is more expensive than paying on-demand for the same 8.83 billion tokens even at 100% utilization. Provisioned throughput makes sense when (a) the model's on-demand price is above the break-even line (Pro-class), (b) you need a latency floor or guaranteed capacity during a launch, or (c) your usage sits near the floor all month. For bursty or low-utilization traffic, Standard on-demand, Priority or Batch is cheaper.</p>
+
+<h2 id="checklist">5. Checklist before signing a GSU or MU commitment</h2>
+<ol class="steps">
+  <li><b>Get the tokens-per-unit number in writing.</b> Google publishes per-model GSU throughput; AWS does not publish tokens per MU.</li>
+  <li><b>Model the peak mix, with burndown.</b> Output tokens cost 4× input text on the gemini-2.0-flash example; audio 7×.</li>
+  <li><b>Compare against on-demand at the floor.</b> Divide the monthly commitment by the floor tokens; if that rate is below the model's on-demand rate, provisioned loses.</li>
+  <li><b>Pick the shortest commitment that matches your certainty.</b> 1-week $7.14/hr → 1-year $2.74/hr is a 62% discount but locks 12 months.</li>
+  <li><b>Check endpoint pricing.</b> Non-global endpoints carry ~10% higher GSU rates for Gemini 3+ families from July 2026.</li>
+  <li><b>Don't count expiring promotions.</b> The 50% PT credits on selected Flash/Argon models end on stated dates in 2026.</li>
+  <li><b>Remember deletion.</b> Bedrock bills until you delete the Provisioned Throughput; a forgotten MU is a $10k–$15k/month line.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does one Gemini GSU cost per hour?</summary><p>Global rates are $7.14 (1-week commit), $3.6986 (1-month), $3.2877 (3-month) and $2.7397 (1-year) per GSU-hour; non-global endpoints pay $7.854, $4.0685, $3.6164 and $3.0137. A one-month commit is $2,700 per GSU for 730 hours; a one-year commit is $2,000 per month equivalent.</p></details>
+  <details><summary>How many tokens does one GSU provide?</summary><p>It is model-specific. For gemini-2.0-flash, one GSU gave a floor of 3,360 tokens per second (12.1 million input tokens per hour) with burndown rates of 1 for text input, 7 for audio input and 4 for text output.</p></details>
+  <details><summary>How is Amazon Bedrock Provisioned Throughput priced?</summary><p>Per Model Unit per hour, with no, one-month or six-month commitments. Published examples include Llama 2 13B at $21.18/hour (1-month) or $13.08 (6-month), Titan Text Express at $18.40/hour and Titan Image Generator at $16.20/hour. Billing continues until you delete the provisioned throughput, and AWS does not publish tokens per Model Unit.</p></details>
+  <details><summary>Is provisioned throughput cheaper than on-demand?</summary><p>Only at high, steady utilization. A one-month GSU at $2,700 equals 8.83 billion tokens at $0.306 per million — if the model's on-demand input price is below that (a Flash-class model), on-demand is cheaper even at 100% utilization. Pro-class models or guaranteed latency floors are where provisioned throughput wins.</p></details>
+  <details><summary>Why did my Gemini provisioned bill jump in January 2027?</summary><p>Google's 50% promotional billing credits on Provisioned Throughput for selected Gemini Flash and Argon models ran only through fixed 2026 dates (for example 31 December 2026 for Gemini 3.8/3.7/3.6 Flash), and the introductory on-demand pricing for those Flash models ended on 31 December 2026, reverting to $1.50 / $7.50 per million tokens.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://cloud.google.com/model-garden/pricing" target="_blank" rel="noopener nofollow">Google Cloud — Gemini platform pricing (Provisioned Throughput GSU table)</a><span class="d">GSU rates for 1-week/1-month/3-month/1-year, global vs non-global; worked 17-GSU example; promotional credits; Flash pricing through/after 31 Dec 2026</span></li>
+  <li><a class="t" href="https://docs.cloud.google.com/gemini/platform/models/consumption-options/provisioned-throughput" target="_blank" rel="noopener nofollow">Google Cloud Docs — Provisioned Throughput overview (23 Dec 2026)</a><span class="d">When to use PT; fixed-cost subscription model; overage control</span></li>
+  <li><a class="t" href="https://aws.amazon.com/bedrock/pricing/" target="_blank" rel="noopener nofollow">AWS — Amazon Bedrock pricing</a><span class="d">Provisioned Throughput per model unit example rates; Llama 2 13B $21.18/$13.08; Titan Text Express $18.40 and worked example; Titan Image $16.20</span></li>
+  <li><a class="t" href="https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html" target="_blank" rel="noopener nofollow">AWS Docs — Increase model invocation capacity with Provisioned Throughput</a><span class="d">MU definition (input/output tokens per minute), hourly billing until delete, commitments, custom-model requirement</span></li>
+  <li><a class="t" href="https://aispendweekly.com/posts/google-vertex-ai-and-aws-bedrock-committed-throughput-pricing" target="_blank" rel="noopener nofollow">AI Spend Weekly — Google Vertex AI and AWS Bedrock committed throughput pricing (17 Dec 2026)</a><span class="d">GSU vs MU structures; break-even commentary; Vertex renamed Gemini Enterprise Agent Platform in April 2026; other Bedrock options (Priority, Flex, Reserved, Batch)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language cost reference compiled on 2026-12-30 (KST). GSU throughput per model, MU sizing and promotional credits are set by Google and AWS and change; figures are list rates and arithmetic, not quotes. Confirm tokens per unit and current rates with your cloud account team before committing.</div>

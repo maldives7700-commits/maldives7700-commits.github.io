@@ -1,0 +1,100 @@
+<p class="lead">Cloudflare's edge AI stack is priced in <b>neurons</b> — a unit of GPU compute — at <b>$0.011 per 1,000 neurons</b>, with <b>10,000 neurons free every day</b> on both the Free and Paid Workers plans. Around the model call sit three more meters: <b>Vectorize</b> for embeddings, <b>D1</b> for SQL and <b>KV</b> for key-value. On the Workers Paid plan ($5/month minimum), Vectorize bills queries at $0.01 per million queried dimensions (50M included) and storage at $0.05 per 100M stored dimensions (10M included); a 250,000-vector, 768-dimension index answering 500,000 queries a month works out to <b>$5.86</b>. The catch: a list of frontier models — Kimi K2.6, GLM-5.3, DeepSeek V4.1 — require a paid billing method or prepaid AI Gateway credits.</p>
+
+<div class="facts"><dl>
+  <div><dt>Rates checked</dt><dd>Cloudflare Workers, Workers AI, Vectorize docs and plans pages, 2026 (USD, list)</dd></div>
+  <div><dt>Workers AI</dt><dd><b>$0.011 / 1,000 neurons</b>; <b>10,000 neurons/day free</b> on Free and Paid; usage above the free allocation is billed to Workers Paid; limits reset daily 00:00 UTC</dd></div>
+  <div><dt>Paid-only models</dt><dd>A listed set of frontier models (e.g. <code>@cf/moonshotai/kimi-k2.6</code>, <code>@cf/zai-org/glm-5.3</code>, <code>@cf/deepseek-ai/deepseek-v4.1-flash-*</code>) needs Workers Paid or prepaid <b>AI Gateway credits</b> with Unified billing</dd></div>
+  <div><dt>Vectorize</dt><dd>Queried dimensions: first <b>50M/month included</b>, +$0.01 per million · Stored dimensions: first <b>10M included</b>, +$0.05 per 100M · Indexes: 50,000 included, +$0.10/index/month (Free: 30M queried, 5M stored, 100 indexes)</dd></div>
+  <div><dt>D1</dt><dd>First <b>25B rows read</b>, 50M rows written and 5 GB included; +$0.001/M rows read, <b>+$1.00/M rows written</b>, +$0.75/GB-month; 100,000 DBs included, +$0.10/DB/month</dd></div>
+  <div><dt>KV</dt><dd>Included 10M reads, 1M writes, 1M deletes, 1M lists, 1 GB; +$0.50/M reads, <b>+$5.00/M writes</b>, $0.50/GB-month</dd></div>
+  <div><dt>Worked Vectorize bill</dt><dd>768 dims · 250,000 vectors · 500,000 queries/mo = <b>$5.86</b> · XL 1536 dims · 500,000 vectors · 1M queries = $23.42</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="neurons">1. What a neuron is and how the Workers AI meter works</h2>
+<p>Cloudflare measures AI outputs across models in <b>neurons</b>, described as the GPU compute needed to perform the request. The pricing page now shows per-model unit pricing alongside it, but the back-end bill is still in neurons at <b>$0.011 per 1,000</b>. Each model's page lists a price in tokens and a price in neurons — they are the same number expressed two ways so you can compare with token-priced APIs.</p>
+<ul>
+  <li><b>Free:</b> 10,000 neurons per day; once you exceed any free limit, further requests of that type fail until the daily reset (00:00 UTC).</li>
+  <li><b>Paid:</b> the first 10,000 neurons a day are still free, then $0.011 per 1,000. The Workers Paid plan starts at $5/month for the account and includes the base Workers, KV, D1 and Durable Objects allowances.</li>
+  <li><b>Frontier-model restriction:</b> the listed open-weight frontier models (Kimi K2.6/K2.7 Code, GLM-5.2/5.3/5.3 Flash, DeepSeek V4 Flash/V4.1/V4 Pro, Inkling 2 Small) are not available on the Free plan — they need Workers Paid or prepaid AI Gateway credits.</li>
+  <li><b>Paying with AI Gateway credits:</b> set the gateway's Workers AI billing to Unified billing and pass that gateway in the AI binding or REST request; the credits pay for inference on the gateway.</li>
+</ul>
+<p class="notebox"><b>Do the neuron math before you deploy:</b> 10,000 free neurons a day is a prototyping allowance, not a production tier. A chat model that costs a few hundred neurons per call exhausts it in dozens of requests. Monitor usage in the Workers AI dashboard, where neuron counts per model are visible.</p>
+
+<h2 id="vectorize">2. Vectorize: dimension-based pricing, worked examples</h2>
+<p>Vectorize does not charge per vector or per index hour — it bills <b>queried vector dimensions</b> and <b>stored vector dimensions</b>. The formula is:</p>
+<p><code>((queried vectors + stored vectors) × dimensions × $0.01 / 1,000,000) + (stored vectors × dimensions × $0.05 / 100,000,000)</code></p>
+<div class="tbl"><table>
+<thead><tr><th>Workload</th><th>Dims</th><th>Stored vectors</th><th>Queries / mo</th><th>Estimated total</th></tr></thead>
+<tbody>
+<tr><td class="n">Experiment</td><td>384</td><td>5,000</td><td>10,000</td><td>$0.06 (within included)</td></tr>
+<tr><td class="n">Scaling</td><td>768</td><td>25,000</td><td>50,000</td><td>$0.59</td></tr>
+<tr><td class="n">Production</td><td>768</td><td>50,000</td><td>200,000</td><td>$1.94</td></tr>
+<tr><td class="n">Large</td><td>768</td><td>250,000</td><td>500,000</td><td><b>$5.86</b></td></tr>
+<tr><td class="n">XL</td><td>1536</td><td>500,000</td><td>1,000,000</td><td>$23.42</td></tr>
+</tbody></table></div>
+<p>Workers Paid includes 50 million queried vector dimensions a month; the first 10 million stored dimensions are included, then $0.05 per 100 million (rounding to $0.09 per 1536-dim million vectors stored). Workers Free allows 30M queried and 5M stored dimensions and 100 indexes. Extra indexes cost $0.10 per index per month above 50,000.</p>
+
+<h2 id="d1">3. D1 and KV: the read-cheap, write-expensive pattern</h2>
+<div class="tbl"><table>
+<thead><tr><th>Component</th><th>Workers Free</th><th>Workers Paid (monthly)</th><th>Overage</th></tr></thead>
+<tbody>
+<tr><td class="n">D1 rows read</td><td>5M / day</td><td>25B included</td><td>$0.001 per million rows</td></tr>
+<tr><td class="n">D1 rows written</td><td>100k / day</td><td>50M included</td><td><b>$1.00 per million rows</b></td></tr>
+<tr><td class="n">D1 storage</td><td>5 GB total</td><td>5 GB included</td><td>$0.75 / GB-month</td></tr>
+<tr><td class="n">D1 databases</td><td>10</td><td>100,000 included</td><td>$0.10 per DB / month (even empty)</td></tr>
+<tr><td class="n">KV keys read</td><td>100,000 / day</td><td>10M included</td><td>$0.50 per million</td></tr>
+<tr><td class="n">KV keys written / deleted / listed</td><td>1,000 / day each</td><td>1M included each</td><td><b>$5.00 per million</b> each</td></tr>
+<tr><td class="n">KV stored data</td><td>1 GB</td><td>1 GB included</td><td>$0.50 / GB-month</td></tr>
+</tbody></table></div>
+<p>Two quirks matter for AI apps: D1 bills <b>rows read</b> (a full scan of a 5,000-row table counts 5,000 rows even if your filter returns one), and writes are <b>1,000× the price of reads</b> per million rows. A chat log table that inserts every turn can cost more than the Vectorize index holding the embeddings. There are no data transfer (egress) or throughput charges for data accessed from D1; read replication adds no extra charge.</p>
+
+<h2 id="bill">4. Worked monthly bill: edge RAG chatbot</h2>
+<p>Assume 50,000 chat requests a month, each doing one Workers AI call (average 300 neurons), one 768-dim Vectorize query over 250,000 stored chunks, and one D1 insert of 3 rows; KV caches 100,000 reads.</p>
+<div class="tbl"><table>
+<thead><tr><th>Line</th><th>Volume</th><th>Bill</th></tr></thead>
+<tbody>
+<tr><td class="n">Workers Paid base</td><td>1 account</td><td>$5.00</td></tr>
+<tr><td class="n">Workers AI</td><td>15,000,000 neurons (300 × 50,000)</td><td>15M × $0.011/1,000 = <b>$165.00</b></td></tr>
+<tr><td class="n">Vectorize</td><td>250,000 vectors × 768 dims, 550,000 queries</td><td>≈ <b>$6.40</b></td></tr>
+<tr><td class="n">D1 rows written</td><td>150,000 rows</td><td>$0.15</td></tr>
+<tr><td class="n">D1 rows read</td><td>≈ 500,000 rows</td><td>≈ $0.00 (within 25B)</td></tr>
+<tr><td class="n">KV reads</td><td>100,000</td><td>Included</td></tr>
+<tr><td class="n">Total</td><td></td><td><b>≈ $176.6</b></td></tr>
+</tbody></table></div>
+<p>The model call is 93% of the bill. Vectorize at 250,000 chunks and D1 at 150,000 writes are rounding errors by comparison — so the first place to optimise is neuron count per request (shorter prompts, smaller model), not the storage layer.</p>
+
+<h2 id="checklist">5. 2027 cost checklist</h2>
+<ol class="steps">
+  <li><b>Confirm the free allowance fits.</b> 10,000 neurons/day is for prototyping; production chat hits it in minutes.</li>
+  <li><b>Check the model is on the Free/Paid-accessible list.</b> Kimi K2.6, GLM-5.3 and DeepSeek V4.1 need Paid or AI Gateway credits.</li>
+  <li><b>Price embeddings in dimensions.</b> A 1536-dim index costs ~4× a 768-dim one at the same vector count.</li>
+  <li><b>Batch writes to D1.</b> Rows written cost $1.00/million versus $0.001 for reads — avoid one insert per chat turn.</li>
+  <li><b>Use KV for reads, not write-heavy state.</b> KV writes are $5.00/million; Durable Objects or D1 suit counters and queues.</li>
+  <li><b>Remember daily resets fail closed on Free.</b> On Workers Free, exceeding any daily limit returns an error until 00:00 UTC.</li>
+  <li><b>Watch the platform base.</b> The $5/month Workers Paid minimum is the fixed line in every small bill.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Cloudflare Workers AI cost per request?</summary><p>Workers AI is billed in neurons at $0.011 per 1,000 neurons, with 10,000 neurons free per day. Each model page lists its price per token and per neuron; the neuron count per request depends on the model and the size of the prompt and output.</p></details>
+  <details><summary>Is Workers AI free for hobby use?</summary><p>Yes for light use: both Workers Free and Workers Paid include 10,000 neurons per day at no charge. Some frontier open-weight models (Kimi K2.6, GLM-5.x, DeepSeek V4.x) require Workers Paid or prepaid AI Gateway credits even within that allowance.</p></details>
+  <details><summary>How is Vectorize billed?</summary><p>On queried vector dimensions (first 50M/month included, then $0.01 per million) and stored vector dimensions (first 10M included, then $0.05 per 100 million), plus $0.10/month for each index above 50,000. The Workers Free plan gets 30M queried and 5M stored dimensions.</p></details>
+  <details><summary>What does D1 cost above the free plan?</summary><p>Workers Paid includes 25 billion rows read, 50 million rows written and 5 GB storage. Overage is $0.001 per million rows read, $1.00 per million rows written, $0.75 per GB-month storage and $0.10 per database-month beyond 100,000 databases.</p></details>
+  <details><summary>Why is my Workers AI bill bigger than Workers or Vectorize?</summary><p>At typical volumes the model call dominates: a 50,000-request month at 300 neurons per call is 15 million neurons, about $165, while Vectorize at 250,000 chunks and D1 at 150,000 writes total under $7. Reduce tokens per call or pick a cheaper model to cut the bill.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://developers.cloudflare.com/workers-ai/platform/pricing/" target="_blank" rel="noopener nofollow">Cloudflare — Workers AI Pricing</a><span class="d">$0.011 / 1,000 neurons; 10,000 neurons/day free; paid-only frontier model list; AI Gateway credits / unified billing</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/vectorize/platform/pricing/" target="_blank" rel="noopener nofollow">Cloudflare — Vectorize Pricing</a><span class="d">Queried/stored dimension rates, included allowances, worked examples ($5.86 / $23.42)</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/workers/platform/pricing/" target="_blank" rel="noopener nofollow">Cloudflare — Workers platform pricing (KV, D1)</a><span class="d">KV reads/writes/storage; D1 rows read/written/storage/database rates; no egress charge for D1</span></li>
+  <li><a class="t" href="https://www.cloudflare.com/plans/" target="_blank" rel="noopener nofollow">Cloudflare — Plans (Workers, KV, D1, Workers AI summary)</a><span class="d">Free vs Paid columns, $5/month minimum</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/workers/platform/pricing/#workers" target="_blank" rel="noopener nofollow">Cloudflare — Workers Paid plan minimum and included usage</a><span class="d">$5/month minimum charge; monthly included allowances reset on the billing date</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language cost reference compiled on 2026-12-30 (KST). Cloudflare prices and included allowances change; worked bills are arithmetic on published list rates and exclude Korean VAT. Confirm current pricing in the Cloudflare dashboard before budgeting.</div>

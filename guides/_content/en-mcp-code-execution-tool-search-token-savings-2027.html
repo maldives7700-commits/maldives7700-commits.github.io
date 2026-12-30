@@ -1,0 +1,100 @@
+<p class="lead">Every MCP tool you connect ships its JSON definition in the model's context — every turn. Anthropic's <b>code execution with MCP</b> (November 2025) shows one way out: present each server as a directory and each tool as a TypeScript file, let the agent write code that calls only what it needs, and cut one example from <b>150,000 tokens to 2,000 (98.7%)</b>. <b>Cloudflare Code Mode</b> (February 2026) applies the idea server-side: its whole Cloudflare API MCP server exposes just <code>search()</code> and <code>execute()</code> in about <b>1,000 tokens</b>, where 2,594 native tools would take <b>1.17 million</b> — a 99.9% cut. But the saving depends on catalog size: a 62-tool measurement found wrapping small servers in Code Mode saves nothing and costs a sandbox, and sequential workflows can end up ~8% more expensive.</p>
+
+<div class="facts"><dl>
+  <div><dt>Vendors' headline claims</dt><dd>Cloudflare: 2,594 tools 1,170,523 → ~1,000 tokens (<b>99.9%</b>), counted with tiktoken · Anthropic: one example 150,000 → 2,000 tokens (<b>98.7%</b>), Nov 4 2025</dd></div>
+  <div><dt>Tool search / deferred loading</dt><dd>Anthropic (Nov 24 2025): <b>85% fewer tokens</b> by loading definitions on demand; no sandbox needed</dd></div>
+  <div><dt>Programmatic tool calling</dt><dd>Anthropic: <b>37% fewer tokens</b> on complex research tasks, about <b>8% more cost</b> on sequential one-or-two-call workflows; docs cite ~38% fewer billed input tokens on a 75-tool benchmark</dd></div>
+  <div><dt>Cloudflare Code Mode runtime</dt><dd>Two tools <code>search()</code> + <code>execute()</code>; code runs in a <b>Dynamic Worker isolate</b> — no filesystem, no env vars, external fetch disabled by default (outbound fetch handlers are opt-in)</dd></div>
+  <div><dt>When it does not save</dt><dd>62 tools across 4 MCP servers: native JSON 7,254 tokens vs Code tool as text 8,504 (<b>+17%</b>) or as JSON string 9,799 (+35%)</dd></div>
+  <div><dt>Independent small test</dt><dd>GPT-4.1, 63 tools: success 100% both ways; input tokens 15,417 → 3,310 (−78.5%), but output tokens <b>+120%</b> and latency +7% (9.66 → 10.37 s)</dd></div>
+  <div><dt>Baseline matters</dt><dd>Cloudflare's own README lists a second native baseline of 244,047 tokens (required params only) — against it, ~1,100 tokens is ≈99.5%, not 99.9%</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="problem">1. The problem: tool definitions are always-on context</h2>
+<p>MCP has become the standard way for agents to call external tools. Its structural tension is that agents need many tools, yet every tool added fills the context window. With three or four servers of 10–30 tools each, a typical agent spends 5,000–15,000 tokens on definitions before the user's question is even read — and pays for them on every request. Two families of fixes emerged in 2025–2026:</p>
+<div class="tbl"><table>
+<thead><tr><th>Technique</th><th>What it cuts</th><th>Vendor-reported saving</th><th>Needs a sandbox?</th></tr></thead>
+<tbody>
+<tr><td class="n">Tool search / deferred loading</td><td>Tool definitions</td><td>85% fewer tokens (Anthropic, 24 Nov 2025)</td><td>No</td></tr>
+<tr><td class="n">Code execution with MCP (file tree)</td><td>Definitions and tool results</td><td>150,000 → 2,000 tokens in one example (98.7%)</td><td>Yes — you run it</td></tr>
+<tr><td class="n">Programmatic tool calling</td><td>Tool results and model round trips</td><td>37% fewer tokens on research tasks; ~8% more cost on sequential tasks</td><td>Yes — hosted by Anthropic</td></tr>
+<tr><td class="n">Cloudflare Code Mode (server-side)</td><td>Definitions (entire API behind 2 tools)</td><td>1.17M → ~1,000 tokens (99.9%)</td><td>Yes — Dynamic Worker isolate</td></tr>
+</tbody></table></div>
+
+<h2 id="anthropic">2. Anthropic's version: a file tree of TypeScript tools</h2>
+<p>Anthropic's “Code execution with MCP” presents each MCP server as a directory and each tool as a TypeScript file — for example <code>./servers/google-drive/getDocument.ts</code>. The agent lists the folder, opens only the files it needs and writes a script. Because the script runs in the sandbox, intermediate data never enters the model's context: in the post's spreadsheet example the agent filters a 10,000-row spreadsheet to five rows before logging, and a meeting transcript flows from Google Drive to Salesforce without passing through the model.</p>
+<ul>
+  <li><b>The number:</b> the example drops from 150,000 to 2,000 tokens — a 98.7% saving.</li>
+  <li><b>The caveat Anthropic itself states:</b> the figure is for one example workflow; the post does not say how it was measured, which model was used, or how many tools were connected.</li>
+  <li><b>Companion features:</b> tool search (deferred definition loading, ~85% fewer definition tokens) and programmatic tool calling, which trades a small fixed overhead for savings and explicitly “does not benefit” sequential single-call workflows.</li>
+</ul>
+
+<h2 id="cloudflare">3. Cloudflare Code Mode: two tools for an entire API</h2>
+<p>On 20 February 2026 Cloudflare shipped an MCP server for its entire API — DNS, Zero Trust, Workers, R2 — built with Code Mode. Instead of thousands of tools, the server exports:</p>
+<ul>
+  <li><code>search()</code> — searches the Cloudflare OpenAPI spec, with all <code>$ref</code>s pre-resolved; the full spec never enters context.</li>
+  <li><code>execute()</code> — runs a JavaScript async arrow function against the API: pagination, response checks and chained operations in one execution.</li>
+</ul>
+<p>The full tool surface loaded into the model's context is about <b>1,000 tokens</b> regardless of how many API endpoints exist. Against 2,594 native tools (1,170,523 tokens with full schemas, counted with tiktoken), that is a 99.9% reduction. Cloudflare also open-sourced a Code Mode SDK in its Agents SDK so the same pattern can be used in custom MCP servers. Both tools run generated code inside a <b>Dynamic Worker isolate</b>: a V8 sandbox with no file system, no environment variables to leak through prompt injection, and external fetches disabled by default; outbound requests can be allowed through explicit fetch handlers.</p>
+
+<h2 id="numbers">4. Reading the numbers honestly</h2>
+<div class="tbl"><table>
+<thead><tr><th>Source</th><th>What was measured</th><th>Before → after</th><th>Stated saving</th></tr></thead>
+<tbody>
+<tr><td class="n">Cloudflare (Feb 2026)</td><td>Tool descriptions for 2,594 API endpoints, tiktoken</td><td>1.17M → ≈1,000 tokens</td><td>99.9% (≈99.5% vs the 244k required-params baseline)</td></tr>
+<tr><td class="n">Anthropic Engineering (Nov 2025)</td><td>One MCP example, method undisclosed</td><td>150,000 → 2,000 tokens</td><td>98.7%</td></tr>
+<tr><td class="n">Bifrost / Maxim</td><td>508 tools, 16 servers</td><td>75.1M → 5.4M input tokens</td><td>92.8% (flat as tools grow: 5.5M at 251 vs 5.4M at 508)</td></tr>
+<tr><td class="n">AIMultiple (independent, small)</td><td>GPT-4.1, 63 tools, 50 runs/task</td><td>15,417 → 3,310 input tokens/run</td><td>78.5% input; output +120%; latency +7%</td></tr>
+<tr><td class="n">Single-engineer measurement (Oct 2026)</td><td>62 tools across 4 small servers (memory, filesystem, everything, github)</td><td>7,254 → 8,504 (text) / 9,799 (JSON string)</td><td><b>−17% to −35% (i.e. it costs more)</b></td></tr>
+</tbody></table></div>
+<p>The single-engineer test is the useful counterweight. With a memory server (9 tools: 949 → 988), filesystem (14: 1,680 → 1,846), everything (13: 1,077 → 1,437) and github (26: 3,548 → 4,233), wrapping each server in a single code tool added the generated TypeScript declarations plus an 80–110 token wrapper prompt and came out 17% larger overall — 35% if the types are shipped as an escaped JSON string. Cloudflare's own docs concede the single code tool works when the generated type declarations “fit comfortably” in its description, and the original post admitted the whole generated definition loads into context. <b>Wrapping a ten-tool server in Code Mode saves nothing on definitions and costs you a sandbox.</b></p>
+
+<h2 id="when">5. When each technique pays — a decision rule</h2>
+<div class="tbl"><table>
+<thead><tr><th>Your situation</th><th>Use</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">1–4 servers, under ~30 tools total</td><td>Plain MCP, or tool search if the host supports it</td><td>Definitions are small; Code Mode's wrapper and types can exceed them</td></tr>
+<tr><td class="n">Dozens of servers, hundreds of tools</td><td>Tool search / deferred loading</td><td>85% fewer definition tokens, no sandbox to run</td></tr>
+<tr><td class="n">One large API (hundreds–thousands of endpoints)</td><td>Code Mode, server-side</td><td>Fixed ~1,000-token footprint; 99%+ reduction at that catalog size</td></tr>
+<tr><td class="n">Big intermediate results (logs, spreadsheets)</td><td>Code execution with MCP</td><td>Filter rows in code; only the result enters context</td></tr>
+<tr><td class="n">Sequential one-call workflows</td><td>Don't — the vendor says it costs ~8% more</td><td>Fixed overhead with no multi-call amortisation</td></tr>
+<tr><td class="n">Untrusted prompts / tool outputs</td><td>Code execution in an isolate</td><td>No filesystem, no env vars, external fetch off by default</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Break-even rule of thumb:</b> Code Mode pays when the native definition of the catalog is much larger than the generated type declarations you must still load. Below roughly 50–100 tools across small servers, measure the wrapped definition first — it may be larger than what it replaces.</p>
+
+<h2 id="checklist">6. Measuring your own setup in 2027</h2>
+<ol class="steps">
+  <li><b>Count tokens, not tools.</b> Dump all tool JSON for your servers and tokenize it with your model's tokenizer (e.g. <code>o200k_base</code>); Claude counts differ.</li>
+  <li><b>Compute the Code Mode equivalent.</b> Generate the TypeScript types, add the ~80–110 token wrapper and compare — including the JSON-string escaping penalty if your client ships it that way.</li>
+  <li><b>Include output tokens.</b> Writing code raises model output tokens (the independent test saw +120%) — output is priced higher than input.</li>
+  <li><b>Count the sandbox.</b> Self-hosted execution adds an isolation layer to operate; Cloudflare's isolate and Anthropic's hosted tool execution are managed.</li>
+  <li><b>Try tool search first.</b> If your client/host supports deferred loading, it cuts definitions ~85% without changing your servers.</li>
+  <li><b>Watch sequential workloads.</b> Programmatic calling added ~8% cost where tasks made one or two sequential calls per turn.</li>
+  <li><b>Re-measure when the catalog changes.</b> Savings scale with tool count; a catalog that shrinks can flip the result.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much can MCP code execution save on tokens?</summary><p>It depends on catalog size. Cloudflare's 2,594-tool API went from 1.17 million tokens of native definitions to about 1,000 tokens with two tools (99.9%), and Anthropic's worked example went from 150,000 to 2,000 tokens (98.7%). A 62-tool test across four small servers found Code Mode 17–35% larger than native JSON.</p></details>
+  <details><summary>What is Cloudflare Code Mode?</summary><p>A server-side technique that turns an entire API into two MCP tools, <code>search()</code> and <code>execute()</code>. The agent searches the OpenAPI spec and writes JavaScript against typed declarations; the code runs in a Dynamic Worker isolate with no filesystem or environment variables and external fetch disabled by default. Cloudflare open-sourced the Code Mode SDK for its Agents SDK.</p></details>
+  <details><summary>What is tool search and how does it differ?</summary><p>Tool search (deferred loading) keeps tool definitions out of the prompt until the model searches for the tool it needs; Anthropic reported 85% fewer tokens for definitions. It needs no sandbox and works alongside MCP, whereas code execution replaces many tool calls with a script.</p></details>
+  <details><summary>When does code execution with MCP cost more, not less?</summary><p>When the catalog is small relative to the generated types and wrapper prompt, when the workflow is sequential (Anthropic cites about 8% more cost), and when you count the extra output tokens for writing code — an independent 63-tool test saw output tokens rise 120% and latency 7%.</p></details>
+  <details><summary>Is the sandbox safe against prompt injection?</summary><p>Cloudflare's Dynamic Worker isolate has no file system and no environment variables to leak, and external fetches are disabled by default, with outbound fetch handlers opted in explicitly. Anthropic's file-tree variant runs code in a sandbox you operate, so its isolation is your responsibility.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://blog.cloudflare.com/code-mode-mcp/" target="_blank" rel="noopener nofollow">Cloudflare Blog — Code Mode: give agents an entire API in 1,000 tokens (20 Feb 2026)</a><span class="d">search()/execute(), 1.17M → ~1,000 tokens (99.9%), Dynamic Worker isolate, Agents SDK Code Mode SDK</span></li>
+  <li><a class="t" href="https://www.anthropic.com/engineering/code-execution-with-mcp" target="_blank" rel="noopener nofollow">Anthropic Engineering — Code execution with MCP (4 Nov 2025)</a><span class="d">File-tree tool discovery, 150,000 → 2,000 tokens (98.7%), filtering 10,000 rows to 5</span></li>
+  <li><a class="t" href="https://www.anthropic.com/news/advanced-tool-use" target="_blank" rel="noopener nofollow">Anthropic — Advanced tool use: tool search and programmatic tool calling (24 Nov 2025)</a><span class="d">85% fewer definition tokens; 37% fewer tokens on research tasks; ~8% more cost on sequential tasks</span></li>
+  <li><a class="t" href="https://oakgen.ai/blog/code-execution-with-mcp-token-savings" target="_blank" rel="noopener nofollow">Oakgen — Code Execution With MCP: Token Savings Explained (12 Nov 2026)</a><span class="d">Collected vendor claims and caveats; Cloudflare's 244k required-params baseline; AIMultiple independent test</span></li>
+  <li><a class="t" href="https://www.jahanzaib.ai/blog/cloudflare-code-mode-mcp" target="_blank" rel="noopener nofollow">Jahanzaib — Cloudflare Code Mode for MCP: measurement of 62 tools across 4 servers (21 Oct 2026)</a><span class="d">Native JSON 7,254 vs code tool 8,504/9,799 tokens; per-server table; wrapper 80–110 tokens</span></li>
+  <li><a class="t" href="https://tokenstrom.com/posts/code-mode-explained-where-the-98-7-token-savings-claim-really-comes-fr/" target="_blank" rel="noopener nofollow">Tokenstrom — Where the “98.7% token savings” claim really comes from (21 Nov 2026)</a><span class="d">Bifrost/Maxim 508 tools 75.1M → 5.4M; comparison of baselines and dates</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-30 (KST). Savings figures are vendor claims or small, dated measurements on specific tool sets; token counts vary by tokenizer, model and client. Measure your own catalog before changing an agent architecture.</div>

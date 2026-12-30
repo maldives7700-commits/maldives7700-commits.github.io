@@ -1,0 +1,105 @@
+<p class="lead">xAI's Grok API is priced far below the frontier-tier average — and with one trap that catches long prompts. <b>Grok 4.7, 4.6 and 4.5</b> cost <b>$2.00 input / $6.00 output</b> per million tokens under 200K prompt tokens, but once a request reaches <b>200K tokens</b> the <i>whole request</i> moves to $4.00 / $12.00 (cached $1.00; $0.60 on 4.5). <b>Grok 4.3</b> and the 4.20 models run a 1M context at <b>$1.25 / $2.50</b> ($2.50 / $5.00 at 200K+). Batch takes <b>20%</b> off, the US regional endpoint adds <b>10%</b>, server-side <b>Web Search is $5 per 1,000 calls</b> and <b>X Search</b> bills $5 per 1,000 posts plus $10 per 1,000 profiles.</p>
+
+<div class="facts"><dl>
+  <div><dt>Prices checked</dt><dd>17–22 December 2026 (USD per 1M tokens; docs.x.ai / docs.grok.com pricing)</dd></div>
+  <div><dt>Grok 4.7 / 4.6</dt><dd>500K context · <b>$2.00</b> in · <b>$0.50</b> cached · <b>$6.00</b> out · at ≥200K prompt: <b>$4.00 / $1.00 / $12.00</b></dd></div>
+  <div><dt>Grok 4.5</dt><dd>500K context · $2.00 in · <b>$0.30</b> cached · $6.00 out · ≥200K: $4.00 / $0.60 / $12.00</dd></div>
+  <div><dt>Grok 4.3 / 4.20 family</dt><dd><b>1M context</b> · $1.25 in · $0.20 cached · $2.50 out · ≥200K: $2.50 / $0.40 / $5.00</dd></div>
+  <div><dt>Long-context rule</dt><dd>Once a prompt reaches the threshold, <b>all tokens in that request</b> bill at the long-context rates; cached tokens count toward the threshold</dd></div>
+  <div><dt>Batch API</dt><dd><b>20% off</b> standard (input, output, cached, reasoning) for 4.7, 4.6, 4.5, 4.3 and the three 4.20 models; most within 24 h; requests don't use rate limits; file up to 200 MB / 50,000 requests</dd></div>
+  <div><dt>Server-side tools</dt><dd>Web Search <b>$5 / 1,000 calls</b> · X Search $5/1,000 posts + $10/1,000 profiles · Code Execution &amp; File Attachments search $5/1,000 · Collections search $2.50/1,000</dd></div>
+  <div><dt>Extras</dt><dd>US regional endpoint <b>×1.1</b> (10% premium) · prompt caching automatic on all Grok language models, cached tokens still count toward TPM · old model ids retired 15 May 2026 redirect to grok-4.3 pricing</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="table">1. Model price table (December 2026)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Context</th><th>Input &lt;200K</th><th>Cached</th><th>Output &lt;200K</th><th>Input ≥200K</th><th>Cached ≥200K</th><th>Output ≥200K</th></tr></thead>
+<tbody>
+<tr><td class="n">grok-4.7</td><td>500K</td><td><b>$2.00</b></td><td>$0.50</td><td><b>$6.00</b></td><td>$4.00</td><td>$1.00</td><td>$12.00</td></tr>
+<tr><td class="n">grok-4.6</td><td>500K</td><td>$2.00</td><td>$0.50</td><td>$6.00</td><td>$4.00</td><td>$1.00</td><td>$12.00</td></tr>
+<tr><td class="n">grok-4.5</td><td>500K</td><td>$2.00</td><td><b>$0.30</b></td><td>$6.00</td><td>$4.00</td><td>$0.60</td><td>$12.00</td></tr>
+<tr><td class="n">grok-4.3</td><td><b>1M</b></td><td><b>$1.25</b></td><td>$0.20</td><td><b>$2.50</b></td><td>$2.50</td><td>$0.40</td><td>$5.00</td></tr>
+<tr><td class="n">grok-4.20 (reasoning / non-reasoning / multi-agent)</td><td>1M</td><td>$1.25</td><td>$0.20</td><td>$2.50</td><td>$2.50</td><td>$0.40</td><td>$5.00</td></tr>
+</tbody></table></div>
+<p>Grok 4.7 Fast is limited to Cursor and Grok Build, and batch is unsupported for 4.6. Models with long-context pricing bill the long-context rate for <b>all tokens in the request</b> once its prompt reaches the model's threshold — and cached prompt tokens count toward the threshold. A 210K-token prompt on grok-4.7 therefore costs double on the input side even if 200K of it was cache hits.</p>
+
+<h2 id="longcontext">2. The 200K cliff: when "cheap" doubles</h2>
+<div class="tbl"><table>
+<thead><tr><th>Prompt</th><th>grok-4.7 rate</th><th>grok-4.3 rate</th></tr></thead>
+<tbody>
+<tr><td class="n">150K input tokens</td><td>150 × $2.00/1M = $0.30</td><td>150 × $1.25/1M = $0.19</td></tr>
+<tr><td class="n">190K input tokens</td><td>$0.38</td><td>$0.24</td></tr>
+<tr><td class="n">210K input tokens</td><td>210 × $4.00/1M = <b>$0.84</b></td><td>210 × $2.50/1M = <b>$0.53</b></td></tr>
+<tr><td class="n">210K with 190K cached (4.7 / 4.3)</td><td>190 × $1.00 + 20 × $4.00 = $0.27</td><td>190 × $0.40 + 20 × $2.50 = $0.13</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Design around 200K, not 500K.</b> The 500K context of Grok 4.7/4.6 is real, but crossing 200K doubles every uncached input token and every output token. If your agent routinely sends 200K+ prompt tokens, grok-4.3's 1M context at $2.50 is cheaper than grok-4.7 at $4.00 — and its output is $5.00 versus $12.00.</p>
+
+<h2 id="tools">3. Server-side tools and search</h2>
+<ul>
+  <li><b>Web Search ($5 per 1,000 calls).</b> Billed per server-side call the model decides to make, plus the tokens the results add to the context.</li>
+  <li><b>X Search.</b> Billed per item fetched, not per call: <b>$5 per 1,000 posts</b> and <b>$10 per 1,000 user profiles</b>. Every post returned — including parent and quoted posts — counts, and a post returned by two searches is counted twice.</li>
+  <li><b>Other tools.</b> Code Execution and File Attachments search $5 per 1,000 successful calls; Collections search $2.50 per 1,000; image search is billed as web search.</li>
+  <li><b>Token cost on top.</b> All standard token types (input, reasoning, completion, image, cached) are billed at the model's rates, and tool results add input tokens.</li>
+</ul>
+
+<h2 id="bills">4. Worked monthly bills (100M input / 20M output)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Scenario</th><th>grok-4.7</th><th>grok-4.3</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">Standard, &lt;200K prompts</td><td>100 × $2 + 20 × $6 = <b>$320</b></td><td>100 × $1.25 + 20 × $2.50 = <b>$175</b></td><td>Baseline</td></tr>
+<tr><td class="n">80% cached input</td><td>80 × $0.50 + 20 × $2 + 20 × $6 = <b>$200</b></td><td>80 × $0.20 + 20 × $1.25 + 20 × $2.50 = <b>$91</b></td><td>Cache hits on a stable prefix</td></tr>
+<tr><td class="n">Batch API (−20%)</td><td>$256</td><td>$140</td><td>24 h best-effort, no rate-limit use</td></tr>
+<tr><td class="n">All prompts ≥200K</td><td>100 × $4 + 20 × $12 = <b>$640</b></td><td>100 × $2.50 + 20 × $5 = <b>$350</b></td><td>The cliff, applied to the whole request</td></tr>
+<tr><td class="n">US regional endpoint</td><td>×1.1 on tokens: $352</td><td>×1.1: $193</td><td>Inference runs in the US</td></tr>
+</tbody></table></div>
+<p>With 80% cached input and batch, a grok-4.7 workload falls to $160 — half the standard bill. Prompt caching is automatic: the full prompt is processed and cached on the first request, matched on the prefix of the <code>messages</code> array, with no switch to turn on; the docs warn cache entries can be evicted at any time due to server load or restarts, and cached tokens still count toward tokens-per-minute limits.</p>
+
+<h2 id="compare">5. Where Grok sits against the other labs</h2>
+<div class="tbl"><table>
+<thead><tr><th>Model class</th><th>Grok 4.7/4.6</th><th>Grok 4.3</th><th>Typical frontier list (late 2026)</th></tr></thead>
+<tbody>
+<tr><td class="n">Input / 1M</td><td>$2.00</td><td>$1.25</td><td>$3–$15 (Claude/GPT/Gemini tiers vary)</td></tr>
+<tr><td class="n">Cached input / 1M</td><td>$0.50 (4.5: $0.30)</td><td>$0.20</td><td>10–25% of input price</td></tr>
+<tr><td class="n">Output / 1M</td><td>$6.00</td><td>$2.50</td><td>$10–$75</td></tr>
+<tr><td class="n">Context</td><td>500K (2× price above 200K)</td><td>1M</td><td>200K–1M</td></tr>
+<tr><td class="n">Batch discount</td><td>20%</td><td>20%</td><td>Usually 50%</td></tr>
+<tr><td class="n">Search tool</td><td>$5/1,000 calls + X posts $5/1,000</td><td>Same</td><td>Often $10–$30/1,000 or per-token grounding</td></tr>
+</tbody></table></div>
+<p>Grok's strengths are low token prices, a very large context on 4.3 and cheap access to X data. Its batch discount (20%) is smaller than the 50% offered elsewhere, and its long-context pricing is a step function rather than a tiered rate.</p>
+
+<h2 id="checklist">6. Cost checklist for a 2027 Grok integration</h2>
+<ol class="steps">
+  <li><b>Measure the prompt-length distribution.</b> If p95 &gt; 200K, model grok-4.3 or trim context before paying the 4.7 long-context rate.</li>
+  <li><b>Put the stable prefix first.</b> Caching matches from the start of the <code>messages</code> array; keep system prompts and documents first and mutable chat last.</li>
+  <li><b>Use 4.5's $0.30 cached input</b> if cache-hit rate is high — it is the cheapest cached rate in the family.</li>
+  <li><b>Batch non-urgent jobs</b> for the 20% discount; batch requests don't count against rate limits.</li>
+  <li><b>Keep inference global unless residency is required</b> — the US regional endpoint adds 10%.</li>
+  <li><b>Cap X Search and Web Search.</b> Server-side tool calls are chosen by the model; set budgets and count posts returned, not calls.</li>
+  <li><b>Check for retired IDs.</b> Old ids redirect silently to grok-4.3 pricing — audit your config after the May 2026 retirement.</li>
+  <li><b>Read <code>usage.prompt_tokens_details.cached_tokens</code></b> (Chat Completions) or <code>input_tokens_details.cached_tokens</code> (Responses) to verify the cache actually hit.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does the Grok API cost per million tokens in 2027?</summary><p>Grok 4.7, 4.6 and 4.5 list $2.00 per million input, $6.00 output and $0.50 cached ($0.30 on 4.5) under 200K prompt tokens. Grok 4.3 and the 4.20 models list $1.25 input and $2.50 output on a 1M context.</p></details>
+  <details><summary>What happens when a Grok prompt exceeds 200K tokens?</summary><p>All tokens in the request are billed at the long-context rates: $4.00 input, $1.00 cached and $12.00 output on Grok 4.7/4.6, or $2.50 / $0.40 / $5.00 on Grok 4.3. Cached tokens count toward the 200K threshold.</p></details>
+  <details><summary>Does xAI offer a batch discount?</summary><p>Yes: 20% off standard rates for input, output, cached and reasoning tokens on grok-4.7, 4.6, 4.5, 4.3 and the three grok-4.20 models. Most batches complete within 24 hours and batch requests don't count toward rate limits; files can hold up to 50,000 requests / 200 MB.</p></details>
+  <details><summary>How is X Search billed?</summary><p>Per item fetched: $5 per 1,000 posts and $10 per 1,000 user profiles. Every post returned — including parent and quoted posts — counts, and the same post returned by two searches is counted twice.</p></details>
+  <details><summary>Is prompt caching automatic on Grok?</summary><p>Yes. The full prompt is processed and cached on the first request and matched on the prefix of the messages array; there is no switch. Cache entries can be evicted at any time due to server load or restarts, and cached tokens still count toward tokens-per-minute limits.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://docs.grok.com/developers/pricing" target="_blank" rel="noopener nofollow">xAI / SpaceXSI — API Pricing (last updated 17 Dec 2026)</a><span class="d">Grok 4.7/4.6/4.5/4.3 rates and long-context tiers; Web Search &amp; X Search tool prices; batch 20%; US regional +10%</span></li>
+  <li><a class="t" href="https://docs.x.ai/api/models" target="_blank" rel="noopener nofollow">xAI — Models API listing</a><span class="d">Model ids, context lengths, token prices (promptTextTokenPriceLongContext)</span></li>
+  <li><a class="t" href="https://costfluent.com/handbook/platforms/xai-api-pricing" target="_blank" rel="noopener nofollow">Costfluent — xAI API pricing handbook (4 Dec 2026)</a><span class="d">Server-side tool rates; X Search per-post and per-profile since 21 Sep 2026</span></li>
+  <li><a class="t" href="https://aicostbudget.com/en/providers/xai-api-pricing" target="_blank" rel="noopener nofollow">AICostBudget — xAI API pricing (verified 22 Dec 2026)</a><span class="d">Per-model effective dates, batch columns, long-context behaviour</span></li>
+  <li><a class="t" href="https://docs.x.ai/developers/advanced-api-usage/prompt-caching/best-practices" target="_blank" rel="noopener nofollow">xAI docs — Prompt caching best practices</a><span class="d">Automatic caching on all grok language models; eviction caveat; cached tokens count toward rate limits</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language cost reference compiled on 2026-12-30 (KST). xAI renames models and adjusts rates often; USD list prices exclude Korean VAT and card fees. Confirm on docs.x.ai/pricing before budgeting.</div>

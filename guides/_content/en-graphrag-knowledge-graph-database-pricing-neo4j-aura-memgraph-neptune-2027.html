@@ -1,0 +1,100 @@
+<p class="lead">GraphRAG and agent-memory graphs are small — millions of nodes, tens of gigabytes — so the bill is set by the pricing meter, not the data. The four managed options meter four different things: <b>Neo4j AuraDB</b> charges <b>$0.09 per GB-hour</b> (Professional, minimum 1 GB ≈ $65.70/month) or <b>$0.20 per GB-hour</b> (Business Critical, minimum 2 GB); <b>FalkorDB Cloud</b> starts at <b>$73/month for 1 GB</b> and $350 for 8 GB; <b>Amazon Neptune</b> is instance-hour ($0.348/hour for a db.r5.large ≈ $254/month) plus storage $0.10/GB-month and <b>$0.20 per million I/O requests</b>; <b>Memgraph</b> Community is free and Enterprise is quoted by memory. For a 10 GB graph the monthly spread is roughly $265 (Neptune, plus I/O) to $1,460 (AuraDB Business Critical).</p>
+
+<div class="facts"><dl>
+  <div><dt>Prices checked</dt><dd>27 November – 7 December 2026 list prices (USD); vendor pricing pages and comparisons linked in Sources</dd></div>
+  <div><dt>Neo4j AuraDB</dt><dd>Free: 200K nodes / 400K relationships · Professional <b>$0.09/GB-hour</b> (min 1 GB → ≈$65.70/mo), up to 128 GB RAM &amp; 2 TB storage, daily backups 7-day · Business Critical <b>$0.20/GB-hour</b> (min 2 GB → ≈$292/mo), 99.95% SLA, hourly PITR, 30-day backups</dd></div>
+  <div><dt>FalkorDB Cloud</dt><dd>Free $0 · <b>Startup $73 / 1 GB-month</b> (TLS, backups every 12 h) · Pro <b>$350 / 8 GB-month</b> (clustering, HA) · usage $0.200/core-hour + $0.01/GB-hour · graph dataset ≤ ~75% of RAM</dd></div>
+  <div><dt>Amazon Neptune</dt><dd>db.r5.large on-demand <b>$0.348/hour</b> (≈$254/mo) · storage <b>$0.10/GB-month</b> · I/O <b>$0.20 per million requests</b> · Serverless per NCU · 30-day free trial (750 h db.t3.medium / db.t4g.medium)</dd></div>
+  <div><dt>Memgraph</dt><dd>Community Edition free, source-available (Cypher, vector search, Kafka/Pulsar/Redpanda connectors) · Enterprise quoted by memory capacity, no per-query or per-replica fee · AI Platform Standard counts graph data only (vector indexes unlimited)</dd></div>
+  <div><dt>TigerGraph Savanna</dt><dd>$45 per GB-month for 24/7 service in US/Tier 1</dd></div>
+  <div><dt>Worked 10 GB graph</dt><dd>AuraDB Pro <b>$657/mo</b> · AuraDB Business Critical <b>$1,460/mo</b> · FalkorDB Pro 8 GB $350 + 2 GB ≈ $438–$700 · Neptune db.r5.large <b>$254 + $1 + I/O</b> · Memgraph self-hosted ≈ VM cost</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="meters">1. Four meters, one graph</h2>
+<div class="tbl"><table>
+<thead><tr><th>Service</th><th>Meter</th><th>Entry price</th><th>Free option</th><th>What grows the bill</th></tr></thead>
+<tbody>
+<tr><td class="n">Neo4j AuraDB</td><td>Provisioned memory GB-hour</td><td>$0.09/GB-hr (Pro), $0.20 (BC)</td><td>Free tier: 200K nodes / 400K rels</td><td>Memory size, not storage, I/O or queries</td></tr>
+<tr><td class="n">FalkorDB Cloud</td><td>Instance RAM per month</td><td><b>$73</b>/1 GB Startup; $350/8 GB Pro</td><td>Free tier $0</td><td>RAM (dataset ≤75% of RAM)</td></tr>
+<tr><td class="n">Amazon Neptune</td><td>Instance-hour + storage + I/O</td><td>$0.348/hr (db.r5.large)</td><td>30-day trial</td><td>Instance size, I/O per million requests, replicas</td></tr>
+<tr><td class="n">Memgraph</td><td>Memory capacity (Enterprise)</td><td>Quote; Community free</td><td>Community Edition</td><td>Your infrastructure if self-hosted</td></tr>
+<tr><td class="n">TigerGraph Savanna</td><td>GB-month</td><td>$45/GB-month</td><td>—</td><td>Data size (24/7 service)</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Neo4j AuraDB charges for provisioned memory, not data.</b> The Professional plan is $0.09 per GB-hour with a minimum 1 GB instance — that is 1 GB × 730 hours × $0.09 = <b>$65.70 a month</b> — and includes storage, I/O, backups and data transfer. A 10 GB graph needs a 10 GB instance: 10 × 730 × $0.09 = $657/month; Business Critical at $0.20 is $1,460 for the same 10 GB (minimum 2 GB).</p>
+
+<h2 id="compare">2. Worked 10 GB GraphRAG deployment</h2>
+<p>Assume a 10 GB in-memory graph (e.g. ~20M nodes and ~60M relationships with indexes), 50 million reads a month and little churn.</p>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Monthly cost</th><th>How it is built</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">Neo4j AuraDB Professional</td><td><b>$657</b></td><td>10 GB × 730 h × $0.09</td><td>Daily backups (7-day), AWS/Azure/GCP</td></tr>
+<tr><td class="n">Neo4j AuraDB Business Critical</td><td>$1,460</td><td>10 GB × 730 h × $0.20</td><td>99.95% SLA, hourly PITR, read replicas, CDC, 24×7 support</td></tr>
+<tr><td class="n">FalkorDB Cloud</td><td>$350 (8 GB Pro) + ≈$88–$350 for 10–16 GB</td><td>Pro $350 per 8 GB; Startup $73 per 1 GB</td><td>Startup 10 GB = $730; Pro 16 GB tier ≈ $700</td></tr>
+<tr><td class="n">Amazon Neptune (db.r5.large, 16 GiB)</td><td><b>≈$265</b></td><td>$254.04 instance + $1.00 storage + $10.00 for 50M I/O</td><td>I/O $0.20/million; a read-heavy workload raises this line</td></tr>
+<tr><td class="n">Memgraph Community (self-hosted)</td><td>≈$60–$150 VM</td><td>8–16 vCPU, 32 GB RAM VM</td><td>No licence fee; you operate it</td></tr>
+<tr><td class="n">TigerGraph Savanna</td><td>$450</td><td>10 GB × $45/GB-month</td><td>24/7 service, US/Tier 1</td></tr>
+</tbody></table></div>
+<p>Neptune is cheapest at low I/O because its instance (16 GiB RAM) is fixed while the others scale memory price with data. That flips if your workload is I/O-heavy: 500 million I/O requests a month is another $100 on Neptune, and serverless per-NCU billing can climb faster than a provisioned AuraDB instance.</p>
+
+<h2 id="neo4j">3. Neo4j AuraDB: what each plan includes</h2>
+<ul>
+  <li><b>AuraDB Free.</b> $0, 200,000 nodes and 400,000 relationships, limited memory and CPU — enough to prototype an agent's graph memory or a small GraphRAG.</li>
+  <li><b>Professional.</b> From $0.09/GB-hour, minimum 1 GB; up to 128 GB memory and 2 TB storage per instance; scalable on demand; daily backups with 7-day retention; available on AWS, Azure and Google Cloud; advanced instance metrics.</li>
+  <li><b>Business Critical.</b> From $0.20/GB-hour, minimum 2 GB; up to 2 TB memory (512 GB on Azure) and 5 TB storage; highly available multi-zone with a 99.95% uptime SLA; fine-grained access (RBAC, PBAC, ABAC), SSO, IP filtering, private endpoints (AWS); daily backups with 30-day retention and hourly point-in-time restore; read-only secondaries and CDC; pay-as-you-go or prepaid consumption; 24×7 support.</li>
+  <li><b>No extras.</b> Neo4j says provisioned capacity pricing includes storage, I/O, backup and data transfer — the one number to model is instance memory × hours.</li>
+</ul>
+
+<h2 id="others">4. FalkorDB, Neptune, Memgraph and TigerGraph</h2>
+<ul>
+  <li><b>FalkorDB Cloud.</b> Built for GraphRAG and agent memory: graphs stored as sparse matrices, Cypher and vector search in one engine. Free tier $0; Startup $73/month for 1 GB RAM with TLS and backups every 12 hours (no HA, clustering or multi-zone in that tier); Pro $350/month for 8 GB with clustering and high availability; Enterprise custom; usage-metered option at $0.200 per core-hour plus $0.01 per GB-hour. The largest graph dataset is about 75% of instance RAM, so size for headroom.</li>
+  <li><b>Amazon Neptune.</b> On-demand, serverless (per NCU) and Database Savings Plans. The pricing example uses a db.r5.large at $0.348/hour, storage $0.10 per GB-month and I/O $0.20 per million requests. Replicas add their own instance cost. A 30-day free trial covers 750 hours of a db.t3.medium or db.t4g.medium instance. Best when your graph already lives in an AWS account and you want IAM/VPC-native access.</li>
+  <li><b>Memgraph.</b> In-memory graph engine, Community Edition free, source-available, production-ready with ACID persistence, HA replication, Cypher, vector search, stream connectors (Kafka, Pulsar, Redpanda) and the MAGE algorithms library. Enterprise is quoted by memory capacity — no per-query, per-CPU or per-replica fees; the AI Platform Standard tier prices graph data only and treats vector indexes as unlimited.</li>
+  <li><b>TigerGraph Savanna.</b> $45 per GB-month for 24/7 service in US/Tier 1 — simple but the priciest per GB in this group.</li>
+</ul>
+
+<h2 id="choosing">5. Which graph store for which GraphRAG job</h2>
+<div class="tbl"><table>
+<thead><tr><th>Job</th><th>Likely pick</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td class="n">Prototype under 200K nodes</td><td>AuraDB Free or FalkorDB Free</td><td>$0 to learn the schema and queries</td></tr>
+<tr><td class="n">Graph + vector search for agent memory, 1–8 GB</td><td>FalkorDB Startup/Pro</td><td>Fixed RAM price, vector search in-engine</td></tr>
+<tr><td class="n">Production GraphRAG on AWS, I/O-light</td><td>Neptune db.r5.large or Serverless</td><td>≈$265/mo for a 16 GiB instance; IAM/VPC native</td></tr>
+<tr><td class="n">Enterprise Cypher, HA, PITR, SSO</td><td>Neo4j AuraDB Business Critical</td><td>99.95% SLA, hourly restore, read replicas</td></tr>
+<tr><td class="n">Full control, cost-sensitive</td><td>Memgraph Community or self-hosted Neo4j</td><td>No licence fee; you pay the VM and ops</td></tr>
+</tbody></table></div>
+
+<h2 id="checklist">6. Cost checklist before you load the graph</h2>
+<ol class="steps">
+  <li><b>Measure graph size in RAM</b> (nodes + relationships + indexes), not on disk — three of the four vendors bill memory.</li>
+  <li><b>Check the free-tier ceiling.</b> AuraDB Free caps at 200,000 nodes / 400,000 relationships; beyond that you pay.</li>
+  <li><b>Model I/O on Neptune.</b> $0.20 per million requests — a traversal-heavy GraphRAG query can read thousands of items.</li>
+  <li><b>Keep headroom on FalkorDB.</b> The graph dataset can use at most ~75% of instance RAM.</li>
+  <li><b>Compare Tier 1 vs Tier 2 (Neo4j):</b> Business Critical doubles the hourly rate but adds HA, PITR and SSO — only pay for it if you need them.</li>
+  <li><b>Factor operations.</b> Memgraph Community is free of licence fees but not of your time; managed tiers buy backups and SLA.</li>
+  <li><b>Re-check annually</b> — graph DB pricing changed during 2026 (new tiers, new per-hour rates).</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Neo4j AuraDB cost per month?</summary><p>AuraDB Professional starts at $0.09 per GB-hour with a minimum 1 GB instance, about $65.70 a month; Business Critical starts at $0.20 per GB-hour with a minimum 2 GB, about $292 a month. Storage, I/O, backups and data transfer are included in the provisioned capacity price.</p></details>
+  <details><summary>What does FalkorDB Cloud cost?</summary><p>Free $0; Startup $73 per GB-month (TLS, backups every 12 hours); Pro $350 per 8 GB-month (clustering and high availability); Enterprise custom. A usage-metered option is $0.200 per core-hour plus $0.01 per GB-hour.</p></details>
+  <details><summary>How is Amazon Neptune priced?</summary><p>Per instance-hour, plus storage and I/O: a db.r5.large on-demand instance is $0.348/hour (about $254/month), storage $0.10 per GB-month and I/O $0.20 per million requests. Serverless bills per NCU, and a 30-day free trial covers a db.t3.medium or db.t4g.medium.</p></details>
+  <details><summary>Is Memgraph free?</summary><p>Memgraph Community Edition is free, source-available and production-ready. Enterprise Edition (security, compliance, multi-tenancy, automatic failover, support) is quoted by memory capacity with no per-query or per-replica fees.</p></details>
+  <details><summary>What is the cheapest option for a 10 GB GraphRAG graph?</summary><p>At 50 million reads a month, Neptune with a db.r5.large comes to about $265, Memgraph Community to the price of a VM, FalkorDB Pro 16 GB to about $700 and Neo4j AuraDB Professional to $657. I/O-heavy workloads can push Neptune higher.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://neo4j.com/pricing/" target="_blank" rel="noopener nofollow">Neo4j — Cloud &amp; self-hosted graph database pricing</a><span class="d">AuraDB Free limits; Professional $0.09/GB-hr; Business Critical $0.20/GB-hr; included storage/IO/backups</span></li>
+  <li><a class="t" href="https://www.aeolists.com/blog/neo4j-alternatives/" target="_blank" rel="noopener nofollow">AEO Lists — Neo4j alternatives: 10 graph databases compared on price (7 Dec 2026)</a><span class="d">Amazon Neptune db.r5.large $0.348/h, storage $0.10/GB-month, I/O $0.20/M; FalkorDB tiers; Memgraph quote model</span></li>
+  <li><a class="t" href="https://sortvio.com/blog/best-graph-databases/" target="_blank" rel="noopener nofollow">Sortvio — 6 best graph databases compared in 2026 (25 Dec 2026)</a><span class="d">TigerGraph Savanna $45/GB-month; FalkorDB Startup $73/1 GB and 75% RAM limit</span></li>
+  <li><a class="t" href="https://memgraph.com/pricing" target="_blank" rel="noopener nofollow">Memgraph — Pricing</a><span class="d">Community Edition free; Enterprise priced by memory; AI Platform Standard graph-data-only pricing</span></li>
+  <li><a class="t" href="https://www.ciopages.com/trackers/vendor-list-prices/graph-database" target="_blank" rel="noopener nofollow">CIOPages — Graph database platforms list prices (read 27 Nov 2026)</a><span class="d">Quoted Neptune and Neo4j AuraDB list prices with dates</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language cost reference compiled on 2026-12-30 (KST). Graph database prices changed during 2026 and some entries depend on region, tier or quote; the worked bills are arithmetic on cited list prices and exclude tax. Confirm current pricing with each vendor before sizing an instance.</div>

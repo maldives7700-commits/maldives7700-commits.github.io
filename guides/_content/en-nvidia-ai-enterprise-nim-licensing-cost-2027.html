@@ -1,0 +1,105 @@
+<p class="lead">Running NVIDIA's inference software in production on your own GPUs is licensed per GPU, and the list price is <b>$4,500 per GPU per year</b>. NVIDIA AI Enterprise — which includes the enterprise-validated parts of NIM, the inference microservices that wrap vLLM or SGLang behind an OpenAI-compatible API — lists <b>$13,500 per GPU for 3 years</b>, <b>$18,000 for 5 years</b> (priced as four) and <b>$22,500 perpetual</b> with five years of support; education and <b>NVIDIA Inception</b> members pay <b>$1,125 per GPU-year</b>. In the cloud marketplaces, production use is <b>$1 per GPU-hour</b> plus the instance. NIM containers carry no separate price; what counts is the GPUs in the server hosting them — every GPU, even one the software never touches.</p>
+
+<div class="facts"><dl>
+  <div><dt>Licensing unit</dt><dd>Per GPU in the server hosting any covered software — every GPU, used or not; for servers without a GPU, one licence per server; number of users, models or containers does not change the price</dd></div>
+  <div><dt>Self-managed list price</dt><dd>1 yr <b>$4,500/GPU</b> · 2 yr $9,000 · 3 yr <b>$13,500</b> · 4 yr $18,000 · <b>5 yr $18,000</b> (4 years' price; included with H100, H200 NVL, A800 PCIe) · perpetual + 5 yr support <b>$22,500</b></dd></div>
+  <div><dt>EDU / NVIDIA Inception</dt><dd><b>$1,125</b> (1 yr) · $2,250 · $3,375 · $4,500 · $4,500 · $5,625 perpetual — up to <b>64</b> one-year subscriptions per year for Inception members; Connect members up to 16</dd></div>
+  <div><dt>Cloud marketplace</dt><dd>Production: <b>$1 per GPU-hour</b> + CSP instance cost · Development: free to use or BYOL + CSP instance · Private offer 1–3 year: custom quote</dd></div>
+  <div><dt>Developer Program</dt><dd>Free: hosted endpoints on build.nvidia.com + self-hosted NIM on up to <b>16 GPUs</b> for research, development and experimentation — not production</dd></div>
+  <div><dt>RTX exception</dt><dd>NIMs designated for RTX/GeForce RTX are free without a subscription on one PC or workstation that does not serve multiple users</dd></div>
+  <div><dt>Worked 8× B300 server</dt><dd>Year 1: 8 × $4,500 = <b>$36,000</b> · 5-year: 8 × $18,000 = $144,000 (= $28,800/yr) · perpetual: 8 × $22,500 = $180,000 · cloud: 8 GPU × $1/h × 730 h = <b>$5,840/month</b></dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="pricing">1. The price list NVIDIA publishes (September 2026 guide, $4,500/GPU-year)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Term</th><th>List price per GPU</th><th>EDU / Inception per GPU</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">Subscription, 1 year</td><td><b>$4,500</b></td><td><b>$1,125</b></td><td>Includes Business Standard support</td></tr>
+<tr><td class="n">Subscription, 2 years</td><td>$9,000</td><td>$2,250</td><td>—</td></tr>
+<tr><td class="n">Subscription, 3 years</td><td>$13,500</td><td>$3,375</td><td>—</td></tr>
+<tr><td class="n">Subscription, 4 years</td><td>$18,000</td><td>$4,500</td><td>—</td></tr>
+<tr><td class="n">Subscription, 5 years</td><td><b>$18,000</b></td><td>$4,500</td><td>5 years for the price of 4; included with H100, H200 NVL and A800 PCIe GPUs</td></tr>
+<tr><td class="n">Perpetual + 5 years support</td><td>$22,500</td><td>$5,625</td><td>—</td></tr>
+<tr><td class="n">Cloud marketplace (production)</td><td>$1 / GPU-hour</td><td>Not listed</td><td>Plus CSP instance cost; partial support (3 calls)</td></tr>
+</tbody></table></div>
+<p>Final prices come from NVIDIA partners, so treat this as budgeting figures, not quotes. Upgrades to Business Critical Support (24/7) and a Technical Account Manager are available on top.</p>
+
+<h2 id="gpu-count">2. How NVIDIA counts GPUs</h2>
+<ul>
+  <li><b>Every GPU in the server.</b> NVIDIA's licensing guide is strict: a licence is required for each GPU in the server that hosts the software, even if that GPU is not used. An 8-GPU node is an 8-licence node.</li>
+  <li><b>No GPU, one licence.</b> Servers without a GPU need one licence for the whole server.</li>
+  <li><b>Users, models and containers are free.</b> Running ten small NIM containers on one GPU does not cost more than running one — what counts is the engine underneath. That is why packing several small models (search, speech, small LLMs) onto one card saves a full $4,500 a year per card.</li>
+  <li><b>In cloud marketplaces, by the hour.</b> $1 per GPU-hour plus the instance price — convenient for short projects, expensive for 24×7.</li>
+</ul>
+<p class="notebox"><b>The 24×7 comparison:</b> $1/GPU-hour × 730 hours = <b>$730 per GPU per month</b> in the cloud marketplace, against a $4,500/year self-managed subscription at <b>$375 per GPU-month</b>. Self-managed licensing is about half the cloud hourly rate when the GPU runs all month; the cloud marketplace wins below about 375 GPU-hours a month (≈12.5 hours a day).</p>
+
+<h2 id="nim">3. NIM containers and their release tracks</h2>
+<ul>
+  <li><b>What NIM is.</b> A container that starts a model server, picks a configuration suited to the GPUs it finds and exposes a standard HTTP API. The current NIM for LLMs (2.1.5) wraps <b>vLLM or SGLang</b> with NVIDIA-tuned profiles behind an OpenAI-compatible API.</li>
+  <li><b>Plain NIM.</b> Published within about 72 hours of an upstream model release, validated on a small set of GPUs, supported only through community forums.</li>
+  <li><b>NIM Certified Feature Branch.</b> Broad hardware validation and CVE handling, with enterprise support if you hold a subscription.</li>
+  <li><b>NIM Certified Production Branch.</b> A fixed software baseline for long-lived regulated deployments; requires an NVIDIA AI Enterprise subscription outright; designated images have Government Ready versions.</li>
+  <li><b>Licensing.</b> NIM has no separate price — a selection of NIM containers is included in AI Enterprise, some are freely accessible, and the licence counts GPUs, not containers.</li>
+</ul>
+
+<h2 id="free">4. Free routes and their limits</h2>
+<div class="tbl"><table>
+<thead><tr><th>Route</th><th>What you get</th><th>Limit</th></tr></thead>
+<tbody>
+<tr><td class="n">Hosted endpoints (build.nvidia.com)</td><td>Rate-limited hosted NIM endpoints with an API key</td><td>Prototyping only</td></tr>
+<tr><td class="n">NVIDIA Developer Program</td><td>Download and self-host NIM on up to <b>16 GPUs</b></td><td>Research, development and experimentation; terms bar production (business transactions, serving real end users)</td></tr>
+<tr><td class="n">90-day trial licence</td><td>All software except Run:ai</td><td>90 days; support during trial is described inconsistently across NVIDIA pages</td></tr>
+<tr><td class="n">RTX-designated NIMs</td><td>Free without subscription</td><td>One PC or workstation, not serving multiple users</td></tr>
+<tr><td class="n">NVIDIA Inception / Connect</td><td>AI Enterprise at $1,125/GPU-year</td><td>Up to 64 (Inception) or 16 (Connect) one-year subscriptions per year</td></tr>
+</tbody></table></div>
+<div class="warnbox"><b>2026 docs wrinkle:</b> the NIM documentation now describes plain NIM and the Certified Feature Branch as available “at no charge under the applicable license terms”, while the Production Branch requires a subscription. That does not say no-charge availability equals a production licence, and the developer-programme terms still bar production. If you plan to serve employees from a free container, get NVIDIA's answer in writing.</div>
+
+<h2 id="bill">5. Worked costs for an 8-GPU inference server</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Year 1</th><th>5-year total</th><th>Per GPU-month</th></tr></thead>
+<tbody>
+<tr><td class="n">Self-managed subscription, 1-year terms</td><td>8 × $4,500 = <b>$36,000</b></td><td>$180,000</td><td>$375</td></tr>
+<tr><td class="n">Self-managed, 5-year subscription</td><td>$36,000 (billed $144k)</td><td><b>$144,000</b></td><td>$300</td></tr>
+<tr><td class="n">Perpetual + 5 years support</td><td>$180,000 upfront</td><td>$180,000</td><td>$375</td></tr>
+<tr><td class="n">Cloud marketplace, 24×7</td><td>8 × $730 × 12 = <b>$70,080</b></td><td>$350,400</td><td>$730</td></tr>
+<tr><td class="n">Cloud marketplace, 8 h/day</td><td>8 × $243 × 12 = $23,328</td><td>$116,640</td><td>$243</td></tr>
+<tr><td class="n">Inception member (1-year, ≤64 GPUs)</td><td>8 × $1,125 = <b>$9,000</b></td><td>$45,000</td><td>$94</td></tr>
+</tbody></table></div>
+<p>If the server is used only part-time — a dev box, a nightly fine-tuning job — the cloud marketplace's hourly $1/GPU-hour can beat a subscription. For a 24×7 inference server, the self-managed 5-year subscription is the cheapest paid route, and NVIDIA says some H100, H200 NVL and A800 PCIe cards ship with a subscription included (worth checking before you buy licences).</p>
+
+<h2 id="checklist">6. 2027 licensing checklist</h2>
+<ol class="steps">
+  <li><b>Count every GPU in the host</b>, including cards the software does not use; try to keep licensed software off mixed-use boxes.</li>
+  <li><b>Check whether your cards include a subscription</b> (H100, H200 NVL, A800 PCIe per NVIDIA's footnote) before purchasing.</li>
+  <li><b>Match term to certainty.</b> 5 years costs the same as 4; the break-even against cloud $1/GPU-hour is about 12.5 hours a day.</li>
+  <li><b>Pack small models onto one GPU.</b> Each GPU saved is $4,500/year; containers and models don't add cost.</li>
+  <li><b>Use the free routes for what they cover.</b> Developer Program up to 16 GPUs for non-production work; RTX-designated NIMs free on a single-user workstation; 90-day trial for evaluation.</li>
+  <li><b>Choose the release track deliberately.</b> Production Branch requires a subscription; plain NIM is community-supported.</li>
+  <li><b>Get production use of no-charge NIM confirmed in writing</b> if you plan to serve employees without a subscription.</li>
+  <li><b>Budget partner pricing, not list.</b> Final prices come from NVIDIA partners — list is a ceiling for planning.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does NVIDIA AI Enterprise cost per GPU?</summary><p>List price is $4,500 per GPU for a one-year subscription, $13,500 for three years, $18,000 for five years (priced as four) or $22,500 perpetual with five years of support. Education institutions and NVIDIA Inception members pay $1,125 per GPU-year. Cloud marketplaces bill $1 per GPU-hour for production plus the instance cost.</p></details>
+  <details><summary>Is NIM licensed separately?</summary><p>No. NIM containers have no separate price; a selection of them is included in NVIDIA AI Enterprise. Licensing counts the GPUs in the server hosting the software — every GPU counts, even if unused — and the number of users, models or containers does not change the price.</p></details>
+  <details><summary>Can I use NVIDIA NIM for free in production?</summary><p>Not under the developer programme: free membership allows hosted endpoints and self-hosted NIM on up to 16 GPUs for research, development and experimentation, and the terms bar production. RTX-designated NIMs are free on a single-user RTX PC or workstation. Production self-hosting normally requires an AI Enterprise subscription.</p></details>
+  <details><summary>Is the cloud marketplace cheaper than a self-managed licence?</summary><p>Only for part-time use. $1 per GPU-hour × 730 hours is $730 per GPU-month, versus $375 per GPU-month on a $4,500/year subscription and $300 on a 5-year term. The cloud marketplace wins below about 375 GPU-hours a month (≈12.5 hours a day).</p></details>
+  <details><summary>What does an 8-GPU server cost to license?</summary><p>8 × $4,500 = $36,000 for year one, $144,000 for a five-year subscription ($28,800/year), $180,000 perpetual, or $5,840/month at $1/GPU-hour in a cloud marketplace 24×7. Inception members pay $9,000 for year one.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://docs.nvidia.com/ai-enterprise/planning-resource/licensing-guide/pricing/" target="_blank" rel="noopener nofollow">NVIDIA — AI Enterprise Licensing Guide: Pricing</a><span class="d">Self-managed subscription and perpetual list prices; EDU/Inception; cloud marketplace $1/GPU-hour; 5-year footnote; Inception 64 and Connect 16 subscriptions</span></li>
+  <li><a class="t" href="https://vdf.ai/blog/nvidia-nim-vs-vllm-vs-ollama/" target="_blank" rel="noopener nofollow">VDF AI — NVIDIA NIM vs vLLM vs Ollama: API key, free tier, licence (13 Nov 2026)</a><span class="d">NIM 2.1.5 wraps vLLM/SGLang; release tracks; 16-GPU developer allowance; RTX exception; $1/GPU-hour cloud</span></li>
+  <li><a class="t" href="https://aiturnpoint.com/nvidia-ai-enterprise" target="_blank" rel="noopener nofollow">AIturnpoint — NVIDIA AI Enterprise review (12 Dec 2026)</a><span class="d">Licence per GPU in the server; free routes (hosted, Developer Program 16 GPUs, 90-day trial); price table</span></li>
+  <li><a class="t" href="https://techamerica.ai/software/ai-software/nvidia-ai-enterprise-licensing-per-gpu-and-where-nim-fits" target="_blank" rel="noopener nofollow">TechAmerica — NVIDIA AI Enterprise licensing per GPU and where NIM fits (25 Dec 2026)</a><span class="d">Per-GPU rule incl. unused GPUs; packing small models on one card; NIM has no separate price</span></li>
+  <li><a class="t" href="https://www.techi.com/products/nvidia-ai-enterprise/" target="_blank" rel="noopener nofollow">Techie — NVIDIA AI Enterprise pricing: $4,500 per GPU</a><span class="d">List price and marketplace availability (AWS, Azure, Google Cloud)</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language licensing reference compiled on 2026-12-30 (KST). NVIDIA changes SKUs, names and partner pricing often; list prices are budgeting figures, not quotes, and this is not legal advice. Confirm licence terms and current pricing with NVIDIA or a partner before purchasing.</div>

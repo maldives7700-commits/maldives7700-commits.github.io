@@ -1,0 +1,105 @@
+<p class="lead">AI images are fat — a CUDA base layer alone runs 3–8 GB, and a multi-arch build doubles it — and container registries meter exactly that weight. As of December 2026: <b>GitHub Container Registry (GHCR)</b> still charges <b>nothing</b> for container image storage and bandwidth, with at least a month's notice promised before that changes. <b>Docker Hub</b> is <b>$9–$11 per user</b> for Pro and limits anonymous pulls to 100 per 6 hours (200 for signed-in free accounts). <b>Amazon ECR</b> is <b>$0.10 per GB-month</b> with free same-region pulls and $0.09/GB internet egress after 100 GB. <b>Google Artifact Registry</b> is about <b>$0.10 per GiB-month</b> after 0.5 GiB, with same-location pulls free. Fifty gigabytes of CUDA images pulled 2,000 times a month costs $0 on GHCR, $5 in storage inside AWS, and roughly <b>$290–$370</b> if those pulls leave the cloud over the internet.</p>
+
+<div class="facts"><dl>
+  <div><dt>Rates checked</dt><dd>15–28 December 2026 (USD list, before tax; AWS US East, Azure East US)</dd></div>
+  <div><dt>GitHub Container Registry</dt><dd>Container image <b>storage and bandwidth currently free</b>; at least one month's notice before any change · public packages free · pulls from GitHub Actions with the workflow token don't count</dd></div>
+  <div><dt>Docker Hub</dt><dd>Personal free (200 pulls/6 h signed in; 100/6 h anonymous per IP) · <b>Pro $9/user/mo yearly ($11 monthly)</b> · Team $15 ($16) · Business $24 yearly · no per-GB storage or pull charge; no published storage quota</dd></div>
+  <div><dt>Amazon ECR</dt><dd>Private storage <b>$0.10/GB-month</b> · pulls to AWS services in the same region free · internet <b>$0.09/GB</b> after 100 GB/month · 500 MB free for one year · public repos: 50 GB storage free, 500 GB/mo pulls anonymous · 2,000 image requests/sec/region</dd></div>
+  <div><dt>Google Artifact Registry</dt><dd><b>$0.000136986/GiB-hour ≈ $0.10/GiB-month</b> after 0.5 GiB free · same-location pulls free · between locations $0.01–$0.15/GiB · internet at Premium Tier rates (~$0.12/GiB to North America up to 1 TiB) · Container Registry shut down 2025</dd></div>
+  <div><dt>Azure Container Registry</dt><dd>Charged per registry per day; 10,000 reads/min Basic/Standard, 20,000 Premium</dd></div>
+  <div><dt>Worked bill (50 GB, 2,000 pulls/mo)</dt><dd>GHCR <b>$0</b> · Docker Hub Pro $9–$11/user · ECR <b>$5 storage</b> in-cloud, <b>≈$293</b> with 1,000 internet pulls · Artifact Registry $5 + ≈$365 with internet pulls</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="meters">1. What a registry bill is made of</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Storage</th><th>Pulls / egress</th><th>Fixed fee</th><th>Rate limit</th></tr></thead>
+<tbody>
+<tr><td class="n">GHCR</td><td><b>Free</b> (currently)</td><td><b>Free</b> (currently)</td><td>$0</td><td>None stated</td></tr>
+<tr><td class="n">Docker Hub</td><td>Included (no per-GB charge)</td><td>Included, fair use</td><td><b>$9–$11 / user / mo</b> (Pro)</td><td>Free: 100 anon / 200 signed-in per 6 h; paid: unlimited</td></tr>
+<tr><td class="n">Amazon ECR</td><td>$0.10/GB-month</td><td>Same-region free; internet $0.09/GB after 100 GB</td><td>Pay as you go</td><td>2,000 image requests/second per region</td></tr>
+<tr><td class="n">Google Artifact Registry</td><td>~$0.10/GiB-month (0.5 GiB free)</td><td>Same location free; cross-region $0.01–$0.15/GiB; internet Premium Tier</td><td>Pay as you go</td><td>60,000 requests/min per project per region</td></tr>
+</tbody></table></div>
+<p>A registry bill comes from up to five things — storage per GB-month, data transfer when images leave the provider's cloud, per-seat or per-registry fees, rate limits and scanning add-ons — and each provider charges a different mix. <b>Where your pulls come from matters most:</b> a registry in the same cloud and region as your servers is near-free to pull from, while the same images pulled to laptops, CI runners or another cloud are billed as internet egress.</p>
+
+<h2 id="ghcr">2. GitHub Container Registry: free for now</h2>
+<ul>
+  <li><b>Container images</b> (storage and bandwidth) are currently free; GitHub promises at least one month's notice before charging.</li>
+  <li><b>Public packages</b> are free in any case.</li>
+  <li><b>GitHub Packages allowances</b> apply to other package types: Free 500 MB storage / 1 GB transfer a month; Pro and Team 2 GB / 10 GB; Enterprise Cloud 50 GB / 100 GB. If GitHub ever starts charging for containers, these are the likeliest guide to allowances.</li>
+  <li><b>CI pulls:</b> pulling from GitHub Actions with the workflow's own token doesn't count against usage, on GitHub-hosted or self-hosted runners — ideal for CI that pulls CUDA images every build.</li>
+</ul>
+<p class="notebox"><b>The catch:</b> free is a policy, not a contract. Teams that put GHCR at the centre of an AI build should keep images reproducible from a Dockerfile so a pricing change means re-pointing the registry, not rewriting the pipeline.</p>
+
+<h2 id="dockerhub">3. Docker Hub: per-seat pricing and the pull limit that bites CI</h2>
+<div class="tbl"><table>
+<thead><tr><th>Plan</th><th>Monthly billing</th><th>Yearly billing</th><th>Private repos</th><th>Pulls</th></tr></thead>
+<tbody>
+<tr><td class="n">Personal</td><td>Free</td><td>Free</td><td>1</td><td>200 per 6 h signed in (100 anonymous)</td></tr>
+<tr><td class="n">Pro</td><td>$11</td><td><b>$9 / month</b></td><td>Unlimited</td><td>Unlimited, fair use</td></tr>
+<tr><td class="n">Team</td><td>$16</td><td><b>$15 / month</b></td><td>Unlimited (up to 100 users)</td><td>Unlimited, fair use</td></tr>
+<tr><td class="n">Business</td><td>Not offered</td><td>$24 / month</td><td>Unlimited</td><td>Unlimited, fair use</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>The limit:</b> 100 pulls every 6 hours for users who aren't signed in (counted per IPv4 address or IPv6 /64 subnet) and 200 per 6 hours for signed-in Personal accounts. Docker's pricing page lists the free plan as “100 pulls an hour” — the docs and the pricing page disagree, so check the docs if the limit matters.</li>
+  <li><b>Shared CI runners</b> often pull from the same IP and hit the anonymous limit quickly; signing in on the runner raises the limit and a paid seat removes it.</li>
+  <li><b>What counts as a pull:</b> a manifest request, not a layer — cached layers don't reduce the count.</li>
+</ul>
+
+<h2 id="ecr">4. Amazon ECR and Google Artifact Registry: cheap storage, real egress</h2>
+<ul>
+  <li><b>ECR storage:</b> $0.10 per GB-month for private repositories (500 MB free for one year for new accounts). That is over four times S3 Standard's $0.023 per GB-month — old CUDA tags add up fast.</li>
+  <li><b>ECR pulls:</b> data transferred between ECR and other AWS services in the same region (ECS, EKS, EC2) is free. To the internet, $0.09 per GB after the first 100 GB a month; to another AWS region, internet rates on both sides. Public repositories get 50 GB storage free and 500 GB/month of internet pulls anonymously (5 TB signed in).</li>
+  <li><b>Artifact Registry storage:</b> $0.000136986 per GiB-hour — about $0.10 per GiB-month — after the first 0.5 GiB-month free, same price in every region.</li>
+  <li><b>Artifact Registry transfer:</b> same location free; US–Canada locations $0.01/GiB; between continents $0.08/GiB; to the internet at Google's Premium Tier rates (first 1 GiB free, then $0.12/GiB to North America up to 1 TiB, $0.11 up to 10 TiB).</li>
+  <li><b>Container Registry is gone:</b> Google shut down Container Registry on 18 March 2025 (writes stopped; reads stopped 3 June 2025); images now live in Artifact Registry, which still serves the old gcr.io addresses.</li>
+  <li><b>Azure Container Registry</b> is priced per registry per day, with 10,000 reads/minute per registry on Basic and Standard and 20,000 on Premium — a fit if you already run in Azure.</li>
+</ul>
+
+<h2 id="bill">5. Worked bill: 50 GB of CUDA images, 2,000 pulls a month</h2>
+<p>Assume 15 image tags totalling 50 GB (for example an 8 GB CUDA/PyTorch base, two fine-tuned model images of 10 GB and 12 GB, and smaller services), pulled 2,000 times a month — 1,000 by pods in the same cloud region and 1,000 by CI runners and developer laptops over the internet (3.3 GB average × 1,000 = 3.3 TB).</p>
+<div class="tbl"><table>
+<thead><tr><th>Registry</th><th>Storage</th><th>In-cloud pulls</th><th>Internet pulls</th><th>Total / month</th></tr></thead>
+<tbody>
+<tr><td class="n">GHCR</td><td>$0</td><td>$0</td><td>$0</td><td><b>$0</b></td></tr>
+<tr><td class="n">Docker Hub Pro</td><td>included</td><td>included</td><td>included (fair use)</td><td><b>$9–$11 per seat</b></td></tr>
+<tr><td class="n">Amazon ECR</td><td>50 × $0.10 = $5.00</td><td>$0</td><td>(3,300 − 100) × $0.09 = $288.00</td><td><b>≈$293</b> (in-cloud only: $5)</td></tr>
+<tr><td class="n">Google Artifact Registry</td><td>50 × $0.10 = $5.00</td><td>$0</td><td>1 TiB at $0.12 ≈ $122.88 + 2,200 GiB at $0.11 ≈ $242 → ≈$365</td><td><b>≈$370</b> (in-cloud only: $5)</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>The lesson is egress, not storage.</b> Storage of 50 GB is $5 a month anywhere. The same images crossing the internet 1,000 times cost $288–$365. Keep CI runners and build agents in the same region as the registry (or use pull-through cache), and the cloud registries collapse to $5 a month.</p>
+
+<h2 id="cut">6. Seven ways to shrink the registry bill</h2>
+<ol class="steps">
+  <li><b>Pull from inside the cloud.</b> Same-region pulls are free on ECR and Artifact Registry; run CI runners in that region.</li>
+  <li><b>Pin and prune base images.</b> A CUDA base is 3–8 GB; rebuilding on a new base every week multiplies stored layers. Set lifecycle policies to expire tags after N days.</li>
+  <li><b>Use multi-stage builds and distroless/runtime-only images.</b> Ship the CUDA runtime, not the full devel image with compilers.</li>
+  <li><b>Don't double for multi-arch unless needed.</b> An arm64 copy of a CUDA image doubles storage and pull size; build arm64 only for services that actually run on Graviton.</li>
+  <li><b>Use a registry pull-through cache</b> (ECR pull-through cache, Artifact Registry remote repos) so CI nodes pull the base once per region.</li>
+  <li><b>Put the registry next to the cluster.</b> The same image is free to pull in-region and $0.09–$0.12/GB from the internet.</li>
+  <li><b>Watch old tags.</b> ECR storage is $0.10/GB-month — more than four times S3. A monthly cleanup of dangling model images pays for itself.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Which container registry is cheapest in 2027?</summary><p>GitHub Container Registry, which still charges nothing for container image storage and bandwidth (with at least a month's notice promised before any change). Docker Hub Pro is $9–$11 per user a month with no per-GB charges; ECR and Artifact Registry are about $0.10 per GB-month plus internet egress.</p></details>
+  <details><summary>What is Docker Hub's pull limit?</summary><p>100 pulls every 6 hours for anonymous users (per IPv4 address or IPv6 /64 subnet) and 200 per 6 hours for signed-in free accounts. Paid Pro, Team and Business plans have no pull limit under fair use. Docker's pricing page lists a different free-plan figure, so check the docs.</p></details>
+  <details><summary>How much does Amazon ECR cost for 50 GB of images?</summary><p>Storage is $0.10 per GB-month, so 50 GB is $5 a month. Pulls to AWS services in the same region are free. Pulls to the internet are $0.09 per GB after the first 100 GB a month — 1,000 internet pulls of 3.3 GB adds about $288.</p></details>
+  <details><summary>What happened to Google Container Registry?</summary><p>Google shut it down: writes stopped on 18 March 2025 and reads on 3 June 2025. Images now live in Artifact Registry, which can still serve the old gcr.io addresses at Artifact Registry prices (about $0.10 per GiB-month after 0.5 GiB).</p></details>
+  <details><summary>How do I avoid registry egress charges?</summary><p>Pull from a registry in the same cloud and region as your workloads: ECR and Artifact Registry charge nothing for same-region or same-location pulls. Run CI runners in that region, use pull-through cache for base images, and prune old tags.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://hippius.com/blog/container-registry-pricing" target="_blank" rel="noopener nofollow">Hippius — Container Registry Pricing 2026: GitHub, Azure, Docker Hub, ECR compared (15 Dec 2026)</a><span class="d">GHCR free; Docker Hub plans and pull limits; ECR storage/egress/public repos; Artifact Registry storage and egress; rate limits</span></li>
+  <li><a class="t" href="https://subnomic.com/compare/container-registry-pricing" target="_blank" rel="noopener nofollow">Subnomic — Container registry pricing: GitHub, Azure, ECR, Docker Hub (checked 28 Dec 2026)</a><span class="d">Published price table; Docker pull-limit discrepancy between docs and pricing page</span></li>
+  <li><a class="t" href="https://www.syntaqx.com/books/hosting-and-cloud/artifacts-and-registries" target="_blank" rel="noopener nofollow">syntaqx — Artifacts &amp; Registries (28 Oct 2026)</a><span class="d">Pull counted by manifest not layer; limits key on account and IP; ECR free tier</span></li>
+  <li><a class="t" href="https://aws.amazon.com/ecr/pricing/" target="_blank" rel="noopener nofollow">AWS — Amazon ECR pricing</a><span class="d">$0.10/GB-month, same-region free, internet $0.09/GB after 100 GB, public repo allowances</span></li>
+  <li><a class="t" href="https://cloud.google.com/artifact-registry/pricing" target="_blank" rel="noopener nofollow">Google Cloud — Artifact Registry pricing</a><span class="d">$0.000136986/GiB-hour, 0.5 GiB free, cross-region and internet rates</span></li>
+  <li><a class="t" href="https://docs.docker.com/docker-hub/usage/pulls/" target="_blank" rel="noopener nofollow">Docker Docs — Docker Hub pull usage and limits</a><span class="d">100 anonymous / 200 signed-in pulls per 6 hours; paid plans unlimited under fair use</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language cost reference compiled on 2026-12-30 (KST). Registry pricing and free-tier policies change often (GHCR's free status is explicitly temporary); worked bills are arithmetic on cited list rates and exclude tax. Confirm current pricing before committing a pipeline.</div>

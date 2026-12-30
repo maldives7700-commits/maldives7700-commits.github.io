@@ -1,0 +1,96 @@
+<p class="lead">Event streaming for an AI pipeline — request logs, traces, queue events, token-usage records — is priced from a fixed floor plus per-gigabyte charges, and the floors differ by an order of magnitude. <b>Redpanda Serverless</b> bills <b>$0.10 per cluster-hour</b> (≈$73/month) plus $0.0015 per partition-hour, with the lowest data rates ($0.045/GB in, $0.04/GB out, $0.09/GB-month). <b>Amazon MSK Serverless</b> bills <b>$0.75 per cluster-hour</b> (≈$547.50/month) plus $0.0015 per partition-hour, $0.10/GB in, $0.05/GB out, $0.10/GB-month. MSK <b>Standard</b> brokers (kafka.m7g.large $0.204/hour) have no per-GB client charges: three brokers ≈ $447/month before storage. <b>Kinesis</b> on-demand adds $0.08/GB in and $0.04/GB out, and <b>Synadia Cloud</b> (NATS) starts at $49/month with $0.09/GiB egress. For a 10 GB/month pipeline the bill is dominated by the floor, not the bytes.</p>
+
+<div class="facts"><dl>
+  <div><dt>Prices checked</dt><dd>December 2026 list prices (USD, US East where regional); 730-hour month assumed</dd></div>
+  <div><dt>Redpanda Serverless</dt><dd><b>$0.10/cluster-hr</b> (≈$73/mo) · $0.0015/partition-hr · <b>$0.045/GB in · $0.04/GB out · $0.09/GB-month</b> · 100 MB/s in, 300 MB/s out, 5,000 partitions, 99.9% SLA · $100 trial credits (30 days)</dd></div>
+  <div><dt>Amazon MSK Serverless</dt><dd><b>$0.75/cluster-hr</b> (≈$547.50/mo) · $0.0015/partition-hr · $0.10/GB in · $0.05/GB out · $0.10/GB-month · IAM auth only</dd></div>
+  <div><dt>Amazon MSK Standard / Express</dt><dd>Standard kafka.m7g.large <b>$0.204/broker-hr</b> (3 brokers ≈ $446.76/mo) · storage $0.10/GB-month · provisioned throughput $0.08/MB/s-month · Express <b>$0.408/broker-hr</b> + $0.01/GB ingested</dd></div>
+  <div><dt>Amazon Kinesis Data Streams (on-demand)</dt><dd>Per stream-hour charge + <b>$0.08/GB in</b> + $0.04/GB retrieved · 1 day retention included</dd></div>
+  <div><dt>Synadia Cloud (NATS)</dt><dd>Personal free · <b>Starter $49/mo</b> · Pro $199/mo · Enterprise custom · overage $0.09/GiB client &amp; leaf egress, $0.02/GiB gateway, $0.01/GiB route</dd></div>
+  <div><dt>Self-managed (Kafka, NATS, RabbitMQ)</dt><dd>Licence $0 (Apache-2.0 / open source); you pay servers, storage, network and staff · Redpanda Community Edition free up to 50 CPU cores per entity</dd></div>
+  <div><dt>Worked bills (30 partitions, 7-day retention)</dt><dd>10 GB/mo: Redpanda <b>≈$107</b> · MSK Serverless ≈$583 · MSK Standard 3 brokers ≈$447 · Synadia ≈$52 · 100 GB/mo: Redpanda ≈$114 · MSK Serverless ≈$598 · MSK Standard ≈$449</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="units">1. Every vendor bills a different unit</h2>
+<div class="tbl"><table>
+<thead><tr><th>Service</th><th>Floor</th><th>Data in</th><th>Data out / read</th><th>Storage</th></tr></thead>
+<tbody>
+<tr><td class="n">Redpanda Serverless</td><td>$0.10/cluster-hr ($73) + $0.0015/partition-hr</td><td>$0.045/GB</td><td>$0.04/GB</td><td>$0.09/GB-month</td></tr>
+<tr><td class="n">MSK Serverless</td><td>$0.75/cluster-hr ($547.50) + $0.0015/partition-hr</td><td>$0.10/GB</td><td>$0.05/GB</td><td>$0.10/GB-month</td></tr>
+<tr><td class="n">MSK Standard (3 × m7g.large)</td><td>$0.204/broker-hr ($446.76 for 3)</td><td>Included (cross-AZ extra)</td><td>Included (cross-AZ extra)</td><td>$0.10/GB-month</td></tr>
+<tr><td class="n">MSK Express (m7g.large)</td><td>$0.408/broker-hr</td><td>$0.01/GB ingested</td><td>—</td><td>$0.10/GB-month</td></tr>
+<tr><td class="n">Kinesis on-demand</td><td>Per stream-hour charge</td><td>$0.08/GB</td><td>$0.04/GB retrieved</td><td>1 day included</td></tr>
+<tr><td class="n">Synadia Cloud (NATS)</td><td>$49 Starter · $199 Pro per month</td><td>—</td><td>$0.09/GiB delivered</td><td>—</td></tr>
+<tr><td class="n">Self-managed Kafka / NATS</td><td>Servers only</td><td>Network cost</td><td>Network cost</td><td>Disk cost</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Watch the floor.</b> Redpanda Serverless's 30 partitions add about $32.85 a month on top of the $73 cluster-hours — a modest cluster carries roughly <b>$106/month of time-and-partition charges before meaningful data moves</b>. MSK Serverless's cluster-hour alone is about $547.50 a month, so an idle cluster still accrues a charge around the clock.</p>
+
+<h2 id="bills">2. Worked bills: 10 GB and 100 GB a month</h2>
+<p>Assumptions: a 730-hour month; ingest of 10 GB or 100 GB; egress at twice ingest (two consumer groups each reading the full stream); 7-day retention, so average stored volume is about 2.3 GB or 23.3 GB; 30 partitions where partitions are metered; no cross-AZ traffic; taxes excluded.</p>
+<div class="tbl"><table>
+<thead><tr><th>Service</th><th>10 GB/month</th><th>100 GB/month</th><th>What changes with volume</th></tr></thead>
+<tbody>
+<tr><td class="n">Redpanda Serverless</td><td>73 + 32.85 + 0.45 + 0.80 + 0.21 = <b>≈$107.3</b></td><td>73 + 32.85 + 4.50 + 1.60 + 2.10 = <b>≈$114.1</b></td><td>Only ~$7 more at 10× the data</td></tr>
+<tr><td class="n">MSK Serverless</td><td>547.50 + 32.85 + 1.00 + 1.00 + 0.23 = <b>≈$582.6</b></td><td>547.50 + 32.85 + 10.00 + 5.00 + 2.33 = <b>≈$597.7</b></td><td>~$15 more at 10× data</td></tr>
+<tr><td class="n">MSK Standard (3 brokers)</td><td>446.76 + 0.23 = <b>≈$447.0</b></td><td>446.76 + 2.33 = <b>≈$449.1</b></td><td>Storage only; cross-AZ transfer extra</td></tr>
+<tr><td class="n">Kinesis on-demand</td><td>$1.60 + stream-hour charges</td><td>$16.00 + stream-hour charges</td><td>Data charges scale linearly; stream-hour fee per shard/stream</td></tr>
+<tr><td class="n">Synadia Cloud Starter</td><td>49 + 30 GiB × $0.09 = <b>≈$51.7</b></td><td>49 + 300 GiB × $0.09 = <b>≈$76.0</b></td><td>Meter is data delivered — fan-out multiplies</td></tr>
+<tr><td class="n">Self-managed (1 small VM + disk)</td><td>≈$20–$60 infra + ops time</td><td>≈$40–$120 infra + ops time</td><td>Your labour is the real line</td></tr>
+</tbody></table></div>
+<p>The arithmetic is on published rates, not measurements. Two conclusions: below roughly 100 GB a month the <b>fixed charges decide the bill</b> — MSK Serverless is ~5× Redpanda Serverless before data; and at 1 TB a month the per-GB rates start to matter, where Redpanda's $0.045/$0.04/$0.09 lead over MSK Serverless's $0.10/$0.05/$0.10 widens.</p>
+
+<h2 id="redpanda">3. Redpanda: Kafka protocol without the JVM</h2>
+<ul>
+  <li><b>Serverless</b> is multi-tenant on AWS and GCP: 100 MB/s max write, 300 MB/s read, 5,000 partitions, 99.9% SLA, pay-as-you-go or annual commit. A $100 trial credit covers the first 30 days; when credits or days run out, clusters suspend and data becomes inaccessible after a grace period.</li>
+  <li><b>BYOC and Enterprise</b> are quote-only: fully managed clusters in your VPC on AWS, GCP or Azure up to 2 GB/s write, 99.99% SLA, annual commitment. Enterprise adds tiered storage, Iceberg topics, audit logging and support.</li>
+  <li><b>Community Edition</b> is free for up to 50 CPU cores per corporate entity.</li>
+  <li><b>Compatibility:</b> clients speak the Kafka API, so producers and consumers usually move without code changes; the vendor claims tiered storage costs about a third of MSK's.</li>
+</ul>
+
+<h2 id="msk">4. Amazon MSK and Kinesis</h2>
+<ul>
+  <li><b>MSK Standard.</b> Broker-hours + storage. AWS's own example uses three kafka.m7g.large brokers at $0.204/hour with $0.10/GB-month storage. Provisioned throughput is $0.08 per MB/s-month; cross-AZ client traffic is billed.</li>
+  <li><b>MSK Express.</b> $0.408 per broker-hour (twice Standard) plus $0.01/GB ingested; AWS claims up to 3× the sustainable throughput per broker, so the case rests on whether you actually need that capacity.</li>
+  <li><b>MSK Serverless.</b> $0.75/cluster-hour + $0.0015/partition-hour + $0.10/GB in + $0.05/GB out + $0.10/GB-month; IAM authentication only. It makes sense when producers and consumers already live in AWS and IAM-based access matters more than cost.</li>
+  <li><b>Kinesis Data Streams (on-demand).</b> A per stream-hour charge plus $0.08/GB written and $0.04/GB retrieved, with one day of retention included. At high ingest the per-GB rates dominate; at low ingest the stream-hour fee does.</li>
+</ul>
+
+<h2 id="nats">5. NATS and Synadia Cloud: a different model</h2>
+<p>NATS is a lightweight, Apache-2.0 messaging system built around subjects, with JetStream adding persistence, replay and key-value storage. It is not Kafka-protocol compatible, so the client side is a rewrite. Synadia Cloud lists Personal (free), Starter $49/month, Pro $199/month and Enterprise (contact sales). Paid-plan overage is <b>$0.09/GiB for client and leaf egress</b>, $0.02/GiB gateway and $0.01/GiB route — and the meter runs on data delivered, so one message fanned out to ten consumers bills ten times. For many small tenants, request/reply or edge/IoT fan-in, NATS is often far cheaper than a Kafka cluster; for a single high-throughput log with replay, it is not the usual fit.</p>
+
+<h2 id="choose">6. Choosing for an AI pipeline in 2027</h2>
+<div class="tbl"><table>
+<thead><tr><th>Situation</th><th>Best fit</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="n">Kafka semantics, small volume, cost-sensitive</td><td>Redpanda Serverless or self-managed</td><td>$106 floor vs $580; Kafka API compatible</td></tr>
+<tr><td class="n">Already all-in on AWS with IAM</td><td>MSK Standard (3 brokers) or Serverless</td><td>Standard ≈$447 without per-GB client fees; Serverless only if elastic and idle-light</td></tr>
+<tr><td class="n">AWS-native, simple stream, low ops</td><td>Kinesis on-demand</td><td>$0.08/GB in, no partitions to manage</td></tr>
+<tr><td class="n">Service-to-service, request/reply, edge</td><td>NATS / Synadia Cloud</td><td>$49 starter, delivery-metered</td></tr>
+<tr><td class="n">Kafka with 1 TB+/month</td><td>Redpanda or MSK Express</td><td>Per-GB rates and throughput per broker decide</td></tr>
+</tbody></table></div>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Redpanda Serverless cost per month?</summary><p>$0.10 per cluster-hour (about $73/month) plus $0.0015 per partition-hour (30 partitions ≈ $32.85), then $0.045/GB written, $0.04/GB read and $0.09/GB-month stored. A 30-partition, 10 GB/month pipeline comes to about $107.</p></details>
+  <details><summary>How does Amazon MSK Serverless pricing compare?</summary><p>MSK Serverless is $0.75 per cluster-hour (about $547.50/month) plus $0.0015 per partition-hour, $0.10/GB in, $0.05/GB out and $0.10/GB-month storage — roughly five times Redpanda Serverless at low volume, with a 30-partition 10 GB/month bill of about $583.</p></details>
+  <details><summary>Is MSK Standard cheaper than MSK Serverless for small workloads?</summary><p>Often yes: three kafka.m7g.large brokers at $0.204/hour cost about $446.76 a month before storage, with no per-GB client charges in the same AZ, against a $547.50 cluster-hour floor for MSK Serverless plus per-GB fees.</p></details>
+  <details><summary>How is Amazon Kinesis Data Streams billed?</summary><p>On-demand Kinesis adds a per stream-hour charge plus $0.08 per GB written and $0.04 per GB retrieved, with one day of retention included. The stream-hour fee varies by region and mode, so check the pricing page for your region.</p></details>
+  <details><summary>What does Synadia Cloud (NATS) cost?</summary><p>Personal is free, Starter $49/month and Pro $199/month, with overage of $0.09/GiB for client and leaf egress, $0.02/GiB gateway and $0.01/GiB route traffic. The meter counts data delivered, so fan-out to many consumers multiplies the bill.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://badilhost.com/managed-kafka-for-startups-compared-on-cost/" target="_blank" rel="noopener nofollow">Badilhost — Managed Kafka compared on cost: Confluent, Redpanda, MSK, Google and Azure Event Hubs (11 Dec 2026)</a><span class="d">Redpanda Serverless and MSK Serverless published unit rates and floors; worked-bill assumptions</span></li>
+  <li><a class="t" href="https://www.mobilefirsthq.com/insights/kafka-alternatives.html" target="_blank" rel="noopener nofollow">MobileFirst — Kafka alternatives 2026: Redpanda, NATS, MSK and Confluent compared (3 Dec 2026)</a><span class="d">MSK Standard example (3 × kafka.m7g.large $0.204/hr), Redpanda tiers, Synadia Cloud plans and overage</span></li>
+  <li><a class="t" href="https://shattered.io/kafka-vs-rabbitmq-redpanda-nats-msk-confluent-2026/" target="_blank" rel="noopener nofollow">Shattered — Kafka vs RabbitMQ: 6 brokers compared (30 Oct 2026)</a><span class="d">MSK Standard/Express/Serverless rate table; provisioned throughput $0.08/MB/s-month; open-source licences</span></li>
+  <li><a class="t" href="https://digyai.com/insights/real-time-data-streaming/" target="_blank" rel="noopener nofollow">DigyAi — Real-time data streaming in 2026: when it pays (6 Oct 2026)</a><span class="d">Kinesis on-demand $0.08/GB in, $0.04/GB retrieved; Express $0.408/broker-hr + $0.01/GB</span></li>
+  <li><a class="t" href="https://www.redpanda.com/compare/redpanda-vs-amazon-msk" target="_blank" rel="noopener nofollow">Redpanda — Redpanda vs Amazon MSK comparison</a><span class="d">$0.10/hour base, pay-as-you-go pricing, tiered storage claim</span></li>
+  <li><a class="t" href="https://aws.amazon.com/msk/pricing/" target="_blank" rel="noopener nofollow">AWS — Amazon MSK pricing</a><span class="d">Broker-hour, storage and Serverless unit rates</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language cost reference compiled on 2026-12-30 (KST). Streaming prices vary by region and change often; worked bills are arithmetic on cited list rates with stated assumptions, not quotes, and exclude tax and cross-AZ transfer. Confirm in each provider's calculator before choosing.</div>

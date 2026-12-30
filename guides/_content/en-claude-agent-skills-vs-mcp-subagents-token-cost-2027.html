@@ -1,0 +1,96 @@
+<p class="lead">Anthropic's <b>Agent Skills</b> are folders of instructions, scripts and resources that Claude loads in stages rather than up front. The metadata — a name and description — costs about <b>100 tokens per Skill</b> and sits in the system prompt; the <code>SKILL.md</code> body (under 5,000 tokens) loads only when the Skill is triggered; bundled files and scripts cost <b>zero tokens until read</b>, and a script's code never enters context at all — only its output. That is the opposite of <b>MCP</b>, whose tool definitions are always available (and always billed), and of <b>subagents</b>, which get their own context window, system prompt and tool permissions. For a catalogue of 20 Skills the idle cost is about <b>2,000 tokens</b>; 20 MCP servers with ~1,000 tokens of definitions each would be 20,000 tokens on every request.</p>
+
+<div class="facts"><dl>
+  <div><dt>Progressive disclosure (Agent Skills)</dt><dd>Level 1 metadata <b>~100 tokens per Skill</b>, always loaded · Level 2 <code>SKILL.md</code> body <b>&lt;5K tokens</b>, loaded when triggered · Level 3+ bundled files/resources — <b>0 tokens until accessed</b>; scripts run via bash and only output enters context</dd></div>
+  <div><dt>Skill structure</dt><dd>A directory with <code>SKILL.md</code> (YAML frontmatter <code>name</code>, <code>description</code> + instructions), optional <code>REFERENCE.md</code>, <code>FORMS.md</code>, <code>scripts/</code>, templates and data</dd></div>
+  <div><dt>MCP</dt><dd>Always-available tool definitions for connectivity to data and tools (Google Drive, Slack, GitHub, databases). Measured overhead: 62 tools ≈ 7,254 tokens (~117 tokens/tool) in native JSON</dd></div>
+  <div><dt>Subagents</dt><dd>Specialised assistants with their own context window, custom system prompt and specific tool permissions; in Claude Code and the Claude Agent SDK; auto-delegated by description or requested explicitly</dd></div>
+  <div><dt><code>context: fork</code></dt><dd>Frontmatter on a Skill: Claude Code starts a new subagent of the type in the <code>agent</code> field and gives it the Skill content as its prompt — the subagent does not see the conversation history</dd></div>
+  <div><dt>Subagent + Skills</dt><dd>A subagent with a <code>skills</code> field preloads those Skills + CLAUDE.md at startup</dd></div>
+  <div><dt>Idle cost, 20 Skills</dt><dd>≈<b>2,000 tokens</b> (20 × ~100) versus 20,000 tokens for 20 MCP servers at ~1,000 each</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="levels">1. How Agent Skills load: three levels of progressive disclosure</h2>
+<div class="tbl"><table>
+<thead><tr><th>Level</th><th>When loaded</th><th>Token cost</th><th>Content</th></tr></thead>
+<tbody>
+<tr><td class="n">1. Metadata</td><td>Always, at startup</td><td><b>~100 tokens per Skill</b></td><td><code>name</code> and <code>description</code> from YAML frontmatter</td></tr>
+<tr><td class="n">2. Instructions</td><td>When the Skill is triggered</td><td><b>Under 5K tokens</b></td><td><code>SKILL.md</code> body: workflows, best practices, guidance</td></tr>
+<tr><td class="n">3. Resources and code</td><td>As needed</td><td>0 until accessed</td><td>Reference files (load when read); scripts (run via bash — only output enters context)</td></tr>
+</tbody></table></div>
+<p>The <code>description</code> is what Claude matches your request against, so it must say both what the Skill does and when to use it. Because only the name and description stay in context until a Skill is triggered, you can install many Skills without a context penalty — and a Skill can bundle dozens of reference files, large datasets or API documentation that cost nothing unless the task needs them.</p>
+<p class="notebox"><b>Scripts are the quiet saving.</b> When Claude runs <code>validate_form.py</code>, the script's code never loads into the context window — only its output (for example “Validation passed”) consumes tokens. That makes deterministic operations far cheaper than having the model generate equivalent code each time.</p>
+
+<h2 id="vs">2. Skills vs MCP vs subagents: what each is for</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Skills</th><th>MCP</th><th>Subagents</th></tr></thead>
+<tbody>
+<tr><td class="n">What it provides</td><td>Procedural knowledge</td><td>Tool connectivity</td><td>Task delegation</td></tr>
+<tr><td class="n">Contains</td><td>Instructions + code + assets</td><td>Tool definitions</td><td>Full agent logic, own system prompt</td></tr>
+<tr><td class="n">Context</td><td>~100 tokens idle; body on trigger</td><td>Definitions always available</td><td>Own context window</td></tr>
+<tr><td class="n">Persistence</td><td>Across conversations</td><td>Continuous connection</td><td>Across sessions</td></tr>
+<tr><td class="n">Permissions</td><td>Inherits caller's tools</td><td>Exposes server tools</td><td>Own tool allow-list (e.g. read-only)</td></tr>
+<tr><td class="n">Use when</td><td>Many agents need the same procedure</td><td>The agent needs to reach data or a system</td><td>You need isolation, a narrowed tool set or parallel work</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>MCP connects Claude to data; Skills teach Claude what to do with that data.</b> If you are explaining how to use a tool or follow a procedure (“when querying our database, always filter by date range first”), that is a Skill; if Claude needs to access the database in the first place, that is MCP. Use both.</li>
+  <li><b>Subagents</b> are for task specialisation (code review, test generation, security audits), context management (offload specialised work) and parallelism (several subagents on different aspects at once), and for restricting tools — a code-reviewer subagent with Read/Grep/Glob but no Write or Edit.</li>
+  <li><b>Skills vs building it into subagents:</b> if multiple agents or conversations need the same expertise, make a Skill rather than embedding it in individual subagents — Skills are portable and reusable.</li>
+</ul>
+
+<h2 id="fork">3. context: fork and the skills field — combining the two</h2>
+<p>Claude Code lets a Skill run in isolation by adding <code>context: fork</code> to the frontmatter: Claude starts a new subagent of the type set in the <code>agent</code> field and gives it the Skill content as its prompt. The subagent does not see the conversation history, so the Skill's instructions have to stand on their own. In the other direction, a subagent definition with a <code>skills</code> field preloads those Skills (plus CLAUDE.md) at startup.</p>
+<div class="tbl"><table>
+<thead><tr><th>Approach</th><th>System prompt</th><th>Task</th><th>Also loads</th></tr></thead>
+<tbody>
+<tr><td class="n">Skill with <code>context: fork</code></td><td>From agent type</td><td>SKILL.md content</td><td>CLAUDE.md per the agent's startup context</td></tr>
+<tr><td class="n">Subagent with <code>skills</code> field</td><td>Subagent's markdown body</td><td>Claude's delegation message</td><td>Preloaded skills + CLAUDE.md</td></tr>
+</tbody></table></div>
+<p>Use <code>context: fork</code> when a Skill produces a lot of intermediate output you don't want in the main conversation (a long audit, a test run); use a plain Skill when the knowledge should stay in the main thread for follow-up questions.</p>
+
+<h2 id="math">4. Token math: 20 Skills vs 20 MCP servers</h2>
+<div class="tbl"><table>
+<thead><tr><th>Setup</th><th>Idle tokens per request</th><th>When active</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">20 Skills (metadata only)</td><td><b>≈2,000</b> (20 × ~100)</td><td>+&lt;5K for the one triggered</td><td>Scripts and reference files cost 0 until used</td></tr>
+<tr><td class="n">5 MCP servers × 20 tools (100 tools)</td><td>≈11,700 (at ~117 tokens/tool)</td><td>Same — definitions are always on</td><td>Grows linearly with every tool added</td></tr>
+<tr><td class="n">20 MCP servers at ~1,000 tokens each</td><td>≈20,000</td><td>Same</td><td>Cloudflare's 2,594-tool API: 1.17M tokens</td></tr>
+<tr><td class="n">1 subagent</td><td>0 in main context until invoked</td><td>Own window</td><td>Returns only its final result</td></tr>
+</tbody></table></div>
+<p>At a $3 per million input-token rate, 20,000 idle tokens on every one of 1,000 requests a day is 20 million tokens — about <b>$60 a day, $1,800 a month</b> — for tool definitions nobody used. The same team's 20 Skills cost about $6 a day idle. (Prompt caching cuts the per-request price of a stable prefix, but MCP definitions still occupy the window and count against context limits.)</p>
+
+<h2 id="build">5. Writing a Skill that actually triggers</h2>
+<ol class="steps">
+  <li><b>Frontmatter description says what and when.</b> “Extract text and tables from PDF files… Use when working with PDF files or when the user mentions forms or document extraction.” If the description doesn't match the user's wording, the Skill never loads.</li>
+  <li><b>Keep SKILL.md under ~5,000 tokens.</b> Put workflows and quick-start code in the body; push long references to separate files.</li>
+  <li><b>Push deterministic work into scripts.</b> A script's code never enters context — only its output.</li>
+  <li><b>Reference bundled files by name.</b> “For advanced form filling, see FORMS.md” — Claude reads only the file the task needs.</li>
+  <li><b>Make forked Skills self-contained.</b> With <code>context: fork</code> the subagent cannot see the conversation; instructions must stand alone.</li>
+  <li><b>Keep tool access in MCP; keep procedure in Skills.</b> Don't use a Skill to grant new connectivity.</li>
+  <li><b>Audit the Skill list quarterly.</b> Remove descriptions that no longer match user phrasing — each idle Skill still costs ~100 tokens.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How many tokens does a Claude Agent Skill cost?</summary><p>About 100 tokens per Skill for the name and description that are always loaded, under 5,000 tokens for the SKILL.md body when the Skill is triggered, and zero for bundled files and scripts until they are read — script code never enters context, only its output.</p></details>
+  <details><summary>What is the difference between Agent Skills and MCP?</summary><p>MCP is the connection layer: it gives Claude access to external tools and data, and its tool definitions are always available. Skills teach Claude what to do with that data — procedural knowledge loaded only when relevant. Use both together: MCP for connectivity, Skills for procedure.</p></details>
+  <details><summary>When should I use a subagent instead of a Skill?</summary><p>When the task needs its own context window, a narrowed tool set (for example read-only), a custom system prompt or parallel execution — code review, test generation, security audits. If multiple agents need the same expertise, package it as a Skill instead.</p></details>
+  <details><summary>What does context: fork do in a Skill?</summary><p>It makes Claude Code start a new subagent of the type set in the <code>agent</code> field and give it the Skill content as its prompt. The subagent doesn't see the conversation history, so the Skill instructions must stand on their own.</p></details>
+  <details><summary>How much can Skills save compared with connecting many MCP servers?</summary><p>Idle cost is the comparison: 20 Skills take about 2,000 tokens of metadata, while 20 MCP servers at roughly 1,000 tokens of definitions each sit at 20,000 tokens on every request (62 MCP tools measured 7,254 tokens). At $3 per million input tokens and 1,000 requests a day, that gap is about $1,800 a month.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview" target="_blank" rel="noopener nofollow">Claude Platform Docs — Agent Skills overview</a><span class="d">Three-level progressive disclosure: ~100 tokens metadata, &lt;5K body, 0 until accessed; scripts output only</span></li>
+  <li><a class="t" href="https://claude.com/resources/articles/skills-explained" target="_blank" rel="noopener nofollow">Anthropic — Skills explained: How Skills compares to prompts, Projects, MCP, and subagents (5 Mar 2026)</a><span class="d">Comparison table; when to use Skills vs subagents vs MCP; subagent tool permissions</span></li>
+  <li><a class="t" href="https://code.claude.com/docs/en/skills" target="_blank" rel="noopener nofollow">Claude Code Docs — Extend Claude with skills</a><span class="d"><code>context: fork</code>, <code>agent</code> field, subagent <code>skills</code> field and preloading</span></li>
+  <li><a class="t" href="https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills" target="_blank" rel="noopener nofollow">Anthropic — Equipping agents with Agent Skills (16 Oct 2025)</a><span class="d">Pre-loaded name/description; on-demand SKILL.md; bundled linked files</span></li>
+  <li><a class="t" href="https://www.jahanzaib.ai/blog/cloudflare-code-mode-mcp" target="_blank" rel="noopener nofollow">Jahanzaib — MCP tool token measurement (21 Oct 2026)</a><span class="d">62 MCP tools = 7,254 native JSON tokens (~117/tool) used for the idle-cost comparison</span></li>
+</ul>
+
+{{RELATED}}
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-30 (KST). Token costs are estimates from Anthropic's documentation and one independent measurement; actual loading behaviour depends on the Claude product, model and client. Verify in your own setup.</div>

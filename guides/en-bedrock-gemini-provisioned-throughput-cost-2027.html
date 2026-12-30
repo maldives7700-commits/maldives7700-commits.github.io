@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Provisioned Throughput Cost in 2027: Gemini GSU ($7.14/hr Weekly to $2.74/hr Yearly), Bedrock Model Units and the 8.83B-Token Break-Even Line</title>
+<meta name="description" content="Gemini Provisioned Throughput sells Generative AI Scale Units hourly: $7.14 per GSU-hour for 1 week, $3.6986 for 1 month ($2,700/GSU-month), $3.2877 for 3 months and $2.7397 for 1 year ($2,000/month equivalent); non-global endpoints pay ~10% more. One GSU of gemini-2.0-flash gives 3,360 tokens/s (12.1M input tokens/hour) with burndown 1 text in / 7 audio in / 4 text out; 10 QPS × 5,700 = 57,000 tok/s → 17 GSUs → $45,900/month on 1 month. AWS Bedrock sells Model Units hourly with none/1-month/6-month commitments (Llama 2 13B $21.18/hr 1-month, $13.08 6-month; Titan Text Express $18.40/hr; two MUs = $27,379.20/31 days) and does not publish tokens per MU. A 1-month GSU equals 8.83B tokens at $0.306/M — provisioned only wins above that on-demand rate or with a latency floor.">
+<meta name="keywords" content="Gemini provisioning throughput pricing, GSU price per hour, Vertex AI GSU 17 example, Bedrock provisioned throughput Model Unit, Llama 2 13B $21.18, Titan Text Express provisioned, provisioned vs on-demand break-even, GSU 1 month $2,700, Bedrock PT pricing 2027">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="Provisioned Throughput Cost in 2027: Gemini GSU ($7.14/hr Weekly to $2.74/hr Yearly), Bedrock Model Units and the 8.83B-Token Break-Even Line">
+<meta property="og:description" content="Gemini Provisioned Throughput sells Generative AI Scale Units hourly: $7.14 per GSU-hour for 1 week, $3.6986 for 1 month ($2,700/GSU-month), $3.2877 for 3 months and $2.7397 for 1 year ($2,000/month equivalent); non-global endpoints pay ~10% more. One GSU of gemini-2.0-flash gives 3,360 tokens/s (12.1M input tokens/hour) with burndown 1 text in / 7 audio in / 4 text out; 10 QPS × 5,700 = 57,000 tok/s → 17 GSUs → $45,900/month on 1 month. AWS Bedrock sells Model Units hourly with none/1-month/6-month commitments (Llama 2 13B $21.18/hr 1-month, $13.08 6-month; Titan Text Express $18.40/hr; two MUs = $27,379.20/31 days) and does not publish tokens per MU. A 1-month GSU equals 8.83B tokens at $0.306/M — provisioned only wins above that on-demand rate or with a latency floor.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-bedrock-gemini-provisioned-throughput-cost-2027.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-bedrock-gemini-provisioned-throughput-cost-2027.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<link rel="alternate" type="application/json" href="../openapi.json" title="openapi.json">
+<link rel="alternate" type="application/json" href="../api/v1/guides-en.json" title="guides-en.json">
+<link rel="alternate" type="text/plain" title="llms-en.txt" href="/llms-en.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Provisioned Throughput Cost in 2027: Gemini GSU ($7.14/hr Weekly to $2.74/hr Yearly), Bedrock Model Units and the 8.83B-Token Break-Even Line","item":"https://maldives7700-commits.github.io/guides/en-bedrock-gemini-provisioned-throughput-cost-2027.html"}]},{"@type":"Article","headline":"Provisioned Throughput Cost in 2027: Gemini GSU ($7.14/hr Weekly to $2.74/hr Yearly), Bedrock Model Units and the 8.83B-Token Break-Even Line","description":"Gemini Provisioned Throughput sells Generative AI Scale Units hourly: $7.14 per GSU-hour for 1 week, $3.6986 for 1 month ($2,700/GSU-month), $3.2877 for 3 months and $2.7397 for 1 year ($2,000/month equivalent); non-global endpoints pay ~10% more. One GSU of gemini-2.0-flash gives 3,360 tokens/s (12.1M input tokens/hour) with burndown 1 text in / 7 audio in / 4 text out; 10 QPS × 5,700 = 57,000 tok/s → 17 GSUs → $45,900/month on 1 month. AWS Bedrock sells Model Units hourly with none/1-month/6-month commitments (Llama 2 13B $21.18/hr 1-month, $13.08 6-month; Titan Text Express $18.40/hr; two MUs = $27,379.20/31 days) and does not publish tokens per MU. A 1-month GSU equals 8.83B tokens at $0.306/M — provisioned only wins above that on-demand rate or with a latency floor.","url":"https://maldives7700-commits.github.io/guides/en-bedrock-gemini-provisioned-throughput-cost-2027.html","datePublished":"2026-12-30","dateModified":"2026-12-30","inLanguage":"en","isAccessibleForFree":true,"articleSection":"AI·개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-bedrock-gemini-provisioned-throughput-cost-2027.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much does one Gemini GSU cost per hour?","acceptedAnswer":{"@type":"Answer","text":"Global rates are $7.14 (1-week commit), $3.6986 (1-month), $3.2877 (3-month) and $2.7397 (1-year) per GSU-hour; non-global endpoints pay $7.854, $4.0685, $3.6164 and $3.0137. A one-month commit is $2,700 per GSU for 730 hours; a one-year commit is $2,000 per month equivalent."}},{"@type":"Question","name":"How many tokens does one GSU provide?","acceptedAnswer":{"@type":"Answer","text":"It is model-specific. For gemini-2.0-flash, one GSU gave a floor of 3,360 tokens per second (12.1 million input tokens per hour) with burndown rates of 1 for text input, 7 for audio input and 4 for text output."}},{"@type":"Question","name":"How is Amazon Bedrock Provisioned Throughput priced?","acceptedAnswer":{"@type":"Answer","text":"Per Model Unit per hour, with no, one-month or six-month commitments. Published examples include Llama 2 13B at $21.18/hour (1-month) or $13.08 (6-month), Titan Text Express at $18.40/hour and Titan Image Generator at $16.20/hour. Billing continues until you delete the provisioned throughput, and AWS does not publish tokens per Model Unit."}},{"@type":"Question","name":"Is provisioned throughput cheaper than on-demand?","acceptedAnswer":{"@type":"Answer","text":"Only at high, steady utilization. A one-month GSU at $2,700 equals 8.83 billion tokens at $0.306 per million — if the model's on-demand input price is below that (a Flash-class model), on-demand is cheaper even at 100% utilization. Pro-class models or guaranteed latency floors are where provisioned throughput wins."}},{"@type":"Question","name":"Why did my Gemini provisioned bill jump in January 2027?","acceptedAnswer":{"@type":"Answer","text":"Google's 50% promotional billing credits on Provisioned Throughput for selected Gemini Flash and Argon models ran only through fixed 2026 dates (for example 31 December 2026 for Gemini 3.8/3.7/3.6 Flash), and the introductory on-demand pricing for those Flash models ended on 31 December 2026, reverting to $1.50 / $7.50 per million tokens."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/ai-dev/">AI·개발</a></nav>
+<header class="post">
+<p class="kicker">PROVISIONED THROUGHPUT · GEMINI GSU vs BEDROCK MODEL UNITS · 2027</p>
+<h1>Provisioned Throughput Cost in 2027: Gemini GSU ($7.14/hr Weekly to $2.74/hr Yearly), Bedrock Model Units and the 8.83B-Token Break-Even Line</h1>
+<p class="postmeta"><b>2026-12-30 확인</b> · 읽는 시간 약 12분 · 공식 출처 5곳 대조</p>
+<p class="postmeta">AI·개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">Provisioned throughput is reserved LLM capacity billed whether you use it or not. Google sells it in <b>Generative AI Scale Units (GSUs)</b> by the hour, with the rate set by commitment length: <b>$7.14</b> per GSU-hour for a one-week commit, <b>$3.6986</b> for one month, <b>$3.2877</b> for three months and <b>$2.7397</b> for a year (global endpoints; non-global endpoints about 10% more). That is <b>$2,700 per GSU-month</b> on a one-month commit or <b>$2,000/month equivalent</b> on a one-year commit. AWS Bedrock bills in <b>Model Units (MUs)</b> by the hour with no, one-month or six-month commitments — published examples run from <b>$13.08/hour</b> (Llama 2 13B, 6-month) to <b>$21.18/hour</b> (1-month) per MU, and AWS does not publish how many tokens a Model Unit delivers. Provisioned throughput only pays when sustained utilization stays close to the throughput floor.</p>
+
+<div class="facts"><dl>
+  <div><dt>Gemini GSU rate per hour (global)</dt><dd>1-week <b>$7.14</b> · 1-month <b>$3.698630137</b> · 3-month <b>$3.287671233</b> · 1-year <b>$2.739726027</b> (non-global: $7.854 · $4.068493151 · $3.616438356 · $3.01369863)</dd></div>
+  <div><dt>Per GSU-month (730 h)</dt><dd>1-month commit <b>$2,700</b> · 3-month $2,400/mo · 1-year $2,000/mo · 1-week $1,199.52 → 17 GSUs for 1 week = $20,400</dd></div>
+  <div><dt>GSU throughput</dt><dd>Model-specific: one GSU of gemini-2.0-flash gave a floor of <b>3,360 tokens/s</b> (12.1M input tokens/hour); burndown example: input text 1, input audio 7, output text 4</dd></div>
+  <div><dt>Gemini worked example</dt><dd>10 QPS × (1,000 text + 500 audio × 7 + 300 output × 4) = 57,000 tok/s → ÷ 3,360 = 16.96 → <b>17 GSUs</b>; 1 month = 17 × $2,700 = <b>$45,900</b>; 1 year = 17 × $2,000 = $34,000/mo</dd></div>
+  <div><dt>AWS Bedrock Model Unit</dt><dd>Billed hourly; factors: model, number of MUs, commitment (none / 1 month / 6 months) · published: Llama 2 13B $21.18/hr (1-mo), $13.08/hr (6-mo) · Titan Text Express $18.40/hr · Titan Image Generator $16.20/hr</dd></div>
+  <div><dt>Bedrock example bill</dt><dd>2 MU × $18.40 × 24 h × 31 days = <b>$27,379.20</b> (Titan Text Express, 1-month) · 1 MU Titan Image Generator = $12,052.80/month</dd></div>
+  <div><dt>Break-even at the floor</dt><dd>A 1-month GSU ($2,700) equals 8.83B tokens at <b>$0.306/M</b> — provisioned only beats on-demand for models priced above that or when the latency floor matters</dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#gemini">1. Gemini Provisioned Throughput: GSU rates and commitments</a></li>
+<li><a href="#calc">2. Sizing: how many GSUs do you need?</a></li>
+<li><a href="#bedrock">3. AWS Bedrock Provisioned Throughput: Model Units</a></li>
+<li><a href="#breakeven">4. The break-even math that kills most provisioned plans</a></li>
+<li><a href="#checklist">5. Checklist before signing a GSU or MU commitment</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="gemini">1. Gemini Provisioned Throughput: GSU rates and commitments</h2>
+<div class="tbl"><table>
+<thead><tr><th>Commitment</th><th>Global $/GSU-hour</th><th>Non-global $/GSU-hour</th><th>Global $/GSU-month (730 h)</th><th>Monthly cost at 17 GSUs</th></tr></thead>
+<tbody>
+<tr><td class="n">1 week</td><td>$7.14</td><td>$7.854</td><td>$1,199.52/week (×4.35 = $5,217/mo)</td><td>$20,400/week</td></tr>
+<tr><td class="n">1 month</td><td><b>$3.698630137</b></td><td>$4.068493151</td><td><b>$2,700</b></td><td><b>$45,900</b></td></tr>
+<tr><td class="n">3 months</td><td>$3.287671233</td><td>$3.616438356</td><td>$2,400</td><td>$40,800</td></tr>
+<tr><td class="n">1 year</td><td><b>$2.739726027</b></td><td>$3.01369863</td><td>$2,000</td><td>$34,000</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Non-global premium.</b> For non-global endpoints, non-global pricing applies to Gemini 3 and later families starting 1 July 2026; before that, global pricing applied to non-global endpoints.</li>
+  <li><b>Model-specific throughput.</b> A GSU is a throughput floor for a particular model; 17 GSUs of gemini-2.0-flash is not 17 GSUs of a Pro model. With a one-year commitment the GSUs are tied to a model, so model flexibility is a negotiation point.</li>
+  <li><b>Promotional credits.</b> Google injected a 50% monthly billing credit on eligible Provisioned Throughput spending for Gemini 4 Argon (13 Oct–30 Nov 2026) and Gemini 3.8/3.7/3.6 Flash (13 Aug–31 Dec 2026); credits are issued on the 7th of the following month and expire after 30 days. Those promotions end at different dates — do not budget a 2027 plan on them.</li>
+  <li><b>On-demand price step.</b> Gemini 3.8 Flash, 3.7 Flash and CodeMender had introductory on-demand pricing of $0.75 / $3.75 per 1M in/out through 31 December 2026; standard pricing of $1.50 / $7.50 applies from 1 January 2027.</li>
+</ul>
+
+<h2 id="calc">2. Sizing: how many GSUs do you need?</h2>
+<p>Each model has a per-GSU throughput and a set of burndown rates that convert different modalities into “burndown-adjusted tokens”. Google's worked example:</p>
+<ol class="steps">
+  <li><b>Count tokens per query.</b> 1,000 text input + 500 audio input + 300 text output.</li>
+  <li><b>Apply burndown rates.</b> Text in 1, audio in 7, text out 4 → 1,000 + 3,500 + 1,200 = <b>5,700 adjusted tokens</b> per query.</li>
+  <li><b>Multiply by QPS.</b> 10 QPS × 5,700 = 57,000 tokens/s.</li>
+  <li><b>Divide by per-GSU throughput.</b> 57,000 ÷ 3,360 = 16.96 → round up to <b>17 GSUs</b>.</li>
+  <li><b>Price by commitment.</b> 1 week $20,400 · 1 month $45,900 · 3 months $40,800/mo · 1 year $34,000/mo.</li>
+</ol>
+<p class="notebox"><b>Round up, then watch burndown.</b> A GSU's tokens-per-second figure is model-specific and the burndown multipliers make audio and output far more expensive per token than text. Quote your peak conversation mix, not your average text length.</p>
+
+<h2 id="bedrock">3. AWS Bedrock Provisioned Throughput: Model Units</h2>
+<ul>
+  <li><b>When it is required:</b> if you use a <b>customised</b> model in Bedrock, you must purchase Provisioned Throughput to invoke it.</li>
+  <li><b>What a Model Unit delivers:</b> a specific throughput level for the specified model — the number of input tokens per minute and output tokens per minute an MU can handle. AWS does not publish the tokens per MU, so you have to determine it with your account team or support before committing.</li>
+  <li><b>Billing:</b> hourly, from purchase until you delete it. Commitments: none (delete anytime), 1 month, or 6 months; longer commitments get a lower hourly rate.</li>
+  <li><b>Published examples (per MU per hour):</b> Llama 2 13B $21.18 (1-month), $13.08 (6-month); Amazon Titan Text Express $18.40 (1-month); Titan Image Generator $16.20 (1-month). Two MUs of Titan Text Express for 31 days = 2 × $18.40 × 24 × 31 = <b>$27,379.20</b>.</li>
+  <li><b>Other Bedrock consumption options:</b> Standard (on-demand), Priority (premium for supported models), Flex (discount for latency-tolerant work), Reserved (fixed monthly TPM) and Batch (asynchronous, typically discounted).</li>
+</ul>
+
+<h2 id="breakeven">4. The break-even math that kills most provisioned plans</h2>
+<p>Provisioned throughput is a fixed hourly cost that pays only if your on-demand bill at that same throughput would exceed it. Using the gemini-2.0-flash floor of 3,360 tokens/s:</p>
+<div class="tbl"><table>
+<thead><tr><th>Item</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td class="n">Floor throughput per GSU</td><td>3,360 tokens/s = 12.1M tokens/hour = <b>8.83B tokens/month</b> (730 h)</td></tr>
+<tr><td class="n">1-month GSU cost</td><td>$2,700</td></tr>
+<tr><td class="n">Break-even on-demand input rate</td><td>$2,700 ÷ 8.83B = <b>$0.306 per million tokens</b></td></tr>
+<tr><td class="n">1-year GSU cost</td><td>$2,000/month → break-even rate <b>$0.226 per million</b></td></tr>
+</tbody></table></div>
+<p>If the model's on-demand input rate is below about $0.31 per million (a Flash-class model), one GSU is more expensive than paying on-demand for the same 8.83 billion tokens even at 100% utilization. Provisioned throughput makes sense when (a) the model's on-demand price is above the break-even line (Pro-class), (b) you need a latency floor or guaranteed capacity during a launch, or (c) your usage sits near the floor all month. For bursty or low-utilization traffic, Standard on-demand, Priority or Batch is cheaper.</p>
+
+<h2 id="checklist">5. Checklist before signing a GSU or MU commitment</h2>
+<ol class="steps">
+  <li><b>Get the tokens-per-unit number in writing.</b> Google publishes per-model GSU throughput; AWS does not publish tokens per MU.</li>
+  <li><b>Model the peak mix, with burndown.</b> Output tokens cost 4× input text on the gemini-2.0-flash example; audio 7×.</li>
+  <li><b>Compare against on-demand at the floor.</b> Divide the monthly commitment by the floor tokens; if that rate is below the model's on-demand rate, provisioned loses.</li>
+  <li><b>Pick the shortest commitment that matches your certainty.</b> 1-week $7.14/hr → 1-year $2.74/hr is a 62% discount but locks 12 months.</li>
+  <li><b>Check endpoint pricing.</b> Non-global endpoints carry ~10% higher GSU rates for Gemini 3+ families from July 2026.</li>
+  <li><b>Don't count expiring promotions.</b> The 50% PT credits on selected Flash/Argon models end on stated dates in 2026.</li>
+  <li><b>Remember deletion.</b> Bedrock bills until you delete the Provisioned Throughput; a forgotten MU is a $10k–$15k/month line.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does one Gemini GSU cost per hour?</summary><p>Global rates are $7.14 (1-week commit), $3.6986 (1-month), $3.2877 (3-month) and $2.7397 (1-year) per GSU-hour; non-global endpoints pay $7.854, $4.0685, $3.6164 and $3.0137. A one-month commit is $2,700 per GSU for 730 hours; a one-year commit is $2,000 per month equivalent.</p></details>
+  <details><summary>How many tokens does one GSU provide?</summary><p>It is model-specific. For gemini-2.0-flash, one GSU gave a floor of 3,360 tokens per second (12.1 million input tokens per hour) with burndown rates of 1 for text input, 7 for audio input and 4 for text output.</p></details>
+  <details><summary>How is Amazon Bedrock Provisioned Throughput priced?</summary><p>Per Model Unit per hour, with no, one-month or six-month commitments. Published examples include Llama 2 13B at $21.18/hour (1-month) or $13.08 (6-month), Titan Text Express at $18.40/hour and Titan Image Generator at $16.20/hour. Billing continues until you delete the provisioned throughput, and AWS does not publish tokens per Model Unit.</p></details>
+  <details><summary>Is provisioned throughput cheaper than on-demand?</summary><p>Only at high, steady utilization. A one-month GSU at $2,700 equals 8.83 billion tokens at $0.306 per million — if the model's on-demand input price is below that (a Flash-class model), on-demand is cheaper even at 100% utilization. Pro-class models or guaranteed latency floors are where provisioned throughput wins.</p></details>
+  <details><summary>Why did my Gemini provisioned bill jump in January 2027?</summary><p>Google's 50% promotional billing credits on Provisioned Throughput for selected Gemini Flash and Argon models ran only through fixed 2026 dates (for example 31 December 2026 for Gemini 3.8/3.7/3.6 Flash), and the introductory on-demand pricing for those Flash models ended on 31 December 2026, reverting to $1.50 / $7.50 per million tokens.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://cloud.google.com/model-garden/pricing" target="_blank" rel="noopener nofollow">Google Cloud — Gemini platform pricing (Provisioned Throughput GSU table)</a><span class="d">GSU rates for 1-week/1-month/3-month/1-year, global vs non-global; worked 17-GSU example; promotional credits; Flash pricing through/after 31 Dec 2026</span></li>
+  <li><a class="t" href="https://docs.cloud.google.com/gemini/platform/models/consumption-options/provisioned-throughput" target="_blank" rel="noopener nofollow">Google Cloud Docs — Provisioned Throughput overview (23 Dec 2026)</a><span class="d">When to use PT; fixed-cost subscription model; overage control</span></li>
+  <li><a class="t" href="https://aws.amazon.com/bedrock/pricing/" target="_blank" rel="noopener nofollow">AWS — Amazon Bedrock pricing</a><span class="d">Provisioned Throughput per model unit example rates; Llama 2 13B $21.18/$13.08; Titan Text Express $18.40 and worked example; Titan Image $16.20</span></li>
+  <li><a class="t" href="https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html" target="_blank" rel="noopener nofollow">AWS Docs — Increase model invocation capacity with Provisioned Throughput</a><span class="d">MU definition (input/output tokens per minute), hourly billing until delete, commitments, custom-model requirement</span></li>
+  <li><a class="t" href="https://aispendweekly.com/posts/google-vertex-ai-and-aws-bedrock-committed-throughput-pricing" target="_blank" rel="noopener nofollow">AI Spend Weekly — Google Vertex AI and AWS Bedrock committed throughput pricing (17 Dec 2026)</a><span class="d">GSU vs MU structures; break-even commentary; Vertex renamed Gemini Enterprise Agent Platform in April 2026; other Bedrock options (Priority, Flex, Reserved, Batch)</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-aws-bedrock-vs-azure-ai-foundry-vs-vertex-ai-pricing-2026.html"><span class="gcat">AI·개발</span><span class="gt">AWS Bedrock vs Azure AI Foundry vs Google Vertex AI Pricing in 2026: Pay-per-Token, Provisioned Throughput (PTU/GSU) and Cache Break-even</span><span class="gd">Same-model prices nearly identical: Claude Sonnet 5.5 $2/$10 on Bedrock and V…</span></a>
+<a class="gcard" href="en-openai-anthropic-gemini-api-usage-tiers-rate-limits-2026.html"><span class="gcat">AI·개발</span><span class="gt">OpenAI vs Anthropic vs Gemini API Usage Tiers and Rate Limits in 2027: RPM, TPM, Spend Caps and What Counts</span><span class="gd">OpenAI moved from five paid tiers to three on 6 October 2026 — Build ($5 purc…</span></a>
+<a class="gcard" href="en-openai-flex-vs-fast-vs-batch-processing-pricing-2026.html"><span class="gcat">AI·개발</span><span class="gt">OpenAI Flex vs Fast vs Batch vs Ultrafast in 2027: Every Processing Tier, Multiplier and Worked Monthly Bill</span><span class="gd">On OpenAI&#x27;s December 2026 price list the same gpt-6.3-astra call costs $8/$40…</span></a>
+<a class="gcard" href="en-anthropic-openai-prompt-caching-cost-math-hit-rate-2026.html"><span class="gcat">AI·개발</span><span class="gt">Prompt Caching Cost Math in 2026: Anthropic vs OpenAI vs Gemini Write/Read Multipliers, TTLs and Hit-Rate Break-even</span><span class="gd">Claude: 5m write 1.25x, 1h write 2x, read 0.1x (0.05x Opus 5.5/Sonnet 5.5, 0.…</span></a>
+<a class="gcard" href="en-vllm-sglang-tensorrt-llm-serving-latency-throughput-2026.html"><span class="gcat">AI·개발</span><span class="gt">vLLM vs SGLang vs TensorRT-LLM in 2026: TTFT, ITL, Throughput per GPU and Memory Efficiency Benchmarks</span><span class="gd">vLLM v0.34.0 (16 Nov 2026), SGLang v1.0.0 (4 Dec), TensorRT-LLM v1.3.0 (20 No…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 759편과 생활 가이드 2111편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language cost reference compiled on 2026-12-30 (KST). GSU throughput per model, MU sizing and promotional credits are set by Google and AWS and change; figures are list rates and arithmetic, not quotes. Confirm tokens per unit and current rates with your cloud account team before committing.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-30 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>

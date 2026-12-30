@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kubernetes DRA for GPUs in 2027: GA in v1.34, NVIDIA DRA Driver Installation, Static vs Dynamic MIG (Alpha), CEL Selectors and EKS Support</title>
+<meta name="description" content="Dynamic Resource Allocation reached GA in Kubernetes v1.34 (September 2025) with the stable v1 API on by default. The NVIDIA DRA driver needs Kubernetes 1.34+ and advertises GPUs under gpu.nvidia.com and MIG slices under mig.nvidia.com with attributes such as profile (1g.5gb), parentUUID, memory and multiprocessors. Static MIG discovery is on by default with no gate; Dynamic MIG is alpha behind the DynamicMIG gate plus KEP-4815 (DRAPartitionableDevices on 1.34–1.35, default on 1.36+) and cannot be combined with PassthroughSupport, NVMLDeviceHealthCheck or MPSSupport. Covers EKS compute types (Auto Mode needs 1.36+, sharing features not in Auto Mode), the stranded-GPU trap and a migration checklist.">
+<meta name="keywords" content="Kubernetes DRA GPU, DRA GA 1.34, NVIDIA DRA driver, gpu.nvidia.com DeviceClass, mig.nvidia.com MIG slice, DynamicMIG feature gate, DRAPartitionableDevices, KEP-4815, EKS DRA driver, GPU ResourceClaim CEL selector, Kubernetes GPU sharing 2027">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
+<meta name="google-adsense-account" content="ca-pub-4712559952765737">
+<meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
+<meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
+<meta property="og:type" content="article">
+<meta property="og:title" content="Kubernetes DRA for GPUs in 2027: GA in v1.34, NVIDIA DRA Driver Installation, Static vs Dynamic MIG (Alpha), CEL Selectors and EKS Support">
+<meta property="og:description" content="Dynamic Resource Allocation reached GA in Kubernetes v1.34 (September 2025) with the stable v1 API on by default. The NVIDIA DRA driver needs Kubernetes 1.34+ and advertises GPUs under gpu.nvidia.com and MIG slices under mig.nvidia.com with attributes such as profile (1g.5gb), parentUUID, memory and multiprocessors. Static MIG discovery is on by default with no gate; Dynamic MIG is alpha behind the DynamicMIG gate plus KEP-4815 (DRAPartitionableDevices on 1.34–1.35, default on 1.36+) and cannot be combined with PassthroughSupport, NVMLDeviceHealthCheck or MPSSupport. Covers EKS compute types (Auto Mode needs 1.36+, sharing features not in Auto Mode), the stranded-GPU trap and a migration checklist.">
+<meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-kubernetes-dra-gpu-dynamic-resource-allocation-2027.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="공공기관 경품 이벤트 모음">
+<link rel="canonical" href="https://maldives7700-commits.github.io/guides/en-kubernetes-dra-gpu-dynamic-resource-allocation-2027.html">
+<link rel="alternate" type="application/json" href="../events.json" title="events.json">
+<link rel="alternate" type="text/markdown" href="../agent.md" title="agent.md">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<link rel="alternate" type="application/json" href="../openapi.json" title="openapi.json">
+<link rel="alternate" type="application/json" href="../api/v1/guides-en.json" title="guides-en.json">
+<link rel="alternate" type="text/plain" title="llms-en.txt" href="/llms-en.txt">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4712559952765737" crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://maldives7700-commits.github.io/"},{"@type":"ListItem","position":2,"name":"가이드","item":"https://maldives7700-commits.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Kubernetes DRA for GPUs in 2027: GA in v1.34, NVIDIA DRA Driver Installation, Static vs Dynamic MIG (Alpha), CEL Selectors and EKS Support","item":"https://maldives7700-commits.github.io/guides/en-kubernetes-dra-gpu-dynamic-resource-allocation-2027.html"}]},{"@type":"Article","headline":"Kubernetes DRA for GPUs in 2027: GA in v1.34, NVIDIA DRA Driver Installation, Static vs Dynamic MIG (Alpha), CEL Selectors and EKS Support","description":"Dynamic Resource Allocation reached GA in Kubernetes v1.34 (September 2025) with the stable v1 API on by default. The NVIDIA DRA driver needs Kubernetes 1.34+ and advertises GPUs under gpu.nvidia.com and MIG slices under mig.nvidia.com with attributes such as profile (1g.5gb), parentUUID, memory and multiprocessors. Static MIG discovery is on by default with no gate; Dynamic MIG is alpha behind the DynamicMIG gate plus KEP-4815 (DRAPartitionableDevices on 1.34–1.35, default on 1.36+) and cannot be combined with PassthroughSupport, NVMLDeviceHealthCheck or MPSSupport. Covers EKS compute types (Auto Mode needs 1.36+, sharing features not in Auto Mode), the stranded-GPU trap and a migration checklist.","url":"https://maldives7700-commits.github.io/guides/en-kubernetes-dra-gpu-dynamic-resource-allocation-2027.html","datePublished":"2026-12-30","dateModified":"2026-12-30","inLanguage":"en","isAccessibleForFree":true,"articleSection":"웹 개발","author":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"publisher":{"@type":"Organization","name":"공공기관 경품 이벤트 모음","url":"https://maldives7700-commits.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://maldives7700-commits.github.io/guides/en-kubernetes-dra-gpu-dynamic-resource-allocation-2027.html"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Kubernetes DRA stable in 2027?","acceptedAnswer":{"@type":"Answer","text":"Yes. DRA graduated to general availability in Kubernetes v1.34 (September 2025), is enabled by default and uses the stable v1 API. Beta DRA features are also enabled by default, and the project says there will be no breaking changes to DRA."}},{"@type":"Question","name":"What Kubernetes version does the NVIDIA DRA driver need?","acceptedAnswer":{"@type":"Answer","text":"Kubernetes 1.34 or newer. On EKS, DRA works with Auto Mode (Kubernetes 1.36+), Karpenter, managed node groups and self-managed nodes."}},{"@type":"Question","name":"What is the difference between static and dynamic MIG in DRA?","acceptedAnswer":{"@type":"Answer","text":"Static MIG requires the node administrator to pre-create partitions with mig-parted or nvidia-smi; it is enabled by default with no feature gate. Dynamic MIG lets the driver create and destroy partitions on demand from a workload's claim; it is alpha behind the DynamicMIG feature gate and cannot be combined with PassthroughSupport, NVMLDeviceHealthCheck or MPSSupport."}},{"@type":"Question","name":"Why does my MIG-enabled GPU show no allocatable capacity?","acceptedAnswer":{"@type":"Answer","text":"If MIG mode is enabled but no partitions are configured, the driver advertises neither the full GPU nor any slices for it and logs a warning. Create partitions with mig-parted, or enable Dynamic MIG."}},{"@type":"Question","name":"Should I replace the NVIDIA device plugin with DRA?","acceptedAnswer":{"@type":"Answer","text":"Not necessarily. The device plugin remains fully supported and covers whole-GPU workloads well. DRA adds property-based scheduling via ResourceSlice attributes, MIG slice attributes and dynamic partitioning; the sharing features in DRA are still alpha on EKS."}}]}]}</script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#15181d; --ink-2:#4a5260; --ink-3:#7b8494;
+  --line:#e3e6eb; --accent:#2f5bea; --accent-soft:#eef2ff;
+  --hot:#d63a2f; --warm:#c2410c; --cool:#0f766e; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1216; --card:#161a20; --ink:#e8eaee; --ink-2:#b3bac6; --ink-3:#8b93a1;
+         --line:#262c35; --accent:#7b9bff; --accent-soft:#1c2436; --hot:#ff7b6b; --warm:#ffab66; --cool:#4fd1c5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 72px}
+.topnav{display:flex;gap:14px;flex-wrap:wrap;padding:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.topnav a{color:var(--ink-2)}
+.crumbs{font-size:13px;color:var(--ink-3);margin:18px 0 0}
+.crumbs a{color:var(--ink-3)}
+header.post{padding:14px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+h1{font-size:clamp(22px,4.4vw,32px);line-height:1.32;margin:0 0 12px;letter-spacing:-.02em}
+.postmeta{font-size:13px;color:var(--ink-3);margin:0 0 4px}
+.postmeta b{color:var(--ink-2);font-weight:600}
+h2{font-size:20px;line-height:1.38;margin:40px 0 8px;letter-spacing:-.01em;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:24px 0 6px}
+p{margin:0 0 14px;color:var(--ink-2)}
+p.lead{color:var(--ink-2);font-size:16.5px}
+ul,ol{color:var(--ink-2);padding-left:20px;margin:0 0 14px}
+li{margin:5px 0}
+b,strong{color:var(--ink)}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:6px 16px;margin:18px 0 6px}
+.facts dl{margin:0;display:grid;gap:0}
+.facts dl>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts dl>div:last-child{border-bottom:0}
+.facts dt{flex:0 0 92px;color:var(--ink-3);font-size:13px;padding-top:2px}
+.facts dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
+.notebox{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.notebox b{color:var(--accent)}
+.warnbox{border:1px solid color-mix(in srgb,var(--warm) 35%, var(--line));border-radius:12px;
+  background:color-mix(in srgb,var(--warm) 8%, var(--card));padding:14px 16px;margin:16px 0;font-size:14px;color:var(--ink-2)}
+.warnbox b{color:var(--warm)}
+.toc{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:20px 0 6px}
+.toc p{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.toc ol{margin:0;padding-left:0;font-size:14px;list-style-position:inside}
+.toc li{margin:3px 0}
+.tbl{overflow-x:auto;margin:14px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.03em;color:var(--ink-3);font-weight:600;background:color-mix(in srgb,var(--line) 30%, var(--card))}
+tbody tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.faq{margin:10px 0 0}
+.faq details{border:1px solid var(--line);border-radius:11px;background:var(--card);padding:12px 15px;margin:9px 0}
+.faq summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:0;font-size:14.5px}
+.links{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.links li{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:12px 14px}
+.links .t{display:block;font-weight:600;color:var(--ink);font-size:14.5px}
+.links .d{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 40px;margin:14px 0;color:var(--ink-2)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;color:var(--ink)}
+.gcards{display:grid;gap:10px;grid-template-columns:1fr;margin:12px 0 0}
+@media(min-width:700px){.gcards{grid-template-columns:1fr 1fr}}
+a.gcard{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:14px 16px;color:var(--ink)}
+a.gcard:hover{border-color:var(--accent);text-decoration:none}
+.gcard .gcat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gcard .gt{font-size:15px;font-weight:600;line-height:1.42}
+.gcard .gd{font-size:13px;color:var(--ink-3)}
+.disclaimer{margin:34px 0 0;padding:14px 16px;border-left:3px solid var(--line);
+  font-size:13px;color:var(--ink-3);background:var(--card);border-radius:0 10px 10px 0}
+.reco{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;
+  background:var(--card);padding:16px 18px;margin:18px 0}
+.reco .disc{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.5}
+.reco ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.reco li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+.reco .rname{display:block;font-weight:700;color:var(--ink);font-size:15.5px;line-height:1.45}
+.reco .rspec{display:block;font-size:12.5px;color:var(--ink-3);margin:3px 0 9px}
+.reco a.rgo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:13.5px;font-weight:700}
+.reco a.rgo:hover{text-decoration:none;opacity:.9}
+@media (prefers-color-scheme: dark){.reco a.rgo{color:#0f1216}}
+.reco .rnote{margin:11px 0 0;font-size:12px;color:var(--ink-3)}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-2);background:var(--card);margin:0 4px 4px 0}
+.pill.a{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
+.pager a,.pager .cur,.pager .gap{display:inline-block;min-width:34px;text-align:center;
+  border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;color:var(--ink-2)}
+.pager .cur{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+.pager .gap{border-color:transparent;background:transparent;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../">&larr; 이벤트 전체 목록</a><a href="../posts/">게시글</a><a href="../guides/">가이드 전체</a><a href="../events.json">events.json</a></nav>
+<nav class="crumbs"><a href="../">홈</a> &rsaquo; <a href="./">가이드</a> &rsaquo; <a href="category/web-dev/">웹 개발</a></nav>
+<header class="post">
+<p class="kicker">KUBERNETES DRA + NVIDIA GPU · STATIC vs DYNAMIC MIG · 2027</p>
+<h1>Kubernetes DRA for GPUs in 2027: GA in v1.34, NVIDIA DRA Driver Installation, Static vs Dynamic MIG (Alpha), CEL Selectors and EKS Support</h1>
+<p class="postmeta"><b>2026-12-30 확인</b> · 읽는 시간 약 13분 · 공식 출처 6곳 대조</p>
+<p class="postmeta">웹 개발 가이드 · 공공기관 경품 이벤트 모음</p>
+</header>
+<p class="lead">Kubernetes <b>Dynamic Resource Allocation (DRA)</b> graduated to general availability in <b>v1.34</b> (September 2025) and is enabled by default with the stable <code>v1</code> API. For GPU fleets it changes how workloads ask for hardware: instead of the device plugin's integer <code>nvidia.com/gpu: 1</code>, a pod submits a <code>ResourceClaim</code> and the scheduler matches the device's <b>attributes</b> — GPU model, memory, MIG profile such as <code>1g.5gb</code>, parent UUID — with CEL selectors. The <b>NVIDIA DRA driver</b> needs Kubernetes 1.34 or newer and advertises full GPUs under <code>gpu.nvidia.com</code> and MIG slices under <code>mig.nvidia.com</code>. <b>Static MIG</b> discovery works today with no feature gate; <b>Dynamic MIG</b>, which creates partitions on demand from a claim, is <b>alpha</b> behind the <code>DynamicMIG</code> gate and KEP-4815.</p>
+
+<div class="facts"><dl>
+  <div><dt>Status</dt><dd>DRA core <b>GA in Kubernetes v1.34</b> (Sep 2025), stable <code>v1</code> API, on by default; beta DRA features also on by default</dd></div>
+  <div><dt>Device classes (NVIDIA)</dt><dd><code>gpu.nvidia.com</code> full GPU (exclusive or shared) · <code>mig.nvidia.com</code> MIG slice (hardware-isolated partition)</dd></div>
+  <div><dt>MIG attributes</dt><dd><code>gpu.nvidia.com/type=mig</code>, <code>profile</code> (e.g. <code>1g.5gb</code>, <code>3g.20gb</code>), <code>parentUUID</code>, per-slice <code>memory</code> and <code>multiprocessors</code>; match with CEL selectors</dd></div>
+  <div><dt>Static MIG</dt><dd>Enabled by default, no gate. Node admin pre-configures partitions with <code>mig-parted</code>/<code>nvidia-smi</code> before the driver starts; discovery is a startup snapshot</dd></div>
+  <div><dt>Dynamic MIG</dt><dd><b>Alpha</b>, feature gate <code>DynamicMIG</code> (default false). Depends on KEP-4815; on K8s 1.34–1.35 also enable <code>DRAPartitionableDevices</code> on kube-apiserver and kube-scheduler; default on from v1.36</dd></div>
+  <div><dt>Exclusions</dt><dd><code>DynamicMIG</code> cannot be combined with <code>PassthroughSupport</code>, <code>NVMLDeviceHealthCheck</code> or <code>MPSSupport</code>; not supported on vGPU guests; time-slicing has no effect on MIG devices</dd></div>
+  <div><dt>Minimum versions</dt><dd>NVIDIA DRA driver: Kubernetes <b>1.34+</b>. On EKS: Auto Mode (1.36+), Karpenter, managed node groups, self-managed; AL2023 (NVIDIA) or Bottlerocket</dd></div>
+  <div><dt>EKS sharing status</dt><dd>DRA driver: Dynamic MIG, MPS and time-slicing <b>alpha</b> (not in EKS Auto Mode). Device plugin: static MIG, MPS and time-slicing <b>GA</b></dd></div>
+</dl></div>
+
+<nav class="toc"><p>Contents</p><ol>
+<li><a href="#what">1. What DRA changes compared with the device plugin</a></li>
+<li><a href="#install">2. Installing the NVIDIA DRA driver</a></li>
+<li><a href="#static">3. Static MIG: the safe path today</a></li>
+<li><a href="#dynamic">4. Dynamic MIG (alpha): three phases</a></li>
+<li><a href="#sharing">5. MIG vs time-slicing vs MPS — which sharing mode</a></li>
+<li><a href="#eks">6. On Amazon EKS</a></li>
+<li><a href="#checklist">7. 2027 migration checklist</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#src">Sources checked</a></li>
+</ol></nav>
+
+<h2 id="what">1. What DRA changes compared with the device plugin</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Device plugin (classic)</th><th>DRA (v1.34 GA)</th></tr></thead>
+<tbody>
+<tr><td class="n">Request</td><td><code>resources.limits["nvidia.com/gpu"]: 1</code></td><td><code>ResourceClaim</code> / <code>ResourceClaimTemplate</code> referencing a DeviceClass</td></tr>
+<tr><td class="n">Advertisement</td><td>Integer count of extended resources</td><td>Rich attributes in <code>ResourceSlice</code> objects: model, memory, driver version, topology, MIG profile</td></tr>
+<tr><td class="n">Matching</td><td>Count only</td><td>CEL selectors on attributes (e.g. memory ≥ 40Gi, profile 1g.5gb)</td></tr>
+<tr><td class="n">GPU sharing</td><td>Static MIG, MPS, time-slicing (GA)</td><td>Dynamic MIG, MPS, time-slicing (alpha); static MIG by default</td></tr>
+<tr><td class="n">Minimum K8s</td><td>All supported versions</td><td>1.34</td></tr>
+<tr><td class="n">EKS Auto Mode</td><td>Not configurable</td><td>Supported on Kubernetes 1.36+; sharing features not available</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>The device plugin is not deprecated.</b> AWS states the NVIDIA device plugin remains fully supported on all Kubernetes versions for all EKS compute types. Move to DRA when you need property-based scheduling, MIG slice attributes or dynamic partitioning — not simply because it is newer.</p>
+
+<h2 id="install">2. Installing the NVIDIA DRA driver</h2>
+<p>The driver is distributed as a Helm chart from the Kubernetes registry and via the GPU Operator. A minimal install:</p>
+<pre><code>helm upgrade --install dra-driver-nvidia-gpu \
+  oci://registry.k8s.io/dra-driver-nvidia/charts/dra-driver-nvidia-gpu \
+  --namespace dra-driver-nvidia-gpu --create-namespace \
+  --set gpuResourcesEnabledOverride=true</code></pre>
+<p>Enable dynamic MIG by adding <code>--set featureGates.DynamicMIG=true</code>. The GPU kubelet plugin must restart for the change to apply (the Helm upgrade rolls it automatically). Prerequisites: Kubernetes 1.34+, and for MIG, NVIDIA data-centre GPUs from Ampere (A100, A30, H100 and newer) — Ampere cards must have MIG mode enabled before the driver starts, because they cannot toggle it without a GPU reset; Hopper and later enable MIG mode on demand.</p>
+<p>On Kubernetes v1.34–1.35 with Dynamic MIG, also enable the <code>DRAPartitionableDevices</code> feature gate on the kube-apiserver and kube-scheduler. On v1.36 and later it is enabled by default.</p>
+
+<h2 id="static">3. Static MIG: the safe path today</h2>
+<ul>
+  <li><b>Configure on the node first.</b> Use <code>mig-parted</code> or <code>nvidia-smi</code> to create the partitions, then start the driver. It discovers existing partitions and advertises each as a device in the node's ResourceSlice.</li>
+  <li><b>Discovery is a snapshot.</b> Partitions added or changed after the driver starts are not picked up until the GPU kubelet plugin restarts.</li>
+  <li><b>The stranding trap.</b> If MIG mode is enabled with no partitions configured, the driver advertises neither the full GPU nor any slices, and logs a warning — capacity silently disappears.</li>
+  <li><b>Workloads don't change.</b> The same <code>ResourceClaimTemplate</code> and pod manifests work in static and dynamic modes; only who creates the partition differs.</li>
+</ul>
+
+<h2 id="dynamic">4. Dynamic MIG (alpha): three phases</h2>
+<ol class="steps">
+  <li><b>Advertise every possible partition.</b> At startup the kubelet plugin enumerates all MIG profiles and valid placements on each GPU and advertises them in the ResourceSlice even though none exist yet. Shared counters per physical GPU track compute, memory and memory-slice usage so the scheduler never hands out two overlapping partitions.</li>
+  <li><b>Create on demand.</b> Once the scheduler allocates a partition to a pod, the plugin creates the MIG device when it prepares the pod's resources — enabling MIG mode if needed and creating the GPU instance and compute instance for the requested profile and placement.</li>
+  <li><b>Destroy when released.</b> When the claim is released the driver tears the MIG device down, using a node-local checkpoint to reclaim partitions left behind by a crash or partial preparation on restart.</li>
+</ol>
+<div class="warnbox"><b>Don't mix tools on dynamic MIG nodes.</b> With <code>DynamicMIG</code> enabled the driver manages partitions itself and destroys partitions it did not create when the kubelet plugin starts. Do not run <code>mig-parted</code> or <code>nvidia-smi mig</code> while the GPU kubelet plugin is running — manual changes conflict with the driver's partition state and can fail pod preparation or cleanup.</div>
+
+<h2 id="sharing">5. MIG vs time-slicing vs MPS — which sharing mode</h2>
+<div class="tbl"><table>
+<thead><tr><th>Mode</th><th>Isolation</th><th>DRA status</th><th>Use when</th></tr></thead>
+<tbody>
+<tr><td class="n">MIG</td><td>Hardware-level: dedicated compute engines, memory bandwidth, L2 cache</td><td>Static default; Dynamic alpha</td><td>Predictable, isolated slices for concurrent workloads on one GPU (inference replicas, multi-tenant)</td></tr>
+<tr><td class="n">MPS</td><td>Process-level sharing, no hardware isolation</td><td>Alpha (mutually exclusive with DynamicMIG)</td><td>Several small kernels sharing one GPU where MIG profiles don't fit</td></tr>
+<tr><td class="n">Time-slicing</td><td>Least isolation; no effect on MIG devices</td><td>Alpha in DRA; GA on device plugin</td><td>Development, oversubscription, batch</td></tr>
+<tr><td class="n">MIG slice + MPS</td><td>Slice is isolated; MPS shares inside the slice</td><td>Supported; time-slicing on slices lacks interval config</td><td>Fine-grained packing inside one MIG slice</td></tr>
+</tbody></table></div>
+
+<h2 id="eks">6. On Amazon EKS</h2>
+<p>EKS documents both options side by side. The DRA driver requires Kubernetes 1.34+ and works with EKS Auto Mode (1.36+), Karpenter, managed node groups and self-managed nodes on AL2023 (NVIDIA) or Bottlerocket AMIs. GPU sharing features (Dynamic MIG, MPS, time-slicing) are alpha and <b>not available in EKS Auto Mode</b>. If you rely on static MIG, MPS or time-slicing today, AWS recommends the static DRA configuration or the device plugin. EKS Auto Mode does not expose device-plugin configuration at all.</p>
+
+<h2 id="checklist">7. 2027 migration checklist</h2>
+<ol class="steps">
+  <li><b>Upgrade the control plane to 1.34+</b> (1.36+ if you want <code>DRAPartitionableDevices</code> on by default).</li>
+  <li><b>Decide static vs dynamic MIG.</b> Static for production now; dynamic only if you can accept alpha gates and a rollback plan.</li>
+  <li><b>Pre-partition MIG nodes</b> with <code>mig-parted</code> and verify each GPU has at least one partition (avoid the stranded-GPU state).</li>
+  <li><b>Enforce Ampere MIG mode before driver start.</b> A100/A30 cannot toggle MIG without a reset.</li>
+  <li><b>Write ResourceClaimTemplates with CEL selectors</b> (memory, profile, GPU model) rather than counts.</li>
+  <li><b>Keep the device plugin</b> for workloads that only need whole GPUs; both can coexist during migration.</li>
+  <li><b>On EKS, confirm the compute type.</b> Auto Mode supports DRA on 1.36+ but not GPU sharing features.</li>
+  <li><b>Monitor ResourceSlices</b> for advertised capacity versus node capacity to catch partition drift.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is Kubernetes DRA stable in 2027?</summary><p>Yes. DRA graduated to general availability in Kubernetes v1.34 (September 2025), is enabled by default and uses the stable v1 API. Beta DRA features are also enabled by default, and the project says there will be no breaking changes to DRA.</p></details>
+  <details><summary>What Kubernetes version does the NVIDIA DRA driver need?</summary><p>Kubernetes 1.34 or newer. On EKS, DRA works with Auto Mode (Kubernetes 1.36+), Karpenter, managed node groups and self-managed nodes.</p></details>
+  <details><summary>What is the difference between static and dynamic MIG in DRA?</summary><p>Static MIG requires the node administrator to pre-create partitions with mig-parted or nvidia-smi; it is enabled by default with no feature gate. Dynamic MIG lets the driver create and destroy partitions on demand from a workload's claim; it is alpha behind the DynamicMIG feature gate and cannot be combined with PassthroughSupport, NVMLDeviceHealthCheck or MPSSupport.</p></details>
+  <details><summary>Why does my MIG-enabled GPU show no allocatable capacity?</summary><p>If MIG mode is enabled but no partitions are configured, the driver advertises neither the full GPU nor any slices for it and logs a warning. Create partitions with mig-parted, or enable Dynamic MIG.</p></details>
+  <details><summary>Should I replace the NVIDIA device plugin with DRA?</summary><p>Not necessarily. The device plugin remains fully supported and covers whole-GPU workloads well. DRA adds property-based scheduling via ResourceSlice attributes, MIG slice attributes and dynamic partitioning; the sharing features in DRA are still alpha on EKS.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://kubernetes.io/blog/2025/09/01/kubernetes-v1-34-dra-updates/" target="_blank" rel="noopener nofollow">Kubernetes — v1.34: DRA has graduated to GA (1 Sep 2025)</a><span class="d">GA of DRA core, v1 API, enabled by default, no breaking changes</span></li>
+  <li><a class="t" href="https://dra-driver-nvidia-gpu.sigs.k8s.io/docs/guides/gpu-allocation/mig/" target="_blank" rel="noopener nofollow">NVIDIA DRA Driver — MIG (Multi-Instance GPU) guide (29 Jun 2026)</a><span class="d">mig.nvidia.com DeviceClass, attributes, DynamicMIG gate, KEP-4815, limitations</span></li>
+  <li><a class="t" href="https://dra-driver-nvidia-gpu.sigs.k8s.io/docs/concepts/gpu-allocation/" target="_blank" rel="noopener nofollow">NVIDIA DRA Driver — GPU allocation concepts</a><span class="d">gpu.nvidia.com vs mig.nvidia.com, static vs dynamic MIG mechanics</span></li>
+  <li><a class="t" href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/dra-intro-install.html" target="_blank" rel="noopener nofollow">NVIDIA GPU Operator — Use the DRA driver</a><span class="d">Installation, alpha DynamicMIG vs MIG Manager</span></li>
+  <li><a class="t" href="https://docs.aws.amazon.com/eks/latest/userguide/device-management-nvidia-dra-device-plugin.html" target="_blank" rel="noopener nofollow">Amazon EKS — Use the NVIDIA DRA driver or device plugin on EKS</a><span class="d">Version requirements, compute types, EKS Auto Mode support, DRA vs device plugin feature table</span></li>
+  <li><a class="t" href="https://github.com/kubernetes-sigs/dra-driver-nvidia" target="_blank" rel="noopener nofollow">kubernetes-sigs/dra-driver-nvidia — repository and Helm chart</a><span class="d">Chart location and feature gates</span></li>
+</ul>
+
+<h2 id="related">Related guides</h2><div class="gcards">
+<a class="gcard" href="en-vllm-sglang-kubernetes-production-gpu-sharing-autoscaling-2026.html"><span class="gcat">AI·개발</span><span class="gt">Running vLLM &amp; SGLang on Kubernetes in Production: GPU Sharing (MIG/MPS), KV-Cache Routing &amp; Autoscaling (2026–2027)</span><span class="gd">Production stack for vLLM v0.34 and SGLang v1.0: vLLM Router (Rust; round_rob…</span></a>
+<a class="gcard" href="en-gpu-orchestration-kubernetes-runai-openshift-ai-nvidia-ai-enterprise-2026.html"><span class="gcat">AI·개발</span><span class="gt">GPU Orchestration on Kubernetes in 2027: NVIDIA Run:ai (Open Source), OpenShift AI and NVIDIA AI Enterprise — Licensing and Utilisation Math</span><span class="gd">NVIDIA open-sourced the complete Run:ai 3.0 platform on 13 October 2026 and r…</span></a>
+<a class="gcard" href="en-gpu-cluster-idle-utilization-scheduling-slurm-kueue-2027.html"><span class="gcat">AI·개발</span><span class="gt">GPU Idle Time Is the Bill: Cluster Utilization Benchmarks and Slurm vs Kubernetes (Kueue) Scheduling in 2027</span><span class="gd">An 8× B300 node at $3.20 per GPU-hour costs $25.60/hour ($18,688/month) wheth…</span></a>
+<a class="gcard" href="en-nvidia-ai-enterprise-nim-licensing-cost-2027.html"><span class="gcat">AI·개발</span><span class="gt">NVIDIA AI Enterprise and NIM Licensing in 2027: $4,500 per GPU-Year, 5 Years for the Price of 4, $1,125 Inception Rate, $1/GPU-Hour Cloud and the Free 16-GPU Developer Limit</span><span class="gd">NVIDIA AI Enterprise — which includes enterprise-validated NIM inference micr…</span></a>
+</div>
+<h2 id="more">이 사이트의 다른 자료</h2><ul class="links"><li><a class="t" href="../">공공기관·지자체 경품 이벤트 전체 목록</a><span class="d">마감일·경품·참여 조건·확인된 정답을 매일 갱신합니다.</span></li><li><a class="t" href="../posts/">주제별 게시글</a><span class="d">퀴즈 정답, 경품 브랜드, 지역, 마감 시점별로 묶은 글</span></li><li><a class="t" href="./">가이드 전체</a><span class="d">AI·개발·웹 개발·지원사업 759편과 생활 가이드 2111편을 주제별 허브에서 볼 수 있습니다.</span></li></ul>
+
+<div class="disclaimer">This is an English-language technical reference compiled on 2026-12-30 (KST). Kubernetes feature gates and alpha APIs change between minor releases; confirm gate names and defaults against the docs for the exact Kubernetes version you run before rolling out.</div>
+
+<footer>
+  <p>공공기관 경품 이벤트 모음 · 생활 가이드 · 기준 2026-12-30 KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
+  <p><a href="../">이벤트 전체 목록</a> · <a href="../posts/">게시글</a> · <a href="../guides/">가이드 전체</a> · <a href="../sitemap.xml">sitemap.xml</a></p>
+  <p><a href="../about.html">소개</a> · <a href="../contact.html">문의</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p>
+</footer>
+<div data-clue-slot></div>
+<script async src="https://clue.ad/tag.js" data-site="site_mRuNT12fQ9xw" data-unit="unit_E9LRZjePjwo" data-lang="auto" data-max="3"></script>
+</div>
+</body>
+</html>
