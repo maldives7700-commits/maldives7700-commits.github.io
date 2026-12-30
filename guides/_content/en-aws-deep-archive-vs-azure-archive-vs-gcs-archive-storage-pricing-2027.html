@@ -1,0 +1,74 @@
+<p class="lead">Archive tiers are sold on a storage rate that is effectively the same everywhere and differ almost entirely in what it costs to read something back. <b>S3 Deep Archive and Azure Archive both charge $0.00099 per GB-month</b>, <b>Google Cloud Archive $0.0012</b>, and <b>Backblaze B2 $0.00695</b> with no retrieval fee at all. The break-even is a retrieval question, not a storage one.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · provider pricing pages and two dated archive comparisons (17 Nov–30 Dec 2026)</dd></div>
+  <div><dt>S3</dt><dd>Deep Archive <b>$0.00099/GB-mo</b>, 180-day min, Standard $0.02/GB in 12 h, Bulk $0.0025 in 48 h · Flexible $0.0036, 90-day min · Instant Retrieval $0.004, $0.03/GB</dd></div>
+  <div><dt>Azure</dt><dd>Archive <b>$0.00099/GB-mo</b> (East US LRS), 180-day min, Standard $0.02/GB up to 15 h, High Priority $0.10/GB; early deletion billed</dd></div>
+  <div><dt>Google</dt><dd>Archive <b>$0.0012/GiB-mo</b>, 365-day min, <b>$0.05/GiB</b> retrieval, online reads with no rehydration; Class B ops $0.05/1,000 after 50,000 free</dd></div>
+  <div><dt>Backblaze</dt><dd><b>$6.95/TB-mo</b> ($0.00695/GB), no minimum duration, no retrieval fee, egress free to 3× stored volume then $0.01/GB</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. The four archive classes</h2>
+<div class="tbl"><table>
+<thead><tr><th>Tier</th><th>Storage /GB-mo</th><th>Minimum duration</th><th>Retrieval</th><th>Restore time</th></tr></thead>
+<tbody>
+<tr><td class="n">S3 Glacier Deep Archive</td><td>$0.00099</td><td>180 days</td><td>$0.02 standard / $0.0025 bulk per GB</td><td>12 h / 48 h</td></tr>
+<tr><td class="n">Azure Blob Archive</td><td>$0.00099</td><td>180 days</td><td>$0.02 standard / $0.10 high priority</td><td>≤15 h / ≤1 h (small)</td></tr>
+<tr><td class="n">Google Archive</td><td>$0.0012</td><td>365 days</td><td>$0.05 per GiB</td><td>online, milliseconds</td></tr>
+<tr><td class="n">Backblaze B2</td><td>$0.00695</td><td>none</td><td>$0</td><td>instant</td></tr>
+<tr><td class="n">S3 Glacier Instant Retrieval</td><td>$0.004</td><td>90 days</td><td>$0.03 per GB</td><td>milliseconds</td></tr>
+</tbody></table></div>
+<p class="notebox">Per-object overhead is the hidden tax: S3 charges 40 KB of metadata per object on Flexible and Deep Archive and a 128 KB minimum billable object on Instant Retrieval, so a bucket of million 10 KB files pays far more than the per-GB rate suggests. Compact small files before archiving.</p>
+
+<h2 id="worked">2. Worked: 100 TB for a year, one 10 TB restore</h2>
+<div class="tbl"><table>
+<thead><tr><th>Tier</th><th>Storage (12 mo)</th><th>Restore</th><th>Total</th></tr></thead>
+<tbody>
+<tr><td class="n">S3 Deep Archive (standard)</td><td>$1,216.64</td><td>$204.80</td><td><b>$1,421.44</b></td></tr>
+<tr><td class="n">Azure Archive (standard)</td><td>$1,216.64</td><td>$204.80</td><td><b>$1,421.44</b> + requests</td></tr>
+<tr><td class="n">Google Archive</td><td>$1,474.56</td><td>$512.00</td><td><b>$1,986.56</b></td></tr>
+<tr><td class="n">Backblaze B2</td><td>$8,540.16</td><td>$0</td><td><b>$8,540.16</b></td></tr>
+<tr><td class="n">S3 Glacier Instant Retrieval</td><td>$4,915.20</td><td>$307.20</td><td><b>$5,222.40</b></td></tr>
+</tbody></table></div>
+<p>If you restore more than about 4% of the archive a month, Google's online reads and B2's zero retrieval fee start to win despite higher storage; if you restore once a year, Deep Archive or Azure Archive is unbeatable. Model the read pattern, then choose the tier.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>Compliance retention read once a year</b>: S3 Deep Archive or Azure Archive. Same $0.00099 rate; pick by which cloud already holds the data and whether a 12-hour restore is acceptable.</li>
+  <li><b>Archive that must stay queryable</b>: Google Archive or Glacier Instant Retrieval. You pay 4× the storage for millisecond access, which is still cheaper than keeping data in Standard.</li>
+  <li><b>Backups and media read unpredictably</b>: Backblaze B2. $6.95 per TB with no retrieval fee and free egress to Cloudflare, Fastly or bunny.net is the safest default for data you cannot predict.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does S3 Glacier Deep Archive cost?</summary><p>$0.00099 per GB-month in US East, about $0.99 per TB a month or $11.88 per TB a year, with a 180-day minimum duration, 40 KB of metadata billed per object and Standard restoration at $0.02 per GB within 12 hours or Bulk at $0.0025 within 48 hours.</p></details>
+  <details><summary>Which is cheaper, S3 Deep Archive or Azure Archive?</summary><p>The storage rate is identical at $0.00099 per GB-month and both have 180-day minimums and $0.02-per-GB standard retrieval. Azure adds a $0.10-per-GB high-priority option and bills early deletion; S3 adds request fees per 1,000 objects and 40 KB metadata per object.</p></details>
+  <details><summary>Can I read archived data immediately?</summary><p>Not on Deep Archive, Azure Archive or Glacier Flexible Retrieval — you must restore first. Glacier Instant Retrieval and Google Cloud Archive allow online reads, at $0.004 and $0.0012 per GB-month respectively; GCS Archive charges $0.05 per GiB to read.</p></details>
+  <details><summary>What happens if I delete before the minimum duration?</summary><p>You are billed for the remainder of the minimum: 180 days on Deep Archive and Azure Archive, 90 days on Glacier Flexible Retrieval and Instant Retrieval, 365 days on Google Archive. An object deleted on day 120 is billed for another 60.</p></details>
+  <details><summary>Is Backblaze B2 really cheaper overall?</summary><p>Only if you read rarely and store little. At $6.95 per TB-month it costs about 7× Deep Archive for storage, but it has no retrieval fee, no minimum duration and free egress up to three times stored volume — which makes it cheaper for anything you re-read more than a few times a year.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aws.amazon.com/s3/pricing/" target="_blank" rel="noopener nofollow">AWS — S3 pricing</a><span class="d">Glacier Deep Archive, Flexible and Instant Retrieval rates, retrieval modes, metadata overhead, Standard-IA minimums</span></li>
+  <li><a class="t" href="https://azure.microsoft.com/en-us/pricing/details/storage/blobs/" target="_blank" rel="noopener nofollow">Microsoft — Blob storage pricing</a><span class="d">Hot, Cool, Cold and Archive rates, early deletion periods, rehydration priority pricing</span></li>
+  <li><a class="t" href="https://cloud.google.com/storage/pricing" target="_blank" rel="noopener nofollow">Google Cloud — Cloud Storage pricing</a><span class="d">Standard, Nearline, Coldline and Archive rates, minimum durations, retrieval and operation charges</span></li>
+  <li><a class="t" href="https://www.backblaze.com/cloud-storage/pricing" target="_blank" rel="noopener nofollow">Backblaze — B2 pricing</a><span class="d">$6.95/TB-month, no minimums, free egress to 3× stored, API call classes</span></li>
+  <li><a class="t" href="https://backupstorageprices.com/archive-storage-comparison" target="_blank" rel="noopener nofollow">backupstorageprices — archive storage compared (checked Dec 2026)</a><span class="d">24 archive classes with minimum durations, retrieval prices, per-object overhead and break-even ratios</span></li>
+  <li><a class="t" href="https://hackceleration.com/labs/pricing-index/object-storage-pricing" target="_blank" rel="noopener nofollow">Hack'celeration — object storage price index</a><span class="d">Cross-provider per-TB rates, egress lines and minimums used for the worked table</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-s3-compatible-object-storage-ai-apps-pricing-2026.html">S3-Compatible Object Storage for AI Apps (2026–2027): R2 vs B2 vs S3 vs Wasabi vs OnPod vs Supabase Storage</a><span class="d">For 100GB stored and 50GB egress, Backblaze B2 costs $0.70, Cloudflare R2 (2027 rate) $3.02, AWS S3 $3.60, Wasabi $7.99 due to its 1TB minimum. R2…</span></li>
+<li><a class="t" href="en-cloud-backup-wasabi-backblaze-acronis-veeam-pricing-2026.html">Wasabi vs Backblaze B2 vs Acronis Cyber Protect vs Veeam in 2026: Cloud Backup Storage per TB, Egress and Restore Costs</a><span class="d">Vendor pages and comparisons dated May–December 2026. Backblaze B2: $6.95/TB/month since May 1, 2026 (was $6), first 10 GB free, standard API calls…</span></li>
+<li><a class="t" href="en-cloud-egress-cost-ai-apps-aws-gcp-azure-cloudflare-r2-2026.html">Cloud Egress Cost for AI Apps in 2027: AWS vs Google Cloud vs Azure vs Cloudflare R2 at 1, 10, 30 and 100 TB per Month</a><span class="d">Hyperscaler internet egress is $0.08–$0.12 per GB after a 100 GB free allowance (Google premium 1 GiB) — 1 TB/month costs AWS $83, Azure $78, Googl…</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,246 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,246 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

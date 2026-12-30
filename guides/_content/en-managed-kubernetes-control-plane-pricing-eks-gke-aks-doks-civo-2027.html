@@ -1,0 +1,65 @@
+<p class="lead">The control plane is the smallest line on a Kubernetes bill and the one that varies most: <b>$0</b> at DigitalOcean, Civo and Akamai, <b>$0.10 per cluster-hour</b> (about $73 a month) at EKS and GKE, and <b>$0.60</b> (about $438) if an EKS cluster falls out of standard support. For a three-node cluster the control plane decides whether the bill is $65 or $164.</p>
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · provider pricing pages and dated calculators (23–29 December 2026), 730-hour months</dd></div>
+  <div><dt>EKS</dt><dd><b>$0.10/cluster-hr</b> standard (14-month window) · <b>$0.60</b> Extended Support (+$0.50/hr ≈ $365/mo surcharge) · no free tier · nodes, EBS, LB, Auto Mode billed separately</dd></div>
+  <div><dt>GKE</dt><dd><b>$0.10/cluster-hr</b> (Standard and Autopilot) · <b>$74.40/mo credit</b> per billing account, one zonal cluster only · regional HA pays full fee</dd></div>
+  <div><dt>AKS</dt><dd>Free <b>$0</b> (no SLA) · Standard <b>$0.10/hr</b> (SLA) · Premium <b>$0.60/hr</b> (LTS) · VMs, disks, egress separate</dd></div>
+  <div><dt>Small clouds</dt><dd>DOKS free, HA $40/mo, nodes from $12 · Civo free, 3×2 vCPU/4 GB = <b>$65.18</b> · Akamai LKE free, HA $60/mo</dd></div>
+</dl></div>
+{{TOC}}
+<h2 id="board">1. Control-plane prices</h2>
+<div class="tbl"><table>
+<thead><tr><th>Service</th><th>Standard</th><th>Extended / LTS</th><th>Free credit</th><th>Compute model</th></tr></thead>
+<tbody>
+<tr><td class="n">Amazon EKS</td><td>$0.10/hr (~$73/mo)</td><td>$0.60/hr (~$438/mo)</td><td>None</td><td>EC2/Fargate nodes, EBS, LB</td></tr>
+<tr><td class="n">Google GKE</td><td>$0.10/hr</td><td>Channel schedules</td><td>$74.40/mo, one zonal cluster</td><td>VMs (Standard) or Pod requests (Autopilot)</td></tr>
+<tr><td class="n">Azure AKS</td><td>Free $0 / $0.10 Standard</td><td>$0.60 Premium LTS</td><td>Free tier for dev/test, no SLA</td><td>VMs, disks, egress</td></tr>
+<tr><td class="n">DigitalOcean DOKS</td><td>$0</td><td>HA add-on $40</td><td>Control plane free</td><td>Droplets from $12</td></tr>
+<tr><td class="n">Civo</td><td>$0</td><td>—</td><td>Control plane free, $250 first-month credit</td><td>Instances from $5.43/mo</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>The 6× trap.</b> EKS Extended Support and AKS Premium LTS both multiply the control-plane fee sixfold. For EKS that is $365 a month per cluster, more than three 2 vCPU nodes; a missed minor-version upgrade costs more than the compute it runs on.</p>
+<h2 id="worked">2. Worked: three nodes, 2 vCPU and 4 GB, 730 hours</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Control plane</th><th>Nodes</th><th>Total / month</th></tr></thead>
+<tbody>
+<tr><td class="n">Civo (3× Medium)</td><td>$0</td><td>$65.18</td><td><b>$65.18</b></td></tr>
+<tr><td class="n">DigitalOcean DOKS</td><td>$0 ($40 HA)</td><td>$72</td><td><b>$72 ($112 HA)</b></td></tr>
+<tr><td class="n">GKE (zonal, credit applied)</td><td>$0 net</td><td>~$73.38</td><td><b>≈ $93 incl. disks</b></td></tr>
+<tr><td class="n">EKS</td><td>$73</td><td>~$91.10</td><td><b>$164.10</b></td></tr>
+<tr><td class="n">AKS Standard</td><td>$73</td><td>$91.10</td><td><b>$164.10</b></td></tr>
+</tbody></table></div>
+<p>At six nodes (8 GB) the pattern holds but the gap grows in absolute terms: EKS $437, GKE $293 zonal or $367 regional, AKS $377, DOKS $288, Civo $260.72. Load balancers, egress and disks are excluded and add $20–$60 to any of them.</p>
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>Small teams and side projects</b>: DigitalOcean, Civo or Akamai. Free control planes and cheap nodes make a real cluster cheaper than two EKS control planes.</li>
+  <li><b>AWS-native estate</b>: EKS, but automate version upgrades. Extended Support at $0.60 an hour is the most expensive mistake in this table.</li>
+  <li><b>Autopilot-style operations</b>: GKE Autopilot bills Pod requests rather than nodes; the $74.40 credit covers one zonal cluster, so do not assume it applies to a regional setup.</li>
+</ul>
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much is the EKS control plane in 2027?</summary><p>$0.10 per cluster-hour, about $73 a month at 730 hours, on standard Kubernetes version support. Clusters older than the 14-month standard window move to Extended Support at $0.60 per cluster-hour, about $438 a month, a $365 monthly surcharge per cluster.</p></details>
+  <details><summary>Does GKE's credit cover a regional cluster?</summary><p>No. The $74.40 monthly credit per billing account applies to one zonal cluster in Standard or Autopilot mode. Regional multi-zone clusters pay the full $0.10 per cluster-hour, which is why a regional HA cluster costs about $367 a month at six 8 GB nodes.</p></details>
+  <details><summary>Is AKS free tier usable in production?</summary><p>It carries no financially backed uptime SLA, so it suits development and staging. Production clusters should use the Standard tier at $0.10 per cluster-hour, which adds the SLA; Premium at $0.60 adds long-term support versions.</p></details>
+  <details><summary>What is the cheapest managed Kubernetes for three nodes?</summary><p>Civo at $65.18 a month with a free control plane and unlimited data transfer, then DigitalOcean at $72 and Akamai LKE at $72. Google's zonal GKE lands near $93 with disks. EKS and AKS Standard are about $164 because of the $73 control plane.</p></details>
+  <details><summary>Do node prices include storage and load balancers?</summary><p>No. Every provider bills node disks, load balancers and egress separately, typically $20–$60 a month for a small production cluster. DigitalOcean includes 2,000 GiB of outbound transfer; AWS, Azure and Google bill egress per GB.</p></details>
+</div>
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aws.amazon.com/eks/pricing/" target="_blank" rel="noopener nofollow">AWS — EKS pricing</a><span class="d">$0.10 standard and $0.60 Extended Support per cluster-hour, separate node and add-on billing</span></li>
+  <li><a class="t" href="https://cloud.google.com/kubernetes-engine/pricing" target="_blank" rel="noopener nofollow">Google Cloud — GKE pricing</a><span class="d">$0.10 cluster-hour, $74.40 zonal credit, Autopilot versus Standard billing</span></li>
+  <li><a class="t" href="https://azure.microsoft.com/en-us/pricing/details/kubernetes-service/" target="_blank" rel="noopener nofollow">Microsoft — AKS pricing</a><span class="d">Free, Standard and Premium tiers with SLA and LTS notes</span></li>
+  <li><a class="t" href="https://www.digitalocean.com/pricing/kubernetes" target="_blank" rel="noopener nofollow">DigitalOcean — Kubernetes pricing</a><span class="d">Free control plane, $40 HA, node prices from $12</span></li>
+  <li><a class="t" href="https://www.rakibulinux.com/blogs/managed-kubernetes-cost-2026-eks-gke-aks-doks-k3s" target="_blank" rel="noopener nofollow">Rakibul Islam — managed Kubernetes cost (25 Dec 2026)</a><span class="d">3-node and 6-node totals for EKS, GKE, AKS, DOKS, Akamai, Civo and k3s</span></li>
+  <li><a class="t" href="https://wheretodeploy.com/kubernetes-cost-calculator" target="_blank" rel="noopener nofollow">WhereToDeploy — Kubernetes cost calculator (29 Dec 2026)</a><span class="d">Per-provider cluster totals including disks, IPv4 and load balancer lines</span></li>
+</ul>
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-karpenter-gpu-autoscaling-eks-nodepool-cost-2027.html">Karpenter GPU Autoscaling on EKS in 2027: NodePool Limits, Balanced vs WhenEmpty Consolidation and Spot Interruption Handling</a><span class="d">A GPU NodePool without spec.limits can launch dozens of 8-GPU p5 nodes; WhenEmpty consolidation never removes an idle GPU node that still runs a Da…</span></li>
+<li><a class="t" href="en-kubernetes-gateway-api-migration-ingress-nginx-retirement-2026.html">Migrating from Ingress-NGINX to Gateway API After the March 2026 Retirement: Step-by-Step Checklist (2026)</a><span class="d">Checked 2026-12-20. Ingress-NGINX retired March 2026: last releases 2026-03-19 (controller v1.15.1, v1.14.5, v1.13.9; Helm 4.15.1/4.14.5/4.13.9), r…</span></li>
+<li><a class="t" href="en-vllm-sglang-kubernetes-production-gpu-sharing-autoscaling-2026.html">Running vLLM &amp; SGLang on Kubernetes in Production: GPU Sharing (MIG/MPS), KV-Cache Routing &amp; Autoscaling (2026–2027)</a><span class="d">Production stack for vLLM v0.34 and SGLang v1.0: vLLM Router (Rust; round_robin/random/consistent_hash/power_of_two/cache_aware/kv_aware, P/D group…</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,246 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,246 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Prices are USD list rates before tax, 730-hour months, excluding disks, load balancers, egress and support. Regional rates vary.</div>

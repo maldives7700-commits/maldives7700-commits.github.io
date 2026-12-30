@@ -1,0 +1,71 @@
+<p class="lead">Log pricing depends entirely on whether indexing is a separate SKU. <b>Datadog</b> charges $0.10 per GB to ingest and $1.70 per million events to index, which makes full indexing cost about $1.80 per GB; <b>Better Stack</b> charges $0.15 per GB and searches everything; <b>Axiom</b> gives away a terabyte. Two hundred gigabytes a month ranges from <b>$28 to $360</b>.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · vendor pricing pages read 5–24 December 2026</dd></div>
+  <div><dt>Axiom</dt><dd>Personal free 500 GB/mo, 30 days · Cloud <b>$25/mo</b> with 1 TB loading, then <b>$0.12/GB</b> · storage 100 GB incl then $0.03/GB-mo · query 100 GB-h incl then $0.20/GB-h</dd></div>
+  <div><dt>Better Stack</dt><dd>Free 3 GB, 3 days · <b>$0.15/GB</b> US ($0.10 EU, $0.35 SG) · retention <b>$0.08/GB-mo</b> · own bucket $250/mo ($208 yearly) · query boost $0.001/GB scanned</dd></div>
+  <div><dt>Grafana Cloud</dt><dd>Pro $19/mo · 50 GB free, 14 days · ~<b>$0.05/GB</b> processing + <b>$0.40/GB</b> written · 30-day retention $0.10/GB</dd></div>
+  <div><dt>Datadog</dt><dd>Ingest <b>$0.10/GB</b> · Standard indexing <b>$1.70/M events</b> annual ($2.55 on demand), 15 days · Flex from $0.60/M stored · rehydration $0.10/GB</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Meters</h2>
+<div class="tbl"><table>
+<thead><tr><th>Platform</th><th>Ingest</th><th>Search/index</th><th>Retention</th><th>200 GB/mo</th></tr></thead>
+<tbody>
+<tr><td class="n">Axiom</td><td>1 TB included, then $0.12/GB</td><td>included (query compute separate)</td><td>+$0.03/GB-mo over 100 GB</td><td><b>$28</b></td></tr>
+<tr><td class="n">Better Stack</td><td>$0.15/GB</td><td>included; boost $0.001/GB scanned</td><td>+$0.08/GB-mo</td><td><b>$46</b></td></tr>
+<tr><td class="n">Grafana Cloud</td><td>~$0.55/GB combined</td><td>included</td><td>30 days, $0.10/GB</td><td><b>$101.50</b></td></tr>
+<tr><td class="n">Datadog (index all)</td><td>$0.10/GB + $1.70/M events</td><td>indexing is the meter</td><td>15 days</td><td><b>$360</b></td></tr>
+</tbody></table></div>
+<p class="notebox">At 1 KB per event a gigabyte is about a million events, so Datadog's $1.70 per million events is $1.70 per GB — 17 times its ingest price. The lever is sampling and exclusion filters, not the ingest rate.</p>
+
+<h2 id="worked">2. Worked: 200 GB and 2 TB a month</h2>
+<div class="tbl"><table>
+<thead><tr><th>Volume</th><th>Axiom</th><th>Better Stack</th><th>Grafana Pro</th><th>Datadog (10% indexed)</th></tr></thead>
+<tbody>
+<tr><td class="n">200 GB</td><td><b>$28</b></td><td>$46</td><td>$101.50</td><td>$54</td></tr>
+<tr><td class="n">2 TB</td><td><b>$202</b></td><td>$460</td><td>$1,091.50</td><td>$540</td></tr>
+<tr><td class="n">2 TB, full index</td><td>$202</td><td>$460</td><td>$1,091.50</td><td>$3,600</td></tr>
+</tbody></table></div>
+<p>Full indexing on Datadog is 7–18× the alternatives; disciplined indexing of 10% brings it in line with the rest. If you need to search everything all the time, a columnar store like Axiom or ClickHouse is structurally cheaper than an event-indexed one.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>High volume, occasional queries</b>: Axiom. A terabyte for $25 with query compute metered separately suits services that write far more than they read.</li>
+  <li><b>Logs and traces together with hosting in your own bucket</b>: Better Stack at $0.15 per GB with $250 own-bucket hosting, or Grafana Cloud if you already run the stack.</li>
+  <li><b>Logs next to APM and dashboards</b>: Datadog, but plan exclusion filters before onboarding. Indexing everything is the single most common observability overspend.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Datadog charge for logs?</summary><p>$0.10 per GB ingested plus $1.70 per million events indexed on annual billing ($2.55 on demand) for 15-day retention. Flex Logs start at $0.60 per million events stored, and rehydrating archived logs costs $0.10 per GB scanned.</p></details>
+  <details><summary>Why is Axiom so much cheaper?</summary><p>It includes 1 TB of data loading in a $25 monthly platform fee and charges $0.12 per GB beyond that, with query compute metered separately. There is no separate indexing SKU, so all loaded data is queryable in APL from day one.</p></details>
+  <details><summary>Should I index every log line?</summary><p>No. Indexing 10% of a 2 TB stream cuts Datadog from $3,600 to $540 a month. Send everything to cheap storage and index only the fields and services you alert on.</p></details>
+  <details><summary>What is Better Stack's own-bucket option?</summary><p>For $250 a month ($208 billed yearly) Better Stack keeps log data in your S3-compatible bucket in ClickHouse Native format, while still charging $0.15 per GB for ingestion. Useful for long retention and data-residency requirements.</p></details>
+  <details><summary>How does CloudWatch compare?</summary><p>CloudWatch Logs is $0.50 per GB to ingest with $0.030 per GB-month storage and $0.005 per GB scanned for Insights. That is cheaper than Datadog full indexing and dearer than Axiom, Better Stack or Grafana at volume.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.datadoghq.com/pricing/?product=log-management" target="_blank" rel="noopener nofollow">Datadog — Log Management pricing</a><span class="d">Ingest, indexing, Flex Logs and rehydration rates by retention</span></li>
+  <li><a class="t" href="https://axiom.co/pricing" target="_blank" rel="noopener nofollow">Axiom — Pricing</a><span class="d">$25 platform fee with 1 TB included, $0.12/GB beyond, storage and query compute</span></li>
+  <li><a class="t" href="https://betterstack.com/pricing" target="_blank" rel="noopener nofollow">Better Stack — Pricing</a><span class="d">Ingest rates by region, retention, own-bucket hosting, query boost</span></li>
+  <li><a class="t" href="https://grafana.com/pricing/" target="_blank" rel="noopener nofollow">Grafana — Pricing</a><span class="d">Pro platform fee, 50 GB logs included, processing and writing rates</span></li>
+  <li><a class="t" href="https://www.devtoolreviews.com/reviews/log-management-pricing-datadog-vs-grafana-cloud-vs-better-stack-vs-axiom-vs-cloudwatch-2026" target="_blank" rel="noopener nofollow">DevToolReviews — log management pricing (14 Dec 2026)</a><span class="d">200 GB and 2 TB worked bills and the excluded-line caveats</span></li>
+  <li><a class="t" href="https://send2bucket.com/docs/compare/better-stack-alternatives/" target="_blank" rel="noopener nofollow">Send2Bucket — Better Stack alternatives (5 Dec 2026)</a><span class="d">Better Stack and Axiom meter detail, own-bucket pricing, 1 TB and 10 TB tables</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-aws-cloudwatch-vs-google-cloud-monitoring-vs-azure-monitor-pricing-2027.html">Native Cloud Observability Pricing in 2027: CloudWatch ($0.50/GB logs), Google Cloud Logging ($0.50/GiB) and Azure Monitor ($2.30/GB Analytics, $0.50 Basic, $0.05 Auxiliary) — 1 TB of Logs Costs $50 to $2,300</a><span class="d">December 2026 list prices in US regions. AWS CloudWatch: application and custom logs $0.50 per GB ingested, vended logs $0.50 per GB falling to $0.…</span></li>
+<li><a class="t" href="en-error-tracking-apm-pricing-sentry-datadog-new-relic-grafana-2027.html">Error Tracking and APM Pricing in 2027: Sentry ($26), Datadog ($15/host + $31 APM), New Relic ($0.40/GB) and Grafana Cloud ($19 + usage) — A 50-Node Bill ($3,216 vs $4,650 vs $6,650)</a><span class="d">December 2026 list prices: Sentry Developer free (5,000 errors), Team $26/mo annual ($29 monthly) for 50,000 errors, 5M spans, 50 replays and 5 GB…</span></li>
+<li><a class="t" href="en-ai-agent-observability-guardrails-eval-pricing-2026.html">AI Agent Observability, Guardrails &amp; Eval Platforms Pricing Comparison (2026–2027): Langfuse vs Braintrust vs Arize AX vs Datadog Agent Observability</a><span class="d">December 2026 list prices for agent observability, evals and guardrails: Langfuse Hobby 50,000 units/Core $29/Pro $199 (MIT self-host); Braintrust…</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,246 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,246 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

@@ -1,0 +1,72 @@
+<p class="lead">Video APIs price three things — encoding, storage and delivery — and only one of them usually matters. Viewing is 90–99% of the bill, so <b>Mux</b>'s 100,000 free delivered minutes and <b>Cloudflare Stream</b>'s $1 per 1,000 minutes decide far more than the encoding rate.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · vendor pricing pages and dated comparisons (8–19 December 2026)</dd></div>
+  <div><dt>Mux</dt><dd>Encoding <b>$0.03125/min</b> (Plus, 1080p), free on Basic · storage $0.003/min-mo with 40–60% cold discounts · delivery <b>$0.001/min</b> after <b>100,000 free</b> + $20 credit</dd></div>
+  <div><dt>Cloudflare Stream</dt><dd>Storage <b>$5 per 1,000 min</b> prepaid · delivery <b>$1 per 1,000 min</b> · ingress, encoding and bandwidth included · no ongoing free allowance</dd></div>
+  <div><dt>Amazon IVS</dt><dd>Input $0.20/hr Basic, $0.85 Advanced HD, $2.00 Standard · output <b>$0.036 SD / $0.072 HD / $0.144 Full HD</b> per viewer-hour to 10,000 hours · 12-month free tier</dd></div>
+  <div><dt>api.video</dt><dd>Encoding free to 4K · storage from <b>$0.00285/min-mo</b> · delivery from <b>$0.0017/min</b> · sandbox only (30-second watermarked clips)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Rates</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Encoding</th><th>Storage</th><th>Delivery</th><th>100,000 min</th></tr></thead>
+<tbody>
+<tr><td class="n">Mux (Plus)</td><td>$0.03125/min</td><td>$0.003/min-mo</td><td>$0.001/min after 100,000 free</td><td><b>≈ $0</b> delivery</td></tr>
+<tr><td class="n">Cloudflare Stream</td><td>included</td><td>$5/1,000 min</td><td>$1/1,000 min</td><td><b>$105</b> (1 block + delivery)</td></tr>
+<tr><td class="n">api.video</td><td>free</td><td>$0.00285/min-mo</td><td>$0.0017/min</td><td><b>≈ $203</b></td></tr>
+<tr><td class="n">AWS IVS (Full HD)</td><td>$0.144/viewer-hour output</td><td>n/a</td><td>$0.144/viewer-hour</td><td><b>$240</b> output only</td></tr>
+</tbody></table></div>
+<p class="notebox">Mux's free allowance matches what Cloudflare charges $100 for and api.video $170 for. Below 100,000 delivered minutes a month, Mux is effectively free apart from the $20 credit limit — which is why it dominates early-stage video products.</p>
+
+<h2 id="worked">2. Worked: a weekly two-hour stream to 500 viewers</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Input</th><th>Delivery</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">Mux (1080p Plus)</td><td>480 min × $0.03125 = $15</td><td>140,000 × $0.001 = $140</td><td><b>$155</b></td></tr>
+<tr><td class="n">AWS IVS (Advanced HD)</td><td>8 h × $0.85 = $6.80</td><td>4,000 viewer-hours × $0.072 = $288</td><td><b>$294.80</b></td></tr>
+<tr><td class="n">AWS IVS (Basic, SD)</td><td>$1.60</td><td>4,000 × $0.036 = $144</td><td><b>$145.60</b></td></tr>
+<tr><td class="n">Cloudflare Stream</td><td>included</td><td>240,000 ÷ 1,000 × $1 = $240</td><td><b>$240</b></td></tr>
+</tbody></table></div>
+<p>Input is 1–10% of the bill; viewing is the rest. That is why per-viewer rates and free delivery allowances matter more than encoding prices, and why simulcasting ($0.02 per minute per target on Mux) adds real money at scale.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>On-demand product video</b>: Mux. 100,000 free delivered minutes, cold-storage discounts and playback analytics make it the default for startups.</li>
+  <li><b>Zero-egress, simple two-meter billing</b>: Cloudflare Stream. $5 per 1,000 minutes stored and $1 per 1,000 delivered, with encoding included and no per-GB line.</li>
+  <li><b>Live-only inside AWS</b>: IVS. Input hours plus viewer hours, no on-demand storage, and a 12-month free tier to prototype.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Mux cost?</summary><p>Basic encoding is free and Plus is $0.03125 per input minute at 1080p. Storage is $0.003 per minute a month with discounts for unplayed assets, delivery is $0.001 per minute after 100,000 free minutes and a $20 monthly credit. Live requires Plus or Premium.</p></details>
+  <details><summary>How does Cloudflare Stream bill?</summary><p>$5 per 1,000 minutes of stored video, prepaid in blocks, and $1 per 1,000 minutes delivered. Ingress, encoding and bandwidth are included, there is no ongoing free allowance, and WebRTC delivery has been billed as delivered minutes since October 2026.</p></details>
+  <details><summary>What does AWS IVS charge?</summary><p>Input per channel type from $0.20 an hour (Basic) to $2.00 (Standard), and output per viewer-hour at $0.036 SD, $0.072 HD or $0.144 Full HD for the first 10,000 hours a month in North America. New accounts get 5 input hours and 100 SD output hours monthly for 12 months.</p></details>
+  <details><summary>Which is cheapest for 100,000 minutes?</summary><p>Cloudflare Stream at about $105 and Mux at effectively $0 in delivery terms if the volume is within its free allowance, against api.video's $203 and IVS's $240 of output alone. At 1 million minutes the free allowances stop mattering and the per-unit rates converge.</p></details>
+  <details><summary>Do I need DRM?</summary><p>Only for premium content. Mux charges $100 a month plus $0.003 per play for media-grade DRM; the others offer signed URLs and token authentication, which is enough for most course or internal video.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.mux.com/pricing/video" target="_blank" rel="noopener nofollow">Mux — Video pricing</a><span class="d">Encoding, storage, delivery rates, free minutes, DRM and simulcast prices</span></li>
+  <li><a class="t" href="https://developers.cloudflare.com/stream/pricing/" target="_blank" rel="noopener nofollow">Cloudflare — Stream pricing</a><span class="d">Storage blocks and delivered-minute rates, included encoding</span></li>
+  <li><a class="t" href="https://aws.amazon.com/ivs/pricing/" target="_blank" rel="noopener nofollow">AWS — IVS pricing</a><span class="d">Input and output rates by channel type and resolution, free tier</span></li>
+  <li><a class="t" href="https://badilhost.com/cloud-video-streaming-for-startups-compared-on-cost/" target="_blank" rel="noopener nofollow">badilhost — cloud video streaming compared (11 Dec 2026)</a><span class="d">Five-provider rate table and the free-allowance comparison</span></li>
+  <li><a class="t" href="https://json2video.com/video-api/video-streaming-api/" target="_blank" rel="noopener nofollow">json2video — live streaming APIs (18 Oct 2026)</a><span class="d">Weekly two-hour stream worked example across Mux, IVS and Cloudflare</span></li>
+  <li><a class="t" href="https://foxbulletin.com/best-video-api/" target="_blank" rel="noopener nofollow">FoxBulletin — video APIs at 100,000 minutes (19 Dec 2026)</a><span class="d">Per-provider cost at 100,000 minutes including api.video and IVS</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-video-hosting-platform-vimeo-wistia-brightcove-mux-2026.html">Vimeo vs Wistia vs Brightcove vs Mux in 2026: $9 to $400 a Month on Vimeo, $19–$319 on Wistia, Quote-Only Brightcove and $0.001/Minute Mux</a><span class="d">Checked 2026-12-21 (KST). Serplark (2026-11-30), goodlisticle (pricing checked 2026-12-07), Kinescope (2026-12-16), Dacast (2026-07-21), Hack'celer…</span></li>
+<li><a class="t" href="en-cloud-egress-cost-ai-apps-aws-gcp-azure-cloudflare-r2-2026.html">Cloud Egress Cost for AI Apps in 2027: AWS vs Google Cloud vs Azure vs Cloudflare R2 at 1, 10, 30 and 100 TB per Month</a><span class="d">Hyperscaler internet egress is $0.08–$0.12 per GB after a 100 GB free allowance (Google premium 1 GiB) — 1 TB/month costs AWS $83, Azure $78, Googl…</span></li>
+<li><a class="t" href="en-cdn-pricing-cloudflare-fastly-cloudfront-bunny-2027.html">CDN Pricing in 2027: Cloudflare (unmetered, $25 Pro), Bunny ($0.005–$0.01/GB), CloudFront ($15 flat Pro or $0.085/GB) and Fastly ($0.12/GB) — 10 TB Costs $0 to $1,217</a><span class="d">December 2026 list rates for North America/Europe: Cloudflare Free/Pro $25/mo ($20 annual)/Business $250 ($200 annual) with bandwidth unmetered and…</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,246 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,246 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

@@ -1,0 +1,87 @@
+<p class="lead">Four platforms dominate LLM tracing and evaluation in 2027, and they bill four different things: <b>LangSmith</b> charges a seat plus base traces, <b>Langfuse</b> charges <i>units</i> where a trace, an observation, a score and a facet result each count once, <b>Braintrust</b> charges processed gigabytes and scores, and <b>Arize AX</b> charges spans and ingested GB. The December 2026 list prices are <b>LangSmith Plus $39/seat/month</b> with 10,000 base traces, <b>Langfuse Core $29/month</b> with 100,000 units, <b>Braintrust Pro $249/month</b> with 5 GB and 50,000 scores, and <b>Arize AX Pro $50/month</b> with 50,000 spans and 10 GB. This guide puts the four boards side by side and works out what a 100,000-trace month actually costs on each.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · vendor pricing pages plus two dated cross-checks read 16–24 December 2026</dd></div>
+  <div><dt>LangSmith</dt><dd>Developer $0 (1 seat, 5,000 base traces) · Plus <b>$39/seat/mo</b> (10,000 base traces) · +<b>$5 per 1,000</b> base traces · 180-day retention +$2.50/1,000 · self-host Enterprise only</dd></div>
+  <div><dt>Langfuse</dt><dd>Hobby $0 (50,000 units, 30 days, 2 users) · Core <b>$29/mo</b> (100,000 units, 90 days) · Pro <b>$199/mo</b> (3 years) · Enterprise $2,499/mo · overage $8 → $6 per 100,000 units</dd></div>
+  <div><dt>Braintrust</dt><dd>Starter $0 (1 GB, 10,000 scores, 14 days) · Pro <b>$249/mo</b> (5 GB, 50,000 scores, 30 days) · overage $3/GB and $1.50 per 1,000 scores</dd></div>
+  <div><dt>Arize AX</dt><dd>Free (25,000 spans, 1 GB, 15 days) · Pro <b>$50/mo</b> (50,000 spans, 10 GB, 30 days) · overage $0.0008/span and $3/GB</dd></div>
+  <div><dt>Logfire</dt><dd>Team <b>$49/mo</b> for 10 million records and 5 seats, $2 per million after, spending cap available</dd></div>
+  <div><dt>Unit trap</dt><dd>A trace with one step and three scores is 1 unit (LangSmith), 5 units (Langfuse), 4 spans (Arize), or 300 scores per 100 traces (Braintrust)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. The four price boards (December 2026)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Platform</th><th>Free tier</th><th>Entry paid plan</th><th>Overage meter</th><th>Self-host</th></tr></thead>
+<tbody>
+<tr><td class="n">LangSmith</td><td>1 seat, 5,000 base traces/mo</td><td><b>$39/seat/mo</b>, 10,000 base traces</td><td>$5 per 1,000 base traces; +$2.50/1,000 for 180-day retention; seats billed monthly</td><td>Enterprise only</td></tr>
+<tr><td class="n">Langfuse</td><td>50,000 units, 30 days, 2 users</td><td><b>$29/mo</b>, 100,000 units, 90 days, unlimited users</td><td>$8 per 100,000 units to 1M, $7 to 10M, $6.50 to 50M, $6 above</td><td>Free (MIT core; ee/ commercial)</td></tr>
+<tr><td class="n">Braintrust</td><td>1 GB processed, 10,000 scores, 14 days</td><td><b>$249/mo</b>, 5 GB, 50,000 scores, 30 days</td><td>$4/GB and $2.50/1,000 scores on Starter; $3/GB and $1.50/1,000 on Pro</td><td>Enterprise hybrid (data plane)</td></tr>
+<tr><td class="n">Arize AX</td><td>25,000 spans, 1 GB, 15 days</td><td><b>$50/mo</b>, 50,000 spans, 10 GB, 30 days</td><td>$0.0008 per span, $3/GB</td><td>Phoenix open source (free)</td></tr>
+<tr><td class="n">Logfire</td><td>—</td><td><b>$49/mo</b>, 10M records, 5 seats</td><td>$2 per million records, capped</td><td>—</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Seats versus units.</b> A ten-person team on LangSmith Plus pays <b>$390 a month before a single extra trace</b>. The same ten people pay <b>$29</b> on Langfuse Core or <b>$249</b> on Braintrust Pro, because neither charges per person. If your team is growing faster than your traffic, that difference compounds.</p>
+
+<h2 id="units">2. What each vendor counts</h2>
+<ul>
+  <li><b>Langfuse unit</b> — one trace, one observation (span, generation or event), one score and one facet result each count once. Units created by Langfuse's own features, such as LLM-as-a-judge evaluators and experiments, count too. Payload size does not change the count, but many small tool calls accumulate units.</li>
+  <li><b>LangSmith base trace</b> — 0.005 LSU per base trace at $1 per LSU, i.e. $5 per 1,000. Extended retention adds 0.0025 LSU per trace ($2.50 per 1,000). Seats are charged on the 1st and removed seats are not credited; startups can apply for up to $10,000 in credits.</li>
+  <li><b>Braintrust processed data</b> — measured at ingestion, so deleting traces later does not reduce usage, and repeated message histories still count. Scores are the second meter; Loop and Patterns consume credits even when you bring your own model key.</li>
+  <li><b>Arize span</b> — a span is a unit of work inside a trace, so a four-step agent records four spans. GB is measured at ingestion; retention beyond 30 days is Enterprise.</li>
+</ul>
+
+<h2 id="worked">3. Worked cost: 100,000 traces, one step and three scores each</h2>
+<p>Assume 100,000 traces a month, about 20 KB per trace, one application step and three automated checks per trace. Model-grading tokens are excluded, as are longer retention and extra seats.</p>
+<div class="tbl"><table>
+<thead><tr><th>Platform</th><th>Arithmetic</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">Logfire Team</td><td>4 records per trace = 400,000, inside the 10M included</td><td><b>$49</b></td></tr>
+<tr><td class="n">Langfuse Core</td><td>1 trace + 1 step + 3 scores = 5 units → 500,000 units; 400,000 over 100,000 = 4 × $8 = $32, plus $29</td><td><b>$61</b></td></tr>
+<tr><td class="n">Arize AX Pro</td><td>4 spans per trace = 400,000; 350,000 over × $0.0008 = $280, plus $50; data inside 10 GB</td><td><b>$330</b></td></tr>
+<tr><td class="n">LangSmith Plus</td><td>90,000 extra traces × $5/1,000 = $450, plus one $39 seat</td><td><b>$489</b> (+$39 per extra seat)</td></tr>
+<tr><td class="n">Braintrust Pro</td><td>300,000 scores − 50,000 included = 250,000 × $1.50/1,000 = $375, plus $249; data 2 GB inside 5 GB</td><td><b>$624</b></td></tr>
+</tbody></table></div>
+<p>The spread is 13× between the cheapest and dearest bill for the same operation. It narrows fast when the workload changes shape: score one trace in ten and Braintrust falls back to its $249 base fee, while a LangSmith team that already pays for many seats can pass Langfuse's unit cost at a few million units.</p>
+
+<h2 id="choose">4. Choosing by workload</h2>
+<ol class="steps">
+  <li><b>Trace-heavy, score-light agents</b> (long tool chains, few evals): Langfuse or Logfire. Unit counting charges for tool-call volume; Logfire's 10M records cover a lot of steps for $49.</li>
+  <li><b>Eval-heavy AI product</b> (datasets, scorers, regressions on every prompt change): Braintrust. You pay for scores and data, not seats, and every plan has unlimited users.</li>
+  <li><b>LangChain/LangGraph shop that needs agent hosting beside tracing</b>: LangSmith. The per-seat fee is the cost of the integration, and extended retention is a per-trace add-on rather than a tier.</li>
+  <li><b>Self-hosting or data residency</b>: Langfuse (MIT core, free self-host, near-complete features) or Arize Phoenix. LangSmith self-hosting is Enterprise only.</li>
+  <li><b>Team-size sensitivity</b>: if you have more than roughly eight engineers, seat-billed LangSmith at $39 each costs more than Langfuse Pro at $199 for three years of retention. Do that arithmetic before the pilot, not after.</li>
+</ol>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does LangSmith cost in 2027?</summary><p>Developer is free with one seat and 5,000 base traces a month. Plus is $39 per seat a month with 10,000 base traces included, and extra traces cost $5 per 1,000 ($0.005 each). Keeping traces 180 days instead of 14 adds $2.50 per 1,000 traces. Enterprise is custom and is the only way to self-host.</p></details>
+  <details><summary>What is a Langfuse unit?</summary><p>One unit is one trace, observation (span, generation or event), score or facet result. A trace with one step and three scores is five units. Core includes 100,000 units a month for $29, and extra units cost $8 per 100,000 down to $6 above 50 million.</p></details>
+  <details><summary>Why is Braintrust cheaper for some teams and far dearer for others?</summary><p>Braintrust bills processed gigabytes and scores, not traces or seats. A team scoring every production request pays per 1,000 scores and grows quickly; a team that scores only experiments stays near the $249 Pro base fee, which covers 5 GB and 50,000 scores with unlimited users.</p></details>
+  <details><summary>Can I self-host any of these platforms?</summary><p>Langfuse's core is MIT-licensed and free to self-host, with the ee/ directory under a commercial licence. Arize Phoenix is open source and free to run yourself. LangSmith self-hosting requires Enterprise, and Braintrust offers hybrid deployment with your data plane on Enterprise.</p></details>
+  <details><summary>Does ingesting large prompts change the bill?</summary><p>On Langfuse, no — a record's unit count does not depend on payload size. On Braintrust and Arize AX, yes — both meter processed or ingested GB, so long message histories and large documents raise the bill directly. On LangSmith, retention and trace count drive it, not payload size.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.langchain.com/pricing" target="_blank" rel="noopener nofollow">LangChain — LangSmith pricing</a><span class="d">Developer $0/5,000 base traces, Plus $39/seat with 10,000 traces, $5 per 1,000 extra, extended retention add-on, Enterprise self-hosting</span></li>
+  <li><a class="t" href="https://langfuse.com/pricing" target="_blank" rel="noopener nofollow">Langfuse — Pricing</a><span class="d">Hobby/Core/Pro/Enterprise tiers, unit definition, graduated overage $8 → $6 per 100,000 units, Teams add-on $300</span></li>
+  <li><a class="t" href="https://www.braintrust.dev/pricing" target="_blank" rel="noopener nofollow">Braintrust — Pricing</a><span class="d">Starter free tier, Pro $249 with 5 GB and 50,000 scores, overage $3/GB and $1.50 per 1,000 scores, extended retention</span></li>
+  <li><a class="t" href="https://arize.com/pricing/" target="_blank" rel="noopener nofollow">Arize — Pricing (AX and Phoenix)</a><span class="d">Free 25,000 spans, Pro $50 with 50,000 spans and 10 GB, $0.0008 per span, Phoenix open source</span></li>
+  <li><a class="t" href="https://laminar.sh/article/llm-observability-pricing" target="_blank" rel="noopener nofollow">Laminar — LLM observability pricing (read 24 Dec 2026)</a><span class="d">Cross-check of the four boards, billing units and the 100,000-trace worked table</span></li>
+  <li><a class="t" href="https://lowob.com/research/llm-evaluation-platforms-compared/" target="_blank" rel="noopener nofollow">lowob — LLM evaluation pricing, 100k traces (read 28 Dec 2026)</a><span class="d">Second cross-check of LangSmith trace rate, Langfuse 5M-unit example and Braintrust credit mechanics</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-ai-agent-observability-guardrails-eval-pricing-2026.html">AI Agent Observability, Guardrails &amp; Eval Platforms Pricing Comparison (2026–2027): Langfuse vs Braintrust vs Arize AX vs Datadog Agent Observability</a><span class="d">December 2026 list prices for agent observability, evals and guardrails: Langfuse Hobby 50,000 units/Core $29/Pro $199 (MIT self-host); Braintrust…</span></li>
+<li><a class="t" href="en-llm-gateway-latency-overhead-benchmark-2026.html">LLM Gateway Latency Overhead Benchmark 2027: Cloudflare AI Gateway vs OpenRouter vs Kong vs LiteLLM — What 16,344 Measurements Show</a><span class="d">In the largest public test of LLM gateway latency (Edgee, 5–6 August 2026, 16,344 measurements from 43 regions), median time to first token for GPT…</span></li>
+<li><a class="t" href="en-ml-experiment-tracking-pricing-wandb-comet-clearml-mlflow-2027.html">ML Experiment Tracking Pricing in 2027: Weights &amp; Biases Pro ($60 flat for 10 seats) vs Comet ($19/user, 1,500 training hours) vs ClearML ($15/user) vs MLflow (free) — and Neptune's Shutdown</a><span class="d">December 2026 list prices: Weights &amp; Biases Free 5 seats and 5 GB, Pro $60/month flat for up to 10 seats and 100 GB (teams under 50 employees), sto…</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,246 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,246 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). All prices are USD list prices before tax and change with plan revisions and usage; retention, seats, model-grading tokens and self-hosting are excluded unless stated. Confirm the current plan and quota in each vendor's console before budgeting.</div>

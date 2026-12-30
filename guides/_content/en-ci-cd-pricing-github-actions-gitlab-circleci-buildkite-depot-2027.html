@@ -1,0 +1,75 @@
+<p class="lead">Linux CI minutes converged on <b>$0.006 a minute</b> — GitHub, CircleCI and Depot all land there — while GitLab charges <b>$0.01</b> and Buildkite <b>$0.008</b> for a 2 vCPU agent. The differences that decide the bill are the seat price, the included minutes and whether self-hosted runners are free.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · vendor pricing pages and dated rate tables (18 Nov–26 Dec 2026)</dd></div>
+  <div><dt>GitHub Actions</dt><dd>Linux 2-core <b>$0.006</b>, arm64 $0.005, 1-core $0.002, Windows $0.010, macOS $0.062 · Free 2,000 min · Team $4/user incl 3,000 min · Enterprise $21 incl 50,000 min · self-hosted free</dd></div>
+  <div><dt>GitLab</dt><dd>Small Linux $0.01 (factor 1), medium 4 vCPU $0.02, macOS $0.06 · Free 400 min · Premium $29/user incl 10,000 min · extra $10 per 1,000</dd></div>
+  <div><dt>CircleCI</dt><dd>Performance from $15/mo, 30,000 credits, 5 users · Docker medium 10 credits/min at $0.0006 · credits $15 per 25,000 · free 30,000 credits/mo</dd></div>
+  <div><dt>Buildkite / Depot</dt><dd>Buildkite $0.004/vCPU-min (Small $0.008), Pro $30/user incl 4,000 vCPU-min · Depot $20 Developer (2,000 min), $200 Startup, $0.00005/vCPU-second</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Per-minute rates and included allowances</h2>
+<div class="tbl"><table>
+<thead><tr><th>Platform</th><th>Linux 2 vCPU</th><th>Included</th><th>Seat price</th></tr></thead>
+<tbody>
+<tr><td class="n">GitHub Actions</td><td>$0.006</td><td>2,000 min free; 3,000 on Team</td><td>$4/user (Team), $21 (Enterprise)</td></tr>
+<tr><td class="n">GitLab CI</td><td>$0.01</td><td>400 free; 10,000 on Premium</td><td>$29/user annual</td></tr>
+<tr><td class="n">CircleCI</td><td>$0.006</td><td>30,000 credits (~3,000 min)</td><td>$15/mo, +$15 per extra user</td></tr>
+<tr><td class="n">Buildkite</td><td>$0.008</td><td>2,000 vCPU-min free; 4,000 on Pro</td><td>$30/active user</td></tr>
+<tr><td class="n">Depot</td><td>$0.006</td><td>2,000 min Developer, 20,000 Startup</td><td>$20 or $200/mo</td></tr>
+</tbody></table></div>
+<p class="notebox">GitLab's cost factor is the trap: a medium 4 vCPU runner consumes two compute minutes per minute of job time, and an xlarge six, so moving a pipeline to a bigger machine burns a 10,000-minute allowance three times faster without any price change.</p>
+
+<h2 id="worked">2. Worked: 10 developers, 10,000 Linux minutes</h2>
+<div class="tbl"><table>
+<thead><tr><th>Platform</th><th>Arithmetic</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">GitHub Team</td><td>$4 × 10 + 7,000 × $0.006</td><td><b>$82</b></td></tr>
+<tr><td class="n">CircleCI Performance</td><td>5 users included, 30,000 credits + extra packs</td><td><b>$117</b></td></tr>
+<tr><td class="n">GitLab Premium</td><td>$29 × 10, minutes inside 10,000</td><td><b>$290</b></td></tr>
+<tr><td class="n">Buildkite Pro</td><td>$30 × 10 + 6,000 vCPU-min × $0.004</td><td><b>$364</b></td></tr>
+<tr><td class="n">Depot Startup</td><td>$200 + compute inside 20,000 min</td><td><b>$200</b></td></tr>
+</tbody></table></div>
+<p>If you already have spare compute, self-hosted runners change everything: GitHub bills nothing per minute on self-hosted, Buildkite charges $3.50 an agent after ten and GitLab counts compute only on GitLab-hosted runners. The platform fee then becomes the only variable.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>GitHub-centric team</b>: GitHub Actions Team at $4 a seat. The included 3,000 minutes and $18 of compute cover most small repos, and self-hosted runners are free.</li>
+  <li><b>Heavy monorepo with caching needs</b>: Depot or self-hosted runners. $0.00005 per vCPU-second with remote caching cuts wall-clock and minute count together.</li>
+  <li><b>Compliance-heavy or self-hosted-first</b>: Buildkite. Per-agent pricing after the first ten is cheaper than per-minute at sustained volume.</li>
+  <li><b>Integrated DevSecOps</b>: GitLab Premium at $29, where the CI minutes are a smaller part of a broader licence.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does GitHub Actions cost per minute?</summary><p>$0.006 for a Linux 2-core x64 runner, $0.005 for arm64, $0.002 for 1-core, $0.010 for Windows and $0.062 for macOS. Private repos get 2,000 free minutes a month, standard runners are free on public repositories, and self-hosted runners carry no per-minute charge.</p></details>
+  <details><summary>Why is GitLab CI more expensive?</summary><p>A small Linux runner costs $0.01 a minute at cost factor 1, and Premium is $29 per user with 10,000 compute minutes. Larger runners multiply the cost factor — a 4 vCPU medium uses two minutes per minute — so the effective rate rises with machine size.</p></details>
+  <details><summary>How do CircleCI credits work?</summary><p>Performance includes 30,000 credits a month and five active users; additional users cost $15 each and credits sell at $15 per 25,000 ($0.0006 each). Docker medium at 2 vCPU uses 10 credits a minute, macOS M4 Pro medium 200.</p></details>
+  <details><summary>Is Buildkite cheaper than GitHub Actions?</summary><p>Only if you bring your own compute: hosted Linux is $0.004 per vCPU-minute, so a 2 vCPU agent is $0.008 a minute against GitHub's $0.006. Self-hosted agents cost nothing per minute, with Pro at $30 a user including ten agents and $3.50 for each extra.</p></details>
+  <details><summary>What is the cheapest way to run 10,000 Linux minutes?</summary><p>GitHub Actions Team at about $82 for ten developers, or Depot Startup at $200 with unlimited users. Self-hosted runners on a $20–$40 VM beat both if your volume is steady and you can maintain them.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://docs.github.com/en/billing/managing-billing-for-github-actions/about-billing-for-github-actions" target="_blank" rel="noopener nofollow">GitHub — Actions billing</a><span class="d">Per-minute SKU rates, included minutes by plan, free self-hosted runners</span></li>
+  <li><a class="t" href="https://about.gitlab.com/pricing/" target="_blank" rel="noopener nofollow">GitLab — Pricing</a><span class="d">Premium $29, compute minute allowances, extra minute pricing</span></li>
+  <li><a class="t" href="https://circleci.com/pricing/" target="_blank" rel="noopener nofollow">CircleCI — Pricing</a><span class="d">Performance plan, credits per minute by resource class, credit pack price</span></li>
+  <li><a class="t" href="https://buildkite.com/pricing" target="_blank" rel="noopener nofollow">Buildkite — Pricing</a><span class="d">Hosted agent per-vCPU rates, Pro inclusions, extra agent price</span></li>
+  <li><a class="t" href="https://www.devopsness.com/data/ci-cd-pricing" target="_blank" rel="noopener nofollow">devopsness — CI/CD pricing (18 Dec 2026)</a><span class="d">19 platforms' per-minute rates, 10,000-minute comparisons, free tiers and self-hosted rules</span></li>
+  <li><a class="t" href="https://devshot.co/blog/ci-cd-pricing-compared" target="_blank" rel="noopener nofollow">devshot — GitHub Actions vs CircleCI, GitLab, Buildkite (15 Oct 2026)</a><span class="d">10-developer/10,000-minute scenario totals used in the worked table</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-github-enterprise-vs-gitlab-premium-vs-bitbucket-premium-pricing-2027.html">GitHub vs GitLab vs Bitbucket in 2027: $21, $29 and $8 per User a Month — 50 Developers Cost $4,800 to $17,400 a Year</a><span class="d">December 2026 list prices for the three main source-code platforms. GitHub: Free with unlimited repos, Team $4 a user a month with 3,000 CI minutes…</span></li>
+<li><a class="t" href="en-playwright-ci-flaky-tests-sharding-github-actions-cost-2026.html">Playwright in CI in 2026: Sharding with --shard, Blob Report Merging, Browser Caching, Flaky Test Control and GitHub Actions Cost Math</a><span class="d">--shard=x/y with matrix shardIndex/shardTotal; fullyParallel balances at test level (otherwise whole files). Blob reporter on CI, upload blob-repor…</span></li>
+<li><a class="t" href="en-container-registry-pricing-ghcr-docker-hub-ecr-artifact-registry-2027.html">Container Registry Pricing for AI Images in 2027: GHCR Free, Docker Hub $9–$11/User, ECR $0.10/GB-Month and Artifact Registry — a 50 GB CUDA Image Bill</a><span class="d">As of December 2026 GHCR still charges nothing for container image storage and bandwidth (with at least one month's notice promised). Docker Hub is…</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,246 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,246 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

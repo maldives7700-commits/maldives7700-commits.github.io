@@ -1,0 +1,71 @@
+<p class="lead">Receiving email is cheaper than sending it, and the differences are in what your code gets: <b>Postmark</b> posts clean JSON with a stripped reply, <b>Mailgun</b> gives you routing rules by recipient or header, <b>SendGrid</b> posts form fields, and <b>Amazon SES</b> hands you raw MIME and nothing else. Ten thousand inbound emails a month ranges from <b>$0 to $49</b>.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · vendor pricing pages and dated inbound-API comparisons (26 Nov–18 Dec 2026)</dd></div>
+  <div><dt>Mailgun</dt><dd>Free 100/day, 1 route · Basic <b>$15/mo</b> 10,000 emails, 5 routes, $1.80/1,000 over · Foundation $35 50,000 · 25 MB, 8-hour retries, 3-day stored copies</dd></div>
+  <div><dt>Postmark</dt><dd>Inbound on Pro <b>$16.50/mo</b> for 10,000 ($1.30/1,000 over) and Platform $18 ($1.20) · JSON with StrippedTextReply · 35 MB attachments · 45-day retention</dd></div>
+  <div><dt>SendGrid / MailSlurp</dt><dd>Inbound Parse on every plan; Essentials <b>$19.95</b>; 60-day trial · MailSlurp <b>$49/mo</b> for 5,000 received emails with stored message API</dd></div>
+  <div><dt>Others</dt><dd>CloudMailin free 10,000/mo (512 KB), Starter $25 · SES receiving $0.10/1,000 + $0.09/1,000 chunks of 256 KB · Cloudflare Email Routing free, Workers Paid $5</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Models</h2>
+<div class="tbl"><table>
+<thead><tr><th>Service</th><th>Entry</th><th>Included</th><th>Retention / retries</th></tr></thead>
+<tbody>
+<tr><td class="n">Mailgun Basic</td><td>$15/mo</td><td>10,000 emails, 5 routes</td><td>3-day stored copies, 8-hour retries</td></tr>
+<tr><td class="n">Postmark Pro</td><td>$16.50/mo</td><td>10,000 emails</td><td>45-day search, retries ~10 h</td></tr>
+<tr><td class="n">SendGrid Essentials</td><td>$19.95/mo</td><td>Inbound Parse, quota shared with sends</td><td>No storage, 3-day retries</td></tr>
+<tr><td class="n">MailSlurp</td><td>$49/mo</td><td>5,000 received emails</td><td>Stored inbox, list/search/re-read</td></tr>
+</tbody></table></div>
+<p class="notebox">Only MailSlurp stores messages as a queryable inbox. The others are delivery pipes: if your endpoint fails and you did not implement retry handling or storage, the message is gone — Mailgun keeps a stored copy for three days if you call store().</p>
+
+<h2 id="worked">2. Worked: 10,000 and 100,000 inbound emails</h2>
+<div class="tbl"><table>
+<thead><tr><th>Volume</th><th>Mailgun</th><th>Postmark</th><th>SendGrid</th><th>MailSlurp</th></tr></thead>
+<tbody>
+<tr><td class="n">10,000</td><td><b>$15</b></td><td>$16.50</td><td>$19.95</td><td>$49</td></tr>
+<tr><td class="n">100,000</td><td>$90 (Scale)</td><td>$16.50 + 90,000 × $1.30 = <b>$133.50</b></td><td>$89.95 Pro</td><td>Quote</td></tr>
+<tr><td class="n">1,000,000</td><td>$90 + 900,000 × $1.10 = <b>$1,080</b></td><td>$1,303.50</td><td>Quote</td><td>Quote</td></tr>
+</tbody></table></div>
+<p>At high volume the send/receive split matters: Postmark's inbound quota is separate from sending, while SendGrid's received mail counts against your sending quota — which can silently push a transactional sender into the next plan.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>Reply-by-email threads and support tickets</b>: Postmark. StrippedTextReply removes quoted history, which is the single most useful field for parsing replies.</li>
+  <li><b>Routing and filtering before your code sees it</b>: Mailgun, where routes match recipient or header and can forward, POST or store.</li>
+  <li><b>Zero-cost receiving for lightweight workflows</b>: Cloudflare Email Routing with an Email Worker, or SES if you already own the parsing code.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Postmark charge for inbound email?</summary><p>Inbound is included on Pro at $16.50 a month for 10,000 emails, with $1.30 per 1,000 beyond, and on Platform at $18 with $1.20 overage. Basic at $15 does not include inbound processing, which is why the $1.50 difference matters.</p></details>
+  <details><summary>Does Mailgun include inbound routes?</summary><p>Yes — one route on the free plan, five on Basic at $15 a month, and full routing from Foundation at $35. Each route can match a recipient or header and forward, POST to your URL or store the message for three days.</p></details>
+  <details><summary>What does Amazon SES charge to receive email?</summary><p>$0.10 per 1,000 emails plus $0.09 per 1,000 chunks of 256 KB, with raw MIME delivered to S3 (up to 40 MB) or SNS (150 KB). You build the parser, the storage and the retry logic yourself.</p></details>
+  <details><summary>Is Cloudflare Email Routing really free?</summary><p>Routing is free and unlimited with Email Workers, accepting messages up to 25 MiB on a domain that uses Cloudflare DNS. You receive the raw MIME stream and parse it yourself, for example with postal-mime. Sending to any recipient is a public beta on Workers Paid.</p></details>
+  <details><summary>Which service stores messages I can re-read?</summary><p>MailSlurp, with a stored inbox you can list, search and re-read through its API, and Postmark, which keeps inbound messages searchable for 45 days by default. Mailgun stores only what you explicitly save, for three days.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.mailgun.com/pricing/" target="_blank" rel="noopener nofollow">Mailgun — Pricing</a><span class="d">Free, Basic, Foundation and Scale prices, route counts, overage, retention</span></li>
+  <li><a class="t" href="https://postmarkapp.com/pricing" target="_blank" rel="noopener nofollow">Postmark — Pricing</a><span class="d">Basic/Pro/Platform prices, inbound inclusion, overage and retention</span></li>
+  <li><a class="t" href="https://sendgrid.com/en-us/pricing" target="_blank" rel="noopener nofollow">SendGrid — Pricing</a><span class="d">Essentials and Pro prices, trial terms, Inbound Parse availability</span></li>
+  <li><a class="t" href="https://www.mailslurp.com/email/inbound-email-api/" target="_blank" rel="noopener nofollow">MailSlurp — Inbound email API comparison</a><span class="d">Five-provider comparison of payloads, retries, storage and pricing</span></li>
+  <li><a class="t" href="https://runearc.com/blog/best-inbound-email-api" target="_blank" rel="noopener nofollow">Runearc — inbound email APIs (26 Nov / 18 Dec 2026)</a><span class="d">Per-provider mechanics: MX setup, payloads, retries and signatures</span></li>
+  <li><a class="t" href="https://mailazy.com/blog/best-postmark-alternatives-2026" target="_blank" rel="noopener nofollow">Mailazy — Postmark alternatives and inbound parsing (15 Dec 2026)</a><span class="d">Inbound support by provider, Postmark plan table, Mailgun route details</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-transactional-email-api-pricing-resend-postmark-sendgrid-mailgun-ses-2027.html">Transactional Email API Pricing in 2027: Amazon SES ($0.10–$0.16/1K), Resend Pro ($20/50K), Postmark ($15/10K), Mailgun and SendGrid Compared at 10K, 100K and 1M</a><span class="d">December 2026 list prices: Amazon SES $0.10 per 1,000 emails à la carte ($0.16 on Essentials, the default for new accounts since 21 July 2026; atta…</span></li>
+<li><a class="t" href="en-email-verification-zerobounce-neverbounce-millionverifier-emailable-2026.html">ZeroBounce vs NeverBounce vs MillionVerifier vs Emailable in 2026: 100,000 Verifications Cost $649, $400, $149 and $420</a><span class="d">Checked 2026-12-21 (KST). MailSure (vendor pages read 2026-11-06), ValidEmail (read 2026-10-26), emailvalidation.io (checked 2026-10-29, rechecked…</span></li>
+<li><a class="t" href="en-business-email-hosting-google-workspace-microsoft365-zoho-fastmail-pricing-2026.html">Google Workspace vs Microsoft 365 vs Zoho Mail vs Fastmail in 2026: $7, $7, $1 and $5 per User/Month</a><span class="d">Checked 2026-12-21 (KST). Pwnsy (prices checked 2026-11-23), Faivelo (prices read 2026-10-06), HostingEngines (2026-10-27), ClearRanked (2026-11-03…</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,246 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,246 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

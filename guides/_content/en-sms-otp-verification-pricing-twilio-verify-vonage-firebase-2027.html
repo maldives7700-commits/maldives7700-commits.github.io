@@ -1,0 +1,73 @@
+<p class="lead">A managed verification API charges twice: once per successful verification and again per SMS. <b>Twilio Verify</b> is $0.05 plus $0.0083 and carrier fees, about <b>6.2 cents</b> a code; <b>Firebase</b> charges a flat <b>1 cent</b> per text; and <b>Message Central</b> lists <b>0.87 cents</b> with carrier fees included. At 100,000 codes a month the spread is <b>$870 to $7,390</b>.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · vendor pricing pages and a dated OTP price index (14 October–23 December 2026)</dd></div>
+  <div><dt>Twilio Verify</dt><dd><b>$0.05</b> per successful verification + <b>$0.0083</b> per SMS + carrier fees ≈ $0.0618–$0.0633 · failed codes not charged the base fee</dd></div>
+  <div><dt>Vonage Verify</dt><dd><b>$0.06084</b> per successful verification + SMS from $0.0086 + carrier fees ≈ $0.0729–$0.0739 · Fraud Defender included</dd></div>
+  <div><dt>Firebase / Telnyx</dt><dd>Firebase <b>$0.01</b> per SMS (US/Canada), first 10 a day free, billed whether verified or not · Telnyx <b>$0.03</b> + $0.004 per SMS ≈ $0.0375–$0.039</dd></div>
+  <div><dt>Budget</dt><dd>Message Central $0.0087 carrier-included · Bird $0.0035 + carrier ($0.007–$0.0085) · DIY Twilio SMS $0.0083 per segment + carrier + 10DLC</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Price per completed US code</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Model</th><th>Per code</th><th>100,000 codes</th></tr></thead>
+<tbody>
+<tr><td class="n">Message Central</td><td>Flat, carrier included</td><td><b>$0.0087</b></td><td>$870</td></tr>
+<tr><td class="n">Firebase Auth</td><td>Per SMS sent</td><td>$0.01</td><td>$1,000</td></tr>
+<tr><td class="n">Telnyx Verify</td><td>Verify fee + SMS</td><td>$0.0375–$0.039</td><td>$3,750–$3,900</td></tr>
+<tr><td class="n">Twilio Verify</td><td>Verify fee + SMS</td><td>$0.0618–$0.0633</td><td>$6,180–$6,330</td></tr>
+<tr><td class="n">Vonage Verify</td><td>Verify fee + SMS</td><td>$0.0729–$0.0739</td><td>$7,290–$7,390</td></tr>
+</tbody></table></div>
+<p class="notebox">The verification fee is 60–80% of a Twilio or Vonage code. A DIY flow on a plain SMS API costs about $0.0126 per code including carrier fees, but you own code generation, expiry, retries and rate limiting — and in the US, 10DLC brand and campaign registration.</p>
+
+<h2 id="worked">2. Worked: what changes the bill</h2>
+<div class="tbl"><table>
+<thead><tr><th>Factor</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td class="n">Failed or abandoned codes</td><td>Twilio/Vonage do not charge the base fee but still bill SMS attempts</td></tr>
+<tr><td class="n">Retries and fallback channels</td><td>Voice or WhatsApp fallback is priced separately and can double attempts</td></tr>
+<tr><td class="n">International delivery</td><td>Rates vary by country and are often 10× or more the US rate</td></tr>
+<tr><td class="n">SMS pumping fraud</td><td>Attackers trigger codes to premium-rate numbers; without rate limits it can dwarf normal spend</td></tr>
+</tbody></table></div>
+<p>A verification API's real value is the anti-fraud layer: Twilio, Vonage and Telnyx include rate limiting, velocity rules and fraud consoles that a DIY SMS flow does not. On 100,000 codes the difference between DIY and Twilio is about $5,000 a month — the price of that protection.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>Already on Firebase</b>: phone auth at $0.01 per SMS. Shortest path, but identity is tied to Firebase and you lose control of the sender and message wording.</li>
+  <li><b>Need managed verification with fraud tooling</b>: Twilio Verify or Vonage Verify at 6–7 cents, where rate limits and channel fallback are part of the product.</li>
+  <li><b>High volume with cost discipline</b>: Telnyx at about 3.8 cents or a plain SMS API at about 1.3 cents, with your own rate limiting and a hard cap on codes per number.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Twilio Verify cost?</summary><p>$0.05 per successful verification plus $0.0083 per SMS in the US and carrier fees, about 6.2 cents a completed code. Failed, expired or uncompleted verifications are not charged the base fee, but SMS delivery attempts are still billed.</p></details>
+  <details><summary>Why is Firebase so much cheaper?</summary><p>It charges a flat $0.01 per SMS sent in the US and Canada on the Blaze plan, with the first ten texts a day free. There is no separate verification fee, but you pay for every text including ones the user never completes.</p></details>
+  <details><summary>Is a DIY OTP cheaper?</summary><p>A plain Twilio SMS costs $0.0083 per segment plus carrier fees, so about 1.3 cents per code — a fifth of Twilio Verify. You then build code generation, expiry, retries, rate limiting and fraud protection, and register for 10DLC in the US.</p></details>
+  <details><summary>What is SMS pumping?</summary><p>Toll fraud where attackers trigger verification texts to premium or inflated-cost numbers, often through a compromised form. It can dwarf normal spend, which is why managed verification APIs include velocity limits and why a per-number cap is mandatory in any DIY flow.</p></details>
+  <details><summary>Do international codes cost the same?</summary><p>No. International SMS rates vary by country and are frequently 10× or more the US rate, and carrier fees differ by network. Model the country mix before choosing a provider.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.twilio.com/en-us/verify/pricing" target="_blank" rel="noopener nofollow">Twilio — Verify pricing</a><span class="d">$0.05 base per successful verification, channel fees, what counts as success</span></li>
+  <li><a class="t" href="https://www.vonage.com/communications-apis/verify/pricing/" target="_blank" rel="noopener nofollow">Vonage — Verify pricing</a><span class="d">Per-successful-verification fee and channel rates</span></li>
+  <li><a class="t" href="https://firebase.google.com/pricing" target="_blank" rel="noopener nofollow">Firebase — Pricing</a><span class="d">Phone auth billing on Blaze, per-SMS rates and daily free texts</span></li>
+  <li><a class="t" href="https://www.messagecentral.com/blog/best-sms-otp-provider-usa" target="_blank" rel="noopener nofollow">Message Central — SMS OTP providers (23 Dec 2026)</a><span class="d">Per-provider US OTP cost table with carrier fees and 100,000-code totals</span></li>
+  <li><a class="t" href="https://secondfactor.ai/otp-price-index/" target="_blank" rel="noopener nofollow">SecondFactor — OTP price index</a><span class="d">Country-by-country OTP prices with source dates per provider</span></li>
+  <li><a class="t" href="https://svpremium.dev/sms/" target="_blank" rel="noopener nofollow">SV Premium — SMS/OTP pricing compared</a><span class="d">Managed versus DIY per-verification estimates and the excluded costs</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-sms-voice-api-pricing-twilio-vonage-telnyx-plivo-2027.html">SMS and Voice API Pricing in 2027: Twilio ($0.0083/SMS, $0.014/min), Vonage, Telnyx ($0.004 + carrier at cost) and Plivo ($0.0077) — 1M SMS and 100K Minutes Priced With Carrier Fees</a><span class="d">US list prices, December 2026: Twilio SMS $0.0083 per segment, MMS $0.022, local number $1.15/mo, outbound local voice $0.0140/min, inbound $0.0085…</span></li>
+<li><a class="t" href="en-ai-app-auth-pricing-workos-clerk-auth0-stytch-descope-2027.html">Auth Pricing for AI Apps in 2027: WorkOS vs Clerk vs Auth0 vs Stytch vs Descope — MAU, Enterprise SSO Connections and B2B Totals</a><span class="d">B2B SSO is sold per connection: WorkOS lists $125 per connection for the first 15 ($100 for 16–30, $80 for 31–50, $65 for 51–100) with AuthKit free…</span></li>
+<li><a class="t" href="en-korea-alimtalk-sms-api-guide-2026.html">Korea SMS &amp; KakaoTalk Alimtalk API Guide for Global Developers (2026) — Pricing, Template Review and Fallback Cost</a><span class="d">English guide to Korean business messaging: 15 official Kakao dealers vs resellers, published per-message rates (Alimtalk ₩6.4–13; fallback SMS ₩7.…</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,246 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,246 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

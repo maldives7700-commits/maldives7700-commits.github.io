@@ -1,0 +1,72 @@
+<p class="lead">DNS is the cheapest infrastructure line and the one where a single metric — whether queries are billed — changes everything. <b>Cloudflare</b> charges nothing for DNS on self-serve plans, <b>Route 53</b> charges $0.50 a zone plus $0.40 per million queries, <b>DNSimple</b> $0.50 a zone plus $0.80 per million, and <b>NS1</b> starts at <b>$108 a month</b> for traffic steering.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · vendor pricing pages and a dated DNS comparison (30 Nov–13 Dec 2026)</dd></div>
+  <div><dt>Cloudflare</dt><dd>DNS <b>free</b> on Free/Pro/Business with no query cap, one-click DNSSEC, CNAME flattening; Enterprise prices queries</dd></div>
+  <div><dt>Route 53</dt><dd><b>$0.50/zone</b> (first 25; $0.10 after) + <b>$0.40/M</b> queries to 1B then $0.20 · latency $0.60/M, geo $0.70/M · health checks $0.50/$0.75 · alias queries free</dd></div>
+  <div><dt>DNSimple</dt><dd><b>$0.50/zone</b> all plans · Solo no fee, 50k queries/zone incl then $0.80/M · Solo Pro $19 (250k, 500 records) · Teams $29 (500k, 99% SLA)</dd></div>
+  <div><dt>NS1 / registrars</dt><dd>NS1 Essentials <b>$108/mo</b> (100M queries, 1,000 records, 3 filter chains), Standard $380 · .com: Cloudflare $11.17, Porkbun $11.81, Route 53 $16</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Meters</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Per zone</th><th>Per million queries</th><th>10 zones + 10M queries</th></tr></thead>
+<tbody>
+<tr><td class="n">Cloudflare</td><td>$0</td><td>$0 (self-serve)</td><td><b>$0</b></td></tr>
+<tr><td class="n">Route 53</td><td>$0.50</td><td>$0.40</td><td><b>$9.00</b></td></tr>
+<tr><td class="n">DNSimple Solo</td><td>$0.50</td><td>$0.80 after 50k/zone</td><td><b>$12.60</b></td></tr>
+<tr><td class="n">NS1 Essentials</td><td>included</td><td>included to 100M</td><td><b>$108</b></td></tr>
+</tbody></table></div>
+<p class="notebox">Route 53's alias queries to AWS load balancers and CloudFront are free, which can make it cheaper than the arithmetic suggests for AWS-hosted sites. DNSimple's per-zone inclusion is generous at small scale and expensive at high query volume.</p>
+
+<h2 id="worked">2. Worked: a 100-zone agency estate</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>Monthly</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td class="n">Cloudflare</td><td><b>$0–$25</b></td><td>Pro if you need the extra features, not for DNS</td></tr>
+<tr><td class="n">Route 53</td><td>25×$0.50 + 75×$0.10 + 100M×$0.40 = <b>$60</b></td><td>alias queries free</td></tr>
+<tr><td class="n">DNSimple Solo</td><td>100×$0.50 + 95M×$0.80 = <b>$126</b></td><td>5M queries included across zones</td></tr>
+<tr><td class="n">NS1 Essentials</td><td><b>$108</b></td><td>inside the 100M query allowance</td></tr>
+</tbody></table></div>
+<p>For an agency managing many small zones, Cloudflare and Route 53 are both effectively free per zone; for traffic steering across clouds and CDNs, NS1's filter chains are the product and the $108 floor buys query volume, not per-zone fees.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>Almost everyone</b>: Cloudflare DNS. No query charges, DNSSEC in one click, and registrar pricing at cost. The reason to move is usually governance, not price.</li>
+  <li><b>AWS-native with health checks and alias records</b>: Route 53. Alias queries to AWS resources are free and failover routing is one record type.</li>
+  <li><b>Multi-CDN traffic steering</b>: NS1 or DNSimple Teams, where query allowances and steering policies replace manual record management.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is Cloudflare DNS really free?</summary><p>Yes on Free, Pro and Business plans, with no per-query charge, one-click DNSSEC and CNAME flattening at the apex. Query volume becomes a pricing input only on Enterprise contracts.</p></details>
+  <details><summary>How much does Route 53 cost for one zone?</summary><p>$0.50 a month plus $0.40 per million standard queries, so a zone serving one million queries is about $0.90 a month. Alias queries to AWS load balancers and CloudFront are not charged.</p></details>
+  <details><summary>Why is DNSimple more expensive per query?</summary><p>It includes 50,000 queries per zone on the no-fee Solo plan and then charges $0.80 per million, against Route 53's $0.40. You are paying for a combined registrar, DNS and certificate console and for per-zone inclusion.</p></details>
+  <details><summary>What does NS1's $108 buy?</summary><p>Essentials covers 100 million queries, 1,000 records, five health-check monitors and three filter chains for traffic steering by health, geography and performance. It is priced for steering, not for hosting a single zone.</p></details>
+  <details><summary>Where should I register a .com?</summary><p>Cloudflare at $11.17 and Porkbun at $11.81 are at or near cost with free DNS; Route 53 charges $16 and DNSimple $16.70. Registrar lock-in matters more than a dollar: some registrars make transfers and DNSSEC harder than others.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.cloudflare.com/plans/" target="_blank" rel="noopener nofollow">Cloudflare — Plans</a><span class="d">Free/Pro/Business DNS terms, no query charges on self-serve, DNSSEC</span></li>
+  <li><a class="t" href="https://aws.amazon.com/route53/pricing/" target="_blank" rel="noopener nofollow">AWS — Route 53 pricing</a><span class="d">Zone, query, routing-policy and health-check rates, alias query exceptions</span></li>
+  <li><a class="t" href="https://dnsimple.com/pricing" target="_blank" rel="noopener nofollow">DNSimple — Pricing</a><span class="d">Per-zone fees, query inclusions and overage by plan, SLA levels</span></li>
+  <li><a class="t" href="https://www.ibm.com/products/ns1-connect/pricing" target="_blank" rel="noopener nofollow">IBM — NS1 Connect pricing</a><span class="d">Essentials and Standard starting prices, query and record allowances, filter chains</span></li>
+  <li><a class="t" href="https://goodlisticle.com/blog/dns-management-alternatives-to-cloudflare" target="_blank" rel="noopener nofollow">goodlisticle — DNS alternatives to Cloudflare (30 Nov 2026)</a><span class="d">10-zone/10M-query comparison across Cloudflare, Route 53, DNSimple and NS1</span></li>
+  <li><a class="t" href="https://www.wix.com/blog/dnsimple-alternatives" target="_blank" rel="noopener nofollow">Wix — DNSimple alternatives (27 Dec 2026)</a><span class="d">.com registration prices at Cloudflare, Porkbun, Route 53 and DNSimple</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-cdn-pricing-cloudflare-fastly-cloudfront-bunny-2027.html">CDN Pricing in 2027: Cloudflare (unmetered, $25 Pro), Bunny ($0.005–$0.01/GB), CloudFront ($15 flat Pro or $0.085/GB) and Fastly ($0.12/GB) — 10 TB Costs $0 to $1,217</a><span class="d">December 2026 list rates for North America/Europe: Cloudflare Free/Pro $25/mo ($20 annual)/Business $250 ($200 annual) with bandwidth unmetered and…</span></li>
+<li><a class="t" href="en-ssl-tls-certificate-pricing-digicert-sectigo-globalsign-zerossl-2027.html">TLS Certificate Pricing in 2027: ZeroSSL ($9.99/mo for 10 Certs), Sectigo ($120 DV), GlobalSign ($249) and DigiCert ($218–$1,495) — 100 Domains Cost $0 to $13,967 a Year</a><span class="d">December 2026 list prices, with maximum certificate validity now 200 days and falling to 47 days by 2029, so automation is mandatory. ZeroSSL: Free…</span></li>
+<li><a class="t" href="en-edge-cdn-ai-crawler-bot-management-2026.html">Edge &amp; Global CDN Rate Limiting, Bot Mitigation &amp; AI Crawler Management (Cloudflare, CloudFront, Fastly) (2026)</a><span class="d">Checked 2026-12-20. Cloudflare Pro $20/mo annual ($25 monthly), Business $200/$250; rate-limit rules 1/2/5 by plan; AI Crawl Control on all plans i…</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,246 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,246 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

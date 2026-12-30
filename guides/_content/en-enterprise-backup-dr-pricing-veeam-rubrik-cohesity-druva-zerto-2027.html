@@ -1,0 +1,74 @@
+<p class="lead">Enterprise backup is the category where list price means least: five of six vendors quote only, and the same 50 TB estate can be licensed as front-end terabytes, back-end terabytes, instances or users. <b>Veeam is the only vendor publishing rates</b> — <b>$1,550 to $2,275 per 10 instances a year</b> — and even it bills unstructured data in 500 GB increments.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · vendor pricing and licensing pages read 10–17 December 2026, AWS Marketplace listings, reseller price lists labelled as such</dd></div>
+  <div><dt>Veeam</dt><dd>VUL: Foundation <b>$1,550</b>, Advanced <b>$1,890</b>, Premium <b>$2,275</b> per 10 instances/yr (~$155–$228 per instance) · unstructured in 500 GB increments · Vault $4.50/$14/$24 per TB-mo annual</dd></div>
+  <div><dt>Rubrik</dt><dd>Quote only, three editions, per back-end TB, 3-year minimum · reseller list $130 (Foundation), $163 (Business), $228 (Enterprise) per BETB/mo · cloud workloads metered front-end TB</dd></div>
+  <div><dt>Cohesity</dt><dd>Quote only, per back-end TB, 1/3/5-year terms · AWS Marketplace DataProtect as a Service <b>$29,100/yr for 10 back-end TB</b></dd></div>
+  <div><dt>Druva / Zerto</dt><dd>Druva per TB-mo after dedup and per user for SaaS (backup suspends at 110% of credits) · Zerto <b>$1,232 per protected VM per 12 months</b> on AWS Marketplace</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Published anchors and meters</h2>
+<div class="tbl"><table>
+<thead><tr><th>Vendor</th><th>Meter</th><th>Public number</th><th>Term</th></tr></thead>
+<tbody>
+<tr><td class="n">Veeam</td><td>Per instance (VUL pack of 10)</td><td>$1,550 / $1,890 / $2,275 per 10 instances/yr</td><td>1–3 years</td></tr>
+<tr><td class="n">Rubrik</td><td>Back-end TB per month</td><td>$130 / $163 / $228 (reseller list)</td><td>3 years minimum</td></tr>
+<tr><td class="n">Cohesity</td><td>Back-end TB per year</td><td>$29,100 per 10 TB (marketplace)</td><td>1–5 years</td></tr>
+<tr><td class="n">Zerto</td><td>Per protected VM</td><td>$1,232 per VM per 12 months (AWS)</td><td>1–5 years</td></tr>
+<tr><td class="n">Druva</td><td>TB-mo after dedup; per user for SaaS</td><td>Not published</td><td>Prepaid credits</td></tr>
+</tbody></table></div>
+<p class="notebox">Front-end terabytes count source data before compression and deduplication; back-end terabytes count what is stored after them. A 3:1 deduplication ratio makes the same estate three times smaller on a back-end meter, which is why Rubrik and Cohesity can look cheaper or dearer than Veeam depending on the data.</p>
+
+<h2 id="worked">2. Worked: 50 TB back-end, 100 VMs</h2>
+<div class="tbl"><table>
+<thead><tr><th>Vendor</th><th>Arithmetic</th><th>Year 1</th></tr></thead>
+<tbody>
+<tr><td class="n">Veeam Foundation + Vault Archive</td><td>100 VMs = 10 packs × $1,550 = $15,500 + 50 TB × $4.50 × 12 = $2,700</td><td><b>$18,200</b></td></tr>
+<tr><td class="n">Rubrik Business (reseller list)</td><td>$163 × 50 × 12</td><td><b>$97,800</b></td></tr>
+<tr><td class="n">Cohesity DataProtect (marketplace)</td><td>$29,100 per 10 TB → 5 blocks</td><td><b>$145,500</b></td></tr>
+<tr><td class="n">Zerto</td><td>100 VMs × $1,232</td><td><b>$123,200</b></td></tr>
+<tr><td class="n">Druva</td><td>Quote; credits per TB-mo after dedup</td><td><b>Quote</b></td></tr>
+</tbody></table></div>
+<p>Veeam's number is software only plus cloud vault storage; it assumes you supply the hardware and object storage. The appliance-style vendors bundle deduplication targets, immutable snapshots and cyber-recovery into their per-TB price, which is why their list looks 5–8× higher.</p>
+
+<h2 id="pick">3. How to buy</h2>
+<ul>
+  <li><b>Ask every vendor for the same written scenario</b>: workload inventory, 30 daily + 12 monthly retention, growth rate, one immutable offsite copy and a three-year term.</li>
+  <li><b>Convert to one meter yourself.</b> State the deduplication ratio you actually achieve and price both front-end and back-end interpretations.</li>
+  <li><b>Model restore costs</b>, not just protection: egress and restore fees are where cloud backup surprises live.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Veeam cost in 2027?</summary><p>Veeam Data Platform on the Universal License lists Foundation at $1,550, Advanced at $1,890 and Premium at $2,275 per pack of 10 instances a year — roughly $155, $189 and $228 per instance — with prices varying by region and reseller. Veeam Data Cloud Vault is $4.50 (Archive), $14 (Foundation) and $24 (Advanced) per TB a month, billed annually upfront.</p></details>
+  <details><summary>Why do Rubrik and Cohesity not publish prices?</summary><p>Both sell through quotes based on capacity, edition and term, with three-year minimums at Rubrik. The only public anchors are a reseller price list ($130/$163/$228 per back-end TB a month) and an AWS Marketplace listing ($29,100 a year for 10 back-end TB), both of which are starting points rather than rate cards.</p></details>
+  <details><summary>What is the difference between front-end and back-end terabytes?</summary><p>Front-end terabytes measure source data before compression, deduplication and replication; back-end terabytes measure what is actually stored. Rubrik meters on-premises workloads in back-end TB by default and cloud workloads in front-end TB; NetBackup capacity licensing counts front-end TB.</p></details>
+  <details><summary>Does Zerto replace backup software?</summary><p>No. Zerto is continuous data protection for near-zero RPO and minutes-to-recover failover, licensed per protected VM at $1,232 a year on AWS Marketplace. It complements rather than replaces a backup product with long-term retention.</p></details>
+  <details><summary>What happens if I exceed Druva credits?</summary><p>Backup operations are suspended once credit consumption reaches 110% of the prepaid amount, according to Druva's own help documentation. Growing estates need to buy headroom in advance, which argues for a quarterly true-up process.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.veeam.com/products/data-platform-buy.html" target="_blank" rel="noopener nofollow">Veeam — Data Platform licensing and prices</a><span class="d">VUL pack prices per 10 instances, edition contents, unstructured data increments</span></li>
+  <li><a class="t" href="https://www.veeam.com/products/cloud/vault.html" target="_blank" rel="noopener nofollow">Veeam — Data Cloud Vault pricing</a><span class="d">$4.50/$14/$24 per TB-month, 180-day Archive minimum, retrieval charges and fair-use policy</span></li>
+  <li><a class="t" href="https://www.rubrik.com/pricing" target="_blank" rel="noopener nofollow">Rubrik — Security Cloud editions and licensing</a><span class="d">Editions, back-end versus front-end TB definition, three-year minimum, quote flow</span></li>
+  <li><a class="t" href="https://rackguide.net/guides/enterprise-backup-software-compared.html" target="_blank" rel="noopener nofollow">RackGuide — enterprise backup software compared (10 Dec 2026)</a><span class="d">Metering comparison for Veeam, Rubrik, Cohesity, Druva and NetBackup; which vendor publishes prices</span></li>
+  <li><a class="t" href="https://www.serplark.com/blog/best-software-defined-data-protection-platforms/" target="_blank" rel="noopener nofollow">Serplark — data protection platforms (30 Nov 2026)</a><span class="d">Reseller list figures for Rubrik editions, Cohesity marketplace anchor, Zerto per-VM listing</span></li>
+  <li><a class="t" href="https://businessabc.net/enterprise-backup-solutions-pricing" target="_blank" rel="noopener nofollow">businessabc — enterprise backup pricing (19 Nov 2026)</a><span class="d">Veeam Vault rates, Druva credit model and 110% suspension, Cohesity marketplace price</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-cloud-backup-wasabi-backblaze-acronis-veeam-pricing-2026.html">Wasabi vs Backblaze B2 vs Acronis Cyber Protect vs Veeam in 2026: Cloud Backup Storage per TB, Egress and Restore Costs</a><span class="d">Vendor pages and comparisons dated May–December 2026. Backblaze B2: $6.95/TB/month since May 1, 2026 (was $6), first 10 GB free, standard API calls…</span></li>
+<li><a class="t" href="en-saas-backup-m365-google-afi-avepoint-spanning-veeam-2026.html">Afi.ai vs AvePoint vs Spanning vs Veeam Backup for Microsoft 365 in 2026: $2.63 to $4 a User — and One Vendor That Only Quotes</a><span class="d">Planene Office 365 backup providers (2026-12-17), Cysoro (prices checked December 2026), TechRepublic (2026-08-04), NuOptima (vendors verified 2026…</span></li>
+<li><a class="t" href="en-aws-deep-archive-vs-azure-archive-vs-gcs-archive-storage-pricing-2027.html">Archive Storage Pricing in 2027: S3 Deep Archive and Azure Archive at $0.00099/GB-month, GCS Archive at $0.0012 and Backblaze B2 at $0.00695 — 100 TB for a Year Costs $1,217 to $8,540</a><span class="d">December 2026 US list rates. Amazon S3 Glacier Deep Archive is $0.00099 per GB-month with a 180-day minimum, 40 KB of metadata billed per object, S…</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,246 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,246 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

@@ -1,0 +1,72 @@
+<p class="lead">WAF billing splits into two camps: <b>Cloudflare</b> charges a flat plan fee per domain and inspects traffic for free, while <b>AWS WAF</b> and <b>Cloud Armor</b> charge per policy or ACL plus per request. From <b>1 February 2027</b> AWS simplifies its rates but keeps the per-request meter, so ten million requests lands near <b>$13.30</b> — against <b>$20</b> for Cloudflare Pro.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · vendor pricing pages and dated WAF comparisons (11 Nov–29 Dec 2026)</dd></div>
+  <div><dt>AWS WAF</dt><dd>Through 31 Jan 2027: <b>$5/ACL</b> + $1/rule + <b>$0.60/M</b> inspected · From 1 Feb 2027: <b>$0.01/resource-hour</b> (~$7.30/mo) + $0.60/M + $5.00/M premium</dd></div>
+  <div><dt>Bot control</dt><dd>Common $10/ACL + $1/M after 10M free (now folded into base); Targeted $10 + $10/M after 1M (from Feb: $5/M, no subscription)</dd></div>
+  <div><dt>Cloudflare</dt><dd>WAF included on all paid plans · Free <b>$0</b> · Pro $20/yr-billed (20 rules + OWASP) · Business $200 (100 regex rules, PCI 4.0, 100% SLA) · no per-request fee</dd></div>
+  <div><dt>Cloud Armor / Fastly / Akamai</dt><dd>Cloud Armor <b>$5/policy</b>/mo · Fastly Next-Gen WAF quote, standalone DDoS 500k free then $1.00/10,000 · Akamai quote, up to 9 months free</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Price models</h2>
+<div class="tbl"><table>
+<thead><tr><th>Platform</th><th>Fixed</th><th>Per request</th><th>10M requests/mo</th></tr></thead>
+<tbody>
+<tr><td class="n">Cloudflare Pro</td><td>$20/mo (annual)</td><td>$0</td><td><b>$20</b></td></tr>
+<tr><td class="n">AWS WAF (pre-Feb)</td><td>$5 ACL + $1/rule</td><td>$0.60/M</td><td><b>≈ $11</b> plus rules</td></tr>
+<tr><td class="n">AWS WAF (from Feb 2027)</td><td>~$7.30/resource</td><td>$0.60/M</td><td><b>$13.30</b></td></tr>
+<tr><td class="n">AWS WAF + Targeted Bot</td><td>none from Feb</td><td>$0.60/M + $5/M</td><td><b>$63.30</b></td></tr>
+<tr><td class="n">Cloud Armor</td><td>$5/policy</td><td>per-request fees apply</td><td>$5 + requests</td></tr>
+</tbody></table></div>
+<p class="notebox">The February change removes the rule-count arithmetic that made AWS bills hard to forecast, but it also raises the floor: a single protected resource with no traffic goes from $5 plus rules to $7.30. Static assets should be excluded from inspection, since AWS counts every request the rules evaluate.</p>
+
+<h2 id="worked">2. Worked: the same traffic on three platforms</h2>
+<div class="tbl"><table>
+<thead><tr><th>Scenario</th><th>Cloudflare</th><th>AWS WAF</th><th>Fastly</th></tr></thead>
+<tbody>
+<tr><td class="n">10M requests, managed rules</td><td><b>$20</b></td><td>$13.30</td><td>Quote (Security Core includes 50M)</td></tr>
+<tr><td class="n">10M plus targeted bot defence</td><td>$20 + Bot Management quote</td><td><b>$63.30</b></td><td>Total package (quote)</td></tr>
+<tr><td class="n">DDoS protection only</td><td>included</td><td>Shield Advanced separate</td><td><b>$950</b> metered ($1 per 10,000 after 500k free)</td></tr>
+</tbody></table></div>
+<p>Cloudflare's flat model is why it wins on small and medium sites: request volume does not change the bill, and unmetered DDoS mitigation is included. AWS wins when the estate is already CloudFront or ALB-based and you want rules close to the origin.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>Small or medium site</b>: Cloudflare Pro at $20 a year-billed. WAF, DDoS mitigation and 20 rules with no per-request meter.</li>
+  <li><b>AWS-native with API Gateway or ALB</b>: AWS WAF after February 2027, where $7.30 per protected resource plus $0.60 per million is predictable and API Security is available as a premium request tier.</li>
+  <li><b>Enterprise with contractual SLAs</b>: Akamai or Fastly, accepting a quote and a multi-year term.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does AWS WAF cost from February 2027?</summary><p>About $7.30 per protected resource a month ($0.01 per hour), $0.60 per million base requests and $5.00 per million premium requests such as API Security. Web ACL and per-rule fees end on 31 January 2027, and Common Bot Control is included in the base request fee.</p></details>
+  <details><summary>Is Cloudflare WAF free?</summary><p>The Free plan includes basic managed WAF rules and unmetered DDoS mitigation. Pro at $20 a month billed yearly adds 20 custom rules and the OWASP core rule set; Business at $200 adds 100 regex rules, PCI 4.0 and a 100% uptime SLA.</p></details>
+  <details><summary>What does bot management add?</summary><p>On AWS, Targeted Bot Control adds $5 per million requests from February 2027 ($10 per million and a $10 monthly subscription before), which on 10 million requests is $50 a month on top of the base fee. Cloudflare Bot Management is an Enterprise add-on.</p></details>
+  <details><summary>How much does DDoS protection cost?</summary><p>Cloudflare includes unmetered mitigation on every plan. AWS sells Shield Advanced separately from WAF. Fastly's standalone DDoS Protection includes 500,000 requests a month then charges $1.00 per 10,000, which is $950 for ten million requests.</p></details>
+  <details><summary>Do static files count as requests?</summary><p>On AWS WAF, yes — every request the rules evaluate is billed unless you scope the web ACL to specific paths. AWS's own documentation suggests excluding static assets, which can cut the inspected volume by more than half on a typical site.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aws.amazon.com/waf/pricing/" target="_blank" rel="noopener nofollow">AWS — WAF pricing</a><span class="d">Current ACL/rule/request rates, the 1 February 2027 model, bot control tiers</span></li>
+  <li><a class="t" href="https://www.cloudflare.com/plans/" target="_blank" rel="noopener nofollow">Cloudflare — Plans</a><span class="d">Free, Pro, Business pricing and WAF rule counts, unmetered mitigation</span></li>
+  <li><a class="t" href="https://cloud.google.com/armor/pricing" target="_blank" rel="noopener nofollow">Google Cloud — Cloud Armor pricing</a><span class="d">$5 per policy monthly floor and request pricing</span></li>
+  <li><a class="t" href="https://www.fastly.com/pricing/security/" target="_blank" rel="noopener nofollow">Fastly — Security pricing</a><span class="d">Next-Gen WAF packages, DDoS Protection free tier and per-request rate</span></li>
+  <li><a class="t" href="https://wafpricing.com/" target="_blank" rel="noopener nofollow">wafpricing — 14 WAF vendors priced (27 Dec 2026)</a><span class="d">Published entry rates, quote-only labels, AWS February 2027 change</span></li>
+  <li><a class="t" href="https://useaitools.me/blog/aws-waf-feb-1-2027-pricing-vs-cloudflare-waf-vs-fastly-2027/" target="_blank" rel="noopener nofollow">UseAITools — AWS WAF Feb 2027 vs Cloudflare vs Fastly (29 Dec 2026)</a><span class="d">Before/after AWS rates and the 10M-request comparison</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-cdn-pricing-cloudflare-fastly-cloudfront-bunny-2027.html">CDN Pricing in 2027: Cloudflare (unmetered, $25 Pro), Bunny ($0.005–$0.01/GB), CloudFront ($15 flat Pro or $0.085/GB) and Fastly ($0.12/GB) — 10 TB Costs $0 to $1,217</a><span class="d">December 2026 list rates for North America/Europe: Cloudflare Free/Pro $25/mo ($20 annual)/Business $250 ($200 annual) with bandwidth unmetered and…</span></li>
+<li><a class="t" href="en-edge-cdn-ai-crawler-bot-management-2026.html">Edge &amp; Global CDN Rate Limiting, Bot Mitigation &amp; AI Crawler Management (Cloudflare, CloudFront, Fastly) (2026)</a><span class="d">Checked 2026-12-20. Cloudflare Pro $20/mo annual ($25 monthly), Business $200/$250; rate-limit rules 1/2/5 by plan; AI Crawl Control on all plans i…</span></li>
+<li><a class="t" href="en-captcha-turnstile-recaptcha-hcaptcha-friendly-captcha-pricing-2026.html">Cloudflare Turnstile vs reCAPTCHA vs hCaptcha vs Friendly Captcha vs MTCaptcha in 2026: Billing Units, Free Tiers and What 50K and 500K Checks Cost</a><span class="d">December 2026 list prices: Cloudflare Turnstile is free with unlimited challenges, 20 widgets and 10 hostnames per widget (pass/fail only, no risk…</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,246 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,246 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

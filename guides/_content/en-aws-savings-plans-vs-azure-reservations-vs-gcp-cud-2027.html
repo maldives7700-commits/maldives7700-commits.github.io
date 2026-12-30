@@ -1,0 +1,67 @@
+<p class="lead">Every cloud sells two kinds of commitment: one locked to a resource type in a region for the deepest discount, and one tied to an hourly spend that follows your workload across families and regions. Measured off each provider's own committed rate files in US East, the flexible instrument gives up <b>about 7–9 percentage points</b> of discount for that freedom — AWS Compute Savings Plans median <b>27.4%</b> at one year against <b>37.0%</b> for a Standard Reserved Instance, and Azure's savings plan <b>32.0%</b> against <b>41.0%</b> for a reservation. Google Cloud adds an automatic discount the other two do not have.</p>
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · provider pricing pages and a 69-row committed-rate catalogue dated 25 October 2026 (US East, Linux, no upfront)</dd></div>
+  <div><dt>AWS</dt><dd>Compute Savings Plans cover EC2, Fargate and Lambda · EC2 Instance Savings Plans and Standard RIs are family- and region-locked · maximums up to 72% (RI/Instance SP) and 66% (Compute SP, Convertible RI)</dd></div>
+  <div><dt>Azure</dt><dd>Savings plan for compute applies across VM families and regions (also App Service, Functions Premium, Container Instances) up to 65% · reservations up to 72% · reservations applied first, plan covers the remainder</dd></div>
+  <div><dt>Google Cloud</dt><dd>Sustained use discounts are automatic and need no purchase (not all series qualify) · resource-based CUDs up to 55% general / 70% memory-optimised · spend-based CUDs 17–63% by series and term</dd></div>
+  <div><dt>Terms</dt><dd>1 or 3 years on all three · AWS: no-upfront/partial/all-upfront, SPs cannot be resold, Standard RIs can · Azure: monthly or upfront, reservations exchangeable within policy · GCP: monthly billing, generally non-cancellable</dd></div>
+</dl></div>
+{{TOC}}
+<h2 id="measured">1. What the discounts actually measure</h2>
+<div class="tbl"><table>
+<thead><tr><th>Instrument</th><th>Median discount, 1 year</th><th>Median discount, 3 years</th><th>Locked to</th></tr></thead>
+<tbody>
+<tr><td class="n">AWS Compute Savings Plan</td><td><b>27.4%</b></td><td><b>50.0%</b></td><td>Hourly spend across EC2/Fargate/Lambda</td></tr>
+<tr><td class="n">AWS Standard RI</td><td><b>37.0%</b></td><td><b>56.7%</b></td><td>Instance family, size, region</td></tr>
+<tr><td class="n">Azure savings plan for compute</td><td><b>32.0%</b></td><td><b>53.4%</b></td><td>Hourly spend across compute services</td></tr>
+<tr><td class="n">Azure reservation</td><td><b>41.0%</b></td><td><b>60.5%</b></td><td>VM family and region (or SQL/Cosmos SKU)</td></tr>
+<tr><td class="n">GCP resource-based CUD</td><td>up to 55% (37% typical vCPU/memory)</td><td>up to 55–70%</td><td>vCPU/memory/GPU in a region</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Medians are not your rate.</b> The 69-row catalogue behind these figures covers 51 AWS and 18 Azure rows; your discount depends on instance size, region, term, payment option and utilisation. Vendor maximums (72% AWS, 72% Azure, 70% GCP) are ceilings for the best-case combination, not forecasts.</p>
+<h2 id="worked">2. Worked: a $10,000-a-month on-demand estate</h2>
+<div class="tbl"><table>
+<thead><tr><th>Choice</th><th>Discount applied</th><th>Monthly</th><th>Annual saving</th></tr></thead>
+<tbody>
+<tr><td class="n">No commitment</td><td>0%</td><td>$10,000</td><td>—</td></tr>
+<tr><td class="n">AWS Compute SP, 1 yr</td><td>27.4%</td><td><b>$7,260</b></td><td>$32,880</td></tr>
+<tr><td class="n">AWS Compute SP, 3 yr</td><td>50.0%</td><td>$5,000</td><td>$60,000</td></tr>
+<tr><td class="n">AWS Standard RI, 1 yr</td><td>37.0%</td><td>$6,300</td><td>$44,400</td></tr>
+<tr><td class="n">Azure savings plan, 1 yr</td><td>32.0%</td><td><b>$6,800</b></td><td>$38,400</td></tr>
+<tr><td class="n">Azure reservation, 1 yr</td><td>41.0%</td><td>$5,900</td><td>$49,200</td></tr>
+</tbody></table></div>
+<p>The break-even question is utilisation. A one-year Compute Savings Plan priced for $10,000 of hourly spend only pays if you actually consume that spend; unused commitment is billed anyway. Treat anything under about 70% expected coverage as a reason to buy a smaller commitment and top up next quarter.</p>
+<h2 id="pick">3. Choosing the instrument</h2>
+<ul>
+  <li><b>Pods, Fargate and Lambda in one account</b>: AWS Compute Savings Plan. It is the only instrument that covers all three, and at three years it beats a one-year RI.</li>
+  <li><b>Steady database or a single instance family you will keep</b>: reservations. The 6–9 points you give up for flexibility are wasted if the workload will not move.</li>
+  <li><b>Google Cloud</b>: check sustained use discounts first. They are free money on eligible series, and resource-based CUDs do not stack with them — compare the commitment against what you already pay, not list price.</li>
+  <li><b>Multi-project GCP estates</b>: turn on discount sharing before buying resource-based CUDs, which are purchased inside a single project.</li>
+</ul>
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much do AWS Savings Plans actually save?</summary><p>Median 27.4% off on-demand at one year and 50.0% at three for Compute Savings Plans, measured over 51 US East Linux rows with no upfront payment. Standard Reserved Instances take 37.0% and 56.7% on the same rows. The maximums AWS advertises — up to 72% — need the best-case family, term and payment combination.</p></details>
+  <details><summary>Can savings plans be cancelled or sold?</summary><p>No. Savings Plans cannot be resold or cancelled on AWS, and Azure savings plans cannot be cancelled either. Standard Reserved Instances can be sold on the RI Marketplace, Convertible RIs can be exchanged, and Azure reservations can be exchanged or refunded within Microsoft's current policy.</p></details>
+  <details><summary>What is the difference between a savings plan and a reservation on Azure?</summary><p>A savings plan commits to an hourly spend that applies across VM families and regions; a reservation commits to a specific VM series and region (or a database SKU) for a deeper discount. Azure applies reservations first and uses the savings plan for the remainder, so the two are complementary rather than alternatives.</p></details>
+  <details><summary>Does Google Cloud have an automatic discount?</summary><p>Yes — sustained use discounts apply without any purchase to eligible Compute Engine machine series that run for a large part of the month. E2 and several newer series do not qualify. Usage already covered by a resource-based CUD does not also earn sustained use discounts, so compare a commitment against your effective price, not list.</p></details>
+  <details><summary>How much can I safely commit?</summary><p>Cover the floor you are confident about for the whole term — typically 60–70% of steady-state compute — and leave the rest on demand or spot. Unused commitment is billed regardless of use, and the flexibility premium of 7–9 points is cheaper than a year of paying for capacity you retired.</p></details>
+</div>
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aws.amazon.com/savingsplans/" target="_blank" rel="noopener nofollow">AWS — Savings Plans</a><span class="d">Compute versus EC2 Instance Savings Plans, covered services, terms, maximum discount claims</span></li>
+  <li><a class="t" href="https://azure.microsoft.com/en-us/pricing/purchase-options/savings-plan" target="_blank" rel="noopener nofollow">Azure — Savings plan for compute</a><span class="d">Eligible services, up to 65%, term options, application order versus reservations</span></li>
+  <li><a class="t" href="https://cloud.google.com/compute/docs/instances/committed-use-discounts-overview" target="_blank" rel="noopener nofollow">Google Cloud — Committed use discounts</a><span class="d">Resource-based versus spend-based CUDs, sustained use discount interaction, project scoping and discount sharing</span></li>
+  <li><a class="t" href="https://optimtoken.optimnow.io/guides/savings-plans-vs-reserved-instances" target="_blank" rel="noopener nofollow">OptimToken — savings plans versus reserved instances (catalogue 25 Oct 2026)</a><span class="d">Median discounts across 51 AWS and 18 Azure rows, the 6.5–9.4 point flexibility gap</span></li>
+  <li><a class="t" href="https://cloudology.cloud/blog/savings-plans-vs-reserved-instances" target="_blank" rel="noopener nofollow">Cloudology — commitment discounts on AWS, Azure, GCP (30 Nov 2026)</a><span class="d">Side-by-side instrument types, resale and cancellation rules, where recommendations live</span></li>
+  <li><a class="t" href="https://www.usage.ai/blogs/finops/commitment-discounts/commitment-based-discounts/" target="_blank" rel="noopener nofollow">Usage.ai — commitment-based discounts</a><span class="d">Vendor maximums (AWS 72%, GCP 70%, Azure 72%), term flexibility and resale differences</span></li>
+</ul>
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-gpu-cloud-spot-vs-reserved-vs-on-demand-interruption-savings-2026.html">GPU Cloud Spot vs Reserved vs On-Demand in 2027: Interruption Rates, Commitments and Break-even Utilization (H100, B200, B300)</a><span class="d">At the Dec 2026 median, on-demand H100 is about $2.00–$2.60 per GPU-hour, 1-year reserved $2.00 and 3-year reserved $1.40, while spot runs $1.20 wi…</span></li>
+<li><a class="t" href="en-ai-finops-gpu-cost-allocation-chargeback-2026.html">AI FinOps and GPU Cost Allocation in 2027: Chargeback for Shared GPUs and LLM Spend — Vantage, CloudZero, Finout, Kubecost, OpenCost and Infracost</a><span class="d">A single 8-GPU node at $30 per GPU-hour costs $175,200 a month, and token invoices from OpenAI, Anthropic and Cursor never appear in the cloud bill…</span></li>
+<li><a class="t" href="en-gpu-cloud-hidden-costs-egress-storage-stopped-2027.html">GPU Cloud Hidden Costs in 2027: Stopped Instances, Orphan Volumes, Egress, Checkpoints and What 45% of the Invoice Really Is</a><span class="d">Stopping a GPU instance halts the GPU meter but not storage: four forgotten 500 GB volumes (2 TB) cost $200–$400/month with nothing running. On a t…</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,246 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,246 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Discount percentages are medians from a dated committed-rate catalogue and vendor ceilings, not quotes for your account. Commitment purchases bill whether or not you consume them — model utilisation before signing.</div>

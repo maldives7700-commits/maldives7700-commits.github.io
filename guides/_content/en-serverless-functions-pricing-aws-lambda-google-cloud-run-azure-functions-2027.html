@@ -1,0 +1,64 @@
+<p class="lead">Serverless bills look identical — a request fee plus a duration fee — until you notice that Lambda and Azure bundle CPU into the GB-second while Cloud Run bills vCPU and memory separately. At <b>100 million requests a month, 200 ms each, 512 MB</b>, that difference is $147 on Lambda arm64 and about $544 on Cloud Run.</p>
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · provider pricing pages; Lambda rates read 25 December 2026 in US East (N. Virginia)</dd></div>
+  <div><dt>Lambda</dt><dd><b>$0.20/M requests</b> · x86 <b>$0.0000166667/GB-s</b> · arm64 <b>$0.0000133334</b> · 1M requests + 400,000 GB-s free · 1 ms billing</dd></div>
+  <div><dt>Cloud Run functions</dt><dd><b>$0.40/M requests</b> · <b>$0.000024/vCPU-s</b> · <b>$0.0000025/GiB-s</b> · 2M requests, 180,000 vCPU-s, 360,000 GiB-s free · 100 ms rounding</dd></div>
+  <div><dt>Azure Functions</dt><dd>Consumption <b>$0.20/M</b> + <b>$0.000016/GB-s</b> (100 ms, 128 MB minimum) · Flex $0.40/M + $0.000026/GB-s (1,000 ms minimum)</dd></div>
+  <div><dt>Renames</dt><dd>Classic Lambda became "Event Function" on 12 October 2026 when Web Functions launched; Web Functions and Cloud Run bill vCPU separately</dd></div>
+</dl></div>
+{{TOC}}
+<h2 id="board">1. Rates per unit</h2>
+<div class="tbl"><table>
+<thead><tr><th>Service</th><th>Requests</th><th>Compute</th><th>Free each month</th><th>Rounding</th></tr></thead>
+<tbody>
+<tr><td class="n">Lambda x86</td><td>$0.20/M</td><td>$0.0000167/GB-s</td><td>1M + 400,000 GB-s</td><td>1 ms</td></tr>
+<tr><td class="n">Lambda arm64</td><td>$0.20/M</td><td><b>$0.0000133/GB-s</b></td><td>same</td><td>1 ms</td></tr>
+<tr><td class="n">Cloud Run (req-based)</td><td>$0.40/M</td><td>$0.000024/vCPU-s + $0.0000025/GiB-s</td><td>2M + 180k vCPU-s + 360k GiB-s</td><td>100 ms</td></tr>
+<tr><td class="n">Azure Consumption</td><td>$0.20/M</td><td>$0.000016/GB-s</td><td>1M + 400,000 GB-s</td><td>100 ms / 128 MB min</td></tr>
+<tr><td class="n">Azure Flex</td><td>$0.40/M</td><td>$0.000026/GB-s</td><td>250k + 100,000 GB-s</td><td>1,000 ms min</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Do not compare GB-second prices across providers.</b> Lambda's GB-second includes CPU at 1,769 MB ≈ 1 vCPU; Cloud Run and Lambda Web Functions bill CPU separately. A Cloud Run vCPU-second at $0.000024 plus 512 MB of memory is the honest equivalent of a Lambda 1 GB-second.</p>
+<h2 id="worked">2. Worked: 100M requests, 200 ms, 512 MB</h2>
+<div class="tbl"><table>
+<thead><tr><th>Platform</th><th>Arithmetic</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">Lambda arm64</td><td>98M × $0.20/M = $19.60 + 10M GB-s × $0.0000133 = $133.33 (minus free tier)</td><td><b>≈ $147</b></td></tr>
+<tr><td class="n">Lambda x86</td><td>$20 + 10M GB-s × $0.0000167 = $166.67</td><td><b>≈ $187</b></td></tr>
+<tr><td class="n">Azure Consumption</td><td>$20 + 10M GB-s × $0.000016 = $160</td><td><b>≈ $180</b></td></tr>
+<tr><td class="n">Cloud Run</td><td>$39.20 requests + 20M vCPU-s × $0.000024 = $480 + 10M GiB-s × $0.0000025 = $25</td><td><b>≈ $544</b></td></tr>
+</tbody></table></div>
+<p>Cloud Run's higher total is a billing-shape artefact: it charges a full vCPU for each second an instance is handling a request. Halve the memory and keep one vCPU, or use instance-based billing with concurrency, and the gap narrows or reverses; at very low request counts Cloud Run's 2 million free requests and generous vCPU grant make it the cheapest of the three.</p>
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>Spiky HTTP APIs, small memory</b>: Lambda arm64 or Azure Consumption. Both are near $0.000013–0.000016 per GB-second with 1M free requests, and arm64 takes 20% off Lambda's duration meter.</li>
+  <li><b>Container-shaped workloads, high concurrency</b>: Cloud Run. Instance-based billing with concurrency above one is the only way its vCPU meter works out, and it avoids cold starts for steady traffic.</li>
+  <li><b>Long-running or always-on work</b>: none of them. A $7–$14 a month VM beats every function platform once a process runs most of the day.</li>
+</ul>
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What does AWS Lambda cost per million requests in 2027?</summary><p>$0.20 per million requests plus duration: $0.0000166667 per GB-second on x86 and $0.0000133334 on arm64, billed per millisecond. Every account gets 1 million requests and 400,000 GB-seconds free each month, with no expiry. One million invocations of 100 ms at 1,024 MB costs $1.87 on x86.</p></details>
+  <details><summary>Why is Cloud Run more expensive at high volume?</summary><p>Because it bills vCPU-seconds and GiB-seconds separately at $0.000024 and $0.0000025, with 100 ms rounding and request-based billing active while an instance serves requests. Lambda's GB-second embeds CPU. At 100M requests of 200 ms the difference is roughly $544 versus $187 for the same nominal shape.</p></details>
+  <details><summary>Is arm64 really 20% cheaper?</summary><p>Yes on both Lambda and Fargate: the duration rate drops from $0.0000166667 to $0.0000133334 per GB-second, while the request price stays $0.20 per million. The saving applies only if your runtime and native dependencies have arm64 builds.</p></details>
+  <details><summary>How is Azure Functions Flex different from Consumption?</summary><p>Flex bills $0.40 per million executions and $0.000026 per GB-second with a 1,000 ms minimum and 100 ms steps, plus an Always Ready baseline of about $0.0000046 per GB-second for instances kept warm. Consumption is $0.20 per million and $0.000016 per GB-second with a 100 ms and 128 MB minimum and 1M free executions.</p></details>
+  <details><summary>What about provisioned concurrency and minimum instances?</summary><p>They are the main way to avoid cold starts and the main way to waste money. Lambda provisioned concurrency costs $0.0000041667 per GB-second while enabled and $0.0000097222 while executing; Cloud Run minimum instances carry an idle rate. Budget them only for latency-critical paths.</p></details>
+</div>
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aws.amazon.com/lambda/pricing/" target="_blank" rel="noopener nofollow">AWS — Lambda pricing</a><span class="d">Request and duration rates, arm64 discount, free tier, provisioned concurrency, ephemeral storage</span></li>
+  <li><a class="t" href="https://cloud.google.com/run/pricing" target="_blank" rel="noopener nofollow">Google Cloud — Cloud Run pricing</a><span class="d">Request-based and instance-based rates, vCPU and GiB seconds, free grants, rounding</span></li>
+  <li><a class="t" href="https://azure.microsoft.com/en-us/pricing/details/functions/" target="_blank" rel="noopener nofollow">Microsoft — Azure Functions pricing</a><span class="d">Consumption and Flex Consumption meters, free grants, minimum billing units</span></li>
+  <li><a class="t" href="https://dev.to/meteorops/aws-lambda-pricing-what-you-pay-and-how-to-cut-the-bill-2gmn" target="_blank" rel="noopener nofollow">MeteorOps — Lambda pricing (25 Dec 2026)</a><span class="d">Regional price differences, Web Functions rename, worked 1M×100 ms example</span></li>
+  <li><a class="t" href="https://costfluent.com/handbook/services/serverless-functions" target="_blank" rel="noopener nofollow">Costfluent — serverless functions handbook (updated 23 Dec 2026)</a><span class="d">GB-second versus vCPU-second definitions, rounding per platform, Web Functions example rates</span></li>
+  <li><a class="t" href="https://oceanlab.in/pricing/categories/serverless" target="_blank" rel="noopener nofollow">OceanLab — serverless price comparison (25 Oct 2026)</a><span class="d">Vendor rate table with free allowances used for the comparison rows</span></li>
+</ul>
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-serverless-inference-vs-dedicated-gpu-break-even-2026.html">Serverless GPU &amp; Per-Token APIs vs Dedicated GPU Clusters: LLM Inference Break-even Calculator (2026–2027)</a><span class="d">Break-even math for LLM inference on Dec 2026 rates: Modal H100 $4.29/hr (≈$4.74 with CPU and RAM), RunPod Serverless H100 PRO $5.89/hr, RunPod Sec…</span></li>
+<li><a class="t" href="en-dockerfile-paas-korea-onpod-vs-railway-render-fly-io-2026.html">Deploying from a Dockerfile with Korea Data Residency: OnPod vs Railway vs Render vs Fly.io vs Cloud Run (2026–2027)</a><span class="d">OnPod has no base fee and VAT-included won pricing: Hobby ₩14,175/month (0.5 vCPU·512MB), Standard ₩42,525 (2GB), free Dev Postgres 10GB, S3-compat…</span></li>
+<li><a class="t" href="en-always-on-ai-agent-hosting-cost-paas-2027.html">What an Always-On AI Agent Costs to Host in 2027: 24/7 Worker, Browser RAM, Queue and Postgres — Monthly Bills at 1 and 10 Concurrent Users</a><span class="d">An always-on AI agent is four bills: worker, browser, state and tokens. On OnPod an always-on 0.5 vCPU/512MB worker is ₩14,175/mo (VAT incl.), a sl…</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,246 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,246 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Prices are USD list rates in US regions before tax; egress, storage, logging and provisioned capacity are extra. Cloud Run and Lambda Web Functions bill CPU separately — compare the whole bill, not the GB-second line.</div>

@@ -1,0 +1,73 @@
+<p class="lead">BaaS pricing is decided by which meter your app stresses: <b>Firebase</b> bills reads and writes, <b>Supabase</b> and <b>Appwrite</b> bill a base fee plus MAU and storage, and <b>Amplify</b> switched to a flat monthly fee for hosting, Postgres, auth and a data API on 30 November 2026. A 50,000-user app lands between <b>$5 and $31 a month</b>.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · vendor pricing pages and dated comparisons (30 Nov–17 December 2026)</dd></div>
+  <div><dt>Firebase</dt><dd>Spark free (1 GiB, 50k reads/20k writes a day) · Blaze <b>$0.03/100k reads</b>, $0.09/100k writes, $0.15/GiB-mo · auth free to <b>50,000 MAU</b> · Functions $0.40/M after 2M</dd></div>
+  <div><dt>Supabase</dt><dd>Free 2 projects, 500 MB, 50k MAU, pauses after 1 week · Pro <b>$25/mo</b> incl $10 compute, 100k MAU, 8 GB disk, 250 GB egress · Team <b>$599</b> for SOC 2/ISO</dd></div>
+  <div><dt>Appwrite</dt><dd>Free 2 projects, 75k MAU, 2 GB · Pro <b>$25/mo</b>, 200k MAU then $3/1,000, 1.75M reads, 750k writes, 150 GB storage · extra projects $15</dd></div>
+  <div><dt>Amplify</dt><dd>Relaunched 30 Nov 2026: Basic <b>$0</b> (2 backends, 1 GB each), Pro <b>$20</b> (10 backends, 10 GB, 300 BCU-hours), Pro Plus <b>$45</b> · no per-seat fees</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. What each plan includes</h2>
+<div class="tbl"><table>
+<thead><tr><th>Plan</th><th>Price</th><th>Users included</th><th>Notable</th></tr></thead>
+<tbody>
+<tr><td class="n">Supabase Pro</td><td>$25/mo</td><td>100,000 MAU</td><td>$10 compute credit, 8 GB disk, 250 GB egress</td></tr>
+<tr><td class="n">Appwrite Pro</td><td>$25/mo</td><td>200,000 MAU</td><td>1.75M reads, 750k writes, 150 GB storage</td></tr>
+<tr><td class="n">Amplify Pro</td><td>$20/mo</td><td>auth included</td><td>10 backends, 10 GB pooled, 7-day PITR</td></tr>
+<tr><td class="n">Firebase Blaze</td><td>usage</td><td>50,000 free MAU</td><td>Reads/writes billed per operation</td></tr>
+<tr><td class="n">Supabase Team</td><td>$599/mo</td><td>100,000 MAU</td><td>SOC 2, ISO 27001, dashboard SSO, HIPAA add-on</td></tr>
+</tbody></table></div>
+<p class="notebox">Supabase's jump from $25 to $599 for compliance reports is the sharpest cliff in the category: a two-person startup that needs a SOC 2 report from its database vendor pays 24× more. Appwrite and Firebase do not publish equivalent compliance tiers at self-serve prices.</p>
+
+<h2 id="worked">2. Worked: 50,000 MAU, 8 GB data, 10M reads, 2M writes</h2>
+<div class="tbl"><table>
+<thead><tr><th>Backend</th><th>Monthly</th><th>Driver</th></tr></thead>
+<tbody>
+<tr><td class="n">Firebase Blaze</td><td><b>≈ $4.86</b></td><td>reads $2.55 + writes $1.26 + storage $1.05, auth free</td></tr>
+<tr><td class="n">AWS Amplify Pro</td><td><b>$20–$26.50</b></td><td>flat fee; +$6.50 if the backend is awake all month</td></tr>
+<tr><td class="n">Supabase Pro</td><td><b>$25</b></td><td>MAU, disk and egress inside the allowance</td></tr>
+<tr><td class="n">Appwrite Pro</td><td><b>$31.20</b></td><td>$25 + $4.95 reads + $1.25 writes</td></tr>
+</tbody></table></div>
+<p>Firebase's arithmetic depends on Firestore billing index entries too, so read-heavy query patterns cost more than the raw document count suggests. Supabase's fixed Pro fee is the most predictable; Amplify's flat fee is the most capped, because overages are off by default.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>Mobile app with realtime sync and no ops team</b>: Firebase. Free to 50,000 authenticated users, and reads/writes scale with actual usage.</li>
+  <li><b>SQL, joins and row-level security</b>: Supabase. Postgres underneath, an exit path to any Postgres host, and $25 for a small production app.</li>
+  <li><b>Hard monthly ceiling on AWS</b>: Amplify Pro at $20. Resources pause at their allowance on Basic and overages are off by default, which is unusual among BaaS products.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Supabase cost in 2027?</summary><p>Free covers two projects, 500 MB and 50,000 monthly active users, pausing after a week of inactivity. Pro is $25 a month with $10 of compute credit, 100,000 MAU, 8 GB disk and 250 GB egress; Team is $599 and adds SOC 2 and ISO 27001 reports, dashboard SSO and a HIPAA add-on.</p></details>
+  <details><summary>Is Firebase free for 50,000 users?</summary><p>Authentication with Identity Platform is free up to 50,000 monthly active users, but Firestore reads and writes are billed beyond the Spark quotas: $0.03 per 100,000 reads and $0.09 per 100,000 writes in us-central1, with storage at $0.15 per GiB-month.</p></details>
+  <details><summary>What changed at AWS Amplify?</summary><p>On 30 November 2026 it became a flat-fee service bundling hosting, managed PostgreSQL, authentication and a generated data API: Basic $0, Pro $20 and Pro Plus $45, with no per-seat fees and optional capped overages. Earlier pay-per-service articles describe the previous model.</p></details>
+  <details><summary>Which Backend-as-a-Service is cheapest for 50,000 users?</summary><p>Firebase on usage, at roughly $5 a month if your reads and writes are modest. Amplify Pro at $20 and Supabase Pro at $25 are flat and easier to forecast; Appwrite lands near $31 for the same shape.</p></details>
+  <details><summary>Can I self-host any of these?</summary><p>Supabase and Appwrite both ship self-hostable open-source editions, which removes the platform fee and leaves you with Postgres, object storage and the operational work. Firebase and Amplify are managed only.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://firebase.google.com/pricing" target="_blank" rel="noopener nofollow">Firebase — Pricing</a><span class="d">Spark quotas, Blaze rates for Firestore and Functions, Identity Platform MAU tiers</span></li>
+  <li><a class="t" href="https://supabase.com/pricing" target="_blank" rel="noopener nofollow">Supabase — Pricing</a><span class="d">Free, Pro, Team prices, MAU and storage overage, pauses and compliance tiers</span></li>
+  <li><a class="t" href="https://appwrite.io/pricing" target="_blank" rel="noopener nofollow">Appwrite — Pricing</a><span class="d">Free and Pro allowances, per-1,000 MAU overage, project and database add-ons</span></li>
+  <li><a class="t" href="https://aws.amazon.com/amplify/pricing/" target="_blank" rel="noopener nofollow">AWS Amplify — Pricing</a><span class="d">Flat-fee plans, backend compute units, pooled storage and overage caps</span></li>
+  <li><a class="t" href="https://goodlisticle.com/blog/backend-as-a-service" target="_blank" rel="noopener nofollow">goodlisticle — backend as a service compared (7 Dec 2026)</a><span class="d">Amplify relaunch terms and cross-vendor overage detail</span></li>
+  <li><a class="t" href="https://startupcredits.fyi/blog/firebase-alternatives/" target="_blank" rel="noopener nofollow">startupcredits — Firebase alternatives (5 Dec 2026)</a><span class="d">Free and paid tiers for Firebase, Supabase, Appwrite and Amplify, worked 50,000-MAU example</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-serverless-edge-database-pricing-planetscale-turso-cockroachdb-neon-2027.html">Serverless and Edge Database Pricing in 2027: Neon ($0.106/CU-hr), PlanetScale Postgres ($5/mo), Turso ($4.99/mo) and CockroachDB Continuum ($0.092/vCPU-hr) — Idle, Small and Growing Bills</a><span class="d">December 2026 rates: Neon Free 100 projects with 100 CU-hours each, Launch $0.106/CU-hr, Scale $0.222/CU-hr, storage $0.35/GB-month, sleeps after 5…</span></li>
+<li><a class="t" href="en-managed-postgres-neon-supabase-aurora-serverless-v2-2026.html">Neon vs Supabase vs Aurora Serverless v2 vs Cloud SQL in 2026: Scale-to-Zero, Storage, Pooling and Real Monthly Cost</a><span class="d">Dec 2026 rates: Neon Launch $0.106/CU-hr, Scale $0.222/CU-hr, storage $0.35/GB-mo, 5-min idle suspend; Supabase Pro $25 incl. $10 compute credit, M…</span></li>
+<li><a class="t" href="en-push-notification-pricing-onesignal-firebase-airship-expo-2027.html">Push Notification Pricing in 2027: OneSignal ($19 + $0.012/MAU), Firebase FCM and Expo Push ($0), Amazon SNS (~$0.50/M) and Airship (quote) — 10K, 100K and 1M Users Priced</a><span class="d">December 2026 list prices: OneSignal Free up to 1,000 monthly active mobile users (3 journeys, 6 segments, 30-day reporting), Growth $19/month plat…</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,246 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,246 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

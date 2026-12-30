@@ -1,0 +1,75 @@
+<p class="lead">Each hyperscaler prices native logging on a different axis, and the spread at one terabyte a month is more than 40×. <b>Google Cloud Logging</b> and <b>CloudWatch</b> both land near $0.50 per GB, <b>Azure Monitor Analytics Logs</b> is <b>$2.30 per GB</b>, and Azure's cheapest table plan, <b>Auxiliary Logs, is $0.05 per GB</b>. Choosing the plan is a bigger decision than choosing the cloud.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · provider pricing pages plus two dated comparisons (26 Nov, 14 Dec 2026)</dd></div>
+  <div><dt>CloudWatch</dt><dd>Logs <b>$0.50/GB</b> (vended to $0.05 above 50 TB) · storage $0.030/GB-mo · Insights $0.005/GB scanned · OTel metrics $0.50/GB · traces $0.35/GB · 5 GB logs free</dd></div>
+  <div><dt>Google Cloud</dt><dd>Logging <b>$0.50/GiB</b>, 50 GiB/project/mo free with 30 days; <b>$0.01/GiB-mo</b> beyond; vended network logs $0.25/GiB; metrics from $0.2580/MiB after 150 MiB free</dd></div>
+  <div><dt>Azure Monitor</dt><dd>Analytics <b>$2.30/GB</b> (5 GB free), Basic <b>$0.50/GB</b>, Auxiliary <b>$0.05/GB</b> · query Basic/Auxiliary $0.005/GB scanned · platform metrics and activity logs free</dd></div>
+  <div><dt>Gotcha</dt><dd>CloudWatch keeps logs forever unless you set retention; each unique dimension combination is a separate custom metric</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Rates by plan</h2>
+<div class="tbl"><table>
+<thead><tr><th>Platform</th><th>Ingest</th><th>Storage</th><th>Query</th><th>Free allowance</th></tr></thead>
+<tbody>
+<tr><td class="n">CloudWatch Logs</td><td>$0.50/GB</td><td>$0.030/GB-mo</td><td>$0.005/GB scanned (5× ingestion free)</td><td>5 GB/mo</td></tr>
+<tr><td class="n">Google Cloud Logging</td><td>$0.50/GiB</td><td>30 days included; $0.01/GiB-mo after</td><td>included</td><td>50 GiB/project/mo</td></tr>
+<tr><td class="n">Azure Analytics</td><td>$2.30/GB</td><td>31 days included (90 with Sentinel)</td><td>included</td><td>5 GB/billing account</td></tr>
+<tr><td class="n">Azure Basic</td><td>$0.50/GB</td><td>30 days included</td><td>$0.005/GB scanned</td><td>—</td></tr>
+<tr><td class="n">Azure Auxiliary</td><td>$0.05/GB</td><td>30 days included</td><td>$0.005/GB scanned</td><td>—</td></tr>
+</tbody></table></div>
+<p class="notebox">Azure's three plans are set per table inside one workspace, so the same workspace can hold expensive Analytics tables for alerting and $0.05 Auxiliary tables for compliance dumps. That flexibility is the only reason Azure can be the cheapest of the three at volume — and the most expensive if you leave everything on Analytics.</p>
+
+<h2 id="worked">2. Worked: 1 TB of logs a month</h2>
+<div class="tbl"><table>
+<thead><tr><th>Platform / plan</th><th>Monthly</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td class="n">Azure Auxiliary Logs</td><td><b>$51.20</b></td><td>$0.05 × 1,024 GB, 30-day retention</td></tr>
+<tr><td class="n">Azure Basic Logs</td><td><b>$512</b></td><td>search jobs only for old data</td></tr>
+<tr><td class="n">Google Cloud Logging</td><td><b>≈ $476.80</b></td><td>50 GiB free, 30 days included</td></tr>
+<tr><td class="n">CloudWatch Logs</td><td><b>$512</b> plus storage</td><td>5 GB free; storage $0.030/GB-mo if retained</td></tr>
+<tr><td class="n">Azure Analytics Logs</td><td><b>$2,344.70</b></td><td>5 GB free; full KQL and alerting</td></tr>
+</tbody></table></div>
+<p>At 10 TB a month the rankings hold, but CloudWatch's vended-log tiers start falling to $0.05 per GB above 50 TB while Azure's Analytics rate does not move without a commitment tier. The usual fix is not a different cloud but fewer logs: sampling, dropping debug lines at the agent and routing audit data to Auxiliary or archive tiers.</p>
+
+<h2 id="pick">3. Practical cost controls</h2>
+<ul>
+  <li><b>Set retention.</b> CloudWatch keeps log data indefinitely by default; a 30-day retention policy on noisy groups is the cheapest change available.</li>
+  <li><b>Split tables by query need.</b> On Azure, put alerting data on Analytics and everything else on Basic or Auxiliary; on Google, export verbose logs to a bucket you control.</li>
+  <li><b>Watch metric cardinality.</b> CloudWatch treats every unique dimension combination as a separate metric, and Azure bills Advanced platform metrics per 10 million samples.</li>
+  <li><b>Query smartly.</b> CloudWatch Logs Insights is $0.005 per GB scanned; scanning 1 TB a day costs more than storing it.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does CloudWatch Logs cost per GB in 2027?</summary><p>$0.50 per GB for application and custom logs, with 5 GB free each month and storage at $0.030 per GB-month. Vended AWS service logs start at $0.50 and fall to $0.05 per GB above 50 TB. Queries are $0.005 per GB scanned, with free scanning up to five times your monthly ingestion.</p></details>
+  <details><summary>Why is Azure Monitor so much more expensive?</summary><p>Its Analytics Logs plan is $2.30 per GB against CloudWatch's $0.50, because it includes 31 days of retention, full KQL and alerting. Azure also offers Basic at $0.50 and Auxiliary at $0.05 per GB for data you rarely query, which is where most high-volume estates should put bulk logs.</p></details>
+  <details><summary>Does Google Cloud Logging charge for queries?</summary><p>Log Router and Log Analytics queries carry no additional charge; you pay for storage — $0.50 per GiB with 30 days included, $0.01 per GiB-month beyond that — and for vended network logs at $0.25 per GiB. Metrics are separate, from $0.2580 per MiB after 150 MiB free.</p></details>
+  <details><summary>Are metrics free?</summary><p>Platform metrics are free on Azure, and Google's own Cloud metrics are non-chargeable, but custom and OpenTelemetry metrics are not: CloudWatch charges $0.50 per GB with 15 months of storage, Azure bills advanced platform metrics and Prometheus samples, and Google bills managed Prometheus from $0.06 per million samples.</p></details>
+  <details><summary>What is the cheapest way to keep 12 months of logs?</summary><p>Send them to object storage with a lifecycle policy. S3 Standard-IA is $0.0125 per GB-month and Glacier Instant Retrieval $0.004, both far below any native log storage rate, at the cost of query tooling you have to build or buy.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aws.amazon.com/cloudwatch/pricing/" target="_blank" rel="noopener nofollow">AWS — CloudWatch pricing</a><span class="d">Logs ingest and storage, Insights scanning, OTel metrics, trace tiers, free tier</span></li>
+  <li><a class="t" href="https://cloud.google.com/observability/pricing" target="_blank" rel="noopener nofollow">Google Cloud — Observability pricing</a><span class="d">Logging $0.50/GiB with 50 GiB free, retention charges, metrics and Prometheus rates, alerting timeline</span></li>
+  <li><a class="t" href="https://azure.microsoft.com/en-us/pricing/details/monitor/" target="_blank" rel="noopener nofollow">Microsoft — Azure Monitor pricing</a><span class="d">Auxiliary, Basic and Analytics plans, free 5 GB, query charges, workspace metrics</span></li>
+  <li><a class="t" href="https://futuretweets.com/aws-cloudwatch-vs-azure-monitor-vs-google-cloud-observability-2026/" target="_blank" rel="noopener nofollow">futuretweets — CloudWatch vs Azure Monitor vs Google (26 Nov 2026)</a><span class="d">Per-unit rate summary and the three-plan split on Azure</span></li>
+  <li><a class="t" href="https://www.devtoolreviews.com/reviews/log-management-pricing-datadog-vs-grafana-cloud-vs-better-stack-vs-axiom-vs-cloudwatch-2026" target="_blank" rel="noopener nofollow">DevToolReviews — log management pricing (14 Dec 2026)</a><span class="d">200 GB and 2 TB worked bills including CloudWatch</span></li>
+  <li><a class="t" href="https://techjacksolutions.com/cloud-tools/multi-cloud/amazon-cloudwatch-vs-azure-monitor-vs-google-cloud-observability/" target="_blank" rel="noopener nofollow">techjacksolutions — native observability compared (3 Dec 2026)</a><span class="d">Free allowances, cardinality and retention rules per platform</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-error-tracking-apm-pricing-sentry-datadog-new-relic-grafana-2027.html">Error Tracking and APM Pricing in 2027: Sentry ($26), Datadog ($15/host + $31 APM), New Relic ($0.40/GB) and Grafana Cloud ($19 + usage) — A 50-Node Bill ($3,216 vs $4,650 vs $6,650)</a><span class="d">December 2026 list prices: Sentry Developer free (5,000 errors), Team $26/mo annual ($29 monthly) for 50,000 errors, 5M spans, 50 replays and 5 GB…</span></li>
+<li><a class="t" href="en-ai-agent-observability-guardrails-eval-pricing-2026.html">AI Agent Observability, Guardrails &amp; Eval Platforms Pricing Comparison (2026–2027): Langfuse vs Braintrust vs Arize AX vs Datadog Agent Observability</a><span class="d">December 2026 list prices for agent observability, evals and guardrails: Langfuse Hobby 50,000 units/Core $29/Pro $199 (MIT self-host); Braintrust…</span></li>
+<li><a class="t" href="en-gpu-cluster-dcgm-prometheus-grafana-monitoring-cost-2027.html">GPU Cluster Monitoring Cost in 2027: DCGM Exporter Cardinality, Grafana Cloud 1 DPM Rule and Prometheus Retention for 8–64 GPUs</a><span class="d">DCGM Exporter ships 25 numeric metric families + 1 label per GPU by default (~26 series/GPU), with 60–100+ optional with ECC, violation and profili…</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,246 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,246 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

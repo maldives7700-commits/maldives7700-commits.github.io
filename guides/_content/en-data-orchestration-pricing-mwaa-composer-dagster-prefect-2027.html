@@ -1,0 +1,74 @@
+<p class="lead">Orchestration is billed by uptime at the hyperscalers and by users or credits at the newer platforms. <b>MWAA</b> charges $0.29–$0.99 an hour whether or not a DAG runs, <b>Cloud Composer</b> $0.06 per DCU-hour, <b>Prefect</b> $100–$400 a month by user count and <b>Dagster+</b> $10 plus credits. Ten pipelines cost <b>$100 to $527</b>.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · vendor pricing pages read 2–19 November 2026</dd></div>
+  <div><dt>Amazon MWAA</dt><dd>Micro <b>$0.29/hr</b>, small $0.49, large $0.99 · extra small worker $0.055/hr · metadata DB $0.10/GB-mo · no free tier · Serverless $0.080/task-hour, 1-min minimum</dd></div>
+  <div><dt>Cloud Composer 3</dt><dd><b>$0.06 per DCU-hour</b> in us-central1 ($0.054 one-year, $0.048 three-year commitment) · database $0.000232877/GiB-hour · 12 DCU example = $525.60/mo</dd></div>
+  <div><dt>Astro / Dagster+</dt><dd>Astro Developer <b>$0.35/hr</b>, Team $0.42, workers from $0.13 · Dagster+ Solo <b>$10/mo</b> + $0.040/credit, Starter $100 + $0.035, serverless $0.010/min</dd></div>
+  <div><dt>Prefect</dt><dd>Hobby free (2 users, 500 min) · Starter <b>$100/mo</b> up to 3 users, 75 serverless hours · Team <b>$100/user/mo</b> for 4–8 users, 225 hours</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. What each plan costs when idle</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Base</th><th>Monthly, always on</th></tr></thead>
+<tbody>
+<tr><td class="n">MWAA micro</td><td>$0.29/hr</td><td><b>$211.70</b></td></tr>
+<tr><td class="n">MWAA small</td><td>$0.49/hr</td><td>$357.70</td></tr>
+<tr><td class="n">Astro Developer</td><td>$0.35/hr</td><td>$255.50</td></tr>
+<tr><td class="n">Cloud Composer (12 DCU)</td><td>$0.06/DCU-hr</td><td>$525.60</td></tr>
+<tr><td class="n">Prefect Starter</td><td>flat</td><td><b>$100</b></td></tr>
+</tbody></table></div>
+<p class="notebox">Hourly products bill whether or not a pipeline runs, so a development environment left running all month is the most common orchestration overspend. Astro's workers scale to zero; MWAA's environment does not.</p>
+
+<h2 id="worked">2. Worked: ten pipelines, 750 tasks a day</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Monthly</th><th>What is extra</th></tr></thead>
+<tbody>
+<tr><td class="n">Prefect Team (5 users)</td><td><b>$500</b></td><td>computing, warehouse</td></tr>
+<tr><td class="n">Astro Team</td><td><b>≈ $316</b></td><td>deployment + worker hours, warehouse</td></tr>
+<tr><td class="n">MWAA micro</td><td><b>≈ $212</b></td><td>workers, S3, CloudWatch, warehouse</td></tr>
+<tr><td class="n">Dagster+ Starter</td><td><b>$887.50</b></td><td>$100 + 22,500 credits × $0.035, capped at 3 users</td></tr>
+<tr><td class="n">Cloud Composer</td><td><b>≈ $527</b></td><td>database, egress, warehouse</td></tr>
+</tbody></table></div>
+<p>Dagster's credit meter surprises teams: 750 daily tasks is 22,500 credits a month, which at $0.035 is $787.50 on top of the base fee. Under the pre-May-2026 plans those credits sat inside an included allowance, so older comparisons understate the current bill.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>Already on AWS with many DAGs</b>: MWAA, but schedule non-production environments off. Serverless at $0.080 per task-hour suits sparse workloads better than an always-on micro environment.</li>
+  <li><b>Want users and runs rather than uptime</b>: Prefect or Dagster+. Both start near $100, and neither charges for idle hours.</li>
+  <li><b>Self-hosted Airflow</b>: free software, $5,000–$26,000 a year in engineering time according to one vendor estimate — worth comparing against $212–$527 a month before assuming it is cheaper.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Amazon MWAA cost?</summary><p>A micro environment is $0.29 an hour, small $0.49 and large $0.99 in US East, billed for as long as it exists — about $211.70 a month for micro. Extra small workers are $0.055 an hour and the metadata database $0.10 per GB-month; MWAA Serverless is $0.080 per hour of task compute.</p></details>
+  <details><summary>What does Cloud Composer charge?</summary><p>$0.06 per DCU-hour in us-central1, falling to $0.054 with a one-year and $0.048 with a three-year commitment. Google's own example runs 12 DCUs and costs $525.60 a month before database storage, and KubernetesPodOperator pods bill as DCU-hours too.</p></details>
+  <details><summary>Is Prefect cheaper than Airflow?</summary><p>For small teams, yes: Starter is $100 a month flat for up to three users with 75 serverless hours, against $212 for an idle MWAA micro environment. The fourth user moves you to Team at $100 per user, so a five-person team pays $500.</p></details>
+  <details><summary>How do Dagster credits work?</summary><p>One credit per materialised asset or executed op. A 200-model dbt project run twice a day uses about 12,000 credits, and 750 tasks a day is 22,500 a month, billed at $0.035 on Starter or $0.040 on Solo plus the base fee.</p></details>
+  <details><summary>Should I self-host Airflow?</summary><p>If you have platform engineers and stable scheduling, yes — the software is free. Estimates put the operating cost at $5,000–$26,000 a year in engineer time, which is comparable to managed options at $200–$530 a month only at the low end.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aws.amazon.com/managed-workflows-for-apache-airflow/pricing/" target="_blank" rel="noopener nofollow">AWS — MWAA pricing</a><span class="d">Environment sizes and hourly rates, worker and storage charges, serverless pricing</span></li>
+  <li><a class="t" href="https://cloud.google.com/composer/pricing" target="_blank" rel="noopener nofollow">Google Cloud — Cloud Composer pricing</a><span class="d">DCU-hour rates, commitment discounts, database and network charges</span></li>
+  <li><a class="t" href="https://www.astronomer.io/pricing" target="_blank" rel="noopener nofollow">Astronomer — Pricing</a><span class="d">Deployment and worker hourly rates, plan tiers and trial</span></li>
+  <li><a class="t" href="https://dagster.io/pricing" target="_blank" rel="noopener nofollow">Dagster — Pricing</a><span class="d">Solo and Starter base fees, credit rates, serverless compute</span></li>
+  <li><a class="t" href="https://www.prefect.io/pricing" target="_blank" rel="noopener nofollow">Prefect — Pricing</a><span class="d">Hobby, Starter and Team user-based prices and serverless hours</span></li>
+  <li><a class="t" href="https://www.getorchestra.io/blog/blog-workflow-orchestration-tools-pricing" target="_blank" rel="noopener nofollow">Orchestra — workflow orchestration pricing (19 Nov 2026)</a><span class="d">560–527 dollar comparison, idle-hour arithmetic and the ten-pipeline scenario</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-etl-data-integration-pricing-fivetran-airbyte-estuary-dbt-2027.html">ETL and Data Integration Pricing in 2027: Fivetran ($5 min + MAR tiers), Airbyte ($20 + $5/credit), Estuary ($0.50/GB per leg + $100/connector) and dbt Cloud ($100/user) — 50 GB/mo Costs $250 to $1,834</a><span class="d">December 2026 list rates: Fivetran Free 500K MAR; Standard has a $5 minimum per connection per month for 1–1M MAR and PER-CONNECTION MAR tiering si…</span></li>
+<li><a class="t" href="en-kafka-redpanda-nats-kinesis-event-streaming-cost-2027.html">Event Streaming Pricing in 2027: Redpanda Serverless vs Amazon MSK (Serverless/Standard/Express) vs Kinesis vs Synadia NATS — 10 GB and 100 GB Monthly Bills</a><span class="d">The floor decides the bill. Redpanda Serverless: $0.10/cluster-hour (≈$73/mo) + $0.0015/partition-hour + $0.045/GB in + $0.04/GB out + $0.09/GB-mon…</span></li>
+<li><a class="t" href="en-cloud-data-warehouse-pricing-snowflake-bigquery-clickhouse-databricks-2027.html">Cloud Data Warehouse Pricing in 2027: Snowflake ($2/credit, Gen2 1.35×), BigQuery ($6.25/TiB or $0.04–$0.10/slot-hr), ClickHouse Cloud ($0.2181/unit-hr) and Databricks ($0.15–$0.40/DBU) — 10 TB / 100 TB Scanned Priced</a><span class="d">December 2026 meters converted to dollars: Snowflake credits $2.00 Standard / $3.00 Enterprise / $4.00 Business Critical (AWS US East on-demand), X…</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,246 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,246 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

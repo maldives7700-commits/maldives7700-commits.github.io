@@ -1,0 +1,73 @@
+<p class="lead">Certificates are a commodity with a compliance premium attached, and the two products being bought are rarely the same thing: <b>ZeroSSL</b> sells certificate <i>counts</i> from $9.99 a month, <b>Sectigo</b> and <b>GlobalSign</b> sell single-domain DV/OV/EV at $120–$599 a year, and <b>DigiCert</b> sells an enterprise console. With maximum validity falling to <b>47 days by 2029</b>, automation matters more than the sticker.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · vendor pricing pages and dated SSL comparisons (12 Nov–5 Dec 2026)</dd></div>
+  <div><dt>ZeroSSL</dt><dd>Free 3 certs · Basic <b>$9.99/mo</b> yearly (10 certs) · Premium $54.99 (50 + 1 wildcard) · Business <b>$109.99</b> (100 + 5 wildcards) · Platinum 5 $799.99 (1,000 + 50)</dd></div>
+  <div><dt>Sectigo</dt><dd>DV <b>$120/yr</b>, OV $250, EV $390 · 6-year: $88 / $184 / $257.66 per year · warranties $500k–$1.75M</dd></div>
+  <div><dt>GlobalSign</dt><dd>DV <b>$249/yr</b>, OV $349, EV $599 · DV wildcard $849, OV wildcard $949 · extra subdomain $99 · unlimited reissues</dd></div>
+  <div><dt>DigiCert / AWS</dt><dd>Basic OV <b>$218</b>, Basic EV $344, Secure Site OV $399, Secure Site EV $995, Pro EV $1,495 · ACM public certs free on AWS, private CA $400/mo</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Price by type</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider</th><th>DV</th><th>OV</th><th>EV</th><th>Wildcard DV</th></tr></thead>
+<tbody>
+<tr><td class="n">ZeroSSL</td><td>$9.99/mo for 10 certs</td><td>not offered</td><td>not offered</td><td>Premium tier</td></tr>
+<tr><td class="n">Sectigo</td><td>$120/yr ($88 on 6 yr)</td><td>$250 ($184)</td><td>$390 ($257.66)</td><td>Reseller products</td></tr>
+<tr><td class="n">GlobalSign</td><td>$249</td><td>$349</td><td>$599</td><td>$849</td></tr>
+<tr><td class="n">DigiCert</td><td>not sold</td><td>$218 basic / $399 Secure Site</td><td>$344 / $995</td><td>Quote</td></tr>
+</tbody></table></div>
+<p class="notebox">ZeroSSL is DV-only and carries no warranty; OV and EV require a validated organisation and are what auditors and enterprise clients ask for. If your requirement is encryption, the free options are identical in cryptography.</p>
+
+<h2 id="worked">2. Worked: 100 domains</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Monthly</th><th>Annual</th></tr></thead>
+<tbody>
+<tr><td class="n">Let's Encrypt / ACM (on AWS)</td><td>$0</td><td><b>$0</b></td></tr>
+<tr><td class="n">ZeroSSL Business</td><td>$109.99</td><td><b>$1,319.88</b></td></tr>
+<tr><td class="n">Sectigo DV (6-year rate)</td><td>$733</td><td><b>$8,800</b></td></tr>
+<tr><td class="n">GlobalSign DV</td><td>$2,075</td><td><b>$24,900</b></td></tr>
+<tr><td class="n">GoDaddy Automated SSL</td><td>$1,163.95</td><td><b>$13,967</b></td></tr>
+</tbody></table></div>
+<p>Add the operations cost: a certificate that must be reissued every 47–200 days without automation is an outage waiting to happen. Any paid plan should be judged on API and ACME support, not on per-certificate price.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>Encryption only, under 3 certificates</b>: ZeroSSL Free or Let's Encrypt with ACME. Zero cost, and both renew automatically.</li>
+  <li><b>Many domains or wildcards on one account</b>: ZeroSSL Business at $109.99 a month for 100 certificates and five wildcards, or ACM if everything terminates on AWS.</li>
+  <li><b>OV or EV required by contract</b>: Sectigo direct at $184–$250 a year, with DigiCert or GlobalSign when the buyer wants a premium CA and a console for hundreds of certificates.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How long can a TLS certificate last in 2027?</summary><p>Roughly 200 days at most under the CA/Browser Forum rules, down from a year, with a published path to 47-day certificates by 2029. Sectigo states 199 days and ZeroSSL is rebuilding its plans around shorter validity and automation.</p></details>
+  <details><summary>What does ZeroSSL cost for 100 certificates?</summary><p>Business is $149.99 a month, or $109.99 a month billed yearly ($1,319.88 a year), for 100 certificates and five wildcards. From 1 January 2027 the plan total applies across the web app and REST API regardless of certificate validity.</p></details>
+  <details><summary>Is a free certificate as secure as a paid one?</summary><p>Yes for DV: Let's Encrypt and ZeroSSL issue the same class of certificate with the same encryption. Paid DV buys support, warranties and dashboards; OV and EV add organisation validation, which free CAs do not offer.</p></details>
+  <details><summary>Why is DigiCert so expensive?</summary><p>It sells an enterprise certificate lifecycle platform — CertCentral, API automation, EV with a $2M warranty and audit-friendly records — at $218 to $1,495 per certificate a year. For a single small site, that is 20× the price of an equivalent DV certificate.</p></details>
+  <details><summary>Does AWS Certificate Manager charge for public certificates?</summary><p>No, public ACM certificates used on AWS services such as CloudFront and ALB are free. Private CA is $400 a month plus per-certificate fees, and certificates issued through private CA are priced separately.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://zerossl.com/pricing/" target="_blank" rel="noopener nofollow">ZeroSSL — Plans</a><span class="d">Free through Platinum plans, certificate and wildcard counts, the January 2027 counting change</span></li>
+  <li><a class="t" href="https://sectigo.com/ssl-certificates-tls" target="_blank" rel="noopener nofollow">Sectigo — TLS certificates</a><span class="d">DV/OV/EV single-domain prices, six-year rates, warranties, validity limits</span></li>
+  <li><a class="t" href="https://www.globalsign.com/en/ssl/ssl-certificates" target="_blank" rel="noopener nofollow">GlobalSign — SSL certificates</a><span class="d">DV $249, OV $349, EV $599, wildcard prices, issuance times</span></li>
+  <li><a class="t" href="https://www.digicert.com/tls-ssl" target="_blank" rel="noopener nofollow">DigiCert — TLS/SSL</a><span class="d">Basic through Secure Site Pro pricing, CertCentral, warranties</span></li>
+  <li><a class="t" href="https://aws.amazon.com/certificate-manager/pricing/" target="_blank" rel="noopener nofollow">AWS — Certificate Manager pricing</a><span class="d">Free public certificates on AWS, private CA monthly and per-certificate fees</span></li>
+  <li><a class="t" href="https://velotouch.com/best-ssl-certificate-providers/" target="_blank" rel="noopener nofollow">VeloTouch — SSL certificate providers (13 Nov 2026)</a><span class="d">Side-by-side DV/OV/EV prices and the 199-day validity note</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-managed-dns-domain-pricing-cloudflare-route53-dnsimple-ns1-porkbun-2027.html">Managed DNS Pricing in 2027: Cloudflare ($0), Route 53 ($0.50/zone + $0.40/M), DNSimple ($0.50/zone + $0.80/M) and NS1 ($108/mo) — 10 Zones and 10M Queries Cost $0 to $108</a><span class="d">December 2026 list prices. Cloudflare DNS is free on Free, Pro and Business plans with no query cap and one-click DNSSEC; Enterprise prices query v…</span></li>
+<li><a class="t" href="en-cdn-pricing-cloudflare-fastly-cloudfront-bunny-2027.html">CDN Pricing in 2027: Cloudflare (unmetered, $25 Pro), Bunny ($0.005–$0.01/GB), CloudFront ($15 flat Pro or $0.085/GB) and Fastly ($0.12/GB) — 10 TB Costs $0 to $1,217</a><span class="d">December 2026 list rates for North America/Europe: Cloudflare Free/Pro $25/mo ($20 annual)/Business $250 ($200 annual) with bandwidth unmetered and…</span></li>
+<li><a class="t" href="en-email-security-proofpoint-mimecast-barracuda-avanan-2026.html">Proofpoint vs Mimecast vs Barracuda vs Avanan in 2026: $1.65 to $8.14 per User — What Vendors Publish and What Only Resellers Show</a><span class="d">The Collaborative Organization (7 December 2026), Guideflow (4 November 2026), Flamingo (prices checked November 2026), Channel Insider (10 Septemb…</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,246 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,246 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

@@ -1,0 +1,76 @@
+<p class="lead">Invoice extraction is the one AI category where per-document pricing survived: you can still buy it by the page, and the four vendors most often compared price it four different ways. <b>Veryfi</b> publishes per-document rates (<b>$0.08 receipt, $0.16 invoice, $0.25 bank statement</b>) behind a <b>$500/month</b> credit floor. <b>Mindee</b> sells credits at <b>$44</b> and <b>$116</b> a month, one page per credit, 1.5 when you ask for a confidence score. <b>Rossum</b> stopped publishing prices after Coupa acquired it in May 2026 — the last public anchor was <b>$18,000/year</b>. <b>Klippa</b>'s API is quote-only. This guide converts those four models into the same bill at 100, 1,000 and 10,000 documents a month.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · vendor pricing pages, an independent invoice-OCR tracker reviewed 30 December 2026, and an OCR price index last checked 2 December 2026</dd></div>
+  <div><dt>Veryfi</dt><dd>Free ≤100 documents/mo · Starter <b>$500/mo in credits</b> (≤10,000 docs) · <b>$0.08</b> receipt · <b>$0.16</b> invoice or form · <b>$0.25</b> check or bank statement · Growth custom</dd></div>
+  <div><dt>Mindee</dt><dd>Starter <b>$44/mo</b> (€44; $529/yr) · Pro <b>$116/mo</b> ($1,393/yr) · 1 page = 1 credit, 1.5 with confidence score · +20% beyond the allowance · data residency Pro+</dd></div>
+  <div><dt>Rossum</dt><dd>Quote only; last verified public anchor <b>$18,000/year</b> (16 Dec 2026, not reconfirmed) · Coupa acquisition 12 May 2026 · 14-day trial · one-year minimum</dd></div>
+  <div><dt>Klippa</dt><dd>DocHorizon API <b>quote only</b>; pricing page returned 404 in December 2026; EUR SaaS plans are AP software, not the API</dd></div>
+  <div><dt>Also compared elsewhere</dt><dd>Plain OCR per 1,000 pages (Azure, Google, Textract, Mistral OCR) is a different, cheaper commodity — see the linked OCR guide</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Price board by document type</h2>
+<div class="tbl"><table>
+<thead><tr><th>Vendor</th><th>Model</th><th>Receipt</th><th>Invoice</th><th>Monthly floor</th><th>Free</th></tr></thead>
+<tbody>
+<tr><td class="n">Veryfi</td><td>Per document, credit-funded</td><td>$0.08</td><td><b>$0.16</b></td><td><b>$500</b> (≈10,000 docs)</td><td>100 docs/mo forever</td></tr>
+<tr><td class="n">Mindee</td><td>Credits, 1 per page</td><td>1 credit</td><td>1 credit (1.5 with confidence)</td><td>$44 Starter</td><td>200-credit, 14-day trial</td></tr>
+<tr><td class="n">Rossum</td><td>Annual contract, quote</td><td>—</td><td>Quote</td><td>From ~$18,000/yr</td><td>14-day trial</td></tr>
+<tr><td class="n">Klippa</td><td>Quote</td><td>Quote</td><td>Quote</td><td>Quote</td><td>Demo</td></tr>
+<tr><td class="n">Veryfi bank statement</td><td>Per document</td><td>$0.25 (check or statement)</td><td>—</td><td>same $500</td><td>100 docs/mo</td></tr>
+</tbody></table></div>
+<p class="notebox"><b>Read the floor, not the rate.</b> Veryfi's $0.16 is the cheapest published invoice rate in the group, but the Starter plan is $500 a month whether you process 80 documents or 10,000. At 1,000 invoices you pay $500 for $160 of consumption. If your volume sits between the 100-document free tier and 3,000 documents, Mindee or plain OCR plus your own parser is usually cheaper.</p>
+
+<h2 id="worked">2. Worked bills at three volumes</h2>
+<p>One-page invoices with line items, no human review, no add-ons, taxes excluded.</p>
+<div class="tbl"><table>
+<thead><tr><th>Monthly volume</th><th>Veryfi</th><th>Mindee</th><th>Rossum / Klippa</th></tr></thead>
+<tbody>
+<tr><td class="n">100 invoices</td><td><b>$0</b> (free tier)</td><td><b>$44</b> Starter floor</td><td>Quote; trial only</td></tr>
+<tr><td class="n">1,000 invoices</td><td><b>$500</b> (160 of credits consumed)</td><td><b>$44</b> if the annual credit block covers 1,000 pages</td><td>From ~$18,000/yr if listed</td></tr>
+<tr><td class="n">10,000 invoices</td><td><b>$1,600</b> of credits, $500 minimum already met</td><td>Starter/Pro credit blocks, then quote for 300,000-credit tiers</td><td>Quote</td></tr>
+<tr><td class="n">10,000 + confidence scores</td><td>same $1,600 (no per-field meter)</td><td>15,000 credits = <b>+50%</b></td><td>Quote</td></tr>
+</tbody></table></div>
+<p>Two variables change the ranking more than the rate card: whether you need line-item extraction with validation queues (Rossum, Klippa, ABBYY's league), and whether confidence scores and bounding boxes matter for your review screen (Mindee charges 1.5 credits, Veryfi does not). Neither is visible in the headline per-document price.</p>
+
+<h2 id="pick">3. How to choose in 2027</h2>
+<ul>
+  <li><b>Under 3,000 documents a month, developer-led team</b>: Mindee or a plain OCR engine plus your own field mapping. The per-page credit model scales down; Veryfi's $500 floor does not.</li>
+  <li><b>Expense or lending product needing receipts, checks and statements</b>: Veryfi. Published per-type rates, mobile capture SDKs, US/EU/APAC region choice on Growth and an on-premises option.</li>
+  <li><b>AP department with exception queues and ERP connectors</b>: Rossum or Klippa — but treat both as enterprise purchases now. Rossum publishes no price after the Coupa acquisition, and Klippa's API page is quote-only.</li>
+  <li><b>Compliance-driven choice</b>: check where data is processed before price. Mindee limits data residency to Pro and above; Veryfi's regional choice is a Growth feature; Rossum documents EU regions in its SaaS platform.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What does Veryfi charge per invoice in 2027?</summary><p>$0.16 per invoice or form, $0.08 per receipt and $0.25 per check or bank statement, funded from a $500-a-month Starter credit balance that covers up to 10,000 documents. The first 100 documents each month are free, and Growth (custom) adds on-premises or hybrid deployment, data-region choice and fraud detection.</p></details>
+  <details><summary>How does Mindee count a page?</summary><p>One processed page is one credit. Requesting a confidence score makes it 1.5 credits. Starter is $44 a month (€44, $529 billed annually) and Pro $116 a month ($1,393 annually), with larger tiers up to 300,000 credits and a 20% surcharge on usage beyond the allowance.</p></details>
+  <details><summary>Why is Rossum's price no longer public?</summary><p>Coupa acquired Rossum on 12 May 2026 and pricing moved to quote-only. The last verifiable public anchor was a starting price of $18,000 a year, observed on 16 December 2026 and not reconfirmed; by 30 December both official pricing URLs were inaccessible and cached listings disagreed on whether a number is still shown.</p></details>
+  <details><summary>Is Klippa's API self-serve?</summary><p>No. The DocHorizon API is quote-only and its pricing page returned 404 in December 2026. Klippa's published EUR plans are for its accounts-payable SaaS, not the extraction API, so a per-page API rate has to come from a written quote.</p></details>
+  <details><summary>Should I use a general OCR API instead?</summary><p>If you only need text and tables, yes: Azure Document Intelligence, Google Document AI, Textract and Mistral OCR are priced per 1,000 pages and are far cheaper than structured invoice extraction. The premium here buys typed fields, validation rules and review workflows, not recognition accuracy.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.veryfi.com/pricing/" target="_blank" rel="noopener nofollow">Veryfi — Pricing</a><span class="d">Free 100 documents, $500 Starter credit floor, $0.08/$0.16/$0.25 per document type, Growth custom features</span></li>
+  <li><a class="t" href="https://mindee.com/pricing" target="_blank" rel="noopener nofollow">Mindee — Pricing</a><span class="d">Starter €44/$44, Pro $116, credit definition, 1.5 credits with confidence, 20% overage, data residency by plan</span></li>
+  <li><a class="t" href="https://rossum.ai/pricing/" target="_blank" rel="noopener nofollow">Rossum — Pricing (quote only)</a><span class="d">Quote flow, trial, Coupa ownership; numeric anchor taken from dated tracker reads, not current page copy</span></li>
+  <li><a class="t" href="https://invoiceocrhub.com/invoice-ocr-pricing-tracker/" target="_blank" rel="noopener nofollow">InvoiceOCRHub — invoice OCR pricing tracker (reviewed 30 Dec 2026)</a><span class="d">Veryfi/Mindee/Rossum observations, Rossum $18,000 anchor and access failures, 100 and 1,000 invoice worked costs</span></li>
+  <li><a class="t" href="https://ocrrank.com/pricing" target="_blank" rel="noopener nofollow">OCRRank — OCR API price index (checked 2 Dec 2026)</a><span class="d">Normalised per-1,000-page comparison across 26 APIs, quote-only vendors flagged, Mindee page-price conflict noted</span></li>
+  <li><a class="t" href="https://www.erpimplementation.eu/en/invoice-capture-abbyy-rossum-mindee-native-erp-ocr-2027/" target="_blank" rel="noopener nofollow">ERP Implementation — ABBYY vs Rossum vs Mindee vs native ERP OCR (25 Dec 2026)</a><span class="d">Coupa acquisition date, Mindee plan prices, Odoo and Dynamics per-document rates</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-document-ocr-api-pricing-azure-document-intelligence-google-document-ai-mistral-ocr-2026.html">Document OCR API Pricing in 2027: Azure Document Intelligence, Google Document AI, AWS Textract and Mistral OCR per 1,000 Pages</a><span class="d">Plain OCR is a commodity at $1.50 per 1,000 pages on AWS Textract, Azure Read and Google Enterprise OCR (about $0.60 above 1–5M pages), while struc…</span></li>
+<li><a class="t" href="en-mistral-ai-api-pricing-large-4-small-4-ocr-4-1-2027.html">Mistral AI API Pricing in 2027: Mistral Large 4 at $0.70/$2.10, Small 4 at $0.15/$0.60, OCR 4.1 at $4 per 1,000 Pages — Plus Batch (−50%) and EU Endpoints (+10%)</a><span class="d">Mistral's December 2026 price board: Mistral Large 4 $0.70 input / $0.07 cached / $2.10 output per million tokens (1M context, open weights), Mistr…</span></li>
+<li><a class="t" href="en-accounting-practice-management-taxdome-karbon-canopy-jetpack-2026.html">TaxDome vs Karbon vs Canopy vs Jetpack Workflow in 2026: $1,500 to $5,340 a Year for a 5-Person Firm — One Vendor Prices by Client, Not Seat</a><span class="d">Pricing pages read November–December 2026 (The Firm 2026-11-29, The Close Index Dec 2026, Neatly Ready 2026-11-16, AuditFriendly 2026-11-26, Blueno…</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,246 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,246 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Prices are USD unless stated, before tax, and exclude onboarding, human review and ERP integration. Rossum and Klippa did not publish usable numeric rates on the dates checked — their rows are quote-only rather than estimated.</div>

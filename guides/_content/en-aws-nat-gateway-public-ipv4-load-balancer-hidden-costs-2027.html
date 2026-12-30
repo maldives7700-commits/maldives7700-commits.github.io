@@ -1,0 +1,75 @@
+<p class="lead">The three AWS networking meters nobody budgets for are the ones that run whether or not anyone uses the system: <b>NAT gateways at $0.045 an hour plus $0.045 a gigabyte</b>, <b>public IPv4 addresses at $0.005 an hour each</b>, and <b>load balancers from $9.13 to $18.25 a month with zero traffic</b>. In a three-AZ cluster they add up to about <b>$184 a month before any data moves</b>.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>30 December 2026 (KST) · AWS VPC and Elastic Load Balancing pricing pages; us-east-1 price list rows dated September–December 2026</dd></div>
+  <div><dt>NAT Gateway</dt><dd><b>$0.045/hr</b> per gateway (~$32.85/mo) + <b>$0.045/GB</b> processed · partial hour bills as a full hour · regional NAT bills per AZ it covers</dd></div>
+  <div><dt>Public IPv4</dt><dd><b>$0.005/hr</b> in-use or idle (~$3.65/mo), 60-second minimum, all commercial regions; BYOIP exempt</dd></div>
+  <div><dt>Load balancers</dt><dd>ALB $0.0225/hr + $0.008/LCU-hr · NLB $0.0225 + $0.006/NLCU · GWLB $0.0125 + $0.004/GLCU + $7.30/endpoint · CLB $0.025 + $0.008/GB</dd></div>
+  <div><dt>Why it matters</dt><dd>A 3-AZ EKS cluster with 3 NAT gateways, 3 ALBs and 10 public IPv4 addresses is $184.34/mo before traffic; 1 TB through NAT adds $45</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. The meters and what they charge</h2>
+<div class="tbl"><table>
+<thead><tr><th>Meter</th><th>Idle cost</th><th>Usage cost</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">NAT Gateway</td><td>$0.045/hr ($32.85/mo)</td><td>$0.045/GB processed</td><td>Data transfer charges also apply; 3 AZs = 3 gateway-hours</td></tr>
+<tr><td class="n">Public IPv4</td><td>$0.005/hr ($3.65/mo)</td><td>same rate whether used or idle</td><td>60-second minimum; six in-use + four idle = $36.00 per 30 days</td></tr>
+<tr><td class="n">Application LB</td><td>$0.0225/hr ($16.43/mo)</td><td>$0.008 per LCU-hour</td><td>New/active connections, bytes, rule evaluations — highest dimension only</td></tr>
+<tr><td class="n">Network LB</td><td>$0.0225/hr ($16.43/mo)</td><td>$0.006 per NLCU-hour</td><td>Frankfurt ALB is $0.027/hr (+20%)</td></tr>
+<tr><td class="n">Gateway LB</td><td>$0.0125/hr ($9.13/mo)</td><td>$0.004/GLCU-hr + $7.30/endpoint-mo</td><td>Common in firewall appliances</td></tr>
+</tbody></table></div>
+<p class="notebox">The LCU charge follows whichever dimension is highest in the hour — not the sum. That is why an idle ALB bills $16.43 and a busy one can bill several hundred dollars without any change to the hourly rate.</p>
+
+<h2 id="worked">2. Worked: a small production cluster</h2>
+<div class="tbl"><table>
+<thead><tr><th>Item</th><th>Count</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">NAT gateways (3 AZ)</td><td>3 × $32.85</td><td><b>$98.55</b></td></tr>
+<tr><td class="n">Application load balancers</td><td>3 × $16.43</td><td><b>$49.29</b></td></tr>
+<tr><td class="n">Public IPv4 (ALB + EIPs)</td><td>10 × $3.65</td><td><b>$36.50</b></td></tr>
+<tr><td class="n">Subtotal before traffic</td><td>—</td><td><b>$184.34</b></td></tr>
+<tr><td class="n">1 TB through NAT</td><td>1,024 × $0.045</td><td>+$46.08</td></tr>
+<tr><td class="n">Total</td><td>—</td><td><b>≈ $230.42</b></td></tr>
+</tbody></table></div>
+<p>Removing the NAT path is usually the single biggest saving: gateway VPC endpoints for S3 and DynamoDB are free, and interface endpoints cost $0.01 an hour per AZ plus $0.01 per GB — about a third of NAT's data-processing rate for the services that dominate traffic. For a cluster that mostly talks to S3, endpoints can cut the NAT bill by more than half.</p>
+
+<h2 id="pick">3. How to cut the bill</h2>
+<ul>
+  <li><b>Delete idle load balancers.</b> A forgotten staging ALB costs $16.43 a month plus its IPv4; a quarterly sweep usually finds several.</li>
+  <li><b>Use VPC endpoints for S3, DynamoDB, ECR and CloudWatch Logs.</b> Gateway endpoints are free; interface endpoints are cheaper per GB than NAT.</li>
+  <li><b>Audit public IPv4 addresses</b>, including unattached Elastic IPs, which AWS now bills at the same $0.005 an hour as in-use ones.</li>
+  <li><b>Prefer one NAT gateway with a route table trade-off</b> in dev, and three in production — but know the number: each additional gateway is $394.20 a year before traffic.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>What does an AWS NAT gateway cost per month?</summary><p>$0.045 per hour, about $32.85 for a 730-hour month, plus $0.045 per gigabyte processed and standard data-transfer charges. A partial hour bills as a full hour, and a regional NAT gateway bills once for each availability zone it covers.</p></details>
+  <details><summary>Why is AWS charging for public IPv4 addresses?</summary><p>Since 1 February 2024 every public IPv4 address attached to a resource — and every idle Elastic IP — costs $0.005 an hour, about $3.65 a month, metered per second with a 60-second minimum. Bring-your-own-IP ranges are exempt.</p></details>
+  <details><summary>How much does an idle load balancer cost?</summary><p>An ALB or NLB in us-east-1 is $0.0225 an hour, $16.43 a month with no traffic, plus $3.65 for each public IPv4 it holds. A Gateway Load Balancer is $9.13 plus $7.30 per endpoint, and a Classic LB is $18.25.</p></details>
+  <details><summary>Does NAT gateway traffic also incur data transfer?</summary><p>Yes. AWS charges standard data-transfer rates on top of the $0.045-per-GB processing fee. Traffic between the NAT gateway and an instance in the same AZ over private IPs is not charged, which is why cross-AZ routing decisions matter.</p></details>
+  <details><summary>What is the cheapest way to give private subnets internet access?</summary><p>VPC endpoints for the services you actually use, plus one NAT gateway per environment rather than per AZ outside production, and an egress-only internet gateway for IPv6. Gateway endpoints for S3 and DynamoDB carry no hourly or per-GB charge at all.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aws.amazon.com/vpc/pricing/" target="_blank" rel="noopener nofollow">AWS — VPC pricing (NAT gateway, public IPv4)</a><span class="d">$0.045/hr and $0.045/GB NAT rates, regional NAT per-AZ billing, public IPv4 $0.005/hr with worked $36.00 example</span></li>
+  <li><a class="t" href="https://aws.amazon.com/elasticloadbalancing/pricing/" target="_blank" rel="noopener nofollow">AWS — Elastic Load Balancing pricing</a><span class="d">Hourly and LCU/NLCU rates, LCU reservation, public IPv4 note</span></li>
+  <li><a class="t" href="https://cloudburn.io/blog/aws-elastic-load-balancing-pricing" target="_blank" rel="noopener nofollow">CloudBurn — AWS load balancer pricing (17 Dec 2026)</a><span class="d">us-east-1 rate table, zero-traffic floor per type, Frankfurt 20% premium, LCU dimension rule</span></li>
+  <li><a class="t" href="https://costfluent.com/handbook/services/load-balancers-nat-and-public-ips" target="_blank" rel="noopener nofollow">Costfluent — load balancers, NAT and public IPs (16 Oct 2026)</a><span class="d">Public IPv4 billing rules, partial-hour billing, BYOIP exemption</span></li>
+  <li><a class="t" href="https://cloudcostdb.com/aws/networking/" target="_blank" rel="noopener nofollow">CloudCostDB — AWS networking</a><span class="d">NAT gateway and load balancer rate summary used as a cross-check</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-cloud-egress-cost-ai-apps-aws-gcp-azure-cloudflare-r2-2026.html">Cloud Egress Cost for AI Apps in 2027: AWS vs Google Cloud vs Azure vs Cloudflare R2 at 1, 10, 30 and 100 TB per Month</a><span class="d">Hyperscaler internet egress is $0.08–$0.12 per GB after a 100 GB free allowance (Google premium 1 GiB) — 1 TB/month costs AWS $83, Azure $78, Googl…</span></li>
+<li><a class="t" href="en-small-ai-app-hosting-stack-monthly-cost-postgres-s3-2026.html">What a Small AI App Costs to Host in 2026–2027: Compute + Managed Postgres + S3 Storage + Egress, Five Stacks Compared</a><span class="d">A side project (512MB API, 1GB Postgres, 5GB media) costs $7.75–$17.70/month on Fly.io, OnPod (₩14,175 with free 10GB Dev Postgres), Render or Rail…</span></li>
+<li><a class="t" href="en-karpenter-gpu-autoscaling-eks-nodepool-cost-2027.html">Karpenter GPU Autoscaling on EKS in 2027: NodePool Limits, Balanced vs WhenEmpty Consolidation and Spot Interruption Handling</a><span class="d">A GPU NodePool without spec.limits can launch dozens of 8-GPU p5 nodes; WhenEmpty consolidation never removes an idle GPU node that still runs a Da…</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,246 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,246 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-30 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>
