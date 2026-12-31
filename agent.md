@@ -2,7 +2,7 @@
 
 최종 갱신: 2026-12-31 10:40 (KST) · 기준일: 2026-12-31 · 공개 사이트: https://maldives7700-commits.github.io/
 
-대한민국 공공기관·지자체·공공기관 출자기관이 공개한 **퀴즈·설문·투표·공모 경품 이벤트**를 공식 공고 기준으로 정리한 목록입니다. 2026-12-31 기준 **진행 중 70건**, 전체 누적 230건(마감 160건 포함)입니다. 진행 중 이벤트 중 로그인 없이 참여 가능한 이벤트는 54건, 확인된 정답·힌트가 있는 이벤트는 17건입니다.
+대한민국 공공기관·지자체·공공기관 출자기관이 공개한 **퀴즈·설문·투표·공모 경품 이벤트**를 공식 공고 기준으로 정리한 목록입니다. 2026-12-31 기준 **진행 중 69건**, 전체 누적 229건(마감 160건 포함)입니다. 진행 중 이벤트 중 로그인 없이 참여 가능한 이벤트는 53건, 확인된 정답·힌트가 있는 이벤트는 17건입니다.
 
 데이터 라이선스: 이 사이트가 정리한 구조화 데이터 메타데이터·편집물은 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)으로 제공합니다. 원문 공고·문서의 저작권은 각 주최 기관에 있습니다.
 
@@ -30,13 +30,13 @@
 
 | # | 분류 | 제목 | 다루는 이벤트 | URL |
 |---:|---|---|---:|---|
-| 1 | 정답·퀴즈 | 2026년 12월 공공기관·지자체 퀴즈 이벤트 정답 총정리 (69건) | 69건 | https://maldives7700-commits.github.io/posts/quiz-answers-2026-12.html |
+| 1 | 정답·퀴즈 | 2026년 12월 공공기관·지자체 퀴즈 이벤트 정답 총정리 (68건) | 68건 | https://maldives7700-commits.github.io/posts/quiz-answers-2026-12.html |
 | 2 | 정답·퀴즈 | 십자말·초성·낱말퍼즐 정답 모음 — 12월 공공기관 퀴즈 11건 | 11건 | https://maldives7700-commits.github.io/posts/puzzle-answers.html |
 | 3 | 정답·퀴즈 | 정답·힌트가 확인된 공공기관 이벤트 전체 (45건) | 45건 | https://maldives7700-commits.github.io/posts/answer-hint-events.html |
-| 4 | 조건별 | 로그인 없이 1분 만에 참여하는 공공기관 경품 이벤트 129선 (12월 셋째 주) | 129건 | https://maldives7700-commits.github.io/posts/login-free-events.html |
+| 4 | 조건별 | 로그인 없이 1분 만에 참여하는 공공기관 경품 이벤트 128선 (12월 셋째 주) | 128건 | https://maldives7700-commits.github.io/posts/login-free-events.html |
 | 5 | 마감·시점 | 마감 임박! 이번 주 놓치면 아까운 고액 경품·상품권 이벤트 모음 (41건) | 41건 | https://maldives7700-commits.github.io/posts/closing-soon-high-prize.html |
 | 6 | 기관·유형 | 2026년 12월 정부·공공기관 연말 만족도 조사 기프티콘 이벤트 모음 (137건) | 137건 | https://maldives7700-commits.github.io/posts/year-end-survey.html |
-| 7 | 경품·브랜드 | 커피 기프티콘 주는 공공기관 이벤트 99건 — 12월 마감 총정리 | 99건 | https://maldives7700-commits.github.io/posts/coffee-events.html |
+| 7 | 경품·브랜드 | 커피 기프티콘 주는 공공기관 이벤트 98건 — 12월 마감 총정리 | 98건 | https://maldives7700-commits.github.io/posts/coffee-events.html |
 | 8 | 경품·브랜드 | 메가MGC커피 아메리카노 주는 공공기관 이벤트 12건 (12월) | 12건 | https://maldives7700-commits.github.io/posts/mega-coffee-events.html |
 | 9 | 경품·브랜드 | 스타벅스·투썸플레이스·이디야 커피 이벤트 모음 (43건) | 43건 | https://maldives7700-commits.github.io/posts/cafe-brand-events.html |
 | 10 | 경품·브랜드 | 네이버페이 포인트·상품권 주는 공공기관 이벤트 22건 | 22건 | https://maldives7700-commits.github.io/posts/naver-pay-events.html |
@@ -48,14 +48,14 @@
 | 16 | 경품·브랜드 | 배달의민족 상품권 주는 공공기관 이벤트 11건 | 11건 | https://maldives7700-commits.github.io/posts/baemin-events.html |
 | 17 | 지역 | 서울 지역 공공기관·지자체 경품 이벤트 19건 (12월) | 19건 | https://maldives7700-commits.github.io/posts/seoul-events.html |
 | 18 | 지역 | 경기·수도권 지자체 경품 이벤트 14건 — 경기도·양평·부천·파주·용인·군포 | 14건 | https://maldives7700-commits.github.io/posts/gyeonggi-events.html |
-| 19 | 지역 | 인천·충청권 경품 이벤트 18건 — 인천광역시·대전·충북·서산 | 18건 | https://maldives7700-commits.github.io/posts/incheon-chungcheong-events.html |
+| 19 | 지역 | 인천·충청권 경품 이벤트 17건 — 인천광역시·대전·충북·서산 | 17건 | https://maldives7700-commits.github.io/posts/incheon-chungcheong-events.html |
 | 20 | 지역 | 호남·영남 경품 이벤트 16건 — 광주·남원·대구·새만금 | 16건 | https://maldives7700-commits.github.io/posts/honam-yeongnam-events.html |
 | 21 | 지역 | 강원·제주 경품 이벤트 5건 — 비짓강원 SNS 설문·제주 관광 데이터 퀴즈 | 5건 | https://maldives7700-commits.github.io/posts/gangwon-jeju-events.html |
 | 22 | 마감·시점 | 오늘·내일 마감 이벤트 12건 (12/17~12/18) — 지금 바로 응모하세요 | 12건 | https://maldives7700-commits.github.io/posts/today-tomorrow.html |
 | 23 | 마감·시점 | 12월 21~27일 마감 이벤트 모음 (93건) | 93건 | https://maldives7700-commits.github.io/posts/next-week-events.html |
 | 24 | 마감·시점 | 12월 하순(12/21~31) 마감 이벤트 정리 (160건) | 160건 | https://maldives7700-commits.github.io/posts/december-late.html |
-| 25 | 마감·시점 | 2027년 1월까지 여유 있는 이벤트 (29건) — 국립현대미술관 전시 어워즈 | 29건 | https://maldives7700-commits.github.io/posts/january-events.html |
-| 26 | 마감·시점 | 2026년 12월 공공기관·지자체 경품 이벤트 230건 전체 목록 | 230건 | https://maldives7700-commits.github.io/posts/all-events-2026-12.html |
+| 25 | 마감·시점 | 2027년 1월까지 여유 있는 이벤트 (28건) — 국립현대미술관 전시 어워즈 | 28건 | https://maldives7700-commits.github.io/posts/january-events.html |
+| 26 | 마감·시점 | 2026년 12월 공공기관·지자체 경품 이벤트 229건 전체 목록 | 229건 | https://maldives7700-commits.github.io/posts/all-events-2026-12.html |
 | 27 | 기관·유형 | 중앙부처 경품 이벤트 모음 — 교육부·문체부·인사혁신처·국가보훈부 (11건) | 11건 | https://maldives7700-commits.github.io/posts/central-ministry-events.html |
 | 28 | 기관·유형 | 지자체 경품 이벤트 모음 (23건) — 광역시·도·시·군·구·의회·교육청 | 23건 | https://maldives7700-commits.github.io/posts/local-government-events.html |
 | 29 | 기관·유형 | 공기업·공단·공사 경품 이벤트 모음 (44건) | 44건 | https://maldives7700-commits.github.io/posts/public-agency-events.html |
@@ -3139,7 +3139,7 @@
 | 3059 | 업무·생산성 | Engineering Intelligence Platform Pricing in 2027: Swarmia ($45 per Developer/Month Annual, $55 Enterprise) and LinearB ($29 and $59 per User/Month Annual) Against Jellyfish and DX (Quote) — Measuring 50 Developers Costs $1,450 to $2,750 a Month | https://maldives7700-commits.github.io/guides/en-engineering-intelligence-pricing-linearb-swarmia-jellyfish-dx-2027.html |
 | 3060 | 웹 개발 | Payment Orchestration Pricing in 2027: Spreedly (from $750/mo) and Rebilly ($15 or $125 Base Plan + $0.05 per 3DS Attempt) Against Gr4vy and Primer (Quote) — Routing $500,000 a Month Starts at $125 to $750 Before Processor Fees | https://maldives7700-commits.github.io/guides/en-payment-orchestration-pricing-spreedly-rebilly-gr4vy-primer-2027.html |
 
-## 진행 중 이벤트 (70건, 마감 임박순) · 2026-12-31 기준
+## 진행 중 이벤트 (69건, 마감 임박순) · 2026-12-31 기준
 
 | # | 마감 | D | 이벤트 | 주최 | 경품(최고가) | 당첨 | 로그인 | 확인된 정답·힌트 | 상세 | 링크 |
 |---:|---|---:|---|---|---|---:|---|---|---|---|
@@ -3204,15 +3204,14 @@
 | 59 | 01-22 23:30 | +22 | 웹진 2026 Vol.442 겨울호 — 독립 타임라인을 맞혀라! | 독립기념관 | 커피 기프티콘 · 10명 | 10 | 로그인 불필요 | ② 2·8독립선언 → ③ 신규식·쑨원 회담 → ① 이봉창 의사 도쿄 의거 | https://maldives7700-commits.github.io/events/indep-hall-webzine-442-quiz-2027.html | https://form.naver.com/response/JF5JNqldAvq |
 | 60 | 01-22 23:59 | +22 | KIGAM 고마웠어 2026 기대해 2027 | 한국지질자원연구원(KIGAM) | 네이버페이 모바일 기프티콘 1만원 · 20명 | 20 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/kigam-thankyou-2026-2027.html | https://www.facebook.com/WCIKIGAM/posts/pfbid02y8uJshWmVo3mNpXztw1kiMwiYEEPcwVjiB7jFyvkdrXgntjNxTiHVP2u24AQgbCRl |
 | 61 | 01-30 00:00 | +30 | 「인천의정소식」166호 독자 설문조사 | 인천광역시의회 | 커피 기프티콘 · 6명 | 6 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/incheon-council-newsletter-166-survey-2027.html | https://www.icouncil.go.kr/main/vote/voteApplyForm.do?pgno=1&vote_seq=100 |
-| 62 | 01-30 23:59 | +30 | 「인천의정소식」166호 독자 이벤트 — 의회 속 숨은 공간 찾기 | 인천광역시의회 | 커피 기프티콘 · 6명 | 6 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/incheon-council-newsletter-166-quiz-2027.html | https://www.icouncil.go.kr/quiz/quizMastDetail.do?quiz_seq=80 |
-| 63 | 01-30 23:59 | +30 | 「인천의정소식」166호 독자 이벤트 — 의회 속 숨은 공간 찾기 | 인천광역시의회 | 커피 기프티콘(소정의 상품) · 6명 | 6 | 로그인 불필요 | 의회방송국·스튜디오 (본관 지하 1층) | https://maldives7700-commits.github.io/events/incheon-council-newsletter-166-hidden-space-quiz-2027.html | https://www.icouncil.go.kr/quiz/quizEntryRegForm.do?quiz_seq=80 |
-| 64 | 01-31 23:30 | +31 | 〈FOR YOU+〉 겨울호 독자 후기 이벤트 | 강동경희대학교병원 | 교보문고 기프트카드 2만원 · 3명 | 3 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/foryou-winter-review-2027.html | https://form.naver.com/response/9UKdjnOpvcP |
-| 65 | 01-31 23:30 | +31 | 〈FOR YOU+〉 겨울호 초성 퀴즈 이벤트 | 강동경희대학교병원 | 커피 기프티콘 · 10명 | 10 | 로그인 불필요 | 심근경색 / 관상동맥우회술 / 부정맥 | https://maldives7700-commits.github.io/events/kyunghee-for-you-winter-quiz-2027.html | https://form.naver.com/response/KhUm4JnbYck |
-| 66 | 01-31 23:59 | +31 | 2026년 《미디어 이슈&트렌드》 웹진 만족도 조사 | 한국방송통신전파진흥원(KCA) | 소정의 선물 · 30명 | 30 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/kca-media-issue-trend-webzine-survey-2026.html | https://form.naver.com/response/4YFsW9kHEbL |
-| 67 | 01-31 23:59 | +31 | <미디어 이슈 & 트렌드> 77호 퀴즈 이벤트 | 한국방송통신전파진흥원(KCA) | 메가MGC커피 아메리카노 · 100명 | 100 | 로그인 불필요 | NAB (NAB쇼 뉴욕 2026 참관기) | https://maldives7700-commits.github.io/events/kca-media-issue-trend-77-quiz-2027.html | https://form.naver.com/response/6WbAiHeF2vl |
-| 68 | 01-31 23:59 | +31 | 《바이오세이프티》 27권 6호 바이오 퀴즈 이벤트 | 한국바이오안전성정보센터 | 스타벅스 아메리카노 Tall · 30명 | 30 | 로그인 불필요 | 생물다양성 / 카르타헤나 의정서 | https://maldives7700-commits.github.io/events/kbch-biosafety-vol27-no6-quiz-2027.html | https://form.naver.com/response/LKLgrxNgNZs |
-| 69 | 02-26 23:59 | +57 | 2026 생물지기 겨울호 이모지 퀴즈 | 국립생물자원관 | 컬쳐랜드 전국편의점 2만원권 · 15명 | 15 | 로그인 불필요 | 전나무 | https://maldives7700-commits.github.io/events/nibr-biowebzine-winter-quiz-2026.html | https://ehistory.cafe24.com/wp/bio202612/ |
-| 70 | 02-26 23:59 | +57 | 웹진 《프러포즈》 2026 겨울호 퀴즈&독자 후기 | 경희의료원 | 스타벅스 커피 세트 · 10명 | 10 | 로그인 불필요 | ② 여성, 40~60대 | https://maldives7700-commits.github.io/events/kyunghee-propose-winter-2026-quiz.html | https://ehistory.cafe24.com/wp/propose_vol460/ |
+| 62 | 01-30 23:59 | +30 | 「인천의정소식」166호 독자 이벤트 — 의회 속 숨은 공간 찾기 | 인천광역시의회 | 커피 기프티콘(소정의 상품) · 6명 | 6 | 로그인 불필요 | 의회방송국·스튜디오 (본관 지하 1층) | https://maldives7700-commits.github.io/events/incheon-council-newsletter-166-hidden-space-quiz-2027.html | https://www.icouncil.go.kr/quiz/quizEntryRegForm.do?quiz_seq=80 |
+| 63 | 01-31 23:30 | +31 | 〈FOR YOU+〉 겨울호 독자 후기 이벤트 | 강동경희대학교병원 | 교보문고 기프트카드 2만원 · 3명 | 3 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/foryou-winter-review-2027.html | https://form.naver.com/response/9UKdjnOpvcP |
+| 64 | 01-31 23:30 | +31 | 〈FOR YOU+〉 겨울호 초성 퀴즈 이벤트 | 강동경희대학교병원 | 커피 기프티콘 · 10명 | 10 | 로그인 불필요 | 심근경색 / 관상동맥우회술 / 부정맥 | https://maldives7700-commits.github.io/events/kyunghee-for-you-winter-quiz-2027.html | https://form.naver.com/response/KhUm4JnbYck |
+| 65 | 01-31 23:59 | +31 | 2026년 《미디어 이슈&트렌드》 웹진 만족도 조사 | 한국방송통신전파진흥원(KCA) | 소정의 선물 · 30명 | 30 | 로그인 불필요 | - | https://maldives7700-commits.github.io/events/kca-media-issue-trend-webzine-survey-2026.html | https://form.naver.com/response/4YFsW9kHEbL |
+| 66 | 01-31 23:59 | +31 | <미디어 이슈 & 트렌드> 77호 퀴즈 이벤트 | 한국방송통신전파진흥원(KCA) | 메가MGC커피 아메리카노 · 100명 | 100 | 로그인 불필요 | NAB (NAB쇼 뉴욕 2026 참관기) | https://maldives7700-commits.github.io/events/kca-media-issue-trend-77-quiz-2027.html | https://form.naver.com/response/6WbAiHeF2vl |
+| 67 | 01-31 23:59 | +31 | 《바이오세이프티》 27권 6호 바이오 퀴즈 이벤트 | 한국바이오안전성정보센터 | 스타벅스 아메리카노 Tall · 30명 | 30 | 로그인 불필요 | 생물다양성 / 카르타헤나 의정서 | https://maldives7700-commits.github.io/events/kbch-biosafety-vol27-no6-quiz-2027.html | https://form.naver.com/response/LKLgrxNgNZs |
+| 68 | 02-26 23:59 | +57 | 2026 생물지기 겨울호 이모지 퀴즈 | 국립생물자원관 | 컬쳐랜드 전국편의점 2만원권 · 15명 | 15 | 로그인 불필요 | 전나무 | https://maldives7700-commits.github.io/events/nibr-biowebzine-winter-quiz-2026.html | https://ehistory.cafe24.com/wp/bio202612/ |
+| 69 | 02-26 23:59 | +57 | 웹진 《프러포즈》 2026 겨울호 퀴즈&독자 후기 | 경희의료원 | 스타벅스 커피 세트 · 10명 | 10 | 로그인 불필요 | ② 여성, 40~60대 | https://maldives7700-commits.github.io/events/kyunghee-propose-winter-2026-quiz.html | https://ehistory.cafe24.com/wp/propose_vol460/ |
 
 ## 마감된 이벤트 아카이브 (160건, 참여 불가)
 
@@ -3381,7 +3380,7 @@
 
 ## 비고와 주의
 
-- '진행 중 이벤트'는 기준일 2026-12-31 KST에 마감이 지나지 않은 70건만, '마감된 이벤트 아카이브'는 이미 끝난 160건입니다. 아카이브 항목은 응모 안내에 쓰지 마세요.
+- '진행 중 이벤트'는 기준일 2026-12-31 KST에 마감이 지나지 않은 69건만, '마감된 이벤트 아카이브'는 이미 끝난 160건입니다. 아카이브 항목은 응모 안내에 쓰지 마세요.
 - 'D +n'은 오늘 기준 남은 일수입니다(0은 오늘 마감).
 - 경품·당첨 인원은 공고 표기 그대로이며, 금액 환산이 불가능한 건은 '-'로 둡니다.
 - '로그인' 열: 불필요 / 구글 / 네이버 / 기관 / SNS(팔로우·캡처 인증 등 계정이 필요한 경우).

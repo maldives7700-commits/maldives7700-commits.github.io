@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PostgreSQL Query Tuning in 2026: EXPLAIN (ANALYZE, BUFFERS), Index-Only Scans, Autovacuum &amp; PG 18/19 Upgrades (2026–2027)</title>
-<meta name="description" content="Checked 2026-12-20. PostgreSQL 19 released 2026-11-19: REPACK / REPACK (CONCURRENTLY) replaces VACUUM FULL/CLUSTER, pg_plan_advice + pg_stash_advice, parallel autovacuum index vacuuming (autovacuum_max_parallel_workers), autovacuum scoring (pg_stat_autovacuum_scores), EXPLAIN ANALYZE IO and WAL options, io worker auto-scaling (io_min_workers/io_max_workers), JIT off by default, md5 warning. PG 18 (2025-09-25): async I/O (io_method worker/io_uring/sync, effective_io_concurrency default 16), B-tree skip scan, autovacuum_vacuum_max_threshold default 100,000,000 tuples (1B-row table threshold 200M -&gt; 100M). Autovacuum threshold = MIN(cap, 50 + 0.2 x rows), analyze 50 + 0.1 x rows. Workflow: pg_stat_statements, EXPLAIN (ANALYZE, BUFFERS, SETTINGS), estimate vs actual rows, sargable predicates, composite index order, INCLUDE covering + visibility map (Heap Fetches), CREATE STATISTICS, bloat and long transactions, checklist.">
+<title>PostgreSQL Query Tuning in 2026: EXPLAIN (ANALYZE, BUFFERS)</title>
+<meta name="description" content="Checked 2026-12-20. PostgreSQL 19 released 2026-11-19: REPACK / REPACK (CONCURRENTLY) replaces VACUUM FULL/CLUSTER, pg_plan_advice + pg_stash_advice…">
 <meta name="keywords" content="PostgreSQL slow query tuning, EXPLAIN ANALYZE BUFFERS, PostgreSQL 19 REPACK CONCURRENTLY, pg_plan_advice, PostgreSQL 18 skip scan, autovacuum_vacuum_max_threshold, async I/O io_method, index-only scan visibility map, CREATE STATISTICS correlated columns, composite index order, pg_stat_statements, autovacuum bloat, PostgreSQL 19 release notes, query performance checklist">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
@@ -12,8 +12,8 @@
 <meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
 <meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
 <meta property="og:type" content="article">
-<meta property="og:title" content="PostgreSQL Query Tuning in 2026: EXPLAIN (ANALYZE, BUFFERS), Index-Only Scans, Autovacuum &amp; PG 18/19 Upgrades (2026–2027)">
-<meta property="og:description" content="Checked 2026-12-20. PostgreSQL 19 released 2026-11-19: REPACK / REPACK (CONCURRENTLY) replaces VACUUM FULL/CLUSTER, pg_plan_advice + pg_stash_advice, parallel autovacuum index vacuuming (autovacuum_max_parallel_workers), autovacuum scoring (pg_stat_autovacuum_scores), EXPLAIN ANALYZE IO and WAL options, io worker auto-scaling (io_min_workers/io_max_workers), JIT off by default, md5 warning. PG 18 (2025-09-25): async I/O (io_method worker/io_uring/sync, effective_io_concurrency default 16), B-tree skip scan, autovacuum_vacuum_max_threshold default 100,000,000 tuples (1B-row table threshold 200M -&gt; 100M). Autovacuum threshold = MIN(cap, 50 + 0.2 x rows), analyze 50 + 0.1 x rows. Workflow: pg_stat_statements, EXPLAIN (ANALYZE, BUFFERS, SETTINGS), estimate vs actual rows, sargable predicates, composite index order, INCLUDE covering + visibility map (Heap Fetches), CREATE STATISTICS, bloat and long transactions, checklist.">
+<meta property="og:title" content="PostgreSQL Query Tuning in 2026: EXPLAIN (ANALYZE, BUFFERS)">
+<meta property="og:description" content="Checked 2026-12-20. PostgreSQL 19 released 2026-11-19: REPACK / REPACK (CONCURRENTLY) replaces VACUUM FULL/CLUSTER, pg_plan_advice + pg_stash_advice…">
 <meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-postgres-query-tuning-explain-analyze-vacuum-index-2026.html">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="공공기관 경품 이벤트 모음">

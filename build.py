@@ -393,6 +393,13 @@ data["counts"] = {
 }
 BY_ID = {e["id"]: e for e in events}
 
+# ── 중복 등록 이벤트 정리(2026-12-31) ─────────────────────────────────────────
+# 「인천의정소식」166호 퀴즈(quiz_seq=80)가 두 번 들어와 있었다. 정답·공식 링크·안내가
+# 모두 있는 쪽을 남기고, 덜 완전한 쪽은 events.json에서 빼되 옛 주소는 새 주소로 안내한다.
+EVENT_REDIRECTS = {
+    "incheon-council-newsletter-166-quiz-2027": "incheon-council-newsletter-166-hidden-space-quiz-2027",
+}
+
 
 # --------------------------------------------------------------------------
 # 공통 도우미
@@ -400,6 +407,279 @@ BY_ID = {e["id"]: e for e in events}
 def esc(s):
     return (str(s or "").replace("&", "&amp;").replace("<", "&lt;")
             .replace(">", "&gt;").replace('"', "&quot;"))
+
+
+# ── SEO 2차: 검색결과에서 잘리지 않는 제목·메타 설명 길이 맞춤 ──────────────
+
+TITLE_LIMIT = 60
+DESC_LIMIT = 160
+
+BRAND_SUFFIXES = (
+    " | Korea Public Events",
+    " — 공공기관 경품 이벤트 모음",
+    " | 공공기관 경품 이벤트 모음",
+)
+
+_EN_ABBREV = {
+    "e.g", "i.e", "u.s", "u.k", "u.s.c", "inc", "ltd", "co", "corp", "no", "nos",
+    "vs", "cf", "approx", "dr", "mr", "mrs", "ms", "st", "jr", "sr", "al", "etc",
+    "fig", "vol", "sec", "art", "ch", "pp", "ed", "eds", "dept", "est", "jan",
+    "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec",
+    "mon", "tue", "wed", "thu", "fri", "sat", "sun", "min", "max", "avg", "ref",
+    "ca", "rd", "ave", "blvd", "mt", "ft", "sq", "hr", "hrs", "wk", "mo", "yr",
+    "yrs", "u.s.a", "a.m", "p.m", "ph.d", "b.a", "m.a", "n.a", "u.n", "e.u",
+}
+
+
+def _depth_map(s):
+    """각 위치 앞까지의 괄호 깊이(0 이면 괄호 밖)."""
+    d, out = 0, [0] * (len(s) + 1)
+    for i, ch in enumerate(s):
+        if ch in "([{":
+            out[i + 1] = d
+            d += 1
+        elif ch in ")]}":
+            d = max(0, d - 1)
+            out[i + 1] = d
+        else:
+            out[i + 1] = d
+    return out
+
+
+def _balanced(s):
+    d = 0
+    for ch in s:
+        if ch in "([{":
+            d += 1
+        elif ch in ")]}":
+            d -= 1
+            if d < 0:
+                return False
+    return d == 0 and s.count('"') % 2 == 0
+
+
+def _trim_tail(s):
+    s = s.rstrip()
+    while s and s[-1] in " ,;:·—–-|/&":
+        s = s[:-1].rstrip()
+    return s
+
+
+# ── 제목 ────────────────────────────────────────────────────────────────────
+_STRONG = (", ", " — ", " – ", " | ", " · ", "; ", ": ")
+_MEDIUM = (" vs ", " and ", " or ", " after ", " before ", " with ", " without ",
+           " for ", " in ", " on ", " using ", " from ", " by ", " to ")
+
+
+def _split_outside(s, seps):
+    """괄호 밖 구분자로만 자른 조각 목록(구분자는 뒤 조각 앞에 붙임)."""
+    d, parts, start = 0, [], 0
+    i = 0
+    while i < len(s):
+        ch = s[i]
+        if ch in "([{":
+            d += 1
+        elif ch in ")]}":
+            d = max(0, d - 1)
+        if d == 0:
+            hit = None
+            for sep in seps:
+                if s.startswith(sep, i):
+                    hit = sep
+                    break
+            if hit:
+                parts.append(s[start:i + len(hit)])
+                start = i + len(hit)
+                i += len(hit)
+                continue
+        i += 1
+    if start < len(s):
+        parts.append(s[start:])
+    return parts
+
+
+def _extend(front, sep, rest, budget):
+    """앞부분 + 구분자 뒤 조각을 예산 안에서 최대한 이어 붙인다."""
+    out = front
+    n_pieces = 0
+    for piece in _split_outside(rest, (", ", " · ", "·", " / ", "; ", ". ")):
+        cand = out + (sep if n_pieces == 0 else "") + piece
+        if len(cand.rstrip()) > budget:
+            break
+        out = cand
+        n_pieces += 1
+    if n_pieces == 0:
+        return front
+    out = _trim_tail(out)
+    # 한 조각만 덧붙이는데 너무 짧거나, "vs/and/or" 로 끊기면 앞부분만 쓴다
+    if out.lower().endswith((" vs", " and", " or", " the", " a", " an", " of", " for", " to", " in", " on", " with")):
+        return front
+    ext = out[len(front):].strip(" —–-:|·")
+    if n_pieces < 2 and len(ext) < 15:
+        return front
+    if not _balanced(out):
+        return front
+    return out
+
+
+def _cut_core_ex(core, budget):
+    """(다듬은 문자열, 자연 경계에서 끊었는지) 를 돌려준다."""
+    core = core.strip()
+    if len(core) <= budget:
+        return core, True
+    # 1) 콜론·대시 등 강한 구분: 앞부분이 예산 안이면 뒤 조각을 이어 붙인다
+    for sep in (" — ", " – ", ": ", " | "):
+        i = core.find(sep)
+        if i != -1:
+            front = _trim_tail(core[:i])
+            if 12 <= len(front) <= budget:
+                return _extend(front, sep, core[i + len(sep):], budget), True
+    # 2) 자연 경계(강한 → 중간 → 공백) 중 예산 안 최적점
+    depth = _depth_map(core)
+    cands = []
+    for sep in _STRONG:
+        st = 0
+        while True:
+            i = core.find(sep, st)
+            if i == -1:
+                break
+            st = i + 1
+            if depth[i] == 0 and 12 <= len(core[:i].rstrip()) <= budget:
+                cands.append((3, len(core[:i].rstrip()), i, sep))
+    for sep in _MEDIUM:
+        st = 0
+        while True:
+            i = core.find(sep, st)
+            if i == -1:
+                break
+            st = i + 1
+            if depth[i] == 0 and 12 <= len(core[:i].rstrip()) <= budget:
+                cands.append((2, len(core[:i].rstrip()), i, sep))
+    if cands:
+        best = max(cands, key=lambda c: (c[0], c[1]))
+        if not (best[0] == 2 and best[1] < budget * 0.5) and not (best[0] == 3 and best[1] < budget * 0.4):
+            return _trim_tail(core[:best[2]]), True
+    # 3) 공백 경계
+    cut = core.rfind(" ", 0, budget + 1)
+    if cut < budget * 0.55:
+        cut = budget
+    out = _trim_tail(core[:cut])
+    # 끝에 걸린 영문 기능어 제거
+    words = out.split(" ")
+    while len(words) > 2 and words[-1].lower() in ("the", "a", "an", "of", "for", "to", "in", "on",
+                                                     "and", "or", "with", "at", "from", "by", "vs", "—", "–"):
+        words.pop()
+    out = " ".join(words)
+    while out and not _balanced(out) and len(out) > 12:
+        out = _trim_tail(out[:-1])
+    # 한글 조사·접속어로 끝나면 한 어절 더 뺀다
+    return _trim_tail(out), False
+
+
+def _cut_core(core, budget):
+    return _cut_core_ex(core, budget)[0]
+
+
+def fit_title(text, lang="ko", limit=TITLE_LIMIT):
+    """검색결과에서 잘리지 않도록 제목을 limit 자 이내로 다듬는다(핵심어 우선·브랜드 접미사 보존)."""
+    t = re.sub(r"\s+", " ", str(text or "")).strip()
+    if len(t) <= limit:
+        return t
+    suffix, core = "", t
+    for suf in BRAND_SUFFIXES:
+        if t.endswith(suf) and len(t) - len(suf) >= 12:
+            suffix, core = suf, t[:-len(suf)].rstrip()
+            break
+    if suffix:
+        budget = limit - len(suffix)
+        if budget >= 26:
+            out, clean = _cut_core_ex(core, budget)
+            # 자연 경계에서 끊겼고 핵심어가 26자 이상 남을 때만 브랜드 접미사를 붙인다
+            if clean and len(out.strip()) >= 26 and len(out) + len(suffix) <= limit:
+                return out + suffix
+        # 접미사를 붙이면 핵심어가 너무 잘리므로 접미사를 떼고 키워드를 살린다
+        return _cut_core(core, limit)
+    return _cut_core(core, limit)
+
+
+# ── 메타 설명 ────────────────────────────────────────────────────────────────
+def _sentence_ends(s):
+    """문장이 끝나는 위치(문장부호 포함 인덱스) 목록."""
+    ends = []
+    for i, ch in enumerate(s):
+        if ch not in ".!?":
+            continue
+        if i + 1 < len(s) and s[i + 1] not in " \u201d\u2019\"'":
+            continue
+        if i + 1 < len(s):
+            j = i + 1
+            while j < len(s) and s[j] == " ":
+                j += 1
+            if j < len(s) and (s[j].islower()):
+                continue
+        if ch == ".":
+            k = i - 1
+            while k >= 0 and (s[k].isalnum() or s[k] in ".-"):
+                k -= 1
+            tok = s[k + 1:i].strip(".-").lower()
+            tail = s[k + 1:i]
+            if tok in _EN_ABBREV or (len(tail) == 1 and tail.isalpha() and tail.isupper()):
+                continue
+            if tail and tail.isdigit() and len(tail) <= 4:
+                continue
+        ends.append(i + 1)
+    return ends
+
+
+def _clause_ends(s):
+    depth = _depth_map(s)
+    out = []
+    for sep in (", ", " — ", " · ", "; ", ": ", " / "):
+        st = 0
+        while True:
+            i = s.find(sep, st)
+            if i == -1:
+                break
+            st = i + 1
+            if depth[i] == 0 and i > 0:
+                out.append(i)
+    return sorted(set(out))
+
+
+def fit_desc(text, lang="ko", limit=DESC_LIMIT):
+    """검색 스니펫용 메타 설명을 150~160자 내외로, 문장 경계 우선으로 다듬는다."""
+    t = re.sub(r"\s+", " ", str(text or "")).strip()
+    if len(t) <= limit:
+        return t
+    lo = 96 if lang == "ko" else 100
+    ends = _sentence_ends(t)
+    # 1) 예산 안 문장 경계(가장 길게)
+    hit = [e for e in ends if lo <= e <= limit and _balanced(t[:e])]
+    if hit:
+        return t[:max(hit)].strip()
+    # 2) 예산 안 절 경계
+    cl = [e for e in _clause_ends(t) if lo <= e <= limit - 1 and _balanced(t[:e])]
+    if cl:
+        return _trim_tail(t[:max(cl)]) + "…"
+    # 3) 예산을 살짝 넘는 문장 경계(완결된 문장 우선)
+    hit = [e for e in ends if limit < e <= limit + 20 and _balanced(t[:e])]
+    if hit:
+        return t[:min(hit)].strip()
+    # 4) 예산을 살짝 넘는 절 경계
+    cl = [e for e in _clause_ends(t) if limit - 1 < e <= limit + 8 and _balanced(t[:e])]
+    if cl:
+        return _trim_tail(t[:min(cl)]) + "…"
+    # 5) 공백 경계(긴 괄호 안이라도 150자 부근에서 자른다)
+    cut = t.rfind(" ", 0, limit + 1)
+    if cut < lo:
+        cut = min(limit, len(t) - 1)
+    out = _trim_tail(t[:cut])
+    words = out.split(" ")
+    while len(words) > 2 and words[-1].lower() in ("the", "a", "an", "of", "for", "to", "in", "on",
+                                                     "and", "or", "with", "at", "from", "by", "vs"):
+        words.pop()
+    return " ".join(words) + "…"
+
 
 
 def dday(e):
@@ -567,6 +847,8 @@ footer a{color:var(--ink-2)}
 def render_page(*, title, desc, keywords, path, body, jsonld, depth=1, og_type="article",
                 robots="index,follow,max-image-preview:large,max-snippet:-1"):
     """내부 페이지 한 장을 조립한다."""
+    title = fit_title(title, "ko")
+    desc = fit_desc(desc, "ko")
     url = SITE_URL + path
     root = rel_root(depth)
     home = root or "./"
@@ -677,6 +959,28 @@ def posts_for_event(e, limit=3):
         if len(out) >= limit:
             break
     return out
+
+
+def render_event_redirect(old_id, target):
+    """중복 정리로 주소가 바뀐 이벤트의 옛 주소 → 새 상세 페이지 안내."""
+    rel = f'{target["id"]}.html'
+    new_path = f'events/{rel}'
+    return f"""<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(target["name"])} — 주소 안내</title>
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="{SITE_URL}{new_path}">
+<meta http-equiv="refresh" content="0; url={rel}">
+</head>
+<body>
+<p>이 이벤트는 <a href="{rel}">{esc(target["name"])}</a> 페이지로 통합되었습니다. 자동으로 이동하지 않으면 위 링크를 눌러 주세요.</p>
+<script>location.replace("{rel}");</script>
+</body>
+</html>
+"""
 
 
 def render_event_page(e):
@@ -798,8 +1102,20 @@ def render_event_page(e):
                                              "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]},
     ]}
 
-    title = f'{e["name"]} — {e["organizer"]} {e["type"]} 정답·마감·경품 ({fmt_deadline(e)})'
-    desc = (f'{e["organizer"]}가 진행하는 {e["type"]} 이벤트 "{e["name"]}". '
+    _nm, _org, _tp = e["name"], e["organizer"], e["type"]
+    title = f'{_nm} — {_org} {_tp} 정답·마감·경품 ({fmt_deadline(e)})'
+    if len(title) > TITLE_LIMIT:
+        # 60자를 넘으면 날짜 → 기관 → 키워드 순서로 덜어 내고, 그래도 길면 이벤트 이름만 다듬는다
+        for cand in (f'{_nm} — {_org} {_tp} 정답·마감·경품',
+                     f'{_nm} — {_tp} 정답·마감·경품',
+                     f'{_nm} — {_tp} 정답·마감',
+                     f'{_nm} — {_tp} 정답'):
+            if len(cand) <= TITLE_LIMIT:
+                title = cand
+                break
+        else:
+            title = fit_title(_nm, "ko")
+    desc = (f'{_org}가 진행하는 {_tp} 이벤트 "{_nm}". '
             f'마감 {ddl}, 경품 {e["prize"]}'
             + (f', 당첨 {e["winners"]}명' if e["winners"] else '')
             + (f'. 확인된 정답: {e["answer"][:90]}' if e.get("answer") else '. 로그인 없이 참여 여부와 공식 링크 안내'))
@@ -3572,6 +3888,11 @@ def main():
     for e in events:
         with open(os.path.join(ev_dir, e["id"] + ".html"), "w", encoding="utf-8") as f:
             f.write(render_event_page(e))
+    for old_id, new_id in EVENT_REDIRECTS.items():
+        if old_id in BY_ID or new_id not in BY_ID:
+            continue
+        with open(os.path.join(ev_dir, old_id + ".html"), "w", encoding="utf-8") as f:
+            f.write(render_event_redirect(old_id, BY_ID[new_id]))
     for spec in POSTS:
         with open(os.path.join(po_dir, spec["slug"] + ".html"), "w", encoding="utf-8") as f:
             f.write(render_post_page(spec))

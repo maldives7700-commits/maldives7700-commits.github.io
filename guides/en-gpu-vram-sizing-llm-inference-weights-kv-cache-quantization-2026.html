@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GPU VRAM Sizing for LLM Inference: Weights, KV Cache, Quantization &amp; vLLM gpu_memory_utilization (2026)</title>
-<meta name="description" content="Checked 2026-12-20. Weights = params x bytes: Llama 3.1 70B (70,553,706,496 params) 141 GB BF16, 71 GB FP8, ~35-37 GB 4-bit (budget ~40 GB); 8B ~16 GB BF16. KV bytes/token = 2 x layers x kv_heads x head_dim x dtype_bytes: 70B 2x80x8x128x2 = 327,680 B (320 KiB), 8B 128 KiB; 32K context = 10 GiB / 4 GiB per sequence; 128K = 40 / 16 GiB. GQA 8 KV heads = 8x smaller; FP8 KV cache halves; TP splits KV heads (8 -&gt; TP 1/2/4/8) but not total; batching multiplies KV. vLLM: budget = gpu_memory_utilization x VRAM (default 1.0 with extensible KV cache on CUDA/ROCm, 0.92 elsewhere; older 0.9), block size 16, max_model_len auto, startup log GPU KV cache size / Maximum concurrency; 70B FP8 1x80GB leaves ~1 GB, TP=2 leaves ~36 GB; 4-bit 70B 1x80GB ~107K BF16 KV tokens; 8B on 24 GB ~42K tokens. Checklist and sizing workflow.">
+<title>GPU VRAM Sizing for LLM Inference: Weights, KV Cache</title>
+<meta name="description" content="Checked 2026-12-20. Weights = params x bytes: Llama 3.1 70B (70,553,706,496 params) 141 GB BF16, 71 GB FP8, ~35-37 GB 4-bit (budget ~40 GB); 8B ~16 GB BF16.">
 <meta name="keywords" content="LLM VRAM calculation, KV cache formula per token, Llama 3.1 70B KV cache 320 KiB, GPU memory sizing LLM, vLLM gpu_memory_utilization, max_model_len auto, kv-cache-dtype fp8, PagedAttention block size 16, quantization FP8 INT4 weight memory, GQA KV heads, tensor parallelism KV cache, 70B inference GPU requirements">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="clue-site-verification" content="4c9d898924e1b3b7cc5a3807">
@@ -12,8 +12,8 @@
 <meta name="google-site-verification" content="rPyuysFMXDolEMVB-vdLi9H6-jutVQ6NHjCzEhEZk6A" />
 <meta name="naver-site-verification" content="2009767a773973d541d21b7ad8a20630eda0e185" />
 <meta property="og:type" content="article">
-<meta property="og:title" content="GPU VRAM Sizing for LLM Inference: Weights, KV Cache, Quantization &amp; vLLM gpu_memory_utilization (2026)">
-<meta property="og:description" content="Checked 2026-12-20. Weights = params x bytes: Llama 3.1 70B (70,553,706,496 params) 141 GB BF16, 71 GB FP8, ~35-37 GB 4-bit (budget ~40 GB); 8B ~16 GB BF16. KV bytes/token = 2 x layers x kv_heads x head_dim x dtype_bytes: 70B 2x80x8x128x2 = 327,680 B (320 KiB), 8B 128 KiB; 32K context = 10 GiB / 4 GiB per sequence; 128K = 40 / 16 GiB. GQA 8 KV heads = 8x smaller; FP8 KV cache halves; TP splits KV heads (8 -&gt; TP 1/2/4/8) but not total; batching multiplies KV. vLLM: budget = gpu_memory_utilization x VRAM (default 1.0 with extensible KV cache on CUDA/ROCm, 0.92 elsewhere; older 0.9), block size 16, max_model_len auto, startup log GPU KV cache size / Maximum concurrency; 70B FP8 1x80GB leaves ~1 GB, TP=2 leaves ~36 GB; 4-bit 70B 1x80GB ~107K BF16 KV tokens; 8B on 24 GB ~42K tokens. Checklist and sizing workflow.">
+<meta property="og:title" content="GPU VRAM Sizing for LLM Inference: Weights, KV Cache">
+<meta property="og:description" content="Checked 2026-12-20. Weights = params x bytes: Llama 3.1 70B (70,553,706,496 params) 141 GB BF16, 71 GB FP8, ~35-37 GB 4-bit (budget ~40 GB); 8B ~16 GB BF16.">
 <meta property="og:url" content="https://maldives7700-commits.github.io/guides/en-gpu-vram-sizing-llm-inference-weights-kv-cache-quantization-2026.html">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="공공기관 경품 이벤트 모음">
