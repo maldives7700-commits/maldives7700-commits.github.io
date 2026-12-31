@@ -2625,7 +2625,7 @@
 | 2545 | 소비·절약 | 커피머신 수리 vs 새 머신 비용 — 네스프레소 AS·디스케일링·돌체구스토·카누 가격 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/coffee-machine-repair-vs-new-cost-2027.html |
 | 2546 | 건강·생활 | 아기 사운드북·헝겊책·보드북 고르기 — 월령별 가격과 KC 안전확인 (2026~2027) | https://maldives7700-commits.github.io/guides/baby-soundbook-cloth-book-boardbook-guide-2027.html |
 | 2547 | 건강·생활 | 관절·근육 통증 파스·마사지크림 가격 비교 — 쿨·핫·NSAID 파스와 화장품 크림 구분 (2026~2027) | https://maldives7700-commits.github.io/guides/joint-pain-patch-massage-cream-price-2027.html |
-| 2548 | 교통·지원 | 2027 설 기차표 예매 일정과 준비 — KTX·SRT 통합, 교통약자·일반 예매 순서 (2026~2027) | https://maldives7700-commits.github.io/guides/seollal-2027-train-ticket-booking-guide.html |
+| 2548 | 교통·지원 | 2027 설 기차표 예매 일정 — 교통약자 1/7~8, 일반예매 1/11~13, 결제 1/17까지 | https://maldives7700-commits.github.io/guides/seollal-2027-train-ticket-booking-guide.html |
 | 2549 | 소비·절약 | 2027 설 세뱃돈 금액 기준 — 나이·관계별 금액과 총액 계산 (2026~2027) | https://maldives7700-commits.github.io/guides/seollal-2027-newyear-money-gift-guide.html |
 | 2550 | 소비·절약 | 2027 설 선물세트 가격 — 한우·과일·굴비 사전예약과 100g당 단가 비교 (2026~2027) | https://maldives7700-commits.github.io/guides/seollal-2027-gift-fruit-hanwoo-gulbi-price-guide.html |
 | 2551 | 여행·레저 | 2027 설 연휴 콘도·리조트·호텔 가격 — 날짜별 요금과 싸게 잡는 법 (2026~2027) | https://maldives7700-commits.github.io/guides/seollal-2027-condo-resort-pension-price-guide.html |
