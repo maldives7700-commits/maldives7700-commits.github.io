@@ -1,0 +1,79 @@
+<p class="lead">Every cloud now bills data discovery by the byte inspected, and the per-byte price differs by a factor of three depending on where the data lives. Scanning 150 GB stored in the cloud is <b>$149 on Google Sensitive Data Protection</b> and <b>$151.50 on Amazon Macie</b> once the bucket and object meters are counted, while the same volume inspected through Google's hybrid or content methods is <b>$447</b>. Microsoft Purview is priced on provisioned capacity and per-day meters instead, so its bill does not move with the scan volume until you add eDiscovery or retention on top.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>31 December 2026 (KST) · AWS Macie pricing page (us-east-1), Google Cloud Sensitive Data Protection pricing, Azure Retail Prices API for Microsoft Purview meters (East US)</dd></div>
+  <div><dt>Amazon Macie</dt><dd><b>$0.10</b> per S3 bucket/month · <b>$0.01</b> per 100,000 objects monitored · <b>$1.00</b> per GB inspected (automated discovery, 1 GB free) · targeted jobs $1.00/GB · 30-day free trial up to 150 GB</dd></div>
+  <div><dt>Google Sensitive Data Protection</dt><dd>Storage inspection <b>$1.00/GiB-month</b> (first GiB free; $0.75 above 50 TiB; $0.60 above 500 TiB) · hybrid and content inspection <b>$3.00/GiB</b> (first GiB free; $2.00 above 1 TiB) · transformation $2.00/GiB</dd></div>
+  <div><dt>Microsoft Purview</dt><dd>Data Map Standard Capacity Unit <b>$0.411/hr</b> (≈$300/mo) · Data Governance processing unit $15 basic, $240 advanced · eDiscovery Premium $0.666667/GB/day · retention $0.0082/GB/day · investigations compute unit $5/hr · classification $20 per 10K assets · Nightfall and other third-party DLP: quote only</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Price board by meter</h2>
+<div class="tbl"><table>
+<thead><tr><th>Service</th><th>Storage / capacity meter</th><th>Scan meter</th><th>Per-object meter</th><th>At 150 GB, 15 buckets, 10M objects</th></tr></thead>
+<tbody>
+<tr><td class="n">Amazon Macie</td><td>—</td><td>$1.00/GB automated or targeted</td><td>$0.10/bucket + $0.01/100K objects</td><td><b>$151.50</b> (AWS example)</td></tr>
+<tr><td class="n">Google Sensitive Data Protection, storage jobs</td><td>$1.00/GiB-month, first GiB free</td><td>Same $1.00/GiB</td><td>—</td><td><b>$149.00</b></td></tr>
+<tr><td class="n">Google Sensitive Data Protection, hybrid / content</td><td>—</td><td>$3.00/GiB, first GiB free</td><td>—</td><td><b>$447.00</b></td></tr>
+<tr><td class="n">Google Sensitive Data Protection, transformation</td><td>—</td><td>$2.00/GiB (first GiB free)</td><td>—</td><td><b>$298.00</b></td></tr>
+<tr><td class="n">Microsoft Purview Data Map</td><td>$0.411 per capacity unit-hour</td><td>Classification billed per 10K assets at $20</td><td>—</td><td>1 capacity unit = <b>$300.03/mo</b> plus classification</td></tr>
+<tr><td class="n">Microsoft Purview eDiscovery Premium</td><td>—</td><td>$0.666667/GB/day</td><td>—</td><td>150 GB for 30 days = <b>$3,000.00</b></td></tr>
+<tr><td class="n">Microsoft Purview retention</td><td>—</td><td>$0.0082/GB/day</td><td>—</td><td>150 GB for 30 days = <b>$36.90</b></td></tr>
+<tr><td class="n">Nightfall and specialist DLP</td><td>Quote</td><td>Quote</td><td>—</td><td>Quote only</td></tr>
+</tbody></table></div>
+<p class="notebox">The scan meter is only one of three: Macie charges for watching buckets and enumerating objects before a single byte is inspected, and the 10 million objects in AWS's own example add $1.00 on top of $149 of scanning. Google's $1 price applies to jobs that read Google Cloud storage; the moment data comes from another cloud or an API, the rate triples to $3 per GiB. Microsoft Purview is a platform purchase rather than a per-byte scan, and the day-based meters for eDiscovery Premium and retention can dwarf the Data Map fee if left on.</p>
+
+<h2 id="worked">2. Worked: 150 GB across 15 buckets, 10 million objects, one month</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Arithmetic</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">Amazon Macie, automated discovery</td><td>15 × $0.10 + 100 × $0.01 + 149 × $1.00 = $1.50 + $1.00 + $149.00</td><td><b>$151.50</b></td></tr>
+<tr><td class="n">Amazon Macie plus a 200 GB targeted job</td><td>$151.50 + 200 × $1.00</td><td><b>$351.50</b></td></tr>
+<tr><td class="n">Google Sensitive Data Protection, storage job</td><td>149 GiB × $1.00</td><td><b>$149.00</b></td></tr>
+<tr><td class="n">Google Sensitive Data Protection, hybrid job</td><td>149 GiB × $3.00</td><td><b>$447.00</b></td></tr>
+<tr><td class="n">Microsoft Purview Data Map, 1 capacity unit</td><td>$0.411 × 730</td><td><b>$300.03</b></td></tr>
+<tr><td class="n">Microsoft Purview eDiscovery Premium, 150 GB for 30 days</td><td>150 × $0.666667 × 30</td><td><b>$3,000.00</b></td></tr>
+<tr><td class="n">Microsoft Purview retention, 150 GB for 30 days</td><td>150 × $0.0082 × 30</td><td><b>$36.90</b></td></tr>
+</tbody></table></div>
+<p>At 150 GB the two per-byte services land within $2.50 of each other ($149 and $151.50) because both round to $1 per GiB; the gap opens with volume and location. Google's price falls to $0.75 per GiB above 50 TiB and $0.60 above 500 TiB, so a petabyte-scale scan costs $600 to $750 a terabyte there against $1,000 on Macie. Purview is flat at $300 a month for one capacity unit regardless of bytes, which makes it cheaper than per-byte scanning above roughly 300 GB a month and much more expensive at 10 GB.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>AWS-only, S3-centred</b>: Amazon Macie. The 30-day trial covers up to 150 GB, the first 1 GB of automated discovery is free, and the bucket and object meters only matter at large bucket counts or object counts.</li>
+  <li><b>Multicloud or BigQuery data</b>: Google Sensitive Data Protection storage jobs at $1.00/GiB for Google Cloud data, but budget $3.00/GiB for hybrid or content inspection from other sources.</li>
+  <li><b>Microsoft 365 and Azure compliance stack</b>: Microsoft Purview, where one Data Map capacity unit is about $300 a month and eDiscovery Premium or long retention periods add day-based charges of $0.666667 and $0.0082 per GB.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Amazon Macie cost?</summary><p>Macie charges $0.10 per S3 bucket a month, $0.01 per 100,000 objects monitored, and $1.00 per GB inspected for automated or targeted sensitive data discovery with the first 1 GB free. AWS's own example of 15 buckets, 10 million objects and 150 GB inspected comes to $151.50 a month; new accounts get a 30-day trial covering up to 150 GB.</p></details>
+  <details><summary>How much does Google Sensitive Data Protection cost?</summary><p>Storage inspection jobs are $1.00 per GiB-month with the first GiB free, falling to $0.75 above 50 TiB and $0.60 above 500 TiB. Hybrid and content inspection is $3.00 per GiB ($2.00 above 1 TiB) and transformation is $2.00 per GiB.</p></details>
+  <details><summary>What does Microsoft Purview cost?</summary><p>The Data Map bills $0.411 per Standard Capacity Unit-hour, about $300 a month for one unit. Other meters include Data Governance processing units at $15 basic or $240 advanced, eDiscovery Premium at $0.666667 per GB per day, retention at $0.0082 per GB per day, and investigations compute at $5 an hour.</p></details>
+  <details><summary>Is cloud DLP the same as a DLP endpoint product?</summary><p>No. Cloud DLP services such as Macie, Sensitive Data Protection and Purview Data Map discover and classify sensitive data in storage and databases. Endpoint or network DLP that blocks data in motion is a separate product, and specialist vendors such as Nightfall are quote only.</p></details>
+  <details><summary>How can I cut data discovery costs?</summary><p>Scope scans to the buckets and tables that hold regulated data, sample instead of scanning everything, and use targeted jobs for a one-off audit. On Macie, object and bucket meters are small compared with the $1 per GB scan, and Google's hybrid rate is three times the storage rate, so avoid running hybrid jobs over data already inside Google Cloud.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aws.amazon.com/macie/pricing/" target="_blank" rel="noopener nofollow">AWS — Amazon Macie pricing</a><span class="d">Bucket, object and per-GB rates plus the four worked examples used here</span></li>
+  <li><a class="t" href="https://cloud.google.com/sensitive-data-protection/pricing" target="_blank" rel="noopener nofollow">Google Cloud — Sensitive Data Protection pricing</a><span class="d">Storage, hybrid, content and transformation rates and volume tiers</span></li>
+  <li><a class="t" href="https://prices.azure.com/api/retail/prices" target="_blank" rel="noopener nofollow">Azure — Retail Prices API (Microsoft Purview)</a><span class="d">Data Map capacity unit, eDiscovery, retention and classification meters in East US</span></li>
+  <li><a class="t" href="https://azure.microsoft.com/en-us/pricing/details/purview/" target="_blank" rel="noopener nofollow">Microsoft — Purview pricing page</a><span class="d">Product-level description of the Data Map, Data Security and Data Governance meters</span></li>
+  <li><a class="t" href="https://www.nightfall.ai/pricing" target="_blank" rel="noopener nofollow">Nightfall AI — Pricing</a><span class="d">AI DLP pricing is quote-based; the page shows an ROI calculator only</span></li>
+  <li><a class="t" href="https://docs.aws.amazon.com/macie/latest/user/discovery-supported-formats.html" target="_blank" rel="noopener nofollow">AWS — Macie supported formats</a><span class="d">Which object types are inspected and billed, and which are skipped</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-cloud-security-posture-wiz-orca-lacework-sysdig-2026.html">Wiz vs Orca vs Lacework (FortiCNAPP) vs Sysdig in 2026: Wiz $24,000 per 100 Workloads, Orca $7,000/mo, Sysdig $72 per Host</a><span class="d">Checked 2026-12-21 (KST). Serplark (2026-11-30), Cysoro (2026-12-05), Serplark Orca alternatives (2026-11-30), Valtik Studios (2026-02-15). Wiz: Es…</span></li>
+<li><a class="t" href="en-secrets-management-pricing-doppler-hcp-vault-aws-secrets-gitguardian-2027.html">Secrets Management Pricing in 2027: AWS Secrets Manager ($0.40/secret), Doppler ($21/user), HCP Vault Dedicated (~$1,150/mo + $73/client) and Infisical ($20/identity) — 15 Engineers + 50 Identities Priced</a><span class="d">December 2026 list prices: AWS Secrets Manager $0.40 per secret per month (prorated hourly) plus $0.05 per 10,000 API calls, replicas billed as sep…</span></li>
+<li><a class="t" href="en-privacy-compliance-software-pricing-onetrust-datagrail-ketch-2027.html">Privacy Compliance Software Pricing in 2027: Ketch ($0–$499/mo), OneTrust (Vendr Median $11,970/yr), DataGrail ($36,000/yr Essentials Listing), Transcend (~$76,075 Average) and TrustArc ($15,120/yr) — a Consent-Only Start Costs $0 to $150 a Month, a Full Privacy Programme $12,300 to $85,000 a Year</a><span class="d">December 2026 pricing for privacy management software. Only one privacy suite publishes a self-serve rate card: Ketch is free up to 5,000 users a m…</span></li>
+<li><a class="t" href="/guides/en/">English guide hub — all 1,306 English guides by cluster</a><span class="d">GPU cloud, LLM API, AI coding agents, RAG and vector databases, MCP and B2B SaaS pricing clusters, plus the latest English guides.</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,306 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,306 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-31 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

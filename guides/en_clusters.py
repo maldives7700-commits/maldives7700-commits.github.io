@@ -234,6 +234,9 @@ _OVERRIDES = {
     "en-embedded-analytics-pricing-cube-metabase-embeddable-power-bi-2027": "b2b-saas",
     "en-customer-data-platform-pricing-segment-rudderstack-tealium-2027": "b2b-saas",
     "en-subscription-analytics-pricing-chartmogul-baremetrics-profitwell-2027": "b2b-saas",
+    "en-ai-video-dubbing-pricing-elevenlabs-rask-heygen-2027": "llm-api",
+    "en-ai-ugc-ad-pricing-creatify-arcads-icon-2027": "llm-api",
+    "en-ai-agent-builder-pricing-lindy-botpress-voiceflow-gumloop-2027": "coding-agents",
 }
 
 _BY_ID = {c["id"]: c for c in CLUSTERS}

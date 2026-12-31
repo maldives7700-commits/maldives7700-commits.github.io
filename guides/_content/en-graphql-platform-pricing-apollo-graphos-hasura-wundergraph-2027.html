@@ -1,0 +1,78 @@
+<p class="lead">GraphQL platforms bill on three different axes: requests (Apollo), models or connectors (Hasura) and a flat platform tier (WunderGraph). That makes a like-for-like comparison impossible by headline, but a normalised example does the job. For 50 active models and 100 million requests a month, <b>Apollo Developer comes to $500</b>, <b>Hasura DDN to $250 plus about $131 for a small hosted connector ($381)</b>, and <b>WunderGraph Cosmo Launch is flat $499</b>. Grafbase and enterprise federation tiers are quote only.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>31 December 2026 (KST) · Apollo GraphOS pricing, Hasura pricing page, WunderGraph Cosmo pricing page, Grafbase product site</dd></div>
+  <div><dt>Apollo GraphOS</dt><dd>Free tier available · Developer <b>starting at $5 per million requests</b> billed monthly, automatic volume discounts, $50 usage credit on signup · higher plans by quote</dd></div>
+  <div><dt>Hasura DDN</dt><dd>DDN Base <b>starting at $5 per active model per month</b> · optional hosting for third-party and code connectors <b>$0.075 per vCPU-hour</b> and <b>$0.0075 per GiB-hour</b> · self-hosted connectors free of hosting fee</dd></div>
+  <div><dt>WunderGraph Cosmo / Grafbase</dt><dd>Free forever for individuals and small projects · Launch <b>$499/month</b> (two federated graphs, up to 250M requests, listed compliance features) · Enterprise custom · Grafbase: quote only</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Price board</h2>
+<div class="tbl"><table>
+<thead><tr><th>Platform</th><th>Billing unit</th><th>Entry</th><th>At 50 models and 100M requests</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">Apollo GraphOS Free</td><td>—</td><td>$0</td><td>Usage above free limits moves to Developer</td><td>For students and evaluation</td></tr>
+<tr><td class="n">Apollo GraphOS Developer</td><td>$5 per million requests</td><td>$0 base + usage</td><td>100 × $5 = <b>$500.00</b></td><td>Automatic volume discounts; $50 new-signup credit</td></tr>
+<tr><td class="n">Hasura DDN Base</td><td>$5 per active model/month</td><td>$5/model</td><td>50 × $5 = $250.00 before hosting</td><td>Connectors and hosting billed separately</td></tr>
+<tr><td class="n">Hasura DDN hosting</td><td>$0.075/vCPU-hr + $0.0075/GiB-hr</td><td>Per connector</td><td>2 vCPU + 4 GiB ≈ $131.40</td><td>Only for third-party and code connectors you host</td></tr>
+<tr><td class="n">WunderGraph Cosmo Free</td><td>Flat</td><td>$0</td><td>$0 for small projects</td><td>Individuals and small projects</td></tr>
+<tr><td class="n">WunderGraph Cosmo Launch</td><td>Flat</td><td>$499/mo</td><td><b>$499.00</b></td><td>Two federated graphs, up to 250M requests, SOC2 and HIPAA listed</td></tr>
+<tr><td class="n">WunderGraph Cosmo Enterprise</td><td>Custom</td><td>Quote</td><td>Quote</td><td>Custom hosting regions and MSA</td></tr>
+<tr><td class="n">Grafbase</td><td>Quote</td><td>Quote</td><td>Quote</td><td>No public list price</td></tr>
+</tbody></table></div>
+<p class="notebox">Apollo's per-request meter is the simplest for a high-traffic API but scales linearly: 1 billion requests a month is $5,000 at the entry rate before volume discounts. Hasura prices the data model instead, so a wide schema of 200 active models costs $1,000 a month before any traffic, and a small schema of 20 models costs $100. WunderGraph's flat Launch plan at $499 bets on teams that would rather pay a fixed fee for up to 250 million requests than track a meter.</p>
+
+<h2 id="worked">2. Worked: 50 active models, 100 million GraphQL requests a month</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Arithmetic</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">Apollo GraphOS Developer</td><td>100 million / 1 million × $5.00</td><td><b>$500.00</b></td></tr>
+<tr><td class="n">Apollo GraphOS Developer at 500M requests</td><td>500 × $5.00 (before volume discounts)</td><td><b>$2,500.00</b></td></tr>
+<tr><td class="n">Hasura DDN Base, 50 active models</td><td>50 × $5.00</td><td><b>$250.00</b></td></tr>
+<tr><td class="n">Hasura DDN + one hosted connector (2 vCPU, 4 GiB)</td><td>$250 + 2 × $0.075 × 730 + 4 × $0.0075 × 730 = $250 + $109.50 + $21.90</td><td><b>$381.40</b></td></tr>
+<tr><td class="n">Hasura DDN, 200 active models</td><td>200 × $5.00</td><td><b>$1,000.00</b> before hosting</td></tr>
+<tr><td class="n">WunderGraph Cosmo Launch</td><td>$499 flat</td><td><b>$499.00</b></td></tr>
+<tr><td class="n">WunderGraph Cosmo Enterprise or Grafbase</td><td>Quote</td><td>Quote only</td></tr>
+</tbody></table></div>
+<p>The three plans land within $120 of each other on this example, which is the point: the decision is mostly about which unit your business moves. A high-request, low-schema API (a few models behind heavy traffic) is cheapest on Hasura at $5 per model. A wide schema with modest traffic is cheapest on Apollo. A team that wants no metering and stays under 250 million requests is a natural fit for WunderGraph Launch at $499.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>High request volume, small schema</b>: Hasura DDN at $5 per active model a month plus connector hosting at $0.075 per vCPU-hour and $0.0075 per GiB-hour; traffic does not change the bill.</li>
+  <li><b>Wide schema, modest traffic</b>: Apollo GraphOS Developer at $5 per million requests from a $0 base, with automatic volume discounts and $50 credit to start.</li>
+  <li><b>Predictable flat budget up to 250M requests</b>: WunderGraph Cosmo Launch at $499 a month; use the free tier to evaluate, and get Grafbase or Enterprise quotes if you need custom hosting or a bespoke region.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Apollo GraphOS cost?</summary><p>The Developer plan starts at $5 per million GraphQL requests billed monthly, with automatic volume discounts as usage grows and $50 of credit for new signups. A free tier exists; larger plans are quoted.</p></details>
+  <details><summary>How does Hasura DDN pricing work?</summary><p>DDN Base starts at $5 per active model per month. Optional hosting for third-party and code connectors is billed at $0.075 per vCPU-hour and $0.0075 per GiB-hour, so a small connector with 2 vCPU and 4 GiB adds about $131 a month.</p></details>
+  <details><summary>What does WunderGraph Cosmo cost?</summary><p>Free forever for individual developers and small projects. Launch is $499 per month for teams, including two federated graphs, up to 250 million requests a month and listed SOC2 and HIPAA compliance features; Enterprise is custom.</p></details>
+  <details><summary>Is GraphQL federation free if I self-host?</summary><p>The open-source router and federation libraries (Apollo Router, GraphQL Mesh and similar) are free to self-host. The paid platforms sell managed routing, schema registry, analytics and compliance; you pay the difference in cloud compute and engineering time.</p></details>
+  <details><summary>Which GraphQL platform is cheapest at 10 million requests and 20 models?</summary><p>Hasura DDN at 20 × $5 = $100 a month is the lowest before hosting, followed by Apollo Developer at 10 × $5 = $50 plus, in practice, its free or base allowances. At 100 million requests the three platforms converge within about $120.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.apollographql.com/pricing" target="_blank" rel="noopener nofollow">Apollo GraphQL — Pricing</a><span class="d">Free tier, Developer $5 per million requests, volume discounts and $50 credit</span></li>
+  <li><a class="t" href="https://hasura.io/pricing" target="_blank" rel="noopener nofollow">Hasura — Pricing</a><span class="d">DDN Base $5 per active model, connector hosting $0.075/vCPU-hr and $0.0075/GiB-hr</span></li>
+  <li><a class="t" href="https://www.wundergraph.com/pricing" target="_blank" rel="noopener nofollow">WunderGraph — Cosmo pricing</a><span class="d">Free, Launch $499/month, Enterprise custom</span></li>
+  <li><a class="t" href="https://grafbase.com/" target="_blank" rel="noopener nofollow">Grafbase</a><span class="d">GraphQL federation platform with sales-led pricing</span></li>
+  <li><a class="t" href="https://hasura.io/docs/3.0/" target="_blank" rel="noopener nofollow">Hasura — DDN documentation</a><span class="d">How active models and connectors are counted</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-api-gateway-pricing-aws-api-gateway-azure-api-management-kong-konnect-2027.html">API Gateway Pricing in 2027: AWS ($1.00/M HTTP, $3.50/M REST), Azure APIM ($150–$2,800/mo), Apigee ($365/mo + $20/M) and Kong Konnect ($25 + $200 per Extra Million) — 10M Calls Cost $10 to $1,825</a><span class="d">December 2026 list prices. AWS API Gateway has no monthly fee: HTTP APIs are $1.00 per million requests to 300 million then $0.90, REST APIs $3.50…</span></li>
+<li><a class="t" href="en-api-security-pricing-42crunch-wallarm-salt-traceable-2027.html">API Security Pricing in 2027: 42Crunch ($9–$599/mo), APIsec ($690/mo per 100 Endpoints), Wallarm (Free to 500K Requests, Quote) and Salt Security ($100,000/yr on Marketplace) — 500 Endpoints Cost $3,450 to $100,000 a Year</a><span class="d">December 2026 pricing for API security platforms. 42Crunch is the developer-led, self-serve option: Individual $9 a month with 1,000 security token…</span></li>
+<li><a class="t" href="en-serverless-functions-pricing-aws-lambda-google-cloud-run-azure-functions-2027.html">Serverless Functions Pricing in 2027: AWS Lambda ($0.20/M + $0.0000167/GB-s), Cloud Run ($0.40/M + $0.000024/vCPU-s) and Azure Functions ($0.20/M + $0.000016/GB-s) — 100M Requests Cost $147 to $544</a><span class="d">December 2026 list prices in US regions. AWS Lambda Event Functions: $0.20 per million requests, $0.0000166667 per GB-second on x86 and $0.00001333…</span></li>
+<li><a class="t" href="/guides/en/">English guide hub — all 1,306 English guides by cluster</a><span class="d">GPU cloud, LLM API, AI coding agents, RAG and vector databases, MCP and B2B SaaS pricing clusters, plus the latest English guides.</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,306 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,306 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-31 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

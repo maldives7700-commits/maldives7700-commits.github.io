@@ -1,0 +1,79 @@
+<p class="lead">Managed search clusters are priced per instance-hour, per OpenSearch Compute Unit or per capacity unit, and the three hyperscaler offerings are not interchangeable by name: Amazon OpenSearch Service runs the open-source fork, Elastic Cloud runs Elastic's distribution, and Azure AI Search is a different engine with semantic ranking built in. A small three-node cluster costs between <b>$190 a month on OpenSearch t3.medium</b> and <b>$245 on Azure AI Search S1</b>, while a production r7g.large cluster on OpenSearch reaches <b>$419.82 a month</b> with 100 GB of hot storage.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>31 December 2026 (KST) · AWS OpenSearch Service pricing page and price list (us-east-1), Elastic Cloud Hosted pricing, Azure Retail Prices API (East US)</dd></div>
+  <div><dt>Amazon OpenSearch Service</dt><dd>t3.small.search <b>$0.036/hr</b> (≈$26.28/mo) · t3.medium $0.073/hr · m6g.large $0.128/hr · r6g.large $0.167/hr · r7g.large <b>$0.178/hr</b> (≈$129.94/mo) · Serverless OCU <b>$0.24/hr</b> (≈$175.20/mo per OCU) · hot storage $0.30/GB-mo, warm $0.024/GB-mo · Reserved Instances cut 31% (1-yr) to 52% (3-yr all-upfront)</dd></div>
+  <div><dt>Elastic Cloud Hosted</dt><dd>Standard <b>from $99/mo</b> · Gold from $114 · Platinum from $131 · Enterprise from $184 (usage-based; footnote describes a production config with 120 GB storage across 2 zones) · serverless usage-priced option · self-managed Elastic free for basic features</dd></div>
+  <div><dt>Azure AI Search</dt><dd>Free tier $0 · Basic <b>$0.101/hr</b> (≈$73.73/mo) · Standard S1 <b>$0.336/hr</b> (≈$245.28/mo) · S2 $1.344/hr (≈$981.12/mo) · S3 $2.688/hr (≈$1,962.24/mo) · L1 $3.839/hr · L2 $7.677/hr · serverless compute $0.24/hr + storage $0.20/GB-month · Semantic Ranker $1 per 1,000 queries</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Price board</h2>
+<div class="tbl"><table>
+<thead><tr><th>Service</th><th>Entry meter</th><th>Small cluster ($/mo)</th><th>Storage</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">OpenSearch managed, t3.medium.search</td><td>$0.073/hr</td><td>3 nodes ≈ $159.87 + storage</td><td>Hot $0.30/GB-mo, warm $0.024/GB-mo</td><td>Burstable; good for dev and small search</td></tr>
+<tr><td class="n">OpenSearch managed, r7g.large.search</td><td>$0.178/hr</td><td>3 nodes ≈ $389.82 + storage</td><td>Hot $0.30/GB-mo</td><td>Graviton memory-optimized, production default</td></tr>
+<tr><td class="n">OpenSearch Serverless</td><td>$0.24 per OCU-hr</td><td>2 OCU minimum ≈ $350.40 before storage</td><td>Billed per GB-month separately</td><td>Scales with indexing and search load</td></tr>
+<tr><td class="n">Elastic Cloud Hosted Standard</td><td>From $99/mo</td><td>From $99 (entry config)</td><td>Included in config</td><td>Elastic distribution; Gold/Platinum/Enterprise add features</td></tr>
+<tr><td class="n">Elastic Cloud Hosted Platinum</td><td>From $131/mo</td><td>From $131</td><td>Included in config</td><td>Includes advanced security and ML features</td></tr>
+<tr><td class="n">Azure AI Search Basic</td><td>$0.101/hr</td><td>≈ $73.73</td><td>Included up to tier limits</td><td>Up to 3 replicas and 1 partition for small apps</td></tr>
+<tr><td class="n">Azure AI Search Standard S1</td><td>$0.336/hr</td><td>≈ $245.28</td><td>Per-tier storage</td><td>Semantic Ranker billed at $1 per 1,000 queries</td></tr>
+<tr><td class="n">Azure AI Search Standard S2</td><td>$1.344/hr</td><td>≈ $981.12</td><td>Per-tier storage</td><td>Larger indexes and replicas</td></tr>
+</tbody></table></div>
+<p class="notebox">Instance-hour pricing is only half the bill. On OpenSearch the storage tier matters: hot storage at $0.30 per GB-month is 12.5 times warm storage at $0.024, and every replica doubles the instance count. Azure AI Search bundles storage into the tier but bills Semantic Ranker reranking per 1,000 queries, and the serverless SKU bills compute at $0.24 an hour plus $0.20 per GB-month. Elastic Cloud Hosted's from-price describes a small two-zone production configuration; larger sizes are metered.</p>
+
+<h2 id="worked">2. Worked: 3-node cluster, 3 availability zones, 100 GB hot storage</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Instance arithmetic</th><th>Storage</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">OpenSearch r7g.large.search × 3</td><td>3 × $0.178 × 730 = $389.82</td><td>100 GB × $0.30 = $30.00</td><td><b>$419.82</b></td></tr>
+<tr><td class="n">OpenSearch t3.medium.search × 3</td><td>3 × $0.073 × 730 = $159.87</td><td>$30.00</td><td><b>$189.87</b></td></tr>
+<tr><td class="n">OpenSearch m6g.large.search × 3</td><td>3 × $0.128 × 730 = $280.32</td><td>$30.00</td><td><b>$310.32</b></td></tr>
+<tr><td class="n">OpenSearch Serverless, 2 OCU minimum</td><td>2 × $0.24 × 730 = $350.40</td><td>100 GB billed per GB-month</td><td>from <b>$350.40</b> + storage</td></tr>
+<tr><td class="n">Elastic Cloud Hosted Standard</td><td>From $99 for the entry configuration</td><td>Included</td><td>from <b>$99</b> (smaller config)</td></tr>
+<tr><td class="n">Azure AI Search S1</td><td>$0.336 × 730 = $245.28</td><td>Tier storage included</td><td><b>$245.28</b></td></tr>
+<tr><td class="n">Azure AI Search Basic</td><td>$0.101 × 730 = $73.73</td><td>Tier storage included</td><td><b>$73.73</b></td></tr>
+</tbody></table></div>
+<p>Search a three-node r7g.large OpenSearch cluster against Elastic Cloud Hosted and Azure AI Search S1: the AWS cluster is $419.82 with storage, Azure S1 is $245.28 with storage bundled, and the Elastic from-price is $99 for a much smaller configuration. Reserved Instances on OpenSearch cut the instance line by 31% on a one-year no-upfront term (about $289 a month for the same three nodes), which is the larger lever if you stay on AWS.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>Already on AWS and using OpenSearch features</b>: managed OpenSearch on r7g or m6g instances with one-year Reserved Instances (31% off); keep hot storage small and move older indexes to warm at $0.024/GB-month.</li>
+  <li><b>Need Elastic's enterprise features or observability/security stack</b>: Elastic Cloud Hosted, where Standard starts at $99 a month and Platinum at $131.</li>
+  <li><b>Azure shop needing semantic reranking built in</b>: Azure AI Search Standard S1 at $0.336/hr, adding $1 per 1,000 semantic queries; Basic at $0.101/hr for development.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Amazon OpenSearch Service cost?</summary><p>Managed clusters bill per instance-hour plus storage: t3.small.search is $0.036 an hour and r7g.large.search $0.178 an hour, with hot storage at $0.30 per GB-month and warm storage at $0.024. OpenSearch Serverless bills $0.24 per OCU-hour with a two-OCU minimum on classic collections.</p></details>
+  <details><summary>How much does Elastic Cloud cost?</summary><p>Elastic Cloud Hosted publishes entry prices of $99 a month on Standard, $114 on Gold, $131 on Platinum and $184 on Enterprise, in a usage-based model. Serverless is usage-priced. The from-price refers to a small two-zone production configuration.</p></details>
+  <details><summary>How much does Azure AI Search cost per month?</summary><p>The Free tier is $0, Basic is $0.101 per hour (about $73.73 a month) and Standard S1 is $0.336 per hour (about $245.28 a month), with S2 at $1.344 per hour and S3 at $2.688. Semantic Ranker is $1 per 1,000 queries, and the serverless SKU is $0.24 per compute unit-hour plus $0.20 per GB-month of storage.</p></details>
+  <details><summary>What is an OCU on OpenSearch Serverless?</summary><p>An OpenSearch Compute Unit is roughly 6 GB of RAM with corresponding vCPU and I/O. Compute is billed per OCU-hour for indexing and search separately at $0.24, and classic collections require at least two OCUs (indexing and search) for high availability.</p></details>
+  <details><summary>Is managed search cheaper than running Elasticsearch yourself?</summary><p>For small clusters, no: OpenSearch t3.small starts at $26.28 a month per node and an open-source self-managed cluster costs only the VMs. The managed services pay off in operations: automated snapshots, multi-AZ replicas, upgrades and IAM integration, which usually cost more in engineer hours than the per-hour fee on a three-node cluster.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aws.amazon.com/opensearch-service/pricing/" target="_blank" rel="noopener nofollow">AWS — Amazon OpenSearch Service pricing</a><span class="d">Deployment models, Reserved Instance discounts and Serverless OCU billing</span></li>
+  <li><a class="t" href="https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/current/us-east-1/index.json" target="_blank" rel="noopener nofollow">AWS — Amazon OpenSearch Service price list (us-east-1)</a><span class="d">Instance-hour rates (r7g.large $0.178, t3.small $0.036) and storage rates</span></li>
+  <li><a class="t" href="https://www.elastic.co/pricing" target="_blank" rel="noopener nofollow">Elastic — Elastic Cloud pricing</a><span class="d">Hosted vs serverless vs self-managed comparison</span></li>
+  <li><a class="t" href="https://www.elastic.co/pricing/cloud-hosted" target="_blank" rel="noopener nofollow">Elastic — Cloud Hosted pricing</a><span class="d">Standard $99, Gold $114, Platinum $131, Enterprise $184 entry prices</span></li>
+  <li><a class="t" href="https://azure.microsoft.com/en-us/pricing/details/search/" target="_blank" rel="noopener nofollow">Azure — Azure AI Search pricing</a><span class="d">Tier structure, semantic ranker and serverless options</span></li>
+  <li><a class="t" href="https://prices.azure.com/api/retail/prices" target="_blank" rel="noopener nofollow">Azure — Retail Prices API</a><span class="d">East US meters for Basic, S1, S2, S3, L1, L2, serverless compute and semantic ranker</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-search-api-pricing-algolia-typesense-meilisearch-elastic-cloud-2027.html">Site Search API Pricing in 2027: Algolia (Grow $0.50/1K Searches + $0.40/1K Records) vs Typesense Cloud ($21.60/mo) vs Meilisearch Cloud ($20–23/mo) vs Elastic Cloud Serverless ($0.09/VCU-hr)</a><span class="d">Hosted search bills four different units. Algolia: Free 10K searches + 50K records; Grow $0 base with 10K searches and 100K records included, then…</span></li>
+<li><a class="t" href="en-log-management-pricing-datadog-better-stack-axiom-grafana-cloud-2027.html">Log Management Pricing in 2027: Axiom ($25 + 1 TB), Better Stack ($0.15/GB), Grafana Cloud ($0.55/GB) and Datadog ($0.10/GB + $1.70 per Million Indexed) — 200 GB Costs $28 to $360</a><span class="d">December 2026 list prices. Axiom: Personal free with 500 GB ingested and 30-day retention, Axiom Cloud $25 a month with 1 TB of data loading includ…</span></li>
+<li><a class="t" href="en-managed-vector-database-pricing-pinecone-zilliz-weaviate-qdrant-2027.html">Managed Vector Database Pricing in 2027: Pinecone Read Units, Zilliz vCUs, Weaviate Dimension Billing and Qdrant — 10M-Vector Bill</a><span class="d">On 10M × 1,536-dim vectors (61 GB) with 1M reads/month, Weaviate Flex costs about $78 (15,360 × $0.00465 per million dimensions), Zilliz Serverless…</span></li>
+<li><a class="t" href="/guides/en/">English guide hub — all 1,306 English guides by cluster</a><span class="d">GPU cloud, LLM API, AI coding agents, RAG and vector databases, MCP and B2B SaaS pricing clusters, plus the latest English guides.</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,306 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,306 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-31 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

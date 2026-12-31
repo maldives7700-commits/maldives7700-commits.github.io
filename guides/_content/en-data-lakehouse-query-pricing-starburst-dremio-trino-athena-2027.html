@@ -1,0 +1,76 @@
+<p class="lead">Querying a data lake in S3 or object storage means paying one of two ways: per byte scanned (Athena at $5 per TB) or for the compute that runs the queries (Dremio DCUs, Starburst credits, or your own Trino cluster). Per-byte pricing punishes wide scans and rewards partitioning and column pruning; compute pricing rewards steady utilisation. Scanning <b>50 TB a month is $250 on Athena</b>, about <b>$30.80 on one reserved DPU for 88 hours</b> in provisioned mode, and on self-hosted Trino only the cost of the instances you keep running.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>31 December 2026 (KST) · AWS Athena pricing page, Dremio pricing page, Starburst pricing page, Trino open-source project site</dd></div>
+  <div><dt>Amazon Athena</dt><dd><b>$5 per TB scanned</b> (per-query model, engine v3; 10 MB minimum per query) · provisioned capacity <b>$0.35 per DPU-hour</b> · Athena's own example: 3 TB scanned = $15 · provisioned capacity can be reserved and cancelled at any time</dd></div>
+  <div><dt>Dremio</dt><dd><b>$0.20 per DCU</b> (Dremio Compute Unit) on AWS; Azure coming soon · fully managed with automatic scaling · 30-day free trial with $400 in credits · Enterprise tier for security and governance</dd></div>
+  <div><dt>Starburst / Trino</dt><dd>Starburst <b>free forever</b> for up to 3 clusters · paid credits <b>from $0.50 per credit</b> (streaming ingest, advanced cluster management), $0.75 and $1.00 tiers for automation, compliance and uptime guarantees · Trino is <b>free open-source</b>, you pay only the compute and storage</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Price board by billing unit</h2>
+<div class="tbl"><table>
+<thead><tr><th>Engine</th><th>Billing unit</th><th>Rate</th><th>At 50 TB scanned a month</th><th>Trade-off</th></tr></thead>
+<tbody>
+<tr><td class="n">Amazon Athena, per-query</td><td>TB scanned</td><td>$5.00/TB</td><td><b>$250.00</b></td><td>Zero idle cost; wide scans are expensive</td></tr>
+<tr><td class="n">Amazon Athena, provisioned capacity</td><td>DPU-hour</td><td>$0.35/DPU-hr</td><td>One DPU for 88 hours = <b>$30.80</b></td><td>Workload isolation and predictable price</td></tr>
+<tr><td class="n">Dremio Cloud</td><td>DCU</td><td>$0.20/DCU</td><td>Depends on DCU consumption</td><td>Managed lakehouse with reflections and autoscaling</td></tr>
+<tr><td class="n">Starburst, free tier</td><td>Clusters</td><td>$0</td><td>Up to 3 clusters free</td><td>Foundational lakehouse query and explore</td></tr>
+<tr><td class="n">Starburst, paid credits</td><td>Credit</td><td>From $0.50/credit</td><td>Credit-based, $0.50 to $1.00 tiers</td><td>Streaming ingest, compliance, uptime SLA</td></tr>
+<tr><td class="n">Trino, self-hosted</td><td>Your cloud bill</td><td>$0 licence</td><td>Instances plus storage only</td><td>Full control; you operate the cluster</td></tr>
+</tbody></table></div>
+<p class="notebox">Per-TB pricing is the simplest to forecast but the easiest to waste: a dashboard that scans a 3 TB table a thousand times a month costs $15,000 on Athena and would be solved by partitioning or a materialised view. Provisioned capacity switches Athena to $0.35 per DPU-hour, which only pays off at steady load. Dremio and Starburst price the compute instead, so the same care about what a query scans still matters but the bill no longer jumps linearly with every dashboard refresh.</p>
+
+<h2 id="worked">2. Worked: 50 TB scanned a month, one medium team</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Arithmetic</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">Athena per-query model</td><td>50 TB × $5.00</td><td><b>$250.00</b></td></tr>
+<tr><td class="n">Athena per-query, 200 TB</td><td>200 TB × $5.00</td><td><b>$1,000.00</b></td></tr>
+<tr><td class="n">Athena provisioned capacity, one DPU busy 88 hours</td><td>88 × $0.35</td><td><b>$30.80</b></td></tr>
+<tr><td class="n">Athena provisioned capacity, one DPU kept 730 hours</td><td>730 × $0.35</td><td><b>$255.50</b></td></tr>
+<tr><td class="n">Dremio, illustrative 200 DCU-hours</td><td>200 × $0.20</td><td><b>$40.00</b> (DCU consumption varies)</td></tr>
+<tr><td class="n">Starburst credits, illustrative 100 credits at the entry rate</td><td>100 × $0.50</td><td><b>$50.00</b></td></tr>
+<tr><td class="n">Trino self-hosted</td><td>Licence $0 + compute and storage</td><td>Your cloud bill only</td></tr>
+</tbody></table></div>
+<p>The break-even between Athena's models is about 1 DPU kept busy for the whole month: at $255.50, provisioned capacity matches the $250 that 50 TB a month costs per-query, and everything above that is cheaper on provisioned capacity if you actually keep the DPU busy. Below it, per-query is cheaper because idle provisioned capacity still bills. Self-hosted Trino is only cheap if an engineer owns the cluster; the managed engines sell exactly that operational work.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>Occasional or spiky queries over S3</b>: Athena per-query at $5 per TB scanned. Partition tables, select only needed columns and compress files; Athena's example shows 3 TB of scan costs $15, so a 3:1 compression cut turns $15 into $5.</li>
+  <li><b>Steady, high-volume dashboarding on Athena</b>: provisioned capacity at $0.35 per DPU-hour; the crossover against $250 a month of per-query scans is one DPU running 730 hours.</li>
+  <li><b>Managed lakehouse with governance and accelerations</b>: Dremio at $0.20 per DCU or Starburst credits from $0.50; both replace per-query accounting with compute capacity, and Starburst's free tier covers up to three clusters.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Amazon Athena cost?</summary><p>Per-query pricing is $5 per TB of data scanned with a 10 MB minimum per query (engine version 3). Provisioned capacity is $0.35 per DPU-hour and can be reserved and cancelled at any time; you can mix both models in one account.</p></details>
+  <details><summary>Is Trino free?</summary><p>Yes, Trino is open-source software with no licence fee. You pay for the machines and storage it runs on, plus the engineering time to operate and upgrade the cluster.</p></details>
+  <details><summary>How does Dremio price?</summary><p>Dremio Cloud on AWS is billed at $0.20 per DCU (Dremio Compute Unit) with consumption-based pricing and a 30-day free trial that includes $400 in credits. An Enterprise tier adds security and governance.</p></details>
+  <details><summary>What is a Starburst credit?</summary><p>Starburst prices its platform in credits: the free tier supports up to three clusters at $0, and paid tiers start at $0.50 per credit for streaming ingest and advanced cluster management, rising to $0.75 and $1.00 for automation, compliance and uptime guarantees.</p></details>
+  <details><summary>Athena per-query or provisioned capacity?</summary><p>Per-query at $5 per TB is cheaper for occasional or spiky workloads. Provisioned capacity at $0.35 per DPU-hour wins once the workload keeps a DPU busy for most of the month; one DPU at 730 hours ($255.50) roughly matches 50 TB scanned per-query.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aws.amazon.com/athena/pricing/" target="_blank" rel="noopener nofollow">AWS — Amazon Athena pricing</a><span class="d">Per-TB scanned rate, provisioned DPU-hour rate and worked examples</span></li>
+  <li><a class="t" href="https://www.dremio.com/pricing/" target="_blank" rel="noopener nofollow">Dremio — Pricing</a><span class="d">$0.20 per DCU consumption pricing and $400 trial credit</span></li>
+  <li><a class="t" href="https://starburst.io/pricing/" target="_blank" rel="noopener nofollow">Starburst — Pricing</a><span class="d">Free forever to 3 clusters, credit tiers from $0.50 to $1.00</span></li>
+  <li><a class="t" href="https://trino.io/" target="_blank" rel="noopener nofollow">Trino — Open-source SQL query engine</a><span class="d">Free distributed SQL engine for data lakes</span></li>
+  <li><a class="t" href="https://aws.amazon.com/athena/pricing/" target="_blank" rel="noopener nofollow">AWS — Athena pricing examples</a><span class="d">SQL query examples showing 3 TB scanned = $15</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-cloud-data-warehouse-pricing-snowflake-bigquery-clickhouse-databricks-2027.html">Cloud Data Warehouse Pricing in 2027: Snowflake ($2/credit, Gen2 1.35×), BigQuery ($6.25/TiB or $0.04–$0.10/slot-hr), ClickHouse Cloud ($0.2181/unit-hr) and Databricks ($0.15–$0.40/DBU) — 10 TB / 100 TB Scanned Priced</a><span class="d">December 2026 meters converted to dollars: Snowflake credits $2.00 Standard / $3.00 Enterprise / $4.00 Business Critical (AWS US East on-demand), X…</span></li>
+<li><a class="t" href="en-etl-data-integration-pricing-fivetran-airbyte-estuary-dbt-2027.html">ETL and Data Integration Pricing in 2027: Fivetran ($5 min + MAR tiers), Airbyte ($20 + $5/credit), Estuary ($0.50/GB per leg + $100/connector) and dbt Cloud ($100/user) — 50 GB/mo Costs $250 to $1,834</a><span class="d">December 2026 list rates: Fivetran Free 500K MAR; Standard has a $5 minimum per connection per month for 1–1M MAR and PER-CONNECTION MAR tiering si…</span></li>
+<li><a class="t" href="en-data-orchestration-pricing-mwaa-composer-dagster-prefect-2027.html">Data Orchestration Pricing in 2027: MWAA ($0.29–$0.99/hr), Cloud Composer ($0.06/DCU-hr), Dagster+ ($10 + $0.035/credit) and Prefect ($100–$400) — 10 Pipelines Cost $100 to $527 a Month</a><span class="d">December 2026 list prices. Amazon MWAA bills per environment hour with no free tier: micro $0.29 an hour (recommended up to 25 DAGs), small $0.49 a…</span></li>
+<li><a class="t" href="/guides/en/">English guide hub — all 1,306 English guides by cluster</a><span class="d">GPU cloud, LLM API, AI coding agents, RAG and vector databases, MCP and B2B SaaS pricing clusters, plus the latest English guides.</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,306 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,306 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-31 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

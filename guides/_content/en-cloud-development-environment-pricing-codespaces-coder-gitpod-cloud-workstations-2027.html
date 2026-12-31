@@ -1,0 +1,78 @@
+<p class="lead">Cloud development environments replace the developer laptop setup with a metered VM: Codespaces bills per core-hour, Google Cloud Workstations bills per machine-hour plus a control plane, and Coder puts the licence on top of your own cloud bill. For 10 developers working 4 hours a day, 22 days a month, on a 4-vCPU machine with 50 GB of disk, <b>GitHub Codespaces comes to $351.80 a month</b>, <b>Google Cloud Workstations to $459.92</b>, and <b>Coder on Google Compute Engine to about $137.92 plus a per-user licence</b>.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>31 December 2026 (KST) · GitHub Codespaces billing documentation, GitHub Codespaces feature page, Google Cloud Workstations pricing (us-central1), Coder pricing page</dd></div>
+  <div><dt>GitHub Codespaces</dt><dd><b>$0.18/hr</b> 2-core · $0.36/hr 4-core · $0.72/hr 8-core · $1.44/hr 16-core · $2.88/hr 32-core · storage <b>$0.07</b>/GB-month · free 120 core-hours + 15 GB per month · cannot be self-hosted</dd></div>
+  <div><dt>Google Cloud Workstations</dt><dd>e2-standard-2 <b>$0.16701142/hr</b> · e2-standard-4 <b>$0.33402284/hr</b> · e2-standard-8 $0.66804568/hr · e2-medium $0.08350571/hr (compute + $0.05/vCPU-hr management) · control plane <b>$0.20/hr</b> per cluster · persistent disks billed separately · CUDs on Compute Engine apply</dd></div>
+  <div><dt>Coder / Gitpod (Ona)</dt><dd>Coder Community <b>free</b> self-hosted, unlimited workspaces · Coder Premium annual per user (no list price shown) · AI Premium custom · Gitpod is now Ona with sales-led pricing · you pay your own cloud compute for self-hosted tools</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Price board by billing unit</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Compute meter</th><th>Storage</th><th>Fixed cost</th><th>Self-hosted</th></tr></thead>
+<tbody>
+<tr><td class="n">GitHub Codespaces 2-core</td><td>$0.18/hr</td><td>$0.07/GB-month</td><td>None; 120 core-hours + 15 GB free</td><td>No</td></tr>
+<tr><td class="n">GitHub Codespaces 4-core</td><td>$0.36/hr</td><td>$0.07/GB-month</td><td>None</td><td>No</td></tr>
+<tr><td class="n">GitHub Codespaces 8-core</td><td>$0.72/hr</td><td>$0.07/GB-month</td><td>None</td><td>No</td></tr>
+<tr><td class="n">Google Cloud Workstations e2-standard-2</td><td>$0.16701142/hr</td><td>Persistent disk at Compute Engine rates</td><td>$0.20/cluster-hr (≈$146/mo)</td><td>No</td></tr>
+<tr><td class="n">Google Cloud Workstations e2-standard-4</td><td>$0.33402284/hr</td><td>Persistent disk at Compute Engine rates</td><td>$146/mo control plane</td><td>No</td></tr>
+<tr><td class="n">Google Cloud Workstations e2-standard-8</td><td>$0.66804568/hr</td><td>Persistent disk</td><td>$146/mo control plane</td><td>No</td></tr>
+<tr><td class="n">Coder Community</td><td>Your cloud compute (GCE e2-standard-4 ≈$0.134/hr)</td><td>Your cloud disks</td><td>Free licence</td><td>Yes</td></tr>
+<tr><td class="n">Coder Premium / AI Premium</td><td>Your cloud compute</td><td>Your cloud disks</td><td>Annual per user (quote) / custom</td><td>Yes</td></tr>
+</tbody></table></div>
+<p class="notebox">Every option stops billing when the machine stops: Codespaces has an idle timeout (30 minutes by default) and Google Cloud Workstations bills the management fee only from start until stop, with an inactivity time limit you can set. Storage keeps billing while the workspace is stopped. Codespaces cannot be self-hosted, so if IP allowlists, private networking or running coding agents inside your own VPC matter, Coder or Google Cloud Workstations with private networking are the alternatives.</p>
+
+<h2 id="worked">2. Worked: 10 developers, 4 hours a day, 22 days a month, 4 vCPU and 50 GB each</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Arithmetic</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">GitHub Codespaces 4-core</td><td>880 h × $0.36 = $316.80 + 500 GiB × $0.07 = $35.00</td><td><b>$351.80</b></td></tr>
+<tr><td class="n">Google Cloud Workstations e2-standard-4</td><td>880 h × $0.33402284 = $293.94 + control plane $146.00 + 500 GiB PD × $0.04 = $20.00</td><td><b>$459.94</b></td></tr>
+<tr><td class="n">Google Cloud Workstations e2-standard-2</td><td>880 h × $0.16701142 = $146.97 + $146.00 + $20.00</td><td><b>$312.97</b></td></tr>
+<tr><td class="n">Coder Community on GCE e2-standard-4</td><td>Compute portion $0.13402284/hr × 880 = $117.94 + 500 GiB PD × $0.04 = $20.00 + free licence</td><td><b>about $137.94</b></td></tr>
+<tr><td class="n">Coder Premium on GCE</td><td>$137.94 + annual per-user licence (quote; 10 seats)</td><td>Quote + $137.94</td></tr>
+<tr><td class="n">Owned laptop per developer ($2,500, 3-year life)</td><td>10 × $2,500 / 36 months</td><td>about $694/mo equivalent, plus IT management</td></tr>
+</tbody></table></div>
+<p>At 4 hours a day the hosted services cost between $352 and $460 a month for ten developers, roughly half the monthly equivalent of buying laptops, with none of the refresh or setup work. The catch is the licence layer of a self-hosted tool: Coder's compute is the cheapest part ($137.94) and the Premium per-user price, quoted annually, decides whether it beats Codespaces. A team that works 8 hours a day doubles the compute lines: Codespaces $633.60, Workstations $813.88 before storage.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>GitHub-centric team with public or normal private repos</b>: GitHub Codespaces. Per-second billing after the free 120 core-hours, no infrastructure to run, and 4-core is $0.36/hr.</li>
+  <li><b>GCP shop needing private networking, GPUs or custom images</b>: Cloud Workstations, but remember the $146-month control plane and that the management fee is $0.05 per vCPU-hour on top of compute.</li>
+  <li><b>Regulated or air-gapped engineering</b>: Coder self-hosted, where the licence is a per-user annual quote and compute stays inside your own account (about $138 a month for the same ten developers on GCE).</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does GitHub Codespaces cost per hour?</summary><p>Compute is $0.18 per hour for a 2-core machine, $0.36 for 4 cores, $0.72 for 8 cores, $1.44 for 16 cores and $2.88 for 32 cores, plus storage at $0.07 per GB-month. Every personal account includes 120 core-hours (60 hours on 2 cores) and 15 GB of storage a month.</p></details>
+  <details><summary>How much does Google Cloud Workstations cost?</summary><p>You pay the Compute Engine rate plus a management fee of $0.05 per vCPU-hour. The published all-in rate for e2-standard-4 is $0.33402284 an hour and for e2-standard-2 $0.16701142, plus a control plane fee of $0.20 per cluster-hour (about $146 a month) and persistent disk costs.</p></details>
+  <details><summary>Is Coder free?</summary><p>The Coder Community edition is free and self-hosted with unlimited workspaces. Coder Premium is billed annually per user and AI Premium is custom, both by quote; on top of the licence you pay your own cloud compute and storage.</p></details>
+  <details><summary>Can GitHub Codespaces be self-hosted?</summary><p>No. GitHub documents that Codespaces cannot be self-hosted. For on-premises or VPC-only environments you need a self-hosted platform such as Coder or a cloud workstation service with private networking.</p></details>
+  <details><summary>What happens to billing when a developer is idle?</summary><p>Codespaces stops compute billing at its idle timeout (30 minutes by default) and Google Cloud Workstations stops the management fee when the workstation stops, using an inactivity time limit you configure. Storage remains billable while the environment is stopped.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://docs.github.com/en/billing/concepts/product-billing/github-codespaces" target="_blank" rel="noopener nofollow">GitHub — Codespaces billing</a><span class="d">Per-core-hour prices and the $0.07 GB-month storage rate</span></li>
+  <li><a class="t" href="https://github.com/features/codespaces" target="_blank" rel="noopener nofollow">GitHub — Codespaces</a><span class="d">Free monthly quota (120 core-hours, 15 GB) and the fact that Codespaces cannot be self-hosted</span></li>
+  <li><a class="t" href="https://cloud.google.com/workstations/pricing" target="_blank" rel="noopener nofollow">Google Cloud — Cloud Workstations pricing</a><span class="d">Machine rates including the management fee, $0.20 control plane, disk and CUD notes</span></li>
+  <li><a class="t" href="https://coder.com/pricing" target="_blank" rel="noopener nofollow">Coder — Pricing</a><span class="d">Community free, Premium annual per user, AI Premium custom and feature comparison</span></li>
+  <li><a class="t" href="https://www.gitpod.io/pricing" target="_blank" rel="noopener nofollow">Gitpod (now Ona) — Contact sales</a><span class="d">Redirects to Ona's sales-led pricing after the rebrand</span></li>
+  <li><a class="t" href="https://cloud.google.com/compute/all-pricing" target="_blank" rel="noopener nofollow">Google Cloud — Compute Engine pricing</a><span class="d">Persistent disk and VM rates behind the self-hosted Coder comparison</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-ci-cd-pricing-github-actions-gitlab-circleci-buildkite-depot-2027.html">CI/CD Pricing in 2027: GitHub Actions $0.006/min, GitLab $0.01, CircleCI $0.006, Buildkite $0.008 and Depot $0.006 — 10,000 Linux Minutes Cost $60 to $364 for a 10-Developer Team</a><span class="d">December 2026 list prices. GitHub Actions: Linux 2-core x64 $0.006 a minute, arm64 $0.005, 1-core $0.002, Windows $0.010 and macOS $0.062; free 2,0…</span></li>
+<li><a class="t" href="en-github-enterprise-vs-gitlab-premium-vs-bitbucket-premium-pricing-2027.html">GitHub vs GitLab vs Bitbucket in 2027: $21, $29 and $8 per User a Month — 50 Developers Cost $4,800 to $17,400 a Year</a><span class="d">December 2026 list prices for the three main source-code platforms. GitHub: Free with unlimited repos, Team $4 a user a month with 3,000 CI minutes…</span></li>
+<li><a class="t" href="en-ai-agent-code-sandbox-pricing-e2b-daytona-modal-cloudflare-vercel-2026.html">AI Coding Agent Sandbox Pricing in 2027: E2B, Daytona, Modal, Cloudflare and Vercel per 1,000 Sessions</a><span class="d">Code sandboxes for AI agents are billed on three meters — vCPU-hours, memory GiB-seconds and VM creation — so a five-minute session costs anywhere…</span></li>
+<li><a class="t" href="/guides/en/">English guide hub — all 1,306 English guides by cluster</a><span class="d">GPU cloud, LLM API, AI coding agents, RAG and vector databases, MCP and B2B SaaS pricing clusters, plus the latest English guides.</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,306 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,306 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-31 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

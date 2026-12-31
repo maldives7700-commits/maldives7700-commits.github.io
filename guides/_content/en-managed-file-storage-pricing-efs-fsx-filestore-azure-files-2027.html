@@ -1,0 +1,85 @@
+<p class="lead">Network file storage is still billed per gigabyte per month, but the spread between tiers is enormous: a terabyte costs $61.44 on Azure Files Standard, $92.16 on FSx for OpenZFS or $133.12 on FSx for Windows, and $307.20 on Amazon EFS Standard or Filestore Basic SSD. The choice is driven by protocol and performance as much as price: EFS and Filestore are NFS for Linux, FSx for Windows and Azure Files are SMB for Windows, and FSx for Lustre is for high-throughput compute that needs hundreds of megabytes a second.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>31 December 2026 (KST) · AWS EFS and FSx price lists (us-east-1), Google Cloud Filestore pricing (us-central1), Azure Retail Prices API for Azure Files (East US)</dd></div>
+  <div><dt>Amazon EFS</dt><dd>Standard <b>$0.30/GB-mo</b> · One Zone $0.16 · Standard-IA $0.025 · One Zone-IA $0.0133 · Archive $0.008 · provisioned throughput $6.00 per MiB/s-mo · elastic throughput $0.03/GB read and $0.06/GB write</dd></div>
+  <div><dt>Amazon FSx</dt><dd>Windows: $0.13/GB-mo Single-AZ SSD, $0.23 Multi-AZ, $0.013 HDD · Lustre: $0.14/GB-mo (50 MB/s/TiB), $0.19 (100), $0.34 (500), $0.60 (1,000), HDD $0.025–$0.099 · OpenZFS $0.09 Single-AZ, $0.18 Multi-AZ · ONTAP $0.125 Single-AZ, $0.25 Multi-AZ, capacity pool $0.0438/GB-mo</dd></div>
+  <div><dt>Google Filestore / Azure Files</dt><dd>Filestore Basic HDD <b>$0.000219178/GiB-hr</b> (≈$0.16/GiB-mo) + $0.045205479/instance-hr · Basic SSD $0.000410959/GiB-hr (≈$0.30/GiB-mo) · Zonal $0.000342466/GiB-hr + $0.02739726/instance-hr · Azure Files Standard LRS <b>$0.06/GB-mo</b>, Premium LRS provisioned $0.16/GB-mo, Premium ZRS $0.20/GB-mo</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Price board per GB-month (1,024 GB used)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Service</th><th>Protocol</th><th>List rate</th><th>1,024 GB per month</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">Amazon EFS Standard</td><td>NFS</td><td>$0.30/GB-mo</td><td><b>$307.20</b></td><td>Multi-AZ; elastic scaling</td></tr>
+<tr><td class="n">Amazon EFS One Zone</td><td>NFS</td><td>$0.16/GB-mo</td><td><b>$163.84</b></td><td>One availability zone only</td></tr>
+<tr><td class="n">Amazon EFS Standard-IA</td><td>NFS</td><td>$0.025/GB-mo</td><td><b>$25.60</b></td><td>Infrequent access, retrieval fees apply</td></tr>
+<tr><td class="n">FSx for Windows File Server, Single-AZ SSD</td><td>SMB</td><td>$0.13/GB-mo</td><td><b>$133.12</b></td><td>Active Directory integration</td></tr>
+<tr><td class="n">FSx for Lustre, persistent SSD 50 MB/s/TiB</td><td>Lustre</td><td>$0.14/GB-mo</td><td><b>$143.36</b></td><td>HPC and AI training scratch</td></tr>
+<tr><td class="n">FSx for OpenZFS, Single-AZ SSD</td><td>NFS</td><td>$0.09/GB-mo</td><td><b>$92.16</b></td><td>ZFS snapshots and compression</td></tr>
+<tr><td class="n">FSx for ONTAP, Single-AZ SSD</td><td>NFS/SMB/iSCSI</td><td>$0.125/GB-mo</td><td><b>$128.00</b></td><td>Enterprise NetApp features</td></tr>
+<tr><td class="n">Google Filestore Basic HDD</td><td>NFS</td><td>$0.000219178/GiB-hr (≈$0.16/GiB-mo) + $33/mo instance</td><td><b>about $197</b> (1 TB + instance fee)</td></tr>
+<tr><td class="n">Google Filestore Basic SSD</td><td>NFS</td><td>$0.000410959/GiB-hr (≈$0.30/GiB-mo)</td><td><b>$307.20</b></td></tr>
+<tr><td class="n">Google Filestore Zonal</td><td>NFS</td><td>$0.000342466/GiB-hr (≈$0.25/GiB-mo) + $20/mo instance</td><td><b>about $276</b> (1 TB + instance fee)</td></tr>
+<tr><td class="n">Azure Files Standard LRS</td><td>SMB/NFS</td><td>$0.06/GB-mo</td><td><b>$61.44</b></td><td>Transaction charges on top for v1</td></tr>
+<tr><td class="n">Azure Files Premium LRS provisioned</td><td>SMB/NFS</td><td>$0.16/GB-mo</td><td><b>$163.84</b></td><td>Provisioned capacity, SSD-backed</td></tr>
+</tbody></table></div>
+<p class="notebox">The per-GB rate is not the whole bill. Google Filestore adds a per-instance hourly charge ($33 a month for Basic HDD, $20 for Zonal) that matters for small shares, and Azure Files Standard v1 charges per 10,000 write transactions on top of storage. Amazon EFS elastic throughput bills $0.03 per GB read and $0.06 per GB written, which can exceed the storage line for busy pipelines; provisioned throughput is $6 per MiB/s-month and only wins above a few hundred GB of monthly traffic.</p>
+
+<h2 id="worked">2. Worked: 1 TB (1,024 GB) shared by 20 servers, one month</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Arithmetic</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">Azure Files Standard LRS</td><td>1,024 × $0.06</td><td><b>$61.44</b> + transactions</td></tr>
+<tr><td class="n">Azure Files Premium LRS provisioned</td><td>1,024 × $0.16</td><td><b>$163.84</b></td></tr>
+<tr><td class="n">FSx for OpenZFS Single-AZ SSD</td><td>1,024 × $0.09</td><td><b>$92.16</b></td></tr>
+<tr><td class="n">FSx for Windows File Server Single-AZ SSD</td><td>1,024 × $0.13</td><td><b>$133.12</b></td></tr>
+<tr><td class="n">FSx for Lustre persistent SSD (50 MB/s/TiB)</td><td>1,024 × $0.14</td><td><b>$143.36</b></td></tr>
+<tr><td class="n">Amazon EFS One Zone</td><td>1,024 × $0.16</td><td><b>$163.84</b></td></tr>
+<tr><td class="n">Amazon EFS Standard</td><td>1,024 × $0.30</td><td><b>$307.20</b></td></tr>
+<tr><td class="n">Google Filestore Basic HDD</td><td>1,024 × $0.000219178 × 730 = $163.84 + $0.045205479 × 730 = $33.00</td><td><b>$196.84</b></td></tr>
+<tr><td class="n">Google Filestore Basic SSD</td><td>1,024 × $0.000410959 × 730 = $307.20</td><td><b>$307.20</b></td></tr>
+</tbody></table></div>
+<p>For a plain SMB share for 20 Windows servers, Azure Files Standard at $61.44 a month is a fifth of Amazon EFS Standard, and FSx for Windows at $133.12 is the middle option if you want Active Directory-native SMB inside AWS. For Linux NFS, FSx for OpenZFS ($92.16) undercuts both EFS and Filestore. The premium tiers ($0.16 to $0.30 per GB-month) buy SSD performance and multi-AZ durability, and are worth paying only where IOPS or latency demand it; for cold files, EFS Infrequent Access at $0.025 per GB-month cuts the terabyte to $25.60.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>Plain SMB share, price-sensitive</b>: Azure Files Standard LRS at $0.06 per GB-month ($61.44 for 1 TB), watching transaction charges; upgrade to Premium at $0.16 only for SSD latency.</li>
+  <li><b>Linux NFS inside AWS</b>: FSx for OpenZFS at $0.09 per GB-month ($92.16 for 1 TB) or EFS One Zone at $0.16; keep EFS Standard $0.30 for multi-AZ workloads that need automatic scaling.</li>
+  <li><b>HPC or AI training scratch space</b>: FSx for Lustre at $0.14 to $0.60 per GB-month depending on throughput per TiB; pair it with S3 as the durable copy rather than using Lustre as primary storage.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Amazon EFS cost?</summary><p>Amazon EFS Standard storage is $0.30 per GB-month, One Zone $0.16, Standard-Infrequent Access $0.025, One Zone-IA $0.0133 and Archive $0.008. Provisioned throughput is $6.00 per MiB/s-month; elastic throughput is $0.03 per GB read and $0.06 per GB written.</p></details>
+  <details><summary>How much does Azure Files cost?</summary><p>Azure Files Standard LRS is $0.06 per GB-month, Premium LRS provisioned is $0.16 per GB-month and Premium ZRS is $0.20 per GB-month. Standard v1 also charges per-transaction fees for writes, so a busy share costs more than the storage line.</p></details>
+  <details><summary>What is the cheapest way to share a file system on AWS?</summary><p>For NFS, FSx for OpenZFS Single-AZ SSD at $0.09 per GB-month is the lowest per-GB price, about $92.16 for 1 TB, followed by EFS One Zone at $0.16 and FSx for Windows Single-AZ SSD at $0.13 for SMB.</p></details>
+  <details><summary>How does Google Filestore bill?</summary><p>Per GiB-hour plus an instance fee: Basic HDD is $0.000219178 per GiB-hour (about $0.16 per GiB-month) plus $0.045205479 per instance-hour, Basic SSD is $0.000410959 per GiB-hour (about $0.30), and the Zonal tier is $0.000342466 per GiB-hour plus $0.02739726 per instance-hour.</p></details>
+  <details><summary>Should I use EFS Infrequent Access for cold files?</summary><p>If files are rarely read, yes: Standard-Infrequent Access is $0.025 per GB-month, a twelfth of EFS Standard, but it adds per-GB retrieval charges and latency. Archive is $0.008 per GB-month with even higher access costs.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aws.amazon.com/efs/pricing/" target="_blank" rel="noopener nofollow">AWS — Amazon EFS pricing</a><span class="d">Storage classes, throughput modes and archive access charges</span></li>
+  <li><a class="t" href="https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEFS/current/us-east-1/index.json" target="_blank" rel="noopener nofollow">AWS — EFS price list (us-east-1)</a><span class="d">Per-GB-month rates for every storage class and throughput meter</span></li>
+  <li><a class="t" href="https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/current/us-east-1/index.json" target="_blank" rel="noopener nofollow">AWS — Amazon FSx price list (us-east-1)</a><span class="d">Windows, Lustre, OpenZFS and ONTAP storage rates</span></li>
+  <li><a class="t" href="https://cloud.google.com/filestore/pricing" target="_blank" rel="noopener nofollow">Google Cloud — Filestore pricing</a><span class="d">Per-GiB-hour and per-instance-hour rates by tier in us-central1</span></li>
+  <li><a class="t" href="https://prices.azure.com/api/retail/prices" target="_blank" rel="noopener nofollow">Azure — Retail Prices API (Storage: Azure Files)</a><span class="d">Standard LRS $0.06/GB-month, Premium LRS $0.16, Premium ZRS $0.20 in East US</span></li>
+  <li><a class="t" href="https://azure.microsoft.com/en-us/pricing/details/storage/files/" target="_blank" rel="noopener nofollow">Azure — Azure Files pricing page</a><span class="d">Tier descriptions, transaction charges and redundancy options</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-block-storage-pricing-aws-ebs-gcp-persistent-disk-azure-managed-disks-2027.html">Cloud Block Storage Pricing in 2027: EBS gp3 ($0.08/GB-mo), Azure Premium SSD v2 ($0.081/GiB), GCP Balanced PD ($0.10/GiB) and DO Volumes ($0.10/GiB) — 2,000 GB of General SSD Costs $160 to $340 a Month</a><span class="d">December 2026 list prices for general-purpose SSD block storage in US regions. AWS EBS gp3 is $0.08 per GB-month and includes 3,000 IOPS and 125 MB…</span></li>
+<li><a class="t" href="en-s3-compatible-object-storage-ai-apps-pricing-2026.html">S3-Compatible Object Storage for AI Apps (2026–2027): R2 vs B2 vs S3 vs Wasabi vs OnPod vs Supabase Storage</a><span class="d">For 100GB stored and 50GB egress, Backblaze B2 costs $0.70, Cloudflare R2 (2027 rate) $3.02, AWS S3 $3.60, Wasabi $7.99 due to its 1TB minimum. R2…</span></li>
+<li><a class="t" href="en-cloud-backup-wasabi-backblaze-acronis-veeam-pricing-2026.html">Wasabi vs Backblaze B2 vs Acronis Cyber Protect vs Veeam in 2026: Cloud Backup Storage per TB, Egress and Restore Costs</a><span class="d">Vendor pages and comparisons dated May–December 2026. Backblaze B2: $6.95/TB/month since May 1, 2026 (was $6), first 10 GB free, standard API calls…</span></li>
+<li><a class="t" href="/guides/en/">English guide hub — all 1,306 English guides by cluster</a><span class="d">GPU cloud, LLM API, AI coding agents, RAG and vector databases, MCP and B2B SaaS pricing clusters, plus the latest English guides.</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,306 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,306 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-31 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

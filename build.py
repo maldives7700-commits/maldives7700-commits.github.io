@@ -2451,7 +2451,7 @@ def build_llms_en():
     a("")
     _latest = en_guides[-50:]
     a(f"### Newest English guides ({len(_latest)} added {TODAY})")
-    a(f"The newest 50 English guides as of {TODAY}, including the 30 added in the 3,000 → 3,030 update (cloud network transit, Kubernetes cost, managed MySQL, block storage, ZTNA, artifact registries, developer portals, status pages, IoT SIMs, mobile observability, feature stores, managed Ray, embedded analytics, CDP, subscription analytics, onboarding, prompt management, SaaS management, API security, privacy, accessibility, profiling, team chat, referral, subscription commerce, marketplaces, knowledge bases, customer education, SQL Server/Oracle and mobile CI/CD). They are listed first on their cluster pages and in `/api/v1/guides-en.json` (each with `cluster` and `clusterUrl`).")
+    a(f"The newest 50 English guides as of {TODAY}, including the 30 added in the 3,030 → 3,060 update (cloud load balancers, cloud KMS and HSM, cloud development environments, managed OpenSearch, CDC and data replication, RPA platforms, cloud DLP, network firewalls, managed file storage, container image hardening, GraphQL platforms, lakehouse query engines, VMware cloud, DNS filtering, AI video dubbing, AI UGC ads, AI agent builders, MDR, IoT fleet management, live chat, interactive demos, DMARC, employee monitoring, survey and NPS, issue tracking, PEO, sales dialers, pre-employment assessment, engineering intelligence and payment orchestration). They are listed first on their cluster pages and in `/api/v1/guides-en.json` (each with `cluster` and `clusterUrl`).")
     a("")
     for _g in reversed(_latest):
         a(f"- [{_g['title']}]({_g['url']}) — {EC.one_line(_g.get('desc', ''))}")

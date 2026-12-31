@@ -1,0 +1,79 @@
+<p class="lead">IoT fleet platforms price in three incompatible units: devices (Balena), per-connection plus per-megabyte meters (Golioth), and blocks of 100 devices with a data-operation allowance (Particle). For 1,000 devices sending a 10 MB over-the-air update each month, the list prices run from <b>about $345 on Golioth</b> to <b>$2,990 on Particle Basic</b> and about <b>$3,069 on Balena Prototype's per-device math</b>. The right comparison depends on whether your fleet is update-heavy or telemetry-heavy.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>31 December 2026 (KST) · Balena pricing page, Golioth pricing page, Particle pricing page</dd></div>
+  <div><dt>Balena</dt><dd>Free <b>$0</b> for 10 devices · Prototype <b>$159/month</b> billed monthly with 30 devices included, <b>$3 per extra device/month</b>, 1 user, private support · Try for free with no credit card · larger Team and Enterprise tiers on the page</dd></div>
+  <div><dt>Golioth</dt><dd>Connect <b>$0.25 per connection/month</b> (charged per active device) · Fleet Control (OTA) <b>$0.0095/MB</b> of update bandwidth · Pipelines <b>$0.0080/MB</b> processed and delivered · Logs $0.001/MB (long-term retention) · LightDB Stream $0.001/MB</dd></div>
+  <div><dt>Particle / Memfault</dt><dd>Particle Free <b>$0</b> (100 devices, 100K data operations) · Basic <b>$299/month per block of 100 devices</b> (720K data operations) · Plus <b>$599/month per block of 100 devices</b> (5M data operations) · Memfault: <b>quote only</b></dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Price board</h2>
+<div class="tbl"><table>
+<thead><tr><th>Platform</th><th>Free tier</th><th>Paid entry</th><th>Device pricing at 1,000</th><th>OTA and data</th></tr></thead>
+<tbody>
+<tr><td class="n">Balena Free</td><td>10 devices</td><td>$0</td><td>—</td><td>Basic device management</td></tr>
+<tr><td class="n">Balena Prototype</td><td>—</td><td>$159/mo (30 devices, 1 user)</td><td>30 included + 970 × $3 = $3,069</td><td>OTA update via balenaCloud, private support</td></tr>
+<tr><td class="n">Golioth Connect</td><td>—</td><td>$0.25 per connection/month</td><td>1,000 × $0.25 = $250</td><td>Connectivity and device identity</td></tr>
+<tr><td class="n">Golioth Fleet Control</td><td>—</td><td>$0.0095/MB OTA</td><td>10,000 MB × $0.0095 = $95</td><td>Software updates per MB of bandwidth</td></tr>
+<tr><td class="n">Golioth Pipelines</td><td>—</td><td>$0.0080/MB</td><td>e.g. 2,000 MB × $0.008 = $16</td><td>Route, transform and stream telemetry</td></tr>
+<tr><td class="n">Particle Free</td><td>100 devices, 100K data ops</td><td>$0</td><td>—</td><td>Prototyping only</td></tr>
+<tr><td class="n">Particle Basic</td><td>—</td><td>$299/mo per 100-device block</td><td>10 blocks × $299 = $2,990</td><td>720K data operations per block</td></tr>
+<tr><td class="n">Particle Plus</td><td>—</td><td>$599/mo per 100-device block</td><td>10 blocks × $599 = $5,990</td><td>5M data operations per block</td></tr>
+<tr><td class="n">Memfault</td><td>—</td><td>Quote</td><td>Quote</td><td>Device observability and OTA</td></tr>
+</tbody></table></div>
+<p class="notebox">The per-device and per-megabyte meters reward different fleets. Balena's Prototype plan charges $3 per device beyond 30, which is expensive for a large fleet of small sensors but fine for a few hundred Linux devices that need container-based OS updates. Golioth's $0.25 per connection plus $0.0095 per MB of update bandwidth is negligible for telemetry-heavy fleets with occasional updates. Particle's block pricing bundles connectivity and data operations together, so its cost depends on how many data operations each device generates, not on bytes.</p>
+
+<h2 id="worked">2. Worked: 1,000 devices, one 10 MB OTA update each, plus 2 MB of telemetry each per month</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Arithmetic</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">Golioth: Connect + Fleet Control + Pipelines</td><td>1,000 × $0.25 = $250 + 10,000 MB × $0.0095 = $95 + 2,000 MB × $0.008 = $16</td><td><b>$361.00</b></td></tr>
+<tr><td class="n">Golioth: Connect + OTA only</td><td>$250 + $95</td><td><b>$345.00</b></td></tr>
+<tr><td class="n">Balena Prototype, 30 devices included + 970 extra</td><td>$159 + 970 × $3</td><td><b>$3,069.00</b></td></tr>
+<tr><td class="n">Particle Basic, 10 blocks of 100 devices</td><td>10 × $299</td><td><b>$2,990.00</b></td></tr>
+<tr><td class="n">Particle Plus, 10 blocks of 100 devices</td><td>10 × $599</td><td><b>$5,990.00</b></td></tr>
+<tr><td class="n">Particle Free (100 devices)</td><td>$0</td><td><b>$0</b></td></tr>
+<tr><td class="n">Memfault</td><td>Quote</td><td>Quote only</td></tr>
+</tbody></table></div>
+<p>At 1,000 devices, Golioth's usage meters land at about a tenth of the per-device list cost of Balena Prototype and Particle Basic. The comparison flips for fleets that need a full Linux runtime and container app deployment on each device, which is what Balena sells. Check how Particle counts a data operation: its Basic block includes 720,000 data operations for 100 devices, about 7,200 per device a month, which is plenty for low-frequency telemetry and tight for event-heavy devices.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>Small sensor fleet with modest telemetry</b>: Golioth at $0.25 per connection plus $0.0095 per MB for updates and $0.0080 per MB for pipelines; 1,000 devices is about $361 a month.</li>
+  <li><b>Linux edge devices with container apps</b>: Balena, free to 10 devices and $159 a month for 30 on Prototype, then $3 per extra device; get a Team/Enterprise quote at fleet scale.</li>
+  <li><b>Connectivity plus device data operations in one bill</b>: Particle, free for 100 devices then $299 (Basic, 720K data operations) or $599 (Plus, 5M data operations) per 100-device block.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Balena cost?</summary><p>Balena is free for 10 devices. Prototype is $159 a month billed monthly with 30 devices included, $3 per extra device a month and one user; larger Team and Enterprise tiers are listed on its pricing page.</p></details>
+  <details><summary>How does Golioth price?</summary><p>Connect is $0.25 per connection a month charged per active device, Fleet Control (OTA) is $0.0095 per MB of update bandwidth, Pipelines is $0.0080 per MB processed and delivered, and Logs and LightDB Stream are $0.001 per MB.</p></details>
+  <details><summary>How much does Particle cost?</summary><p>Particle is free for 100 devices and 100,000 data operations. Basic is $299 a month per block of 100 devices with 720,000 data operations, and Plus is $599 a month per block with 5 million data operations.</p></details>
+  <details><summary>What is a data operation on Particle?</summary><p>Particle counts data operations as devices publish, subscribe and interact with the cloud; the Basic block includes 720,000 a month for 100 devices and the Plus block 5 million. Estimate operations per device per month before choosing a block size.</p></details>
+  <details><summary>Does Memfault publish prices?</summary><p>No, Memfault is quote only. It provides device observability, crash reporting and OTA for embedded fleets; request a quote for the same 1,000-device scope to compare with Balena, Golioth and Particle.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.balena.io/pricing" target="_blank" rel="noopener nofollow">Balena — Pricing</a><span class="d">Free 10 devices, Prototype $159/month for 30 devices with $3 per extra device</span></li>
+  <li><a class="t" href="https://golioth.io/pricing" target="_blank" rel="noopener nofollow">Golioth — Pricing</a><span class="d">Connect $0.25/connection, Fleet Control $0.0095/MB, Pipelines $0.0080/MB, Logs $0.001/MB</span></li>
+  <li><a class="t" href="https://www.particle.io/pricing/" target="_blank" rel="noopener nofollow">Particle — Pricing</a><span class="d">Free 100 devices, Basic $299 and Plus $599 per 100-device block</span></li>
+  <li><a class="t" href="https://memfault.com/pricing" target="_blank" rel="noopener nofollow">Memfault — Pricing</a><span class="d">Device observability and OTA, quote only</span></li>
+  <li><a class="t" href="https://aws.amazon.com/iot-core/pricing/" target="_blank" rel="noopener nofollow">AWS IoT Core — Pricing</a><span class="d">Alternative connectivity meter for fleets already on AWS</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-iot-cellular-connectivity-pricing-hologram-particle-soracom-emnify-2027.html">IoT Cellular Connectivity Pricing in 2027: Hologram ($1/SIM + $0.03/MB), Particle ($299/mo per 100 devices), Soracom ($1/mo + $0.037/MB) and EMnify (Quote) — 1,000 Devices at 25 MB a Month Cost $1,740 to $3,660</a><span class="d">December 2026 published IoT SIM pricing. Hologram self-service charges $1 a month per SIM plus $0.03 per MB, $3 per SIM card, $0.19 per outbound SM…</span></li>
+<li><a class="t" href="en-mobile-observability-pricing-embrace-instabug-bugsnag-crashlytics-2027.html">Mobile App Observability Pricing in 2027: Firebase Crashlytics ($0), BugSnag ($20–$267/mo), Embrace ($0.80 per 1,000 Sessions, $80 Minimum) and Instabug/Luciq ($249–$749/mo) — 100,000 MAU Cost $0 to $640 a Month</a><span class="d">December 2026 list prices for mobile crash and performance monitoring. Firebase Crashlytics is free on both Spark and Blaze plans with unlimited cr…</span></li>
+<li><a class="t" href="en-status-page-pricing-statuspage-instatus-better-stack-statusio-2027.html">Status Page Pricing in 2027: Atlassian Statuspage ($29–$1,499/mo), Instatus ($0–$20/mo), Better Stack ($29/responder) and Status.io ($79–$999/mo) — 1,000 Subscribers Cost $15 to $149 a Month</a><span class="d">December 2026 list prices for hosted status pages. Atlassian Statuspage is free for 100 subscribers, 25 components and 2 team members, then Hobby $…</span></li>
+<li><a class="t" href="/guides/en/">English guide hub — all 1,306 English guides by cluster</a><span class="d">GPU cloud, LLM API, AI coding agents, RAG and vector databases, MCP and B2B SaaS pricing clusters, plus the latest English guides.</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,306 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,306 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-31 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

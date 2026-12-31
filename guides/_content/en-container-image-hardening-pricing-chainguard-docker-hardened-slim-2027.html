@@ -1,0 +1,78 @@
+<p class="lead">Most container vulnerabilities come from the base image, not your code. Hardened image vendors (Chainguard, Docker Hardened Images, Slim.ai) rebuild the operating system layer with near-zero CVEs, a signed software bill of materials and short patch windows. Chainguard is the one with a public price: free Starter, <b>$500 a month Team</b> and Enterprise by quote. Docker Hardened Images start at <b>$5k per repo</b>, and Slim.ai is quote only. Free open-source routes (Wolfi, distroless) cost nothing in licences but need an engineer to own the build pipeline.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>31 December 2026 (KST) · Chainguard pricing page, Docker Hardened Images product pricing, Slim.ai product pages, Wolfi and Google distroless project documentation</dd></div>
+  <div><dt>Chainguard</dt><dd>Starter <b>$0/month</b> (small projects, 1M tokens, 100 GB private artifact storage, community support) · Team <b>$500/month</b> (higher usage limits, card payment) · Enterprise <b>custom quote</b></dd></div>
+  <div><dt>Docker Hardened Images</dt><dd><b>Starting at $5k/repo</b> for production-ready security with compliance support, as listed on Docker's product pricing page (period not stated) · Docker Business/Team subscriptions are separate</dd></div>
+  <div><dt>Slim.ai / open source</dt><dd>Slim.ai is sales-led <b>quote only</b>; its open-source CLI is free · Wolfi + Apko, Google distroless and Docker Official Images carry <b>$0 licence</b> · the real cost is engineering time to own patching and SBOMs</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Price board</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Licence</th><th>At 20 repos / year</th><th>What you get</th><th>Who owns patching</th></tr></thead>
+<tbody>
+<tr><td class="n">Chainguard Starter</td><td>$0/month</td><td>$0</td><td>Limited hardened image access, 1M tokens, 100 GB private storage, community support</td><td>Chainguard rebuilds images</td></tr>
+<tr><td class="n">Chainguard Team</td><td>$500/month</td><td><b>$6,000</b></td><td>Higher usage limits, payment by card, everything in Starter</td><td>Chainguard</td></tr>
+<tr><td class="n">Chainguard Enterprise</td><td>Custom quote</td><td>Quote</td><td>Enterprise access, custom terms and SLAs</td><td>Chainguard</td></tr>
+<tr><td class="n">Docker Hardened Images</td><td>From $5k/repo</td><td><b>$100,000</b> at the per-repo starting point</td><td>Production-ready hardened images with compliance support</td><td>Docker</td></tr>
+<tr><td class="n">Slim.ai</td><td>Quote only</td><td>Quote</td><td>Minified and hardened images, tooling</td><td>Vendor tools plus your pipeline</td></tr>
+<tr><td class="n">Google distroless / Wolfi + Apko</td><td>$0 licence</td><td>$0 licence</td><td>Minimal base images, reproducible builds</td><td>Your engineers</td></tr>
+<tr><td class="n">Docker Official Images (free)</td><td>$0 licence</td><td>$0 licence</td><td>Large catalogue, broad CVE surface</td><td>Nobody in particular</td></tr>
+</tbody></table></div>
+<p class="notebox">The price difference is two orders of magnitude, so the buying question is not which vendor is cheapest but who carries the patching obligation. A licence of $500 a month on Chainguard Team buys rebuilt images with a short CVE fix window and a signed SBOM; Docker Hardened Images start at $5k per repo, which is aimed at regulated teams with a handful of production repos rather than twenty small services. The open-source path is free in licences and expensive in engineer hours: somebody has to watch CVEs and rebuild every image.</p>
+
+<h2 id="worked">2. Worked: 20 service repositories, one year</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Arithmetic</th><th>Yearly</th></tr></thead>
+<tbody>
+<tr><td class="n">Chainguard Team</td><td>$500 × 12</td><td><b>$6,000</b></td></tr>
+<tr><td class="n">Chainguard Starter (if limits fit)</td><td>$0 × 12</td><td><b>$0</b></td></tr>
+<tr><td class="n">Docker Hardened Images, 20 repos at the $5k per-repo starting point</td><td>20 × $5,000</td><td><b>$100,000</b> (before volume discounts)</td></tr>
+<tr><td class="n">Docker Hardened Images, 3 production repos</td><td>3 × $5,000</td><td><b>$15,000</b></td></tr>
+<tr><td class="n">Slim.ai</td><td>Quote</td><td>Quote only</td></tr>
+<tr><td class="n">Distroless / Wolfi build pipeline</td><td>$0 licence + about 2 engineer-weeks a year (~$8,000 loaded)</td><td><b>about $8,000</b> in time</td></tr>
+<tr><td class="n">Remediation cost of one exploited container CVE</td><td>Incident response, patching sprint, downtime</td><td>usually exceeds a year of Starter or Team licence</td></tr>
+</tbody></table></div>
+<p>For twenty repositories, Chainguard Team at $6,000 a year is cheaper than one engineer-week of pipeline maintenance and an order of magnitude below Docker's per-repo starting point. Docker Hardened Images make more sense for a small number of regulated production repositories, where $5,000 a repo buys a compliance-support relationship. If cash is the constraint, Chainguard Starter at $0 with 1 million tokens and 100 GB of private artifact storage is a legitimate starting point for small projects.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>Small team that wants hardened images without a project</b>: Chainguard Starter at $0, then Team at $500 a month once limits or support needs grow.</li>
+  <li><b>A handful of regulated production repos</b>: Docker Hardened Images from $5k per repo, where compliance support is part of the price; negotiate volume across repos.</li>
+  <li><b>Deep in-house platform team</b>: Wolfi plus Apko or Google distroless with your own rebuild pipeline; budget an engineer-week or two a year and keep a container scanner in CI.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Chainguard cost?</summary><p>Chainguard Starter is $0 a month with limited access (1 million tokens, 100 GB private artifact storage, community support). Team is $500 a month with higher usage limits, billed by credit card, and Enterprise is a custom quote.</p></details>
+  <details><summary>How much do Docker Hardened Images cost?</summary><p>Docker's product pricing page lists Docker Hardened Images starting at $5k per repo for production-ready security with compliance support. The billing period is not stated on the page, so confirm it and volume discounts with Docker before budgeting across many repositories.</p></details>
+  <details><summary>Are distroless images free?</summary><p>Yes. Google's distroless images and the Wolfi and Apko tooling from Chainguard are open source with no licence fee. You pay in engineering time to rebuild images when CVEs land and to maintain SBOMs and signing in CI.</p></details>
+  <details><summary>Is a hardened base image enough for container security?</summary><p>No. It removes most operating-system CVEs from the base layer, but your own application dependencies, runtime configuration and secrets handling still need scanning and review. Pair hardened images with image scanning in CI and a registry that enforces signed images.</p></details>
+  <details><summary>What is the cheapest way to reduce container CVEs?</summary><p>Switch the base image to a minimal distroless or Wolfi image, rebuild on a schedule, and scan in CI. If you lack the engineers to own that pipeline, Chainguard Starter or Team at $0 to $500 a month is cheaper than the engineering time.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.chainguard.dev/pricing" target="_blank" rel="noopener nofollow">Chainguard — Pricing</a><span class="d">Starter $0, Team $500/month, Enterprise custom and included limits</span></li>
+  <li><a class="t" href="https://www.docker.com/products/hardened-images/" target="_blank" rel="noopener nofollow">Docker — Hardened Images</a><span class="d">Product page listing Docker Hardened Images from $5k/repo</span></li>
+  <li><a class="t" href="https://www.docker.com/pricing/" target="_blank" rel="noopener nofollow">Docker — Pricing</a><span class="d">Docker plans and pay-as-you-go sandboxes that sit alongside hardened images</span></li>
+  <li><a class="t" href="https://www.slim.ai/" target="_blank" rel="noopener nofollow">Slim.ai — Products</a><span class="d">Image minification and hardening, sales-led quote</span></li>
+  <li><a class="t" href="https://github.com/wolfi-dev" target="_blank" rel="noopener nofollow">Wolfi — Open-source Linux undistro</a><span class="d">Chainguard's open-source build tooling behind hardened images</span></li>
+  <li><a class="t" href="https://github.com/GoogleContainerTools/distroless" target="_blank" rel="noopener nofollow">Google — Distroless container images</a><span class="d">Free minimal base images used as the no-licence comparison</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-container-registry-pricing-ghcr-docker-hub-ecr-artifact-registry-2027.html">Container Registry Pricing for AI Images in 2027: GHCR Free, Docker Hub $9–$11/User, ECR $0.10/GB-Month and Artifact Registry — a 50 GB CUDA Image Bill</a><span class="d">As of December 2026 GHCR still charges nothing for container image storage and bandwidth (with at least one month's notice promised). Docker Hub is…</span></li>
+<li><a class="t" href="en-application-security-pricing-snyk-semgrep-socket-aikido-github-2027.html">Application Security Testing Pricing in 2027: Snyk ($25/seat), Semgrep ($30/module), Socket ($25/seat), Aikido ($350 flat) and GitHub Advanced Security ($19 + $30) — 10- and 50-Developer Bills</a><span class="d">December 2026 list prices: Snyk Free (1 seat, 1,000 scans), Team $25/seat/mo annual from 5 seats, Business $50 from 20, Enterprise credits at $1 (C…</span></li>
+<li><a class="t" href="en-docker-buildkit-multiarch-cache-distroless-image-optimization-2026.html">Docker BuildKit in 2026: Multi-Platform Builds, Registry Cache, SBOM/Provenance and Distroless Image Optimization Guide</a><span class="d">Checked 2026-12-20. Multi-platform manifest lists for linux/amd64+arm64: Docker Desktop and Docker Engine 29.0+ use containerd image store by defau…</span></li>
+<li><a class="t" href="/guides/en/">English guide hub — all 1,306 English guides by cluster</a><span class="d">GPU cloud, LLM API, AI coding agents, RAG and vector databases, MCP and B2B SaaS pricing clusters, plus the latest English guides.</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,306 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,306 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-31 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>
