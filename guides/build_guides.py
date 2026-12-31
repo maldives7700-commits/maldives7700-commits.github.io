@@ -29,7 +29,8 @@ CLUE_SLOT = '<div data-clue-slot></div>'
 LASTMOD = "2026-12-25"
 PAGE_SIZE = 50
 POLICY_LINKS = [("about.html", "소개"), ("contact.html", "문의"),
-                ("privacy.html", "개인정보처리방침"), ("terms.html", "이용약관")]
+                ("privacy.html", "개인정보처리방침"), ("terms.html", "이용약관"),
+                ("editorial.html", "편집 정책")]
 # 카테고리 → URL 슬러그(ASCII). 새 카테고리가 생기면 cat-{idx} 로 자동 배정한다.
 CAT_SLUGS = {
     "AI·개발": "ai-dev", "웹 개발": "web-dev", "지원사업": "support",
@@ -223,7 +224,7 @@ SHELL = """<!DOCTYPE html>
 <footer>
   <p>{{SITE_NAME}} · 생활 가이드 · 기준 {{LASTMOD}} KST · 내용은 아래 공식 출처를 근거로 정리했으며, 제도·일정·요금은 바뀔 수 있습니다. 신청·결제 전 공식 페이지에서 최신 조건을 확인하세요.</p>
   <p><a href="{{ROOT}}">이벤트 전체 목록</a> · <a href="{{ROOT}}posts/">게시글</a> · <a href="{{ROOT}}guides/">가이드 전체</a> · <a href="{{ROOT}}sitemap.xml">sitemap.xml</a></p>
-  <p><a href="{{ROOT}}about.html">소개</a> · <a href="{{ROOT}}contact.html">문의</a> · <a href="{{ROOT}}privacy.html">개인정보처리방침</a> · <a href="{{ROOT}}terms.html">이용약관</a></p>
+  <p><a href="{{ROOT}}about.html">소개</a> · <a href="{{ROOT}}contact.html">문의</a> · <a href="{{ROOT}}privacy.html">개인정보처리방침</a> · <a href="{{ROOT}}terms.html">이용약관</a> · <a href="{{ROOT}}editorial.html">편집 정책</a></p>
 </footer>
 {{CLUE_SLOT}}
 {{CLUE_TAG}}
@@ -340,7 +341,8 @@ def _english_shell(page, root, lastmod, nav_extra=""):
         f'<a href="{root}guides/">All guides</a> · <a href="{root}llms-en.txt">llms-en.txt</a> · '
         f'<a href="{root}api/v1/guides-en.json">guides-en.json</a> · <a href="{root}sitemap.xml">sitemap.xml</a></p>'
         f'<p><a href="{root}about.html">About</a> · <a href="{root}contact.html">Contact</a> · '
-        f'<a href="{root}privacy.html">Privacy</a> · <a href="{root}terms.html">Terms</a></p>'
+        f'<a href="{root}privacy.html">Privacy</a> · <a href="{root}terms.html">Terms</a> · '
+        f'<a href="{root}editorial.html">Editorial policy</a></p>'
         '</footer>')
     page = re.sub(r'<footer>.*?</footer>', lambda m: footer, page, count=1, flags=re.S)
     return page
@@ -468,7 +470,7 @@ def build_english_hub(guides, by_slug):
 
         cards = [guide_card_en(g, "../../") for g in chunk]
         title = f'All English guides — {n_en:,} ({page_no}/{all_total}) | Korea Public Events'
-        desc = f'All {n_en:,} English guides in one list, {all_total} pages of {PAGE_SIZE}. By cluster: /guides/en/'
+        desc = f'Page {page_no} of {all_total} — all {n_en:,} English guides in one list, starting with {plain(chunk[0]["title"])} and {len(chunk) - 1} more.'
         body = [
             '<nav class="crumbs"><a href="../../../">Home</a> &rsaquo; <a href="../../">Guides</a> '
             '&rsaquo; <a href="../">English</a> &rsaquo; <span>All</span></nav>',
@@ -816,7 +818,7 @@ def main():
 
         cards = [guide_card(g, "../") for g in chunk]
         title = f'전체 가이드 {len(guides):,}편 ({page_no}/{all_total_pages}) — {SITE_NAME}'
-        desc = f'가이드 {len(guides):,}편을 최신 확인일 순으로 {all_total_pages}페이지에 나눈 전체 목록입니다.'
+        desc = f'가이드 {len(guides):,}편을 최신 확인일 순으로 나눈 전체 목록 {page_no}/{all_total_pages}페이지입니다. {plain(chunk[0]["title"])} 등 {len(chunk)}편 수록.'
         body = [
             '<nav class="crumbs"><a href="../../">홈</a> &rsaquo; <a href="../">가이드</a> '
             '&rsaquo; <span>전체 목록</span></nav>',

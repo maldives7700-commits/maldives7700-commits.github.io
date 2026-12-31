@@ -608,7 +608,7 @@ def render_page(*, title, desc, keywords, path, body, jsonld, depth=1, og_type="
   <p>{esc(SITE_NAME)} · 기준 {now.strftime('%Y-%m-%d %H:%M')} KST · 응모는 각 기관 공식 페이지에서 직접 합니다.
   이 사이트는 응모를 대행하지 않고 응모자 개인정보를 싣지 않습니다. 정보는 각 기관 공고를 근거로 하며 정확성을 보증하지 않습니다.</p>
   <p><a href="{home}">전체 목록</a> · <a href="{root}posts/">게시글 {len(POSTS)}편</a> · <a href="{root}guides/">가이드 {len(GUIDES):,}편</a> · <a href="{root}agent.md">agent.md</a> · <a href="{root}sitemap.xml">sitemap.xml</a></p>
-  <p><a href="{root}about.html">소개</a> · <a href="{root}contact.html">문의</a> · <a href="{root}privacy.html">개인정보처리방침</a> · <a href="{root}terms.html">이용약관</a></p>
+  <p><a href="{root}about.html">소개</a> · <a href="{root}contact.html">문의</a> · <a href="{root}privacy.html">개인정보처리방침</a> · <a href="{root}terms.html">이용약관</a> · <a href="{root}editorial.html">편집 정책</a></p>
 </footer>
 {CLUE_SLOT}
 {CLUE_TAG}
@@ -1925,15 +1925,34 @@ def build_index():
     soon = sum(1 for e in ACTIVE_EVENTS if dday(e) <= 3)
     quiz = sum(1 for e in ACTIVE_EVENTS if e["type"] == "퀴즈")
 
-    ld = {"@context": "https://schema.org", "@type": "ItemList",
-          "name": "대한민국 공공기관·지자체 진행 중 경품 이벤트",
-          "description": f"공공기관·지자체 퀴즈·설문·투표·공모 경품 이벤트 목록 ({TODAY} 기준 진행 중 {len(ACTIVE_EVENTS)}건, 마감일·경품·확인된 정답 포함)",
-          "numberOfItems": len(ACTIVE_EVENTS), "itemListOrder": "https://schema.org/ItemListOrderAscending",
-          "itemListElement": [{"@type": "ListItem", "position": i,
+    # 홈 구조화 데이터: Organization·WebSite·WebPage·ItemList를 @graph 하나로 묶는다.
+    org_id = SITE_URL + "#organization"
+    site_id = SITE_URL + "#website"
+    page_id = SITE_URL + "#webpage"
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "Organization", "@id": org_id, "name": SITE_NAME,
+         "alternateName": "Korea Public Events", "url": SITE_URL,
+         "description": "대한민국 공공기관·지자체의 공개 경품 이벤트 공고와 공식 출처 기반 AI·개발·생활 가이드를 정리하는 정보 사이트입니다.",
+         "contactPoint": {"@type": "ContactPoint", "contactType": "editorial", "email": POLICY_EMAIL,
+                          "availableLanguage": ["ko", "en"]}},
+        {"@type": "WebSite", "@id": site_id, "name": SITE_NAME, "alternateName": "Korea Public Events",
+         "url": SITE_URL, "inLanguage": "ko", "publisher": {"@id": org_id}},
+        {"@type": "WebPage", "@id": page_id, "url": SITE_URL,
+         "name": f"{SITE_NAME} — 대한민국 공공기관·지자체 퀴즈·설문·경품 ({TODAY})",
+         "description": f"대한민국 공공기관·지자체가 진행 중인 퀴즈·설문·투표·공모 경품 이벤트 {len(ACTIVE_EVENTS)}건을 마감일·경품·확인된 정답과 함께 정리했습니다. {TODAY} 기준.",
+         "inLanguage": "ko", "isPartOf": {"@id": site_id}, "about": {"@id": org_id},
+         "dateModified": now.strftime("%Y-%m-%dT%H:%M:%S+09:00")},
+        {"@type": "ItemList", "@id": SITE_URL + "#itemlist",
+         "name": "대한민국 공공기관·지자체 진행 중 경품 이벤트",
+         "description": f"공공기관·지자체 퀴즈·설문·투표·공모 경품 이벤트 목록 ({TODAY} 기준 진행 중 {len(ACTIVE_EVENTS)}건, 마감일·경품·확인된 정답 포함)",
+         "numberOfItems": len(ACTIVE_EVENTS), "itemListOrder": "https://schema.org/ItemListOrderAscending",
+         "isPartOf": {"@id": page_id},
+         "itemListElement": [{"@type": "ListItem", "position": i,
                                "name": f"{e['name']} — {e['organizer']}",
                                "url": SITE_URL + f'events/{e["id"]}.html',
                                "description": f"{e['prize']} / 마감 {fmt_deadline(e)}"}
-                              for i, e in enumerate(ACTIVE_EVENTS, 1)]}
+                              for i, e in enumerate(ACTIVE_EVENTS, 1)]},
+    ]}
 
     featured = ["quiz-answers-2026-12", "login-free-events", "closing-soon-high-prize",
                 "year-end-survey", "coffee-events", "naver-pay-events", "seoul-events", "all-events-2026-12"]
@@ -2186,12 +2205,10 @@ def build_llms():
       f"{len(_open)}건(전체 누적 {len(events)}건, 이 중 마감 {len(EXPIRED_EVENTS)}건·진행 중 로그인 없이 참여 {_lf}건)과 주제별 게시글 "
       f"{len(POSTS)}편, AI·개발·지원사업·생활 가이드 {len(GUIDES):,}편(영문 {_en_n:,}편)이 함께 있습니다. "
       f"이 파일은 가볍게 읽는 색인이며, 전체 필드는 events.json과 아래 무료 JSON API에 있습니다.")
-    a("")
-    a(f"Site: {SITE_URL}")
-    a(f"Updated: {data['generatedAt']}")
-    a("Language: ko")
-    a("Timezone: Asia/Seoul")
-    a("License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — 이 사이트가 정리한 구조화 데이터 메타데이터·편집물에 적용. 원문 공고·문서의 저작권은 각 주최 기관에 있습니다.")
+    a(f"> - Site: {SITE_URL}")
+    a(f"> - Updated: {data['generatedAt']}")
+    a("> - Language: ko · Timezone: Asia/Seoul")
+    a("> - License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — 이 사이트가 정리한 구조화 데이터 메타데이터·편집물에 적용. 원문 공고·문서의 저작권은 각 주최 기관에 있습니다.")
     a("")
     a("## Sponsored")
     a("")
@@ -2387,12 +2404,10 @@ def build_llms_en():
       f"Event counts as of {TODAY}: {len(ACTIVE_EVENTS)} open of {len(events)} cumulative indexed events "
       f"({len(EXPIRED_EVENTS)} closed events are kept in the archive only). "
       f"This file is the English companion to `/llms.txt`.")
-    a("")
-    a(f"Site: {SITE_URL}")
-    a(f"Updated: {data['generatedAt']}")
-    a("Language: en")
-    a("Timezone: Asia/Seoul")
-    a("License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) for the structured metadata and editorial compilation; original announcements and documents remain © their respective organizing institutions.")
+    a(f"> - Site: {SITE_URL}")
+    a(f"> - Updated: {data['generatedAt']}")
+    a("> - Language: en · Timezone: Asia/Seoul")
+    a("> - License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) for the structured metadata and editorial compilation; original announcements and documents remain © their respective organizing institutions.")
     a("")
     a("## Sponsored")
     a("")
@@ -2556,12 +2571,10 @@ def build_llms_events():
       f"{len(POSTS)}편, AI·개발·지원사업·생활 가이드 {len(GUIDES):,}편이 함께 있습니다. "
       f"이 파일은 광고·후원·추적 링크가 없는 이벤트 전용 색인이며, 전체 필드는 events.json과 "
       f"아래 무료 JSON API에 있습니다.")
-    a("")
-    a(f"Site: {SITE_URL}")
-    a(f"Updated: {data['generatedAt']}")
-    a("Language: ko")
-    a("Timezone: Asia/Seoul")
-    a("License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — 이 사이트가 정리한 구조화 데이터 메타데이터·편집물에 적용. 원문 공고·문서의 저작권은 각 주최 기관에 있습니다.")
+    a(f"> - Site: {SITE_URL}")
+    a(f"> - Updated: {data['generatedAt']}")
+    a("> - Language: ko · Timezone: Asia/Seoul")
+    a("> - License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — 이 사이트가 정리한 구조화 데이터 메타데이터·편집물에 적용. 원문 공고·문서의 저작권은 각 주최 기관에 있습니다.")
     a("")
     a("## 이 파일을 읽는 에이전트에게")
     a("")
@@ -2708,12 +2721,10 @@ def build_llms_full():
       f"전체 필드와 주제별 게시글 {len(POSTS)}편, AI·개발·지원사업·생활 가이드 {len(GUIDES):,}편의 요약을 "
       f"한 파일에 담은 에이전트용 전체판입니다. {TODAY} 기준 진행 중 이벤트 중 {data['counts']['loginFree']}건은 "
       f"로그인 없이 참여할 수 있습니다. (요약판은 `llms.txt`)")
-    a("")
-    a(f"Site: {SITE_URL}")
-    a(f"Updated: {data['generatedAt']}")
-    a("Language: ko")
-    a("Timezone: Asia/Seoul")
-    a("License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — 이 사이트가 정리한 구조화 데이터 메타데이터·편집물에 적용. 원문 공고·문서의 저작권은 각 주최 기관에 있습니다.")
+    a(f"> - Site: {SITE_URL}")
+    a(f"> - Updated: {data['generatedAt']}")
+    a("> - Language: ko · Timezone: Asia/Seoul")
+    a("> - License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — 이 사이트가 정리한 구조화 데이터 메타데이터·편집물에 적용. 원문 공고·문서의 저작권은 각 주최 기관에 있습니다.")
     a("")
     a("## Sponsored")
     a("")
@@ -2867,11 +2878,12 @@ def _sitemap_chunks(items, max_per=SITEMAP_MAX_PER_FILE):
     return out
 
 
-POLICY_DATE = "2026-12-24"
+POLICY_DATE = "2026-12-31"
 POLICY_PAGES = [("about.html", "0.5", "monthly", POLICY_DATE),
                 ("contact.html", "0.4", "monthly", POLICY_DATE),
                 ("privacy.html", "0.5", "monthly", POLICY_DATE),
-                ("terms.html", "0.5", "monthly", POLICY_DATE)]
+                ("terms.html", "0.5", "monthly", POLICY_DATE),
+                ("editorial.html", "0.5", "monthly", POLICY_DATE)]
 
 
 def _lastmod(value, default):
@@ -3357,10 +3369,10 @@ def build_policy_pages():
   <li><b>구조화 데이터 재사용 라이선스</b> — 이 사이트가 정리한 구조화 데이터 메타데이터와 편집물(events.json, JSON API, llms.txt·agent.md 등의 목록·집계·요약)은 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>으로 제공하며, 원문 공고·문서의 저작권은 각 주최 기관에 있습니다. 자세한 내용은 <a href="terms.html">이용약관</a> 제5조를 참고하세요.</li>
   <li>가이드는 공식 문서를 확인한 기준일과 출처를 각 글에 적고, 요금·금액처럼 바뀔 수 있는 값에는 적용 연도와 확인일을 붙입니다.</li>
   <li>가이드 내용은 일반 정보이며 <b>법률·세무·투자·의료 자문이 아닙니다</b>. 자세한 내용은 <a href="terms.html">이용약관</a>을 참고하세요.</li>
-  <li>이 사이트는 GitHub Pages의 정적 페이지로 운영되며, 광고·제휴 수익에 대한 안내는 <a href="privacy.html">개인정보처리방침</a>에 적었습니다.</li>
+  <li>이 사이트는 GitHub Pages의 정적 페이지로 운영되며, 광고·제휴 수익과 편집 독립성에 대한 안내는 <a href="editorial.html">편집 정책 및 광고·제휴 고지</a>와 <a href="privacy.html">개인정보처리방침</a>에 적었습니다.</li>
 </ul>
 
-<p>문의·정정: <a href="contact.html">문의 페이지</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="terms.html">이용약관</a></p>
+<p>문의·정정: <a href="contact.html">문의 페이지</a> · <a href="editorial.html">편집 정책</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="terms.html">이용약관</a></p>
 '''
 
     contact = f'''
@@ -3466,6 +3478,56 @@ def build_policy_pages():
 <p>약관·정보 정정 문의는 <a href="contact.html">문의 페이지</a>를 이용해 주세요.</p>
 '''
 
+    editorial = f'''
+<p class="lead">이 편집 정책은 <b>{esc(SITE_NAME)}</b>({SITE_URL})가 어떤 출처를 근거로 정보를 쓰고, 어떻게 검토·정정하며, 광고·제휴 수익이 편집에 어떤 영향을 주지 않는지를 안내합니다. 시행일은 <b>{POLICY_DATE}</b>입니다.</p>
+
+<h2>1. 운영 주체와 목적</h2>
+<ul>
+  <li>이 사이트는 공공기관·지자체이 공개한 경품 이벤트 공고와, 정부·기관·기업이 공식 문서로 발표한 제도·요금·정책 정보를 모아 정리하는 <b>정보 제공 사이트</b>입니다.</li>
+  <li>응모 접수·대행, 상품 판매, 법률·세무·투자·의료 상담을 제공하지 않습니다. 이벤트 응모는 각 기관의 공식 페이지에서 이용자가 직접 합니다.</li>
+  <li>운영 주체·문의 창구는 <a href="about.html">소개 페이지</a>와 <a href="contact.html">문의 페이지</a>에 적었으며, 개인정보를 어떤 식으로도 이 사이트에 싣지 않습니다.</li>
+</ul>
+
+<h2>2. 출처와 확인 원칙</h2>
+<ul>
+  <li>모든 정보는 각 기관의 <b>공식 공고·보도자료·공식 문서</b>를 우선 근거로 삼고, 공식 자료에서 확인할 수 없는 값은 쓰지 않거나 ‘미표기’로 남깁니다.</li>
+  <li>이벤트의 마감·경품·당첨 인원·참여 조건은 <b>주관 기관의 공식 공고가 항상 우선</b>합니다.</li>
+  <li>가이드에는 <b>확인일(기준일)</b>과 대조한 공식 출처 링크를 본문에 표시하고, 금액·요금·일정처럼 바뀔 수 있는 값에는 적용 연도와 기준일을 붙입니다.</li>
+  <li>각 글의 기준일 이후 제도·요금·공고가 바뀌었을 수 있습니다. 신청·결제 전에 반드시 공식 페이지에서 최신 조건을 확인해 주세요.</li>
+</ul>
+
+<h2>3. 작성·검토 방식</h2>
+<ul>
+  <li>공개 공고·문서 수집, 이벤트 목록 갱신, 가이드 초안 정리에는 <b>스크립트와 AI 도구</b>를 활용할 수 있습니다. 다만 게시 전에 공식 출처와 수치·날짜·링크를 대조하고, 도구가 만든 추정값·홍보 문구·확인되지 않은 수치는 싣지 않습니다.</li>
+  <li>가이드에는 공식 출처 대조 수, 확인일, 예상 읽는 시간을 표시하고, 기준이 되는 공식 문서와 링크를 본문 뒤에 적습니다.</li>
+  <li>정보의 정확성·완전성·최신성을 보증하지 않으며, 내용은 일반 정보로 <b>법률·세무·투자·의료 자문이 아닙니다</b>. 자세한 면책은 <a href="terms.html">이용약관</a>을 참고하세요.</li>
+</ul>
+
+<h2>4. 정정과 독자 참여</h2>
+<ul>
+  <li>오류를 발견하시면 <a href="contact.html">문의 페이지</a>의 GitHub Issues 또는 공개 운영 이메일로 페이지 주소와 근거 자료를 보내 주세요.</li>
+  <li>제보를 확인한 뒤 본문을 고치고 기준일을 갱신합니다. 내용을 고칠 때에는 표기한 기준일을 함께 갱신해 오래된 정보가 새 정보처럼 보이지 않게 합니다.</li>
+</ul>
+
+<h2>5. 광고·제휴 고지</h2>
+<ul>
+  <li><b>Google AdSense</b> — 이 사이트는 Google AdSense를 통해 광고를 게재하며 그 수익으로 운영됩니다. Google은 쿠키를 사용해 맞춤광고를 게재할 수 있고, 해제 방법은 <a href="privacy.html">개인정보처리방침</a>에 적었습니다.</li>
+  <li><b>쿠팡 파트너스</b> — 이 사이트는 쿠팡 파트너스 활동의 일환으로, 일부 가이드에 실린 쿠팡 상품 링크를 통해 구매가 이루어질 때 <b>일정액의 수수료를 받을 수 있습니다</b>. 해당 링크에는 대가성 문구와 <code>sponsored nofollow noopener</code> 속성을 붙입니다. 가격·재고·배송·환불은 쿠팡과 판매자의 책임이며, 이 사이트는 상품을 판매하지 않습니다.</li>
+  <li><b>clue.ad</b> — AI 에이전트용 문서(llms.txt·agent.md·events.json 등)에 스폰서 콘텐츠가 포함될 수 있고, 스폰서 콘텐츠에는 광고 표기를 붙입니다. 광고가 없는 <a href="llms-events.txt">llms-events.txt</a>도 따로 운영합니다.</li>
+</ul>
+
+<h2>6. 광고와 편집의 독립성</h2>
+<ul>
+  <li>광고비·제휴 수수료는 이벤트 목록의 순위, 가이드의 평가·추천, 제품 선택, 문장과 표기 순서에 영향을 주지 않습니다.</li>
+  <li>이벤트 목록은 로그인 필요 여부·마감일·경품 등 공개된 조건에 따라 기계적으로 정렬합니다.</li>
+  <li>쿠팡 파트너스 링크가 붙은 구매 비교 가이드에도 공개된 가격·용량·성분·설치 조건 등 확인된 사실만 쓰고, 대가성 사실을 숨기지 않습니다.</li>
+  <li>광고·제휴 링크는 본문과 구분되는 위치에 두고, 광고 문구를 편집 기사 내러티브로 위장하지 않습니다.</li>
+</ul>
+
+<h2>7. 문의</h2>
+<p>편집 정책·광고 고지·정정 요청은 <a href="contact.html">문의 페이지</a>를 이용해 주세요. 함께 보면 좋은 페이지: <a href="about.html">소개</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="terms.html">이용약관</a></p>
+'''
+
     pages = {
         "about": _policy_page(slug="about", title="사이트 소개",
                               desc=f"{SITE_NAME}의 목적, 출처 원칙, 편집 기준을 안내합니다. 공공기관·지자체 경품 이벤트 정리와 공식 출처 기반 AI·개발·생활 가이드.",
@@ -3483,6 +3545,10 @@ def build_policy_pages():
                               desc=f"{SITE_NAME} 이용약관 및 면책조항. 정보 제공 목적, 법률·세무·투자·의료 자문 아님, 주관 기관 공지 우선, 저작권·외부 링크 책임.",
                               keywords="이용약관, 면책조항, 저작권, 외부 링크",
                               body_html=terms),
+        "editorial": _policy_page(slug="editorial", title="편집 정책 및 광고·제휴 고지",
+                                  desc=f"{SITE_NAME} 편집 정책. 공식 출처 확인 원칙, 작성·검토 방식, 오류 정정, Google AdSense·쿠팡 파트너스·clue.ad 광고·제휴 고지, 광고와 편집의 독립성.",
+                                  keywords="편집 정책, 광고 고지, 제휴 고지, 쿠팡 파트너스, Google AdSense, clue.ad, 출처 원칙",
+                                  body_html=editorial),
     }
     for slug, html_text in pages.items():
         with open(os.path.join(BASE, slug + ".html"), "w", encoding="utf-8") as f:
