@@ -1,0 +1,76 @@
+<p class="lead">Prompt management is the layer where prompts are versioned, reviewed and promoted separately from application code. It is a narrow, fast-consolidating category: <b>PromptLayer</b> ($49 Pro, $500 Team) and <b>Langfuse</b> ($29 Core, $199 Pro, $2,499 Enterprise) are the main commercial options, <b>LangSmith</b> bundles it with evaluation at $39 a seat, and <b>Promptfoo</b> is the free open-source route. Two names from 2025 buying guides are no longer viable: <b>Humanloop</b> sunset in September 2025 and <b>Vellum</b> closed its hosted platform in November 2026.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>31 December 2026 (KST) · Langfuse pricing page (Dec 2026), PromptLayer pricing (Nov–Dec 2026), LangSmith pricing, Promptfoo, Humanloop and Vellum shutdown notices</dd></div>
+  <div><dt>PromptLayer</dt><dd>Free <b>$0</b> — 5 users, 2,500 requests/mo, 250 eval cell executions/mo, 1 workspace · Pro <b>$49/mo</b> — unlimited workspaces, overage <b>$0.003</b>/transaction · Team <b>$500/mo</b> — 25 users, overage $0.002 · Custom: RBAC, deployment approvals</dd></div>
+  <div><dt>Langfuse</dt><dd>Hobby <b>free</b> — 50k units/mo, 30-day data, 2 users · Core <b>$29/mo</b> — 100k units incl., +$8/100k (falls to $6 above 50M), 90-day data, unlimited users · Pro <b>$199/mo</b> — 3-year data, SOC2/ISO27001, HIPAA region · Teams add-on $300/mo · Enterprise <b>$2,499/mo</b> · self-hosted MIT free</dd></div>
+  <div><dt>LangSmith / Promptfoo</dt><dd>LangSmith: Developer free (1 seat, 5,000 traces/mo) · Plus <b>$39/seat/mo</b> · Enterprise custom · Promptfoo: open-source CLI for prompt eval and red-teaming, <b>$0 licence</b></dd></div>
+  <div><dt>Closed platforms</dt><dd>Humanloop: platform sunset <b>8 Sep 2025</b>, data inaccessible after that date · Vellum: pivoted to an open-source assistant and shut its hosted platform in <b>Nov 2026</b> · Helicone: acquired by Mintlify, hosted product in maintenance (reported)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Plans and what is metered</h2>
+<div class="tbl"><table>
+<thead><tr><th>Tool</th><th>Free tier</th><th>Paid entry</th><th>Top published</th><th>Meter</th></tr></thead>
+<tbody>
+<tr><td class="n">PromptLayer</td><td>5 users, 2,500 requests</td><td>Pro $49/mo</td><td>Team $500/mo (25 users)</td><td>Requests + eval cell executions; overage per transaction</td></tr>
+<tr><td class="n">Langfuse</td><td>50k units, 2 users</td><td>Core $29/mo</td><td>Enterprise $2,499/mo</td><td>Units: trace + observation + score + facet result</td></tr>
+<tr><td class="n">LangSmith</td><td>5,000 traces, 1 seat</td><td>Plus $39/seat/mo</td><td>Enterprise quote</td><td>Traces + seats</td></tr>
+<tr><td class="n">Promptfoo</td><td>Open source</td><td>$0</td><td>$0 (self-run)</td><td>Your own compute</td></tr>
+<tr><td class="n">Humanloop / Vellum</td><td>—</td><td>—</td><td>Sunset / closed</td><td>Do not adopt</td></tr>
+</tbody></table></div>
+<p class="notebox">Langfuse's unit is the most granular: each trace, observation, score and facet result counts as one billable unit, so a single evaluated prompt run with three scores is four units. PromptLayer meters requests and eval cell executions separately and then charges a flat per-transaction overage on Pro. That difference matters: a team running heavy evaluation pays per cell on PromptLayer and per unit on Langfuse.</p>
+
+<h2 id="worked">2. Worked: 10-person team, 1 million billable units a month</h2>
+<div class="tbl"><table>
+<thead><tr><th>Plan</th><th>Arithmetic</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">Langfuse Core</td><td>$29 + 900,000 × $8/100,000 = $72</td><td><b>$101</b></td></tr>
+<tr><td class="n">Langfuse Pro</td><td>$199 (100k units incl., same $8/100k overage)</td><td><b>$271</b></td></tr>
+<tr><td class="n">Langfuse Enterprise</td><td>$2,499 incl. 100k units</td><td><b>$2,499</b></td></tr>
+<tr><td class="n">PromptLayer Team</td><td>$500 flat with 25 users; overage $0.002/transaction</td><td><b>from $500</b></td></tr>
+<tr><td class="n">LangSmith Plus</td><td>10 seats × $39</td><td><b>$390</b> + trace overage</td></tr>
+<tr><td class="n">Promptfoo (self-hosted)</td><td>CLI runs on your CI</td><td><b>$0 licence</b></td></tr>
+</tbody></table></div>
+<p>Langfuse's graduated pricing ($8 per 100,000 up to 1 million units, $7 to 10 million, $6.50 to 50 million, $6 above) means the effective rate falls as volume grows. At 500,000 units Core is $61; at 10 million units it is about $679 — still under half of one Enterprise seat. Self-hosting Langfuse removes the unit meter entirely but you run ClickHouse, Postgres and the web tier yourself.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>Small team that wants prompt versioning plus observability in one</b>: Langfuse Core at $29 a month for 100,000 units and unlimited users; add Pro ($199) only for three-year retention and compliance reports.</li>
+  <li><b>Prompt-first workflow with shared workspaces and approvals</b>: PromptLayer — Pro at $49, Team at $500 for 25 users if you need roles and deployment approvals.</li>
+  <li><b>Evaluation in CI and no vendor lock-in</b>: Promptfoo (open source) with Langfuse self-hosted for traces; check that any 2025-era shortlist you are following has not named Humanloop or Vellum.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Langfuse cost?</summary><p>Hobby is free with 50,000 units a month, 2 users and 30-day data access. Core is $29 a month with 100,000 units included and $8 per additional 100,000 (falling to $6 above 50 million), Pro is $199 a month with three-year data access, the Teams add-on is $300 a month and Enterprise is $2,499 a month. Self-hosted Langfuse is MIT-licensed and free.</p></details>
+  <details><summary>What counts as a billable unit on Langfuse?</summary><p>Each trace, observation, score and facet result counts as one billable unit, so a trace with several spans and scores adds up quickly. The first 100,000 units are included in Core and Pro, then graduated rates of $8, $7, $6.50 and $6 per 100,000 apply.</p></details>
+  <details><summary>How much does PromptLayer cost?</summary><p>The free plan includes 5 users, 2,500 requests and 250 eval cell executions a month. Pro is $49 a month with unlimited workspaces and $0.003 per transaction of overage, Team is $500 a month with 25 users and $0.002 overage, and Custom adds role-based access and deployment approvals.</p></details>
+  <details><summary>Is Humanloop still available?</summary><p>Humanloop's platform sunset on 8 September 2025 after its founders and most of the team joined Anthropic, and data became inaccessible after that date. Its pricing page still loads a trial form, but new adoptions should not depend on it.</p></details>
+  <details><summary>What happened to Vellum?</summary><p>Vellum pivoted in May 2026 from an enterprise LLM platform to an open-source personal AI assistant and shut down its hosted platform in November 2026, cancelling subscriptions on 2 November. Teams still holding Vellum prompt workflows should migrate to Langfuse or LangSmith.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://langfuse.com/pricing" target="_blank" rel="noopener nofollow">Langfuse — Pricing</a><span class="d">Hobby, Core $29, Pro $199, Teams add-on, Enterprise $2,499 and unit tiers</span></li>
+  <li><a class="t" href="https://www.promptlayer.com/pricing" target="_blank" rel="noopener nofollow">PromptLayer — Pricing</a><span class="d">Free, Pro $49, Team $500, Custom and overage rates</span></li>
+  <li><a class="t" href="https://www.langchain.com/pricing" target="_blank" rel="noopener nofollow">LangSmith — Pricing</a><span class="d">Developer free, Plus $39 per seat, Enterprise</span></li>
+  <li><a class="t" href="https://www.promptfoo.dev/" target="_blank" rel="noopener nofollow">Promptfoo</a><span class="d">Open-source prompt evaluation and red-teaming CLI</span></li>
+  <li><a class="t" href="https://humanloop.com/pricing" target="_blank" rel="noopener nofollow">Humanloop — Pricing</a><span class="d">Trial form still live; platform sunset 8 Sep 2025</span></li>
+  <li><a class="t" href="https://prompt-eval.com/en/blog/promptlayer-alternatives" target="_blank" rel="noopener nofollow">PromptEval — PromptLayer alternatives rechecked 23 Nov 2026</a><span class="d">Third-party account of the Humanloop and Vellum closures</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-llm-eval-observability-pricing-langsmith-langfuse-braintrust-arize-2027.html">LLM Observability and Eval Pricing in 2027: LangSmith ($39/seat + $5 per 1,000 traces), Langfuse ($29 + $8 per 100K units), Braintrust ($249) and Arize AX ($50) — 100K Traces Cost $49 to $624</a><span class="d">December 2026 list prices: LangSmith Developer is free with 1 seat and 5,000 base traces a month, Plus is $39 per seat a month with 10,000 base tra…</span></li>
+<li><a class="t" href="en-anthropic-openai-prompt-caching-cost-math-hit-rate-2026.html">Prompt Caching Cost Math in 2026: Anthropic vs OpenAI vs Gemini Write/Read Multipliers, TTLs and Hit-Rate Break-even</a><span class="d">Claude: 5m write 1.25x, 1h write 2x, read 0.1x (0.05x Opus 5.5/Sonnet 5.5, 0.025x Fable/Mythos 5.2); Sonnet 5.5 $2 -&gt; $2.50/$4/$0.10 per MTok; min…</span></li>
+<li><a class="t" href="en-ai-agent-observability-guardrails-eval-pricing-2026.html">AI Agent Observability, Guardrails &amp; Eval Platforms Pricing Comparison (2026–2027): Langfuse vs Braintrust vs Arize AX vs Datadog Agent Observability</a><span class="d">December 2026 list prices for agent observability, evals and guardrails: Langfuse Hobby 50,000 units/Core $29/Pro $199 (MIT self-host); Braintrust…</span></li>
+<li><a class="t" href="/guides/en/">English guide hub — all 1,276 English guides by cluster</a><span class="d">GPU cloud, LLM API, AI coding agents, RAG and vector databases, MCP and B2B SaaS pricing clusters, plus the latest English guides.</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,276 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,276 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-31 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

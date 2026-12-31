@@ -1,0 +1,80 @@
+<p class="lead">Mobile CI/CD costs more than web CI/CD because iOS builds need macOS machines, and macOS minutes are priced 10–20× higher than Linux. The four main options bill differently: <b>Bitrise</b> sells plans from $89 a month plus a machine-minute meter ($0.0072 on macOS Medium), <b>Codemagic</b> bills macOS M2 at $0.095 a minute and M4 at $0.114 or a flat $3,990 a year, <b>Expo EAS</b> sells $19–$199 a month plans with build credit and per-build charges, and <b>Xcode Cloud</b> gives 25 compute hours with the Apple Developer Program and 100 hours for $49.99 a month. For 1,000 iOS builds a month (about 20,000 macOS minutes) the published rates run from <b>about $233 on Bitrise to $1,900 on Codemagic pay-as-you-go</b>.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>31 December 2026 (KST) · Bitrise, Codemagic (page and docs), Expo EAS pricing pages (Dec 2026) and an Expo comparison of eight mobile CI services (Oct 2026)</dd></div>
+  <div><dt>Bitrise</dt><dd>Hobby <b>free</b> forever · Starter <b>$89/mo</b> annual ($99 monthly) — unlimited usage, 4 concurrent builds, 3 private apps, ~100 builds/mo · Pro <b>$200/mo</b> ($218 monthly) — from 250 builds/mo, 10 concurrent builds, M2 Pro Large and Linux Large · Enterprise custom (from 2,000 builds) · per minute: macOS Medium <b>$0.0072</b>, Large $0.0096, M4 Pro Large $0.0144, Linux Medium $0.0044</dd></div>
+  <div><dt>Codemagic</dt><dd>Individuals <b>250 free macOS M2 minutes/mo</b> · pay as you go: macOS M2 <b>$0.095/min</b>, macOS M4 <b>$0.114/min</b>, Linux X2 and Windows <b>$0.045/min</b>, app preview $0.095/min · extra concurrency <b>$49/mo</b> · fixed annual plans <b>$3,990 / $5,400 / $9,000</b> per year — unlimited usage, 3 concurrent builds, extra concurrency $1,500–$3,000</dd></div>
+  <div><dt>Expo EAS</dt><dd>Free <b>$0</b> — 15 Android + 15 iOS builds, 60 CI/CD minutes/mo, updates to 1K MAUs · Starter <b>$19/mo</b> + usage — $45 build credit, 3K MAUs · Production <b>$199/mo</b> + usage — $225 build credit, 15 concurrencies, 50K MAUs, SSO · Enterprise custom — $1,000 build credit, 20 concurrencies · medium-worker builds about $1 (Android) and $2 (iOS) after credit</dd></div>
+  <div><dt>Xcode Cloud / GitHub / others</dt><dd>Xcode Cloud: <b>25 compute hours/mo</b> included with the Apple Developer Program, <b>100 hours for $49.99/mo</b> · GitHub Actions: 2,000 free minutes/mo on private repos (GitHub Free), macOS runners per minute (reported Oct 2026: $0.062 standard, $0.102 M2 Pro) · CircleCI free then $15/mo · Appcircle free 20 builds/mo, then tailored · GitLab CI $29/user/mo annual</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Plans and per-minute rates</h2>
+<div class="tbl"><table>
+<thead><tr><th>Service</th><th>Entry</th><th>Concurrency</th><th>macOS rate</th><th>Free tier</th></tr></thead>
+<tbody>
+<tr><td class="n">Bitrise Hobby</td><td>$0</td><td>—</td><td>$0.0072/min (M2 Medium)</td><td>Full CI/CD toolkit, PAYG</td></tr>
+<tr><td class="n">Bitrise Starter</td><td><b>$89/mo</b> annual ($99 monthly)</td><td>4 builds</td><td>included plan usage + PAYG</td><td>~100 builds/mo</td></tr>
+<tr><td class="n">Bitrise Pro</td><td><b>$200/mo</b> annual ($218 monthly)</td><td>10 builds</td><td>included + PAYG</td><td>from 250 builds/mo</td></tr>
+<tr><td class="n">Codemagic PAYG</td><td>$0 base</td><td>$49/mo per extra</td><td><b>$0.095 (M2) / $0.114 (M4)</b></td><td>250 M2 minutes/mo</td></tr>
+<tr><td class="n">Codemagic fixed</td><td><b>$3,990/yr</b> ($332.50/mo)</td><td>3 builds</td><td>unlimited usage</td><td>5-week/14-day trial</td></tr>
+<tr><td class="n">Expo EAS Free</td><td>$0</td><td>low priority</td><td>per build after credit</td><td>15 Android + 15 iOS builds</td></tr>
+<tr><td class="n">Expo EAS Starter</td><td><b>$19/mo</b> + usage</td><td>high priority</td><td>$45 build credit</td><td>—</td></tr>
+<tr><td class="n">Expo EAS Production</td><td><b>$199/mo</b> + usage</td><td>15 concurrencies</td><td>$225 build credit</td><td>—</td></tr>
+<tr><td class="n">Xcode Cloud</td><td>$49.99/mo for 100 h</td><td>Apple-managed</td><td>compute hours</td><td>25 h with Apple Developer Program</td></tr>
+</tbody></table></div>
+<p class="notebox">Codemagic's $3,990 fixed plan is unlimited usage: if you run more than about 42,000 macOS M2 minutes a month (730 hours), the flat plan is cheaper than $0.095 a minute. Bitrise's Starter plan includes plan-based usage rather than a per-minute bill, so its 100-builds-a-month ceiling is the real constraint — at 1,000 builds you are on Pro or paying metered rates. EAS bills per build on medium workers, which suits React Native teams whose builds are short and predictable.</p>
+
+<h2 id="worked">2. Worked: 1,000 iOS builds a month, 20 minutes each (20,000 macOS minutes)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Arithmetic</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">Bitrise Starter + PAYG macOS Medium</td><td>$89 + 20,000 × $0.0072 = $89 + $144</td><td><b>≈ $233</b></td></tr>
+<tr><td class="n">Expo EAS Production</td><td>$199 + (1,000 × $2) − $225 credit</td><td><b>≈ $2,174</b> (per-build pricing)</td></tr>
+<tr><td class="n">Codemagic PAYG, Mac mini M2</td><td>20,000 × $0.095</td><td><b>$1,900</b></td></tr>
+<tr><td class="n">Codemagic fixed annual</td><td>$3,990 ÷ 12</td><td><b>$332.50</b> (unlimited, 3 concurrent)</td></tr>
+<tr><td class="n">GitHub Actions macOS (reported $0.062/min)</td><td>20,000 × $0.062</td><td><b>≈ $1,240</b> (+ setup scripts)</td></tr>
+<tr><td class="n">Xcode Cloud</td><td>≈ 160 compute hours (20,000 min)</td><td>$49.99 for 100 h + overage or higher tier</td></tr>
+</tbody></table></div>
+<p>The per-minute meters and per-build meters give wildly different answers for the same 1,000 builds, so the unit matters more than the headline: Bitrise and Codemagic charge by the minute (build length drives cost), EAS charges per build (length matters less) and Xcode Cloud charges compute hours. Bitrise's machine rates are an order of magnitude below Codemagic's per-minute rate, but the Starter plan's build ceiling and concurrency limit (4 on Starter, 10 on Pro) decide whether that rate is available to you.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>Cheapest published rate for long macOS builds</b>: Bitrise with its $0.0072 macOS Medium minute rate and $89 Starter plan; move to Pro ($200) when you need 10 concurrent builds and pass ~250 builds a month.</li>
+  <li><b>Flutter or mixed teams wanting pure pay-as-you-go</b>: Codemagic — 250 free M2 minutes a month, then $0.095/$0.114 per minute, or the fixed $3,990 a year plan if you exceed about 42,000 macOS minutes a month.</li>
+  <li><b>React Native / Expo teams</b>: Expo EAS — Starter $19 and Production $199 a month with build credit and per-build pricing, plus built-in OTA Updates to 3,000–50,000 MAUs; Apple-only teams can start with Xcode Cloud's 25 free compute hours.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Bitrise cost?</summary><p>Hobby is free forever. Starter is $89 a month billed annually ($99 monthly) with unlimited usage, up to 4 concurrent builds and 3 private apps, recommended up to about 100 builds a month. Pro is $200 a month ($218 monthly) from 250 builds with 10 concurrent builds. Metered machine rates run from $0.0044 a minute on Linux Medium and $0.0072 on macOS Medium to $0.0293 on M4 Pro X Large.</p></details>
+  <details><summary>How much does Codemagic cost?</summary><p>Individuals get 250 free macOS M2 minutes a month. Extra minutes are $0.095 on Mac mini M2, $0.114 on Mac mini M4 and $0.045 on Linux X2 or Windows. Teams can pay as you go with $49 a month per extra concurrency, or choose fixed annual plans of $3,990, $5,400 or $9,000 with unlimited usage and three concurrent builds.</p></details>
+  <details><summary>How does Expo EAS price?</summary><p>Free covers 15 Android and 15 iOS builds and 60 minutes of CI/CD workflows a month. Starter is $19 a month with $45 of build credit, Production is $199 a month with $225 of build credit, 15 concurrencies and Updates to 50K MAUs, and Enterprise is custom. Paid tiers bill additional builds per build — about $1 for Android and $2 for iOS on medium workers.</p></details>
+  <details><summary>How much is Xcode Cloud?</summary><p>The Apple Developer Program includes 25 compute hours a month. A plan with 100 compute hours costs $49.99 a month. Xcode Cloud is Apple-only — it builds iOS, macOS, watchOS and visionOS apps — and integrates TestFlight and App Store Connect natively.</p></details>
+  <details><summary>Which mobile CI is cheapest per build?</summary><p>At published rates, Bitrise's per-minute meter is the cheapest for long macOS builds: 20,000 macOS Medium minutes costs about $144 metered on top of the $89 Starter plan, against $1,900 for the same minutes at Codemagic's $0.095 a minute. For short React Native builds, EAS per-build pricing ($1–$2 a build after credit) can be cheaper.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://bitrise.io/pricing" target="_blank" rel="noopener nofollow">Bitrise — Pricing</a><span class="d">Hobby, Starter, Pro, Enterprise plans and per-minute machine rates</span></li>
+  <li><a class="t" href="https://codemagic.io/pricing/" target="_blank" rel="noopener nofollow">Codemagic — Pricing</a><span class="d">Pay-as-you-go rates, concurrency and fixed annual plans</span></li>
+  <li><a class="t" href="https://docs.codemagic.io/billing/pricing/" target="_blank" rel="noopener nofollow">Codemagic — Pricing docs</a><span class="d">250 free M2 minutes, per-minute rates, $49 per extra concurrency</span></li>
+  <li><a class="t" href="https://expo.dev/pricing" target="_blank" rel="noopener nofollow">Expo — Pricing</a><span class="d">Free, Starter, Production, Enterprise; build credit and Updates MAUs</span></li>
+  <li><a class="t" href="https://developer.apple.com/xcode-cloud/" target="_blank" rel="noopener nofollow">Apple — Xcode Cloud</a><span class="d">25 compute hours included, 100 hours $49.99/month</span></li>
+  <li><a class="t" href="https://expo.dev/blog/best-ci-cd-for-mobile-apps" target="_blank" rel="noopener nofollow">Expo — Best CI/CD for mobile apps, Oct 2026</a><span class="d">Third-party comparison of eight mobile CI services incl. GitHub Actions and Xcode Cloud rates</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-ci-cd-pricing-github-actions-gitlab-circleci-buildkite-depot-2027.html">CI/CD Pricing in 2027: GitHub Actions $0.006/min, GitLab $0.01, CircleCI $0.006, Buildkite $0.008 and Depot $0.006 — 10,000 Linux Minutes Cost $60 to $364 for a 10-Developer Team</a><span class="d">December 2026 list prices. GitHub Actions: Linux 2-core x64 $0.006 a minute, arm64 $0.005, 1-core $0.002, Windows $0.010 and macOS $0.062; free 2,0…</span></li>
+<li><a class="t" href="en-cloud-device-testing-pricing-browserstack-saucelabs-testmu-2027.html">Cloud Device Testing Pricing in 2027: BrowserStack ($99/parallel), Sauce Labs ($99–$209), TestMu AI/LambdaTest ($79–$199) and AWS Device Farm ($0.17/device-minute) — 5 Parallels at $395–$1,249</a><span class="d">All three cross-browser clouds bill per concurrent parallel session. December 2026 list prices (annual): BrowserStack Automate Desktop $99/parallel…</span></li>
+<li><a class="t" href="en-mobile-observability-pricing-embrace-instabug-bugsnag-crashlytics-2027.html">Mobile App Observability Pricing in 2027: Firebase Crashlytics ($0), BugSnag ($20–$267/mo), Embrace ($0.80 per 1,000 Sessions, $80 Minimum) and Instabug/Luciq ($249–$749/mo) — 100,000 MAU Cost $0 to $640 a Month</a><span class="d">December 2026 list prices for mobile crash and performance monitoring. Firebase Crashlytics is free on both Spark and Blaze plans with unlimited cr…</span></li>
+<li><a class="t" href="/guides/en/">English guide hub — all 1,276 English guides by cluster</a><span class="d">GPU cloud, LLM API, AI coding agents, RAG and vector databases, MCP and B2B SaaS pricing clusters, plus the latest English guides.</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,276 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,276 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-31 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

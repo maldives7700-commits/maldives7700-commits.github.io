@@ -1,0 +1,77 @@
+<p class="lead">Block storage looks like the simplest line on a cloud bill — capacity times a per-GB rate — until throughput and IOPS are provisioned separately. <b>AWS gp3</b>, <b>Azure Premium SSD v2</b> and <b>Google Hyperdisk Balanced</b> all sit near <b>$0.08 per GB-month</b> and all include 3,000 IOPS, but their included throughput (125, 125 and 140 MB/s) and overage rates differ. For 2,000 GB the same general SSD costs <b>$160 on AWS</b>, <b>$162 on Azure</b> and <b>$340 on GCP SSD PD</b>.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>31 December 2026 (KST) · AWS EBS, Google Cloud disk and image pricing, Azure Managed Disks, DigitalOcean Volumes pricing (us-east-1, us-central1, East US)</dd></div>
+  <div><dt>AWS EBS gp3</dt><dd><b>$0.08</b>/GB-month · includes 3,000 IOPS + 125 MB/s · extra IOPS <b>$0.005</b>/IOPS-month · extra throughput <b>$0.04</b>/MB/s-month · gp2 $0.10 · io2 from $0.125 · st1 $0.045 · sc1 $0.015 (us-east-1)</dd></div>
+  <div><dt>Azure Premium SSD v2</dt><dd><b>$0.081</b>/GiB-month · 3,000 IOPS + 125 MB/s included · extra IOPS <b>$0.0052</b>/IOPS-month · extra throughput <b>$0.041</b>/MB/s-month · 1 GiB–64 TiB, LRS only, billed hourly</dd></div>
+  <div><dt>Google Cloud disks</dt><dd>Standard <b>$0.04</b>/GiB-mo (first 30 GiB-month free) · Balanced <b>$0.10</b> · SSD <b>$0.17</b> · Hyperdisk Balanced $0.08 (3,000 IOPS, 140 MB/s) · regional Balanced $0.20 · regional SSD $0.34</dd></div>
+  <div><dt>DigitalOcean / Oracle</dt><dd>DO Volumes <b>$0.10</b>/GiB-month flat ($10/100 GiB, $100/1,000 GiB) · snapshots $0.06/GiB-month · Oracle Block Volume priced per GB-month by performance tier</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. General-purpose SSD price per GB-month</h2>
+<div class="tbl"><table>
+<thead><tr><th>Provider / type</th><th>Per GB-month</th><th>IOPS included</th><th>Throughput overage</th><th>2,000 GB</th></tr></thead>
+<tbody>
+<tr><td class="n">AWS EBS gp3</td><td><b>$0.08</b></td><td>3,000</td><td>$0.04/MB/s above 125</td><td><b>$160</b></td></tr>
+<tr><td class="n">Azure Premium SSD v2</td><td><b>$0.081</b></td><td>3,000</td><td>$0.041/MB/s above 125</td><td><b>$162</b></td></tr>
+<tr><td class="n">GCP Hyperdisk Balanced</td><td><b>$0.08</b></td><td>3,000</td><td>provisioned above 140 MB/s</td><td><b>$160</b></td></tr>
+<tr><td class="n">GCP Balanced PD</td><td>$0.10</td><td>scales with capacity</td><td>included in capacity</td><td><b>$200</b></td></tr>
+<tr><td class="n">DigitalOcean Volumes</td><td>$0.10</td><td>tier-based</td><td>flat price</td><td><b>$200</b></td></tr>
+<tr><td class="n">GCP SSD PD</td><td>$0.17</td><td>scales with capacity</td><td>included in capacity</td><td><b>$340</b></td></tr>
+<tr><td class="n">AWS EBS gp2 (legacy)</td><td>$0.10</td><td>3 IOPS/GB</td><td>included</td><td>$200</td></tr>
+<tr><td class="n">AWS EBS st1 (HDD)</td><td>$0.045</td><td>throughput HDD</td><td>baseline per volume</td><td>$90</td></tr>
+</tbody></table></div>
+<p class="notebox">GCP Standard and Balanced PD are capacity-priced: performance grows with disk size, so you buy speed by buying space. EBS gp3, Azure Premium SSD v2 and Hyperdisk Balanced let you size performance independently, which is cheaper for a small disk that needs high IOPS but more expensive in discipline — every provisioned IOPS and MB/s is billed whether the workload uses it or not.</p>
+
+<h2 id="worked">2. Worked: a 1,024 GiB database disk with 15,000 IOPS and 1,200 MB/s</h2>
+<div class="tbl"><table>
+<thead><tr><th>Pricing model</th><th>Capacity</th><th>Extra IOPS</th><th>Extra throughput</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">Azure Premium SSD v2</td><td>1,024 × $0.081 = $82.94</td><td>12,000 × $0.0052 = $62.40</td><td>1,075 × $0.041 = $44.08</td><td><b>$186.71</b> (Microsoft's own example)</td></tr>
+<tr><td class="n">AWS gp3</td><td>1,024 × $0.08 = $81.92</td><td>12,000 × $0.005 = $60.00</td><td>1,075 × $0.04 = $43.00</td><td><b>$184.92</b></td></tr>
+<tr><td class="n">GCP Hyperdisk Balanced</td><td>1,024 × $0.08 = $81.92</td><td>12,000 × $0.005 = $60.00</td><td>above 140 MB/s, per MB/s-month</td><td><b>≈ $142 + throughput</b></td></tr>
+<tr><td class="n">GCP SSD PD (capacity-priced)</td><td>1,024 × $0.17 = $174.08</td><td>included, scales with size</td><td>included, scales with size</td><td><b>$174.08</b></td></tr>
+</tbody></table></div>
+<p>At this shape Azure Premium SSD v2 ($186.71) and AWS gp3 ($184.92) land within about $2 of each other, and GCP Hyperdisk Balanced is cheapest before its throughput meter. Capacity-priced Persistent Disk (Standard, Balanced, SSD) ties performance to disk size, so a 1 TiB SSD PD lists at $174.08 with I/O included but cannot be provisioned to an arbitrary IOPS target. The gap shows up on small disks instead: a 100 GiB volume asking for 10,000 IOPS pays $67 a month of IOPS on gp3 on top of $8 of capacity.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>Cheapest general SSD with independent performance</b>: EBS gp3 or Azure Premium SSD v2 at about $0.08 per GB-month; both include 3,000 IOPS, so most application servers need no extra IOPS at all.</li>
+  <li><b>Google Cloud, throughput-light workloads</b>: Balanced PD at $0.10 looks dearer than Hyperdisk but needs no performance tuning; pick SSD PD only when capacity alone justifies the $0.17 rate.</li>
+  <li><b>Simple flat pricing across regions</b>: DigitalOcean Volumes at $0.10 per GiB-month with $0.06 snapshots, useful for predictability, though it is 25% above gp3.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does 2 TB of cloud block storage cost?</summary><p>At December 2026 list prices for general-purpose SSD: $160 a month on AWS EBS gp3 (2,000 × $0.08), about $162 on Azure Premium SSD v2, $200 on GCP Balanced Persistent Disk or DigitalOcean Volumes, and $340 on GCP SSD Persistent Disk. Snapshots and extra IOPS are billed on top.</p></details>
+  <details><summary>Does AWS gp3 charge extra for IOPS?</summary><p>Not up to 3,000 provisioned IOPS and 125 MB/s, which are included in the $0.08 per GB-month price. Above that, extra IOPS cost $0.005 per provisioned IOPS-month and extra throughput $0.04 per provisioned MB/s-month, and both are charged whether or not the volume uses them.</p></details>
+  <details><summary>What is Azure Premium SSD v2?</summary><p>A next-generation premium disk priced separately for capacity, IOPS and throughput: $0.081 per GiB-month, $0.0052 per provisioned IOPS-month above 3,000 and $0.041 per MB/s-month above 125. It supports 1 GiB to 64 TiB, is locally redundant only, and is billed hourly.</p></details>
+  <details><summary>Which cloud disk includes the most throughput?</summary><p>Google Hyperdisk Balanced includes 140 MB/s and 3,000 IOPS at $0.08 per GiB-month, slightly ahead of the 125 MB/s included by EBS gp3 and Azure Premium SSD v2. Capacity-priced Persistent Disk (Standard, Balanced, SSD) includes I/O with the space, so a bigger disk gets more performance without a separate meter — but you cannot dial IOPS independently of capacity.</p></details>
+  <details><summary>Are snapshots part of the block storage price?</summary><p>No. Snapshots are billed separately by stored data — DigitalOcean lists $0.06 per GiB-month and AWS EBS snapshots are charged per GB-month of snapshot data in standard or archive tiers. Delete old snapshots before blaming the volume price.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aws.amazon.com/ebs/pricing/" target="_blank" rel="noopener nofollow">AWS — EBS pricing</a><span class="d">gp3, gp2, io2, st1, sc1 rates, included performance and pricing examples</span></li>
+  <li><a class="t" href="https://cloud.google.com/compute/disks-image-pricing" target="_blank" rel="noopener nofollow">Google Cloud — Disk and image pricing</a><span class="d">Standard, Balanced, SSD, Extreme and regional disk rates; 30 GiB free tier</span></li>
+  <li><a class="t" href="https://azure.microsoft.com/en-us/pricing/details/managed-disks/" target="_blank" rel="noopener nofollow">Microsoft Azure — Managed Disks pricing</a><span class="d">Premium SSD v2 capacity, IOPS and throughput rates with worked examples</span></li>
+  <li><a class="t" href="https://www.digitalocean.com/pricing/volumes" target="_blank" rel="noopener nofollow">DigitalOcean — Volumes pricing</a><span class="d">Flat per-GiB volume price and snapshot rate</span></li>
+  <li><a class="t" href="https://www.oracle.com/cloud/storage/pricing/" target="_blank" rel="noopener nofollow">Oracle Cloud — Storage pricing</a><span class="d">Block Volume per-GB tiers by performance</span></li>
+  <li><a class="t" href="https://cloudfinopscost.com/storage" target="_blank" rel="noopener nofollow">CloudFinOpsCost — Storage comparison, 17 Nov 2026</a><span class="d">Third-party normalised table of the same block storage rates</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-aws-nat-gateway-public-ipv4-load-balancer-hidden-costs-2027.html">AWS Networking Costs in 2027: NAT Gateway ($0.045/hr + $0.045/GB), Public IPv4 ($0.005/hr) and Load Balancers ($16.43–$18.25 for Zero Traffic) — a 3-AZ Cluster Pays $184 Before Traffic</a><span class="d">$0.045 per NAT-gateway hour plus $0.045 per GB processed, billed whether or not traffic flows; a regional NAT across three availability zones bills…</span></li>
+<li><a class="t" href="en-aws-deep-archive-vs-azure-archive-vs-gcs-archive-storage-pricing-2027.html">Archive Storage Pricing in 2027: S3 Deep Archive and Azure Archive at $0.00099/GB-month, GCS Archive at $0.0012 and Backblaze B2 at $0.00695 — 100 TB for a Year Costs $1,217 to $8,540</a><span class="d">December 2026 US list rates. Amazon S3 Glacier Deep Archive is $0.00099 per GB-month with a 180-day minimum, 40 KB of metadata billed per object, S…</span></li>
+<li><a class="t" href="en-s3-compatible-object-storage-ai-apps-pricing-2026.html">S3-Compatible Object Storage for AI Apps (2026–2027): R2 vs B2 vs S3 vs Wasabi vs OnPod vs Supabase Storage</a><span class="d">For 100GB stored and 50GB egress, Backblaze B2 costs $0.70, Cloudflare R2 (2027 rate) $3.02, AWS S3 $3.60, Wasabi $7.99 due to its 1TB minimum. R2…</span></li>
+<li><a class="t" href="/guides/en/">English guide hub — all 1,276 English guides by cluster</a><span class="d">GPU cloud, LLM API, AI coding agents, RAG and vector databases, MCP and B2B SaaS pricing clusters, plus the latest English guides.</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,276 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,276 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-31 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

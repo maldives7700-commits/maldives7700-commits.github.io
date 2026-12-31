@@ -229,6 +229,11 @@ _OVERRIDES = {
     "en-cloudflare-workers-ai-pricing-neurons-vectorize-d1-2027": "gpu-cloud",
     "en-cohere-api-pricing-command-a-embed-rerank-2027": "llm-api",
     "en-agentic-payment-protocols-x402-ap2-acp-mpp-comparison-2026": "other",
+    "en-managed-ray-pricing-anyscale-coiled-databricks-2027": "gpu-cloud",
+    "en-prompt-management-pricing-promptlayer-langfuse-promptfoo-2027": "llm-api",
+    "en-embedded-analytics-pricing-cube-metabase-embeddable-power-bi-2027": "b2b-saas",
+    "en-customer-data-platform-pricing-segment-rudderstack-tealium-2027": "b2b-saas",
+    "en-subscription-analytics-pricing-chartmogul-baremetrics-profitwell-2027": "b2b-saas",
 }
 
 _BY_ID = {c["id"]: c for c in CLUSTERS}

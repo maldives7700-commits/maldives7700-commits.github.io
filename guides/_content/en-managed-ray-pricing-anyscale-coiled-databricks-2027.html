@@ -1,0 +1,75 @@
+<p class="lead">Ray is the default framework for scaling Python across many GPUs and CPUs, and there are only three ways to buy a managed Ray cluster: <b>Anyscale</b> (hosted or in your VPC, priced per instance-hour in credits), <b>Coiled</b> (a platform fee on top of your own cloud compute) and <b>KubeRay</b> (open source on your Kubernetes). Anyscale's CPU instance is <b>AC 0.0135 an hour</b> and Coiled's platform fee is <b>$0.05 per CPU-hour</b> after the first 500 free — a 2,000 CPU-hour job costs <b>$27 on Anyscale</b> and <b>$75 on Coiled</b> before cloud compute.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>31 December 2026 (KST) · Anyscale pricing and instance tables, Coiled pricing and cost docs (Dec 2026)</dd></div>
+  <div><dt>Anyscale</dt><dd>Usage-based, no fixed fee, <b>1 AC = $1</b> · CPU only <b>AC 0.0135/hr</b> · T4 AC 0.5682 · L4 0.9542 · A10G 1.3635 · A100 4.9591 · H/B/GB GPU families: contact sales · $100 starting credits · Hosted or BYOC (your VPC, existing reservations, 24×7 SLA)</dd></div>
+  <div><dt>Anyscale instance table</dt><dd>p5.48xlarge (8× H100 80GB) <b>58.68 AC/hr</b> · g5.48xlarge (8× A10G) 10.4896 · g6.12xlarge (4× L4) 2.7612 · g4dn.xlarge (1× T4) 0.3252 · p3.2xlarge (1× V100) 1.788</dd></div>
+  <div><dt>Coiled</dt><dd>Free: 1 seat, $25 usage/mo · Basic <b>$100/mo</b> (2 seats, $100 usage) · Professional <b>$500/mo</b> (6 seats, $500 usage, spot/ARM, private PyPI) · Enterprise custom · platform: CPU <b>$0.05/CPU-hr</b>, T4 $0.15, L4 $0.25, A10G $0.45, L40S $0.65, A100 <b>$1.00</b>/hr · first 500 CPU-h/month free · cloud compute billed by your cloud</dd></div>
+  <div><dt>KubeRay / Databricks</dt><dd>KubeRay: open-source operator on your own Kubernetes, <b>$0 licence</b> · Databricks bills Ray workloads in DBUs (Jobs Compute Premium $0.15/DBU) plus cloud compute</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Per-hour rates side by side</h2>
+<div class="tbl"><table>
+<thead><tr><th>Hardware</th><th>Anyscale (credits/hr, 1 AC = $1)</th><th>Coiled platform fee</th><th>KubeRay</th></tr></thead>
+<tbody>
+<tr><td class="n">CPU only (per CPU-hour)</td><td>AC 0.0135</td><td>$0.05 (first 500 h/mo free)</td><td>$0</td></tr>
+<tr><td class="n">1× T4</td><td>AC 0.5682</td><td>$0.15/hr</td><td>$0</td></tr>
+<tr><td class="n">1× L4</td><td>AC 0.9542</td><td>$0.25/hr</td><td>$0</td></tr>
+<tr><td class="n">1× A10G</td><td>AC 1.3635</td><td>$0.45/hr</td><td>$0</td></tr>
+<tr><td class="n">1× A100</td><td>AC 4.9591</td><td>$1.00/hr</td><td>$0</td></tr>
+<tr><td class="n">8× H100 80GB (p5.48xlarge)</td><td>AC 58.68</td><td>by quote for H100</td><td>$0</td></tr>
+</tbody></table></div>
+<p class="notebox">Anyscale's credit rate covers compute on its hosted service, so the credit price is the whole bill. Coiled's number is only the platform fee: the A100 you rent in your own AWS or GCP account is billed by that cloud on top, which is usually $3–$4 per GPU-hour. KubeRay is free software, but you pay for the cluster, the autoscaler and the person who keeps it running.</p>
+
+<h2 id="worked">2. Worked: three jobs a month</h2>
+<div class="tbl"><table>
+<thead><tr><th>Job</th><th>Anyscale</th><th>Coiled</th><th>KubeRay / own K8s</th></tr></thead>
+<tbody>
+<tr><td class="n">2,000 CPU-hours</td><td>2,000 × $0.0135 = <b>$27</b></td><td>1,500 × $0.05 = <b>$75</b></td><td>$0 + node cost</td></tr>
+<tr><td class="n">200 A100-hours</td><td>200 × $4.9591 = <b>$992</b></td><td>200 × $1.00 = <b>$200</b> + cloud A100</td><td>$0 + cloud A100</td></tr>
+<tr><td class="n">100 hours of one 8× H100 node</td><td>100 × $58.68 = <b>$5,868</b></td><td>H100 platform rate by quote</td><td>$0 + cloud H100</td></tr>
+<tr><td class="n">Included plan allowance</td><td>No fixed fee</td><td>Basic $100/mo covers the $75 CPU job</td><td>—</td></tr>
+</tbody></table></div>
+<p>For CPU batch work Anyscale is the cheaper of the two published rates per CPU-hour by a wide margin, because Coiled's $0.05 is purely a management fee. For GPU work the comparison flips: Coiled's $1.00 per A100-hour is far below Anyscale's AC 4.9591 credit, because Anyscale is selling the GPU too while Coiled leaves that bill with your cloud account. Check which side of that line your reserved instances already sit on.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>Want a fully hosted Ray with no cloud account to manage</b>: Anyscale, paying per instance-hour in credits; $100 in credits to start and H100/B200 families through sales.</li>
+  <li><b>Already have cloud commitments or GPU reservations</b>: Coiled. From $100 a month it adds $0.05 per CPU-hour or $1.00 per A100-hour of platform fee and uses your own AWS, GCP or Azure account.</li>
+  <li><b>Kubernetes team with GPU operators</b>: KubeRay is free and schedules Ray clusters through your existing K8s; you supply the autoscaling, observability and on-call.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Anyscale cost?</summary><p>Anyscale is usage-based with no monthly fixed fee and prices in Anyscale Credits where 1 AC = $1. A CPU-only instance is AC 0.0135 an hour, an A100 AC 4.9591, and an 8× H100 p5.48xlarge AC 58.68; H100, H200, B200 and GB families require contacting sales. New accounts get $100 in credits.</p></details>
+  <details><summary>What does Coiled charge?</summary><p>Coiled bills only its platform in your own cloud account: Free includes $25 of usage a month, Basic $100 a month, Professional $500 a month with six seats. Platform rates beyond the allowance are $0.05 per CPU-hour, $0.15–$0.65 per GPU-hour for T4 through L40S and $1.00 per A100-hour, with the first 500 CPU-hours a month free. Cloud compute is billed by your cloud.</p></details>
+  <details><summary>Is KubeRay free?</summary><p>Yes. KubeRay is an open-source operator that runs Ray clusters on Kubernetes under Apache-2.0, so there is no licence fee. You pay for the Kubernetes nodes and the engineering time to run autoscaling, job scheduling and monitoring.</p></details>
+  <details><summary>Which is cheaper for CPU batch jobs, Anyscale or Coiled?</summary><p>At published rates Anyscale is: 2,000 CPU-hours is $27 on Anyscale (AC 0.0135) versus $75 on Coiled's platform fee ($0.05 after the first 500 free hours), and Coiled adds the cloud node bill on top. The comparison changes for GPUs, where Coiled's $1.00 per A100-hour is below Anyscale's AC 4.9591 because your cloud pays for the GPU.</p></details>
+  <details><summary>Can I bring my existing GPU reservations?</summary><p>Anyscale's Bring Your Own Cloud deployment runs in your own VPC on any cloud or on-prem, with your existing GPU reservations, marketplace invoicing and 24×7 enterprise SLAs — but hosted, it uses Anyscale-managed compute in limited regions. Coiled always runs in your own cloud account.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.anyscale.com/pricing" target="_blank" rel="noopener nofollow">Anyscale — Pricing</a><span class="d">Usage-based credits, Hosted vs BYOC, per-instance rates</span></li>
+  <li><a class="t" href="https://www.anyscale.com/instance-types.html" target="_blank" rel="noopener nofollow">Anyscale — Instance pricing table</a><span class="d">Credit per hour by EC2/GCP instance type including p5.48xlarge</span></li>
+  <li><a class="t" href="https://coiled.io/pricing" target="_blank" rel="noopener nofollow">Coiled — Pricing</a><span class="d">Free/Basic/Professional plans and platform CPU/GPU rates</span></li>
+  <li><a class="t" href="https://docs.coiled.io/user_guide/costs/index.html" target="_blank" rel="noopener nofollow">Coiled — Manage costs docs</a><span class="d">First 500 CPU-hours free, $0.05 per CPU-hour, cloud charges separate</span></li>
+  <li><a class="t" href="https://docs.ray.io/en/latest/cluster/kubernetes/index.html" target="_blank" rel="noopener nofollow">Ray on Kubernetes (KubeRay)</a><span class="d">Running Ray clusters on your own Kubernetes</span></li>
+  <li><a class="t" href="https://www.withorb.com/pricing-atlas/anyscale" target="_blank" rel="noopener nofollow">Orb — Anyscale pricing breakdown, 12 Dec 2026</a><span class="d">Third-party capture of the pricing page and credit explanation</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-serverless-inference-vs-dedicated-gpu-break-even-2026.html">Serverless GPU &amp; Per-Token APIs vs Dedicated GPU Clusters: LLM Inference Break-even Calculator (2026–2027)</a><span class="d">Break-even math for LLM inference on Dec 2026 rates: Modal H100 $4.29/hr (≈$4.74 with CPU and RAM), RunPod Serverless H100 PRO $5.89/hr, RunPod Sec…</span></li>
+<li><a class="t" href="en-gpu-cluster-idle-utilization-scheduling-slurm-kueue-2027.html">GPU Idle Time Is the Bill: Cluster Utilization Benchmarks and Slurm vs Kubernetes (Kueue) Scheduling in 2027</a><span class="d">An 8× B300 node at $3.20 per GPU-hour costs $25.60/hour ($18,688/month) whether it is computing or waiting; 30% idle wastes $5,606 a month. Nine un…</span></li>
+<li><a class="t" href="en-managed-kubernetes-control-plane-pricing-eks-gke-aks-doks-civo-2027.html">Managed Kubernetes Pricing in 2027: EKS and GKE at $0.10/cluster-hour, AKS Free/Standard, DigitalOcean Free ($40 HA) and Civo Free — 3 Nodes Cost $65 to $164 a Month</a><span class="d">December 2026 control-plane prices. Amazon EKS is $0.10 per cluster-hour (about $73 a month) on standard Kubernetes support and $0.60 (about $438)…</span></li>
+<li><a class="t" href="/guides/en/">English guide hub — all 1,276 English guides by cluster</a><span class="d">GPU cloud, LLM API, AI coding agents, RAG and vector databases, MCP and B2B SaaS pricing clusters, plus the latest English guides.</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,276 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,276 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-31 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

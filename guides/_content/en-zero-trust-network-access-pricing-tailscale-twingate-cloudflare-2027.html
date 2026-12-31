@@ -1,0 +1,78 @@
+<p class="lead">Zero-trust network access replaced the corporate VPN with per-user seats and a connector inside your network. The market splits cleanly: three vendors publish per-user prices a buyer can multiply by headcount — <b>Tailscale</b> ($0, $8 or $18), <b>Twingate</b> (from $5) and <b>Cloudflare Access</b> (free to 50 users, then $7) — while Zscaler Private Access, Netskope and Prisma Access sell only by quote. <b>AWS Client VPN</b> bills per subnet-hour and per connection-hour, which rewards nobody who leaves sessions open.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>31 December 2026 (KST) · Tailscale, Twingate, Cloudflare Zero Trust and AWS VPN pricing pages; third-party checks 8–21 Nov 2026</dd></div>
+  <div><dt>Tailscale</dt><dd>Personal <b>free up to 6 users</b> · Standard <b>$8</b>/user/mo · Premium <b>$18</b>/user/mo · Enterprise quote · 50 tagged resources included, extra <b>$1</b>/resource/mo · Mullvad exit nodes $5/mo per 5 devices</dd></div>
+  <div><dt>Twingate</dt><dd>Starter <b>free up to 5 users</b> · Home $15/mo (7 users) · Teams <b>$5</b>/user/mo annual (up to 100 users) · Business <b>$10</b>/user/mo annual (up to 500 users) · Enterprise quote · 14-day trial</dd></div>
+  <div><dt>Cloudflare Zero Trust</dt><dd>Free <b>$0 up to 50 users</b>, 24-hour logs · Pay-as-you-go <b>$7</b>/user/mo over 50 users, 30-day logs · Contract plan quote · Cloudflare Tunnel no charge on any plan</dd></div>
+  <div><dt>AWS Client VPN</dt><dd><b>$0.10</b> per subnet association-hour (≈$73/mo per subnet, us-east-1) + <b>$0.05</b> per connected client-hour · no charge with zero connected clients but the association keeps billing · Zscaler/Netskope/Prisma: quote only</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Published per-seat prices and limits</h2>
+<div class="tbl"><table>
+<thead><tr><th>Product</th><th>Free</th><th>Entry paid</th><th>Top published</th><th>Quoted only</th></tr></thead>
+<tbody>
+<tr><td class="n">Tailscale</td><td>6 users</td><td>$8/user/mo</td><td>$18/user/mo (Premium)</td><td>Enterprise</td></tr>
+<tr><td class="n">Twingate</td><td>5 users</td><td>$5/user/mo (Teams)</td><td>$10/user/mo (Business)</td><td>Enterprise</td></tr>
+<tr><td class="n">Cloudflare Access</td><td>Under 50 users</td><td>$7/user/mo PAYG</td><td>Contract</td><td>Enterprise</td></tr>
+<tr><td class="n">AWS Client VPN</td><td>None</td><td>$0.10/subnet-hr + $0.05/client-hr</td><td>—</td><td>No tier pricing</td></tr>
+<tr><td class="n">Zscaler Private Access</td><td>None</td><td>Quote</td><td>Quote</td><td>All</td></tr>
+<tr><td class="n">Netskope One Private Access</td><td>None</td><td>Quote</td><td>Quote</td><td>All</td></tr>
+<tr><td class="n">Prisma Access</td><td>None</td><td>Quote</td><td>Quote</td><td>All</td></tr>
+</tbody></table></div>
+<p class="notebox">User caps shape the curve more than seat price. Twingate Teams stops at 100 users and Business at 500, so a company that grows past either pays a higher per-user rate. Tailscale moved new tailnets to seat-based billing in April 2026 and raised its free tier to six users (reported), and every plan includes 50 tagged resources — servers, subnet routers, CI runners — after which the $1-per-resource fee can exceed the seat cost.</p>
+
+<h2 id="worked">2. Worked: 50 users, 120 tagged resources, two subnets</h2>
+<div class="tbl"><table>
+<thead><tr><th>Product and plan</th><th>Seats</th><th>Resources / infra</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">Cloudflare Access, under 50 users</td><td>$0</td><td>—</td><td><b>$0</b></td></tr>
+<tr><td class="n">Twingate Teams (annual)</td><td>50 × $5 = $250</td><td>—</td><td><b>$250</b></td></tr>
+<tr><td class="n">Tailscale Standard</td><td>50 × $8 = $400</td><td>(120 − 50) × $1 = $70</td><td><b>$470</b></td></tr>
+<tr><td class="n">Tailscale Premium</td><td>50 × $18 = $900</td><td>$70</td><td><b>$970</b></td></tr>
+<tr><td class="n">AWS Client VPN, 2 subnets, 8 h × 22 days</td><td>50 users × 176 h × $0.05 = $440</td><td>2 × $73 = $146</td><td><b>$586</b></td></tr>
+<tr><td class="n">AWS Client VPN, sessions left connected 24/7</td><td>50 × 730 h × $0.05 = $1,825</td><td>$146</td><td><b>$1,971</b></td></tr>
+</tbody></table></div>
+<p>The Client VPN comparison is not really about price per seat: an idle session that stays connected all month bills like one in use, and AWS's own example shows 10 users left connected 730 hours costing $365 in connection hours alone. Tailscale's resource fee is the other line to model — 120 service nodes push a 50-seat Standard bill from $400 to $470.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>Under 50 users or an enterprise proof of concept</b>: Cloudflare Access at $0. A Cloudflare Tunnel exposes a service with no open port on any plan, and logs are kept 24 hours to 30 days depending on plan.</li>
+  <li><b>Mesh access for engineers and servers</b>: Tailscale. WireGuard mesh, per-user identity and tagged resources let CI runners and databases join without a gateway; budget $1 per tagged resource above 50.</li>
+  <li><b>Simple VPN replacement with hard user caps and a self-serve price</b>: Twingate Teams at $5 per user a month; note the 100-user ceiling before you plan headcount growth.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Tailscale cost per user?</summary><p>Personal is free for up to 6 users, Standard is $8 per user a month and Premium is $18 per user a month, with Enterprise quoted. Every plan includes 50 tagged resources such as servers and subnet routers; each extra tagged resource is $1 a month, and Mullvad exit nodes are $5 a month per five devices.</p></details>
+  <details><summary>Is Cloudflare Access free for small teams?</summary><p>Cloudflare Zero Trust's Free plan is $0 for teams under 50 users (or enterprise proof-of-concept testing) with 24-hour log retention. Above 50 users the pay-as-you-go plan is $7 per user a month with 30-day logs and no enterprise support; larger buyers move to a contract plan quoted by sales.</p></details>
+  <details><summary>What does AWS Client VPN cost?</summary><p>In us-east-1, $0.10 per hour for each subnet associated with the endpoint (about $73 a month per subnet, billed whether or not anyone connects) plus $0.05 per connected client-hour. Two subnets for high availability with nobody connected is still about $146 a month.</p></details>
+  <details><summary>How does Twingate compare with Tailscale on price?</summary><p>Twingate Teams is $5 per user a month billed annually for up to 100 users and Business is $10 for up to 500, against Tailscale's $8 for Standard. Tailscale adds $1 a month per tagged resource beyond 50; Twingate prices connectors differently, so model the service nodes you expect to connect.</p></details>
+  <details><summary>Why do Zscaler and Netskope not show prices?</summary><p>Zscaler Private Access, Netskope One Private Access and Prisma Access sell entirely through sales, with no public seat price. A buyer can only compare them against published list prices after a quote, and should ask that the quote state the user band, log retention and support tier.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://tailscale.com/pricing" target="_blank" rel="noopener nofollow">Tailscale — Pricing</a><span class="d">Personal, Standard, Premium, Enterprise; tagged resource pricing</span></li>
+  <li><a class="t" href="https://www.twingate.com/pricing" target="_blank" rel="noopener nofollow">Twingate — Pricing</a><span class="d">Starter, Home, Teams, Business, Enterprise plans</span></li>
+  <li><a class="t" href="https://www.cloudflare.com/plans/zero-trust-services/" target="_blank" rel="noopener nofollow">Cloudflare — Zero Trust plans</a><span class="d">Free up to 50 users, $7 pay-as-you-go, contract plan</span></li>
+  <li><a class="t" href="https://aws.amazon.com/vpn/pricing/" target="_blank" rel="noopener nofollow">AWS — VPN pricing</a><span class="d">Client VPN endpoint association and connection hours</span></li>
+  <li><a class="t" href="https://quartzspire.com/guides/security/business-vpn-and-zero-trust-access-by-price-per-user/" target="_blank" rel="noopener nofollow">QuartzSpire — Business VPN and zero trust by price per user, 8 Dec 2026</a><span class="d">Third-party check of the same published prices</span></li>
+  <li><a class="t" href="https://shattered.io/ztna-compared-zscaler-cloudflare-netskope-prisma-tailscale-twingate-2026/" target="_blank" rel="noopener nofollow">Shattered — ZTNA compared, 21 Nov 2026</a><span class="d">Seat maths at 25, 150 and 400 seats; quote-only enterprise products</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-iam-sso-okta-jumpcloud-onelogin-entra-id-pricing-2026.html">Okta vs JumpCloud vs OneLogin vs Microsoft Entra ID in 2026: $3 to $17 a User — Okta's $1,500 Minimum and Entra's July Price Rise</a><span class="d">SmashSSO SSO providers compared for 20 people (vendor pages read 2026-10-27), Cysoro (checked December 2026), b2bcentr Okta alternatives (2026-12-0…</span></li>
+<li><a class="t" href="en-aws-nat-gateway-public-ipv4-load-balancer-hidden-costs-2027.html">AWS Networking Costs in 2027: NAT Gateway ($0.045/hr + $0.045/GB), Public IPv4 ($0.005/hr) and Load Balancers ($16.43–$18.25 for Zero Traffic) — a 3-AZ Cluster Pays $184 Before Traffic</a><span class="d">$0.045 per NAT-gateway hour plus $0.045 per GB processed, billed whether or not traffic flows; a regional NAT across three availability zones bills…</span></li>
+<li><a class="t" href="en-privacy-compliance-software-pricing-onetrust-datagrail-ketch-2027.html">Privacy Compliance Software Pricing in 2027: Ketch ($0–$499/mo), OneTrust (Vendr Median $11,970/yr), DataGrail ($36,000/yr Essentials Listing), Transcend (~$76,075 Average) and TrustArc ($15,120/yr) — a Consent-Only Start Costs $0 to $150 a Month, a Full Privacy Programme $12,300 to $85,000 a Year</a><span class="d">December 2026 pricing for privacy management software. Only one privacy suite publishes a self-serve rate card: Ketch is free up to 5,000 users a m…</span></li>
+<li><a class="t" href="/guides/en/">English guide hub — all 1,276 English guides by cluster</a><span class="d">GPU cloud, LLM API, AI coding agents, RAG and vector databases, MCP and B2B SaaS pricing clusters, plus the latest English guides.</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,276 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,276 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-31 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

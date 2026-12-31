@@ -1,0 +1,77 @@
+<p class="lead">A feature store rarely has a subscription price. Cloud-native stores bill storage, reads, writes and node-hours; platform stores bundle features into the lakehouse bill; only open-core Hopsworks publishes a per-credit rate. Two dates matter more than any price: Google's legacy Vertex AI Feature Store shuts down on <b>17 February 2027</b>, and <b>Tecton</b> belongs to <b>Databricks</b> since August 2025. For 100 GB online, 1 TB offline and 2,000 CPU-hours a month, the published meters run from <b>about $70 to $431</b>.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>31 December 2026 (KST) · Hopsworks, SageMaker, Vertex AI, Databricks and Tecton pricing pages plus dated November–December 2026 vendor-page readings</dd></div>
+  <div><dt>Hopsworks</dt><dd>Free <b>$0</b> (1 project) · SaaS <b>$0.35/compute credit</b> (≈$0.175/CPU-hour, $0.0175/RAM GB-hour) · online storage <b>$0.50</b>/GB-month · offline <b>$0.03</b>/GB-month · Enterprise custom (on-prem, air-gapped)</dd></div>
+  <div><dt>Amazon SageMaker Feature Store</dt><dd>Storage <b>$0.45</b>/GB-month · writes <b>$1.25</b> per million units · reads <b>$0.25</b> per million units</dd></div>
+  <div><dt>Google Vertex AI Feature Store</dt><dd>Data processing node <b>$0.08</b>/hr · optimised serving node <b>$0.30</b>/hr incl. 200 GB · Bigtable serving node <b>$0.94</b>/hr · BigQuery billed separately · legacy Feature Store closes <b>17 Feb 2027</b></dd></div>
+  <div><dt>Databricks / Tecton / Feast</dt><dd>Databricks Feature Store: no separate price; Jobs Compute on Premium <b>$0.15/DBU</b> + cloud infrastructure · 14-day trial · Tecton: quote only, no free plan, part of Databricks since Aug 2025 · Feast: Apache-2.0, $0 licence</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Meters and published prices</h2>
+<div class="tbl"><table>
+<thead><tr><th>Store</th><th>Pricing unit</th><th>Published rate</th><th>Free tier</th><th>Watch out for</th></tr></thead>
+<tbody>
+<tr><td class="n">Hopsworks SaaS</td><td>Compute credit + storage</td><td>$0.35/credit · $0.50/GB online · $0.03/GB offline</td><td>1 project</td><td>Credits, storage and compute all bill separately</td></tr>
+<tr><td class="n">Amazon SageMaker Feature Store</td><td>GB-month + read/write units</td><td>$0.45/GB-mo · $1.25/M writes · $0.25/M reads</td><td>Free tier terms</td><td>Request volume drives the bill</td></tr>
+<tr><td class="n">Vertex AI Feature Store</td><td>Node-hours</td><td>$0.08 / $0.30 / $0.94 per hour</td><td>None listed; $300 GCP credits</td><td>Serving nodes bill while running; legacy closes 17 Feb 2027</td></tr>
+<tr><td class="n">Databricks Feature Store</td><td>DBUs</td><td>$0.15/DBU Jobs Compute (Premium)</td><td>14-day trial</td><td>Cloud VM and storage on classic compute</td></tr>
+<tr><td class="n">Tecton</td><td>Usage-based quote</td><td>Not published</td><td>None</td><td>Now part of Databricks; new buyers compare Databricks plans</td></tr>
+<tr><td class="n">Feast</td><td>Self-hosted</td><td>$0 licence</td><td>Open source</td><td>You run the infra and online store</td></tr>
+</tbody></table></div>
+<p class="notebox">Node-hour pricing makes Vertex the most sensitive to architecture: an optimised serving node at $0.30 an hour is $219 a month if left on, and Bigtable nodes at $0.94 an hour are $686 a month each before storage. Hopsworks is the only vendor here that publishes a full self-service rate card, which makes it the easiest to model — and the easiest to overspend on compute credits if jobs are not right-sized.</p>
+
+<h2 id="worked">2. Worked: 100 GB online, 1 TB offline, 2,000 CPU-hours a month</h2>
+<div class="tbl"><table>
+<thead><tr><th>Store</th><th>Arithmetic</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">Hopsworks SaaS</td><td>100 GB × $0.50 = $50 · 1,024 GB × $0.03 = $30.72 · 2,000 CPU-h × $0.175 = $350</td><td><b>$430.72</b></td></tr>
+<tr><td class="n">SageMaker Feature Store</td><td>100 GB × $0.45 = $45 · 1,024 GB × $0.45 = $460.80 · 10M writes $12.50 · 50M reads $12.50</td><td><b>$530.80</b> (offline at the same rate)</td></tr>
+<tr><td class="n">Vertex AI, one optimised serving node</td><td>730 h × $0.30 = $219 + BigQuery storage and queries</td><td><b>from $219</b></td></tr>
+<tr><td class="n">Databricks</td><td>300 DBU × $0.15 = $45 (Jobs Compute) + cloud VM/storage</td><td><b>from $45 + cloud</b></td></tr>
+<tr><td class="n">Feast self-hosted</td><td>Online store (Redis) and offline warehouse bills only</td><td><b>$0 licence</b></td></tr>
+</tbody></table></div>
+<p>The offline line is where SageMaker surprises: at $0.45 per GB-month for offline storage as well, a 1 TB feature history is $460 a month on its own, whereas Hopsworks lists offline at $0.03 per GB-month ($30.72 for 1 TB). Teams with large historical feature tables should keep the offline store in their data lake and pay a feature store only for the online serving layer.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>Google Cloud and BigQuery shops</b>: Vertex AI Feature Store, but plan the move now — the legacy store closes 17 February 2027 and new projects must use the BigQuery-native version, with serving nodes billing while they run.</li>
+  <li><b>Databricks estate</b>: use the bundled Feature Store at $0.15 per DBU on Jobs Compute rather than buying another platform; Synced Tables replaced the retired Online Tables in January 2026.</li>
+  <li><b>Python teams wanting a published rate card</b>: Hopsworks ($0.35 per credit, $0.50 per GB online) or Feast if you will run the online store yourself.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does a feature store cost?</summary><p>Cloud-native stores bill per unit rather than per seat: SageMaker Feature Store lists $0.45 per GB-month of storage, $1.25 per million writes and $0.25 per million reads; Vertex AI lists $0.08 to $0.94 per node-hour; Hopsworks charges $0.35 per compute credit with $0.50 per GB-month online and $0.03 offline. Tecton is quoted.</p></details>
+  <details><summary>Is Tecton still sold separately?</summary><p>Tecton publishes no list price and sells usage-based enterprise contracts. Databricks acquired Tecton in August 2025, so new buyers are usually steered toward Databricks plans; there is no free plan to test Tecton without talking to sales.</p></details>
+  <details><summary>What happens to Vertex AI Feature Store in 2027?</summary><p>The legacy Vertex AI Feature Store closes fully on 17 February 2027. New projects should use the BigQuery-native version, where features are defined as views over BigQuery tables and served online by data processing nodes ($0.08/hour), optimised serving nodes ($0.30/hour including 200 GB) or Bigtable nodes ($0.94/hour).</p></details>
+  <details><summary>Is Feast free?</summary><p>Feast is Apache-2.0 open-source software with no licence fee. You pay for the online store (for example Redis) and the offline warehouse, and you carry the operational work of running it. It is the right baseline to price a commercial feature store against.</p></details>
+  <details><summary>Does Databricks charge separately for its Feature Store?</summary><p>No. Databricks Feature Store is part of the lakehouse and billed in Databricks Units: Jobs Compute on Premium lists $0.15 per DBU, with the underlying cloud VMs and storage billed separately on classic compute.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.hopsworks.ai/pricing" target="_blank" rel="noopener nofollow">Hopsworks — Pricing</a><span class="d">Free tier, $0.35 per compute credit, online and offline storage rates</span></li>
+  <li><a class="t" href="https://aws.amazon.com/sagemaker/pricing/" target="_blank" rel="noopener nofollow">Amazon SageMaker — Pricing</a><span class="d">Feature Store storage, read and write unit prices</span></li>
+  <li><a class="t" href="https://cloud.google.com/vertex-ai/pricing" target="_blank" rel="noopener nofollow">Google Cloud — Vertex AI pricing</a><span class="d">Feature Store node-hour rates and legacy shutdown notice</span></li>
+  <li><a class="t" href="https://www.databricks.com/product/pricing" target="_blank" rel="noopener nofollow">Databricks — Pricing</a><span class="d">DBU rates by workload and tier</span></li>
+  <li><a class="t" href="https://www.tecton.ai/" target="_blank" rel="noopener nofollow">Tecton</a><span class="d">Quote-based real-time feature platform, now part of Databricks</span></li>
+  <li><a class="t" href="https://feast.dev/" target="_blank" rel="noopener nofollow">Feast</a><span class="d">Apache-2.0 open-source feature store</span></li>
+  <li><a class="t" href="https://www.serplark.com/blog/best-feature-store-software/" target="_blank" rel="noopener nofollow">Serplark — Feature store software compared, 30 Nov 2026</a><span class="d">Third-party reading of the same Nov 2026 prices and sunset dates</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-ml-experiment-tracking-pricing-wandb-comet-clearml-mlflow-2027.html">ML Experiment Tracking Pricing in 2027: Weights &amp; Biases Pro ($60 flat for 10 seats) vs Comet ($19/user, 1,500 training hours) vs ClearML ($15/user) vs MLflow (free) — and Neptune's Shutdown</a><span class="d">December 2026 list prices: Weights &amp; Biases Free 5 seats and 5 GB, Pro $60/month flat for up to 10 seats and 100 GB (teams under 50 employees), sto…</span></li>
+<li><a class="t" href="en-cloud-data-warehouse-pricing-snowflake-bigquery-clickhouse-databricks-2027.html">Cloud Data Warehouse Pricing in 2027: Snowflake ($2/credit, Gen2 1.35×), BigQuery ($6.25/TiB or $0.04–$0.10/slot-hr), ClickHouse Cloud ($0.2181/unit-hr) and Databricks ($0.15–$0.40/DBU) — 10 TB / 100 TB Scanned Priced</a><span class="d">December 2026 meters converted to dollars: Snowflake credits $2.00 Standard / $3.00 Enterprise / $4.00 Business Critical (AWS US East on-demand), X…</span></li>
+<li><a class="t" href="en-embedding-rerank-api-pricing-cost-per-million-tokens-2026.html">Embedding &amp; Rerank API Pricing in 2026–2027: OpenAI vs Cohere vs Voyage AI vs Jina vs Gemini — Cost per Million Tokens and per Search</a><span class="d">Cheapest embedding tier is $0.02 per million tokens (OpenAI text-embedding-3-small, Voyage-4-lite, Jina v5-text-nano); premium options are $0.12–$0…</span></li>
+<li><a class="t" href="/guides/en/">English guide hub — all 1,276 English guides by cluster</a><span class="d">GPU cloud, LLM API, AI coding agents, RAG and vector databases, MCP and B2B SaaS pricing clusters, plus the latest English guides.</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,276 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,276 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-31 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

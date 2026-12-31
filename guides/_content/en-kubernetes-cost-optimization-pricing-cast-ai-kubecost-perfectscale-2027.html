@@ -1,0 +1,79 @@
+<p class="lead">Kubernetes cost tools price in three completely different units: per managed CPU (Cast AI on AWS Marketplace), per core in a bundle (IBM Kubecost) and per monthly vCPU (PerfectScale). Comparing the headline plans without normalising the unit is how a 320-vCPU cluster looks like a $640-a-month problem on one vendor and a $2,600-a-month problem on another. The free tier is the other dividing line: Kubecost Foundations stops at 250 cores, PerfectScale at 300 vCPU.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>31 December 2026 (KST) · vendor pricing pages and AWS Marketplace listings (read November–December 2026)</dd></div>
+  <div><dt>Cast AI</dt><dd>Free $0 · Cost Monitoring $200/mo · Growth <b>$1,000/mo</b> (4 clusters, 500 CPU) · GrowthPro $1,000 (2,000 CPU) · Enterprise $5,000 · metered <b>$0.00694444</b>/managed CPU-hour ≈ $5.00/CPU per 720 h</dd></div>
+  <div><dt>Cast AI (share model)</dt><dd>Cast AI's own blog describes <b>15–20% of generated savings</b>: a $20,000 cluster bill cut 50% → fee $1,500–$2,000, net savings $8,000–$8,500 · confirm which base your quote uses</dd></div>
+  <div><dt>IBM Kubecost</dt><dd>Foundations <b>free</b> — unlimited clusters to <b>250 cores</b> combined, 15-day retention · Enterprise self-hosted <b>$15,000/yr</b> to 250 cores (IBM listing) · Enterprise Cloud $7,950/yr + $33.40/core overage · contact sales above 250 cores</dd></div>
+  <div><dt>PerfectScale / ScaleOps / OpenCost</dt><dd>PerfectScale Community free to <b>300,000 vCPU-hours</b>/mo · Advanced <b>$2.00</b> per monthly vCPU · Expert <b>$4.00</b> (automation, API, SSO) · ScaleOps quote only · OpenCost free Apache-2.0, needs Prometheus</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Price board by billing unit</h2>
+<div class="tbl"><table>
+<thead><tr><th>Tool</th><th>Billing unit</th><th>Entry</th><th>At 320 vCPU</th><th>What it includes</th></tr></thead>
+<tbody>
+<tr><td class="n">Kubecost Foundations</td><td>Cores (250 cap)</td><td>$0</td><td>Exceeds 250 → Enterprise</td><td>Visibility, allocation, 15-day retention</td></tr>
+<tr><td class="n">IBM Kubecost Enterprise</td><td>250-core bundle</td><td>$15,000/yr ($1,250/mo)</td><td>Quote above 250 cores</td><td>Multi-cluster, unlimited retention, RBAC, GPU</td></tr>
+<tr><td class="n">Cast AI Growth</td><td>Flat + managed CPU</td><td>$1,000/mo + $0.00694444/CPU-hr</td><td>$1,000 + 320 × $5 = <b>$2,600/mo</b></td><td>Automation, rightsizing, bin-packing, spot</td></tr>
+<tr><td class="n">Cast AI Enterprise</td><td>Unlimited CPU</td><td>$5,000/mo</td><td><b>$5,000/mo</b></td><td>Unlimited clusters and CPU</td></tr>
+<tr><td class="n">PerfectScale Advanced</td><td>Monthly vCPU</td><td>$2.00/vCPU</td><td>320 × $2 = <b>$640/mo</b></td><td>CUR, InfraFit, recommendations</td></tr>
+<tr><td class="n">PerfectScale Expert</td><td>Monthly vCPU</td><td>$4.00/vCPU</td><td>320 × $4 = <b>$1,280/mo</b></td><td>Adds automation, public API, SSO</td></tr>
+<tr><td class="n">OpenCost</td><td>Self-hosted</td><td>$0 licence</td><td>$0 + Prometheus storage</td><td>Open-source allocation only</td></tr>
+</tbody></table></div>
+<p class="notebox">Cast AI's listing and its blog describe two commercial models: a flat plan plus a per-managed-CPU meter on AWS Marketplace, and a savings share of roughly 15–20% noted on its site. Neither appears on the pricing page, which is a form. Ask for the fee basis in writing before modelling either. PerfectScale's Advanced and Expert tiers are quote-priced on the site but carry public AWS Marketplace rates, and a 5% grace buffer sits above the purchased vCPU volume.</p>
+
+<h2 id="worked">2. Worked: what a 20-node EKS cluster (320 vCPU) costs a month</h2>
+<div class="tbl"><table>
+<thead><tr><th>Scenario</th><th>Arithmetic</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">Kubecost Foundations, 320 cores</td><td>250-core cap exceeded → Enterprise</td><td>Quote ($15,000/yr is the 250-core anchor)</td></tr>
+<tr><td class="n">PerfectScale Advanced</td><td>320 vCPU × $2.00</td><td><b>$640</b></td></tr>
+<tr><td class="n">PerfectScale Expert</td><td>320 vCPU × $4.00</td><td><b>$1,280</b></td></tr>
+<tr><td class="n">Cast AI Growth, per-CPU meter</td><td>$1,000 + 320 × $5.00</td><td><b>$2,600</b></td></tr>
+<tr><td class="n">Cast AI savings share at 17.5%</td><td>17.5% of $4,000 measured savings</td><td><b>$700</b></td></tr>
+<tr><td class="n">OpenCost self-hosted</td><td>Licence $0 + ~$30 Prometheus volume</td><td><b>about $30</b></td></tr>
+</tbody></table></div>
+<p>Under the per-CPU basis the fee is set by how much infrastructure you run, not by how much waste existed, so an already-efficient cluster pays the same as a wasteful one. Under the savings-share basis the fee only exists if the tool finds money, but the definition of the baseline is the whole contract. Overprovisioned clusters clear the per-CPU bar easily; lean ones usually do not.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>Need visibility and chargeback first</b>: Kubecost Foundations while you stay under 250 cores, then Enterprise or OpenCost on your own Prometheus once the core count grows.</li>
+  <li><b>Want automation to act on waste</b>: Cast AI or PerfectScale Expert. Get the fee basis in writing — flat plus per-CPU, or a share of measured savings — and model both against your expected savings rate.</li>
+  <li><b>Regulated or air-gapped clusters</b>: a savings-share or per-vCPU contract with a self-hosted data plane beats any per-attachment SaaS plan, because the price does not grow with node count.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Cast AI cost?</summary><p>Cast AI's pricing page is a quote form. Its EKS listing on AWS Marketplace prices Growth at $1,000 a month up to 4 clusters and 500 CPUs plus $0.00694444 per managed CPU-hour (about $5 per CPU for a 720-hour month), Enterprise at $5,000 a month, and Cost Monitoring at $200. Cast AI's own blog also describes a savings share of roughly 15–20% of generated savings, so confirm which basis your order form uses.</p></details>
+  <details><summary>Is Kubecost free?</summary><p>IBM Kubecost Foundations is free for unlimited clusters up to 250 cores combined, with unlimited users and 15-day metric retention. Above 250 cores, Enterprise Self-hosted and Enterprise Cloud are quoted; the IBM AWS Marketplace listing shows $15,000 for 12 months up to 250 cores for self-hosted and $7,950 plus $33.40 per core overage for Cloud.</p></details>
+  <details><summary>How does PerfectScale price?</summary><p>By monthly vCPU consumption. Community is free up to 300,000 vCPU-hours a month (about 300 vCPU), Advanced is $2.00 per monthly vCPU and Expert $4.00, which adds automation, public API and SSO. Advanced and Expert are quoted on the site and metered hourly on AWS Marketplace, with a 5% grace buffer.</p></details>
+  <details><summary>What is a vCPU-hour on a Kubernetes bill?</summary><p>It is one vCPU core running for one hour. A 20-node cluster with 16 vCPU per node has 320 cores, which is about 233,600 vCPU-hours across a 730-hour month. PerfectScale's free tier stops at 300,000 vCPU-hours, so a cluster that size fits for one month only if average utilisation stays low.</p></details>
+  <details><summary>Is OpenCost a real alternative?</summary><p>It is free Apache-2.0 software that allocates Kubernetes costs from your own Prometheus data, with no licence fee. You pay for the Prometheus storage and the engineering time to run it, and you get allocation, not automated rightsizing or spot orchestration.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://cast.ai/pricing/" target="_blank" rel="noopener nofollow">Cast AI — Pricing</a><span class="d">Quote-request form; figures sit on the AWS Marketplace listing and the vendor blog</span></li>
+  <li><a class="t" href="https://www.kubecost.com/pricing/" target="_blank" rel="noopener nofollow">IBM Kubecost — Pricing</a><span class="d">Foundations free to 250 cores, Enterprise self-hosted and Cloud by quote</span></li>
+  <li><a class="t" href="https://www.perfectscale.io/pricing" target="_blank" rel="noopener nofollow">PerfectScale — Pricing</a><span class="d">Free to 300 vCPU, Advanced and Expert per monthly vCPU</span></li>
+  <li><a class="t" href="https://aws.amazon.com/marketplace/pp/prodview-pdvno3f3xmkek" target="_blank" rel="noopener nofollow">PerfectScale on AWS Marketplace</a><span class="d">$2.00 and $4.00 per monthly vCPU metering, 5% grace buffer</span></li>
+  <li><a class="t" href="https://aws.amazon.com/marketplace/pp/prodview-vtvxyzbzs3huy" target="_blank" rel="noopener nofollow">Cast AI on AWS Marketplace</a><span class="d">Growth $1,000/mo, Enterprise $5,000/mo, per-CPU meter</span></li>
+  <li><a class="t" href="https://scaleops.com/pricing/" target="_blank" rel="noopener nofollow">ScaleOps — Pricing</a><span class="d">Custom quote only</span></li>
+  <li><a class="t" href="https://opencost.io/" target="_blank" rel="noopener nofollow">OpenCost</a><span class="d">Apache-2.0 Kubernetes cost allocation, self-hosted</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-managed-kubernetes-control-plane-pricing-eks-gke-aks-doks-civo-2027.html">Managed Kubernetes Pricing in 2027: EKS and GKE at $0.10/cluster-hour, AKS Free/Standard, DigitalOcean Free ($40 HA) and Civo Free — 3 Nodes Cost $65 to $164 a Month</a><span class="d">December 2026 control-plane prices. Amazon EKS is $0.10 per cluster-hour (about $73 a month) on standard Kubernetes support and $0.60 (about $438)…</span></li>
+<li><a class="t" href="en-aws-nat-gateway-public-ipv4-load-balancer-hidden-costs-2027.html">AWS Networking Costs in 2027: NAT Gateway ($0.045/hr + $0.045/GB), Public IPv4 ($0.005/hr) and Load Balancers ($16.43–$18.25 for Zero Traffic) — a 3-AZ Cluster Pays $184 Before Traffic</a><span class="d">$0.045 per NAT-gateway hour plus $0.045 per GB processed, billed whether or not traffic flows; a regional NAT across three availability zones bills…</span></li>
+<li><a class="t" href="en-aws-savings-plans-vs-azure-reservations-vs-gcp-cud-2027.html">Commitment Discounts in 2027: AWS Savings Plans (median 27.4% at 1 year, 50.0% at 3) vs Azure (32.0% / 53.4%) vs GCP CUDs (up to 55–70%) — What Flexibility Costs</a><span class="d">List prices do not decide a cloud bill; commitments do. On AWS, Compute Savings Plans take a median 27.4% off on-demand at one year and 50.0% at th…</span></li>
+<li><a class="t" href="/guides/en/">English guide hub — all 1,276 English guides by cluster</a><span class="d">GPU cloud, LLM API, AI coding agents, RAG and vector databases, MCP and B2B SaaS pricing clusters, plus the latest English guides.</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,276 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,276 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-31 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

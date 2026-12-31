@@ -1,0 +1,78 @@
+<p class="lead">For the same 2 vCPU, 8 GiB and 50 GB MySQL database, the three hyperscalers land within about 20% of each other on list price: <b>Cloud SQL $109.68</b>, <b>RDS for MySQL $122.64</b> plus storage, and <b>Azure Flexible Server $130.58</b>. Aurora sits a tier above at <b>$218.70</b> for twice the memory, because its storage and I/O are metered separately. The surprise is in the small tiers, where a burstable instance costs less than $50 a month.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>31 December 2026 (KST) · AWS RDS for MySQL and Aurora pricing, Google Cloud SQL pricing, Azure Database for MySQL pricing, DigitalOcean pricing (us-east-1, us-central1, East US; 730 hours)</dd></div>
+  <div><dt>Amazon RDS for MySQL</dt><dd>db.t4g.micro <b>$0.016/h</b> ($11.68/mo; Multi-AZ $23.36) · db.t4g.medium $47.45 · db.m7g.large (2 vCPU, 8 GiB) <b>$0.168/h</b> = $122.64 · db.m7g.xlarge $246.01 · CPU credits $0.075/vCPU-h above baseline</dd></div>
+  <div><dt>Aurora MySQL</dt><dd>db.r6i.large (2 vCPU, 16 GiB) <b>$0.29/h</b> = $211.70/mo · Aurora Standard storage $0.10/GB-month · I/O $0.20 per million requests (Standard)</dd></div>
+  <div><dt>Cloud SQL for MySQL</dt><dd>Enterprise, us-central1: vCPU <b>$0.0413/h</b> · RAM $0.007/GiB-h · SSD $0.17/GB-month · db-f1-micro $0.0105/h (no SLA) · 2 vCPU/8 GiB/50 GB = <b>$109.68</b>/mo</dd></div>
+  <div><dt>Azure Database for MySQL</dt><dd>Flexible Server East US: D2ds v4 (2 vCore, 8 GiB) <b>$124.83</b>/mo · storage $0.115/GB-month · D4ds v4 (4 vCore, 16 GiB) $249.66/mo · Burstable B2s $0.068/h ($49.64/mo)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. List price for three common shapes</h2>
+<div class="tbl"><table>
+<thead><tr><th>Service and shape</th><th>Hourly</th><th>Monthly (730 h)</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="n">RDS MySQL db.t4g.micro (1 GiB)</td><td>$0.016</td><td><b>$11.68</b></td><td>Multi-AZ $23.36; CPU credits $0.075/vCPU-h</td></tr>
+<tr><td class="n">RDS MySQL db.t4g.medium (2 vCPU, 4 GiB)</td><td>$0.065</td><td>$47.45</td><td>Burst unlimited mode; storage extra</td></tr>
+<tr><td class="n">RDS MySQL db.m7g.large (2 vCPU, 8 GiB)</td><td>$0.168</td><td><b>$122.64</b></td><td>Plus gp3 storage from $0.115/GB-month</td></tr>
+<tr><td class="n">Aurora MySQL db.r6i.large (2 vCPU, 16 GiB)</td><td>$0.29</td><td><b>$211.70</b></td><td>Plus $0.10/GB-month storage and $0.20/million I/O</td></tr>
+<tr><td class="n">Cloud SQL MySQL 2 vCPU + 4 GiB (zonal)</td><td>$0.1106</td><td>$80.74</td><td>SSD $0.17/GB-month separate; shared-core $0.0105/h</td></tr>
+<tr><td class="n">Cloud SQL MySQL 2 vCPU + 8 GiB (zonal)</td><td>$0.1386</td><td><b>$101.18</b> compute, $109.68 with 50 GB SSD</td><td>Enterprise edition, Americas</td></tr>
+<tr><td class="n">Azure MySQL Flexible D2ds v4 (2 vCore, 8 GiB)</td><td>$0.171</td><td>$124.83 compute, $130.58 with 50 GB</td><td>Storage $0.115/GB-month</td></tr>
+<tr><td class="n">Azure MySQL Flexible B1ms (1 vCore, 2 GiB)</td><td>—</td><td>$12.41</td><td>Burstable, storage extra</td></tr>
+</tbody></table></div>
+<p class="notebox">Aurora's instance price is not its bill: add $0.10 per GB-month for storage and $0.20 per million I/O requests on Aurora Standard, or choose I/O-Optimized if the I/O line gets large. RDS for MySQL bills EBS storage on top of the instance, and T4g and T3 instances run in Unlimited mode, so credit burn above baseline is charged at $0.075 per vCPU-hour across all Regions.</p>
+
+<h2 id="worked">2. Worked: 2 vCPU, 8 GiB, 50 GB SSD, 10 million I/O a month</h2>
+<div class="tbl"><table>
+<thead><tr><th>Service</th><th>Compute</th><th>Storage</th><th>Other</th><th>Total</th></tr></thead>
+<tbody>
+<tr><td class="n">RDS MySQL db.m7g.large</td><td>$122.64</td><td>50 GB gp3 ≈ $4–$6</td><td>Backups inside free window</td><td><b>≈ $127</b></td></tr>
+<tr><td class="n">Aurora MySQL db.r6i.large</td><td>$211.70</td><td>$5.00</td><td>10M I/O × $0.20 = $2.00</td><td><b>$218.70</b></td></tr>
+<tr><td class="n">Cloud SQL MySQL 2 vCPU / 8 GiB</td><td>$101.18</td><td>$8.50 (50 GB × $0.17)</td><td>—</td><td><b>$109.68</b></td></tr>
+<tr><td class="n">Azure MySQL Flexible D2ds v4</td><td>$124.83</td><td>$5.75</td><td>—</td><td><b>$130.58</b></td></tr>
+<tr><td class="n">DigitalOcean MySQL 4 GiB / 2 vCPU</td><td>$60.90</td><td>Included</td><td>Single node</td><td><b>$60.90</b></td></tr>
+</tbody></table></div>
+<p>For a steady small database with predictable I/O, the difference between Cloud SQL and Azure comes down to a few dollars a month and is usually decided by the cloud the application already runs on. Aurora earns its premium only when you need read replicas that scale, fast failover or I/O-Optimized storage; for a single 2 vCPU instance it is the most expensive line in the table.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>Already on AWS with steady load</b>: RDS for MySQL on Graviton (m7g) with a purchased Savings Plan or Reserved Instance, which is where the 30–50% discounts sit.</li>
+  <li><b>Existing Google Cloud estate</b>: Cloud SQL Enterprise at $109.68 for the same shape, and skip shared-core instances for anything with an SLA.</li>
+  <li><b>Small side project or staging</b>: db.t4g.micro at $11.68 or Azure Burstable B1ms at $12.41 is enough; a $60 DigitalOcean node covers a single-node small production database.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does a 2 vCPU, 8 GiB MySQL database cost in the cloud?</summary><p>At December 2026 list prices with 50 GB SSD: Cloud SQL for MySQL is $109.68 a month, RDS for MySQL db.m7g.large about $127 with gp3 storage, and Azure Database for MySQL Flexible Server D2ds v4 $130.58. Aurora MySQL db.r6i.large with 16 GiB is $218.70 including 50 GB and 10 million I/O.</p></details>
+  <details><summary>Why is Aurora MySQL more expensive than RDS for MySQL?</summary><p>Aurora decouples storage and charges for it separately: the db.r6i.large instance is $0.29 an hour ($211.70 a month) and storage is $0.10 per GB-month plus $0.20 per million I/O requests on Aurora Standard. In return you get a distributed storage layer, faster failover and read replicas that share the same volume.</p></details>
+  <details><summary>Do T4g and T3 instances on RDS for MySQL have hidden charges?</summary><p>Yes. They run in Unlimited mode, so when average CPU utilisation over a rolling 24-hour window exceeds the baseline, CPU credits are charged at $0.075 per vCPU-hour across all Regions and are not covered by Reserved Instances. Watch the CreditBalance metric on bursty workloads.</p></details>
+  <details><summary>Is Cloud SQL's shared-core db-f1-micro production-ready?</summary><p>Google lists db-f1-micro at $0.0105 an hour and db-g1-small at $0.035, but shared-core machine types carry no SLA. Use them for development and staging; production instances should be dedicated-core Enterprise or Enterprise Plus.</p></details>
+  <details><summary>What does storage add to Azure Database for MySQL Flexible Server?</summary><p>Storage is $0.115 per GB-month in East US, so 50 GB is $5.75 on top of the compute price. For D2ds v4 that takes the monthly total from $124.83 to $130.58, and backups beyond the free allowance, high availability and additional IOPS are extra.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aws.amazon.com/rds/mysql/pricing/" target="_blank" rel="noopener nofollow">AWS — RDS for MySQL pricing</a><span class="d">On-demand instance hours, T4g/T3 credit pricing, storage and backups</span></li>
+  <li><a class="t" href="https://aws.amazon.com/rds/aurora/pricing/" target="_blank" rel="noopener nofollow">AWS — Aurora pricing</a><span class="d">db.r6i.large example, Aurora Standard storage and I/O rates</span></li>
+  <li><a class="t" href="https://cloud.google.com/sql/pricing" target="_blank" rel="noopener nofollow">Google Cloud — Cloud SQL pricing</a><span class="d">Enterprise vCPU/memory hours, SSD per GB-month, shared-core instance prices</span></li>
+  <li><a class="t" href="https://azure.microsoft.com/en-us/pricing/details/mysql/flexible-server/" target="_blank" rel="noopener nofollow">Microsoft Azure — MySQL Flexible Server pricing</a><span class="d">Burstable and General Purpose compute, storage and backup rates</span></li>
+  <li><a class="t" href="https://www.digitalocean.com/pricing/managed-databases" target="_blank" rel="noopener nofollow">DigitalOcean — Managed Databases pricing</a><span class="d">Flat monthly MySQL node prices</span></li>
+  <li><a class="t" href="https://codewithsql.com/cloud-databases/mysql/managed-mysql" target="_blank" rel="noopener nofollow">CodeWithSQL — Managed MySQL compared (checked 8 Oct 2026)</a><span class="d">Third-party worked examples at the same list prices</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-managed-postgres-neon-supabase-aurora-serverless-v2-2026.html">Neon vs Supabase vs Aurora Serverless v2 vs Cloud SQL in 2026: Scale-to-Zero, Storage, Pooling and Real Monthly Cost</a><span class="d">Dec 2026 rates: Neon Launch $0.106/CU-hr, Scale $0.222/CU-hr, storage $0.35/GB-mo, 5-min idle suspend; Supabase Pro $25 incl. $10 compute credit, M…</span></li>
+<li><a class="t" href="en-serverless-edge-database-pricing-planetscale-turso-cockroachdb-neon-2027.html">Serverless and Edge Database Pricing in 2027: Neon ($0.106/CU-hr), PlanetScale Postgres ($5/mo), Turso ($4.99/mo) and CockroachDB Continuum ($0.092/vCPU-hr) — Idle, Small and Growing Bills</a><span class="d">December 2026 rates: Neon Free 100 projects with 100 CU-hours each, Launch $0.106/CU-hr, Scale $0.222/CU-hr, storage $0.35/GB-month, sleeps after 5…</span></li>
+<li><a class="t" href="en-managed-redis-korea-onpod-upstash-elasticache-pricing-2027.html">Managed Redis Pricing in Korea (2027): OnPod Seoul vs Upstash vs Redis Cloud vs AWS ElastiCache on 1 GB and 50M Commands</a><span class="d">OnPod Redis in Seoul costs ₩23,625/month incl. VAT for 1 GB (Dev 256 MB free), is internal-only with AOF but no automatic backups and rejects write…</span></li>
+<li><a class="t" href="/guides/en/">English guide hub — all 1,276 English guides by cluster</a><span class="d">GPU cloud, LLM API, AI coding agents, RAG and vector databases, MCP and B2B SaaS pricing clusters, plus the latest English guides.</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,276 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,276 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-31 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

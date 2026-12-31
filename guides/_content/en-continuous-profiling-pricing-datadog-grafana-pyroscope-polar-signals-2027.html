@@ -1,0 +1,78 @@
+<p class="lead">Continuous profiling records where CPU and memory are actually spent, with about 2% overhead, and it is the cheapest piece of observability you can add — or it can cost more than your APM bill, depending on the meter. <b>Datadog</b> charges $19 per profiled host a month and bundles it into APM Enterprise at $40 (APM Pro is $35). <b>Grafana Cloud Profiles</b> gives 50 GB a month free and then bills per GB. <b>Polar Signals</b> charges $50 per 100 million samples. <b>Sentry</b> bills $0.0315 per hour profiled. For 50 hosts the spread is <b>about $66 to $1,150 a month</b>.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>31 December 2026 (KST) · Datadog, Grafana, Polar Signals and Sentry pricing pages (Dec 2026)</dd></div>
+  <div><dt>Datadog</dt><dd>Continuous Profiler <b>$19</b> per profiled host/mo billed annually ($23 month-to-month) · Fargate $1.20/task/mo ($1.40) · containers <b>$2</b>/container/mo or $0.004/container-hour on demand · included in APM Enterprise <b>$40</b>/host/mo (APM Pro $35, $42 monthly) · RUM profiling $3 per 1,000 sessions</dd></div>
+  <div><dt>Grafana Cloud Profiles</dt><dd>Always free: <b>50 GB ingested/mo</b>, 14-day retention, community support · Pro from <b>$19/mo</b> platform fee — 50 GB included then usage-based (starts at $0.05/GB processed, $0.40/GB written, $0.10/GB retained), 30-day retention · Enterprise from <b>$25,000/yr</b> commit · Grafana Pyroscope OSS self-hosted free</dd></div>
+  <div><dt>Polar Signals Cloud</dt><dd>14-day free trial (Pro features, rate-limited) · Pro <b>$50 per 100 million samples/mo</b>, pay-as-you-go · CPU/Memory/GPU profiling, MCP and IDE integrations, unlimited collaborators, 30-day retention, SSO, SOC 2 Type 2 · Enterprise custom · average 1 vCPU produces about 6M samples a month</dd></div>
+  <div><dt>Sentry</dt><dd>Continuous Profiling <b>$0.0315/hour</b>, 0 hours included on Team ($29/mo monthly, $26 annual) and Business ($89/mo, $80 annual) · UI Profiling $0.25/hour · errors 5,000 free Developer, 50,000 on Team</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Meters compared</h2>
+<div class="tbl"><table>
+<thead><tr><th>Tool</th><th>Pricing unit</th><th>Rate</th><th>Free allowance</th><th>Retention</th></tr></thead>
+<tbody>
+<tr><td class="n">Datadog standalone</td><td>Profiled host/month</td><td><b>$19</b> annual ($23 monthly)</td><td>None</td><td>Profiles in APM</td></tr>
+<tr><td class="n">Datadog APM Enterprise</td><td>APM host/month</td><td>$40 annual ($48 monthly)</td><td>None</td><td>Includes profiler + APM</td></tr>
+<tr><td class="n">Datadog containers</td><td>Container/month</td><td>$2 ($0.004/hr on demand)</td><td>None</td><td>—</td></tr>
+<tr><td class="n">Grafana Cloud Profiles</td><td>GB ingested, written, retained</td><td>from $0.05–$0.40/GB</td><td><b>50 GB/month</b></td><td>14 days free, 30 days Pro</td></tr>
+<tr><td class="n">Polar Signals</td><td>Samples per month</td><td><b>$50 per 100M</b></td><td>14-day trial</td><td>30 days Pro</td></tr>
+<tr><td class="n">Sentry</td><td>Hours profiled</td><td><b>$0.0315/hour</b></td><td>0 hours</td><td>Plan retention</td></tr>
+<tr><td class="n">Grafana Pyroscope OSS</td><td>Self-hosted</td><td>$0 licence</td><td>Open source</td><td>Your storage</td></tr>
+</tbody></table></div>
+<p class="notebox">Datadog's per-host meter is simple but ignores how much you profile: 200 containers on a host-still-priced plan cost $2 each ($400) where one host is $19. Polar Signals bills by samples, and because a vCPU produces roughly 6 million samples a month, 100 million samples is about 16 vCPU-months — so the same $50 buys very different coverage depending on CPU count, not host count. Grafana's ingest meter is the only one where you can start at $0 up to 50 GB a month.</p>
+
+<h2 id="worked">2. Worked: 50 hosts, 730 hours a month, about 20 GB of profile data each</h2>
+<div class="tbl"><table>
+<thead><tr><th>Tool</th><th>Arithmetic</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">Grafana Cloud Profiles (1,000 GB ingested)</td><td>$19 + 950 GB × $0.05 ≈ $47.50 (plus write/retain rates)</td><td><b>from ≈ $66</b></td></tr>
+<tr><td class="n">Polar Signals (50 hosts × 6M samples = 300M samples)</td><td>3 × $50</td><td><b>$150</b></td></tr>
+<tr><td class="n">Datadog standalone</td><td>50 × $19</td><td><b>$950</b></td></tr>
+<tr><td class="n">Datadog APM Enterprise upgrade</td><td>50 × $40 = $2,000 vs APM Pro 50 × $35 = $1,750</td><td><b>+$250/mo for the profiler</b></td></tr>
+<tr><td class="n">Sentry Continuous Profiling</td><td>50 × 730 h × $0.0315</td><td><b>$1,149.75</b></td></tr>
+<tr><td class="n">Grafana Pyroscope self-hosted</td><td>Licence $0 + object storage and compute</td><td><b>Infrastructure only</b></td></tr>
+</tbody></table></div>
+<p>At 50 hosts the same profiling capability ranges from about $66 to $1,150 a month. If you already pay for Datadog APM, the cheapest way to add the profiler is to move hosts from APM Pro ($35) to APM Enterprise ($40): the incremental cost is $5 per host ($250 for 50) rather than $19. Those on Grafana Cloud's free tier pay nothing until ingestion passes 50 GB — and profile data is small compared with logs.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>Already on Datadog APM</b>: upgrade hosts to APM Enterprise ($40 vs $35) for the profiler at a $5 incremental cost; standalone profiling is $19 per host a month if you are not on APM.</li>
+  <li><b>Cost-sensitive or Grafana-based</b>: Grafana Cloud Profiles — 50 GB ingested free, Pro from $19 a month, or self-host Grafana Pyroscope for the price of object storage.</li>
+  <li><b>Sample-based or GPU workloads</b>: Polar Signals at $50 per 100 million samples with 30-day retention and GPU profiling, or Sentry at $0.0315 per hour if you already report errors there.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does Datadog Continuous Profiler cost?</summary><p>Standalone it is $19 per profiled host a month billed annually ($23 month-to-month), $1.20 per Fargate task a month ($1.40 monthly) and $2 per profiled container a month (or $0.004 per container-hour on demand). It is included in APM Enterprise at $40 per APM host a month ($48 monthly) against APM Pro at $35 ($42).</p></details>
+  <details><summary>Is Grafana Cloud profiling free?</summary><p>The free tier includes 50 GB of profiles ingested a month with 14-day retention and community support. The Pro plan starts at $19 a month and includes 50 GB, then bills usage-based rates starting at $0.05 per GB processed, $0.40 per GB written and $0.10 per GB retained, with 30 days of retention. Enterprise starts at a $25,000 a year commit.</p></details>
+  <details><summary>How does Polar Signals price?</summary><p>Polar Signals Cloud is $50 per 100 million samples a month on a pay-as-you-go basis, with a 14-day free trial, 30-day retention, unlimited collaborators, SSO and SOC 2 Type 2. One vCPU produces about 6 million samples a month on average, so 100 million samples is roughly 16 vCPU-months.</p></details>
+  <details><summary>What does Sentry charge for profiling?</summary><p>Continuous Profiling is $0.0315 per hour on top of the plan, with zero hours included on both Team ($29 a month monthly, $26 annual) and Business ($89 monthly, $80 annual). UI Profiling is $0.25 per hour. Fifty hosts profiled around the clock is 36,500 hours, about $1,150 a month.</p></details>
+  <details><summary>Is there an open-source continuous profiler?</summary><p>Yes. Grafana Pyroscope is open source and can be self-hosted at no licence fee, and Datadog's profiler, Polar Signals and Grafana Cloud are built on similar eBPF or agent-based collection. Self-hosting costs object storage, compute and the engineering time to operate it.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://www.datadoghq.com/pricing/" target="_blank" rel="noopener nofollow">Datadog — Pricing</a><span class="d">Continuous Profiler per host, Fargate task, container and APM bundling</span></li>
+  <li><a class="t" href="https://grafana.com/pricing/" target="_blank" rel="noopener nofollow">Grafana — Pricing</a><span class="d">Profiles free 50 GB, Pro usage rates, Enterprise commit</span></li>
+  <li><a class="t" href="https://www.polarsignals.com/pricing" target="_blank" rel="noopener nofollow">Polar Signals — Pricing</a><span class="d">$50 per 100M samples, 30-day retention, 14-day trial</span></li>
+  <li><a class="t" href="https://sentry.io/pricing/" target="_blank" rel="noopener nofollow">Sentry — Pricing</a><span class="d">Continuous Profiling $0.0315/hour, plan quotas</span></li>
+  <li><a class="t" href="https://grafana.com/oss/pyroscope/" target="_blank" rel="noopener nofollow">Grafana Pyroscope</a><span class="d">Open-source continuous profiling database</span></li>
+  <li><a class="t" href="https://www.polarsignals.com/blog/posts/2025/04/09/updated-pricing" target="_blank" rel="noopener nofollow">Polar Signals — Sample-based pricing note, 9 Apr 2025</a><span class="d">Why pricing moved from GB to samples, and the 6M samples per vCPU figure</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-error-tracking-apm-pricing-sentry-datadog-new-relic-grafana-2027.html">Error Tracking and APM Pricing in 2027: Sentry ($26), Datadog ($15/host + $31 APM), New Relic ($0.40/GB) and Grafana Cloud ($19 + usage) — A 50-Node Bill ($3,216 vs $4,650 vs $6,650)</a><span class="d">December 2026 list prices: Sentry Developer free (5,000 errors), Team $26/mo annual ($29 monthly) for 50,000 errors, 5M spans, 50 replays and 5 GB…</span></li>
+<li><a class="t" href="en-log-management-pricing-datadog-better-stack-axiom-grafana-cloud-2027.html">Log Management Pricing in 2027: Axiom ($25 + 1 TB), Better Stack ($0.15/GB), Grafana Cloud ($0.55/GB) and Datadog ($0.10/GB + $1.70 per Million Indexed) — 200 GB Costs $28 to $360</a><span class="d">December 2026 list prices. Axiom: Personal free with 500 GB ingested and 30-day retention, Axiom Cloud $25 a month with 1 TB of data loading includ…</span></li>
+<li><a class="t" href="en-aws-cloudwatch-vs-google-cloud-monitoring-vs-azure-monitor-pricing-2027.html">Native Cloud Observability Pricing in 2027: CloudWatch ($0.50/GB logs), Google Cloud Logging ($0.50/GiB) and Azure Monitor ($2.30/GB Analytics, $0.50 Basic, $0.05 Auxiliary) — 1 TB of Logs Costs $50 to $2,300</a><span class="d">December 2026 list prices in US regions. AWS CloudWatch: application and custom logs $0.50 per GB ingested, vended logs $0.50 per GB falling to $0.…</span></li>
+<li><a class="t" href="/guides/en/">English guide hub — all 1,276 English guides by cluster</a><span class="d">GPU cloud, LLM API, AI coding agents, RAG and vector databases, MCP and B2B SaaS pricing clusters, plus the latest English guides.</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,276 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,276 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-31 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

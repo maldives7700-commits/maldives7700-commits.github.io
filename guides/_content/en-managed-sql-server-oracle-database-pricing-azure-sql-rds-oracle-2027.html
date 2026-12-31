@@ -1,0 +1,79 @@
+<p class="lead">Managed SQL Server and Oracle are the premium end of cloud databases because the software licence is baked into the per-hour price. On AWS, <b>RDS for SQL Server Standard (licence included)</b> is $0.977 an hour for a 2 vCPU db.m6i.large ($713.21 a month, Multi-AZ $1,426.42) and $1.224 for 4 vCPU ($893.52). On Azure, <b>SQL Database General Purpose</b> is about $0.30 an hour for the 2 vCore compute meter plus a per-vCore licence, $222–$368 a month. On Google Cloud, <b>Cloud SQL for SQL Server Enterprise</b> adds $0.47 per core-hour of licence with a four-core minimum. Oracle's <b>Autonomous AI Database</b> is billed in ECPUs at $0.336 per ECPU-hour (minimum 2 ECPUs) on the transaction-processing workload.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>31 December 2026 (KST) · AWS RDS for SQL Server pricing, Azure SQL Database pricing, Google Cloud SQL pricing and Oracle Autonomous AI Database ECPU FAQ (Jul 2026) with dated readings Dec 2026</dd></div>
+  <div><dt>RDS for SQL Server</dt><dd>License Included Standard, us-east-1: db.m6i.large (2 vCPU, 8 GiB) <b>$0.977/h</b> = $713.21/mo Single-AZ; Multi-AZ <b>$1.954/h</b> = $1,426.42 · db.m6i.xlarge (4 vCPU, 16 GiB) <b>$1.224/h</b> = $893.52 · Web db.m6i.large $0.311/h = $227.03 · gp3 storage $0.115/GB-mo Single-AZ, $0.23 Multi-AZ · BYOM available with Software Assurance</dd></div>
+  <div><dt>Azure SQL Database / MI</dt><dd>General Purpose, East US (licence included): 2 vCores = $0.304434/h compute + 2 × ~$0.099966/h licence ≈ $0.504366/h = <b>$368.19/mo</b> · compute only under Azure Hybrid Benefit <b>$222.24/mo</b> · SQL Managed Instance GP 4 vCores ≈ $1.008736/h = <b>$736.38/mo</b> · storage $0.115/GB-mo</dd></div>
+  <div><dt>Cloud SQL for SQL Server</dt><dd>Enterprise edition, us-central1: vCPU <b>$0.0413/h</b> · memory $0.007/GiB-h · licence per core-hour: Enterprise <b>$0.47</b>, Standard <b>$0.13</b>, Web $0.01134, Express $0 · <b>four-core minimum</b> per instance (sub-4 vCPU charged 4× licence) · no BYOL · CUDs apply to compute, not licence</dd></div>
+  <div><dt>Oracle Autonomous AI Database</dt><dd>Serverless ECPU pricing: Transaction Processing and Lakehouse <b>$0.336 per ECPU-hour</b> · JSON Database and APEX $0.0807 · BYOL $0.0807 (up to 8 ECPUs per Processor EE licence, 16 per SE) · minimum <b>2 ECPUs</b> · storage $0.1156/GB-month (min 20 GB; Lakehouse $0.0244) · backup $0.0244/GB-month · OCPU retired, ECPU default since 2024</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Price board for a small production database</h2>
+<div class="tbl"><table>
+<thead><tr><th>Service</th><th>Shape</th><th>Hourly</th><th>Monthly (730 h)</th><th>Licence model</th></tr></thead>
+<tbody>
+<tr><td class="n">RDS SQL Server Web</td><td>db.m6i.large 2 vCPU, 8 GiB</td><td>$0.311</td><td><b>$227.03</b></td><td>Licence included (Web)</td></tr>
+<tr><td class="n">RDS SQL Server Standard</td><td>db.m6i.large 2 vCPU, 8 GiB, Single-AZ</td><td>$0.977</td><td><b>$713.21</b></td><td>Licence included</td></tr>
+<tr><td class="n">RDS SQL Server Standard</td><td>same, Multi-AZ</td><td>$1.954</td><td><b>$1,426.42</b></td><td>Licence included</td></tr>
+<tr><td class="n">RDS SQL Server Standard</td><td>db.m6i.xlarge 4 vCPU, 16 GiB, Single-AZ</td><td>$1.224</td><td><b>$893.52</b></td><td>Licence included</td></tr>
+<tr><td class="n">Azure SQL Database GP</td><td>2 vCores (compute + licence)</td><td>≈$0.504</td><td><b>$368.19</b></td><td>Licence included ($222.24 with AHB)</td></tr>
+<tr><td class="n">Azure SQL Managed Instance GP</td><td>4 vCores</td><td>≈$1.009</td><td><b>$736.38</b></td><td>Licence included</td></tr>
+<tr><td class="n">Cloud SQL SQL Server</td><td>4 vCPU, 16 GiB, Standard</td><td>≈$0.82 + storage</td><td><b>$599</b> incl 100 GB SSD</td><td>Licence added per core-hour</td></tr>
+<tr><td class="n">Oracle Autonomous AI Database</td><td>2 ECPU ATP + 20 GB</td><td>$0.672 + storage</td><td><b>$492.87</b></td><td>ECPU, licence included</td></tr>
+</tbody></table></div>
+<p class="notebox">Three pricing traps sit in this table. First, Google's four-core licence minimum: an instance with fewer than four vCPUs is still billed for four licences, so a 2 vCore Cloud SQL SQL Server instance pays 4 × $0.13 an hour. Second, RDS Single-AZ has no standby: AWS's Multi-AZ doubles the rate, so the fair comparison is RDS Multi-AZ ($1,426.42) against Azure SQL Database, whose high availability is built in. Third, Oracle's ECPU is the only billing metric for new databases since 2024, with 2 ECPU minimum ($0.672 an hour on Transaction Processing).</p>
+
+<h2 id="worked">2. Worked: 4 vCPU, 16 GiB, 100 GB storage</h2>
+<div class="tbl"><table>
+<thead><tr><th>Option</th><th>Compute</th><th>Storage</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">RDS SQL Server Standard db.m6i.xlarge Single-AZ</td><td>$893.52</td><td>100 GB gp3 × $0.115 = $11.50</td><td><b>$905.02</b></td></tr>
+<tr><td class="n">RDS SQL Server Standard Multi-AZ</td><td>$1,784.04</td><td>100 GB × $0.23 = $23.00</td><td><b>$1,807.04</b></td></tr>
+<tr><td class="n">Azure SQL Database GP 4 vCore (licence included)</td><td>≈ $736</td><td>$11.50</td><td><b>≈ $748</b></td></tr>
+<tr><td class="n">Cloud SQL SQL Server Standard 4 vCPU / 16 GiB</td><td>$120.60 vCPU + $81.76 memory + $379.60 licence = $581.96</td><td>100 GB SSD × $0.17 = $17.00</td><td><b>$598.96</b></td></tr>
+<tr><td class="n">Oracle ATP 2 ECPU</td><td>$0.672 × 730 = $490.56</td><td>20 GB × $0.1156 = $2.31</td><td><b>$492.87</b></td></tr>
+<tr><td class="n">Oracle ATP 4 ECPU</td><td>$0.336 × 4 × 730 = $981.12</td><td>$4.62 (40 GB)</td><td>$985.74</td></tr>
+</tbody></table></div>
+<p>For a 4 vCPU workload, Cloud SQL for SQL Server Standard is the cheapest SQL Server option with compute and memory priced separately ($598.96 including 100 GB), against $905 on RDS Single-AZ and $1,807 on RDS Multi-AZ. Azure SQL Database's built-in high availability makes its $736–$748 comparable to RDS Multi-AZ rather than Single-AZ. Oracle at 2 ECPUs is cheapest of all but delivers two ECPUs, which Oracle positions as roughly one OCPU's worth of work — compare capacity, not core count.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>SQL Server on AWS with licences you already own</b>: RDS for SQL Server BYOM with Software Assurance, or the Web edition at $0.311 an hour for low-traffic workloads; Standard licence-included at $0.977 is the default.</li>
+  <li><b>Azure-first organisation</b>: Azure SQL Database General Purpose with Azure Hybrid Benefit ($222.24 a month for 2 vCores compute only) and zone redundancy priced separately; SQL Managed Instance when you need instance-level features.</li>
+  <li><b>Oracle workloads moving to managed</b>: Autonomous AI Database serverless on ECPUs ($0.336 per ECPU-hour for Transaction Processing, $0.0807 BYOL) with a 2-ECPU minimum; budget storage at $0.1156 per GB-month.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>How much does RDS for SQL Server cost?</summary><p>With Standard Edition licence included in us-east-1, db.m6i.large (2 vCPU, 8 GiB) is $0.977 an hour ($713.21 a month) single-AZ and $1.954 an hour ($1,426.42) Multi-AZ; db.m6i.xlarge (4 vCPU, 16 GiB) is $1.224 an hour ($893.52). Web edition db.m6i.large is $0.311 an hour ($227.03). Storage is extra at $0.115 per GB-month single-AZ and $0.23 Multi-AZ.</p></details>
+  <details><summary>How does Azure SQL Database pricing work?</summary><p>In the vCore model, General Purpose prices compute per vCore-second (about $0.304434 an hour for 2 vCores in East US) plus a SQL licence of about $0.099966 per vCore-hour, so 2 vCores is about $368.19 a month licence included or $222.24 with Azure Hybrid Benefit. SQL Managed Instance General Purpose 4 vCores is about $736.38 a month. Storage is $0.115 per GB-month.</p></details>
+  <details><summary>What is Google Cloud SQL for SQL Server's licence cost?</summary><p>Per core-hour: Enterprise $0.47, Standard $0.13, Web $0.01134 and Express $0, on top of $0.0413 per vCPU-hour and $0.007 per GiB-hour. Microsoft's licensing requires a four-core minimum per instance, so an instance with fewer than four vCPUs is charged four licences. Cloud SQL does not support bring-your-own-licence, and committed use discounts do not apply to licences.</p></details>
+  <details><summary>How much does Oracle Autonomous AI Database cost?</summary><p>It is billed in ECPUs: $0.336 per ECPU-hour for Transaction Processing and Lakehouse, $0.0807 for JSON Database and APEX, with a minimum of 2 ECPUs ($0.672 an hour). Storage is $0.1156 per GB-month with a 20 GB minimum and backup $0.0244 per GB-month. Bring-your-own-licence pricing is $0.0807 per ECPU-hour.</p></details>
+  <details><summary>Is Multi-AZ worth double the price on RDS for SQL Server?</summary><p>Multi-AZ doubles the instance rate ($1.954 vs $0.977 an hour for db.m6i.large) but adds a synchronous standby in a second availability zone and automatic failover. Azure SQL Database includes high availability in its base price, so a fair cross-cloud comparison is RDS Multi-AZ against Azure SQL, not RDS Single-AZ.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aws.amazon.com/rds/sqlserver/pricing/" target="_blank" rel="noopener nofollow">AWS — RDS for SQL Server pricing</a><span class="d">Licence-included and BYOM models, instance hours and storage</span></li>
+  <li><a class="t" href="https://azure.microsoft.com/en-us/pricing/details/azure-sql-database/single/" target="_blank" rel="noopener nofollow">Microsoft Azure — Azure SQL Database pricing</a><span class="d">vCore General Purpose, Azure Hybrid Benefit and storage</span></li>
+  <li><a class="t" href="https://cloud.google.com/sql/pricing" target="_blank" rel="noopener nofollow">Google Cloud — Cloud SQL pricing</a><span class="d">SQL Server vCPU/memory rates and per-core licence prices with 4-core minimum</span></li>
+  <li><a class="t" href="https://www.oracle.com/autonomous-database/pricing/" target="_blank" rel="noopener nofollow">Oracle — Autonomous AI Database pricing</a><span class="d">ECPU billing for serverless, dedicated and Cloud@Customer</span></li>
+  <li><a class="t" href="https://www.oracle.com/a/ocom/docs/autonomous-database-ecpu-faq.pdf" target="_blank" rel="noopener nofollow">Oracle — Autonomous Database ECPU FAQ (Jul 2026)</a><span class="d">$0.336 and $0.0807 per ECPU-hour, storage and BYOL rules</span></li>
+  <li><a class="t" href="https://www.netsysgroup.com/blog/amazon-rds-vs-azure-sql-for-business" target="_blank" rel="noopener nofollow">NetSys — RDS vs Azure SQL costs, 2 Dec 2026</a><span class="d">Third-party worked monthly prices for the same configurations</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-managed-mysql-pricing-aws-rds-aurora-cloud-sql-azure-mysql-2027.html">Managed MySQL Pricing in 2027: RDS for MySQL ($11.68 to $246.01/mo), Aurora MySQL ($211.70/mo for db.r6i.large), Cloud SQL ($109.68) and Azure Flexible Server ($130.58) — One 2 vCPU / 8 GiB / 50 GB Database Costs $109 to $131 a Month</a><span class="d">December 2026 on-demand list prices for a small production MySQL database in US regions (730-hour month). Amazon RDS for MySQL runs from db.t4g.mic…</span></li>
+<li><a class="t" href="en-managed-postgres-neon-supabase-aurora-serverless-v2-2026.html">Neon vs Supabase vs Aurora Serverless v2 vs Cloud SQL in 2026: Scale-to-Zero, Storage, Pooling and Real Monthly Cost</a><span class="d">Dec 2026 rates: Neon Launch $0.106/CU-hr, Scale $0.222/CU-hr, storage $0.35/GB-mo, 5-min idle suspend; Supabase Pro $25 incl. $10 compute credit, M…</span></li>
+<li><a class="t" href="en-aws-savings-plans-vs-azure-reservations-vs-gcp-cud-2027.html">Commitment Discounts in 2027: AWS Savings Plans (median 27.4% at 1 year, 50.0% at 3) vs Azure (32.0% / 53.4%) vs GCP CUDs (up to 55–70%) — What Flexibility Costs</a><span class="d">List prices do not decide a cloud bill; commitments do. On AWS, Compute Savings Plans take a median 27.4% off on-demand at one year and 50.0% at th…</span></li>
+<li><a class="t" href="/guides/en/">English guide hub — all 1,276 English guides by cluster</a><span class="d">GPU cloud, LLM API, AI coding agents, RAG and vector databases, MCP and B2B SaaS pricing clusters, plus the latest English guides.</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,276 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,276 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-31 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

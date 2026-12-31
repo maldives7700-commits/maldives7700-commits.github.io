@@ -1,0 +1,77 @@
+<p class="lead">Mobile crash tools bill in four different units — crashes, events, sessions and devices — which is why the same app looks cheap on one vendor and expensive on another. <b>Firebase Crashlytics</b> is flat free. <b>BugSnag</b> sells event steps from $20 a month for 50,000 events. <b>Embrace</b> charges $0.80 per 1,000 sessions with an $80 minimum. <b>Instabug/Luciq</b> sells session-based plans from $249 a month. For an app with 100,000 monthly active users the published range is <b>$0 to $640 a month</b>.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>31 December 2026 (KST) · Embrace, BugSnag and Sentry pricing pages plus Firebase and Luciq product pages and dated vendor-page readings (3 Nov and 30 Nov 2026)</dd></div>
+  <div><dt>Firebase Crashlytics</dt><dd><b>$0</b> on Spark and Blaze · unlimited crashes · 90-day retention · Android (incl. NDK), iOS, Flutter, Unity</dd></div>
+  <div><dt>BugSnag (SmartBear)</dt><dd>Free: 7,500 events + 1M spans, 1 user · Select <b>$23/mo</b> monthly or <b>$20/mo</b> yearly — 50,000 events · Preferred <b>$39/mo</b> ($33 yearly) — 100,000 events · Select 1M events $240 ($200) · Preferred 1M $480 ($399)</dd></div>
+  <div><dt>Embrace</dt><dd>Free — 1M sessions/yr, 5 users, 3-day retention · Pro <b>$0.80 per 1,000 sessions</b>, $80/mo minimum, 10 users, 14-day retention · Enterprise custom, 30-day retention · acquired by Palo Alto Networks (reported Nov 2026)</dd></div>
+  <div><dt>Instabug / Luciq / Sentry</dt><dd>Instabug (now Luciq, sales-led): last published Basic <b>$249/mo</b> annual (25,000 sessions), Pro $499/mo (500,000), Ultimate $749/mo (1M), no free plan · Sentry Team $29/mo ($26 annual), Business $89/mo ($80 annual), Developer free 5,000 errors</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. Billing unit and entry price</h2>
+<div class="tbl"><table>
+<thead><tr><th>Tool</th><th>Unit</th><th>Free tier</th><th>Entry paid</th><th>Top listed</th></tr></thead>
+<tbody>
+<tr><td class="n">Firebase Crashlytics</td><td>Unlimited</td><td>Unlimited crashes</td><td>$0</td><td>$0</td></tr>
+<tr><td class="n">Sentry</td><td>Errors + spans</td><td>5,000 errors, 1 user</td><td>Team $29/mo ($26 annual)</td><td>Business $89/mo ($80)</td></tr>
+<tr><td class="n">BugSnag</td><td>Events</td><td>7,500 events, 1 user</td><td>Select $23/mo ($20 yearly)</td><td>Preferred 3M events $1,283/mo ($1,069)</td></tr>
+<tr><td class="n">Embrace</td><td>Sessions</td><td>1M sessions/yr, 5 users</td><td>Pro $0.80/1,000 sessions ($80 min)</td><td>Enterprise quote</td></tr>
+<tr><td class="n">Instabug / Luciq</td><td>Sessions</td><td>None (14-day trial)</td><td>Basic $249/mo annual</td><td>Ultimate $749/mo</td></tr>
+</tbody></table></div>
+<p class="notebox">Sessions and events are not interchangeable. Embrace counts every user session without sampling; BugSnag counts an event for each crash, handled error and some failed network calls. A team pricing Embrace must know monthly sessions (not users), while a BugSnag buyer must know events per session — the same 100,000 MAU app can look 10× different on the two meters.</p>
+
+<h2 id="worked">2. Worked: 100,000 MAU, typical volume (about 200,000 events or 800,000 sessions a month)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Tool</th><th>Arithmetic</th><th>Monthly</th></tr></thead>
+<tbody>
+<tr><td class="n">Firebase Crashlytics</td><td>Unlimited crashes</td><td><b>$0</b></td></tr>
+<tr><td class="n">Sentry Team (errors)</td><td>50,000 errors included, overage from $0.000363/error</td><td><b>≈ $29–$70</b></td></tr>
+<tr><td class="n">BugSnag Select, 300,000-event step</td><td>$65 yearly / $75 monthly</td><td><b>$65–$75</b></td></tr>
+<tr><td class="n">BugSnag Select, 1M-event step</td><td>$200 yearly / $240 monthly</td><td><b>$200–$240</b></td></tr>
+<tr><td class="n">Embrace Pro</td><td>800,000 sessions × $0.80/1,000</td><td><b>$640</b></td></tr>
+<tr><td class="n">Instabug Pro</td><td>500,000 sessions tier, annual billing</td><td><b>$499</b></td></tr>
+<tr><td class="n">Luciq (current)</td><td>Quote by daily active users and seats</td><td><b>Quote</b></td></tr>
+</tbody></table></div>
+<p>Embrace is expensive for a high-session consumer app and cheap for a low-session enterprise app, because $0.80 per 1,000 sessions ignores how many crashes happen. BugSnag's pricing steps mean crossing 100,000, 150,000, 200,000 and 300,000 events moves the bill to the next fixed step rather than a per-event rate. Crashlytics cannot be beaten on price and is the right default until you need session timelines or release-level stability targets.</p>
+
+<h2 id="pick">3. Choosing</h2>
+<ul>
+  <li><b>Cost first, Google-native stack</b>: Crashlytics at $0 with unlimited crashes; pair it with BigQuery export when you need deeper analysis, and accept 90-day retention.</li>
+  <li><b>Release stability targets and mobile-first error monitoring</b>: BugSnag or Sentry. BugSnag's steps are predictable from $20 a month; Sentry is the better fit if you already track web and backend errors in one place.</li>
+  <li><b>Full session timelines for every crash</b>: Embrace at $0.80 per 1,000 sessions (model your monthly sessions first) or Instabug/Luciq from $249 for crash plus bug reports and in-app feedback.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Is Firebase Crashlytics really free?</summary><p>Yes. Crashlytics is a no-cost product on both the Spark and Blaze plans, with unlimited crashes, unlimited team members and 90-day retention. Other Firebase services on Blaze (Firestore, Functions, Storage) bill separately.</p></details>
+  <details><summary>How much does BugSnag cost?</summary><p>Select is $23 a month ($20 billed yearly) for 50,000 events, Preferred is $39 ($33 yearly) for 100,000 events, and volume steps run to $240 ($200 yearly) for 1M events on Select and $480 ($399) on Preferred. The free plan covers 7,500 events and 1M spans for one user.</p></details>
+  <details><summary>How does Embrace price?</summary><p>By session: free up to 1 million sessions a year for five users, then Pro at $0.80 per 1,000 sessions with an $80 monthly minimum, 10 users and 14-day retention. Enterprise is custom with unlimited users and 30-day retention. 800,000 sessions a month is $640.</p></details>
+  <details><summary>What does Instabug cost now?</summary><p>Instabug rebranded to Luciq in September 2025 and now sells through sales, pricing on daily active users and seats. Its last published tiers were Basic $249 a month billed annually for 25,000 sessions, Pro $499 for 500,000 sessions and Ultimate $749 for 1 million, with a 14-day trial and no free plan.</p></details>
+  <details><summary>Which mobile crash tool is cheapest at high volume?</summary><p>Crashlytics at $0. Among paid tools, BugSnag's fixed event steps ($240 monthly for 1M events on Select) undercut per-session pricing for high-session apps: 1 million sessions a month on Embrace is $800, and Instabug's 1M-session tier is $749.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://embrace.io/pricing/" target="_blank" rel="noopener nofollow">Embrace — Pricing</a><span class="d">Free, Pro per 1,000 sessions with $80 minimum, Enterprise</span></li>
+  <li><a class="t" href="https://www.bugsnag.com/pricing/" target="_blank" rel="noopener nofollow">BugSnag — Pricing</a><span class="d">Free, Select, Preferred and volume steps</span></li>
+  <li><a class="t" href="https://firebase.google.com/docs/crashlytics" target="_blank" rel="noopener nofollow">Firebase Crashlytics — Docs</a><span class="d">No-cost crash reporting on Spark and Blaze</span></li>
+  <li><a class="t" href="https://sentry.io/pricing/" target="_blank" rel="noopener nofollow">Sentry — Pricing</a><span class="d">Developer free, Team $29, Business $89, per-error overage</span></li>
+  <li><a class="t" href="https://luciq.ai/pricing/" target="_blank" rel="noopener nofollow">Luciq (Instabug) — Pricing</a><span class="d">Current sales-led plans; last published Instabug tiers</span></li>
+  <li><a class="t" href="https://aipps.dev/articles/react-native-crash-reporting-crashlytics-sentry-bugsnag-prices" target="_blank" rel="noopener nofollow">aipps.dev — React Native crash reporting prices, 3 Nov 2026</a><span class="d">BugSnag event steps read in a browser and the 100,000 MAU cost table</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-error-tracking-apm-pricing-sentry-datadog-new-relic-grafana-2027.html">Error Tracking and APM Pricing in 2027: Sentry ($26), Datadog ($15/host + $31 APM), New Relic ($0.40/GB) and Grafana Cloud ($19 + usage) — A 50-Node Bill ($3,216 vs $4,650 vs $6,650)</a><span class="d">December 2026 list prices: Sentry Developer free (5,000 errors), Team $26/mo annual ($29 monthly) for 50,000 errors, 5M spans, 50 replays and 5 GB…</span></li>
+<li><a class="t" href="en-microsoft-copilot-studio-credits-pricing-2027.html">Microsoft Copilot Studio Pricing in 2027: $0.01 per Copilot Credit, $200 per 25,000-Credit Pack and What One Conversation Actually Burns</a><span class="d">Copilot Studio sells Copilot Credits two ways: $200 per 25,000-credit capacity pack per month (billed annually, $0.008/credit, unused credits do no…</span></li>
+<li><a class="t" href="en-push-notification-pricing-onesignal-firebase-airship-expo-2027.html">Push Notification Pricing in 2027: OneSignal ($19 + $0.012/MAU), Firebase FCM and Expo Push ($0), Amazon SNS (~$0.50/M) and Airship (quote) — 10K, 100K and 1M Users Priced</a><span class="d">December 2026 list prices: OneSignal Free up to 1,000 monthly active mobile users (3 journeys, 6 segments, 30-day reporting), Growth $19/month plat…</span></li>
+<li><a class="t" href="/guides/en/">English guide hub — all 1,276 English guides by cluster</a><span class="d">GPU cloud, LLM API, AI coding agents, RAG and vector databases, MCP and B2B SaaS pricing clusters, plus the latest English guides.</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,276 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,276 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-31 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>

@@ -2451,7 +2451,7 @@ def build_llms_en():
     a("")
     _latest = en_guides[-50:]
     a(f"### Newest English guides ({len(_latest)} added {TODAY})")
-    a("These 50 guides were added with the 3,000-guide milestone. They are listed first on their cluster pages and in `/api/v1/guides-en.json` (each with `cluster` and `clusterUrl`).")
+    a(f"The newest 50 English guides as of {TODAY}, including the 30 added in the 3,000 → 3,030 update (cloud network transit, Kubernetes cost, managed MySQL, block storage, ZTNA, artifact registries, developer portals, status pages, IoT SIMs, mobile observability, feature stores, managed Ray, embedded analytics, CDP, subscription analytics, onboarding, prompt management, SaaS management, API security, privacy, accessibility, profiling, team chat, referral, subscription commerce, marketplaces, knowledge bases, customer education, SQL Server/Oracle and mobile CI/CD). They are listed first on their cluster pages and in `/api/v1/guides-en.json` (each with `cluster` and `clusterUrl`).")
     a("")
     for _g in reversed(_latest):
         a(f"- [{_g['title']}]({_g['url']}) — {EC.one_line(_g.get('desc', ''))}")

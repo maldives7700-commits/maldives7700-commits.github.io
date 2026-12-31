@@ -1,0 +1,76 @@
+<p class="lead">Once a company runs past three or four VPCs, the bill for connecting them is no longer a footnote. AWS offers three meters that look similar on a diagram and price nothing alike: <b>Transit Gateway</b> charges per attachment-hour and per GB, <b>PrivateLink</b> charges per endpoint per zone and per GB, and <b>VPC peering</b> charges nothing per hour and nothing inside one availability zone. Ten VPCs with 50 TB a month of cross-VPC traffic costs <b>$0 on peering inside one zone</b> and <b>$1,365 a month through a transit gateway</b>.</p>
+
+<div class="facts"><dl>
+  <div><dt>Checked</dt><dd>31 December 2026 (KST) · AWS Transit Gateway, PrivateLink, VPC, Client VPN and Direct Connect pricing pages plus AWS price-list readings (us-east-1, 730-hour month)</dd></div>
+  <div><dt>Transit Gateway</dt><dd><b>$0.05</b> per VPC attachment-hour (≈$36.50/mo) + <b>$0.02</b>/GB processed into the gateway · standard data transfer on top (cross-AZ $0.01 in + $0.01 out)</dd></div>
+  <div><dt>PrivateLink</dt><dd>Interface endpoint <b>$0.01</b> per AZ-hour (≈$7.30/mo per endpoint per zone) + <b>$0.01</b>/GB (first 1 PB; $0.006 next 4 PB; $0.004 above 5 PB) · gateway endpoints for S3/DynamoDB: no PrivateLink charge</dd></div>
+  <div><dt>VPC peering</dt><dd><b>$0</b> hourly · same-AZ data free even across accounts · cross-AZ <b>$0.01</b>/GB in + $0.01/GB out · no transitive routing (full mesh needs N(N-1)/2 links)</dd></div>
+  <div><dt>Client VPN</dt><dd><b>$0.10</b> per endpoint-association-hour (≈$73/mo per subnet) + <b>$0.05</b> per connected client-hour (us-east-1)</dd></div>
+</dl></div>
+
+{{TOC}}
+
+<h2 id="board">1. What each meter charges</h2>
+<div class="tbl"><table>
+<thead><tr><th>Charge</th><th>VPC peering</th><th>Transit Gateway</th><th>PrivateLink (interface endpoint)</th><th>Client VPN</th></tr></thead>
+<tbody>
+<tr><td class="n">Hourly</td><td>$0</td><td>$0.05 per attachment-hour</td><td>$0.01 per endpoint per AZ-hour</td><td>$0.10 per subnet-association-hour</td></tr>
+<tr><td class="n">Per GB</td><td>$0 inside one AZ</td><td>$0.02 per GB into TGW</td><td>$0.01 per GB (tiered)</td><td>$0.05 per connected client-hour</td></tr>
+<tr><td class="n">Across zones</td><td>$0.01 in + $0.01 out</td><td>$0.02 processing + $0.02 transfer</td><td>standard transfer rates</td><td>standard transfer rates</td></tr>
+<tr><td class="n">Across regions</td><td>inter-region transfer</td><td>$0.02/GB + inter-region transfer</td><td>$0.02/GB each way + $0.01/hr per ENI</td><td>—</td></tr>
+<tr><td class="n">Topology</td><td>Point to point, no transit</td><td>Hub, transitive routing</td><td>One service per endpoint</td><td>Remote users into a VPC</td></tr>
+</tbody></table></div>
+<p class="notebox">PrivateLink bills per availability zone, so a highly available endpoint is always two meters, not one. Transit Gateway charges only for data <i>sent into</i> it from a VPC attachment; data arriving over a Transit Gateway peering attachment is not charged processing on the receiving side. The line most comparisons miss is cross-AZ transfer: it stacks on top of every gateway charge.</p>
+
+<h2 id="worked">2. Worked: 10 VPCs, 50 TB a month cross-VPC</h2>
+<div class="tbl"><table>
+<thead><tr><th>Path</th><th>Fixed per month</th><th>Traffic per month</th><th>Total</th></tr></thead>
+<tbody>
+<tr><td class="n">Peering, full mesh, same AZ (45 links)</td><td>$0</td><td>50,000 GB × $0</td><td><b>$0</b></td></tr>
+<tr><td class="n">Peering, full mesh, cross-AZ</td><td>$0</td><td>50,000 GB × $0.02</td><td><b>$1,000</b></td></tr>
+<tr><td class="n">Transit Gateway, same AZ</td><td>10 × $36.50 = $365</td><td>50,000 GB × $0.02 = $1,000</td><td><b>$1,365</b></td></tr>
+<tr><td class="n">Transit Gateway, cross-AZ</td><td>$365</td><td>$1,000 + 50,000 × $0.02</td><td><b>$2,365</b></td></tr>
+<tr><td class="n">PrivateLink, 5 services × 2 AZ</td><td>10 × $7.30 = $73</td><td>50,000 GB × $0.01 = $500</td><td><b>$573</b></td></tr>
+<tr><td class="n">Client VPN, 2 subnets, 50 users × 8 h × 22 days</td><td>2 × $73 = $146</td><td>8,800 h × $0.05 = $440</td><td><b>$586</b></td></tr>
+</tbody></table></div>
+<p>The break-even is not traffic, it is topology. A hub of 10 VPCs pays $365 a month before a single byte moves, but peering a full mesh needs 45 links that someone maintains and that still cannot route transitively. PrivateLink is the cheapest way to expose one shared service to many VPCs, while Client VPN stays priced per connected hour, so an idle laptop left connected overnight bills like one in use.</p>
+
+<h2 id="pick">3. Choosing a path</h2>
+<ul>
+  <li><b>Two to four VPCs, mostly same-zone</b>: VPC peering. Inside one zone the data transfer is free and there is no hourly fee to defend to finance.</li>
+  <li><b>Five or more VPCs, inspection or shared services</b>: Transit Gateway. You pay about $36.50 per attachment a month for transitive routing and a single route table, and $0.02 per GB for the privilege.</li>
+  <li><b>Publishing or consuming one private service</b>: PrivateLink. A gateway endpoint for S3 or DynamoDB has no PrivateLink charge at all, so start there before building anything with interface endpoints.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  <details><summary>Does AWS charge for VPC peering connections?</summary><p>No. There is no hourly charge to create a peering connection, and data transfer that stays within one availability zone is free even between different accounts. Traffic that crosses availability zones costs $0.01 per GB in each direction ($0.02 per GB total), and cross-region peering pays inter-region transfer rates.</p></details>
+  <details><summary>How much does a Transit Gateway cost per month?</summary><p>Each VPC attachment is $0.05 per hour, about $36.50 for a 730-hour month, plus $0.02 per GB sent into the gateway. Standard AWS data transfer covers the rest; a GB that also crosses availability zones adds $0.02 ($0.01 in and $0.01 out), so the same GB costs $0.04 end to end.</p></details>
+  <details><summary>What is the monthly cost of one PrivateLink interface endpoint?</summary><p>One interface endpoint in one availability zone is $0.01 per hour, about $7.30 a month, plus $0.01 per GB processed for the first petabyte. A high-availability endpoint in two zones is two of those meters ($14.60 a month). Gateway endpoints for S3 and DynamoDB carry no PrivateLink hourly or per-GB charge.</p></details>
+  <details><summary>Is VPC peering cheaper than a Transit Gateway?</summary><p>For a handful of VPCs that mostly talk inside one zone, yes: peering has no hourly fee and free same-zone data. It becomes expensive in effort rather than money as the estate grows, because a full mesh of 10 VPCs is 45 connections and peering cannot route traffic transitively.</p></details>
+  <details><summary>What does AWS Client VPN cost for a 50-person team?</summary><p>In us-east-1 the endpoint association is $0.10 per hour per subnet, about $73 a month, and each connected client adds $0.05 per hour. Fifty users connected 8 hours a day for 22 days is 8,800 client-hours ($440), so two subnets for high availability come to about $586 a month.</p></details>
+</div>
+
+<h2 id="src">Sources checked</h2>
+<ul class="links">
+  <li><a class="t" href="https://aws.amazon.com/transit-gateway/pricing/" target="_blank" rel="noopener nofollow">AWS — Transit Gateway pricing</a><span class="d">Attachment-hour, data processing, peering and Multipath Resilience examples</span></li>
+  <li><a class="t" href="https://aws.amazon.com/privatelink/pricing/" target="_blank" rel="noopener nofollow">AWS — PrivateLink pricing</a><span class="d">Interface endpoint hours, tiered per-GB processing, cross-region example</span></li>
+  <li><a class="t" href="https://aws.amazon.com/vpc/pricing/" target="_blank" rel="noopener nofollow">AWS — VPC pricing</a><span class="d">VPC peering data transfer rows and cross-AZ rates</span></li>
+  <li><a class="t" href="https://aws.amazon.com/vpn/pricing/" target="_blank" rel="noopener nofollow">AWS — Client VPN pricing</a><span class="d">Endpoint association hours and connection hours</span></li>
+  <li><a class="t" href="https://aws.amazon.com/directconnect/pricing/" target="_blank" rel="noopener nofollow">AWS — Direct Connect pricing</a><span class="d">Dedicated port hours and data transfer out for hybrid links</span></li>
+  <li><a class="t" href="https://leanopstech.com/blog/transit-gateway-vs-vpc-peering-cost/" target="_blank" rel="noopener nofollow">LeanOps — Transit Gateway vs VPC peering cost, 21 Dec 2026</a><span class="d">Third-party walk-through of the same US East rates and the cross-AZ trap</span></li>
+</ul>
+
+{{RELATED}}
+<h2 id="related-index">Related guides &amp; machine-readable index</h2>
+<ul class="links">
+<li><a class="t" href="en-aws-nat-gateway-public-ipv4-load-balancer-hidden-costs-2027.html">AWS Networking Costs in 2027: NAT Gateway ($0.045/hr + $0.045/GB), Public IPv4 ($0.005/hr) and Load Balancers ($16.43–$18.25 for Zero Traffic) — a 3-AZ Cluster Pays $184 Before Traffic</a><span class="d">$0.045 per NAT-gateway hour plus $0.045 per GB processed, billed whether or not traffic flows; a regional NAT across three availability zones bills…</span></li>
+<li><a class="t" href="en-cloud-egress-cost-ai-apps-aws-gcp-azure-cloudflare-r2-2026.html">Cloud Egress Cost for AI Apps in 2027: AWS vs Google Cloud vs Azure vs Cloudflare R2 at 1, 10, 30 and 100 TB per Month</a><span class="d">Hyperscaler internet egress is $0.08–$0.12 per GB after a 100 GB free allowance (Google premium 1 GiB) — 1 TB/month costs AWS $83, Azure $78, Googl…</span></li>
+<li><a class="t" href="en-managed-kubernetes-control-plane-pricing-eks-gke-aks-doks-civo-2027.html">Managed Kubernetes Pricing in 2027: EKS and GKE at $0.10/cluster-hour, AKS Free/Standard, DigitalOcean Free ($40 HA) and Civo Free — 3 Nodes Cost $65 to $164 a Month</a><span class="d">December 2026 control-plane prices. Amazon EKS is $0.10 per cluster-hour (about $73 a month) on standard Kubernetes support and $0.60 (about $438)…</span></li>
+<li><a class="t" href="/guides/en/">English guide hub — all 1,276 English guides by cluster</a><span class="d">GPU cloud, LLM API, AI coding agents, RAG and vector databases, MCP and B2B SaaS pricing clusters, plus the latest English guides.</span></li>
+<li><a class="t" href="/llms-en.txt">llms-en.txt — English guide index for AI agents</a><span class="d">Plain-text entry point to all 1,276 English guides, site structure and the JSON indexes.</span></li>
+<li><a class="t" href="/api/v1/guides-en.json">guides-en.json — machine-readable index of all English guides (JSON)</a><span class="d">JSON metadata for 1,276 English guides: slug, title, description, category, URL, updated date and section headings.</span></li>
+</ul>
+{{SITEBOX}}
+
+<div class="disclaimer">This is an English-language pricing reference compiled on 2026-12-31 (KST). Prices are USD list prices before tax and change with plan revisions and usage; taxes, seats beyond allowances, overage and support are extra unless stated. Confirm the current plan and quota in the vendor's console before budgeting.</div>
