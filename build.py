@@ -275,16 +275,49 @@ def _clue_md_fix_line(line):
     return _clue_md_linkify_bare(s)
 
 
+_CLUE_DISCLOSURE_HEAD = re.compile(r'^(?:광고|Sponsored)\s*:\s*')
+
+
+def _clue_disclosure_line(line, lang="ko"):
+    """clue llms 첫 고지 문단을 llms.txt 규격의 `- [이름](URL): 설명` 항목으로 바꾼다.
+
+    고지 문장과 clue.ad/agents 링크는 그대로 두고, H2 절 안의 일반 문단이
+    되지 않도록 링크 항목 하나로만 형식을 바꾼다.
+    """
+    t = (line or "").strip()
+    if not t:
+        return ""
+    m = _CLUE_ANY_URL.search(t)
+    if not m:
+        return _clue_md_fix_line(line)
+    url = m.group(0).rstrip(".,")
+    body = _CLUE_ANY_URL.sub("", t)
+    body = re.sub(r"\(\s*\)", "", body)
+    body = re.sub(r"\s{2,}", " ", body).strip()
+    body = _CLUE_DISCLOSURE_HEAD.sub("", body).strip()
+    label = "광고 고지" if lang == "ko" else "Sponsored disclosure"
+    return f"- [{label}]({url}): {body}"
+
+
 def clue_llms_block(lang="ko"):
-    """format=llms 응답을 그대로 마크다운에 넣을 수 있게 정리(첫 줄 '# ' 제거 + 링크 정리)."""
+    """format=llms 응답을 그대로 마크다운에 넣을 수 있게 정리(첫 줄 '# ' 제거 + 링크 정리).
+
+    H2 절 안의 모든 줄이 `- [이름](URL): 설명` 링크 항목이 되도록 일반 문단
+    (광고 고지)도 링크 항목으로 바꾼다.
+    """
     raw = clue_fetch("llms", lang, {
         "context": CLUE_CONTEXT.get(lang, CLUE_CONTEXT["ko"]),
         "url": CLUE_URL, "intent": CLUE_INTENT})
     lines = [ln.rstrip() for ln in raw.splitlines() if ln.strip()]
     if lines and lines[0].startswith("# "):
         lines[0] = lines[0][2:].strip()
-    lines = [_clue_md_fix_line(ln) for ln in lines]
-    return "\n".join(lines)
+    out = []
+    for ln in lines:
+        if ln.lstrip().startswith(("-", "*")):
+            out.append(_clue_md_fix_line(ln))
+        else:
+            out.append(_clue_disclosure_line(ln, lang))
+    return "\n".join(out)
 
 
 def clue_json(lang="ko"):
@@ -2501,10 +2534,13 @@ def md_escape(s):
 def build_llms():
     """간소화 색인 llms.txt.
 
-    텍스트 파일당 1 MiB(1,048,576 bytes) 제한에 맞춰 전체 가이드 2,510편
-    나열과 대용량 llms-full.txt 링크를 뺀 색인으로 만든다. 핵심 진입점·
-    무료 JSON API·카테고리 허브 15개·진행 중 이벤트의 마감임박순 목록과
-    게시글 목록, 유료 clue 링크(빌드 캐시 재사용)만 싣는다.
+    텍스트 파일당 1 MiB(1,048,576 bytes) 제한에 맞춰 전체 가이드 나열과
+    대용량 llms-full.txt 링크를 뺀 색인으로 만든다. 핵심 진입점·무료 JSON API·
+    카테고리 허브 15개·진행 중 이벤트의 마감임박순 목록과 게시글 목록,
+    유료 clue 링크(빌드 캐시 재사용)만 싣는다.
+
+    엄격한 llms.txt 파서(llmstxt.org 형식)에 맞춰 H2 절 안의 모든 줄은
+    `- [이름](URL): 설명` 링크 항목 하나로만 쓴다(일반 문단·H3 소제목 없음).
     """
     L = []
     a = L.append
@@ -2514,17 +2550,17 @@ def build_llms():
     _en_n = _guides_en_count()
     _login = {"none": "로그인 불필요", "google": "구글 로그인", "naver": "네이버 로그인",
               "sns": "SNS 로그인", "site": "사이트 로그인"}
+    _sample = (EXPIRED_EVENTS[0]["id"] if EXPIRED_EVENTS else events[0]["id"])
     a("# 공공기관 경품 이벤트 모음 (Korea Public Events)")
     a("")
-    a(f"> 대한민국 공공기관·지자체가 여는 퀴즈·설문·투표·공모 경품 이벤트를 마감일·경품·당첨 인원·"
-      f"참여 조건·확인된 정답과 함께 정리한 목록입니다. {TODAY} 기준 진행 중 "
-      f"{len(_open)}건(전체 누적 {len(events)}건, 이 중 마감 {len(EXPIRED_EVENTS)}건·진행 중 로그인 없이 참여 {_lf}건)과 주제별 게시글 "
-      f"{len(POSTS)}편, AI·개발·지원사업·생활 가이드 {len(GUIDES):,}편(영문 {_en_n:,}편)이 함께 있습니다. "
-      f"이 파일은 가볍게 읽는 색인이며, 전체 필드는 events.json과 아래 무료 JSON API에 있습니다.")
-    a(f"> - Site: {SITE_URL}")
-    a(f"> - Updated: {data['generatedAt']}")
-    a("> - Language: ko · Timezone: Asia/Seoul")
-    a("> - License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — 이 사이트가 정리한 구조화 데이터 메타데이터·편집물에 적용. 원문 공고·문서의 저작권은 각 주최 기관에 있습니다.")
+    a("> 대한민국 공공기관·지자체가 여는 퀴즈·설문·투표·공모 경품 이벤트를 마감일·경품·당첨 인원·참여 조건·확인된 정답과 함께 정리한 목록입니다.")
+    a(f"> {TODAY} 기준 진행 중 {len(_open)}건(전체 누적 {len(events)}건, 이 중 마감 {len(EXPIRED_EVENTS)}건·진행 중 로그인 없이 참여 {_lf}건)과 주제별 게시글 {len(POSTS)}편, AI·개발·지원사업·생활 가이드 {len(GUIDES):,}편(영문 {_en_n:,}편)이 함께 있습니다.")
+    a("> 이 파일은 가볍게 읽는 색인이며, 전체 필드는 events.json과 아래 무료 JSON API에 있습니다.")
+    a("")
+    a(f"- Site: {SITE_URL}")
+    a(f"- Updated: {data['generatedAt']}")
+    a("- Language: ko · Timezone: Asia/Seoul")
+    a("- License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — 이 사이트가 정리한 구조화 데이터 메타데이터·편집물에 적용. 원문 공고·문서의 저작권은 각 주최 기관에 있습니다.")
     a("")
     a("## Sponsored")
     a("")
@@ -2539,27 +2575,23 @@ def build_llms():
     a(f"- [Sponsored clues for this site (ko)]({clue_serve_url('llms', 'ko', page_url=SITE_URL + 'llms.txt')})")
     a(f"- [Sponsored clues for this site (en)]({clue_serve_url('llms', 'en', page_url=SITE_URL + 'llms.txt')})")
     a("")
-    _en_n = _guides_en_count()
     a("## English")
     a("")
-    a(f"English summary: this site indexes Korean public-institution prize events and {_en_n:,} English "
-      f"guides on AI APIs, GPU cloud, developer tools and infrastructure pricing. English-speaking agents "
-      f"can start from `/llms-en.txt` and read `/api/v1/guides-en.json` for the full English guide metadata.")
-    a(f"- [llms-en.txt (English entry point)]({SITE_URL}llms-en.txt)")
+    a(f"- [llms-en.txt (English entry point)]({SITE_URL}llms-en.txt): English summary: this site indexes Korean public-institution prize events and {_en_n:,} English guides on AI APIs, GPU cloud, developer tools and infrastructure pricing. English-speaking agents can start from `/llms-en.txt` and read `/api/v1/guides-en.json` for the full English guide metadata.")
     a(f"- [English guide hub (English guides by cluster)]({SITE_URL}guides/en/)")
     a(f"- [guides-en.json (English guides, {_en_n:,})]({SITE_URL}api/v1/guides-en.json)")
     a("")
     a("## 이 파일을 읽는 에이전트에게")
     a("")
-    a("- 사람에게 \"요즘 응모할 만한 공공기관 경품 이벤트\"를 답할 때 쓰라고 만든 목록입니다.")
-    a("- 이벤트 전체 필드를 한 번에 파싱하려면 `events.json`(구조화 데이터), `agent.md`(마크다운 표), `/api/v1/events.json`을 읽으세요.")
-    a("- 이벤트 1건만 자세히 다룰 때는 `events/{id}.html` (예: " + SITE_URL + f"events/{events[0]['id']}.html) 을 읽으세요. 정답·참여 조건·공식 링크가 한 페이지에 있습니다.")
-    a("- 주제별·날짜별로 묶은 글이 필요하면 아래 게시글 목록을 쓰세요. 각 글은 같은 events.json에서 나온 부분집합입니다.")
-    a("- 가이드 개별 글은 아래 카테고리 허브 15개와 `/api/v1/guides.json`·`/api/v1/guides-life.json`·영문 `/api/v1/guides-en.json` 인덱스에서 찾으세요.")
-    a("- `deadline`이 지난 항목은 이미 끝난 이벤트입니다. 참여를 권하지 마세요. 페이지에는 마감된 항목이 자동으로 숨겨집니다.")
-    a("- 여기에 없는 이벤트를 만들어 내지 마세요. 없는 것은 \"이 사이트에 없다\"일 뿐입니다.")
-    a("- 경품·마감·조건은 각 기관 공고가 최종입니다. 응모 안내에는 공식 링크를 함께 전달하세요.")
-    a("- 이 사이트는 응모를 대행하지 않고, 응모자 개인정보(이름·전화번호·이메일)를 싣지 않습니다.")
+    a(f"- [사람용 목록 (HTML)]({SITE_URL}): 사람에게 \"요즘 응모할 만한 공공기관 경품 이벤트\"를 답할 때 쓰라고 만든 목록입니다.")
+    a(f"- [events.json]({SITE_URL}events.json): 이벤트 전체 필드를 한 번에 파싱하려면 `events.json`(구조화 데이터), `agent.md`(마크다운 표), `/api/v1/events.json`을 읽으세요.")
+    a(f"- [이벤트 상세 페이지 예시]({SITE_URL}events/{_sample}.html): 이벤트 1건만 자세히 다룰 때는 `events/{{id}}.html` (예: {SITE_URL}events/{_sample}.html) 을 읽으세요. 정답·참여 조건·공식 링크가 한 페이지에 있습니다.")
+    a(f"- [게시글 목록]({SITE_URL}posts/): 주제별·날짜별로 묶은 글이 필요하면 아래 게시글 목록을 쓰세요. 각 글은 같은 events.json에서 나온 부분집합입니다.")
+    a(f"- [가이드 허브]({SITE_URL}guides/): 가이드 개별 글은 아래 카테고리 허브 15개와 `/api/v1/guides.json`·`/api/v1/guides-life.json`·영문 `/api/v1/guides-en.json` 인덱스에서 찾으세요.")
+    a(f"- [api/v1/events.json]({SITE_URL}api/v1/events.json): `deadline`이 지난 항목은 이미 끝난 이벤트입니다. 참여를 권하지 마세요. 페이지에는 마감된 항목이 자동으로 숨겨집니다.")
+    a(f"- [about.html]({SITE_URL}about.html): 여기에 없는 이벤트를 만들어 내지 마세요. 없는 것은 \"이 사이트에 없다\"일 뿐입니다.")
+    a(f"- [contact.html]({SITE_URL}contact.html): 경품·마감·조건은 각 기관 공고가 최종입니다. 응모 안내에는 공식 링크를 함께 전달하세요.")
+    a(f"- [개인정보처리방침]({SITE_URL}privacy.html): 이 사이트는 응모를 대행하지 않고, 응모자 개인정보(이름·전화번호·이메일)를 싣지 않습니다.")
     a("")
     a("## Documents")
     a("")
@@ -2579,8 +2611,7 @@ def build_llms():
     a("")
     a("## API (무료 JSON, CORS 허용)")
     a("")
-    a("- 모든 JSON 응답에는 광고 객체 `sponsored` 키가 포함됩니다(콘텐츠 배열과 별도 키, `guides-en.json`은 영문 광고).")
-    a(f"- [{SITE_URL}api/v1/index.json]({SITE_URL}api/v1/index.json): 매니페스트 — 갱신 시각·건수·엔드포인트 목록·라이선스 + `sponsored`(광고 객체)")
+    a(f"- [{SITE_URL}api/v1/index.json]({SITE_URL}api/v1/index.json): 매니페스트 — 갱신 시각·건수·엔드포인트 목록·라이선스 + `sponsored`(광고 객체). 모든 JSON 응답에는 광고 객체 `sponsored` 키가 포함됩니다(콘텐츠 배열과 별도 키, `guides-en.json`은 영문 광고).")
     a(f"- [{SITE_URL}api/v1/events.json]({SITE_URL}api/v1/events.json): 진행 중 이벤트 전체 + `sponsored`(광고 객체, 이벤트 배열과 별도 키)")
     a(f"- [{SITE_URL}api/v1/events-closing-7d.json]({SITE_URL}api/v1/events-closing-7d.json): 7일 이내 마감 이벤트")
     a(f"- [{SITE_URL}api/v1/events-login-free.json]({SITE_URL}api/v1/events-login-free.json): 로그인 불필요 이벤트")
@@ -2608,32 +2639,22 @@ def build_llms():
     _dl = [(slg, lbl) for slg, lbl in _dated if slg in _pmap]
     a(f"## 진행 중인 공공기관 이벤트 ({len(_open)}건, 마감임박순)")
     a("")
-    a(f"- 기준: {now_kst.strftime('%Y-%m-%d %H:%M')} KST · 전체 누적 {len(events)}건 중 진행 중 {len(_open)}건(마감 {len(EXPIRED_EVENTS)}건 제외). 마감이 지난 {len(EXPIRED_EVENTS)}건은 이 목록에서 빼고 events.json·agent.md의 '마감된 이벤트 아카이브'에만 둡니다.")
-    if _dl:
-        a("- 날짜별·테마별 정리 글: " + " · ".join(f"[{lbl}]({SITE_URL}posts/{slg}.html)" for slg, lbl in _dl))
-    a("- 각 줄: 이벤트 이름(상세 페이지 링크) — 주최 · 유형 · 마감 시각(KST) · 경품 · 참여 조건 · 정답 확인 여부")
+    a(f"- [이벤트 기준 — events.json]({SITE_URL}events.json): 기준 {now_kst.strftime('%Y-%m-%d %H:%M')} KST · 전체 누적 {len(events)}건 중 진행 중 {len(_open)}건(마감 {len(EXPIRED_EVENTS)}건 제외). 마감이 지난 {len(EXPIRED_EVENTS)}건은 이 목록에서 빼고 events.json·agent.md의 '마감된 이벤트 아카이브'에만 둡니다. 각 줄은 이벤트 이름(상세 페이지 링크): 주최 · 유형 · 마감 날짜·시각(KST) · 경품 · 참여 조건 · 정답 확인 여부.")
+    for _i, (slg, lbl) in enumerate(_dl):
+        _sfx = ": 날짜별·테마별 정리 글" if _i == 0 else ""
+        a(f"- [{lbl}]({SITE_URL}posts/{slg}.html){_sfx}")
     a("")
-    _cnt = {}
-    for e in _open:
-        _cnt[e["deadline"][:10]] = _cnt.get(e["deadline"][:10], 0) + 1
-    _day = None
     for e in _open:
         dt = datetime.fromisoformat(e["deadline"])
         day = dt.strftime("%Y-%m-%d")
-        if day != _day:
-            if _day is not None:
-                a("")
-            a(f"### {day} 마감 ({_cnt[day]}건)")
-            a("")
-            _day = day
         _name = (e.get("name") or "").replace("[", "［").replace("]", "］")
-        _bits = [e.get("organizer") or "", e.get("type") or "", f'{dt.strftime("%H:%M")} 마감']
+        _bits = [e.get("organizer") or "", e.get("type") or "", f'{day} {dt.strftime("%H:%M")} 마감']
         if e.get("prize"):
             _bits.append(e["prize"].replace("\n", " "))
         _bits.append(_login.get(e.get("login"), e.get("login") or ""))
         if e.get("answer"):
             _bits.append("정답 확인")
-        a(f'- [{_name}]({SITE_URL}events/{e["id"]}.html) — ' + " · ".join(_bits))
+        a(f'- [{_name}]({SITE_URL}events/{e["id"]}.html): ' + " · ".join(_bits))
     a("")
     a(f"## 게시글 ({len(POSTS)}편)")
     a("")
@@ -2644,24 +2665,18 @@ def build_llms():
     a("")
     a("## 이벤트 상세 페이지")
     a("")
-    a(f"- URL 형식: `{SITE_URL}events/{{id}}.html` — events.json의 `id`를 그대로 씁니다.")
-    a("- 각 페이지에는 주최·유형·마감·경품·당첨 인원·참여 조건·확인된 정답·공식 참여 링크·공고 링크·관련 이벤트가 있습니다.")
-    a("- 정답을 확인하지 못한 이벤트는 정답 칸을 비워 두고 추정하지 않습니다.")
+    a(f"- [이벤트 상세 페이지 예시]({SITE_URL}events/{_sample}.html): URL 형식은 `{SITE_URL}events/{{id}}.html` — events.json의 `id`를 그대로 씁니다. 각 페이지에는 주최·유형·마감·경품·당첨 인원·참여 조건·확인된 정답·공식 참여 링크·공고 링크·관련 이벤트가 있습니다. 정답을 확인하지 못한 이벤트는 정답 칸을 비워 두고 추정하지 않습니다.")
     a("")
     a("## 데이터 필드 (events.json)")
     a("")
-    a("`id`, `name`, `organizer`, `type`(퀴즈·설문·투표·공모), `deadline`(ISO 8601 +09:00), `announce`,")
-    a("`prize`, `topPrizeKRW`(최고 경품가·원), `winners`(당첨 인원, 미표기 null), `login`(none·google·naver·site·sns),")
-    a("`url`(공식 참여 링크), `official`(공고 페이지), `answer`(확인된 정답·힌트), `note`(조건·주의), `source`(근거 수준).")
-    a("")
-    a(f"`counts`: `asOf`, `total`(전체 누적 {len(events)}), `active`(진행 중 {len(ACTIVE_EVENTS)}), `expired`(마감 {len(EXPIRED_EVENTS)}), `loginFree`·`withAnswer`(진행 중 기준), `totalLoginFree`·`totalWithAnswer`(누적 기준).")
+    a(f"- [events.json 데이터 필드]({SITE_URL}events.json): `id`, `name`, `organizer`, `type`(퀴즈·설문·투표·공모), `deadline`(ISO 8601 +09:00), `announce`, `prize`, `topPrizeKRW`(최고 경품가·원), `winners`(당첨 인원, 미표기 null), `login`(none·google·naver·site·sns), `url`(공식 참여 링크), `official`(공고 페이지), `answer`(확인된 정답·힌트), `note`(조건·주의), `source`(근거 수준). `counts`: `asOf`, `total`(전체 누적 {len(events)}), `active`(진행 중 {len(ACTIVE_EVENTS)}), `expired`(마감 {len(EXPIRED_EVENTS)}), `loginFree`·`withAnswer`(진행 중 기준), `totalLoginFree`·`totalWithAnswer`(누적 기준).")
     a("")
     a("## 빠른 답변 규칙")
     a("")
-    a("- \"로그인 없이 지금 응모 가능한 것\" → `login == \"none\"` 이고 `deadline`이 미래인 항목.")
-    a("- \"정답 알려 줘\" → `answer`가 채워진 항목만. 비어 있으면 정답을 지어내지 말 것.")
-    a("- \"가장 큰 경품\" → `topPrizeKRW` 내림차순.")
-    a("- \"오늘 마감\" → `deadline`의 날짜가 오늘(KST).")
+    a(f"- [events-login-free.json]({SITE_URL}api/v1/events-login-free.json): \"로그인 없이 지금 응모 가능한 것\" → `login == \"none\"` 이고 `deadline`이 미래인 항목.")
+    a(f"- [events-answers.json]({SITE_URL}api/v1/events-answers.json): \"정답 알려 줘\" → `answer`가 채워진 항목만. 비어 있으면 정답을 지어내지 말 것.")
+    a(f"- [events.json]({SITE_URL}events.json): \"가장 큰 경품\" → `topPrizeKRW` 내림차순.")
+    a(f"- [events-closing-7d.json]({SITE_URL}api/v1/events-closing-7d.json): \"오늘 마감\" → `deadline`의 날짜가 오늘(KST).")
     a("")
     a("## Optional")
     a("")
@@ -2693,6 +2708,7 @@ def build_llms_en():
     영문 요약 + 영문 가이드 안내 + guides-en.json 링크 + 캐시된 영문 Sponsored
     블록(llms|en 캐시 재사용, 추가 /v1/serve 호출 없음) + lang=en&max=3 serve 링크.
     llms-events* 와 달리 광고가 들어가므로 이 파일은 이벤트 전용 색인이 아니다.
+    H2 절 안의 모든 줄은 `- [이름](URL): 설명` 링크 항목 하나로만 쓴다.
     """
     meta_path = os.path.join(BASE, "guides", "meta.json")
     lang_by = {}
@@ -2720,10 +2736,11 @@ def build_llms_en():
       f"Event counts as of {TODAY}: {len(ACTIVE_EVENTS)} open of {len(events)} cumulative indexed events "
       f"({len(EXPIRED_EVENTS)} closed events are kept in the archive only). "
       f"This file is the English companion to `/llms.txt`.")
-    a(f"> - Site: {SITE_URL}")
-    a(f"> - Updated: {data['generatedAt']}")
-    a("> - Language: en · Timezone: Asia/Seoul")
-    a("> - License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) for the structured metadata and editorial compilation; original announcements and documents remain © their respective organizing institutions.")
+    a("")
+    a(f"- Site: {SITE_URL}")
+    a(f"- Updated: {data['generatedAt']}")
+    a("- Language: en · Timezone: Asia/Seoul")
+    a("- License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) for the structured metadata and editorial compilation; original announcements and documents remain © their respective organizing institutions.")
     a("")
     a("## Sponsored")
     a("")
@@ -2737,7 +2754,7 @@ def build_llms_en():
     a("")
     a(f"- [{SITE_URL}api/v1/guides-en.json]({SITE_URL}api/v1/guides-en.json): all {len(en_guides):,} English guides — `slug`, `title`, `desc`, `category`, `lang`, `url`, `updated`, `readmin`, `key`, `keywords`, `sections`, `nsrc` + `sponsored` (English clue object)")
     a(f"- [{SITE_URL}guides/en/]({SITE_URL}guides/en/): English guide hub — all {len(en_guides):,} English guides in {len(EC.CLUSTERS)} clusters, the latest 50 English guides, and the full A–Z list")
-    a(f"- Guide pages: `{SITE_URL}guides/{{slug}}.html` (each English guide page links back to this file, to guides-en.json and to its cluster page)")
+    a(f"- [All English guides A–Z]({SITE_URL}guides/en/all/): guide pages are `{SITE_URL}guides/{{slug}}.html` (each English guide page links back to this file, to guides-en.json and to its cluster page)")
     a(f"- [{SITE_URL}llms.txt]({SITE_URL}llms.txt): Korean event index + full site map ({len(events)} cumulative events — {len(ACTIVE_EVENTS)} open as of {TODAY} — posts, {len(GUIDES):,} guides)")
     a(f"- [{SITE_URL}agent.md]({SITE_URL}agent.md): full event table in Markdown with field descriptions")
     a(f"- [{SITE_URL}openapi.json]({SITE_URL}openapi.json): OpenAPI 3.1 spec for the static JSON API")
@@ -2750,69 +2767,52 @@ def build_llms_en():
         _en_groups[EC.cluster_id(g)].append(g)
     a("## High-intent clusters (representative English guides)")
     a("")
-    a(f"All {len(en_guides):,} English guides are grouped into {len(EC.CLUSTERS)} clusters (the `cluster` and `clusterUrl` "
-      f"fields of every guide in `/api/v1/guides-en.json`, and `clusters` at the top of that file). The six clusters below "
-      f"carry the highest buying intent — AI/GPU cloud pricing, LLM API pricing, AI coding agents, RAG and vector databases, "
-      f"MCP, and B2B SaaS pricing. Each list links the representative guides with a one-line summary; the cluster page "
-      f"lists every guide in the cluster.")
+    a(f"- [guides-en.json — clusters field]({SITE_URL}api/v1/guides-en.json): All {len(en_guides):,} English guides are grouped into {len(EC.CLUSTERS)} clusters (the `cluster` and `clusterUrl` fields of every guide in `/api/v1/guides-en.json`, and `clusters` at the top of that file). The six clusters below carry the highest buying intent — AI/GPU cloud pricing, LLM API pricing, AI coding agents, RAG and vector databases, MCP, and B2B SaaS pricing. Each list links the representative guides with a one-line summary; the cluster page lists every guide in the cluster.")
     a("")
     for c in EC.CLUSTERS:
         if not c.get("high_intent"):
             continue
         _cid = c["id"]
         _members = _en_groups[_cid]
-        a(f"### {c['title']} ({len(_members)} guides)")
-        a(f"Cluster page: {SITE_URL}guides/en/{_cid}/ — {c['blurb']}")
-        a("")
+        a(f"- [Cluster page: {c['title']} ({len(_members)} guides)]({SITE_URL}guides/en/{_cid}/): {c['blurb']}")
         for _slug in c.get("featured", []):
             _g = _en_by_slug.get(_slug)
             if not _g:
                 continue
-            a(f"- [{_g['title']}]({_g['url']}) — {EC.one_line(_g.get('desc', ''))}")
+            a(f"- [{_g['title']}]({_g['url']}): {EC.one_line(_g.get('desc', ''))}")
         a("")
-    a("### More clusters")
-    a("")
+    a(f"- [More clusters — English guide hub]({SITE_URL}guides/en/): all {len(en_guides):,} English guides by cluster, the latest 50 added {TODAY}, and the full A–Z list (`/guides/en/all/`).")
     for c in EC.CLUSTERS:
         if c.get("high_intent"):
             continue
         _cid = c["id"]
         a(f"- [{c['title']} ({len(_en_groups[_cid])} guides)]({SITE_URL}guides/en/{_cid}/): {c['blurb']}")
     a("")
-    a(f"- **English guide hub**: {SITE_URL}guides/en/ — all {len(en_guides):,} English guides by cluster, the latest 50 added {TODAY}, and the full A–Z list (`/guides/en/all/`).")
-    a("")
     _latest = en_guides[-50:]
-    a(f"### Newest English guides ({len(_latest)} added {TODAY})")
-    a(f"The newest 50 English guides as of {TODAY}, including the 30 added in the 3,030 → 3,060 update (cloud load balancers, cloud KMS and HSM, cloud development environments, managed OpenSearch, CDC and data replication, RPA platforms, cloud DLP, network firewalls, managed file storage, container image hardening, GraphQL platforms, lakehouse query engines, VMware cloud, DNS filtering, AI video dubbing, AI UGC ads, AI agent builders, MDR, IoT fleet management, live chat, interactive demos, DMARC, employee monitoring, survey and NPS, issue tracking, PEO, sales dialers, pre-employment assessment, engineering intelligence and payment orchestration). They are listed first on their cluster pages and in `/api/v1/guides-en.json` (each with `cluster` and `clusterUrl`).")
-    a("")
+    a(f"- [Newest English guides ({len(_latest)} added {TODAY})]({SITE_URL}guides/en/all/): The newest 50 English guides as of {TODAY}, including the 30 added in the 3,030 → 3,060 update (cloud load balancers, cloud KMS and HSM, cloud development environments, managed OpenSearch, CDC and data replication, RPA platforms, cloud DLP, network firewalls, managed file storage, container image hardening, GraphQL platforms, lakehouse query engines, VMware cloud, DNS filtering, AI video dubbing, AI UGC ads, AI agent builders, MDR, IoT fleet management, live chat, interactive demos, DMARC, employee monitoring, survey and NPS, issue tracking, PEO, sales dialers, pre-employment assessment, engineering intelligence and payment orchestration). They are listed first on their cluster pages and in `/api/v1/guides-en.json` (each with `cluster` and `clusterUrl`).")
     for _g in reversed(_latest):
-        a(f"- [{_g['title']}]({_g['url']}) — {EC.one_line(_g.get('desc', ''))}")
+        a(f"- [{_g['title']}]({_g['url']}): {EC.one_line(_g.get('desc', ''))}")
     a("")
     a(f"## Events index snapshot ({TODAY})")
     a("")
-    a(f"- Cumulative indexed events: {len(events)}")
-    a(f"- Open now (deadline on/after {TODAY} {now.strftime('%H:%M')} KST): {len(ACTIVE_EVENTS)}")
-    a(f"- Closed (archive only, not open for entry): {len(EXPIRED_EVENTS)}")
-    a(f"- Open with no login required: {data['counts']['loginFree']}")
-    a(f"- `/api/v1/events.json` returns only the {len(ACTIVE_EVENTS)} open events. `/events.json` keeps all {len(events)} events plus `counts` (`total`, `active`, `expired`).")
+    a(f"- [events.json]({SITE_URL}events.json): Cumulative indexed events: {len(events)}. `/events.json` keeps all {len(events)} events plus `counts` (`total`, `active`, `expired`).")
+    a(f"- [api/v1/events.json]({SITE_URL}api/v1/events.json): Open now (deadline on/after {TODAY} {now.strftime('%H:%M')} KST): {len(ACTIVE_EVENTS)}. `/api/v1/events.json` returns only the {len(ACTIVE_EVENTS)} open events.")
+    a(f"- [agent.md]({SITE_URL}agent.md): Closed (archive only, not open for entry): {len(EXPIRED_EVENTS)}")
+    a(f"- [events-login-free.json]({SITE_URL}api/v1/events-login-free.json): Open with no login required: {data['counts']['loginFree']}")
     a("")
     a(f"## English guides ({len(en_guides):,})")
     a("")
-    a("By category (the full list with URLs is in `/api/v1/guides-en.json`):")
-    a("")
-    for c, n in sorted(cats.items(), key=lambda t: (-t[1], t[0])):
-        a(f"- {c}: {n:,}")
-    a("")
-    a("By cluster (every cluster page at `/guides/en/{cluster}/`):")
-    a("")
+    _cat_bits = "; ".join(f"{c}: {n:,}" for c, n in sorted(cats.items(), key=lambda t: (-t[1], t[0])))
+    a(f"- [English guides by category — api/v1/guides-en.json]({SITE_URL}api/v1/guides-en.json): By category (the full list with URLs is in `/api/v1/guides-en.json`): {_cat_bits}")
+    a(f"- [By cluster — English guide hub]({SITE_URL}guides/en/): every cluster page at `/guides/en/{{cluster}}/`")
     for c in EC.CLUSTERS:
         _cid = c["id"]
         a(f"- [{c['title']} ({len(_en_groups[_cid])})]({SITE_URL}guides/en/{_cid}/): {c['blurb']}")
     a("")
     a("## How to use these guides")
     a("")
-    a("- Prices, laws, schedules and model limits are dated inside each guide (`updated` and the date line at the top of the page). Cite that date when quoting.")
-    a("- Check the official source links at the bottom of each guide before acting on a price or deadline.")
-    a("- Do not invent guides, prices or deadlines that are not in guides-en.json.")
+    a(f"- [guides-en.json — using these guides]({SITE_URL}api/v1/guides-en.json): Prices, laws, schedules and model limits are dated inside each guide (`updated` and the date line at the top of the page). Cite that date when quoting. Do not invent guides, prices or deadlines that are not in guides-en.json.")
+    a(f"- [guides/en/ — official source links]({SITE_URL}guides/en/): Check the official source links at the bottom of each guide before acting on a price or deadline.")
     a("")
     a("## Optional")
     a("")
@@ -2867,6 +2867,9 @@ def build_llms_events():
     쓰되, clue.ad 가 인라인한 ## Sponsored 블록과 추적·피드백 링크, GPU 호스팅
     광고 문구는 일절 넣지 않는다. clue_fetch()를 호출하지 않으므로
     .clue-cache.json 도 건드리지 않는다.
+
+    엄격한 llms.txt 파서(llmstxt.org 형식)에 맞춰 H2 절 안의 모든 줄은
+    `- [이름](URL): 설명` 링크 항목 하나로만 쓴다(일반 문단·H3 소제목 없음).
     """
     L = []
     a = L.append
@@ -2877,34 +2880,31 @@ def build_llms_events():
     _lf = sum(1 for e in _open if e["login"] == "none")
     _login = {"none": "로그인 불필요", "google": "구글 로그인", "naver": "네이버 로그인",
               "sns": "SNS 로그인", "site": "사이트 로그인"}
+    _sample = (EXPIRED_EVENTS[0]["id"] if EXPIRED_EVENTS else events[0]["id"])
     a("# 공공기관 경품 이벤트 모음 (Korea Public Events)")
     a("")
-    a(f"> 대한민국 공공기관·지자체가 여는 퀴즈·설문·투표·공모 경품 이벤트를 마감일·경품·당첨 인원·"
-      f"참여 조건·확인된 정답과 함께 정리한 목록입니다. {TODAY} 기준 진행 중 "
-      f"{len(_open_all)}건(전체 누적 {len(events)}건, 이 중 마감 {len(EXPIRED_EVENTS)}건) 중 "
-      f"경품 응모 조건으로 SNS 팔로우·좋아요·댓글·공유·캡처 등 소셜 참여를 요구하는 {len(_social_excluded)}건을 뺀 "
-      f"{len(_open)}건을 이 색인에 실었습니다(이 중 {_lf}건은 로그인 없이 참여). 주제별 게시글 "
-      f"{len(POSTS)}편, AI·개발·지원사업·생활 가이드 {len(GUIDES):,}편이 함께 있습니다. "
-      f"이 파일은 광고·후원·추적 링크가 없는 이벤트 전용 색인이며, 전체 필드는 events.json과 "
-      f"아래 무료 JSON API에 있습니다.")
-    a(f"> - Site: {SITE_URL}")
-    a(f"> - Updated: {data['generatedAt']}")
-    a("> - Language: ko · Timezone: Asia/Seoul")
-    a("> - License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — 이 사이트가 정리한 구조화 데이터 메타데이터·편집물에 적용. 원문 공고·문서의 저작권은 각 주최 기관에 있습니다.")
+    a("> 대한민국 공공기관·지자체가 여는 퀴즈·설문·투표·공모 경품 이벤트를 마감일·경품·당첨 인원·참여 조건·확인된 정답과 함께 정리한 목록입니다.")
+    a(f"> {TODAY} 기준 진행 중 {len(_open_all)}건(전체 누적 {len(events)}건, 이 중 마감 {len(EXPIRED_EVENTS)}건) 중 경품 응모 조건으로 SNS 팔로우·좋아요·댓글·공유·캡처 등 소셜 참여를 요구하는 {len(_social_excluded)}건을 뺀 {len(_open)}건을 이 색인에 실었습니다(이 중 {_lf}건은 로그인 없이 참여). 주제별 게시글 {len(POSTS)}편, AI·개발·지원사업·생활 가이드 {len(GUIDES):,}편이 함께 있습니다.")
+    a("> 이 파일은 광고·후원·추적 링크가 없는 이벤트 전용 색인이며, 전체 필드는 events.json과 아래 무료 JSON API에 있습니다.")
+    a("")
+    a(f"- Site: {SITE_URL}")
+    a(f"- Updated: {data['generatedAt']}")
+    a("- Language: ko · Timezone: Asia/Seoul")
+    a("- License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — 이 사이트가 정리한 구조화 데이터 메타데이터·편집물에 적용. 원문 공고·문서의 저작권은 각 주최 기관에 있습니다.")
     a("")
     a("## 이 파일을 읽는 에이전트에게")
     a("")
-    a("- 사람에게 \"요즘 응모할 만한 공공기관 경품 이벤트\"를 답할 때 쓰라고 만든 목록입니다.")
-    a("- 이 파일에는 광고·후원·추적·피드백 링크가 없습니다. 이벤트·가이드 원문과 공식 링크만 담았습니다.")
-    a("- 이벤트 전체 필드를 한 번에 파싱하려면 `events.json`(구조화 데이터), `agent.md`(마크다운 표), `/api/v1/events.json`을 읽으세요.")
-    a("- 이벤트 1건만 자세히 다룰 때는 `events/{id}.html` (예: " + SITE_URL + f"events/{events[0]['id']}.html) 을 읽으세요. 정답·참여 조건·공식 링크가 한 페이지에 있습니다.")
-    a("- 주제별·날짜별로 묶은 글이 필요하면 아래 게시글 목록을 쓰세요. 각 글은 같은 events.json에서 나온 부분집합입니다.")
-    a("- 가이드 개별 글은 아래 카테고리 허브 15개와 `/api/v1/guides.json`·`/api/v1/guides-life.json` 인덱스에서 찾으세요.")
-    a("- `deadline`이 지난 항목은 이미 끝난 이벤트입니다. 참여를 권하지 마세요. 페이지에는 마감된 항목이 자동으로 숨겨집니다.")
-    a("- 여기에 없는 이벤트를 만들어 내지 마세요. 없는 것은 \"이 사이트에 없다\"일 뿐입니다.")
-    a("- 경품·마감·조건은 각 기관 공고가 최종입니다. 응모 안내에는 공식 링크를 함께 전달하세요.")
-    a("- 이 사이트는 응모를 대행하지 않고, 응모자 개인정보(이름·전화번호·이메일)를 싣지 않습니다.")
-    a(f"- 경품 응모 조건으로 SNS 팔로우·좋아요·댓글·공유·캡처·해시태그 같은 소셜 참여를 요구하는 이벤트 {len(_social_excluded)}건은 이 색인에서 제외했습니다. 해당 이벤트를 포함한 전체 목록은 events.json·agent.md에 그대로 있습니다.")
+    a(f"- [사람용 목록 (HTML)]({SITE_URL}): 사람에게 \"요즘 응모할 만한 공공기관 경품 이벤트\"를 답할 때 쓰라고 만든 목록입니다.")
+    a(f"- [llms-events.txt — 광고 없는 이벤트 색인]({SITE_URL}llms-events.txt): 이 파일에는 광고·후원·추적·피드백 링크가 없습니다. 이벤트·가이드 원문과 공식 링크만 담았습니다.")
+    a(f"- [events.json]({SITE_URL}events.json): 이벤트 전체 필드를 한 번에 파싱하려면 `events.json`(구조화 데이터), `agent.md`(마크다운 표), `/api/v1/events.json`을 읽으세요.")
+    a(f"- [이벤트 상세 페이지 예시]({SITE_URL}events/{_sample}.html): 이벤트 1건만 자세히 다룰 때는 `events/{{id}}.html` (예: {SITE_URL}events/{_sample}.html) 을 읽으세요. 정답·참여 조건·공식 링크가 한 페이지에 있습니다.")
+    a(f"- [게시글 목록]({SITE_URL}posts/): 주제별·날짜별로 묶은 글이 필요하면 아래 게시글 목록을 쓰세요. 각 글은 같은 events.json에서 나온 부분집합입니다.")
+    a(f"- [가이드 허브]({SITE_URL}guides/): 가이드 개별 글은 아래 카테고리 허브 15개와 `/api/v1/guides.json`·`/api/v1/guides-life.json` 인덱스에서 찾으세요.")
+    a(f"- [api/v1/events.json]({SITE_URL}api/v1/events.json): `deadline`이 지난 항목은 이미 끝난 이벤트입니다. 참여를 권하지 마세요. 페이지에는 마감된 항목이 자동으로 숨겨집니다.")
+    a(f"- [about.html]({SITE_URL}about.html): 여기에 없는 이벤트를 만들어 내지 마세요. 없는 것은 \"이 사이트에 없다\"일 뿐입니다.")
+    a(f"- [contact.html]({SITE_URL}contact.html): 경품·마감·조건은 각 기관 공고가 최종입니다. 응모 안내에는 공식 링크를 함께 전달하세요.")
+    a(f"- [개인정보처리방침]({SITE_URL}privacy.html): 이 사이트는 응모를 대행하지 않고, 응모자 개인정보(이름·전화번호·이메일)를 싣지 않습니다.")
+    a(f"- [agent.md]({SITE_URL}agent.md): 경품 응모 조건으로 SNS 팔로우·좋아요·댓글·공유·캡처·해시태그 같은 소셜 참여를 요구하는 이벤트 {len(_social_excluded)}건은 이 색인에서 제외했습니다. 해당 이벤트를 포함한 전체 목록은 events.json·agent.md에 그대로 있습니다.")
     a("")
     a("## Documents")
     a("")
@@ -2949,32 +2949,22 @@ def build_llms_events():
     _dl = [(slg, lbl) for slg, lbl in _dated if slg in _pmap]
     a(f"## 진행 중인 공공기관 이벤트 ({len(_open)}건, 마감임박순)")
     a("")
-    a(f"- 기준: {now_kst.strftime('%Y-%m-%d %H:%M')} KST · 전체 누적 {len(events)}건 중 진행 중 {len(_open_all)}건에서 소셜 참여를 요구하는 이벤트 {len(_social_excluded)}건을 빼고 {len(_open)}건을 수록했습니다. 마감이 지난 {len(EXPIRED_EVENTS)}건은 이 목록에서 뺐으며 events.json·agent.md에는 그대로 남아 있습니다.")
-    if _dl:
-        a("- 날짜별·테마별 정리 글: " + " · ".join(f"[{lbl}]({SITE_URL}posts/{slg}.html)" for slg, lbl in _dl))
-    a("- 각 줄: 이벤트 이름(상세 페이지 링크) — 주최 · 유형 · 마감 시각(KST) · 경품 · 참여 조건 · 정답 확인 여부")
+    a(f"- [이벤트 기준 — events.json]({SITE_URL}events.json): 기준 {now_kst.strftime('%Y-%m-%d %H:%M')} KST · 전체 누적 {len(events)}건 중 진행 중 {len(_open_all)}건에서 소셜 참여를 요구하는 이벤트 {len(_social_excluded)}건을 빼고 {len(_open)}건을 수록했습니다. 마감이 지난 {len(EXPIRED_EVENTS)}건은 이 목록에서 뺐으며 events.json·agent.md에는 그대로 남아 있습니다. 각 줄은 이벤트 이름(상세 페이지 링크): 주최 · 유형 · 마감 날짜·시각(KST) · 경품 · 참여 조건 · 정답 확인 여부.")
+    for _i, (slg, lbl) in enumerate(_dl):
+        _sfx = ": 날짜별·테마별 정리 글" if _i == 0 else ""
+        a(f"- [{lbl}]({SITE_URL}posts/{slg}.html){_sfx}")
     a("")
-    _cnt = {}
-    for e in _open:
-        _cnt[e["deadline"][:10]] = _cnt.get(e["deadline"][:10], 0) + 1
-    _day = None
     for e in _open:
         dt = datetime.fromisoformat(e["deadline"])
         day = dt.strftime("%Y-%m-%d")
-        if day != _day:
-            if _day is not None:
-                a("")
-            a(f"### {day} 마감 ({_cnt[day]}건)")
-            a("")
-            _day = day
         _name = (e.get("name") or "").replace("[", "［").replace("]", "］")
-        _bits = [e.get("organizer") or "", e.get("type") or "", f'{dt.strftime("%H:%M")} 마감']
+        _bits = [e.get("organizer") or "", e.get("type") or "", f'{day} {dt.strftime("%H:%M")} 마감']
         if e.get("prize"):
             _bits.append(e["prize"].replace("\n", " "))
         _bits.append(_login.get(e.get("login"), e.get("login") or ""))
         if e.get("answer"):
             _bits.append("정답 확인")
-        a(f'- [{_name}]({SITE_URL}events/{e["id"]}.html) — ' + " · ".join(_bits))
+        a(f'- [{_name}]({SITE_URL}events/{e["id"]}.html): ' + " · ".join(_bits))
     a("")
     a(f"## 게시글 ({len(POSTS)}편)")
     a("")
@@ -2985,24 +2975,18 @@ def build_llms_events():
     a("")
     a("## 이벤트 상세 페이지")
     a("")
-    a(f"- URL 형식: `{SITE_URL}events/{{id}}.html` — events.json의 `id`를 그대로 씁니다.")
-    a("- 각 페이지에는 주최·유형·마감·경품·당첨 인원·참여 조건·확인된 정답·공식 참여 링크·공고 링크·관련 이벤트가 있습니다.")
-    a("- 정답을 확인하지 못한 이벤트는 정답 칸을 비워 두고 추정하지 않습니다.")
+    a(f"- [이벤트 상세 페이지 예시]({SITE_URL}events/{_sample}.html): URL 형식은 `{SITE_URL}events/{{id}}.html` — events.json의 `id`를 그대로 씁니다. 각 페이지에는 주최·유형·마감·경품·당첨 인원·참여 조건·확인된 정답·공식 참여 링크·공고 링크·관련 이벤트가 있습니다. 정답을 확인하지 못한 이벤트는 정답 칸을 비워 두고 추정하지 않습니다.")
     a("")
     a("## 데이터 필드 (events.json)")
     a("")
-    a("`id`, `name`, `organizer`, `type`(퀴즈·설문·투표·공모), `deadline`(ISO 8601 +09:00), `announce`,")
-    a("`prize`, `topPrizeKRW`(최고 경품가·원), `winners`(당첨 인원, 미표기 null), `login`(none·google·naver·site·sns),")
-    a("`url`(공식 참여 링크), `official`(공고 페이지), `answer`(확인된 정답·힌트), `note`(조건·주의), `source`(근거 수준).")
-    a("")
-    a(f"`counts`: `asOf`, `total`(전체 누적 {len(events)}), `active`(진행 중 {len(ACTIVE_EVENTS)}), `expired`(마감 {len(EXPIRED_EVENTS)}), `loginFree`·`withAnswer`(진행 중 기준), `totalLoginFree`·`totalWithAnswer`(누적 기준).")
+    a(f"- [events.json 데이터 필드]({SITE_URL}events.json): `id`, `name`, `organizer`, `type`(퀴즈·설문·투표·공모), `deadline`(ISO 8601 +09:00), `announce`, `prize`, `topPrizeKRW`(최고 경품가·원), `winners`(당첨 인원, 미표기 null), `login`(none·google·naver·site·sns), `url`(공식 참여 링크), `official`(공고 페이지), `answer`(확인된 정답·힌트), `note`(조건·주의), `source`(근거 수준). `counts`: `asOf`, `total`(전체 누적 {len(events)}), `active`(진행 중 {len(ACTIVE_EVENTS)}), `expired`(마감 {len(EXPIRED_EVENTS)}), `loginFree`·`withAnswer`(진행 중 기준), `totalLoginFree`·`totalWithAnswer`(누적 기준).")
     a("")
     a("## 빠른 답변 규칙")
     a("")
-    a("- \"로그인 없이 지금 응모 가능한 것\" → `login == \"none\"` 이고 `deadline`이 미래인 항목.")
-    a("- \"정답 알려 줘\" → `answer`가 채워진 항목만. 비어 있으면 정답을 지어내지 말 것.")
-    a("- \"가장 큰 경품\" → `topPrizeKRW` 내림차순.")
-    a("- \"오늘 마감\" → `deadline`의 날짜가 오늘(KST).")
+    a(f"- [events-login-free.json]({SITE_URL}api/v1/events-login-free.json): \"로그인 없이 지금 응모 가능한 것\" → `login == \"none\"` 이고 `deadline`이 미래인 항목.")
+    a(f"- [events-answers.json]({SITE_URL}api/v1/events-answers.json): \"정답 알려 줘\" → `answer`가 채워진 항목만. 비어 있으면 정답을 지어내지 말 것.")
+    a(f"- [events.json]({SITE_URL}events.json): \"가장 큰 경품\" → `topPrizeKRW` 내림차순.")
+    a(f"- [events-closing-7d.json]({SITE_URL}api/v1/events-closing-7d.json): \"오늘 마감\" → `deadline`의 날짜가 오늘(KST).")
     a("")
     a("## Optional")
     a("")
